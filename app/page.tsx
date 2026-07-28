@@ -775,13 +775,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            {marketSection === "sports" && (
-              <div className="slateFilters" aria-label="Slate filters">
-                <button className="slateFilter slateFilter--active">Upcoming</button>
-                <button className="slateFilter">This week</button>
-                <button className="slateFilter">All games</button>
-              </div>
-            )}
           </div>
         </div>
 

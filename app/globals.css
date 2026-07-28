@@ -152,7 +152,7 @@ h1, h2, h3, p { margin: 0; }
 
 .lede { margin-top: 12px; color: var(--text-secondary); font-size: 16px; line-height: 24px; }
 
-.leagueTabs, .slateFilters, .viewTabs { display: flex; align-items: center; }
+.leagueTabs, .viewTabs { display: flex; align-items: center; }
 
 .leagueBar {
   display: flex;
@@ -226,9 +226,6 @@ h1, h2, h3, p { margin: 0; }
 .leagueTab:hover { background: var(--color-surface-subtle); }
 .leagueTab--active { background: var(--color-surface-subtle); }
 
-.slateFilters { gap: 6px; }
-.slateFilter { height: 36px; padding: 0 14px; border-radius: var(--radius-pill); color: var(--text-tertiary); background: transparent; cursor: pointer; }
-.slateFilter--active { background: var(--surface-raised); color: var(--text-primary); }
 
 .contentGrid { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 32px; align-items: start; padding-top: 42px; }
 .contentColumn { min-width: 0; }
@@ -510,12 +507,11 @@ h1, h2, h3, p { margin: 0; }
   .lede { font-size: 14px; line-height: 21px; }
 
   .leagueBar { margin: 0 -16px; padding: 14px 16px; align-items: flex-start; flex-direction: column; overflow: hidden; }
-  .categoryFilterBar, .slateFilters { width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .categoryFilterBar { width: 100%; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
   .sportsFilterGroup { flex: 0 0 auto; }
   .leagueTabs { overflow: visible; }
   .leagueTab { flex: 0 0 auto; }
   .moreTopicsButton { flex: 0 0 auto; }
-  .slateFilter { flex: 0 0 auto; }
 
   .contentGrid { display: block; padding-top: 32px; }
   .desktopSlip { display: none; }
@@ -1976,8 +1972,7 @@ h1, h2, h3, p { margin: 0; }
     overflow: hidden;
   }
 
-  .marketSectionTabs,
-  .slateFilters {
+  .marketSectionTabs {
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
