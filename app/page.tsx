@@ -273,7 +273,17 @@ const s = (
   multiplier: number,
   team?: string,
   options: Partial<Selection> = {},
-): Selection => ({ id, gameId, league, group, label, detail, multiplier, team, ...options });
+): Selection => ({
+  id,
+  gameId,
+  league,
+  group,
+  label,
+  detail: detail === "Moneyline" ? "Winner" : detail === "Puck line" ? "Spread" : detail,
+  multiplier,
+  team,
+  ...options,
+});
 
 const GAMES: Game[] = [
   {
@@ -1051,7 +1061,7 @@ function GameCard({
       </header>
       <div className="marketTableWrap">
         <div className="marketTable">
-          <div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>
+          <div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>
           {rows.map((team, rowIndex) => (
             <div className="marketRow" key={team.abbr}>
               <div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>
@@ -1433,7 +1443,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
         <div className="matchupDetailHero__content"><div><span className="prebuiltBadge">Pregame · SGP available</span><h2>{game.away.city} at {game.home.city}</h2><p>{game.broadcast} · {game.day} · {game.time}</p></div><div className="matchupTeams"><span><TeamChip team={game.away} size="lg" /><strong>{game.away.abbr}</strong><small>{game.away.record}</small></span><em>at</em><span><TeamChip team={game.home} size="lg" /><strong>{game.home.abbr}</strong><small>{game.home.record}</small></span></div></div>
       </header>
 
-      <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
+      <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
 
       {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>See the story behind each parlay, then make it your own.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><span className="prebuiltBadge">Prebuilt SGP</span><strong>{multiplierFor(legs).toFixed(1)}x</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Add all picks</small></button>; })}</div></section>}
 
