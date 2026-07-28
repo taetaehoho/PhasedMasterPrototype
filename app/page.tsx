@@ -86,6 +86,28 @@ type TradeSelection = {
   side: TradeSide;
 };
 
+type SearchResult = {
+  id: string;
+  kind: "Profile" | "Market" | "Contest" | "Topic";
+  title: string;
+  meta: string;
+  keywords: string;
+  destination?: string;
+};
+
+const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
+  { id: "search-buf-kc", kind: "Market", title: "Buffalo at Kansas City", meta: "NFL · Sunday night football", keywords: "bills chiefs buffalo kansas city nfl", destination: "sports-kc-buf" },
+  { id: "search-btc", kind: "Market", title: "What price will Bitcoin hit in June?", meta: "Crypto · Five price targets", keywords: "bitcoin btc crypto price june", destination: "crypto-btc-targets" },
+  { id: "search-inflation", kind: "Market", title: "Will “inflation” be said 10 or more times?", meta: "Mentions · Fed press conference", keywords: "inflation fed mention press conference", destination: "mention-fed-inflation" },
+  { id: "search-fourth", kind: "Profile", title: "fourthandlong", meta: "12 wins this month", keywords: "profile user fourthandlong" },
+  { id: "search-linewatcher", kind: "Profile", title: "linewatcher", meta: "Sports and crypto", keywords: "profile user linewatcher" },
+  { id: "search-streaks", kind: "Contest", title: "Streaks", meta: "Make a pick. Keep it going.", keywords: "contest streaks picks" },
+  { id: "search-daily-btc", kind: "Contest", title: "Daily BTC", meta: "Bitcoin price contest", keywords: "contest daily bitcoin btc" },
+  { id: "search-nfl", kind: "Topic", title: "NFL", meta: "Sports markets", keywords: "topic football nfl sports", destination: "topic-nfl" },
+  { id: "search-nba", kind: "Topic", title: "NBA", meta: "Sports markets", keywords: "topic basketball nba sports", destination: "topic-nba" },
+  { id: "search-crypto", kind: "Topic", title: "Crypto", meta: "Bitcoin, Ethereum, and Solana", keywords: "topic bitcoin ethereum solana crypto", destination: "topic-crypto" },
+];
+
 const CRYPTO_ASSETS = [
   { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#ffac00", price: "$68,420", change: "+2.4%", up: 1.76, down: 2.08 },
   { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00c5ff", price: "$3,842", change: "+1.7%", up: 1.82, down: 1.99 },
@@ -610,6 +632,8 @@ export default function Home() {
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
   const [desktopSlipOpen, setDesktopSlipOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [stake, setStake] = useState(10);
   const [pendingSelection, setPendingSelection] = useState<Selection | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -623,6 +647,8 @@ export default function Home() {
   const slipGame = GAMES.find((game) => game.id === slip[0]?.gameId);
   const slipMultiplier = multiplierFor(slip);
   const payout = Math.round(stake * slipMultiplier * 100) / 100;
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const searchResults = GLOBAL_SEARCH_RESULTS.filter((item) => `${item.title} ${item.meta} ${item.keywords}`.toLowerCase().includes(normalizedSearchQuery)).slice(0, 8);
 
   const openEntry = () => {
     if (typeof window !== "undefined" && window.innerWidth <= 900) setMobileSlipOpen(true);
@@ -741,6 +767,23 @@ export default function Home() {
     if (window.innerWidth <= 900) setMobileTradeOpen(true);
   };
 
+  const chooseSearchResult = (result: SearchResult) => {
+    setSearchOpen(false);
+    setSearchQuery("");
+    if (result.destination === "sports-kc-buf") {
+      const game = GAMES.find((item) => item.id === "kc-buf");
+      if (game) openSportsDetail(game);
+    } else if (result.destination === "crypto-btc-targets" || result.destination === "mention-fed-inflation") {
+      openDetailMarket(result.destination);
+    } else if (result.destination === "topic-nfl" || result.destination === "topic-nba") {
+      const league = result.destination === "topic-nfl" ? "NFL" : "NBA";
+      selectMarketSection("sports");
+      setSelectedLeagues([league]);
+    } else if (result.destination === "topic-crypto") {
+      selectMarketSection("crypto");
+    }
+  };
+
   return (
     <div className="appShell">
       <header className="topNav">
@@ -758,6 +801,48 @@ export default function Home() {
                 <button key={item} className={item === "Markets" ? "navLink navLink--active" : "navLink"}>{item}</button>
               ))}
             </nav>
+          </div>
+          <div
+            className={searchOpen ? "globalSearch globalSearch--open" : "globalSearch"}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setSearchOpen(false);
+                setSearchQuery("");
+              }
+            }}
+          >
+            <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><span className="searchGlyph" /></button>
+            <div className="globalSearchField">
+              <span className="searchGlyph" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                placeholder="Search profiles, markets, contests, and topics"
+                aria-label="Search profiles, markets, contests, and topics"
+                onFocus={() => setSearchOpen(true)}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setSearchOpen(true);
+                }}
+              />
+              {searchOpen && <button type="button" className="globalSearchClose" aria-label="Close search" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>×</button>}
+            </div>
+            {searchOpen && (
+              <div className="globalSearchMenu" role="listbox" aria-label="Search results">
+                <div className="globalSearchMenu__head"><span>{normalizedSearchQuery ? "Results" : "Popular searches"}</span><small>Profiles, markets, contests, and topics</small></div>
+                {(normalizedSearchQuery ? searchResults : GLOBAL_SEARCH_RESULTS.slice(0, 6)).map((result) => (
+                  <button key={result.id} role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)}>
+                    <span className={`searchResultMark searchResultMark--${result.kind.toLowerCase()}`}>{result.kind.slice(0, 1)}</span>
+                    <span><strong>{result.title}</strong><small>{result.meta}</small></span>
+                    <em>{result.kind}</em>
+                  </button>
+                ))}
+                {normalizedSearchQuery && searchResults.length === 0 && <div className="globalSearchEmpty"><strong>No matches yet</strong><span>Try a team, player, market, contest, or topic.</span></div>}
+              </div>
+            )}
           </div>
           <div className="topNav__right">
             <span className="balance">$71.08</span>
