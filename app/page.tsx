@@ -750,7 +750,9 @@ export default function Home() {
         <div className="marketNavigation" data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
-              <button role="tab" aria-selected={marketSection === "all"} className={marketSection === "all" ? "marketSectionTab marketSectionTab--active" : "marketSectionTab"} onClick={() => selectMarketSection("all")}>All markets</button>
+              <div className={marketSection === "all" ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
+                <button role="tab" aria-selected={marketSection === "all"} className="marketTopicButton" onClick={() => selectMarketSection("all")}>All markets</button>
+              </div>
               <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
                 <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
                 <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
@@ -764,7 +766,9 @@ export default function Home() {
                 ["mentions", "Mentions"],
                 ["more", "More"],
               ] as [MarketSection, string][]).map(([id, label]) => (
-                <button key={id} role="tab" aria-selected={marketSection === id} className={marketSection === id ? "marketSectionTab marketSectionTab--active" : "marketSectionTab"} onClick={() => selectMarketSection(id)}>{label}</button>
+                <div key={id} className={marketSection === id ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
+                  <button role="tab" aria-selected={marketSection === id} className="marketTopicButton" onClick={() => selectMarketSection(id)}>{label}</button>
+                </div>
               ))}
             </div>
             {marketSection === "sports" && (

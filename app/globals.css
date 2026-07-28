@@ -670,23 +670,7 @@ h1, h2, h3, p { margin: 0; }
   gap: 12px;
 }
 
-.marketSectionTab {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-subtle);
-  color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
-}
-
-.marketSectionTab:hover { background: var(--color-surface-inset); }
-.marketSectionTab--active { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
-.marketSectionTab--active:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
-
+.marketTopicBubble,
 .marketSportsTopic {
   height: 44px;
   padding: 4px;
@@ -694,11 +678,13 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   flex: none;
   overflow: hidden;
+  border: 1px solid var(--color-surface-subtle);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-subtle);
-  transition: background var(--motion-tab) var(--ease-standard);
+  background: transparent;
+  transition: background var(--motion-tab) var(--ease-standard), border-color var(--motion-tab) var(--ease-standard);
 }
 
+.marketTopicButton,
 .marketSportsTab,
 .marketLeagueButton {
   height: 36px;
@@ -708,37 +694,43 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
 }
 
+.marketTopicButton,
 .marketSportsTab {
   padding: 0 14px;
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 600;
   transition: background var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
 }
 
-.marketSportsTopic:not(.marketSportsTopic--active):hover { background: var(--color-surface-inset); }
+.marketTopicBubble:not(.marketTopicBubble--active):hover,
+.marketSportsTopic:not(.marketSportsTopic--active):hover { border-color: var(--color-border-default); }
+
+.marketTopicBubble--active { background: var(--color-action-secondary-bg); border-color: var(--color-action-secondary-bg); }
+.marketTopicBubble--active .marketTopicButton { color: var(--color-action-secondary-text); }
+.marketTopicBubble--active:hover { background: var(--color-action-secondary-bg-hover); border-color: var(--color-action-secondary-bg-hover); }
 .marketSportsTopic--active .marketSportsTab { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .marketSportsTopic--active .marketSportsTab:hover { background: var(--color-action-secondary-bg-hover); }
 
 .marketLeagueExpand {
   max-width: 240px;
-  padding-left: 4px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   align-self: stretch;
-  gap: 4px;
+  gap: 6px;
   overflow: hidden;
   opacity: 1;
   transition: max-width 280ms var(--ease-standard), padding 280ms var(--ease-standard), opacity var(--motion-tab) var(--ease-standard);
 }
 
-.marketLeagueExpand--closed { max-width: 0; padding-left: 0; opacity: 0; pointer-events: none; }
+.marketLeagueExpand--closed { max-width: 0; padding: 0; opacity: 0; pointer-events: none; }
 
 .marketLeagueButton {
   padding: 0 10px;
   color: var(--color-text-secondary);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard);
 }
 
