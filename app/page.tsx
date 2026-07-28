@@ -1149,7 +1149,7 @@ function Slip({
   return (
     <div className="slip" data-token-inspector-label="Sports entry slip" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; Padding: --space-24; Border/shadow: none">
       <header className="slip__head">
-        <div><p className="eyebrow">Your entry</p><h2>{selections.length ? `${selections.length}-leg parlay` : "Sports slip"}</h2></div>
+        <div><h2>{selections.length ? `${selections.length}-leg parlay` : "Sports slip"}</h2></div>
         {selections.length > 0 && <button className="clearButton" onClick={onClear}>Clear all</button>}
       </header>
       {selections.length === 0 ? (
@@ -1372,7 +1372,7 @@ function TradeTicket({ market, selection, stake, setStake, onTrade }: { market: 
   const multiplier = contract && selection ? contract[selection.side] : 0;
   return (
     <div className="tradeTicket">
-      <header><p className="eyebrow">Trade</p><h2>{market.title}</h2></header>
+      <header><h2>{market.title}</h2></header>
       {!contract || !selection ? <div className="tradeTicketEmpty"><DetailIdentity market={market} /><h3>Select Yes or No</h3><p>Choose one contract to begin. Generic markets cannot be combined into parlays.</p></div> : <>
         <div className="activeContract"><span>{contract.label}</span><strong className={`tradeSideBadge tradeSideBadge--${selection.side}`}>{selection.side === "yes" ? "Yes" : "No"}</strong></div>
         <div className="tradeSideTabs"><button className={selection.side === "yes" ? "tradeSideTab tradeSideTab--yes tradeSideTab--active" : "tradeSideTab tradeSideTab--yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes {contract.yes.toFixed(2)}x</button><button className={selection.side === "no" ? "tradeSideTab tradeSideTab--no tradeSideTab--active" : "tradeSideTab tradeSideTab--no"} onClick={() => onTrade(market.id, contract.id, "no")}>No {contract.no.toFixed(2)}x</button></div>
