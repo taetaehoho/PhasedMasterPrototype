@@ -1221,12 +1221,12 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
   const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
   return (
     <>
-      <section className="sportsBreadthSection" aria-label="Featured sports markets">
+      <section className="sportsBreadthSection" aria-labelledby="featured-sports-title">
+        <div className="breadthFeature__head">
+          <div><h2 id="featured-sports-title">Sports markets</h2><p>Pick a matchup, find your angle, and build your entry.</p></div>
+          <button onClick={onOpenSports}>Explore sports <span aria-hidden="true">→</span></button>
+        </div>
         <article className="breadthFeature breadthFeature--sports">
-          <div className="breadthFeature__head">
-            <div><h2>Sports markets</h2><p>Pick a matchup, find your angle, and build your entry.</p></div>
-            <button onClick={onOpenSports}>Explore sports <span aria-hidden="true">→</span></button>
-          </div>
           <div className="sportsPreviewList">
             {featuredGames.map((game) => {
               const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
