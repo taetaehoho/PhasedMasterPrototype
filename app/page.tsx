@@ -72,6 +72,7 @@ type DetailMarket = {
   closes: string;
   volume: string;
   identity?: { symbol: string; name: string; color: string };
+  image?: { src: string; alt: string };
   contracts: BinaryContract[];
   rules: string[];
   context: string;
@@ -202,6 +203,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "A year-end call on the couple’s next birth announcement.",
     closes: "Dec 31 · 11:59 PM CT",
     volume: "$730K volume",
+    image: { src: "/assets/markets/baby-clothes-unsplash.jpg", alt: "Baby clothes and shoes arranged on a blanket" },
     contracts: [{ id: "bieber-boy", label: "Next child is a boy", chance: 57, yes: 1.74, no: 2.06, volume: "$730K" }],
     rules: ["Resolves Yes if Justin and Hailey Bieber publicly confirm the birth of a boy before the deadline.", "Pregnancy announcements alone do not qualify.", "Credible reporting must be confirmed by the family or a representative."],
     context: "The market closes at year-end unless a qualifying birth is confirmed sooner.",
@@ -215,6 +217,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "Eight films are chasing at least one win on ceremony night.",
     closes: "Mar 8 · 7:00 PM CT",
     volume: "$2.2M volume",
+    image: { src: "/assets/markets/cinema-unsplash.jpg", alt: "Empty cinema with rows of red seats" },
     contracts: ["North Star", "Afterlight", "Second City", "High Water", "Summer House", "The Crossing", "Red Clay", "Open Road"].map((label, index) => ({ id: `award-${index + 1}`, label, chance: 58 - index * 5, yes: 1.72 + index * .18, no: 2.12 - index * .08, volume: `$${420 - index * 32}K` })),
     rules: ["Each film resolves Yes if it wins at least one competitive award during the official ceremony.", "Honorary awards do not qualify."],
     context: "More than one film can win on ceremony night.",
@@ -228,6 +231,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "Chicago’s September record is 101°F. Will this year beat it?",
     closes: "Sep 30 · 11:59 PM CT",
     volume: "$164K volume",
+    image: { src: "/assets/markets/chicago-sun-unsplash.jpg", alt: "Chicago skyline in warm morning light" },
     contracts: [{ id: "chi-heat", label: "New September heat record", chance: 34, yes: 2.94, no: 1.52, volume: "$164K" }],
     rules: ["Resolves from the official climate report for Chicago O’Hare International Airport.", "Ties do not count as a new record."],
     context: "The current record is 101°F.",
@@ -1281,6 +1285,9 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
 }
 
 function DetailIdentity({ market }: { market: DetailMarket }) {
+  if (market.image) {
+    return <img className="detailIdentity detailIdentity--image" src={market.image.src} alt={market.image.alt} loading="lazy" />;
+  }
   if (market.identity) {
     return <span className="detailIdentity" style={{ backgroundColor: market.identity.color }}>{market.identity.symbol}</span>;
   }

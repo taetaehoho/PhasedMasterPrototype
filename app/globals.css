@@ -1352,12 +1352,15 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: center;
   flex: none;
+  overflow: hidden;
   border-radius: var(--radius-16);
   color: var(--color-text-inverse);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: -.03em;
 }
+
+.detailIdentity--image { object-fit: cover; }
 
 .detailIdentity--mention { background: var(--color-brand-active); color: var(--color-text-primary); font-family: var(--font-brand); font-size: 22px; }
 .detailIdentity--more { background: var(--identity-avatar-placeholder-bg); color: var(--color-text-primary); }
