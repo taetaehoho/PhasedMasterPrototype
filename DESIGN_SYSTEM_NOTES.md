@@ -19,13 +19,17 @@ Product-specific behavior:
 - The generic category-filter component allows independent subfilter selection. This prototype keeps NFL, NBA, and NHL single-select because one league slate is rendered at a time.
 - NFL is the initial league rather than the generic component’s NBA example because the product brief starts with football while supporting all three leagues.
 - The sports state preserves the existing Markets hierarchy: category filters, a two-column featured area, recent activity, and a full-width market feed. Sports merchandising replaces the content within those established lobby slots rather than replacing the lobby itself.
-- The default Markets state shows the breadth of Crypto, Sports, and a focused set of Mention markets. Crypto and Sports are first-class drill-downs; Mentions remains supporting lobby merchandising because its current depth does not warrant a dedicated destination.
+- The default Markets state shows the breadth of Crypto, Sports, Mentions, and More. Crypto and Sports are richer first-class drill-downs; Mentions and More use lighter filtered collections that preserve breadth without implying the same inventory depth.
 - Sports league filters are contextual second-level controls and appear only after Sports is selected.
 - The desktop entry is contextual. It appears only after a user selects a market or ready-made parlay; mobile uses the established bottom-sheet pattern.
+- Generic market detail supports a single binary contract or a parent market containing 3, 4, 5, or 8 binary contracts. These contracts remain single-entry only: choosing another contract replaces the active trade rather than building a parlay.
+- Sports matchup detail prioritizes team identity and records, followed by major markets, optional ready-made same-game parlays, highlighted player props, and a horizontally scrolling prop-category rail. The page itself scrolls; prop inventory never introduces a nested vertical scrollbar.
+- Resolution rules and market context sit below the primary trading content and state whether Polymarket or Longshot resolves the market.
 
 Documented exception:
 
 - Team palette hex values are content/identity colors limited to team tricode chips. They are not used for Longshot controls, statuses, selections, surfaces, or typography.
 - BTC, ETH, and SOL identity colors come from the existing Markets prototype asset registry. Crypto direction controls use the existing `market-up` and `market-down` design tokens.
+- Sports matchup color bars and team chips use team identity colors only. Selection, action, status, and pricing states continue to use the canonical Longshot tokens.
 
 No custom gradients, decorative card shadows, third-party icon packages, inline SVG UI icons, or unapproved UI-state colors are used.

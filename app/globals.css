@@ -766,12 +766,17 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .cryptoPreviewRow {
+  width: 100%;
   min-height: 76px;
   display: grid;
   grid-template-columns: 40px minmax(130px, 1fr) auto auto auto;
   align-items: center;
   gap: 12px;
   border-top: 1px solid var(--divider);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .cryptoPreviewRow:first-child,
@@ -823,6 +828,7 @@ h1, h2, h3, p { margin: 0; }
 .directionPreview--down { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
 
 .sportsPreviewRow {
+  width: 100%;
   min-height: 112px;
   padding: 14px 0;
   display: grid;
@@ -830,6 +836,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 10px 12px;
   align-items: center;
   border-top: 1px solid var(--divider);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .sportsPreviewPrices {
@@ -868,6 +878,9 @@ h1, h2, h3, p { margin: 0; }
   flex-direction: column;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .mentionMarketCard > span {
@@ -913,12 +926,17 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .mixedMarketRow {
+  width: 100%;
   min-height: 88px;
   padding: 16px 20px;
   display: grid;
   grid-template-columns: 90px minmax(0, 1fr) minmax(250px, 320px);
   align-items: center;
   gap: 16px;
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .mixedMarketRow + .mixedMarketRow { border-top: 1px solid var(--divider); }
@@ -981,6 +999,247 @@ h1, h2, h3, p { margin: 0; }
 
 .cryptoWindows { margin-top: auto; padding-top: 18px; display: flex; gap: 6px; }
 .cryptoWindows span { flex: 1; min-height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-tertiary); font-size: 10px; }
+
+.cryptoMarketOpen {
+  margin-top: 16px;
+  padding: 14px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--divider);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gameCard__open {
+  margin-top: 6px;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detailIdentity {
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--radius-16);
+  color: var(--color-text-inverse);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.detailIdentity--mention { background: var(--color-brand-active); color: var(--color-text-primary); font-family: var(--font-brand); font-size: 22px; }
+.detailIdentity--more { background: var(--identity-avatar-placeholder-bg); color: var(--color-text-primary); }
+
+.collectionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.collectionCard {
+  min-width: 0;
+  min-height: 360px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.collectionCard:hover { background: var(--color-surface-raised); }
+.collectionCard__head { display: flex; align-items: center; gap: 12px; }
+.collectionCard__head > span { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 600; }
+.collectionCard__head small { color: var(--color-text-tertiary); font-size: 10px; font-weight: 400; }
+.collectionCard h3 { margin-top: 24px; font-family: var(--font-brand); font-size: 22px; font-weight: 400; line-height: 29px; }
+.collectionCard > p { margin-top: 10px; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.collectionContractPreview { margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
+.collectionContractPreview > span { min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: var(--radius-12); background: var(--color-surface-subtle); }
+.collectionContractPreview small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 11px; }
+.collectionContractPreview strong { flex: none; font-size: 12px; }
+.collectionCard__foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-text-tertiary); font-size: 11px; }
+.collectionCard__foot strong { color: var(--color-text-primary); }
+
+.detailLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+}
+
+.detailMain,
+.matchupDetail { min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+
+.backButton {
+  align-self: flex-start;
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.backButton:hover { color: var(--color-text-primary); }
+
+.detailHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.detailHeader > div { min-width: 0; }
+.detailHeader > div > span { color: var(--color-text-tertiary); font-size: 12px; }
+.detailHeader h2 { margin-top: 7px; font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
+.detailHeader p { margin-top: 10px; max-width: 720px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.detailMeta { display: flex; flex-wrap: wrap; gap: 8px; }
+.detailMeta span { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; }
+
+.marketSnapshot {
+  min-height: 230px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+
+.marketSnapshot > div:first-child { display: flex; align-items: baseline; gap: 12px; }
+.marketSnapshot > div:first-child > span { color: var(--color-text-tertiary); font-size: 12px; }
+.marketSnapshot > div:first-child > strong { color: var(--color-market-up-content); font-family: var(--font-brand); font-size: 40px; font-weight: 500; }
+.marketSnapshot > div:first-child > small { margin-left: auto; color: var(--color-text-secondary); font-size: 12px; }
+.chanceTrack { height: 12px; margin-top: 32px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
+.chanceTrack span { height: 100%; display: block; border-radius: var(--radius-pill); background: var(--color-market-up-content); }
+.snapshotScale { margin-top: 10px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
+
+.contractSection,
+.rulesSection,
+.relatedMarkets,
+.majorMarkets,
+.matchupPrebuilts,
+.keyProps,
+.allPropsSection { min-width: 0; }
+
+.contractRows { margin-top: 16px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.contractRow { min-height: 92px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(230px, 300px); align-items: center; gap: 16px; }
+.contractRow + .contractRow { border-top: 1px solid var(--divider); }
+.contractCopy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.contractCopy strong { font-family: var(--font-brand); font-size: 15px; font-weight: 400; }
+.contractCopy small { color: var(--color-text-tertiary); font-size: 10px; }
+.contractChance { color: var(--color-text-secondary); font-size: 18px; text-align: right; }
+.contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.contractAction { min-height: 52px; padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: var(--radius-12); font-size: 11px; cursor: pointer; }
+.contractAction--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.contractAction--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.contractAction--selected { outline: 2px solid currentColor; outline-offset: -2px; }
+
+.rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.rulesTabs { padding: 0 24px; display: flex; gap: 24px; border-bottom: 1px solid var(--divider); }
+.rulesTab { min-height: 52px; padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: 13px; cursor: pointer; }
+.rulesTab--active { color: var(--color-text-primary); box-shadow: inset 0 -2px var(--color-text-primary); }
+.rulesContent { padding: 24px; }
+.rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
+.rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: 13px; line-height: 21px; }
+.resolutionSource { margin-top: 24px; padding-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; }
+.resolutionSource strong { color: var(--color-text-primary); }
+
+.relatedMarkets > div:last-child { margin-top: 16px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.relatedMarkets > div:last-child > button { min-height: 76px; padding: 12px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.relatedMarkets > div:last-child > button + button { border-top: 1px solid var(--divider); }
+.relatedMarkets .detailIdentity { width: 40px; height: 40px; border-radius: var(--radius-12); font-size: 9px; }
+.relatedMarkets button > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; }
+.relatedMarkets button strong { font-family: var(--font-brand); font-size: 14px; font-weight: 400; }
+.relatedMarkets button small { color: var(--color-text-tertiary); font-size: 10px; }
+
+.detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); }
+.tradeTicket { min-height: 520px; padding: 24px; display: flex; flex-direction: column; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.tradeTicket header h2 { margin-top: 5px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; line-height: 24px; }
+.tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
+.tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
+.activeContract { margin-top: 24px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: var(--radius-12); background: var(--color-surface-overlay); font-size: 12px; }
+.tradeSideBadge { min-width: 46px; height: 28px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; }
+.tradeSideBadge--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.tradeSideBadge--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.tradeSideTabs { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tradeSideTab { min-height: 48px; border-radius: var(--radius-12); font-size: 12px; cursor: pointer; }
+.tradeSideTab--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.tradeSideTab--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.tradeSideTab--active { outline: 2px solid currentColor; outline-offset: -2px; }
+.tradeStake { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; color: var(--color-text-secondary); font-size: 12px; }
+.tradeStake > span:last-child { height: 52px; padding: 0 14px; display: flex; align-items: center; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); }
+.tradeStake small { color: var(--color-text-tertiary); font-size: 18px; }
+.tradeStake input { min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font-size: 24px; text-align: right; }
+.tradeQuickAdds { margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tradeQuickAdds button { min-height: 34px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 10px; cursor: pointer; }
+.tradePayout { margin-top: 24px; padding: 18px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; border-top: 1px solid var(--divider); }
+.tradePayout span { color: var(--color-text-secondary); font-size: 12px; }
+.tradePayout strong { color: var(--color-text-accent); font-size: 20px; }
+.tradePayout small { grid-column: 1 / -1; color: var(--color-text-tertiary); font-size: 10px; }
+.tradeTicket .primaryButton { margin-top: auto; }
+.tradeRule { margin-top: 12px; display: flex; align-items: flex-start; gap: 6px; color: var(--color-text-tertiary); font-size: 10px; line-height: 15px; }
+.tradeRule img { width: 13px; height: 13px; flex: none; }
+
+.matchupDetailHero { position: relative; min-height: 230px; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.matchupColorBar { height: 8px; display: grid; grid-template-columns: repeat(2, 1fr); }
+.matchupColorBar span { display: block; }
+.matchupDetailHero__content { min-height: 222px; padding: 32px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.matchupDetailHero__content h2 { margin-top: 14px; font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.08; letter-spacing: -1px; }
+.matchupDetailHero__content p { margin-top: 9px; color: var(--color-text-secondary); font-size: 13px; }
+.matchupTeams { display: flex; align-items: center; gap: 16px; }
+.matchupTeams > span { min-width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.matchupTeams strong { font-size: 14px; }
+.matchupTeams small { color: var(--color-text-tertiary); font-size: 11px; }
+.matchupTeams em { color: var(--color-text-tertiary); font-size: 11px; font-style: normal; }
+
+.majorMarkets .marketTableWrap { margin-top: 16px; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.majorMarkets .marketTable { padding-top: 12px; }
+.matchupPrebuiltGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.matchupPrebuiltCard { min-height: 280px; padding: 22px; display: flex; flex-direction: column; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.matchupPrebuiltCard > div:first-child { display: flex; align-items: center; justify-content: space-between; }
+.matchupPrebuiltCard > div:first-child > strong { color: var(--color-text-accent); font-size: 18px; }
+.matchupPrebuiltCard h3 { margin-top: 22px; font-family: var(--font-brand); font-size: 21px; font-weight: 400; }
+.matchupPrebuiltCard > p { margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.matchupPrebuiltCard .evidenceList { margin-top: 20px; }
+.matchupPrebuiltCard > small { margin-top: auto; padding-top: 18px; color: var(--color-text-tertiary); font-size: 10px; }
+
+.featuredPropGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.featuredPropCard { min-width: 0; min-height: 118px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 16px; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.featuredPropCard > div { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.featuredPlayerIdentity { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.featuredPlayerIdentity > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.featuredPlayerIdentity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.featuredPlayerIdentity small { color: var(--color-text-tertiary); font-size: 10px; }
+.propCategoryTag { align-self: flex-start; min-height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 9px; }
+.featuredPropAction { min-height: 64px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer; }
+.featuredPropAction span { font-size: 11px; }
+.featuredPropAction strong { color: var(--color-text-accent); font-size: 14px; }
+.featuredPropAction img { width: 16px; height: 16px; }
+.featuredPropAction--selected { background: var(--color-action-primary-bg); }
+.featuredPropAction:disabled { background: var(--color-action-disabled-bg); color: var(--color-text-disabled); cursor: not-allowed; }
+
+.propCategoryRail { margin: 16px 0; padding-bottom: 4px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.propCategoryTab { min-height: 40px; padding: 0 14px; flex: none; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; cursor: pointer; }
+.propCategoryTab--active { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); font-weight: 600; }
+.matchupPropGrid { margin-top: 4px; }
+.emptyPropCategory { min-height: 160px; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-16); background: var(--color-surface-base); text-align: center; }
+.emptyPropCategory h3 { font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
+.emptyPropCategory p { margin-top: 7px; color: var(--color-text-tertiary); font-size: 11px; }
+
+.mobileTradeBar { display: none; }
 
 .sportsHero {
   display: grid;
@@ -1427,6 +1686,81 @@ h1, h2, h3, p { margin: 0; }
   .mentionMarketCard { min-height: 170px; }
   .cryptoMarketGrid { grid-template-columns: 1fr; }
   .cryptoMarketCard { min-height: 310px; }
+  .collectionGrid { grid-template-columns: 1fr; }
+  .collectionCard { min-height: 310px; }
+
+  .detailLayout { display: block; }
+  .detailTradeRail { display: none; }
+  .detailMain,
+  .matchupDetail { gap: 32px; }
+  .detailHeader { gap: 14px; }
+  .detailHeader h2 { font-size: 32px; }
+  .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
+  .marketSnapshot { min-height: 190px; padding: 22px; }
+  .marketSnapshot > div:first-child { flex-wrap: wrap; }
+  .marketSnapshot > div:first-child > strong { font-size: 34px; }
+  .marketSnapshot > div:first-child > small { width: 100%; margin-left: 0; }
+
+  .contractRow {
+    min-height: 132px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .contractChance { font-size: 16px; }
+  .contractActions { grid-column: 1 / -1; }
+  .rulesTabs,
+  .rulesContent { padding-left: 18px; padding-right: 18px; }
+  .resolutionSource { flex-direction: column; gap: 6px; }
+
+  .matchupDetailHero__content {
+    min-height: 0;
+    padding: 24px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .matchupDetailHero__content h2 { font-size: 32px; }
+  .matchupTeams { width: 100%; justify-content: flex-start; }
+  .matchupPrebuiltGrid,
+  .featuredPropGrid { grid-template-columns: 1fr; }
+  .featuredPropCard { grid-template-columns: minmax(0, 1fr) 116px; }
+  .propCategoryRail {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mobileTradeBar {
+    position: fixed;
+    z-index: 60;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    min-height: 64px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-overlay);
+    color: var(--color-text-primary);
+    text-align: left;
+    cursor: pointer;
+  }
+  .mobileTradeBar > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mobileTradeBar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .mobileTradeBar small { color: var(--color-text-tertiary); font-size: 10px; }
+  .mobileTradeBar > strong { flex: none; color: var(--color-text-accent); font-size: 15px; }
+  .mobileTradeSheet { padding-top: 18px; }
+  .mobileTradeSheet .tradeTicket {
+    min-height: min(620px, calc(92dvh - 18px));
+    max-height: calc(92dvh - 18px);
+    padding: 28px 20px max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-radius: 0;
+    background: var(--color-surface-base);
+  }
 
   .mixedMarketRow {
     min-height: 120px;
@@ -1502,4 +1836,14 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFooter__column { width: 100%; }
   .lobbyFooter__bottom { gap: 12px; }
   .lobbyFooter__bottom span { flex: none; }
+}
+
+@media (max-width: 520px) {
+  .collectionCard { min-height: 290px; }
+  .detailHeader { flex-direction: column; }
+  .contractRow { padding: 14px; }
+  .matchupDetailHero__content { padding: 20px; }
+  .matchupTeams { justify-content: space-between; }
+  .featuredPropCard { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; }
+  .featuredPropAction { min-height: 58px; }
 }

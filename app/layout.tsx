@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Markets · Longshot",
-  description: "Explore crypto, sports, and featured mention markets across the Longshot Markets lobby.",
+  description: "Explore crypto, sports, mention, and more markets across the Longshot Markets lobby.",
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
 };
 

@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 type ViewId = "games" | "props";
-type MarketSection = "all" | "crypto" | "sports";
+type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
+type DetailCategory = "Crypto" | "Mention" | "More";
+type TradeSide = "yes" | "no";
 
 type Team = {
   abbr: string;
@@ -50,6 +52,36 @@ type Prebuilt = {
   popular: string;
 };
 
+type BinaryContract = {
+  id: string;
+  label: string;
+  chance: number;
+  yes: number;
+  no: number;
+  volume: string;
+};
+
+type DetailMarket = {
+  id: string;
+  category: DetailCategory;
+  topic: string;
+  title: string;
+  description: string;
+  closes: string;
+  volume: string;
+  identity?: { symbol: string; name: string; color: string };
+  contracts: BinaryContract[];
+  rules: string[];
+  context: string;
+  resolutionSource: "Polymarket" | "Longshot";
+};
+
+type TradeSelection = {
+  marketId: string;
+  contractId: string;
+  side: TradeSide;
+};
+
 const CRYPTO_ASSETS = [
   { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#ffac00", price: "$68,420", change: "+2.4%", up: 1.76, down: 2.08 },
   { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00c5ff", price: "$3,842", change: "+1.7%", up: 1.82, down: 1.99 },
@@ -57,16 +89,154 @@ const CRYPTO_ASSETS = [
 ];
 
 const MENTION_MARKETS = [
-  { id: "fed-inflation", speaker: "Fed press conference", question: "Will “inflation” be mentioned 10 or more times?", yes: 1.86, no: 1.92 },
-  { id: "earnings-ai", speaker: "Technology earnings call", question: "Will “artificial intelligence” be mentioned?", yes: 1.54, no: 2.42 },
-  { id: "mayor-transit", speaker: "City policy address", question: "Will the mayor mention public transit?", yes: 2.12, no: 1.71 },
+  { id: "mention-fed-inflation", speaker: "Fed press conference", question: "Will “inflation” be mentioned 10 or more times?", yes: 1.86, no: 1.92 },
+  { id: "mention-earnings-words", speaker: "Technology earnings call", question: "Which topics will be mentioned?", yes: 1.54, no: 2.42 },
+  { id: "mention-mayor-transit", speaker: "City policy address", question: "Will the mayor mention public transit?", yes: 2.12, no: 1.71 },
 ];
 
 const MIXED_MARKETS = [
-  { id: "mix-btc", category: "Crypto", title: "Bitcoin above $70,000 at Friday’s close", meta: "Locks Friday · 3:00 PM CT", left: "Yes 2.24x", right: "No 1.68x" },
-  { id: "mix-nfl", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x" },
-  { id: "mix-mention", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x" },
-  { id: "mix-eth", category: "Crypto", title: "Ethereum price up in the next 15 minutes", meta: "Rolling window", left: "Up 1.82x", right: "Down 1.99x" },
+  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: "Above $70K", right: "Above $80K" },
+  { id: "sports-kc-buf", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x" },
+  { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x" },
+  { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: "Yes 1.74x", right: "No 2.06x" },
+];
+
+const DETAIL_MARKETS: DetailMarket[] = [
+  {
+    id: "crypto-btc-targets",
+    category: "Crypto",
+    topic: "Bitcoin",
+    title: "What price will Bitcoin hit in June?",
+    description: "Trade each price threshold as an independent Yes or No contract.",
+    closes: "Jun 30 · 11:59 PM CT",
+    volume: "$8.4M volume",
+    identity: { symbol: "BTC", name: "Bitcoin", color: "#ffac00" },
+    contracts: [
+      { id: "btc-60", label: "Above $60,000", chance: 78, yes: 1.28, no: 4.2, volume: "$2.1M" },
+      { id: "btc-65", label: "Above $65,000", chance: 64, yes: 1.56, no: 2.78, volume: "$1.9M" },
+      { id: "btc-70", label: "Above $70,000", chance: 49, yes: 2.04, no: 1.96, volume: "$2.4M" },
+      { id: "btc-75", label: "Above $75,000", chance: 31, yes: 3.22, no: 1.45, volume: "$1.2M" },
+      { id: "btc-80", label: "Above $80,000", chance: 18, yes: 5.56, no: 1.22, volume: "$820K" },
+    ],
+    rules: [
+      "Each threshold resolves independently based on the highest published BTC/USD spot price during June.",
+      "A contract resolves Yes if the qualifying price equals or exceeds its threshold before the deadline.",
+      "Temporary exchange outages do not invalidate prices confirmed by another approved source.",
+    ],
+    context: "This market groups several Bitcoin price targets under one parent question. Selecting another target switches the active trade; contracts cannot be combined into a parlay.",
+    resolutionSource: "Polymarket",
+  },
+  {
+    id: "crypto-eth-price",
+    category: "Crypto",
+    topic: "Ethereum",
+    title: "Will Ethereum close above $4,000 on Friday?",
+    description: "A single binary market based on the Friday closing reference price.",
+    closes: "Friday · 3:00 PM CT",
+    volume: "$1.8M volume",
+    identity: { symbol: "ETH", name: "Ethereum", color: "#00c5ff" },
+    contracts: [{ id: "eth-4000", label: "Ethereum above $4,000", chance: 57, yes: 1.75, no: 2.33, volume: "$1.8M" }],
+    rules: ["Resolves Yes when the approved ETH/USD reference price is above $4,000 at the stated close.", "A price equal to $4,000 resolves No."],
+    context: "Ethereum has traded within 5% of the threshold during the current week.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "crypto-sol-price",
+    category: "Crypto",
+    topic: "Solana",
+    title: "Will Solana trade above $200 this month?",
+    description: "A single binary monthly price market.",
+    closes: "Jul 31 · 11:59 PM CT",
+    volume: "$940K volume",
+    identity: { symbol: "SOL", name: "Solana", color: "#c248ff" },
+    contracts: [{ id: "sol-200", label: "Solana above $200", chance: 42, yes: 2.38, no: 1.72, volume: "$940K" }],
+    rules: ["Resolves Yes if an approved SOL/USD spot source records a trade above $200 before the deadline."],
+    context: "The threshold sits above the current monthly high.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "mention-fed-inflation",
+    category: "Mention",
+    topic: "Fed press conference",
+    title: "Will “inflation” be mentioned 10 or more times?",
+    description: "Count qualifying uses during the scheduled press conference.",
+    closes: "Sep 17 · 1:00 PM CT",
+    volume: "$420K volume",
+    contracts: [{ id: "fed-inflation-10", label: "10 or more mentions", chance: 54, yes: 1.86, no: 1.92, volume: "$420K" }],
+    rules: ["Count spoken uses of “inflation” by the Fed chair during the official press conference.", "Prepared remarks and the question-and-answer period both qualify.", "Third-party introductions and rebroadcast commentary do not qualify."],
+    context: "The word was used 12 times in the previous scheduled press conference.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "mention-earnings-words",
+    category: "Mention",
+    topic: "Technology earnings call",
+    title: "Which topics will be mentioned?",
+    description: "Four independent contracts tied to the same scheduled call.",
+    closes: "Aug 6 · 4:30 PM CT",
+    volume: "$610K volume",
+    contracts: [
+      { id: "earn-ai", label: "Artificial intelligence", chance: 78, yes: 1.28, no: 4.55, volume: "$280K" },
+      { id: "earn-china", label: "China", chance: 46, yes: 2.17, no: 1.85, volume: "$120K" },
+      { id: "earn-jobs", label: "Jobs or hiring", chance: 39, yes: 2.56, no: 1.64, volume: "$98K" },
+      { id: "earn-tariff", label: "Tariffs", chance: 24, yes: 4.17, no: 1.32, volume: "$112K" },
+    ],
+    rules: ["Each topic resolves independently from the official earnings-call transcript.", "Plural, possessive, and commonly accepted abbreviations qualify where specified."],
+    context: "Topic markets provide separate positions rather than a combined entry.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "mention-mayor-transit",
+    category: "Mention",
+    topic: "City policy address",
+    title: "Will the mayor mention public transit?",
+    description: "A single mention market for the scheduled address.",
+    closes: "Aug 12 · 10:00 AM CT",
+    volume: "$86K volume",
+    contracts: [{ id: "mayor-transit", label: "Public transit mentioned", chance: 47, yes: 2.12, no: 1.71, volume: "$86K" }],
+    rules: ["Resolves Yes if “public transit,” “mass transit,” or a named city transit agency is spoken during the address."],
+    context: "Transportation is one of the announced policy themes.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "more-bieber-baby",
+    category: "More",
+    topic: "Culture",
+    title: "Will Justin Bieber’s next child be a boy?",
+    description: "A single Yes or No market based on a confirmed birth announcement.",
+    closes: "Dec 31 · 11:59 PM CT",
+    volume: "$730K volume",
+    contracts: [{ id: "bieber-boy", label: "Next child is a boy", chance: 57, yes: 1.74, no: 2.06, volume: "$730K" }],
+    rules: ["Resolves Yes if Justin and Hailey Bieber publicly confirm the birth of a boy before the deadline.", "Pregnancy announcements alone do not qualify.", "Credible reporting must be confirmed by the family or a representative."],
+    context: "This is a generic culture market and is not eligible for parlays.",
+    resolutionSource: "Polymarket",
+  },
+  {
+    id: "more-awards-winners",
+    category: "More",
+    topic: "Culture",
+    title: "Which films will win an award?",
+    description: "Eight independent Yes or No contracts for the ceremony.",
+    closes: "Mar 8 · 7:00 PM CT",
+    volume: "$2.2M volume",
+    contracts: ["North Star", "Afterlight", "Second City", "High Water", "Summer House", "The Crossing", "Red Clay", "Open Road"].map((label, index) => ({ id: `award-${index + 1}`, label, chance: 58 - index * 5, yes: 1.72 + index * .18, no: 2.12 - index * .08, volume: `$${420 - index * 32}K` })),
+    rules: ["Each film resolves Yes if it wins at least one competitive award during the official ceremony.", "Honorary awards do not qualify."],
+    context: "All eight contracts share the same event but remain standalone trades.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "more-city-record",
+    category: "More",
+    topic: "Weather",
+    title: "Will Chicago set a new September heat record?",
+    description: "A single binary weather market.",
+    closes: "Sep 30 · 11:59 PM CT",
+    volume: "$164K volume",
+    contracts: [{ id: "chi-heat", label: "New September heat record", chance: 34, yes: 2.94, no: 1.52, volume: "$164K" }],
+    rules: ["Resolves from the official climate report for Chicago O’Hare International Airport.", "Ties do not count as a new record."],
+    context: "The current record is 101°F.",
+    resolutionSource: "Longshot",
+  },
 ];
 
 const TEAM: Record<string, Team> = {
@@ -417,6 +587,13 @@ export default function Home() {
   const [league, setLeague] = useState<LeagueId>("NFL");
   const [view, setView] = useState<ViewId>("games");
   const [cryptoPick, setCryptoPick] = useState<string | null>(null);
+  const [detailMarketId, setDetailMarketId] = useState<string | null>(null);
+  const [sportsDetailGameId, setSportsDetailGameId] = useState<string | null>(null);
+  const [tradeSelection, setTradeSelection] = useState<TradeSelection | null>(null);
+  const [tradeStake, setTradeStake] = useState(10);
+  const [mobileTradeOpen, setMobileTradeOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState<"rules" | "context">("rules");
+  const [propCategory, setPropCategory] = useState("Popular");
   const [slip, setSlip] = useState<Selection[]>([]);
   const [expanded, setExpanded] = useState<string | null>("kc-buf");
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
@@ -427,6 +604,10 @@ export default function Home() {
   const [submitted, setSubmitted] = useState(false);
 
   const games = useMemo(() => GAMES.filter((game) => game.league === league), [league]);
+  const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
+  const sportsDetailGame = GAMES.find((game) => game.id === sportsDetailGameId);
+  const tradeContract = detailMarket?.contracts.find((contract) => contract.id === tradeSelection?.contractId);
+  const tradeMultiplier = tradeContract && tradeSelection ? tradeContract[tradeSelection.side] : 0;
   const slipGame = GAMES.find((game) => game.id === slip[0]?.gameId);
   const slipMultiplier = multiplierFor(slip);
   const payout = Math.round(stake * slipMultiplier * 100) / 100;
@@ -499,7 +680,40 @@ export default function Home() {
   const selectMarketSection = (section: MarketSection) => {
     if (section !== "sports") clearEntry();
     setPendingSelection(null);
+    setDetailMarketId(null);
+    setSportsDetailGameId(null);
+    setTradeSelection(null);
+    setMobileTradeOpen(false);
     setMarketSection(section);
+  };
+
+  const openDetailMarket = (id: string) => {
+    const market = DETAIL_MARKETS.find((item) => item.id === id);
+    if (!market) return;
+    clearEntry();
+    setMarketSection(market.category === "Crypto" ? "crypto" : market.category === "Mention" ? "mentions" : "more");
+    setSportsDetailGameId(null);
+    setDetailMarketId(id);
+    setTradeSelection(null);
+    setMobileTradeOpen(false);
+    setDetailTab("rules");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openSportsDetail = (game: Game) => {
+    setMarketSection("sports");
+    setLeague(game.league);
+    setDetailMarketId(null);
+    setSportsDetailGameId(game.id);
+    setTradeSelection(null);
+    setPropCategory("Popular");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const chooseTrade = (marketId: string, contractId: string, side: TradeSide) => {
+    clearEntry();
+    setTradeSelection({ marketId, contractId, side });
+    if (window.innerWidth <= 900) setMobileTradeOpen(true);
   };
 
   return (
@@ -536,7 +750,7 @@ export default function Home() {
       </header>
 
       <main className="page lobbyPage">
-        <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "crypto" ? "Crypto markets" : "Sports markets"}</h1>
+        <h1 className="srOnly">{marketSection === "all" ? "Markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>
         <div className="marketNavigation" data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
@@ -544,6 +758,8 @@ export default function Home() {
                 ["all", "All markets"],
                 ["crypto", "Crypto"],
                 ["sports", "Sports"],
+                ["mentions", "Mentions"],
+                ["more", "More"],
               ] as [MarketSection, string][]).map(([id, label]) => (
                 <button key={id} role="tab" aria-selected={marketSection === id} className={marketSection === id ? "marketSectionTab marketSectionTab--active" : "marketSectionTab"} onClick={() => selectMarketSection(id)}>{label}</button>
               ))}
@@ -568,10 +784,18 @@ export default function Home() {
           )}
         </div>
 
-        {marketSection === "all" ? (
-          <AllMarketsLobby onOpenCrypto={() => selectMarketSection("crypto")} onOpenSports={() => selectMarketSection("sports")} />
+        {detailMarket ? (
+          <GenericMarketDetail market={detailMarket} selection={tradeSelection} stake={tradeStake} setStake={setTradeStake} detailTab={detailTab} setDetailTab={setDetailTab} onTrade={chooseTrade} onBack={() => { setDetailMarketId(null); setTradeSelection(null); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} />
+        ) : sportsDetailGame ? (
+          <SportsMatchupDetail game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} onBack={() => setSportsDetailGameId(null)} />
+        ) : marketSection === "all" ? (
+          <AllMarketsLobby onOpenCrypto={() => selectMarketSection("crypto")} onOpenSports={() => selectMarketSection("sports")} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} />
         ) : marketSection === "crypto" ? (
-          <CryptoMarketsLobby selected={cryptoPick} onSelect={(id) => setCryptoPick((current) => current === id ? null : id)} />
+          <CryptoMarketsLobby selected={cryptoPick} onSelect={(id) => setCryptoPick((current) => current === id ? null : id)} onOpenMarket={openDetailMarket} />
+        ) : marketSection === "mentions" ? (
+          <MarketCollectionLobby section="mentions" markets={DETAIL_MARKETS.filter((market) => market.category === "Mention")} onOpenMarket={openDetailMarket} />
+        ) : marketSection === "more" ? (
+          <MarketCollectionLobby section="more" markets={DETAIL_MARKETS.filter((market) => market.category === "More")} onOpenMarket={openDetailMarket} />
         ) : <>
         <section className="sportsHero" data-ds-node="4207:96">
           <div className="sportsHeroMain">
@@ -639,7 +863,7 @@ export default function Home() {
                         <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={isLocked(selection)} onSelect={addSelection} />
                       ))}
                     </div>
-                    <button className="compactGame__more" onClick={() => { setExpanded(game.id); document.getElementById("games-title")?.scrollIntoView({ behavior: "smooth" }); }}>View all markets</button>
+                    <button className="compactGame__more" onClick={() => openSportsDetail(game)}>View matchup</button>
                   </article>
                 );
               })}
@@ -674,6 +898,7 @@ export default function Home() {
                       slip={slip}
                       onSelect={addSelection}
                       lockedReason={isLocked}
+                      onOpen={() => openSportsDetail(game)}
                     />
                   ))}
                 </div>
@@ -765,6 +990,25 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {detailMarket && tradeSelection && tradeContract && (
+        <button className="mobileTradeBar" onClick={() => setMobileTradeOpen(true)} aria-label="Open trade ticket">
+          <span className={`tradeSideBadge tradeSideBadge--${tradeSelection.side}`}>{tradeSelection.side === "yes" ? "Yes" : "No"}</span>
+          <span><strong>{tradeContract.label}</strong><small>{tradeMultiplier.toFixed(2)}x · ${tradeStake} pays ~${(tradeStake * tradeMultiplier).toFixed(2)}</small></span>
+          <span aria-hidden="true">↑</span>
+        </button>
+      )}
+
+      {detailMarket && mobileTradeOpen && (
+        <div className="sheetLayer" role="presentation">
+          <button className="sheetScrim" aria-label="Close trade ticket" onClick={() => setMobileTradeOpen(false)} />
+          <div className="mobileSheet mobileTradeSheet" role="dialog" aria-modal="true" aria-label="Trade ticket">
+            <div className="sheetHandle" />
+            <button className="sheetClose" aria-label="Close" onClick={() => setMobileTradeOpen(false)}><img src="/assets/icons/X.svg" alt="" /></button>
+            <TradeTicket market={detailMarket} selection={tradeSelection} stake={tradeStake} setStake={setTradeStake} onTrade={chooseTrade} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -776,6 +1020,7 @@ function GameCard({
   slip,
   onSelect,
   lockedReason,
+  onOpen,
 }: {
   game: Game;
   expanded: boolean;
@@ -783,6 +1028,7 @@ function GameCard({
   slip: Selection[];
   onSelect: (selection: Selection) => void;
   lockedReason: (selection: Selection) => string;
+  onOpen: () => void;
 }) {
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
@@ -794,7 +1040,7 @@ function GameCard({
           <MatchupVisual game={game} />
           <div><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.broadcast}</span></div>
         </div>
-        <div className="gameTime"><strong>{game.time}</strong><span>{game.day}</span></div>
+        <div className="gameTime"><strong>{game.time}</strong><span>{game.day}</span><button className="gameCard__open" onClick={onOpen}>View matchup</button></div>
       </header>
       <div className="marketTableWrap">
         <div className="marketTable">
@@ -954,7 +1200,7 @@ function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[numbe
   return <span className={`assetChip assetChip--${size}`} style={{ backgroundColor: asset.color }} aria-label={asset.name}>{asset.symbol}</span>;
 }
 
-function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => void; onOpenSports: () => void }) {
+function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSportsGame }: { onOpenCrypto: () => void; onOpenSports: () => void; onOpenMarket: (id: string) => void; onOpenSportsGame: (id: string) => void }) {
   const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
   return (
     <>
@@ -972,13 +1218,13 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => v
           </div>
           <div className="cryptoPreviewList">
             {CRYPTO_ASSETS.map((asset) => (
-              <div className="cryptoPreviewRow" key={asset.id}>
+              <button className="cryptoPreviewRow" key={asset.id} onClick={() => onOpenMarket(asset.id === "btc" ? "crypto-btc-targets" : asset.id === "eth" ? "crypto-eth-price" : "crypto-sol-price")}>
                 <AssetChip asset={asset} />
                 <span><strong>{asset.name}</strong><small>{asset.symbol} · Next 5 minutes</small></span>
                 <span className="cryptoPreviewPrice"><strong>{asset.price}</strong><small>{asset.change}</small></span>
                 <span className="directionPreview directionPreview--up">Up {asset.up.toFixed(2)}x</span>
                 <span className="directionPreview directionPreview--down">Down {asset.down.toFixed(2)}x</span>
-              </div>
+              </button>
             ))}
           </div>
         </article>
@@ -992,11 +1238,11 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => v
             {featuredGames.map((game) => {
               const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
               return (
-                <div className="sportsPreviewRow" key={game.id}>
+                <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
                   <MatchupVisual game={game} />
                   <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
                   <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {selection.multiplier.toFixed(2)}x</small>)}</span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -1009,11 +1255,11 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => v
         </div>
         <div className="mentionCardGrid">
           {MENTION_MARKETS.map((market) => (
-            <article className="mentionMarketCard" key={market.id}>
+            <button className="mentionMarketCard" key={market.id} onClick={() => onOpenMarket(market.id)}>
               <span>{market.speaker}</span>
               <h3>{market.question}</h3>
               <div><span>Yes <strong>{market.yes.toFixed(2)}x</strong></span><span>No <strong>{market.no.toFixed(2)}x</strong></span></div>
-            </article>
+            </button>
           ))}
         </div>
       </section>
@@ -1022,11 +1268,11 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => v
         <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2><p>Open markets from across Longshot.</p></div></div>
         <div className="mixedMarketRows">
           {MIXED_MARKETS.map((market) => (
-            <article className="mixedMarketRow" key={market.id}>
+            <button className="mixedMarketRow" key={market.id} onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
               <span className="marketCategoryLabel">{market.category}</span>
               <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
               <span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span>
-            </article>
+            </button>
           ))}
         </div>
       </section>
@@ -1034,7 +1280,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => v
   );
 }
 
-function CryptoMarketsLobby({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: string | null; onSelect: (id: string) => void; onOpenMarket: (id: string) => void }) {
   return (
     <>
       <section className="lobbyIntro" aria-labelledby="crypto-markets-title">
@@ -1055,6 +1301,7 @@ function CryptoMarketsLobby({ selected, onSelect }: { selected: string | null; o
               <button className={`cryptoDirectionButton cryptoDirectionButton--down ${selected === `${asset.id}-down` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-down`} onClick={() => onSelect(`${asset.id}-down`)}><span>Price down</span><strong>{asset.down.toFixed(2)}x</strong></button>
             </div>
             <div className="cryptoWindows"><span>5 min</span><span>10 min</span><span>15 min</span><span>30 min</span></div>
+            <button className="cryptoMarketOpen" onClick={() => onOpenMarket(asset.id === "btc" ? "crypto-btc-targets" : asset.id === "eth" ? "crypto-eth-price" : "crypto-sol-price")}>View market details <span aria-hidden="true">→</span></button>
           </article>
         ))}
       </section>
@@ -1062,11 +1309,162 @@ function CryptoMarketsLobby({ selected, onSelect }: { selected: string | null; o
         <div className="marketListHead"><div><h2 id="more-crypto-title">More crypto markets</h2><p>Longer-duration markets across the same supported assets.</p></div></div>
         <div className="mixedMarketRows">
           {MIXED_MARKETS.filter((market) => market.category === "Crypto").map((market) => (
-            <article className="mixedMarketRow" key={market.id}><span className="marketCategoryLabel">Crypto</span><span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span><span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span></article>
+            <button className="mixedMarketRow" key={market.id} onClick={() => onOpenMarket(market.id)}><span className="marketCategoryLabel">Crypto</span><span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span><span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span></button>
           ))}
         </div>
       </section>
     </>
+  );
+}
+
+function DetailIdentity({ market }: { market: DetailMarket }) {
+  if (market.identity) {
+    return <span className="detailIdentity" style={{ backgroundColor: market.identity.color }}>{market.identity.symbol}</span>;
+  }
+  return <span className={`detailIdentity detailIdentity--${market.category.toLowerCase()}`}>{market.category === "Mention" ? "“”" : "•••"}</span>;
+}
+
+function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "mentions" | "more"; markets: DetailMarket[]; onOpenMarket: (id: string) => void }) {
+  const isMentions = section === "mentions";
+  return (
+    <>
+      <section className="lobbyIntro" aria-labelledby={`${section}-markets-title`}>
+        <p className="eyebrow">Markets</p>
+        <h2 id={`${section}-markets-title`}>{isMentions ? "Mention markets" : "More markets"}</h2>
+        <p>{isMentions ? "Scheduled moments and the words people may—or may not—say." : "Culture, weather, awards, and everything beyond the core verticals."}</p>
+      </section>
+      <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "More"} market collection`}>
+        {markets.map((market) => (
+          <button className="collectionCard" key={market.id} onClick={() => onOpenMarket(market.id)}>
+            <div className="collectionCard__head"><DetailIdentity market={market} /><span>{market.topic}<small>{market.closes}</small></span></div>
+            <h3>{market.title}</h3>
+            <p>{market.description}</p>
+            <div className="collectionContractPreview">
+              {market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{contract.yes.toFixed(2)}x</strong></span>)}
+            </div>
+            <div className="collectionCard__foot"><span>{market.contracts.length === 1 ? "Single Yes/No market" : `${market.contracts.length} Yes/No contracts`}</span><strong>View details →</strong></div>
+          </button>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function GenericMarketDetail({ market, selection, stake, setStake, detailTab, setDetailTab, onTrade, onBack, onOpenRelated }: { market: DetailMarket; selection: TradeSelection | null; stake: number; setStake: (stake: number) => void; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onBack: () => void; onOpenRelated: (id: string) => void }) {
+  const firstContract = market.contracts[0];
+  const related = DETAIL_MARKETS.filter((item) => item.category === market.category && item.id !== market.id).slice(0, 3);
+  return (
+    <div className="detailLayout">
+      <div className="detailMain">
+        <button className="backButton" onClick={onBack}>← Back to {market.category === "Mention" ? "mentions" : market.category.toLowerCase()} markets</button>
+        <header className="detailHeader">
+          <DetailIdentity market={market} />
+          <div><span>{market.category} · {market.topic}</span><h2>{market.title}</h2><p>{market.description}</p></div>
+        </header>
+        <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Single contract" : `${market.contracts.length} independent contracts`}</span></div>
+
+        <section className="marketSnapshot" aria-label="Market snapshot">
+          <div><span>Current chance</span><strong>{firstContract.chance}%</strong><small>{firstContract.label}</small></div>
+          <div className="chanceTrack"><span style={{ width: `${firstContract.chance}%` }} /></div>
+          <div className="snapshotScale"><span>0%</span><span>Market probability</span><span>100%</span></div>
+        </section>
+
+        <section className="contractSection" aria-labelledby="contracts-title">
+          <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Trade this market" : "Choose a contract"}</h2><p>{market.contracts.length === 1 ? "Select one outcome." : "Each contract is traded separately and cannot be parlayed."}</p></div></div>
+          <div className="contractRows">
+            {market.contracts.map((contract) => (
+              <article className="contractRow" key={contract.id}>
+                <span className="contractCopy"><strong>{contract.label}</strong><small>{contract.volume} volume</small></span>
+                <strong className="contractChance">{contract.chance}%</strong>
+                <div className="contractActions">
+                  <button className={`contractAction contractAction--yes ${selection?.contractId === contract.id && selection.side === "yes" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes <strong>{contract.yes.toFixed(2)}x</strong></button>
+                  <button className={`contractAction contractAction--no ${selection?.contractId === contract.id && selection.side === "no" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "no"} onClick={() => onTrade(market.id, contract.id, "no")}>No <strong>{contract.no.toFixed(2)}x</strong></button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="rulesSection" aria-labelledby="rules-title">
+          <div className="rulesTabs" role="tablist" aria-label="Market information">
+            <button role="tab" aria-selected={detailTab === "rules"} className={detailTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => setDetailTab("rules")}>Rules</button>
+            <button role="tab" aria-selected={detailTab === "context"} className={detailTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => setDetailTab("context")}>Market context</button>
+          </div>
+          {detailTab === "rules" ? <div className="rulesContent"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span><strong>{market.resolutionSource}</strong></div></div> : <div className="rulesContent"><h2 id="rules-title">Market context</h2><p>{market.context}</p><p>Displayed prices and volume are illustrative prototype data.</p></div>}
+        </section>
+
+        {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">Related markets</h2><p>Explore more in {market.topic} and {market.category.toLowerCase()}.</p></div></div><div>{related.map((item) => <button key={item.id} onClick={() => onOpenRelated(item.id)}><DetailIdentity market={item} /><span><strong>{item.title}</strong><small>{item.closes}</small></span><span aria-hidden="true">→</span></button>)}</div></section>}
+      </div>
+      <aside className="detailTradeRail" aria-label="Trade ticket"><TradeTicket market={market} selection={selection} stake={stake} setStake={setStake} onTrade={onTrade} /></aside>
+    </div>
+  );
+}
+
+function TradeTicket({ market, selection, stake, setStake, onTrade }: { market: DetailMarket; selection: TradeSelection | null; stake: number; setStake: (stake: number) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void }) {
+  const contract = market.contracts.find((item) => item.id === selection?.contractId);
+  const multiplier = contract && selection ? contract[selection.side] : 0;
+  return (
+    <div className="tradeTicket">
+      <header><p className="eyebrow">Trade</p><h2>{market.title}</h2></header>
+      {!contract || !selection ? <div className="tradeTicketEmpty"><DetailIdentity market={market} /><h3>Select Yes or No</h3><p>Choose one contract to begin. Generic markets cannot be combined into parlays.</p></div> : <>
+        <div className="activeContract"><span>{contract.label}</span><strong className={`tradeSideBadge tradeSideBadge--${selection.side}`}>{selection.side === "yes" ? "Yes" : "No"}</strong></div>
+        <div className="tradeSideTabs"><button className={selection.side === "yes" ? "tradeSideTab tradeSideTab--yes tradeSideTab--active" : "tradeSideTab tradeSideTab--yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes {contract.yes.toFixed(2)}x</button><button className={selection.side === "no" ? "tradeSideTab tradeSideTab--no tradeSideTab--active" : "tradeSideTab tradeSideTab--no"} onClick={() => onTrade(market.id, contract.id, "no")}>No {contract.no.toFixed(2)}x</button></div>
+        <label className="tradeStake"><span>Amount</span><span><small>$</small><input aria-label="Trade amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></span></label>
+        <div className="tradeQuickAdds">{[5, 10, 25, 100].map((amount) => <button key={amount} onClick={() => setStake(stake + amount)}>+${amount}</button>)}</div>
+        <div className="tradePayout"><span>Potential payout</span><strong>${(stake * multiplier).toFixed(2)}</strong><small>{multiplier.toFixed(2)}x multiplier</small></div>
+        <button className="primaryButton" disabled={stake <= 0}>Submit trade</button>
+        <p className="tradeRule"><img src="/assets/icons/LockSimple.svg" alt="" />Selecting another contract replaces this trade. It will not create a parlay.</p>
+      </>}
+    </div>
+  );
+}
+
+function propCategoryFor(selection: Selection, league: LeagueId) {
+  const text = `${selection.group} ${selection.detail}`.toLowerCase();
+  if (league === "NFL") {
+    if (text.includes("pass")) return "Passing";
+    if (text.includes("rush")) return "Rushing";
+    if (text.includes("receiv") || text.includes("reception")) return "Receiving";
+    if (text.includes("touchdown") || text.includes(" td")) return "Touchdowns";
+  }
+  if (league === "NBA") {
+    if (text.includes("rebound")) return "Rebounds";
+    if (text.includes("assist")) return "Assists";
+    if (text.includes("three")) return "Threes";
+    if (text.includes("point")) return "Points";
+  }
+  if (league === "NHL") {
+    if (text.includes("shot")) return "Shots";
+    if (text.includes("goalie") || text.includes("save")) return "Goalie";
+    if (text.includes("goal")) return "Goals";
+    if (text.includes("point") || text.includes("assist")) return "Points";
+  }
+  return "Game props";
+}
+
+function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, onBack }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; onBack: () => void }) {
+  const categories = game.league === "NFL" ? ["Popular", "Passing", "Rushing", "Receiving", "Touchdowns", "Game props"] : game.league === "NBA" ? ["Popular", "Points", "Rebounds", "Assists", "Threes", "Game props"] : ["Popular", "Shots", "Goals", "Points", "Goalie", "Game props"];
+  const filteredProps = category === "Popular" ? game.props : game.props.filter((selection) => propCategoryFor(selection, game.league) === category);
+  const prebuilts = PREBUILTS[game.league].filter((prebuilt) => prebuilt.gameId === game.id);
+  const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
+  const groups = ["moneyline", "spread", "total"];
+  const rows = [game.away, game.home];
+  return (
+    <div className="matchupDetail">
+      <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
+      <header className="matchupDetailHero">
+        <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.away.color }} /><span style={{ backgroundColor: game.home.color }} /></div>
+        <div className="matchupDetailHero__content"><div><span className="prebuiltBadge">Pregame · SGP available</span><h2>{game.away.city} at {game.home.city}</h2><p>{game.broadcast} · {game.day} · {game.time}</p></div><div className="matchupTeams"><span><TeamChip team={game.away} size="lg" /><strong>{game.away.abbr}</strong><small>{game.away.record}</small></span><em>at</em><span><TeamChip team={game.home} size="lg" /><strong>{game.home.abbr}</strong><small>{game.home.record}</small></span></div></div>
+      </header>
+
+      <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2><p>Moneyline, {game.league === "NHL" ? "puck line" : "spread"}, and total.</p></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
+
+      {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>Research-led combinations that can be edited after selection.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><span className="prebuiltBadge">Prebuilt SGP</span><strong>{multiplierFor(legs).toFixed(1)}x</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Tap to add all legs</small></button>; })}</div></section>}
+
+      <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>A focused set of popular players and matchup-relevant lines.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection, index) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong><small>{index % 2 === 0 ? "Popular in this matchup" : "Trending with recent usage"}</small></span></span><span className="propCategoryTag">{propCategoryFor(selection, game.league)}</span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{selection.multiplier.toFixed(2)}x</strong></>}</button></article>)}</div></section>
+
+      <section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2><p>Choose a category to explore the available pregame inventory.</p></div></div><div className="propCategoryRail" role="tablist" aria-label="Prop categories">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={() => setCategory(item)}>{item}</button>)}</div>{filteredProps.length > 0 ? <div className="propGrid matchupPropGrid">{filteredProps.map((selection) => <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />)}</div> : <div className="emptyPropCategory"><h3>More {category.toLowerCase()} props are coming</h3><p>The layout is ready to expand as provider inventory grows.</p></div>}</section>
+    </div>
   );
 }
 
@@ -1101,7 +1499,7 @@ function RecentSportsWins({ league, games }: { league: LeagueId; games: Game[] }
 function LobbyFooter() {
   const columns = [
     { title: "Contests", links: ["Streaks", "Daily BTC", "Outcast"] },
-    { title: "Markets", links: ["Crypto", "Mentions", "Sports"] },
+    { title: "Markets", links: ["Crypto", "Sports", "Mentions", "More"] },
     { title: "Platform", links: ["Portfolio", "Leaderboard", "Vault", "Refer & Earn"] },
   ];
   return (
