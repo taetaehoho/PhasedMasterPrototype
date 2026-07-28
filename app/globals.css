@@ -628,6 +628,360 @@ h1, h2, h3, p { margin: 0; }
   border-top: 0;
 }
 
+.marketNavigation {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--divider);
+}
+
+.marketPrimaryRow {
+  min-height: 64px;
+  padding-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.marketSectionTabs {
+  min-width: 0;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+}
+
+.marketSectionTab {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.marketSectionTab:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
+.marketSectionTab--active { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
+.marketSectionTab--active:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
+
+.sportsSecondaryRow {
+  min-height: 60px;
+  padding: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sportsSecondaryRow > span {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+}
+
+.sportsSecondaryRow .leagueTabs {
+  padding: 4px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+}
+
+.lobbyIntro {
+  max-width: 720px;
+}
+
+.lobbyIntro h2 {
+  margin-top: 8px;
+  font-family: var(--font-brand);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+}
+
+.lobbyIntro > p:last-child {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.breadthHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.breadthFeature {
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+
+.breadthFeature__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.breadthFeature__head h2 {
+  font-family: var(--font-brand);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.breadthFeature__head p {
+  margin-top: 4px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.breadthFeature__head button {
+  flex: none;
+  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cryptoPreviewList,
+.sportsPreviewList {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cryptoPreviewRow {
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 40px minmax(130px, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.cryptoPreviewRow:first-child,
+.sportsPreviewRow:first-child { border-top: 0; }
+
+.assetChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  color: var(--color-text-inverse);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.assetChip--sm { width: 28px; height: 28px; font-size: 8px; }
+.assetChip--md { width: 40px; height: 40px; font-size: 10px; }
+
+.cryptoPreviewRow > span:nth-child(2),
+.sportsPreviewRow > span:nth-child(2),
+.cryptoMarketCard header > div > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cryptoPreviewRow strong,
+.sportsPreviewRow strong { font-size: 13px; }
+.cryptoPreviewRow small,
+.sportsPreviewRow small { color: var(--color-text-tertiary); font-size: 11px; }
+.cryptoPreviewPrice { align-items: flex-end; }
+.cryptoPreviewPrice small { color: var(--color-market-up-content); }
+
+.directionPreview {
+  min-width: 92px;
+  min-height: 42px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-12);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.directionPreview--up { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.directionPreview--down { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+
+.sportsPreviewRow {
+  min-height: 112px;
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+  border-top: 1px solid var(--divider);
+}
+
+.sportsPreviewPrices {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sportsPreviewPrices small {
+  min-height: 40px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+}
+
+.mentionsSection,
+.mixedMarketSection {
+  min-width: 0;
+}
+
+.mentionCardGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mentionMarketCard {
+  min-height: 190px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-16);
+  background: var(--color-surface-base);
+}
+
+.mentionMarketCard > span {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+
+.mentionMarketCard h3 {
+  margin-top: 12px;
+  font-family: var(--font-brand);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 23px;
+}
+
+.mentionMarketCard > div {
+  margin-top: auto;
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mentionMarketCard > div > span {
+  min-height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-12);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.mentionMarketCard > div strong { color: var(--color-text-primary); }
+
+.mixedMarketRows {
+  margin-top: 16px;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+  overflow: hidden;
+}
+
+.mixedMarketRow {
+  min-height: 88px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) minmax(250px, 320px);
+  align-items: center;
+  gap: 16px;
+}
+
+.mixedMarketRow + .mixedMarketRow { border-top: 1px solid var(--divider); }
+.marketCategoryLabel { color: var(--color-text-tertiary); font-size: 11px; }
+.mixedMarketCopy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mixedMarketCopy strong { font-family: var(--font-brand); font-size: 15px; font-weight: 400; }
+.mixedMarketCopy small { color: var(--color-text-tertiary); font-size: 11px; }
+.mixedMarketOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mixedMarketOptions > span { min-height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 12px; }
+
+.cryptoMarketGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cryptoMarketCard {
+  min-width: 0;
+  min-height: 330px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+
+.cryptoMarketCard header,
+.cryptoMarketCard header > div {
+  display: flex;
+  align-items: center;
+}
+
+.cryptoMarketCard header { justify-content: space-between; gap: 16px; }
+.cryptoMarketCard header > div { gap: 12px; }
+.cryptoMarketCard header strong { font-size: 14px; }
+.cryptoMarketCard header small { color: var(--color-text-tertiary); font-size: 11px; }
+.cryptoMarketPrice { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+
+.cryptoWindow {
+  margin-top: 28px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius-12);
+  background: var(--color-surface-overlay);
+}
+
+.cryptoWindow span,
+.cryptoWindow small { color: var(--color-text-tertiary); font-size: 11px; }
+.cryptoWindow strong { font-family: var(--font-brand); font-size: 17px; font-weight: 400; }
+
+.cryptoDirectionGrid { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cryptoDirectionButton { min-height: 62px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-12); cursor: pointer; }
+.cryptoDirectionButton span { font-size: 11px; }
+.cryptoDirectionButton strong { font-size: 14px; }
+.cryptoDirectionButton--up { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.cryptoDirectionButton--down { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.cryptoDirectionButton--selected { outline: 2px solid currentColor; outline-offset: -2px; }
+
+.cryptoWindows { margin-top: auto; padding-top: 18px; display: flex; gap: 6px; }
+.cryptoWindows span { flex: 1; min-height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-tertiary); font-size: 10px; }
+
 .sportsHero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -1024,6 +1378,64 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFilterRow {
     margin: 0 -16px;
     padding: 12px 16px;
+  }
+
+  .marketNavigation {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+
+  .marketPrimaryRow {
+    min-height: 60px;
+    padding: 8px 0 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .marketSectionTabs,
+  .slateFilters {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sportsSecondaryRow {
+    min-height: 54px;
+    padding-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .sportsSecondaryRow .leagueTabs {
+    max-width: calc(100vw - 86px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .lobbyIntro h2 { font-size: 36px; }
+
+  .breadthHero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .breadthFeature { padding: 20px; }
+  .breadthFeature__head { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .cryptoPreviewRow { grid-template-columns: 40px minmax(0, 1fr) auto; }
+  .directionPreview { display: none; }
+  .mentionCardGrid { grid-template-columns: 1fr; }
+  .mentionMarketCard { min-height: 170px; }
+  .cryptoMarketGrid { grid-template-columns: 1fr; }
+  .cryptoMarketCard { min-height: 310px; }
+
+  .mixedMarketRow {
+    min-height: 120px;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .mixedMarketOptions {
+    grid-column: 1 / -1;
   }
 
   .sportsHero {

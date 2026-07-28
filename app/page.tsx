@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 type ViewId = "games" | "props";
+type MarketSection = "all" | "crypto" | "sports";
 
 type Team = {
   abbr: string;
@@ -48,6 +49,25 @@ type Prebuilt = {
   legIds: string[];
   popular: string;
 };
+
+const CRYPTO_ASSETS = [
+  { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#ffac00", price: "$68,420", change: "+2.4%", up: 1.76, down: 2.08 },
+  { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00c5ff", price: "$3,842", change: "+1.7%", up: 1.82, down: 1.99 },
+  { id: "sol", symbol: "SOL", name: "Solana", color: "#c248ff", price: "$184.20", change: "−0.6%", up: 2.04, down: 1.78 },
+];
+
+const MENTION_MARKETS = [
+  { id: "fed-inflation", speaker: "Fed press conference", question: "Will “inflation” be mentioned 10 or more times?", yes: 1.86, no: 1.92 },
+  { id: "earnings-ai", speaker: "Technology earnings call", question: "Will “artificial intelligence” be mentioned?", yes: 1.54, no: 2.42 },
+  { id: "mayor-transit", speaker: "City policy address", question: "Will the mayor mention public transit?", yes: 2.12, no: 1.71 },
+];
+
+const MIXED_MARKETS = [
+  { id: "mix-btc", category: "Crypto", title: "Bitcoin above $70,000 at Friday’s close", meta: "Locks Friday · 3:00 PM CT", left: "Yes 2.24x", right: "No 1.68x" },
+  { id: "mix-nfl", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x" },
+  { id: "mix-mention", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x" },
+  { id: "mix-eth", category: "Crypto", title: "Ethereum price up in the next 15 minutes", meta: "Rolling window", left: "Up 1.82x", right: "Down 1.99x" },
+];
 
 const TEAM: Record<string, Team> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
@@ -393,8 +413,10 @@ function MatchupVisual({ game }: { game: Game }) {
 }
 
 export default function Home() {
+  const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [league, setLeague] = useState<LeagueId>("NFL");
   const [view, setView] = useState<ViewId>("games");
+  const [cryptoPick, setCryptoPick] = useState<string | null>(null);
   const [slip, setSlip] = useState<Selection[]>([]);
   const [expanded, setExpanded] = useState<string | null>("kc-buf");
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
@@ -474,6 +496,12 @@ export default function Home() {
     openEntry();
   };
 
+  const selectMarketSection = (section: MarketSection) => {
+    if (section !== "sports") clearEntry();
+    setPendingSelection(null);
+    setMarketSection(section);
+  };
+
   return (
     <div className="appShell">
       <header className="topNav">
@@ -500,42 +528,51 @@ export default function Home() {
         </div>
         {drawerOpen && (
           <div className="mobileDrawer mobileDrawer--open">
-            {['Home', 'Contests', 'Crypto markets', 'Mentions markets', 'Sports markets', 'Portfolio', 'Vault', 'Leaderboard', 'Refer & Earn', 'Docs'].map((item) => (
-              <button key={item} className={item === "Sports markets" ? "drawerLink drawerLink--active" : "drawerLink"}>{item}</button>
+            {['Home', 'Contests', 'Markets', 'Portfolio', 'Vault', 'Leaderboard', 'Refer & Earn', 'Docs'].map((item) => (
+              <button key={item} className={item === "Markets" ? "drawerLink drawerLink--active" : "drawerLink"}>{item}</button>
             ))}
           </div>
         )}
       </header>
 
       <main className="page lobbyPage">
-        <h1 className="srOnly">Sports markets</h1>
-        <div className="leagueBar lobbyFilterRow">
-          <div className="categoryFilterBar" data-ds-node="2307:443">
-            <div className="sportsFilterGroup" aria-label="Sports league filters">
-              <button className="sportsParent" aria-pressed="true">Sports</button>
+        <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "crypto" ? "Crypto markets" : "Sports markets"}</h1>
+        <div className="marketNavigation" data-ds-node="2307:443">
+          <div className="marketPrimaryRow">
+            <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
+              {([
+                ["all", "All markets"],
+                ["crypto", "Crypto"],
+                ["sports", "Sports"],
+              ] as [MarketSection, string][]).map(([id, label]) => (
+                <button key={id} role="tab" aria-selected={marketSection === id} className={marketSection === id ? "marketSectionTab marketSectionTab--active" : "marketSectionTab"} onClick={() => selectMarketSection(id)}>{label}</button>
+              ))}
+            </div>
+            {marketSection === "sports" && (
+              <div className="slateFilters" aria-label="Slate filters">
+                <button className="slateFilter slateFilter--active">Upcoming</button>
+                <button className="slateFilter">This week</button>
+                <button className="slateFilter">All games</button>
+              </div>
+            )}
+          </div>
+          {marketSection === "sports" && (
+            <div className="sportsSecondaryRow">
+              <span>Leagues</span>
               <div className="leagueTabs" role="tablist" aria-label="Sports leagues">
                 {(["NFL", "NBA", "NHL"] as LeagueId[]).map((item) => (
-                  <button
-                    key={item}
-                    role="tab"
-                    aria-selected={league === item}
-                    className={league === item ? "leagueTab leagueTab--active" : "leagueTab"}
-                    onClick={() => { setLeague(item); setExpanded(GAMES.find((game) => game.league === item)?.id || null); }}
-                  >
-                    {item}
-                  </button>
+                  <button key={item} role="tab" aria-selected={league === item} className={league === item ? "leagueTab leagueTab--active" : "leagueTab"} onClick={() => { setLeague(item); setExpanded(GAMES.find((game) => game.league === item)?.id || null); }}>{item}</button>
                 ))}
               </div>
             </div>
-            <button className="moreTopicsButton" title="Return to the mixed Markets lobby">More topics</button>
-          </div>
-          <div className="slateFilters" aria-label="Slate filters">
-            <button className="slateFilter slateFilter--active">Upcoming</button>
-            <button className="slateFilter">This week</button>
-            <button className="slateFilter">All games</button>
-          </div>
+          )}
         </div>
 
+        {marketSection === "all" ? (
+          <AllMarketsLobby onOpenCrypto={() => selectMarketSection("crypto")} onOpenSports={() => selectMarketSection("sports")} />
+        ) : marketSection === "crypto" ? (
+          <CryptoMarketsLobby selected={cryptoPick} onSelect={(id) => setCryptoPick((current) => current === id ? null : id)} />
+        ) : <>
         <section className="sportsHero" data-ds-node="4207:96">
           <div className="sportsHeroMain">
             <section aria-labelledby="prebuilt-title">
@@ -658,6 +695,7 @@ export default function Home() {
                 </div>
               )}
         </section>
+        </>}
       </main>
 
       <LobbyFooter />
@@ -909,6 +947,126 @@ function Slip({
         <p className="payoutCaption">Profit paid out as withdrawable USDC</p>
       </div>
     </div>
+  );
+}
+
+function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[number]; size?: "sm" | "md" }) {
+  return <span className={`assetChip assetChip--${size}`} style={{ backgroundColor: asset.color }} aria-label={asset.name}>{asset.symbol}</span>;
+}
+
+function AllMarketsLobby({ onOpenCrypto, onOpenSports }: { onOpenCrypto: () => void; onOpenSports: () => void }) {
+  const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
+  return (
+    <>
+      <section className="lobbyIntro" aria-labelledby="markets-lobby-title">
+        <p className="eyebrow">Markets</p>
+        <h2 id="markets-lobby-title">Explore what’s moving</h2>
+        <p>Trade across crypto, sports, and the moments people are talking about.</p>
+      </section>
+
+      <section className="breadthHero" aria-label="Featured market categories">
+        <article className="breadthFeature breadthFeature--crypto">
+          <div className="breadthFeature__head">
+            <div><h2>Crypto markets</h2><p>Short-duration price markets across leading assets.</p></div>
+            <button onClick={onOpenCrypto}>Explore crypto <span aria-hidden="true">→</span></button>
+          </div>
+          <div className="cryptoPreviewList">
+            {CRYPTO_ASSETS.map((asset) => (
+              <div className="cryptoPreviewRow" key={asset.id}>
+                <AssetChip asset={asset} />
+                <span><strong>{asset.name}</strong><small>{asset.symbol} · Next 5 minutes</small></span>
+                <span className="cryptoPreviewPrice"><strong>{asset.price}</strong><small>{asset.change}</small></span>
+                <span className="directionPreview directionPreview--up">Up {asset.up.toFixed(2)}x</span>
+                <span className="directionPreview directionPreview--down">Down {asset.down.toFixed(2)}x</span>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        <article className="breadthFeature breadthFeature--sports">
+          <div className="breadthFeature__head">
+            <div><h2>Sports markets</h2><p>Pregame lines, player props, and editable same-game parlays.</p></div>
+            <button onClick={onOpenSports}>Explore sports <span aria-hidden="true">→</span></button>
+          </div>
+          <div className="sportsPreviewList">
+            {featuredGames.map((game) => {
+              const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
+              return (
+                <div className="sportsPreviewRow" key={game.id}>
+                  <MatchupVisual game={game} />
+                  <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
+                  <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {selection.multiplier.toFixed(2)}x</small>)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </article>
+      </section>
+
+      <section className="mentionsSection" aria-labelledby="featured-mentions-title">
+        <div className="lobbySectionHeader">
+          <div><h2 id="featured-mentions-title">Featured mention markets</h2><p>A focused set of markets tied to scheduled public moments.</p></div>
+        </div>
+        <div className="mentionCardGrid">
+          {MENTION_MARKETS.map((market) => (
+            <article className="mentionMarketCard" key={market.id}>
+              <span>{market.speaker}</span>
+              <h3>{market.question}</h3>
+              <div><span>Yes <strong>{market.yes.toFixed(2)}x</strong></span><span>No <strong>{market.no.toFixed(2)}x</strong></span></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mixedMarketSection" aria-labelledby="browse-markets-title">
+        <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2><p>Open markets from across Longshot.</p></div></div>
+        <div className="mixedMarketRows">
+          {MIXED_MARKETS.map((market) => (
+            <article className="mixedMarketRow" key={market.id}>
+              <span className="marketCategoryLabel">{market.category}</span>
+              <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
+              <span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function CryptoMarketsLobby({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+  return (
+    <>
+      <section className="lobbyIntro" aria-labelledby="crypto-markets-title">
+        <p className="eyebrow">Markets</p>
+        <h2 id="crypto-markets-title">Crypto markets</h2>
+        <p>Choose a price direction and time window for Bitcoin, Ethereum, or Solana.</p>
+      </section>
+      <section className="cryptoMarketGrid" aria-label="Crypto market cards">
+        {CRYPTO_ASSETS.map((asset) => (
+          <article className="cryptoMarketCard" key={asset.id}>
+            <header>
+              <div><AssetChip asset={asset} /><span><strong>{asset.name}</strong><small>{asset.symbol}</small></span></div>
+              <span className="cryptoMarketPrice"><strong>{asset.price}</strong><small>{asset.change} today</small></span>
+            </header>
+            <div className="cryptoWindow"><span>Current window</span><strong>Next 5 minutes</strong><small>Locks in 3:42</small></div>
+            <div className="cryptoDirectionGrid">
+              <button className={`cryptoDirectionButton cryptoDirectionButton--up ${selected === `${asset.id}-up` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-up`} onClick={() => onSelect(`${asset.id}-up`)}><span>Price up</span><strong>{asset.up.toFixed(2)}x</strong></button>
+              <button className={`cryptoDirectionButton cryptoDirectionButton--down ${selected === `${asset.id}-down` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-down`} onClick={() => onSelect(`${asset.id}-down`)}><span>Price down</span><strong>{asset.down.toFixed(2)}x</strong></button>
+            </div>
+            <div className="cryptoWindows"><span>5 min</span><span>10 min</span><span>15 min</span><span>30 min</span></div>
+          </article>
+        ))}
+      </section>
+      <section className="mixedMarketSection" aria-labelledby="more-crypto-title">
+        <div className="marketListHead"><div><h2 id="more-crypto-title">More crypto markets</h2><p>Longer-duration markets across the same supported assets.</p></div></div>
+        <div className="mixedMarketRows">
+          {MIXED_MARKETS.filter((market) => market.category === "Crypto").map((market) => (
+            <article className="mixedMarketRow" key={market.id}><span className="marketCategoryLabel">Crypto</span><span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span><span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span></article>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 
