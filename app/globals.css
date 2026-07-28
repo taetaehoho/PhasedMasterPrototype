@@ -1525,9 +1525,10 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardTeam__copy strong { font-family: var(--font-brand); font-size: clamp(22px, 2.4vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: -.5px; }
 .scoreboardTeam__copy em { color: var(--color-text-secondary); font-size: 13px; font-style: normal; }
 .scoreboardCenter { padding: 12px 24px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 9px; border-left: 1px solid var(--divider); border-right: 1px solid var(--divider); text-align: center; }
-.scoreboardCenter > strong { font-family: var(--font-brand); font-size: 28px; font-weight: 500; }
+.scoreboardCenter > strong { font-family: var(--font-brand); font-size: 30px; font-weight: 500; }
 .scoreboardCenter > span:not(.prebuiltBadge) { color: var(--color-text-primary); font-size: 12px; font-weight: 600; }
-.scoreboardCenter > small { color: var(--color-text-tertiary); font-size: 11px; }
+.scoreboardCenter > small { color: var(--color-text-secondary); font-size: 11px; }
+.scoreboardCenter > em { min-height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-6); background: var(--color-surface-subtle); color: var(--color-text-tertiary); font-size: 10px; font-style: normal; }
 
 .majorMarkets .marketTableWrap { margin-top: 16px; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .majorMarkets .marketTable { padding-top: 12px; }
@@ -2056,7 +2057,6 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardTeam__copy { align-items: center; }
   .scoreboardTeam__copy strong { font-size: 17px; }
   .scoreboardCenter { padding: 8px; }
-  .scoreboardCenter .prebuiltBadge { padding: 0 7px; font-size: 8px; }
   .scoreboardCenter > strong { font-size: 22px; }
   .matchupPrebuiltGrid,
   .featuredPropGrid { grid-template-columns: 1fr; }
@@ -2192,7 +2192,7 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardTeam__copy small { display: none; }
   .scoreboardTeam__copy strong { font-size: 14px; }
   .scoreboardCenter > span:not(.prebuiltBadge) { font-size: 10px; }
-  .scoreboardCenter > small { display: none; }
+  .scoreboardCenter > em { display: none; }
   .featuredPropCard { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; }
   .featuredPropAction { min-height: 58px; }
 }

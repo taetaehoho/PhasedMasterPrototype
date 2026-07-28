@@ -1435,6 +1435,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
   const rows = [game.away, game.home];
+  const favorite = cells("moneyline").reduce<Selection | null>((best, selection) => !best || selection.multiplier < best.multiplier ? selection : best, null);
   return (
     <div className="matchupDetail">
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
@@ -1447,10 +1448,10 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em></span>
           </div>
           <div className="scoreboardCenter">
-            <span className="prebuiltBadge">Pregame · SGP available</span>
-            <strong>vs</strong>
-            <span>{game.day} · {game.time}</span>
-            <small>{game.broadcast}</small>
+            <strong>{game.time}</strong>
+            <span>{game.day}</span>
+            {favorite && <small>{favorite.label} {favorite.multiplier.toFixed(2)}x favorite</small>}
+            <em>{game.broadcast} · SGP available</em>
           </div>
           <div className="scoreboardTeam scoreboardTeam--home">
             <TeamChip team={game.home} size="lg" />
