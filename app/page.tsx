@@ -91,8 +91,8 @@ const CRYPTO_ASSETS = [
 ];
 
 const MIXED_MARKETS = [
-  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: "Above $70K", right: "Above $80K" },
   { id: "sports-kc-buf", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x" },
+  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: "Above $70K", right: "Above $80K" },
   { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x" },
   { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: "Yes 1.74x", right: "No 2.06x" },
 ];
@@ -752,8 +752,8 @@ export default function Home() {
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
               {([
                 ["all", "All markets"],
-                ["crypto", "Crypto"],
                 ["sports", "Sports"],
+                ["crypto", "Crypto"],
                 ["mentions", "Mentions"],
                 ["more", "More"],
               ] as [MarketSection, string][]).map(([id, label]) => (
@@ -1200,11 +1200,6 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
   const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
   return (
     <>
-      <section className="breadthHero" aria-label="Featured market categories">
-        <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
-        <MentionsRail onOpen={() => onOpenMarket("mention-fed-inflation")} />
-      </section>
-
       <section className="sportsBreadthSection" aria-label="Featured sports markets">
         <article className="breadthFeature breadthFeature--sports">
           <div className="breadthFeature__head">
@@ -1224,6 +1219,11 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
             })}
           </div>
         </article>
+      </section>
+
+      <section className="breadthHero" aria-label="Featured market categories">
+        <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
+        <MentionsRail onOpen={() => onOpenMarket("mention-fed-inflation")} />
       </section>
 
       <section className="mixedMarketSection" aria-labelledby="browse-markets-title">

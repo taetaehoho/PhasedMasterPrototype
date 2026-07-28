@@ -606,7 +606,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .lobbyPage {
-  padding: 112px 100px 80px;
+  padding: 96px 100px 80px;
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -619,9 +619,20 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .marketNavigation {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+
+.marketNavigation::after {
+  content: "";
+  position: absolute;
+  right: 50%;
+  bottom: 0;
+  width: 100vw;
   border-bottom: 1px solid var(--divider);
+  transform: translateX(50%);
+  pointer-events: none;
 }
 
 .marketPrimaryRow {
