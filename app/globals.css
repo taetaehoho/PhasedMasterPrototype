@@ -608,7 +608,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .lobbyPage {
-  padding: 96px 100px 80px;
+  padding: var(--nav-height) 100px 80px;
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -1954,7 +1954,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 900px) {
   .lobbyPage {
-    padding: 88px 16px 120px;
+    padding: var(--nav-height-mobile) 16px 120px;
     gap: 32px;
   }
 
