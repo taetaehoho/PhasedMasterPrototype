@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 type ViewId = "games" | "props";
@@ -87,6 +87,12 @@ const CRYPTO_ASSETS = [
   { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00c5ff", price: "$3,842", change: "+1.7%", up: 1.82, down: 1.99 },
   { id: "sol", symbol: "SOL", name: "Solana", color: "#c248ff", price: "$184.20", change: "−0.6%", up: 2.04, down: 1.78 },
 ];
+
+const CRYPTO_SERIES: Record<string, number[]> = {
+  btc: [0.58, 0.52, 0.55, 0.48, 0.51, 0.46, 0.49, 0.43, 0.47, 0.41, 0.45, 0.39, 0.44, 0.48, 0.46, 0.52, 0.49, 0.56, 0.54, 0.59, 0.57, 0.63, 0.61, 0.66, 0.64, 0.69, 0.67, 0.72],
+  eth: [0.38, 0.43, 0.40, 0.47, 0.44, 0.50, 0.48, 0.55, 0.52, 0.58, 0.53, 0.61, 0.57, 0.64, 0.60, 0.66, 0.63, 0.70, 0.65, 0.73, 0.69, 0.76, 0.72, 0.79, 0.75, 0.82, 0.78, 0.84],
+  sol: [0.72, 0.67, 0.70, 0.63, 0.66, 0.58, 0.61, 0.54, 0.57, 0.49, 0.53, 0.46, 0.50, 0.43, 0.47, 0.40, 0.44, 0.48, 0.45, 0.51, 0.49, 0.55, 0.52, 0.58, 0.56, 0.62, 0.60, 0.65],
+};
 
 const MENTION_MARKETS = [
   { id: "mention-fed-inflation", speaker: "Fed press conference", question: "Will “inflation” be mentioned 10 or more times?", yes: 1.86, no: 1.92 },
@@ -1200,6 +1206,115 @@ function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[numbe
   return <span className={`assetChip assetChip--${size}`} style={{ backgroundColor: asset.color }} aria-label={asset.name}>{asset.symbol}</span>;
 }
 
+function CryptoPriceCanvas({ asset, history = false }: { asset: (typeof CRYPTO_ASSETS)[number]; history?: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const top = history ? 34 : rect.height * .23;
+      const bottom = history ? rect.height - 42 : rect.height * .88;
+      const left = 4;
+      const right = history ? rect.width - 12 : rect.width * .72;
+
+      ctx.strokeStyle = "rgba(255,255,255,.05)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i += 1) {
+        const y = top + ((bottom - top) * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(rect.width, y);
+        ctx.stroke();
+      }
+
+      const values = CRYPTO_SERIES[asset.id];
+      ctx.beginPath();
+      values.forEach((value, index) => {
+        const x = left + ((right - left) * index) / (values.length - 1);
+        const y = bottom - value * (bottom - top);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.lineWidth = history ? 2.25 : 1.75;
+      ctx.strokeStyle = asset.color;
+      ctx.stroke();
+
+      const last = values[values.length - 1];
+      const endY = bottom - last * (bottom - top);
+      ctx.beginPath();
+      ctx.arc(right, endY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f5f7fa";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = asset.color;
+      ctx.stroke();
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [asset, history]);
+
+  return <canvas ref={canvasRef} className="cryptoPriceCanvas" aria-label={`${asset.name} price chart`} />;
+}
+
+function LiveCryptoChart({ selected, onSelect, onExplore, title = "Crypto markets" }: { selected: string | null; onSelect: (id: string) => void; onExplore?: () => void; title?: string }) {
+  const [assetId, setAssetId] = useState("btc");
+  const asset = CRYPTO_ASSETS.find((item) => item.id === assetId) || CRYPTO_ASSETS[0];
+  const isUp = selected === `${asset.id}-up`;
+  const isDown = selected === `${asset.id}-down`;
+  return (
+    <section className="liveCryptoModule" aria-label="Live crypto price markets">
+      <div className="liveCryptoHeader">
+        <div><h2>{title}</h2><p>Stack five-minute price windows to build your entry.</p></div>
+        <div className="liveCryptoHeader__actions">
+          <div className="cryptoAssetTabs" role="tablist" aria-label="Crypto asset">
+            {CRYPTO_ASSETS.map((item) => <button key={item.id} role="tab" aria-selected={item.id === asset.id} className={item.id === asset.id ? "cryptoAssetTab cryptoAssetTab--active" : "cryptoAssetTab"} onClick={() => setAssetId(item.id)}><span style={{ backgroundColor: item.color }} />{item.symbol}</button>)}
+          </div>
+          {onExplore && <button className="liveCryptoExplore" onClick={onExplore}>Explore crypto <span aria-hidden="true">→</span></button>}
+        </div>
+      </div>
+      <div className="liveCryptoCard">
+        <div className="liveCryptoStats"><span><AssetChip asset={asset} size="sm" /><strong>{asset.name}</strong></span><span><strong>{asset.price}</strong><small>{asset.change} today</small></span></div>
+        <div className="liveCryptoStage">
+          <CryptoPriceCanvas asset={asset} />
+          <span className="cryptoPastLabel cryptoPastLabel--first">9:55–10:00</span>
+          <span className="cryptoPastLabel cryptoPastLabel--second">10:00–10:05</span>
+          <div className="cryptoLiveWindow">
+            <span className="cryptoLiveTag"><i />Live 10:05–10:10</span>
+            <button className={isUp ? "cryptoChartZone cryptoChartZone--up cryptoChartZone--selected" : "cryptoChartZone cryptoChartZone--up"} aria-pressed={isUp} onClick={() => onSelect(`${asset.id}-up`)}><span>↑</span><strong>{asset.symbol} price up</strong><small>{asset.up.toFixed(2)}x</small></button>
+            <button className={isDown ? "cryptoChartZone cryptoChartZone--down cryptoChartZone--selected" : "cryptoChartZone cryptoChartZone--down"} aria-pressed={isDown} onClick={() => onSelect(`${asset.id}-down`)}><strong>{asset.symbol} price down</strong><small>{asset.down.toFixed(2)}x</small><span>↓</span></button>
+          </div>
+          <div className="cryptoNextWindow"><span>10:10–10:15</span><i>↑</i><i>↓</i></div>
+        </div>
+        <div className="cryptoWindowRail" aria-label="Price windows"><button className="cryptoWindowChip cryptoWindowChip--active"><i />Live</button><button className="cryptoWindowChip">+5 min</button><button className="cryptoWindowChip">+10 min</button><button className="cryptoWindowChip">+15 min</button><button className="cryptoWindowChip">+30 min</button></div>
+      </div>
+    </section>
+  );
+}
+
+function CryptoMarketHistory({ market }: { market: DetailMarket }) {
+  const asset = CRYPTO_ASSETS.find((item) => item.symbol === market.identity?.symbol) || CRYPTO_ASSETS[0];
+  return (
+    <section className="cryptoHistory" aria-label={`${asset.name} price history`}>
+      <div className="cryptoHistory__head"><span><AssetChip asset={asset} size="sm" /><strong>{asset.symbol}</strong><small>{asset.price}</small></span><span className="cryptoHistory__change">{asset.change}</span></div>
+      <div className="cryptoHistory__stage"><CryptoPriceCanvas asset={asset} history /><span className="cryptoHistory__price" style={{ backgroundColor: asset.color }}>{asset.price}</span><div className="cryptoHistory__dates"><span>May 1</span><span>May 15</span><span>Jun 1</span><span>Jun 15</span><span>Now</span></div></div>
+      <div className="cryptoHistory__periods"><button>1H</button><button>6H</button><button>1D</button><button>1W</button><button className="cryptoHistory__period--active">1M</button><button>All</button></div>
+    </section>
+  );
+}
+
 function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSportsGame }: { onOpenCrypto: () => void; onOpenSports: () => void; onOpenMarket: (id: string) => void; onOpenSportsGame: (id: string) => void }) {
   const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
   return (
@@ -1212,21 +1327,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
 
       <section className="breadthHero" aria-label="Featured market categories">
         <article className="breadthFeature breadthFeature--crypto">
-          <div className="breadthFeature__head">
-            <div><h2>Crypto markets</h2><p>Short-duration price markets across leading assets.</p></div>
-            <button onClick={onOpenCrypto}>Explore crypto <span aria-hidden="true">→</span></button>
-          </div>
-          <div className="cryptoPreviewList">
-            {CRYPTO_ASSETS.map((asset) => (
-              <button className="cryptoPreviewRow" key={asset.id} onClick={() => onOpenMarket(asset.id === "btc" ? "crypto-btc-targets" : asset.id === "eth" ? "crypto-eth-price" : "crypto-sol-price")}>
-                <AssetChip asset={asset} />
-                <span><strong>{asset.name}</strong><small>{asset.symbol} · Next 5 minutes</small></span>
-                <span className="cryptoPreviewPrice"><strong>{asset.price}</strong><small>{asset.change}</small></span>
-                <span className="directionPreview directionPreview--up">Up {asset.up.toFixed(2)}x</span>
-                <span className="directionPreview directionPreview--down">Down {asset.down.toFixed(2)}x</span>
-              </button>
-            ))}
-          </div>
+          <LiveCryptoChart selected={null} onSelect={onOpenCrypto} onExplore={onOpenCrypto} />
         </article>
 
         <article className="breadthFeature breadthFeature--sports">
@@ -1288,6 +1389,8 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
         <h2 id="crypto-markets-title">Crypto markets</h2>
         <p>Choose a price direction and time window for Bitcoin, Ethereum, or Solana.</p>
       </section>
+      <LiveCryptoChart selected={selected} onSelect={onSelect} title="Live price windows" />
+      <div className="marketListHead"><div><h2>Markets by asset</h2><p>Quick access to current direction markets and longer-duration targets.</p></div></div>
       <section className="cryptoMarketGrid" aria-label="Crypto market cards">
         {CRYPTO_ASSETS.map((asset) => (
           <article className="cryptoMarketCard" key={asset.id}>
@@ -1363,11 +1466,13 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
         </header>
         <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Single contract" : `${market.contracts.length} independent contracts`}</span></div>
 
-        <section className="marketSnapshot" aria-label="Market snapshot">
-          <div><span>Current chance</span><strong>{firstContract.chance}%</strong><small>{firstContract.label}</small></div>
-          <div className="chanceTrack"><span style={{ width: `${firstContract.chance}%` }} /></div>
-          <div className="snapshotScale"><span>0%</span><span>Market probability</span><span>100%</span></div>
-        </section>
+        {market.category === "Crypto" && market.identity ? <CryptoMarketHistory market={market} /> : (
+          <section className="marketSnapshot" aria-label="Market snapshot">
+            <div><span>Current chance</span><strong>{firstContract.chance}%</strong><small>{firstContract.label}</small></div>
+            <div className="chanceTrack"><span style={{ width: `${firstContract.chance}%` }} /></div>
+            <div className="snapshotScale"><span>0%</span><span>Market probability</span><span>100%</span></div>
+          </section>
+        )}
 
         <section className="contractSection" aria-labelledby="contracts-title">
           <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Trade this market" : "Choose a contract"}</h2><p>{market.contracts.length === 1 ? "Select one outcome." : "Each contract is traded separately and cannot be parlayed."}</p></div></div>
