@@ -1426,7 +1426,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
                 </>
               ) : market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{contract.yes.toFixed(2)}x</strong></span>)}
             </div>
-            <div className="collectionCard__foot">{market.contracts.length > 1 ? <span>+{market.contracts.length} more</span> : null}<strong>View details →</strong></div>
+            <div className="collectionCard__foot">{market.contracts.length > 1 ? <span>+{market.contracts.length} more</span> : null}<strong>View details <span aria-hidden="true">→</span></strong></div>
           </button>
         ))}
       </section>
