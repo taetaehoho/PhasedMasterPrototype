@@ -431,16 +431,12 @@ h1, h2, h3, p { margin: 0; }
 
 .gameList, .propSpotlights { display: flex; flex-direction: column; gap: 16px; }
 .gameCard, .propSpotlight { overflow: hidden; border-radius: var(--radius-24); background: var(--surface-base); }
-.gameCard__head, .propSpotlight__head { padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.gameIdentity, .gameIdentity > div, .gameTime, .propSpotlight__head > div { display: flex; align-items: center; }
-.gameIdentity { gap: 12px; }
-.gameIdentity > div, .gameTime { align-items: flex-start; flex-direction: column; gap: 3px; }
-.gameIdentity strong, .gameTime strong { font-size: 14px; }
-.gameIdentity span, .gameTime span, .propSpotlight__head > span { color: var(--text-tertiary); font-size: 12px; }
-.gameTime { text-align: right; align-items: flex-end; }
+.propSpotlight__head { padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.propSpotlight__head > div { display: flex; align-items: center; }
+.propSpotlight__head > span { color: var(--text-tertiary); font-size: 12px; }
 
 .marketTableWrap { overflow-x: auto; scrollbar-width: thin; }
-.marketTable { min-width: 660px; padding: 0 22px 18px; }
+.marketTable { min-width: 660px; padding: 18px 22px; }
 .marketTable__labels, .marketRow { display: grid; grid-template-columns: minmax(190px, 1.2fr) repeat(3, minmax(130px, 1fr)); gap: 8px; align-items: center; }
 .marketTable__labels { height: 30px; color: var(--text-tertiary); font-size: 11px; }
 .marketTable__labels span:not(:first-child) { text-align: center; }
@@ -696,10 +692,7 @@ h1, h2, h3, p { margin: 0; }
 
   .sectionHeading--markets { display: block; }
   .viewTabs { width: max-content; margin-top: 18px; }
-  .gameCard__head { padding: 16px; }
-  .gameIdentity strong { font-size: 13px; }
-  .gameTime strong { font-size: 12px; }
-  .marketTable { min-width: 620px; padding: 0 16px 16px; }
+  .marketTable { min-width: 620px; padding: 16px; }
   .marketTable__labels, .marketRow { grid-template-columns: 180px repeat(3, 135px); }
   .moreMarkets { width: calc(100% - 32px); margin: 0 16px; }
   .inlineProps { padding: 18px 16px; }
@@ -747,10 +740,6 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 520px) {
-  .gameIdentity > div { max-width: 145px; }
-  .gameIdentity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 145px; }
-  .gameTime { max-width: 92px; }
-  .gameTime span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
   .inlineProps__head { align-items: flex-start; flex-direction: column; }
   .dialogActions { flex-direction: column-reverse; }
   .dialogActions .primaryButton, .dialogActions .secondaryButton { width: 100%; }
@@ -1500,16 +1489,6 @@ h1, h2, h3, p { margin: 0; }
   background: transparent;
   color: var(--color-text-primary);
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.gameCard__open {
-  margin-top: 6px;
-  padding: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }

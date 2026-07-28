@@ -1006,7 +1006,6 @@ export default function Home() {
                       slip={slip}
                       onSelect={addSelection}
                       lockedReason={isLocked}
-                      onOpen={() => openSportsDetail(game)}
                     />
                   ))}
                 </div>
@@ -1128,7 +1127,6 @@ function GameCard({
   slip,
   onSelect,
   lockedReason,
-  onOpen,
 }: {
   game: Game;
   expanded: boolean;
@@ -1136,20 +1134,12 @@ function GameCard({
   slip: Selection[];
   onSelect: (selection: Selection) => void;
   lockedReason: (selection: Selection) => string;
-  onOpen: () => void;
 }) {
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
   const rows = [game.away, game.home];
   return (
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
-      <header className="gameCard__head">
-        <div className="gameIdentity">
-          <MatchupVisual game={game} />
-          <div><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.broadcast}</span></div>
-        </div>
-        <div className="gameTime"><strong>{game.time}</strong><span>{game.day}</span><button className="gameCard__open" onClick={onOpen}>View matchup</button></div>
-      </header>
       <div className="marketTableWrap">
         <div className="marketTable">
           <div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>
