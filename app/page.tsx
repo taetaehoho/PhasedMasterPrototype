@@ -1201,7 +1201,6 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
   return (
     <>
       <section className="lobbyIntro" aria-labelledby="markets-lobby-title">
-        <p className="eyebrow">Markets</p>
         <h2 id="markets-lobby-title">Explore what’s moving</h2>
         <p>Trade across crypto, sports, and the moments people are talking about.</p>
       </section>
@@ -1252,7 +1251,6 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
   return (
     <>
       <section className="lobbyIntro" aria-labelledby="crypto-markets-title">
-        <p className="eyebrow">Markets</p>
         <h2 id="crypto-markets-title">Crypto markets</h2>
         <p>Choose a price direction and time window for Bitcoin, Ethereum, or Solana.</p>
       </section>
@@ -1299,7 +1297,6 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
   return (
     <>
       <section className="lobbyIntro" aria-labelledby={`${section}-markets-title`}>
-        <p className="eyebrow">Markets</p>
         <h2 id={`${section}-markets-title`}>{isMentions ? "Mention markets" : "More markets"}</h2>
         <p>{isMentions ? "Scheduled moments and the words people may—or may not—say." : "Culture, weather, awards, and everything beyond the core verticals."}</p>
       </section>
