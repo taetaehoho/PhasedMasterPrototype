@@ -2149,7 +2149,16 @@ h1, h2, h3, p { margin: 0; }
 
   .compactGame { min-height: 248px; }
 
-  .recentWins__grid { grid-template-columns: 1fr; gap: 12px; }
+  .recentWins__grid {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82vw, 340px);
+    grid-template-columns: none;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .marketListHead { display: block; }
   .marketListControls { margin-top: 16px; }
   .sportsMarketList .gameCard,

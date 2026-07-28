@@ -1247,6 +1247,8 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
         <MentionsRail onOpen={() => onOpenMarket("mention-fed-inflation")} />
       </section>
 
+      <RecentSportsWins games={GAMES} />
+
       <section className="mixedMarketSection" aria-labelledby="browse-markets-title">
         <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2></div></div>
         <div className="mixedMarketRows">
