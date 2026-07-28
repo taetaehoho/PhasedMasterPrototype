@@ -635,7 +635,9 @@ h1, h2, h3, p { margin: 0; }
   bottom: 0;
   left: 50%;
   width: 100vw;
-  background: var(--color-surface-canvas);
+  background: var(--surface-canvas-scrolled);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
   transform: translateX(-50%);
   pointer-events: none;
 }
