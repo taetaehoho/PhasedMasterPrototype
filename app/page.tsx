@@ -1200,11 +1200,6 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
   const featuredGames = GAMES.filter((game) => game.league === "NFL").slice(0, 2);
   return (
     <>
-      <section className="lobbyIntro" aria-labelledby="markets-lobby-title">
-        <h2 id="markets-lobby-title">Explore what’s moving</h2>
-        <p>Trade across crypto, sports, and the moments people are talking about.</p>
-      </section>
-
       <section className="breadthHero" aria-label="Featured market categories">
         <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
         <MentionsRail onOpen={() => onOpenMarket("mention-fed-inflation")} />
