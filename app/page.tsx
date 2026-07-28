@@ -103,7 +103,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Crypto",
     topic: "Bitcoin",
     title: "What price will Bitcoin hit in June?",
-    description: "Trade each price threshold as an independent Yes or No contract.",
+    description: "Five price targets. Which ones will Bitcoin reach before June ends?",
     closes: "Jun 30 · 11:59 PM CT",
     volume: "$8.4M volume",
     identity: { symbol: "BTC", name: "Bitcoin", color: "#ffac00" },
@@ -119,7 +119,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       "A contract resolves Yes if the qualifying price equals or exceeds its threshold before the deadline.",
       "Temporary exchange outages do not invalidate prices confirmed by another approved source.",
     ],
-    context: "This market groups several Bitcoin price targets under one parent question. Selecting another target switches the active trade; contracts cannot be combined into a parlay.",
+    context: "Bitcoin is already trading near the middle targets, putting several milestones in play before month-end.",
     resolutionSource: "Polymarket",
   },
   {
@@ -127,7 +127,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Crypto",
     topic: "Ethereum",
     title: "Will Ethereum close above $4,000 on Friday?",
-    description: "A single binary market based on the Friday closing reference price.",
+    description: "Friday’s closing price decides it.",
     closes: "Friday · 3:00 PM CT",
     volume: "$1.8M volume",
     identity: { symbol: "ETH", name: "Ethereum", color: "#00c5ff" },
@@ -141,7 +141,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Crypto",
     topic: "Solana",
     title: "Will Solana trade above $200 this month?",
-    description: "A single binary monthly price market.",
+    description: "One month for Solana to clear $200.",
     closes: "Jul 31 · 11:59 PM CT",
     volume: "$940K volume",
     identity: { symbol: "SOL", name: "Solana", color: "#c248ff" },
@@ -155,7 +155,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Mention",
     topic: "Fed press conference",
     title: "Will “inflation” be mentioned 10 or more times?",
-    description: "Count qualifying uses during the scheduled press conference.",
+    description: "Every qualifying mention in the official press conference counts.",
     closes: "Sep 17 · 1:00 PM CT",
     volume: "$420K volume",
     contracts: [{ id: "fed-inflation-10", label: "10 or more mentions", chance: 54, yes: 1.86, no: 1.92, volume: "$420K" }],
@@ -168,7 +168,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Mention",
     topic: "Technology earnings call",
     title: "Which topics will be mentioned?",
-    description: "Four independent contracts tied to the same scheduled call.",
+    description: "AI, China, hiring, and tariffs are all in play.",
     closes: "Aug 6 · 4:30 PM CT",
     volume: "$610K volume",
     contracts: [
@@ -178,7 +178,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "earn-tariff", label: "Tariffs", chance: 24, yes: 4.17, no: 1.32, volume: "$112K" },
     ],
     rules: ["Each topic resolves independently from the official earnings-call transcript.", "Plural, possessive, and commonly accepted abbreviations qualify where specified."],
-    context: "Topic markets provide separate positions rather than a combined entry.",
+    context: "AI led the previous call, while tariffs and hiring were mentioned less often.",
     resolutionSource: "Longshot",
   },
   {
@@ -186,7 +186,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Mention",
     topic: "City policy address",
     title: "Will the mayor mention public transit?",
-    description: "A single mention market for the scheduled address.",
+    description: "Public transit is one of the address’s announced themes.",
     closes: "Aug 12 · 10:00 AM CT",
     volume: "$86K volume",
     contracts: [{ id: "mayor-transit", label: "Public transit mentioned", chance: 47, yes: 2.12, no: 1.71, volume: "$86K" }],
@@ -199,12 +199,12 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "More",
     topic: "Culture",
     title: "Will Justin Bieber’s next child be a boy?",
-    description: "A single Yes or No market based on a confirmed birth announcement.",
+    description: "A year-end call on the couple’s next birth announcement.",
     closes: "Dec 31 · 11:59 PM CT",
     volume: "$730K volume",
     contracts: [{ id: "bieber-boy", label: "Next child is a boy", chance: 57, yes: 1.74, no: 2.06, volume: "$730K" }],
     rules: ["Resolves Yes if Justin and Hailey Bieber publicly confirm the birth of a boy before the deadline.", "Pregnancy announcements alone do not qualify.", "Credible reporting must be confirmed by the family or a representative."],
-    context: "This is a generic culture market and is not eligible for parlays.",
+    context: "The market closes at year-end unless a qualifying birth is confirmed sooner.",
     resolutionSource: "Polymarket",
   },
   {
@@ -212,12 +212,12 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "More",
     topic: "Culture",
     title: "Which films will win an award?",
-    description: "Eight independent Yes or No contracts for the ceremony.",
+    description: "Eight films are chasing at least one win on ceremony night.",
     closes: "Mar 8 · 7:00 PM CT",
     volume: "$2.2M volume",
     contracts: ["North Star", "Afterlight", "Second City", "High Water", "Summer House", "The Crossing", "Red Clay", "Open Road"].map((label, index) => ({ id: `award-${index + 1}`, label, chance: 58 - index * 5, yes: 1.72 + index * .18, no: 2.12 - index * .08, volume: `$${420 - index * 32}K` })),
     rules: ["Each film resolves Yes if it wins at least one competitive award during the official ceremony.", "Honorary awards do not qualify."],
-    context: "All eight contracts share the same event but remain standalone trades.",
+    context: "More than one film can win on ceremony night.",
     resolutionSource: "Longshot",
   },
   {
@@ -225,7 +225,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "More",
     topic: "Weather",
     title: "Will Chicago set a new September heat record?",
-    description: "A single binary weather market.",
+    description: "Chicago’s September record is 101°F. Will this year beat it?",
     closes: "Sep 30 · 11:59 PM CT",
     volume: "$164K volume",
     contracts: [{ id: "chi-heat", label: "New September heat record", chance: 34, yes: 2.94, no: 1.52, volume: "$164K" }],
@@ -796,9 +796,8 @@ export default function Home() {
               <div className="lobbySectionHeader">
                 <div>
                   <h2 id="prebuilt-title">Ready-made parlays</h2>
-                  <p>Start with a researched single-game entry, then edit any leg.</p>
+                  <p>See why these picks go together, then make them yours.</p>
                 </div>
-                <span>Tap to add all legs</span>
               </div>
               <div className="prebuiltRail">
                 {PREBUILTS[league].map((prebuilt) => {
@@ -838,7 +837,7 @@ export default function Home() {
             <div className="lobbySectionHeader">
               <div>
                 <h2 id="upcoming-title">Upcoming games</h2>
-                <p>Popular prices from the next {league} matchups.</p>
+                <p>The next {league} games and their top lines.</p>
               </div>
             </div>
             <div className="compactGameList">
@@ -870,7 +869,7 @@ export default function Home() {
               <div className="marketListHead">
                 <div>
                   <h2 id="games-title">{league} markets</h2>
-                  <p>Pregame lines and popular player props.</p>
+                  <p>Find the matchup, line, or player you like.</p>
                 </div>
                 <div className="marketListControls">
                   <div className="viewTabs" role="tablist" aria-label="Sports market view">
@@ -974,11 +973,11 @@ export default function Home() {
         <div className="dialogLayer" role="presentation">
           <div className="dialogScrim" />
           <div className="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
-            <h2 id="new-game-title">Start a new game?</h2>
-            <p>Your current selections are from {slipGame?.away.abbr} at {slipGame?.home.abbr}. Sports entries can only contain picks from one matchup.</p>
+            <h2 id="new-game-title">Switch matchups?</h2>
+            <p>Your current picks are for {slipGame?.away.abbr} at {slipGame?.home.abbr}. Switching matchups will clear them.</p>
             <div className="dialogActions">
-              <button className="secondaryButton" onClick={() => setPendingSelection(null)}>Keep current entry</button>
-              <button className="primaryButton" onClick={confirmNewGame}>Clear and start new</button>
+              <button className="secondaryButton" onClick={() => setPendingSelection(null)}>Keep current picks</button>
+              <button className="primaryButton" onClick={confirmNewGame}>Clear and switch</button>
             </div>
           </div>
         </div>
@@ -1058,7 +1057,7 @@ function GameCard({
       </button>
       {expanded && (
         <div className="inlineProps">
-          <div className="inlineProps__head"><strong>Popular player props</strong><span>Illustrative pregame lines</span></div>
+          <div className="inlineProps__head"><strong>Popular player props</strong><span>Most played</span></div>
           <div className="propGrid">
             {game.props.map((selection) => (
               <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />
@@ -1153,7 +1152,7 @@ function Slip({
         <div className="emptySlip">
           <div className="emptyMatchup"><span>KC</span><span>BUF</span></div>
           <h3>Your picks will show here</h3>
-          <p>Add a ready-made parlay or choose markets from one matchup.</p>
+          <p>Add a ready-made parlay or make picks from one matchup.</p>
         </div>
       ) : (
         <>
@@ -1173,7 +1172,7 @@ function Slip({
               </div>
             ))}
           </div>
-          <p className="slipRule"><img src="/assets/icons/LockSimple.svg" alt="" />Only compatible selections from this matchup can be combined. Contradictory or correlated markets are locked.</p>
+          <p className="slipRule"><img src="/assets/icons/LockSimple.svg" alt="" />Some picks can’t be combined when they conflict or are closely related.</p>
         </>
       )}
       <div className="slipFooter">
@@ -1200,7 +1199,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
       <section className="sportsBreadthSection" aria-label="Featured sports markets">
         <article className="breadthFeature breadthFeature--sports">
           <div className="breadthFeature__head">
-            <div><h2>Sports markets</h2><p>Pregame lines, player props, and editable same-game parlays.</p></div>
+            <div><h2>Sports markets</h2><p>Pick a matchup, find your angle, and build your entry.</p></div>
             <button onClick={onOpenSports}>Explore sports <span aria-hidden="true">→</span></button>
           </div>
           <div className="sportsPreviewList">
@@ -1224,7 +1223,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
       </section>
 
       <section className="mixedMarketSection" aria-labelledby="browse-markets-title">
-        <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2><p>Open markets from across Longshot.</p></div></div>
+        <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2></div></div>
         <div className="mixedMarketRows">
           {MIXED_MARKETS.map((market) => (
             <button className="mixedMarketRow" key={market.id} onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
@@ -1244,10 +1243,10 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
     <>
       <section className="lobbyIntro" aria-labelledby="crypto-markets-title">
         <h2 id="crypto-markets-title">Crypto markets</h2>
-        <p>Choose a price direction and time window for Bitcoin, Ethereum, or Solana.</p>
+        <p>Choose a coin, then pick up or down.</p>
       </section>
       <CryptoModule onExplore={() => onOpenMarket("crypto-btc-targets")} onPick={({ assetId, direction }: { assetId: string; direction: "up" | "down" }) => onSelect(`${assetId}-${direction}`)} />
-      <div className="marketListHead"><div><h2>Markets by asset</h2><p>Quick access to current direction markets and longer-duration targets.</p></div></div>
+      <div className="marketListHead"><div><h2>Markets by asset</h2><p>See what’s moving now and what traders think comes next.</p></div></div>
       <section className="cryptoMarketGrid" aria-label="Crypto market cards">
         {CRYPTO_ASSETS.map((asset) => (
           <article className="cryptoMarketCard" key={asset.id}>
@@ -1266,7 +1265,7 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
         ))}
       </section>
       <section className="mixedMarketSection" aria-labelledby="more-crypto-title">
-        <div className="marketListHead"><div><h2 id="more-crypto-title">More crypto markets</h2><p>Longer-duration markets across the same supported assets.</p></div></div>
+        <div className="marketListHead"><div><h2 id="more-crypto-title">More crypto markets</h2><p>Price targets beyond the next few minutes.</p></div></div>
         <div className="mixedMarketRows">
           {MIXED_MARKETS.filter((market) => market.category === "Crypto").map((market) => (
             <button className="mixedMarketRow" key={market.id} onClick={() => onOpenMarket(market.id)}><span className="marketCategoryLabel">Crypto</span><span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span><span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span></button>
@@ -1301,7 +1300,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
             <div className="collectionContractPreview">
               {market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{contract.yes.toFixed(2)}x</strong></span>)}
             </div>
-            <div className="collectionCard__foot"><span>{market.contracts.length === 1 ? "Single Yes/No market" : `${market.contracts.length} Yes/No contracts`}</span><strong>View details →</strong></div>
+            <div className="collectionCard__foot"><span>{market.contracts.length === 1 ? "Yes or No" : `${market.contracts.length} choices`}</span><strong>View details →</strong></div>
           </button>
         ))}
       </section>
@@ -1320,7 +1319,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
           <DetailIdentity market={market} />
           <div><span>{market.category} · {market.topic}</span><h2>{market.title}</h2><p>{market.description}</p></div>
         </header>
-        <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Single contract" : `${market.contracts.length} independent contracts`}</span></div>
+        <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Yes or No" : `${market.contracts.length} choices`}</span></div>
 
         <section className="marketSnapshot" aria-label="Market snapshot">
           <div><span>Current chance</span><strong>{firstContract.chance}%</strong><small>{firstContract.label}</small></div>
@@ -1329,7 +1328,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
         </section>
 
         <section className="contractSection" aria-labelledby="contracts-title">
-          <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Trade this market" : "Choose a contract"}</h2><p>{market.contracts.length === 1 ? "Select one outcome." : "Each contract is traded separately and cannot be parlayed."}</p></div></div>
+          <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Make your pick" : "Choose an answer"}</h2><p>{market.contracts.length === 1 ? "Yes or No?" : "Pick one answer at a time."}</p></div></div>
           <div className="contractRows">
             {market.contracts.map((contract) => (
               <article className="contractRow" key={contract.id}>
@@ -1349,7 +1348,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
             <button role="tab" aria-selected={detailTab === "rules"} className={detailTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => setDetailTab("rules")}>Rules</button>
             <button role="tab" aria-selected={detailTab === "context"} className={detailTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => setDetailTab("context")}>Market context</button>
           </div>
-          {detailTab === "rules" ? <div className="rulesContent"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span><strong>{market.resolutionSource}</strong></div></div> : <div className="rulesContent"><h2 id="rules-title">Market context</h2><p>{market.context}</p><p>Displayed prices and volume are illustrative prototype data.</p></div>}
+          {detailTab === "rules" ? <div className="rulesContent"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span><strong>{market.resolutionSource}</strong></div></div> : <div className="rulesContent"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
         </section>
 
         {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">Related markets</h2><p>Explore more in {market.topic} and {market.category.toLowerCase()}.</p></div></div><div>{related.map((item) => <button key={item.id} onClick={() => onOpenRelated(item.id)}><DetailIdentity market={item} /><span><strong>{item.title}</strong><small>{item.closes}</small></span><span aria-hidden="true">→</span></button>)}</div></section>}
@@ -1365,14 +1364,14 @@ function TradeTicket({ market, selection, stake, setStake, onTrade }: { market: 
   return (
     <div className="tradeTicket">
       <header><h2>{market.title}</h2></header>
-      {!contract || !selection ? <div className="tradeTicketEmpty"><DetailIdentity market={market} /><h3>Select Yes or No</h3><p>Choose one contract to begin. Generic markets cannot be combined into parlays.</p></div> : <>
+      {!contract || !selection ? <div className="tradeTicketEmpty"><DetailIdentity market={market} /><h3>Select Yes or No</h3><p>Choose an answer, then make your pick. One answer at a time.</p></div> : <>
         <div className="activeContract"><span>{contract.label}</span><strong className={`tradeSideBadge tradeSideBadge--${selection.side}`}>{selection.side === "yes" ? "Yes" : "No"}</strong></div>
         <div className="tradeSideTabs"><button className={selection.side === "yes" ? "tradeSideTab tradeSideTab--yes tradeSideTab--active" : "tradeSideTab tradeSideTab--yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes {contract.yes.toFixed(2)}x</button><button className={selection.side === "no" ? "tradeSideTab tradeSideTab--no tradeSideTab--active" : "tradeSideTab tradeSideTab--no"} onClick={() => onTrade(market.id, contract.id, "no")}>No {contract.no.toFixed(2)}x</button></div>
         <label className="tradeStake"><span>Amount</span><span><small>$</small><input aria-label="Trade amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></span></label>
         <div className="tradeQuickAdds">{[5, 10, 25, 100].map((amount) => <button key={amount} onClick={() => setStake(stake + amount)}>+${amount}</button>)}</div>
         <div className="tradePayout"><span>Potential payout</span><strong>${(stake * multiplier).toFixed(2)}</strong><small>{multiplier.toFixed(2)}x multiplier</small></div>
         <button className="primaryButton" disabled={stake <= 0}>Submit trade</button>
-        <p className="tradeRule"><img src="/assets/icons/LockSimple.svg" alt="" />Selecting another contract replaces this trade. It will not create a parlay.</p>
+        <p className="tradeRule"><img src="/assets/icons/LockSimple.svg" alt="" />Choosing another answer replaces this one.</p>
       </>}
     </div>
   );
@@ -1416,13 +1415,13 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
         <div className="matchupDetailHero__content"><div><span className="prebuiltBadge">Pregame · SGP available</span><h2>{game.away.city} at {game.home.city}</h2><p>{game.broadcast} · {game.day} · {game.time}</p></div><div className="matchupTeams"><span><TeamChip team={game.away} size="lg" /><strong>{game.away.abbr}</strong><small>{game.away.record}</small></span><em>at</em><span><TeamChip team={game.home} size="lg" /><strong>{game.home.abbr}</strong><small>{game.home.record}</small></span></div></div>
       </header>
 
-      <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2><p>Moneyline, {game.league === "NHL" ? "puck line" : "spread"}, and total.</p></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
+      <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
 
-      {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>Research-led combinations that can be edited after selection.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><span className="prebuiltBadge">Prebuilt SGP</span><strong>{multiplierFor(legs).toFixed(1)}x</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Tap to add all legs</small></button>; })}</div></section>}
+      {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>See the story behind each parlay, then make it your own.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><span className="prebuiltBadge">Prebuilt SGP</span><strong>{multiplierFor(legs).toFixed(1)}x</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Add all picks</small></button>; })}</div></section>}
 
-      <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>A focused set of popular players and matchup-relevant lines.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection, index) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong><small>{index % 2 === 0 ? "Popular in this matchup" : "Trending with recent usage"}</small></span></span><span className="propCategoryTag">{propCategoryFor(selection, game.league)}</span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{selection.multiplier.toFixed(2)}x</strong></>}</button></article>)}</div></section>
+      <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>The players and lines getting the most attention.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong><small>Popular in this matchup</small></span></span><span className="propCategoryTag">{propCategoryFor(selection, game.league)}</span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{selection.multiplier.toFixed(2)}x</strong></>}</button></article>)}</div></section>
 
-      <section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2><p>Choose a category to explore the available pregame inventory.</p></div></div><div className="propCategoryRail" role="tablist" aria-label="Prop categories">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={() => setCategory(item)}>{item}</button>)}</div>{filteredProps.length > 0 ? <div className="propGrid matchupPropGrid">{filteredProps.map((selection) => <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />)}</div> : <div className="emptyPropCategory"><h3>More {category.toLowerCase()} props are coming</h3><p>The layout is ready to expand as provider inventory grows.</p></div>}</section>
+      <section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2><p>Looking for something else? Browse by category.</p></div></div><div className="propCategoryRail" role="tablist" aria-label="Prop categories">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={() => setCategory(item)}>{item}</button>)}</div>{filteredProps.length > 0 ? <div className="propGrid matchupPropGrid">{filteredProps.map((selection) => <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />)}</div> : <div className="emptyPropCategory"><h3>More {category.toLowerCase()} props are coming</h3><p>Check back closer to game time for more lines.</p></div>}</section>
     </div>
   );
 }

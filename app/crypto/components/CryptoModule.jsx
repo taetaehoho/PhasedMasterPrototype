@@ -102,7 +102,7 @@ export default function CryptoModule({ onExplore, onPick }) {
               <img className={styles.mViewAllIcon} src={arrowRightUrl} alt="" />
             </button>
           </div>
-          <p className={styles.mSubtitle}>Stack time windows to build your entry.</p>
+          <p className={styles.mSubtitle}>Pick a direction for the next five minutes—or choose another window.</p>
         </div>
 
         <section className={styles.mCard}>
@@ -176,7 +176,7 @@ export default function CryptoModule({ onExplore, onPick }) {
       <div className={styles.header}>
         <div className={styles.headingText}>
           <h2 className={styles.heading}>Crypto markets</h2>
-          <p className={styles.subtitle}>Stack time windows to build your entry.</p>
+          <p className={styles.subtitle}>Pick a direction for the next five minutes—or choose another window.</p>
         </div>
         <AssetSelect value={assetId} onChange={setAssetId} caret={caretDownUrl} options={ASSET_OPTIONS} />
       </div>
