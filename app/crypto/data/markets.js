@@ -1,5 +1,5 @@
 // Mock data for the Markets lobby. All content is illustrative for the
-// prototype — no real markets or prices.
+// prototype. No real markets or prices.
 
 // The Figma "Prediction Card / Topic Visual" uses one exported cityscape image
 // as the placeholder across every mention card and market row.
@@ -11,7 +11,7 @@ const topicCityUrl = assetUrl(topicCity);
 // An option is a label plus optional alternate spellings shown as "a or b or c".
 const opt = (label, alts) => ({ label, alts: alts || null });
 
-// Featured "mention" markets — the right rail on desktop, a stacked section on mobile.
+// Featured "mention" markets: the right rail on desktop, a stacked section on mobile.
 export const MENTIONS = [
   {
     id: "probst-ep12",

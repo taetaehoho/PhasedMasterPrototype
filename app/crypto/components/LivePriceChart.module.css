@@ -1,4 +1,4 @@
-/* Transparent hit layer over the history region — drives the hover crosshair. */
+/* Transparent hit layer over the history region. Drives the hover crosshair. */
 .hoverArea {
   position: absolute;
   top: 0;

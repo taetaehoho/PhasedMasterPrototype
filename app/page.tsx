@@ -1285,7 +1285,7 @@ function Slip({
         </>
       )}
       <div className="slipFooter">
-        <div className="payoutRow"><strong>{selections.length ? `${multiplier.toFixed(1)}x` : "—"}</strong><span>${stake} pays ~<strong>${payout.toFixed(2)}</strong></span></div>
+        <div className="payoutRow"><strong>{selections.length ? `${multiplier.toFixed(1)}x` : "–"}</strong><span>${stake} pays ~<strong>${payout.toFixed(2)}</strong></span></div>
         <div className="stakeRow">
           <div className="quickAdds">{[5, 10, 15].map((amount) => <button key={amount} onClick={() => setStake(stake + amount)}>+${amount}</button>)}</div>
           <label className="stakeInput"><span>$</span><input aria-label="Stake amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></label>
@@ -1403,7 +1403,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
     <>
       <section className="lobbyIntro" aria-labelledby={`${section}-markets-title`}>
         <h2 id={`${section}-markets-title`}>{isMentions ? "Mention markets" : "More markets"}</h2>
-        <p>{isMentions ? "Scheduled moments and the words people may—or may not—say." : "Culture, weather, awards, and everything beyond the core verticals."}</p>
+        <p>{isMentions ? "Scheduled moments and the words people may or may not say." : "Culture, weather, awards, and everything beyond the core verticals."}</p>
       </section>
       <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "More"} market collection`}>
         {markets.map((market) => (

@@ -10,7 +10,7 @@ const fmtPrice = (n) =>
  * line's "now" endpoint lands inside the highlighted live column. Draws history
  * up to "now" (left-faded), a marker dot, and reports the clock ~1/s via onClock.
  *
- * `lines` is [{ id, color, symbol, dotColor? }] — one entry for a single asset,
+ * `lines` is [{ id, color, symbol, dotColor? }]: one entry for a single asset,
  * three in Multi mode. With `crosshair`, hovering the history region shows a
  * dashed vertical guide + a price popover (one row per line). Reads the shared
  * engine; never owns it.
@@ -118,7 +118,7 @@ export default function LivePriceChart({
         if (!s || !s.length) continue;
 
         // Trace history → "now". Past (left of the live window) is drawn dimmer;
-        // the segment inside/after the window is brighter — matching the Figma
+        // the segment inside/after the window is brighter, matching the Figma
         // treatment where the line reads faint until it enters the window.
         const tracePath = () => {
           ctx.beginPath();

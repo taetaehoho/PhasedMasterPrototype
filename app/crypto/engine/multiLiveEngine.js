@@ -4,7 +4,7 @@
 // that share one clock, one time-window grid, one countdown, and one auto-fit
 // y-range. Each asset is a damped-velocity random walk; every step combines a
 // SHARED market impulse with a per-asset idiosyncratic impulse, mixed at `corr`
-// (~0.8) so the lines move together ~80% of the time — which is exactly what the
+// (~0.8) so the lines move together ~80% of the time, which is exactly what the
 // "avg market co-movement" stat reports.
 //
 // All times are in ms; the sim clock tracks real wall-clock time.

@@ -76,7 +76,7 @@
   flex: none;
 }
 
-/* Live window: a faint bordered box (Figma node 4215:233 — white @ 0.01 fill,
+/* Live window: a faint bordered box (Figma node 4215:233, white @ 0.01 fill,
    white @ 0.05 border). The green "price up" glow is NOT persistent; it belongs
    to the Up zone's hover/selected state below. */
 .liveCol {
@@ -145,7 +145,7 @@
   outline: none;
 }
 
-/* Directional gradient — hidden until the zone is hovered/focused. */
+/* Directional gradient, hidden until the zone is hovered/focused. */
 .zoneGlow {
   position: absolute;
   inset: 0;
@@ -322,7 +322,7 @@
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.04));
   pointer-events: none;
 }
-/* Y-axis labels overlaid at the right edge — Steradian, dim (Figma 4300:422). */
+/* Y-axis labels overlaid at the right edge: Steradian, dim (Figma 4300:422). */
 .mYAxis {
   position: absolute;
   top: 0;
@@ -408,7 +408,7 @@
   height: 18px;
 }
 
-/* Ghosted next window — a dimmer bordered box (Figma 4294:428, white @ 0.04
+/* Ghosted next window: a dimmer bordered box (Figma 4294:428, white @ 0.04
    border) with faint up/down hint arrows near the top/bottom. */
 .ghostCol {
   position: absolute;

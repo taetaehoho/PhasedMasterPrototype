@@ -1,7 +1,7 @@
 import styles from "./OptionChip.module.css";
 
 /**
- * A prediction option pill. `option` is { label, alts } — alternates render as
+ * A prediction option pill. `option` is { label, alts }. Alternates render as
  * dimmed "or" joins, e.g. "Strategy or Strategize or Strategic".
  */
 export default function OptionChip({ option, selected = false, mentioned = false, onClick }) {

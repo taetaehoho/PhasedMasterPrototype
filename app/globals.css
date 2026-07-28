@@ -25,7 +25,6 @@
   --page: var(--color-surface-canvas);
   --surface-disabled: var(--color-action-disabled-bg);
   --brand-hover: var(--color-action-primary-bg-hover);
-  --ease: var(--ease-standard);
 }
 
 * { box-sizing: border-box; }
@@ -159,6 +158,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-16);
   background: var(--color-surface-overlay);
   box-shadow: 0 16px 48px rgba(0, 0, 0, .32);
+  animation: menuIn var(--motion-menu) var(--ease-standard);
 }
 
 .globalSearchMenu__head {
@@ -216,7 +216,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--text-tertiary);
   font-size: 14px;
   cursor: pointer;
-  transition: color 160ms var(--ease);
+  transition: color var(--motion-micro) var(--ease-standard);
   white-space: nowrap;
 }
 
@@ -361,7 +361,7 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
   line-height: 20px;
   cursor: pointer;
-  transition: background 180ms var(--ease), color 160ms var(--ease);
+  transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard);
 }
 .leagueTab:hover { background: var(--color-surface-subtle); }
 .leagueTab--active { background: var(--color-surface-subtle); }
@@ -458,7 +458,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-subtle);
   color: var(--text-primary);
   cursor: pointer;
-  transition: background 150ms var(--ease);
+  transition: background var(--motion-micro) var(--ease-standard);
 }
 .marketButton:hover:not(:disabled) { background: var(--color-surface-inset); }
 .marketButton span { font-size: 12px; }
@@ -488,11 +488,11 @@ h1, h2, h3, p { margin: 0; }
   display: block;
   flex: none;
   object-fit: contain;
-  transition: transform 200ms var(--ease);
+  transition: transform var(--motion-tab) var(--ease-standard);
 }
 .caret--open { transform: rotate(180deg); }
 
-.inlineProps { padding: 20px 22px 22px; background: transparent; animation: reveal 190ms var(--ease); }
+.inlineProps { padding: 20px 22px 22px; background: transparent; animation: reveal var(--motion-tab) var(--ease-standard); }
 .inlineProps__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
 .inlineProps__head strong { font-size: 14px; }
 .inlineProps__head span { color: var(--text-tertiary); font-size: 12px; }
@@ -509,7 +509,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  transition: background 150ms var(--ease);
+  transition: background var(--motion-micro) var(--ease-standard);
 }
 .propButton:hover:not(:disabled) { background: var(--color-surface-inset); }
 .propIdentity { min-width: 0; display: flex; align-items: center; gap: 10px; }
@@ -589,14 +589,17 @@ h1, h2, h3, p { margin: 0; }
 .mobileSlipBar, .sheetLayer { display: none; }
 
 .dialogLayer, .sheetLayer { position: fixed; inset: 0; z-index: 80; }
-.dialogScrim, .sheetScrim { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--overlay-scrim); }
-.confirmDialog { position: absolute; left: 50%; top: 50%; width: min(440px, calc(100% - 32px)); padding: var(--space-container-inset-standard); transform: translate(-50%, -50%); border-radius: var(--radius-24); background: var(--color-surface-base); }
+.dialogScrim, .sheetScrim { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--overlay-scrim); animation: scrimIn var(--motion-scrim) ease; }
+.confirmDialog { position: absolute; left: 50%; top: 50%; width: min(440px, calc(100% - 32px)); padding: var(--space-container-inset-standard); transform: translate(-50%, -50%); border-radius: var(--radius-24); background: var(--color-surface-base); animation: dialogIn var(--motion-sheet) var(--ease-sheet); }
 .confirmDialog h2 { font-family: Steradian, sans-serif; font-size: 24px; font-weight: 500; }
 .confirmDialog p { margin-top: 10px; color: var(--text-secondary); font-size: 14px; line-height: 21px; }
 .dialogActions { margin-top: 24px; display: flex; justify-content: flex-end; gap: 10px; }
 .dialogActions .primaryButton { width: auto; margin-top: 0; padding: 0 18px; }
 
 @keyframes reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialogIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
 
 @media (max-width: 1180px) {
   .desktopNav { gap: 18px; }
@@ -747,7 +750,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
 /* Markets lobby composition
@@ -884,7 +887,7 @@ h1, h2, h3, p { margin: 0; }
   gap: 6px;
   overflow: hidden;
   opacity: 1;
-  transition: max-width 280ms var(--ease-standard), padding 280ms var(--ease-standard), opacity var(--motion-tab) var(--ease-standard);
+  transition: max-width var(--motion-tab) var(--ease-standard), padding var(--motion-tab) var(--ease-standard), opacity var(--motion-tab) var(--ease-standard);
 }
 
 .marketLeagueExpand--closed { max-width: 0; padding: 0; opacity: 0; pointer-events: none; }
@@ -1530,6 +1533,7 @@ h1, h2, h3, p { margin: 0; }
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
 }
 
 .collectionCard:hover { background: var(--color-surface-raised); }
