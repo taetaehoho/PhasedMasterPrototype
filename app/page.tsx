@@ -182,6 +182,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "Every qualifying mention in the official press conference counts.",
     closes: "Sep 17 · 1:00 PM CT",
     volume: "$420K volume",
+    image: { src: "/assets/markets/mention-fed-unsplash.jpg", alt: "Microphone ready for a press conference" },
     contracts: [{ id: "fed-inflation-10", label: "10 or more mentions", chance: 54, yes: 1.86, no: 1.92, volume: "$420K" }],
     rules: ["Count spoken uses of “inflation” by the Fed chair during the official press conference.", "Prepared remarks and the question-and-answer period both qualify.", "Third-party introductions and rebroadcast commentary do not qualify."],
     context: "The word was used 12 times in the previous scheduled press conference.",
@@ -195,6 +196,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "AI, China, hiring, and tariffs are all in play.",
     closes: "Aug 6 · 4:30 PM CT",
     volume: "$610K volume",
+    image: { src: "/assets/markets/mention-tech-unsplash.jpg", alt: "Team joining a business video conference" },
     contracts: [
       { id: "earn-ai", label: "Artificial intelligence", chance: 78, yes: 1.28, no: 4.55, volume: "$280K" },
       { id: "earn-china", label: "China", chance: 46, yes: 2.17, no: 1.85, volume: "$120K" },
@@ -213,6 +215,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     description: "Public transit is one of the address’s announced themes.",
     closes: "Aug 12 · 10:00 AM CT",
     volume: "$86K volume",
+    image: { src: "/assets/markets/mention-transit-unsplash.jpg", alt: "City bus traveling through downtown" },
     contracts: [{ id: "mayor-transit", label: "Public transit mentioned", chance: 47, yes: 2.12, no: 1.71, volume: "$86K" }],
     rules: ["Resolves Yes if “public transit,” “mass transit,” or a named city transit agency is spoken during the address."],
     context: "Transportation is one of the announced policy themes.",
