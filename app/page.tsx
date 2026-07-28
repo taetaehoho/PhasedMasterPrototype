@@ -5,6 +5,7 @@ import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import MentionsRail from "./crypto/components/MentionsRail.jsx";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
+const LEAGUES: LeagueId[] = ["NFL", "NBA", "NHL"];
 type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type DetailCategory = "Crypto" | "Mention" | "More";
@@ -584,7 +585,7 @@ function MatchupVisual({ game }: { game: Game }) {
 
 export default function Home() {
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
-  const [league, setLeague] = useState<LeagueId>("NFL");
+  const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
   const [cryptoPick, setCryptoPick] = useState<string | null>(null);
   const [detailMarketId, setDetailMarketId] = useState<string | null>(null);
@@ -603,7 +604,8 @@ export default function Home() {
   const [pendingSelection, setPendingSelection] = useState<Selection | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const games = useMemo(() => GAMES.filter((game) => game.league === league), [league]);
+  const games = useMemo(() => GAMES.filter((game) => selectedLeagues.includes(game.league)), [selectedLeagues]);
+  const prebuilts = useMemo(() => selectedLeagues.flatMap((item) => PREBUILTS[item]), [selectedLeagues]);
   const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
   const sportsDetailGame = GAMES.find((game) => game.id === sportsDetailGameId);
   const tradeContract = detailMarket?.contracts.find((contract) => contract.id === tradeSelection?.contractId);
@@ -679,6 +681,10 @@ export default function Home() {
 
   const selectMarketSection = (section: MarketSection) => {
     if (section !== "sports") clearEntry();
+    if (section === "sports" && marketSection !== "sports") {
+      setSelectedLeagues(LEAGUES);
+      setExpanded(GAMES[0]?.id || null);
+    }
     setPendingSelection(null);
     setDetailMarketId(null);
     setSportsDetailGameId(null);
@@ -702,12 +708,20 @@ export default function Home() {
 
   const openSportsDetail = (game: Game) => {
     setMarketSection("sports");
-    setLeague(game.league);
+    setSelectedLeagues([game.league]);
     setDetailMarketId(null);
     setSportsDetailGameId(game.id);
     setTradeSelection(null);
     setPropCategory("Popular");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const toggleLeague = (item: LeagueId) => {
+    const next = selectedLeagues.includes(item)
+      ? selectedLeagues.length === 1 ? selectedLeagues : selectedLeagues.filter((league) => league !== item)
+      : LEAGUES.filter((league) => selectedLeagues.includes(league) || league === item);
+    setSelectedLeagues(next);
+    setExpanded(GAMES.find((game) => next.includes(game.league))?.id || null);
   };
 
   const chooseTrade = (marketId: string, contractId: string, side: TradeSide) => {
@@ -760,8 +774,8 @@ export default function Home() {
               <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
                 <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
                 <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
-                  {(["NFL", "NBA", "NHL"] as LeagueId[]).map((item) => (
-                    <button key={item} tabIndex={marketSection === "sports" ? 0 : -1} aria-pressed={league === item} className={league === item ? "marketLeagueButton marketLeagueButton--active" : "marketLeagueButton"} onClick={() => { setLeague(item); setExpanded(GAMES.find((game) => game.league === item)?.id || null); }}>{item}</button>
+                  {LEAGUES.map((item) => (
+                    <button key={item} tabIndex={marketSection === "sports" ? 0 : -1} aria-pressed={selectedLeagues.includes(item)} className={selectedLeagues.includes(item) ? "marketLeagueButton marketLeagueButton--active" : "marketLeagueButton"} onClick={() => toggleLeague(item)}>{item}</button>
                   ))}
                 </div>
               </div>
@@ -801,7 +815,7 @@ export default function Home() {
                 </div>
               </div>
               <div className="prebuiltRail">
-                {PREBUILTS[league].map((prebuilt) => {
+                {prebuilts.map((prebuilt) => {
                   const game = GAMES.find((item) => item.id === prebuilt.gameId)!;
                   const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
                   const mult = multiplierFor(legs);
@@ -838,7 +852,7 @@ export default function Home() {
             <div className="lobbySectionHeader">
               <div>
                 <h2 id="upcoming-title">Upcoming games</h2>
-                <p>The next {league} games and their top lines.</p>
+                <p>{selectedLeagues.length === LEAGUES.length ? "The next NFL, NBA, and NHL games." : `The next ${selectedLeagues.join(" and ")} games and their top lines.`}</p>
               </div>
             </div>
             <div className="compactGameList">
@@ -864,12 +878,12 @@ export default function Home() {
           </aside>
         </section>
 
-        <RecentSportsWins league={league} games={games} />
+        <RecentSportsWins games={games} />
 
         <section className="sportsMarketList marketsBlock" aria-labelledby="games-title" data-ds-node="4240:40941">
               <div className="marketListHead">
                 <div>
-                  <h2 id="games-title">{league} markets</h2>
+                  <h2 id="games-title">{selectedLeagues.length === LEAGUES.length ? "Sports" : selectedLeagues.join(" and ")} markets</h2>
                   <p>Find the matchup, line, or player you like.</p>
                 </div>
                 <div className="marketListControls">
@@ -1430,7 +1444,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   );
 }
 
-function RecentSportsWins({ league, games }: { league: LeagueId; games: Game[] }) {
+function RecentSportsWins({ games }: { games: Game[] }) {
   const activity = [
     { user: "fourthandlong", stake: 10, payout: 96, result: "3 selections correct" },
     { user: "northstar", stake: 5, payout: 41, result: "Same-game parlay" },
@@ -1448,7 +1462,7 @@ function RecentSportsWins({ league, games }: { league: LeagueId; games: Game[] }
           return (
             <article className="winCard" key={item.user}>
               <div className="winAvatar">{item.user.slice(0, 1).toUpperCase()}<span><TeamChip team={game.home} size="sm" /></span></div>
-              <div className="winWho"><strong>{item.user}</strong><span>{game.away.abbr} at {game.home.abbr} · {league}</span><small>{index === 1 ? "Jun 4" : "Yesterday"}</small></div>
+              <div className="winWho"><strong>{item.user}</strong><span>{game.away.abbr} at {game.home.abbr} · {game.league}</span><small>{index === 1 ? "Jun 4" : "Yesterday"}</small></div>
               <div className="winAmount"><strong><span>${item.stake} → </span>${item.payout}</strong><small>{item.result}</small></div>
             </article>
           );
