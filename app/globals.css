@@ -55,7 +55,9 @@ h1, h2, h3, p { margin: 0; }
   top: 0;
   z-index: 50;
   height: var(--nav-height);
-  background: var(--color-surface-canvas);
+  background: var(--surface-canvas-scrolled);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
 }
 
 .topNav__inner {
@@ -651,6 +653,10 @@ h1, h2, h3, p { margin: 0; }
   border-bottom: 1px solid var(--divider);
   transform: translateX(50%);
   pointer-events: none;
+}
+
+@media (max-width: 1099px) {
+  .marketNavigation { top: var(--nav-height-mobile); }
 }
 
 .marketPrimaryRow {
