@@ -487,11 +487,16 @@ h1, h2, h3, p { margin: 0; }
   font-size: 13px;
   font-weight: 600;
 }
-.moreMarkets img { width: 14px; height: 9px; }
-.caret { transition: transform 200ms var(--ease); }
+.moreMarkets img { width: 16px; height: 16px; }
+.caret {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  transition: transform 200ms var(--ease);
+}
 .caret--open { transform: rotate(180deg); }
 
-.inlineProps { padding: 20px 22px 22px; background: var(--surface-raised); animation: reveal 190ms var(--ease); }
+.inlineProps { padding: 20px 22px 22px; background: transparent; animation: reveal 190ms var(--ease); }
 .inlineProps__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
 .inlineProps__head strong { font-size: 14px; }
 .inlineProps__head span { color: var(--text-tertiary); font-size: 12px; }
