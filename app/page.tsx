@@ -626,6 +626,7 @@ export default function Home() {
 
   const openEntry = () => {
     if (typeof window !== "undefined" && window.innerWidth <= 900) setMobileSlipOpen(true);
+    else if (sportsDetailGameId) return;
     else setDesktopSlipOpen(true);
   };
 
@@ -805,7 +806,12 @@ export default function Home() {
         {detailMarket ? (
           <GenericMarketDetail market={detailMarket} selection={tradeSelection} stake={tradeStake} setStake={setTradeStake} detailTab={detailTab} setDetailTab={setDetailTab} onTrade={chooseTrade} onBack={() => { setDetailMarketId(null); setTradeSelection(null); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} />
         ) : sportsDetailGame ? (
-          <SportsMatchupDetail game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} onBack={() => setSportsDetailGameId(null)} />
+          <div className="sportsDetailLayout">
+            <SportsMatchupDetail game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} onBack={() => setSportsDetailGameId(null)} />
+            <aside className="sportsDetailSlip desktopSlip" aria-label="Your sports entry">
+              <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={slipMultiplier} payout={payout} submitted={submitted} onSubmit={() => setSubmitted(true)} />
+            </aside>
+          </div>
         ) : marketSection === "all" ? (
           <AllMarketsLobby onOpenCrypto={() => selectMarketSection("crypto")} onOpenSports={() => selectMarketSection("sports")} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} />
         ) : marketSection === "crypto" ? (
@@ -942,7 +948,7 @@ export default function Home() {
 
       <LobbyFooter />
 
-      {slip.length > 0 && desktopSlipOpen && (
+      {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Your sports entry">
           <button className="desktopEntryClose" aria-label="Close entry" onClick={() => setDesktopSlipOpen(false)}><img src="/assets/icons/X.svg" alt="" /></button>
           <Slip
@@ -960,7 +966,7 @@ export default function Home() {
         </aside>
       )}
 
-      {slip.length > 0 && !desktopSlipOpen && (
+      {slip.length > 0 && !desktopSlipOpen && !sportsDetailGame && (
         <button className="desktopEntryPill" onClick={() => setDesktopSlipOpen(true)}>
           <span>{slip.length}</span><strong>Your entry</strong><small>{slipMultiplier.toFixed(1)}x</small>
         </button>
@@ -1175,7 +1181,7 @@ function Slip({
       </header>
       {selections.length === 0 ? (
         <div className="emptySlip">
-          <div className="emptyMatchup"><span>KC</span><span>BUF</span></div>
+          <div className="emptyMatchup">{game ? <><TeamChip team={game.away} size="md" /><TeamChip team={game.home} size="md" /></> : <><span>KC</span><span>BUF</span></>}</div>
           <h3>Your picks will show here</h3>
           <p>Add a ready-made parlay or make picks from one matchup.</p>
         </div>
