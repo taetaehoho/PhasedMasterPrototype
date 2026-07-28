@@ -1440,7 +1440,23 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
       <header className="matchupDetailHero">
         <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.away.color }} /><span style={{ backgroundColor: game.home.color }} /></div>
-        <div className="matchupDetailHero__content"><div><span className="prebuiltBadge">Pregame · SGP available</span><h2>{game.away.city} at {game.home.city}</h2><p>{game.broadcast} · {game.day} · {game.time}</p></div><div className="matchupTeams"><span><TeamChip team={game.away} size="lg" /><strong>{game.away.abbr}</strong><small>{game.away.record}</small></span><em>at</em><span><TeamChip team={game.home} size="lg" /><strong>{game.home.abbr}</strong><small>{game.home.record}</small></span></div></div>
+        <div className="matchupScoreboard">
+          <h2 className="srOnly">{game.away.city} {game.away.name} at {game.home.city} {game.home.name}</h2>
+          <div className="scoreboardTeam scoreboardTeam--away">
+            <TeamChip team={game.away} size="lg" />
+            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em></span>
+          </div>
+          <div className="scoreboardCenter">
+            <span className="prebuiltBadge">Pregame · SGP available</span>
+            <strong>vs</strong>
+            <span>{game.day} · {game.time}</span>
+            <small>{game.broadcast}</small>
+          </div>
+          <div className="scoreboardTeam scoreboardTeam--home">
+            <TeamChip team={game.home} size="lg" />
+            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em></span>
+          </div>
+        </div>
       </header>
 
       <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
