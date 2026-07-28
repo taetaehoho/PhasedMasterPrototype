@@ -9,6 +9,11 @@ import AssetSelect from "./AssetSelect.jsx";
 import caretDown from "../assets/icons/CaretDown.svg";
 import arrowRight from "../assets/icons/ArrowRight.svg";
 import timeArrow from "../assets/icons/TimeArrow.svg";
+import { assetUrl } from "../lib/assetUrl.js";
+
+const caretDownUrl = assetUrl(caretDown);
+const arrowRightUrl = assetUrl(arrowRight);
+const timeArrowUrl = assetUrl(timeArrow);
 
 // Desktop rail geometry as fractions of the measured rail width, matching Figma
 // (live column left 372/800, width 216/800, ghost 588/800).
@@ -94,7 +99,7 @@ export default function CryptoModule({ onExplore, onPick }) {
               onClick={onExplore}
             >
               View all
-              <img className={styles.mViewAllIcon} src={arrowRight} alt="" />
+              <img className={styles.mViewAllIcon} src={arrowRightUrl} alt="" />
             </button>
           </div>
           <p className={styles.mSubtitle}>Stack time windows to build your entry.</p>
@@ -173,7 +178,7 @@ export default function CryptoModule({ onExplore, onPick }) {
           <h2 className={styles.heading}>Crypto markets</h2>
           <p className={styles.subtitle}>Stack time windows to build your entry.</p>
         </div>
-        <AssetSelect value={assetId} onChange={setAssetId} caret={caretDown} options={ASSET_OPTIONS} />
+        <AssetSelect value={assetId} onChange={setAssetId} caret={caretDownUrl} options={ASSET_OPTIONS} />
       </div>
 
       <div className={styles.card}>
@@ -197,11 +202,11 @@ export default function CryptoModule({ onExplore, onPick }) {
         />
 
         <span className={styles.pastLabel} style={{ left: `${rail.w * 0.06}px` }}>
-          <img className={styles.pastTri} src={timeArrow} alt="" />
+          <img className={styles.pastTri} src={timeArrowUrl} alt="" />
           {labels.past2}
         </span>
         <span className={styles.pastLabel} style={{ left: `${rail.w * 0.29}px` }}>
-          <img className={styles.pastTri} src={timeArrow} alt="" />
+          <img className={styles.pastTri} src={timeArrowUrl} alt="" />
           {labels.past1}
         </span>
         <span className={styles.futureLabel} style={{ left: `${ghostLeft + paneW / 2}px` }}>

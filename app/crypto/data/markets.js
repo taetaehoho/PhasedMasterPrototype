@@ -4,6 +4,9 @@
 // The Figma "Prediction Card / Topic Visual" uses one exported cityscape image
 // as the placeholder across every mention card and market row.
 import topicCity from "../assets/topics/topic-city.png";
+import { assetUrl } from "../lib/assetUrl.js";
+
+const topicCityUrl = assetUrl(topicCity);
 
 // An option is a label plus optional alternate spellings shown as "a or b or c".
 const opt = (label, alts) => ({ label, alts: alts || null });
@@ -12,7 +15,7 @@ const opt = (label, alts) => ({ label, alts: alts || null });
 export const MENTIONS = [
   {
     id: "probst-ep12",
-    image: topicCity,
+    image: topicCityUrl,
     category: "Television",
     question: "What will Jeff Probst say during Survivor Season 50 Episode 12?",
     time: "8pm",
@@ -25,7 +28,7 @@ export const MENTIONS = [
   },
   {
     id: "probst-finale",
-    image: topicCity,
+    image: topicCityUrl,
     category: "Television",
     question: "What will Jeff Probst say during Survivor Season 50 Episode 12?",
     time: "8pm",
@@ -50,7 +53,7 @@ export const WINNERS = [
     stake: 5,
     payout: 58,
     result: "6 selections correct",
-    badge: { kind: "topic", image: topicCity },
+    badge: { kind: "topic", image: topicCityUrl },
   },
   {
     id: "w2",
@@ -95,7 +98,7 @@ export const CATEGORY_FILTERS = [
 export const MARKETS = [
   {
     id: "survivor-s50",
-    image: topicCity,
+    image: topicCityUrl,
     name: "Survivor S50: What will Probst say?",
     detail: "Season 50 finale · CBS",
     category: "tv",
@@ -106,7 +109,7 @@ export const MARKETS = [
   },
   {
     id: "ufc-320",
-    image: topicCity,
+    image: topicCityUrl,
     name: "UFC 320: What will Rogan say?",
     detail: "Main card · ESPN",
     category: "sports",
@@ -117,7 +120,7 @@ export const MARKETS = [
   },
   {
     id: "pmqs",
-    image: topicCity,
+    image: topicCityUrl,
     name: "Starmer at PMQs: What gets said?",
     detail: "Prime Minister's Questions",
     category: "politics",
@@ -128,7 +131,7 @@ export const MARKETS = [
   },
   {
     id: "nba-finals",
-    image: topicCity,
+    image: topicCityUrl,
     name: "NBA Finals: What gets said?",
     detail: "Game 7 · ABC",
     category: "sports",
@@ -144,7 +147,7 @@ export const MARKETS = [
   },
   {
     id: "emmys-said",
-    image: topicCity,
+    image: topicCityUrl,
     name: "Emmys: What did the host say?",
     detail: "76th Emmys · ABC",
     category: "tv",
@@ -159,7 +162,7 @@ export const MARKETS = [
   },
   {
     id: "debate-said",
-    image: topicCity,
+    image: topicCityUrl,
     name: "Debate: What got said?",
     detail: "Presidential debate",
     category: "politics",
