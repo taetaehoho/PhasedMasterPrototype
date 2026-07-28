@@ -1,0 +1,61 @@
+/* Transparent hit layer over the history region — drives the hover crosshair. */
+.hoverArea {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 4;
+  cursor: crosshair;
+}
+
+/* Dashed vertical guide at the cursor, faded at top/bottom. */
+.crosshair {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11%, #000 89%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 11%, #000 89%, transparent 100%);
+}
+
+/* Floating price popover pinned near the top, centered on the cursor x. */
+.tooltip {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-8);
+  pointer-events: none;
+  z-index: 5;
+  white-space: nowrap;
+}
+.ttRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ttDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.ttSym {
+  min-width: 32px;
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+}
+.ttPrice {
+  margin-left: auto;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

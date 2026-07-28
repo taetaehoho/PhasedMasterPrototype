@@ -1,0 +1,437 @@
+/* Header stacked above the card, both on the page background (node 4240:40309). */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.headingText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Card holds only the chart rail now. */
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  padding: 24px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-24);
+  overflow: hidden;
+}
+.heading {
+  font-family: var(--font-brand);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+.subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+.rail {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Time labels along the top of the rail. */
+.pastLabel,
+.futureLabel {
+  position: absolute;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  z-index: 3;
+}
+/* Centered over the ghost window (Figma node 4296:41361: text-center, translateX(-50%)). */
+.futureLabel {
+  color: var(--color-text-disabled);
+  transform: translateX(-50%);
+}
+/* TimeArrow icon (Icon Library) marking a past window's outcome direction. */
+.pastTri {
+  width: 10px;
+  height: 13px;
+  display: block;
+  flex: none;
+}
+
+/* Live window: a faint bordered box (Figma node 4215:233 — white @ 0.01 fill,
+   white @ 0.05 border). The green "price up" glow is NOT persistent; it belongs
+   to the Up zone's hover/selected state below. */
+.liveCol {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  border-radius: var(--radius-16);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.01);
+  overflow: hidden;
+}
+.liveTag {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.5);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(255, 77, 77, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0); }
+}
+
+/* Predict zones overlay the live window. Default: a faint hint arrow only.
+   Hover/focus reveals the directional gradient + colored arrow + label
+   (Figma "Zone / Up|Down / selected"). Down zone default = just the arrow. */
+.zone {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.zoneUp {
+  top: 0;
+  height: 54%; /* 295 / 548 */
+  border-radius: var(--radius-16) var(--radius-16) 0 0;
+}
+.zoneDown {
+  bottom: 0;
+  height: 31%; /* 168 / 548 */
+  border-radius: 0 0 var(--radius-16) var(--radius-16);
+}
+.zone:focus-visible {
+  outline: none;
+}
+
+/* Directional gradient — hidden until the zone is hovered/focused. */
+.zoneGlow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-menu) var(--ease-standard);
+}
+.glowUp {
+  background: linear-gradient(180deg, rgba(70, 255, 221, 0.26) 0%, rgba(70, 255, 221, 0) 100%);
+}
+.glowDown {
+  background: linear-gradient(0deg, rgba(255, 150, 65, 0.24) 0%, rgba(255, 150, 65, 0) 100%);
+}
+.zoneUp:hover .glowUp,
+.zoneUp:focus-visible .glowUp,
+.zoneDown:hover .glowDown,
+.zoneDown:focus-visible .glowDown {
+  opacity: 1;
+}
+
+/* Arrow + label stack (arrow leads Up; label leads Down). */
+.zoneContent {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+.contentUp {
+  top: 48px;
+}
+.contentDown {
+  bottom: 47px;
+}
+
+.zoneArrow {
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-icon-disabled);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: background-color var(--motion-micro) var(--ease-standard),
+    transform var(--motion-menu) var(--ease-standard);
+}
+.arrowUp {
+  -webkit-mask-image: url(../assets/icons/ArrowUp.svg);
+  mask-image: url(../assets/icons/ArrowUp.svg);
+}
+.arrowDown {
+  -webkit-mask-image: url(../assets/icons/ArrowDown.svg);
+  mask-image: url(../assets/icons/ArrowDown.svg);
+}
+.zoneUp:hover .arrowUp,
+.zoneUp:focus-visible .arrowUp {
+  background-color: var(--color-market-up-content);
+  transform: translateY(-4px);
+}
+.zoneDown:hover .arrowDown,
+.zoneDown:focus-visible .arrowDown {
+  background-color: var(--color-market-down-content);
+  transform: translateY(4px);
+}
+
+.zoneLabel {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--motion-micro) var(--ease-standard);
+}
+.zoneUp .zoneLabel {
+  color: var(--color-market-up-content);
+}
+.zoneDown .zoneLabel {
+  color: var(--color-market-down-content);
+}
+.zoneUp:hover .zoneLabel,
+.zoneUp:focus-visible .zoneLabel,
+.zoneDown:hover .zoneLabel,
+.zoneDown:focus-visible .zoneLabel {
+  opacity: 1;
+}
+
+/* ----- Mobile crypto layout ----- */
+/* Header sits ABOVE the card (Figma node 4296:42235), on the page background. */
+.mobileWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.mHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mHeaderTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mHeading {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+.mViewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.mViewAllIcon {
+  width: 16px;
+  height: 16px;
+}
+.mSubtitle {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+/* The card contains only chart + chips + buttons. */
+.mCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-24);
+  min-width: 0;
+  overflow: hidden;
+}
+.mChart {
+  position: relative;
+  height: 220px;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-12);
+  overflow: hidden;
+}
+/* Figma node 4300:418: dashed left/right edges only, gradient transparent at
+   the top → faint white at the bottom. No top/bottom border, no radius. */
+.mSelBox {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  border-left: 1px dashed rgba(255, 255, 255, 0.15);
+  border-right: 1px dashed rgba(255, 255, 255, 0.15);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.04));
+  pointer-events: none;
+}
+/* Y-axis labels overlaid at the right edge — Steradian, dim (Figma 4300:422). */
+.mYAxis {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.mAxisLabel {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: -0.24px;
+  color: var(--color-surface-strong);
+  white-space: nowrap;
+}
+
+.mChips {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mChips::-webkit-scrollbar {
+  display: none;
+}
+.mChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Selected window: white pill with dark text (Figma). */
+.mChipActive {
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-text);
+}
+
+.mPills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px;
+}
+.mPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-8);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
+}
+.mPill:hover {
+  background: var(--color-surface-inset);
+}
+.mPillIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Ghosted next window — a dimmer bordered box (Figma 4294:428, white @ 0.04
+   border) with faint up/down hint arrows near the top/bottom. */
+.ghostCol {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 47px 0;
+  border-radius: var(--radius-16);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+.ghostArrow {
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-icon-disabled);
+  opacity: 0.7;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

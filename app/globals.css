@@ -715,6 +715,10 @@ h1, h2, h3, p { margin: 0; }
   align-items: stretch;
 }
 
+.sportsBreadthSection .breadthFeature { min-height: 260px; }
+.sportsBreadthSection .sportsPreviewList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sportsBreadthSection .sportsPreviewRow { border-top: 0; }
+
 .breadthFeature {
   min-width: 0;
   padding: 24px;
@@ -1923,6 +1927,7 @@ h1, h2, h3, p { margin: 0; }
 
   .breadthFeature { padding: 20px; }
   .breadthFeature--crypto { padding: 0; }
+  .sportsBreadthSection .sportsPreviewList { grid-template-columns: 1fr; }
   .breadthFeature__head { align-items: flex-start; flex-direction: column; gap: 12px; }
   .liveCryptoHeader { flex-direction: column; }
   .liveCryptoHeader__actions { width: 100%; justify-content: space-between; overflow: hidden; }

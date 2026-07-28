@@ -30,7 +30,8 @@ Documented exception:
 
 - Team palette hex values are content/identity colors limited to team tricode chips. They are not used for Longshot controls, statuses, selections, surfaces, or typography.
 - BTC, ETH, and SOL identity colors come from the existing Markets prototype asset registry. Crypto direction controls use the existing `market-up` and `market-down` design tokens.
-- The live crypto chart is restored from the original Markets prototype hierarchy: it remains visible in the broad lobby, leads the dedicated Crypto destination, and becomes price history on crypto market detail pages.
+- The live crypto hero is a direct port of the original Markets prototype’s `CryptoModule`, `LivePriceChart`, `MultiLiveEngine`, asset selector, time-window data, and responsive styles. Integration changes are limited to navigation and selection callbacks.
+- The original crypto-plus-featured-mentions hero composition is preserved in the broad lobby. Sports merchandising follows it as a separate section so added category breadth does not alter the established crypto module.
 - Sports matchup color bars and team chips use team identity colors only. Selection, action, status, and pricing states continue to use the canonical Longshot tokens.
 
-No decorative card shadows, third-party icon packages, inline SVG UI icons, or unapproved UI-state colors are used. The only directional gradients are the established Up and Down hover treatments from the original Markets crypto chart.
+No decorative card shadows, third-party icon packages, inline SVG UI icons, or unapproved UI-state colors are used. The directional gradients are the unchanged Up and Down hover treatments from the original Markets crypto chart.

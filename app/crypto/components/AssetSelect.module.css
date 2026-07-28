@@ -1,0 +1,113 @@
+.wrap {
+  position: relative;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-surface-subtle);
+  /* Coin-stack ring tracks the surface behind it so it reads as a cutout. */
+  --coin-ring: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
+}
+.pill:hover {
+  background: var(--color-surface-inset);
+  --coin-ring: var(--color-surface-inset);
+}
+.coin {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: block;
+}
+/* "Multi": the three coins overlap, each ringed so they read as a stack. */
+.coinStack {
+  display: inline-flex;
+  align-items: center;
+}
+.coinStackIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 3px solid var(--coin-ring, var(--color-surface-subtle));
+  margin-right: -8px;
+  object-fit: cover;
+}
+.coinStackIcon:last-child {
+  margin-right: 0;
+}
+.name {
+  white-space: nowrap;
+}
+.caret {
+  width: 16px;
+  height: 16px;
+  display: block;
+  transition: transform var(--motion-menu) var(--ease-standard);
+}
+.caretOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 180px;
+  padding: 6px;
+  border-radius: var(--radius-16);
+  background: var(--color-surface-overlay);
+  --coin-ring: var(--color-surface-overlay);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity var(--motion-menu) var(--ease-standard),
+    transform var(--motion-menu) var(--ease-standard), visibility var(--motion-menu);
+}
+.menuOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.item:hover {
+  background: var(--color-surface-subtle);
+  --coin-ring: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+}
+.itemSelected {
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret,
+  .menu {
+    transition: none;
+  }
+}

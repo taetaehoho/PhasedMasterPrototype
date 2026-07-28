@@ -1,0 +1,59 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-24);
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.image {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-12);
+  object-fit: cover;
+  display: block;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Mention question is Steradian Regular (brand), not Inter (node 4240:40359). */
+.question {
+  font-family: var(--font-brand);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.32px;
+  color: var(--color-text-primary);
+}
+.time {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.more {
+  border: none;
+  background: none;
+  padding: 0 4px;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.more:hover {
+  color: var(--color-text-secondary);
+}
