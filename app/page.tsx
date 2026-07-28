@@ -750,9 +750,16 @@ export default function Home() {
         <div className="marketNavigation" data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
+              <button role="tab" aria-selected={marketSection === "all"} className={marketSection === "all" ? "marketSectionTab marketSectionTab--active" : "marketSectionTab"} onClick={() => selectMarketSection("all")}>All markets</button>
+              <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
+                <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
+                <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
+                  {(["NFL", "NBA", "NHL"] as LeagueId[]).map((item) => (
+                    <button key={item} tabIndex={marketSection === "sports" ? 0 : -1} aria-pressed={league === item} className={league === item ? "marketLeagueButton marketLeagueButton--active" : "marketLeagueButton"} onClick={() => { setLeague(item); setExpanded(GAMES.find((game) => game.league === item)?.id || null); }}>{item}</button>
+                  ))}
+                </div>
+              </div>
               {([
-                ["all", "All markets"],
-                ["sports", "Sports"],
                 ["crypto", "Crypto"],
                 ["mentions", "Mentions"],
                 ["more", "More"],
@@ -768,16 +775,6 @@ export default function Home() {
               </div>
             )}
           </div>
-          {marketSection === "sports" && (
-            <div className="sportsSecondaryRow">
-              <span>Leagues</span>
-              <div className="leagueTabs" role="tablist" aria-label="Sports leagues">
-                {(["NFL", "NBA", "NHL"] as LeagueId[]).map((item) => (
-                  <button key={item} role="tab" aria-selected={league === item} className={league === item ? "leagueTab leagueTab--active" : "leagueTab"} onClick={() => { setLeague(item); setExpanded(GAMES.find((game) => game.league === item)?.id || null); }}>{item}</button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
 
         {detailMarket ? (
