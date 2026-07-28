@@ -619,9 +619,25 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .marketNavigation {
-  position: relative;
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 40;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
+}
+
+.marketNavigation::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  background: var(--color-surface-canvas);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .marketNavigation::after {
