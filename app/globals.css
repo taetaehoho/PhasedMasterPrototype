@@ -276,6 +276,7 @@ h1, h2, h3, p { margin: 0; }
 .prebuiltCard__top, .prebuiltCard__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .prebuiltBadge { padding: 6px 10px; border-radius: var(--radius-pill); color: var(--color-text-secondary); background: var(--color-surface-subtle); font-size: 11px; font-weight: 600; }
 .prebuiltCard h3 { font-family: Steradian, sans-serif; font-size: 24px; line-height: 30px; font-weight: 500; }
+.prebuiltMatchupRecord { margin-bottom: 6px; color: var(--text-tertiary); font-size: 11px; line-height: 16px; }
 .prebuiltReason { margin-top: 9px; color: var(--text-secondary); font-size: 14px; line-height: 21px; }
 
 .evidenceList { display: flex; flex-wrap: wrap; gap: 7px; }

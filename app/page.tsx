@@ -9,6 +9,7 @@ type Team = {
   abbr: string;
   city: string;
   name: string;
+  record: string;
   color: string;
   ink: string;
 };
@@ -51,24 +52,24 @@ type Prebuilt = {
 const TEAM: Record<string, Team> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
   // in the Survivor prototypes. They are not reusable Longshot UI state colors.
-  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", color: "#e31837", ink: "#ffffff" },
-  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", color: "#00338d", ink: "#ffffff" },
-  SF: { abbr: "SF", city: "San Francisco", name: "49ers", color: "#aa0000", ink: "#ffffff" },
-  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", color: "#004c54", ink: "#ffffff" },
-  GB: { abbr: "GB", city: "Green Bay", name: "Packers", color: "#203731", ink: "#ffb612" },
-  DET: { abbr: "DET", city: "Detroit", name: "Lions", color: "#0076b6", ink: "#ffffff" },
-  OKC: { abbr: "OKC", city: "Oklahoma City", name: "Thunder", color: "#007ac1", ink: "#ffffff" },
-  BOS: { abbr: "BOS", city: "Boston", name: "Celtics", color: "#007a33", ink: "#ffffff" },
-  LAL: { abbr: "LAL", city: "Los Angeles", name: "Lakers", color: "#552583", ink: "#fdb927" },
-  NYK: { abbr: "NYK", city: "New York", name: "Knicks", color: "#f58426", ink: "#ffffff" },
-  DEN: { abbr: "DEN", city: "Denver", name: "Nuggets", color: "#0e2240", ink: "#fec524" },
-  MIL: { abbr: "MIL", city: "Milwaukee", name: "Bucks", color: "#00471b", ink: "#eee1c6" },
-  EDM: { abbr: "EDM", city: "Edmonton", name: "Oilers", color: "#041e42", ink: "#ff4c00" },
-  COL: { abbr: "COL", city: "Colorado", name: "Avalanche", color: "#6f263d", ink: "#ffffff" },
-  NYR: { abbr: "NYR", city: "New York", name: "Rangers", color: "#0038a8", ink: "#ffffff" },
-  TOR: { abbr: "TOR", city: "Toronto", name: "Maple Leafs", color: "#00205b", ink: "#ffffff" },
-  VGK: { abbr: "VGK", city: "Vegas", name: "Golden Knights", color: "#b4975a", ink: "#111215" },
-  DAL: { abbr: "DAL", city: "Dallas", name: "Stars", color: "#006847", ink: "#ffffff" },
+  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", record: "11-3", color: "#e31837", ink: "#ffffff" },
+  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", record: "10-4", color: "#00338d", ink: "#ffffff" },
+  SF: { abbr: "SF", city: "San Francisco", name: "49ers", record: "9-5", color: "#aa0000", ink: "#ffffff" },
+  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", record: "11-3", color: "#004c54", ink: "#ffffff" },
+  GB: { abbr: "GB", city: "Green Bay", name: "Packers", record: "8-6", color: "#203731", ink: "#ffb612" },
+  DET: { abbr: "DET", city: "Detroit", name: "Lions", record: "10-4", color: "#0076b6", ink: "#ffffff" },
+  OKC: { abbr: "OKC", city: "Oklahoma City", name: "Thunder", record: "45-11", color: "#007ac1", ink: "#ffffff" },
+  BOS: { abbr: "BOS", city: "Boston", name: "Celtics", record: "42-14", color: "#007a33", ink: "#ffffff" },
+  LAL: { abbr: "LAL", city: "Los Angeles", name: "Lakers", record: "34-22", color: "#552583", ink: "#fdb927" },
+  NYK: { abbr: "NYK", city: "New York", name: "Knicks", record: "37-19", color: "#f58426", ink: "#ffffff" },
+  DEN: { abbr: "DEN", city: "Denver", name: "Nuggets", record: "39-17", color: "#0e2240", ink: "#fec524" },
+  MIL: { abbr: "MIL", city: "Milwaukee", name: "Bucks", record: "33-23", color: "#00471b", ink: "#eee1c6" },
+  EDM: { abbr: "EDM", city: "Edmonton", name: "Oilers", record: "34-17-5", color: "#041e42", ink: "#ff4c00" },
+  COL: { abbr: "COL", city: "Colorado", name: "Avalanche", record: "36-16-4", color: "#6f263d", ink: "#ffffff" },
+  NYR: { abbr: "NYR", city: "New York", name: "Rangers", record: "30-21-5", color: "#0038a8", ink: "#ffffff" },
+  TOR: { abbr: "TOR", city: "Toronto", name: "Maple Leafs", record: "35-18-3", color: "#00205b", ink: "#ffffff" },
+  VGK: { abbr: "VGK", city: "Vegas", name: "Golden Knights", record: "33-19-4", color: "#b4975a", ink: "#111215" },
+  DAL: { abbr: "DAL", city: "Dallas", name: "Stars", record: "37-15-4", color: "#006847", ink: "#ffffff" },
 };
 
 const s = (
@@ -557,6 +558,7 @@ export default function Home() {
                         <span className="prebuiltBadge">Prebuilt SGP</span>
                       </div>
                       <div>
+                        <p className="prebuiltMatchupRecord">{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</p>
                         <h3>{prebuilt.title}</h3>
                         <p className="prebuiltReason">{prebuilt.reason}</p>
                       </div>
@@ -594,7 +596,7 @@ export default function Home() {
                       <MatchupVisual game={game} />
                       <span>{game.time}<small>{game.day}</small></span>
                     </div>
-                    <div className="compactGame__title"><strong>{game.away.city} at {game.home.city}</strong><span>{game.broadcast}</span></div>
+                    <div className="compactGame__title"><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.broadcast}</span></div>
                     <div className="compactGame__picks">
                       {quickPicks.map((selection) => (
                         <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={isLocked(selection)} onSelect={addSelection} />
@@ -643,7 +645,7 @@ export default function Home() {
                   {games.map((game) => (
                     <section key={game.id} className="propSpotlight">
                       <div className="propSpotlight__head">
-                        <div><MatchupVisual game={game} /><strong>{game.away.abbr} at {game.home.abbr}</strong></div>
+                        <div><MatchupVisual game={game} /><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong></div>
                         <span>{game.day} · {game.time}</span>
                       </div>
                       <div className="propGrid">
@@ -752,7 +754,7 @@ function GameCard({
       <header className="gameCard__head">
         <div className="gameIdentity">
           <MatchupVisual game={game} />
-          <div><strong>{game.away.city} at {game.home.city}</strong><span>{game.broadcast}</span></div>
+          <div><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.broadcast}</span></div>
         </div>
         <div className="gameTime"><strong>{game.time}</strong><span>{game.day}</span></div>
       </header>
@@ -761,7 +763,7 @@ function GameCard({
           <div className="marketTable__labels"><span>Matchup</span><span>Moneyline</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>Total</span></div>
           {rows.map((team, rowIndex) => (
             <div className="marketRow" key={team.abbr}>
-              <div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name}</small></span></div>
+              <div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>
               {groups.map((group) => {
                 const groupSelections = cells(group);
                 const selection = group === "total"
@@ -881,7 +883,7 @@ function Slip({
           {game && (
             <div className="slipGame">
               <MatchupVisual game={game} />
-              <span><strong>{game.away.abbr} at {game.home.abbr}</strong><small>{game.day} · {game.time}</small></span>
+              <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
             </div>
           )}
           <div className="slipLegs">
