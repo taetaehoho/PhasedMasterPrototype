@@ -653,7 +653,7 @@ h1, h2, h3, p { margin: 0; }
 
 .marketPrimaryRow {
   min-height: 64px;
-  padding-bottom: 20px;
+  padding-bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -662,29 +662,35 @@ h1, h2, h3, p { margin: 0; }
 
 .marketSectionTabs {
   min-width: 0;
-  padding: 4px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-pill);
+  gap: 28px;
 }
 
 .marketSectionTab {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
+  position: relative;
+  height: 64px;
+  padding: 0 4px;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.marketSectionTab:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
-.marketSectionTab--active { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
-.marketSectionTab--active:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
+.marketSectionTab:hover { color: var(--color-text-primary); }
+.marketSectionTab--active { color: var(--color-text-primary); }
+.marketSectionTab--active::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  height: 2px;
+  background: var(--color-text-primary);
+}
 
 .sportsSecondaryRow {
   min-height: 60px;
@@ -1909,8 +1915,8 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .marketPrimaryRow {
-    min-height: 60px;
-    padding: 8px 0 12px;
+    min-height: 56px;
+    padding: 0;
     align-items: flex-start;
     flex-direction: column;
     overflow: hidden;
@@ -1922,6 +1928,9 @@ h1, h2, h3, p { margin: 0; }
     overflow-x: auto;
     scrollbar-width: none;
   }
+
+  .marketSectionTabs { gap: 24px; }
+  .marketSectionTab { height: 56px; }
 
   .sportsSecondaryRow {
     min-height: 54px;
