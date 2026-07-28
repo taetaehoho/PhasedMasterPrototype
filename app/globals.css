@@ -83,7 +83,9 @@ h1, h2, h3, p { margin: 0; }
 .globalSearch {
   position: relative;
   width: clamp(220px, 20vw, 340px);
-  flex: 0 1 340px;
+  min-width: 220px;
+  max-width: 340px;
+  flex: 1 1 340px;
 }
 
 .globalSearchField {
@@ -258,6 +260,16 @@ h1, h2, h3, p { margin: 0; }
 .menuButton img { width: 24px; height: 24px; }
 .mobileBrandLogo { width: 74.176px; height: 19.76px; flex: none; }
 .mobileDrawer { display: none; }
+
+@media (max-width: 1800px) {
+  .topNav__left { gap: 40px; }
+  .desktopNav { gap: 24px; }
+  .navLink:nth-last-child(-n+2) { display: none; }
+}
+
+@media (max-width: 1500px) {
+  .navLink:nth-last-child(-n+4) { display: none; }
+}
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
 
@@ -1775,10 +1787,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .sportsHeroMain .prebuiltRail {
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(330px, calc((100% - 16px) / 2));
   gap: 16px;
-  overflow: visible;
-  padding: 0;
+  overflow-x: auto;
+  padding: 0 0 6px;
 }
 
 .sportsHeroMain .prebuiltCard {
