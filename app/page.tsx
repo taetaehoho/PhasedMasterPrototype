@@ -965,7 +965,7 @@ export default function Home() {
           <aside className="upcomingRail" aria-labelledby="upcoming-title">
             <div className="lobbySectionHeader">
               <div>
-                <h2 id="upcoming-title">Upcoming games</h2>
+                <h2 id="upcoming-title">Featured matchups</h2>
                 <p>{selectedLeagues.length === LEAGUES.length ? "Next up in the NFL, NBA, and NHL." : `Next up in ${selectedLeagues.join(" and ")}.`}</p>
               </div>
             </div>
