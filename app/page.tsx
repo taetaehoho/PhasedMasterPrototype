@@ -1307,7 +1307,6 @@ function Slip({
           <label className="stakeInput"><span>$</span><input aria-label="Stake amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></label>
         </div>
         <button className="primaryButton" disabled={!selections.length || stake <= 0} onClick={onSubmit}>Place entry</button>
-        <p className="payoutCaption">Winnings are paid in USDC.</p>
       </div>
     </div>
   );

@@ -589,7 +589,6 @@ h1, h2, h3, p { margin: 0; }
 .primaryButton:disabled { background: var(--surface-disabled); color: var(--text-disabled); cursor: not-allowed; }
 .secondaryButton { padding: 0 18px; background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .secondaryButton:hover { background: var(--color-action-secondary-bg-hover); }
-.payoutCaption { margin-top: 7px; text-align: center; color: var(--text-tertiary); font-size: 10px; }
 
 .slip--success { align-items: center; justify-content: center; text-align: center; }
 .slip--success h2 { margin-top: 20px; font-family: Steradian, sans-serif; font-size: 24px; font-weight: 500; }
