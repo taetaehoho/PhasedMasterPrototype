@@ -1596,11 +1596,9 @@ h1, h2, h3, p { margin: 0; }
 .collectionContractPreview small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 11px; }
 .collectionContractPreview strong { flex: none; font-size: 12px; }
 .collectionCard__foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-text-tertiary); font-size: 11px; }
-.collectionCard__foot strong { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-primary); }
 
 .breadthFeature__head button > span:last-child,
 .cryptoMarketOpen > span:last-child,
-.collectionCard__foot strong > span:last-child,
 .relatedMarkets button > span:last-child,
 .recentWins__head button > span:last-child {
   display: inline-block;
@@ -1611,8 +1609,6 @@ h1, h2, h3, p { margin: 0; }
 .breadthFeature__head button:focus-visible > span:last-child,
 .cryptoMarketOpen:hover > span:last-child,
 .cryptoMarketOpen:focus-visible > span:last-child,
-.collectionCard:hover .collectionCard__foot strong > span:last-child,
-.collectionCard:focus-visible .collectionCard__foot strong > span:last-child,
 .relatedMarkets button:hover > span:last-child,
 .relatedMarkets button:focus-visible > span:last-child,
 .recentWins__head button:hover > span:last-child,
