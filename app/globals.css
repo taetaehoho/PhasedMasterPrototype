@@ -937,7 +937,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .marketLeagueButton:hover { color: var(--color-text-primary); }
-.marketLeagueButton--active { background: var(--color-surface-strong); color: var(--color-text-primary); }
+.marketLeagueButton--active { background: var(--color-surface-inset); color: var(--color-text-primary); }
 
 .sportsSecondaryRow {
   min-height: 60px;
