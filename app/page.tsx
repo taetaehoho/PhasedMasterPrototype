@@ -2468,7 +2468,6 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
       <header className="matchupDetailHero">
         <SharePageMenu className="matchupShare" title={`${game.home.city} ${game.home.name} @ ${game.away.city} ${game.away.name}`} />
-        <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.home.color }} /><span style={{ backgroundColor: game.away.color }} /></div>
         <div className={isLive || isFinal ? "matchupScoreboard matchupScoreboard--active" : "matchupScoreboard"}>
           <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
           <div className="scoreboardTeam scoreboardTeam--away">

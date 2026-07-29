@@ -2006,8 +2006,6 @@ h1, h2, h3, p { margin: 0; }
 .tradeRule img { width: 13px; height: 13px; flex: none; }
 
 .matchupDetailHero { position: relative; min-height: 264px; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.matchupColorBar { height: 8px; display: grid; grid-template-columns: repeat(2, 1fr); }
-.matchupColorBar span { display: block; }
 .matchupScoreboard { min-height: 256px; padding: 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: stretch; }
 .matchupScoreboard--active { grid-template-rows: minmax(76px, auto) auto; align-items: center; row-gap: 18px; }
 .scoreboardTeam { min-width: 0; display: flex; align-items: center; gap: 20px; }
