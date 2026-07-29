@@ -1536,6 +1536,7 @@ const MULTI_LINE_TOKENS = [
 
 function MultiOddsLineChart({ marketId, contracts }: { marketId: string; contracts: BinaryContract[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const series = useMemo(() => contracts.map((contract) => ({
     contract,
     history: buildOddsHistory(`${marketId}-${contract.id}`, contract.chance),
@@ -1555,6 +1556,9 @@ function MultiOddsLineChart({ marketId, contracts }: { marketId: string; contrac
       context.clearRect(0, 0, bounds.width, bounds.height);
       const tokens = getComputedStyle(canvas);
       const divider = tokens.getPropertyValue("--color-divider-default").trim() || "#2a2d32";
+      const border = tokens.getPropertyValue("--color-border-default").trim() || "#3a3d41";
+      const surface = tokens.getPropertyValue("--color-surface-base").trim() || "#111215";
+      const text = tokens.getPropertyValue("--color-text-secondary").trim() || "#a8b0bc";
       const colors = MULTI_LINE_TOKENS.map((token) => tokens.getPropertyValue(token).trim()).filter(Boolean);
       const padding = 6;
       const width = Math.max(1, bounds.width - padding * 2);
@@ -1590,12 +1594,73 @@ function MultiOddsLineChart({ marketId, contracts }: { marketId: string; contrac
         context.arc(padding + width, endY, 4, 0, Math.PI * 2);
         context.fill();
       });
+
+      if (hoverIndex !== null) {
+        const pointIndex = Math.max(0, Math.min(series[0].history.length - 1, hoverIndex));
+        const hoverX = padding + (pointIndex / (series[0].history.length - 1)) * width;
+        context.strokeStyle = border;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(hoverX, padding);
+        context.lineTo(hoverX, padding + height);
+        context.stroke();
+
+        const start = Date.UTC(2026, 5, 28, 2);
+        const timestamp = new Date(start + (pointIndex / (series[0].history.length - 1)) * 30 * 24 * 60 * 60 * 1000);
+        const dateLabel = timestamp.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase() + ", 2 AM";
+        context.font = "600 11px Inter, sans-serif";
+        const dateWidth = context.measureText(dateLabel).width;
+        const dateX = hoverX + dateWidth + 14 > bounds.width ? hoverX - dateWidth - 8 : hoverX + 8;
+        context.fillStyle = surface;
+        context.fillRect(dateX - 4, 0, dateWidth + 8, 20);
+        context.fillStyle = text;
+        context.fillText(dateLabel, dateX, 14);
+
+        const rows = series.map(({ contract, history }, seriesIndex) => ({
+          color: colors[seriesIndex % colors.length] || "#79f373",
+          label: `${contract.label} ${history[pointIndex].toFixed(1)}%`,
+          pointY: padding + height * (1 - history[pointIndex] / 100),
+          displayY: padding + height * (1 - history[pointIndex] / 100),
+        })).sort((left, right) => left.displayY - right.displayY);
+        const rowGap = 18;
+        rows.forEach((row, index) => {
+          if (index > 0) row.displayY = Math.max(row.displayY, rows[index - 1].displayY + rowGap);
+        });
+        const lowerBound = padding + height - 8;
+        if (rows[rows.length - 1].displayY > lowerBound) {
+          const shift = rows[rows.length - 1].displayY - lowerBound;
+          rows.forEach((row) => { row.displayY -= shift; });
+        }
+        if (rows[0].displayY < 28) {
+          const shift = 28 - rows[0].displayY;
+          rows.forEach((row) => { row.displayY += shift; });
+        }
+
+        context.font = "600 11px Inter, sans-serif";
+        rows.forEach((row) => {
+          const labelWidth = context.measureText(row.label).width;
+          const labelX = hoverX + labelWidth + 24 > bounds.width ? hoverX - labelWidth - 16 : hoverX + 16;
+          context.globalAlpha = 0.94;
+          context.fillStyle = surface;
+          context.fillRect(labelX - 5, row.displayY - 10, labelWidth + 10, 18);
+          context.globalAlpha = 1;
+          context.fillStyle = row.color;
+          context.beginPath();
+          context.arc(hoverX, row.pointY, 4.5, 0, Math.PI * 2);
+          context.fill();
+          context.strokeStyle = surface;
+          context.lineWidth = 2;
+          context.stroke();
+          context.fillStyle = row.color;
+          context.fillText(row.label, labelX, row.displayY + 4);
+        });
+      }
     };
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [series]);
+  }, [series, hoverIndex]);
 
   return (
     <section className="oddsLineChart oddsLineChart--multi" aria-label="Outcome odds history">
@@ -1610,7 +1675,31 @@ function MultiOddsLineChart({ marketId, contracts }: { marketId: string; contrac
       </div>
       <div className="oddsPlot">
         <div className="oddsYAxis" aria-hidden="true">{[75, 50, 25].map((level) => <span key={level} style={{ top: `${100 - level}%` }}>{level}%</span>)}</div>
-        <canvas ref={canvasRef} className="oddsCanvas" role="img" aria-label={`Odds history for ${contracts.map((contract) => contract.label).join(", ")}`} />
+        <canvas
+          ref={canvasRef}
+          className="oddsCanvas oddsCanvas--interactive"
+          role="img"
+          tabIndex={0}
+          aria-label={`Interactive odds history for ${contracts.map((contract) => contract.label).join(", ")}`}
+          onPointerMove={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 12)));
+            setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
+          }}
+          onPointerDown={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 12)));
+            setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
+          }}
+          onPointerLeave={() => setHoverIndex(null)}
+          onFocus={() => setHoverIndex(series[0].history.length - 1)}
+          onBlur={() => setHoverIndex(null)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            setHoverIndex((current) => Math.max(0, Math.min(series[0].history.length - 1, (current ?? series[0].history.length - 1) + (event.key === "ArrowRight" ? 1 : -1))));
+          }}
+        />
       </div>
       <div className="oddsChartScale"><span>30 days ago</span><span>Today</span></div>
     </section>
