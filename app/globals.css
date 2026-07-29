@@ -913,7 +913,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 0 12px;
   color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   transition: background var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
 }
 
