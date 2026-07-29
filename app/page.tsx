@@ -959,7 +959,7 @@ export default function Home() {
 
   return (
     <div className="appShell">
-      <header className={searchOpen ? "topNav topNav--searchOpen" : "topNav"}>
+      <header className={searchOpen ? "topNav topNav--searchOpen" : activePage === "Markets" ? "topNav topNav--markets" : "topNav"}>
         <div className="topNav__inner">
           <div className="mobileNavLeft" data-ds-node="3455:1832">
             <button className="menuButton" aria-label="Menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
