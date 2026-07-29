@@ -83,6 +83,7 @@ type Team = {
   name: string;
   record: string;
   color: string;
+  chartColor: string;
   ink: string;
 };
 
@@ -361,24 +362,24 @@ const DETAIL_MARKETS: DetailMarket[] = [
 const TEAM: Record<string, Team> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
   // in the Survivor prototypes. They are not reusable Longshot UI state colors.
-  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", record: "11-3", color: "#e31837", ink: "#ffffff" },
-  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", record: "10-4", color: "#00338d", ink: "#ffffff" },
-  SF: { abbr: "SF", city: "San Francisco", name: "49ers", record: "9-5", color: "#aa0000", ink: "#ffffff" },
-  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", record: "11-3", color: "#004c54", ink: "#ffffff" },
-  GB: { abbr: "GB", city: "Green Bay", name: "Packers", record: "8-6", color: "#203731", ink: "#ffb612" },
-  DET: { abbr: "DET", city: "Detroit", name: "Lions", record: "10-4", color: "#0076b6", ink: "#ffffff" },
-  OKC: { abbr: "OKC", city: "Oklahoma City", name: "Thunder", record: "45-11", color: "#007ac1", ink: "#ffffff" },
-  BOS: { abbr: "BOS", city: "Boston", name: "Celtics", record: "42-14", color: "#007a33", ink: "#ffffff" },
-  LAL: { abbr: "LAL", city: "Los Angeles", name: "Lakers", record: "34-22", color: "#552583", ink: "#fdb927" },
-  NYK: { abbr: "NYK", city: "New York", name: "Knicks", record: "37-19", color: "#f58426", ink: "#ffffff" },
-  DEN: { abbr: "DEN", city: "Denver", name: "Nuggets", record: "39-17", color: "#0e2240", ink: "#fec524" },
-  MIL: { abbr: "MIL", city: "Milwaukee", name: "Bucks", record: "33-23", color: "#00471b", ink: "#eee1c6" },
-  EDM: { abbr: "EDM", city: "Edmonton", name: "Oilers", record: "34-17-5", color: "#041e42", ink: "#ff4c00" },
-  COL: { abbr: "COL", city: "Colorado", name: "Avalanche", record: "36-16-4", color: "#6f263d", ink: "#ffffff" },
-  NYR: { abbr: "NYR", city: "New York", name: "Rangers", record: "30-21-5", color: "#0038a8", ink: "#ffffff" },
-  TOR: { abbr: "TOR", city: "Toronto", name: "Maple Leafs", record: "35-18-3", color: "#00205b", ink: "#ffffff" },
-  VGK: { abbr: "VGK", city: "Vegas", name: "Golden Knights", record: "33-19-4", color: "#b4975a", ink: "#111215" },
-  DAL: { abbr: "DAL", city: "Dallas", name: "Stars", record: "37-15-4", color: "#006847", ink: "#ffffff" },
+  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", record: "11-3", color: "#e31837", chartColor: "#ff536b", ink: "#ffffff" },
+  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", record: "10-4", color: "#00338d", chartColor: "#4d8dff", ink: "#ffffff" },
+  SF: { abbr: "SF", city: "San Francisco", name: "49ers", record: "9-5", color: "#aa0000", chartColor: "#ff5b5b", ink: "#ffffff" },
+  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", record: "11-3", color: "#004c54", chartColor: "#38b8c2", ink: "#ffffff" },
+  GB: { abbr: "GB", city: "Green Bay", name: "Packers", record: "8-6", color: "#203731", chartColor: "#61ad87", ink: "#ffb612" },
+  DET: { abbr: "DET", city: "Detroit", name: "Lions", record: "10-4", color: "#0076b6", chartColor: "#36a9e8", ink: "#ffffff" },
+  OKC: { abbr: "OKC", city: "Oklahoma City", name: "Thunder", record: "45-11", color: "#007ac1", chartColor: "#43b4f0", ink: "#ffffff" },
+  BOS: { abbr: "BOS", city: "Boston", name: "Celtics", record: "42-14", color: "#007a33", chartColor: "#42b86d", ink: "#ffffff" },
+  LAL: { abbr: "LAL", city: "Los Angeles", name: "Lakers", record: "34-22", color: "#552583", chartColor: "#b693ef", ink: "#fdb927" },
+  NYK: { abbr: "NYK", city: "New York", name: "Knicks", record: "37-19", color: "#f58426", chartColor: "#ff9b4a", ink: "#ffffff" },
+  DEN: { abbr: "DEN", city: "Denver", name: "Nuggets", record: "39-17", color: "#0e2240", chartColor: "#6f92d0", ink: "#fec524" },
+  MIL: { abbr: "MIL", city: "Milwaukee", name: "Bucks", record: "33-23", color: "#00471b", chartColor: "#4bb474", ink: "#eee1c6" },
+  EDM: { abbr: "EDM", city: "Edmonton", name: "Oilers", record: "34-17-5", color: "#041e42", chartColor: "#648fd0", ink: "#ff4c00" },
+  COL: { abbr: "COL", city: "Colorado", name: "Avalanche", record: "36-16-4", color: "#6f263d", chartColor: "#c97794", ink: "#ffffff" },
+  NYR: { abbr: "NYR", city: "New York", name: "Rangers", record: "30-21-5", color: "#0038a8", chartColor: "#588dff", ink: "#ffffff" },
+  TOR: { abbr: "TOR", city: "Toronto", name: "Maple Leafs", record: "35-18-3", color: "#00205b", chartColor: "#6289d0", ink: "#ffffff" },
+  VGK: { abbr: "VGK", city: "Vegas", name: "Golden Knights", record: "33-19-4", color: "#b4975a", chartColor: "#ddbf79", ink: "#111215" },
+  DAL: { abbr: "DAL", city: "Dallas", name: "Stars", record: "37-15-4", color: "#006847", chartColor: "#3ead82", ink: "#ffffff" },
 };
 
 const s = (
@@ -1946,7 +1947,7 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
       });
 
       series.forEach(({ team, history }) => {
-        context.strokeStyle = team.color;
+        context.strokeStyle = team.chartColor;
         context.lineWidth = 2.5;
         context.lineCap = "round";
         context.lineJoin = "round";
@@ -1972,7 +1973,7 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
       }
       finalRows.forEach(({ team, chance, pointY, displayY }) => {
         const endX = left + width;
-        context.fillStyle = team.color;
+        context.fillStyle = team.chartColor;
         context.beginPath();
         context.arc(endX, pointY, 5, 0, Math.PI * 2);
         context.fill();
@@ -2021,14 +2022,14 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
           const labelY = Math.max(30, Math.min(bounds.height - 8, row.displayY));
           context.fillStyle = surface;
           context.fillRect(labelX - 5, labelY - 11, labelWidth + 10, 19);
-          context.fillStyle = row.team.color;
+          context.fillStyle = row.team.chartColor;
           context.beginPath();
           context.arc(hoverX, row.pointY, 4.5, 0, Math.PI * 2);
           context.fill();
           context.strokeStyle = surface;
           context.lineWidth = 2;
           context.stroke();
-          context.fillStyle = row.team.color;
+          context.fillStyle = row.team.chartColor;
           context.fillText(row.label, labelX, labelY + 4);
         });
       }
@@ -2044,7 +2045,7 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
       <div className="sportsProbabilityChart__head">
         <div><h2 id={`${game.id}-probability-title`}>Win probability</h2><p>{isFinal ? "Pregame through final" : isLive ? "Pregame through now" : "Last 30 days"}</p></div>
         <div className="sportsProbabilityLegend" aria-label="Current win probabilities">
-          {series.map(({ team, chance }) => <span key={team.abbr}><i style={{ backgroundColor: team.color }} /><strong>{team.abbr}</strong><em>{chance}%</em></span>)}
+          {series.map(({ team, chance }) => <span key={team.abbr}><i style={{ backgroundColor: team.chartColor }} /><strong>{team.abbr}</strong><em>{chance}%</em></span>)}
         </div>
       </div>
       <div className="sportsProbabilityPlot">
