@@ -2469,15 +2469,15 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <header className="matchupDetailHero">
         <SharePageMenu className="matchupShare" title={`${game.home.city} ${game.home.name} @ ${game.away.city} ${game.away.name}`} />
         <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.home.color }} /><span style={{ backgroundColor: game.away.color }} /></div>
-        <div className="matchupScoreboard">
+        <div className={isLive || isFinal ? "matchupScoreboard matchupScoreboard--active" : "matchupScoreboard"}>
           <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
           <div className="scoreboardTeam scoreboardTeam--away">
             <TeamChip team={game.home} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.homeScore : live.homeScore}</b>}</span>
+            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong>{!isLive && !isFinal && <em>{game.home.record}</em>}</span>
           </div>
-          <div className="scoreboardCenter">
-            <strong>{isFinal ? "Final" : isLive ? live.clock : game.time.replace(" CT", "")}</strong>
-            <span>{isFinal ? game.day : isLive ? <><i className="liveStatusDot" />{live.period}</> : game.day}</span>
+          <div className={isLive || isFinal ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
+            {!isLive && !isFinal && <strong>{game.time.replace(" CT", "")}</strong>}
+            <span>{game.day}</span>
             <small>{game.coverage}</small>
             <div className="scoreboardCenter__meta">
               {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.home.abbr} {formatMultiplier(closingHome.multiplier)} · {game.away.abbr} {formatMultiplier(closingAway.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
@@ -2485,8 +2485,13 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           </div>
           <div className="scoreboardTeam scoreboardTeam--home">
             <TeamChip team={game.away} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.awayScore : live.awayScore}</b>}</span>
+            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong>{!isLive && !isFinal && <em>{game.away.record}</em>}</span>
           </div>
+          {(isLive || isFinal) && <div className="scoreboardScoreline" aria-label={isFinal ? `Final score, ${game.home.name} ${final.homeScore}, ${game.away.name} ${final.awayScore}` : `Live score, ${game.home.name} ${live.homeScore}, ${game.away.name} ${live.awayScore}`}>
+            <b>{isFinal ? final.homeScore : live.homeScore}</b>
+            <span className="scoreboardScoreline__state"><strong>{isFinal ? "Final" : live.clock}</strong>{isLive && <small><i className="liveStatusDot" />{live.period}</small>}</span>
+            <b>{isFinal ? final.awayScore : live.awayScore}</b>
+          </div>}
         </div>
       </header>
 
