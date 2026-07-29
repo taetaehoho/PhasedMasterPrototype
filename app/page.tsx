@@ -685,6 +685,9 @@ export default function Home() {
   const payout = Math.round(stake * slipMultiplier * 100) / 100;
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const searchResults = GLOBAL_SEARCH_RESULTS.filter((item) => `${item.title} ${item.meta} ${item.keywords}`.toLowerCase().includes(normalizedSearchQuery)).slice(0, 8);
+  const suggestedSearchResults = normalizedSearchQuery
+    ? (searchResults.length > 0 ? searchResults : QUICK_SEARCH_RESULTS.slice(0, 3))
+    : QUICK_SEARCH_RESULTS;
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -903,13 +906,13 @@ export default function Home() {
             </div>
             {searchOpen && (
               <div className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
-                {(normalizedSearchQuery ? searchResults : QUICK_SEARCH_RESULTS).map((result) => (
+                <p className="globalSearchMenu__label">Suggested searches</p>
+                {suggestedSearchResults.map((result) => (
                   <button key={result.id} role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)}>
-                    <span className="searchResultArrow" aria-hidden="true">→</span>
+                    <img className="searchResultGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" />
                     <span><strong>{result.title}</strong>{normalizedSearchQuery && <small>{result.meta}</small>}</span>
                   </button>
                 ))}
-                {normalizedSearchQuery && searchResults.length === 0 && <div className="globalSearchEmpty"><strong>No matches yet</strong><span>Try a team, player, market, contest, or topic.</span></div>}
               </div>
             )}
           </div>

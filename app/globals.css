@@ -182,6 +182,14 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: none;
 }
 
+.globalSearchMenu__label {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
 .globalSearchMenu > button {
   width: 100%;
   min-height: 44px;
@@ -205,21 +213,15 @@ h1, h2, h3, p { margin: 0; }
 .globalSearchMenu small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .globalSearchMenu strong { font-size: 13px; font-weight: 600; }
 .globalSearchMenu small { color: var(--color-text-tertiary); font-size: 10px; }
-.searchResultArrow {
-  color: var(--color-text-tertiary);
-  font-size: 12px;
-  opacity: .72;
-  transform: none;
-  transition: color var(--motion-micro) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard);
+.searchResultGlyph {
+  width: 12px;
+  height: 12px;
+  display: block;
+  opacity: .58;
+  transition: opacity var(--motion-micro) var(--ease-standard);
 }
-.globalSearchMenu > button:hover .searchResultArrow,
-.globalSearchMenu > button:focus-visible .searchResultArrow {
-  color: var(--color-text-primary);
-  opacity: 1;
-}
-.globalSearchEmpty { padding: 28px 16px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
-.globalSearchEmpty strong { font-size: 14px; }
-.globalSearchEmpty span { color: var(--color-text-tertiary); font-size: 11px; }
+.globalSearchMenu > button:hover .searchResultGlyph,
+.globalSearchMenu > button:focus-visible .searchResultGlyph { opacity: .9; }
 
 .navLink {
   padding: 8px 0;
