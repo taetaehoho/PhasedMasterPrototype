@@ -471,7 +471,8 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 700;
 }
 
-.matchupVisual { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 60px; }
+.matchupVisual { display: inline-flex; align-items: center; min-width: 51px; }
+.matchupVisual > .teamChip + .teamChip { margin-left: -5px; }
 .teamChip { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; font-weight: 800; letter-spacing: -.03em; }
 .teamChip--sm { width: 28px; height: 28px; font-size: 9px; }
 .teamChip--md { width: 40px; height: 40px; font-size: 11px; }
