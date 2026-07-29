@@ -2274,7 +2274,10 @@ function LobbyFooter() {
     <footer className="lobbyFooter">
       <div className="lobbyFooter__inner">
         <div className="lobbyFooter__top">
-          <div className="lobbyFooter__brand"><img src="/assets/longshot-logo.svg" alt="Longshot" /><p>Some shots are worth taking.</p></div>
+          <div className="lobbyFooter__brand">
+            <div className="lobbyFooter__brandIntro"><img src="/assets/longshot-logo.svg" alt="Longshot" /><p>Some shots are worth taking.</p></div>
+            <a className="lobbyFooter__social" href="https://x.com/longshot" target="_blank" rel="noreferrer" aria-label="Longshot on X"><img src="/assets/icons/x-longshot.svg" alt="" /><span>@longshot</span></a>
+          </div>
           <div className="lobbyFooter__columns">
             {columns.map((column) => (
               <div className="lobbyFooter__column" key={column.title}><strong>{column.title}</strong>{column.links.map((link) => <button key={link}>{link}</button>)}</div>

@@ -2321,11 +2321,21 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 44px;
+}
+
+.lobbyFooter__brandIntro {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
 }
 
-.lobbyFooter__brand img { width: 80px; height: 21px; }
+.lobbyFooter__brandIntro img { width: 80px; height: 21px; }
 .lobbyFooter__brand p { color: var(--color-text-tertiary); font-size: 16px; line-height: 20px; }
+.lobbyFooter__social { display: flex; align-items: center; gap: 8px; color: var(--color-text-tertiary); font-size: 16px; line-height: 20px; }
+.lobbyFooter__social img { width: 40px; height: 40px; display: block; }
 .lobbyFooter__columns { display: flex; gap: 44px; }
 .lobbyFooter__column { width: 220px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .lobbyFooter__column strong { font-size: 16px; font-weight: 500; line-height: 20px; }
