@@ -1155,7 +1155,7 @@ function GameCard({
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
       <div className="marketTableWrap">
         <div className="marketTable">
-          <div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>
+          <div className="marketTable__labels"><span className="matchupColumnLabel"><span>Matchup</span><small>Starts {game.time}</small></span><span>Winner</span><span>Spread</span><span>Total</span></div>
           {rows.map((team, rowIndex) => (
             <div className="marketRow" key={team.abbr}>
               <div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>

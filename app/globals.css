@@ -471,6 +471,8 @@ h1, h2, h3, p { margin: 0; }
 .marketTable__labels, .marketRow { display: grid; grid-template-columns: minmax(190px, 1.2fr) repeat(3, minmax(130px, 1fr)); gap: 8px; align-items: center; }
 .marketTable__labels { height: 30px; color: var(--text-tertiary); font-size: 11px; }
 .marketTable__labels span:not(:first-child) { text-align: center; }
+.matchupColumnLabel { display: flex; align-items: center; gap: 8px; }
+.matchupColumnLabel small { color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
 .marketRow + .marketRow { margin-top: 8px; }
 .teamRow { min-height: 52px; display: flex; align-items: center; gap: 11px; }
 .teamRow > span { display: flex; flex-direction: column; gap: 2px; }
