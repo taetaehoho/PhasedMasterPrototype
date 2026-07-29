@@ -1435,8 +1435,98 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
   );
 }
 
+function buildOddsHistory(marketId: string, currentChance: number) {
+  let seed = marketId.split("").reduce((total, character) => total + character.charCodeAt(0), 0) || 1;
+  const points = 42;
+  let value = Math.max(8, Math.min(92, currentChance + (seed % 19) - 9));
+  const history: number[] = [];
+  for (let index = 0; index < points - 1; index += 1) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const noise = (seed / 233280 - 0.5) * 7;
+    const remaining = points - index;
+    value += (currentChance - value) / remaining + noise;
+    history.push(Math.max(5, Math.min(95, value)));
+  }
+  history.push(currentChance);
+  return history;
+}
+
+function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: number; label: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const history = useMemo(() => buildOddsHistory(marketId, chance), [marketId, chance]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const draw = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(bounds.width * density));
+      canvas.height = Math.max(1, Math.round(bounds.height * density));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.clearRect(0, 0, bounds.width, bounds.height);
+      const tokens = getComputedStyle(canvas);
+      const divider = tokens.getPropertyValue("--color-divider-default").trim() || "#24262d";
+      const line = tokens.getPropertyValue("--color-market-up-content").trim() || "#3df3d1";
+      const padding = 6;
+      const width = Math.max(1, bounds.width - padding * 2);
+      const height = Math.max(1, bounds.height - padding * 2);
+
+      context.strokeStyle = divider;
+      context.lineWidth = 1;
+      [25, 50, 75].forEach((level) => {
+        const y = padding + height * (1 - level / 100);
+        context.beginPath();
+        context.moveTo(padding, y);
+        context.lineTo(padding + width, y);
+        context.stroke();
+      });
+
+      context.strokeStyle = line;
+      context.lineWidth = 2.5;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.beginPath();
+      history.forEach((point, index) => {
+        const x = padding + (index / (history.length - 1)) * width;
+        const y = padding + height * (1 - point / 100);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.stroke();
+
+      const endY = padding + height * (1 - chance / 100);
+      context.fillStyle = line;
+      context.beginPath();
+      context.arc(padding + width, endY, 4.5, 0, Math.PI * 2);
+      context.fill();
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [history, chance]);
+
+  return (
+    <section className="oddsLineChart" aria-label={`${label} odds history`}>
+      <div className="oddsChartHeader">
+        <span><strong>{label}</strong><small>Odds, last 30 days</small></span>
+        <span><strong>{chance}%</strong><small>Current chance</small></span>
+      </div>
+      <div className="oddsPlot">
+        <div className="oddsYAxis" aria-hidden="true">{[75, 50, 25].map((level) => <span key={level} style={{ top: `${100 - level}%` }}>{level}%</span>)}</div>
+        <canvas ref={canvasRef} className="oddsCanvas" role="img" aria-label={`${label} moved over the last 30 days and is now ${chance} percent`} />
+      </div>
+      <div className="oddsChartScale"><span>30 days ago</span><span>Today</span></div>
+    </section>
+  );
+}
+
 function GenericMarketDetail({ market, selection, stake, setStake, detailTab, setDetailTab, onTrade, onBack, onOpenRelated }: { market: DetailMarket; selection: TradeSelection | null; stake: number; setStake: (stake: number) => void; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onBack: () => void; onOpenRelated: (id: string) => void }) {
   const firstContract = market.contracts[0];
+  const chartContract = market.contracts.find((contract) => contract.id === selection?.contractId) ?? firstContract;
   const related = DETAIL_MARKETS.filter((item) => item.category === market.category && item.id !== market.id).slice(0, 3);
   return (
     <div className="detailLayout">
@@ -1448,11 +1538,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
         </header>
         <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Yes or No" : `${market.contracts.length} choices`}</span></div>
 
-        <section className="marketSnapshot" aria-label="Market snapshot">
-          <div><span>Current chance</span><strong>{firstContract.chance}%</strong><small>{firstContract.label}</small></div>
-          <div className="chanceTrack"><span style={{ width: `${firstContract.chance}%` }} /></div>
-          <div className="snapshotScale"><span>0%</span><span>Market probability</span><span>100%</span></div>
-        </section>
+        <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} />
 
         <section className="contractSection" aria-labelledby="contracts-title">
           <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2><p>{market.contracts.length === 1 ? "Choose Yes or No." : "Choose one."}</p></div></div>

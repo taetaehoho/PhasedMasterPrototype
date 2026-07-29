@@ -1654,23 +1654,25 @@ h1, h2, h3, p { margin: 0; }
 .detailMeta { display: flex; flex-wrap: wrap; gap: 8px; }
 .detailMeta span { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; }
 
-.marketSnapshot {
-  min-height: 230px;
+.oddsLineChart {
+  min-height: 330px;
   padding: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
 }
-
-.marketSnapshot > div:first-child { display: flex; align-items: baseline; gap: 12px; }
-.marketSnapshot > div:first-child > span { color: var(--color-text-tertiary); font-size: 12px; }
-.marketSnapshot > div:first-child > strong { color: var(--color-market-up-content); font-family: var(--font-brand); font-size: 40px; font-weight: 500; }
-.marketSnapshot > div:first-child > small { margin-left: auto; color: var(--color-text-secondary); font-size: 12px; }
-.chanceTrack { height: 12px; margin-top: 32px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
-.chanceTrack span { height: 100%; display: block; border-radius: var(--radius-pill); background: var(--color-market-up-content); }
-.snapshotScale { margin-top: 10px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
+.oddsChartHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.oddsChartHeader > span { display: flex; flex-direction: column; gap: 4px; }
+.oddsChartHeader > span:last-child { align-items: flex-end; text-align: right; }
+.oddsChartHeader strong { color: var(--color-text-primary); font-size: 14px; }
+.oddsChartHeader > span:last-child strong { color: var(--color-market-up-content); font-family: var(--font-brand); font-size: 34px; font-weight: 500; line-height: 1; }
+.oddsChartHeader small { color: var(--color-text-tertiary); font-size: 11px; }
+.oddsPlot { position: relative; height: 210px; margin-top: 22px; padding-left: 34px; }
+.oddsCanvas { width: 100%; height: 100%; display: block; }
+.oddsYAxis { position: absolute; inset: 0 auto 0 0; width: 28px; pointer-events: none; }
+.oddsYAxis span { position: absolute; left: 0; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 10px; }
+.oddsChartScale { margin-top: 8px; padding-left: 34px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
 
 .contractSection,
 .rulesSection,
@@ -2252,10 +2254,8 @@ h1, h2, h3, p { margin: 0; }
   .detailHeader { gap: 14px; }
   .detailHeader h2 { font-size: 32px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
-  .marketSnapshot { min-height: 190px; padding: 22px; }
-  .marketSnapshot > div:first-child { flex-wrap: wrap; }
-  .marketSnapshot > div:first-child > strong { font-size: 34px; }
-  .marketSnapshot > div:first-child > small { width: 100%; margin-left: 0; }
+  .oddsLineChart { min-height: 280px; padding: 20px; }
+  .oddsPlot { height: 170px; margin-top: 18px; }
 
   .contractRow {
     min-height: 132px;
