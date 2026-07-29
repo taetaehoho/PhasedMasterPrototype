@@ -113,6 +113,34 @@ type Game = {
   props: Selection[];
 };
 
+function CoverageMeta({ coverage }: { coverage: string }) {
+  const parts = coverage.split(" · ");
+  const weather = parts.at(-1);
+  const weatherIcon = weather === "Clear"
+    ? "/assets/icons/CloudSun.svg"
+    : weather === "Light wind"
+      ? "/assets/icons/Wind.svg"
+      : null;
+  const visibleParts = weatherIcon ? parts.slice(0, -1) : parts;
+
+  return (
+    <span className="coverageMeta" aria-label={coverage}>
+      {visibleParts.map((part, index) => (
+        <Fragment key={`${coverage}-${part}`}>
+          {index > 0 && <span className="coverageMeta__separator" aria-hidden="true">·</span>}
+          <span>{part}</span>
+        </Fragment>
+      ))}
+      {weatherIcon && (
+        <>
+          <span className="coverageMeta__separator" aria-hidden="true">·</span>
+          <img className="coverageMeta__icon" src={weatherIcon} alt="" aria-hidden="true" />
+        </>
+      )}
+    </span>
+  );
+}
+
 type Prebuilt = {
   id: string;
   title: string;
@@ -1185,7 +1213,7 @@ export default function Home() {
                       <MatchupVisual game={game} />
                       <span>{game.time}<small>{game.day}</small></span>
                     </div>
-                    <div className="compactGame__title"><strong>{game.home.city} ({game.home.record}) @ {game.away.city} ({game.away.record})</strong><span>{game.coverage}</span></div>
+                    <div className="compactGame__title"><strong>{game.home.city} ({game.home.record}) @ {game.away.city} ({game.away.record})</strong><CoverageMeta coverage={game.coverage} /></div>
                     <div className="compactGame__picks">
                       {quickPicks.map((selection) => (
                         <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={isLocked(selection)} onSelect={addSelection} />
@@ -1887,7 +1915,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
               <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
                 <span className="sportsPreviewScoreboard">
                   <span className="sportsPreviewTeam sportsPreviewTeam--away"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
-                  <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em>{game.coverage}</em></span>
+                  <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em><CoverageMeta coverage={game.coverage} /></em></span>
                   <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></span>
                 </span>
                 <span className="sportsPreviewPrices">
@@ -2657,7 +2685,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           <div className={isLive || isFinal ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
             {!isLive && !isFinal && <strong>{game.time.replace(" CT", "")}</strong>}
             <span>{game.day}</span>
-            <small>{game.coverage}</small>
+            <small><CoverageMeta coverage={game.coverage} /></small>
             <div className="scoreboardCenter__meta">
               {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.home.abbr} {formatMultiplier(closingHome.multiplier)} · {game.away.abbr} {formatMultiplier(closingAway.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
             </div>
