@@ -2340,9 +2340,9 @@ function RecentSportsWins({ games }: { games: Game[] }) {
 
 function LobbyFooter() {
   const columns = [
-    { title: "Contests", links: ["Streaks", "Daily BTC", "Outcast"] },
-    { title: "Markets", links: ["Crypto", "Sports", "Mentions", "More"] },
-    { title: "Platform", links: ["Portfolio", "Leaderboard", "Vault", "Refer & Earn"] },
+    { title: "Contests", links: ["Streaks"] },
+    { title: "Markets", links: ["Sports", "Crypto", "Mentions", "More"] },
+    { title: "Platform", links: ["Portfolio", "Leaderboard", "Vault", "Refer & Earn", "Docs"] },
   ];
   return (
     <footer className="lobbyFooter">
