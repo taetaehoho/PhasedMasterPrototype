@@ -691,10 +691,17 @@ function TeamChip({ team, size = "md" }: { team: Team; size?: "sm" | "md" | "lg"
 function MatchupVisual({ game }: { game: Game }) {
   return (
     <span className="matchupVisual" aria-hidden="true">
-      <TeamChip team={game.away} size="sm" />
       <TeamChip team={game.home} size="sm" />
+      <TeamChip team={game.away} size="sm" />
     </span>
   );
+}
+
+function homeFirstMoneylines(game: Game) {
+  const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
+  return [game.home, game.away]
+    .map((team) => moneylines.find((selection) => selection.team === team.abbr))
+    .filter((selection): selection is Selection => Boolean(selection));
 }
 
 function CommunityProof({ label }: { label: string }) {
@@ -812,7 +819,7 @@ export default function Home() {
   const isLocked = (selection: Selection) => {
     if (selection.suspended) return "Market temporarily unavailable";
     if (!slip.length || slip.some((item) => item.id === selection.id)) return "";
-    if (slip[0].gameId !== selection.gameId) return `Your slip is for ${slipGame?.away.abbr} at ${slipGame?.home.abbr}`;
+    if (slip[0].gameId !== selection.gameId) return `Your slip is for ${slipGame?.home.abbr} @ ${slipGame?.away.abbr}`;
     const blocker = slip.find(
       (item) => item.group === selection.group || item.blockedWith?.includes(selection.id) || selection.blockedWith?.includes(item.id),
     );
@@ -1115,7 +1122,7 @@ export default function Home() {
                         <MatchupVisual game={game} />
                       </div>
                       <div>
-                        <p className="prebuiltMatchupRecord">{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</p>
+                        <p className="prebuiltMatchupRecord">{game.home.abbr} {game.home.record} @ {game.away.abbr} {game.away.record}</p>
                         <h3>{prebuilt.title}</h3>
                         <p className="prebuiltReason">{prebuilt.reason}</p>
                       </div>
@@ -1147,14 +1154,14 @@ export default function Home() {
             </div>
             <div className="compactGameList">
               {games.slice(0, 2).map((game) => {
-                const quickPicks = game.selections.filter((selection) => selection.group === "moneyline").slice(0, 2);
+                const quickPicks = homeFirstMoneylines(game);
                 return (
                   <article className="compactGame" key={game.id}>
                     <div className="compactGame__head">
                       <MatchupVisual game={game} />
                       <span>{game.time}<small>{game.day}</small></span>
                     </div>
-                    <div className="compactGame__title"><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.coverage}</span></div>
+                    <div className="compactGame__title"><strong>{game.home.city} ({game.home.record}) @ {game.away.city} ({game.away.record})</strong><span>{game.coverage}</span></div>
                     <div className="compactGame__picks">
                       {quickPicks.map((selection) => (
                         <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={isLocked(selection)} onSelect={addSelection} />
@@ -1203,7 +1210,7 @@ export default function Home() {
                   {games.map((game) => (
                     <section key={game.id} className="propSpotlight">
                       <div className="propSpotlight__head">
-                        <div><MatchupVisual game={game} /><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong></div>
+                        <div><MatchupVisual game={game} /><strong>{game.home.abbr} {game.home.record} @ {game.away.abbr} {game.away.record}</strong></div>
                         <span>{game.day} · {game.time}</span>
                       </div>
                       <div className="propGrid">
@@ -1280,7 +1287,7 @@ export default function Home() {
           <div className="dialogScrim" />
           <div className="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="new-game-title">
             <h2 id="new-game-title">Switch matchups?</h2>
-            <p>Your slip contains picks from {slipGame?.away.abbr} at {slipGame?.home.abbr}. Switching matchups will clear them.</p>
+            <p>Your slip contains picks from {slipGame?.home.abbr} @ {slipGame?.away.abbr}. Switching matchups will clear them.</p>
             <div className="dialogActions">
               <button className="secondaryButton" onClick={() => setPendingSelection(null)}>Keep slip</button>
               <button className="primaryButton" onClick={confirmNewGame}>Clear and switch</button>
@@ -1332,7 +1339,7 @@ function GameCard({
 }) {
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
-  const rows = [game.away, game.home];
+  const rows = [game.home, game.away];
   return (
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
       <div className="marketTableWrap">
@@ -1438,7 +1445,7 @@ function Slip({
     return (
       <div className="slip slip--success" data-token-inspector-label="Slip success state" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; CTA: --color-action-primary-bg">
         <h2>Entry placed</h2>
-        <p>Your {selections.length}-leg {game?.away.abbr} at {game?.home.abbr} parlay is in.</p>
+        <p>Your {selections.length}-leg {game?.home.abbr} @ {game?.away.abbr} parlay is in.</p>
         <div className="successPayout"><span>Potential payout</span><strong>${payout.toFixed(2)}</strong></div>
         <button className="primaryButton" onClick={onClear}>Place another</button>
       </div>
@@ -1452,7 +1459,7 @@ function Slip({
       </header>
       {selections.length === 0 ? (
         <div className="emptySlip">
-          <div className="emptyMatchup">{game ? <><TeamChip team={game.away} size="md" /><TeamChip team={game.home} size="md" /></> : <><span>KC</span><span>BUF</span></>}</div>
+          <div className="emptyMatchup">{game ? <><TeamChip team={game.home} size="md" /><TeamChip team={game.away} size="md" /></> : <><span>KC</span><span>BUF</span></>}</div>
           <h3>No picks yet</h3>
           <p>Choose markets from one matchup.</p>
         </div>
@@ -1461,7 +1468,7 @@ function Slip({
           {game && (
             <div className="slipGame">
               <MatchupVisual game={game} />
-              <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
+              <span><strong>{game.home.abbr} {game.home.record} @ {game.away.abbr} {game.away.record}</strong><small>{game.day} · {game.time}</small></span>
             </div>
           )}
           <div className="slipLegs">
@@ -1562,7 +1569,7 @@ function HomeOverview({
         </div>
         <div className="homeSportsGrid">
           <article className="homeParlayCard">
-            <div className="homeParlayCard__matchup"><MatchupVisual game={parlayGame} /><span>{parlayGame.away.abbr} {parlayGame.away.record} at {parlayGame.home.abbr} {parlayGame.home.record}</span></div>
+            <div className="homeParlayCard__matchup"><MatchupVisual game={parlayGame} /><span>{parlayGame.home.abbr} {parlayGame.home.record} @ {parlayGame.away.abbr} {parlayGame.away.record}</span></div>
             <h3>{featuredParlay.title}</h3>
             <p>{featuredParlay.reason}</p>
             <div className="homeParlayEvidence" aria-label="Why these picks">
@@ -1580,13 +1587,13 @@ function HomeOverview({
 
           <div className="homeMatchupRail" aria-label="Featured matchups">
             {featuredGames.map((game) => {
-              const winners = game.selections.filter((selection) => selection.group === "moneyline").slice(0, 2);
+              const winners = homeFirstMoneylines(game);
               return (
                 <article className="homeMatchupCard" key={game.id}>
                   <div className="homeMatchupCard__teams">
-                    <div><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></div>
+                    <div><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></div>
                     <div className="homeMatchupCard__time"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small></div>
-                    <div><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span><TeamChip team={game.home} size="md" /></div>
+                    <div><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span><TeamChip team={game.away} size="md" /></div>
                   </div>
                   <div className="homeMatchupCard__actions">
                     {winners.map((selection) => {
@@ -1666,23 +1673,23 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
         <div className="sportsPreviewList">
           {featuredGames.map((game) => {
             const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
-            const awayMoneyline = moneylines.find((selection) => selection.team === game.away.abbr)!;
             const homeMoneyline = moneylines.find((selection) => selection.team === game.home.abbr)!;
+            const awayMoneyline = moneylines.find((selection) => selection.team === game.away.abbr)!;
             return (
               <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
                 <span className="sportsPreviewScoreboard">
-                  <span className="sportsPreviewTeam sportsPreviewTeam--away"><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></span>
+                  <span className="sportsPreviewTeam sportsPreviewTeam--away"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
                   <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em>{game.coverage}</em></span>
-                  <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
+                  <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></span>
                 </span>
                 <span className="sportsPreviewPrices">
-                  <span className="sportsPreviewPrice" style={{ backgroundColor: game.away.color, color: game.away.ink }}>
-                    <strong>{game.away.name}</strong>
-                    <small>{formatMultiplier(awayMoneyline.multiplier)}</small>
-                  </span>
                   <span className="sportsPreviewPrice" style={{ backgroundColor: game.home.color, color: game.home.ink }}>
                     <strong>{game.home.name}</strong>
                     <small>{formatMultiplier(homeMoneyline.multiplier)}</small>
+                  </span>
+                  <span className="sportsPreviewPrice" style={{ backgroundColor: game.away.color, color: game.away.ink }}>
+                    <strong>{game.away.name}</strong>
+                    <small>{formatMultiplier(awayMoneyline.multiplier)}</small>
                   </span>
                 </span>
               </button>
@@ -1865,8 +1872,8 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
     [game.id, pregameAwayChance, finalAwayChance, awayChance, isFinal],
   );
   const series = useMemo(() => [
-    { team: game.away, chance: awayChance, history: awayHistory },
     { team: game.home, chance: homeChance, history: awayHistory.map((point) => 100 - point) },
+    { team: game.away, chance: awayChance, history: awayHistory },
   ], [game.away, game.home, awayChance, homeChance, awayHistory]);
 
   useEffect(() => {
@@ -2012,7 +2019,7 @@ function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; g
           className="sportsProbabilityCanvas"
           role="img"
           tabIndex={0}
-          aria-label={`${game.away.abbr} has a ${awayChance} percent win probability and ${game.home.abbr} has a ${homeChance} percent win probability`}
+          aria-label={`${game.home.abbr} has a ${homeChance} percent win probability and ${game.away.abbr} has a ${awayChance} percent win probability`}
           onPointerMove={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
             const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 84)));
@@ -2411,7 +2418,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const prebuilts = PREBUILTS[game.league].filter((prebuilt) => prebuilt.gameId === game.id);
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
-  const rows = [game.away, game.home];
+  const rows = [game.home, game.away];
   const favorite = cells("moneyline").reduce<Selection | null>((best, selection) => !best || selection.multiplier < best.multiplier ? selection : best, null);
   const live = liveGameState(game);
   const final = finalGameState(game);
@@ -2424,25 +2431,25 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
     <div className="matchupDetail">
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
       <header className="matchupDetailHero">
-        <SharePageMenu className="matchupShare" title={`${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`} />
-        <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.away.color }} /><span style={{ backgroundColor: game.home.color }} /></div>
+        <SharePageMenu className="matchupShare" title={`${game.home.city} ${game.home.name} @ ${game.away.city} ${game.away.name}`} />
+        <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.home.color }} /><span style={{ backgroundColor: game.away.color }} /></div>
         <div className="matchupScoreboard">
-          <h2 className="srOnly">{game.away.city} {game.away.name} at {game.home.city} {game.home.name}</h2>
+          <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
           <div className="scoreboardTeam scoreboardTeam--away">
-            <TeamChip team={game.away} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.awayScore : live.awayScore}</b>}</span>
+            <TeamChip team={game.home} size="lg" />
+            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.homeScore : live.homeScore}</b>}</span>
           </div>
           <div className="scoreboardCenter">
             <strong>{isFinal ? "Final" : isLive ? live.clock : game.time.replace(" CT", "")}</strong>
             <span>{isFinal ? game.day : isLive ? <><i className="liveStatusDot" />{live.period}</> : game.day}</span>
             <small>{game.coverage}</small>
             <div className="scoreboardCenter__meta">
-              {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.away.abbr} {formatMultiplier(closingAway.multiplier)} · {game.home.abbr} {formatMultiplier(closingHome.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
+              {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.home.abbr} {formatMultiplier(closingHome.multiplier)} · {game.away.abbr} {formatMultiplier(closingAway.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
             </div>
           </div>
           <div className="scoreboardTeam scoreboardTeam--home">
-            <TeamChip team={game.home} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.homeScore : live.homeScore}</b>}</span>
+            <TeamChip team={game.away} size="lg" />
+            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.awayScore : live.awayScore}</b>}</span>
           </div>
         </div>
       </header>
@@ -2532,7 +2539,7 @@ function SportsLiveEntry({ game, selections, stake, multiplier, payout }: { game
         </div>
         <div className="sportsLiveEntry__value"><strong>{formatMultiplier(multiplier, 1)}</strong><span>${stake} → ${payout.toFixed(2)}</span></div>
       </header>
-      <div className="sportsLiveEntry__game"><MatchupVisual game={game} /><span><strong>{game.away.abbr} {live.awayScore} · {game.home.abbr} {live.homeScore}</strong><small>{live.period} · {live.clock}</small></span></div>
+      <div className="sportsLiveEntry__game"><MatchupVisual game={game} /><span><strong>{game.home.abbr} {live.homeScore} · {game.away.abbr} {live.awayScore}</strong><small>{live.period} · {live.clock}</small></span></div>
       <div className="sportsLiveEntry__picks">
         {selections.map((selection) => (
           <div className="sportsLivePick" key={selection.id}>
@@ -2595,7 +2602,7 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout }: { g
         </div>
         <div className="sportsLiveEntry__value sportsSettledEntry__value"><strong>+${profit.toFixed(2)}</strong><span>${payout.toFixed(2)} paid</span></div>
       </header>
-      <div className="sportsLiveEntry__game"><MatchupVisual game={game} /><span><strong>{game.away.abbr} {final.awayScore} · {game.home.abbr} {final.homeScore}</strong><small>Final · Official result</small></span></div>
+      <div className="sportsLiveEntry__game"><MatchupVisual game={game} /><span><strong>{game.home.abbr} {final.homeScore} · {game.away.abbr} {final.awayScore}</strong><small>Final · Official result</small></span></div>
       <div className="sportsLiveEntry__picks">
         {selections.map((selection) => (
           <div className="sportsLivePick sportsSettledPick" key={selection.id}>
@@ -2646,7 +2653,7 @@ function RecentSportsWins({ games }: { games: Game[] }) {
           return (
             <article className="winCard" key={item.user}>
               <div className="winAvatar">{item.user.slice(0, 1).toUpperCase()}</div>
-              <div className="winWho"><strong>{item.user}</strong><span>{game.away.abbr} at {game.home.abbr} · {game.league}</span><small>{index === 1 ? "Jun 4" : "Yesterday"}</small></div>
+              <div className="winWho"><strong>{item.user}</strong><span>{game.home.abbr} @ {game.away.abbr} · {game.league}</span><small>{index === 1 ? "Jun 4" : "Yesterday"}</small></div>
               <div className="winAmount"><strong><span>${item.stake} → </span>${item.payout}</strong><small>{item.result}</small></div>
             </article>
           );
