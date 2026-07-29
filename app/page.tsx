@@ -1588,7 +1588,7 @@ function RecentSportsWins({ games }: { games: Game[] }) {
           const game = games[index % games.length];
           return (
             <article className="winCard" key={item.user}>
-              <div className="winAvatar">{item.user.slice(0, 1).toUpperCase()}<span><TeamChip team={game.home} size="sm" /></span></div>
+              <div className="winAvatar">{item.user.slice(0, 1).toUpperCase()}</div>
               <div className="winWho"><strong>{item.user}</strong><span>{game.away.abbr} at {game.home.abbr} · {game.league}</span><small>{index === 1 ? "Jun 4" : "Yesterday"}</small></div>
               <div className="winAmount"><strong><span>${item.stake} → </span>${item.payout}</strong><small>{item.result}</small></div>
             </article>
