@@ -1661,6 +1661,12 @@ h1, h2, h3, p { margin: 0; }
 .oddsYAxis { position: absolute; inset: 0 auto 0 0; width: 28px; pointer-events: none; }
 .oddsYAxis span { position: absolute; left: 0; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 10px; }
 .oddsChartScale { margin-top: 8px; padding-left: 34px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
+.oddsLineChart--multi { min-height: 350px; }
+.multiOddsLegend { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.multiOddsLegend > span { min-width: 0; display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 11px; }
+.multiOddsLegend i { width: 7px; height: 7px; flex: none; border-radius: var(--radius-pill); }
+.multiOddsLegend span span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiOddsLegend strong { color: var(--color-text-primary); font-size: 12px; }
 
 .contractSection,
 .rulesSection,

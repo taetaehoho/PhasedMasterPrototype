@@ -1523,6 +1523,100 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
   );
 }
 
+const MULTI_LINE_TOKENS = [
+  "--color-text-accent",
+  "--color-warning-content",
+  "--color-market-up-content",
+  "--color-market-down-content",
+  "--color-error-content",
+  "--color-text-primary",
+  "--color-icon-brand",
+  "--color-text-secondary",
+];
+
+function MultiOddsLineChart({ marketId, contracts }: { marketId: string; contracts: BinaryContract[] }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const series = useMemo(() => contracts.map((contract) => ({
+    contract,
+    history: buildOddsHistory(`${marketId}-${contract.id}`, contract.chance),
+  })), [marketId, contracts]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const draw = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(bounds.width * density));
+      canvas.height = Math.max(1, Math.round(bounds.height * density));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.clearRect(0, 0, bounds.width, bounds.height);
+      const tokens = getComputedStyle(canvas);
+      const divider = tokens.getPropertyValue("--color-divider-default").trim() || "#2a2d32";
+      const colors = MULTI_LINE_TOKENS.map((token) => tokens.getPropertyValue(token).trim()).filter(Boolean);
+      const padding = 6;
+      const width = Math.max(1, bounds.width - padding * 2);
+      const height = Math.max(1, bounds.height - padding * 2);
+
+      context.strokeStyle = divider;
+      context.lineWidth = 1;
+      [25, 50, 75].forEach((level) => {
+        const y = padding + height * (1 - level / 100);
+        context.beginPath();
+        context.moveTo(padding, y);
+        context.lineTo(padding + width, y);
+        context.stroke();
+      });
+
+      series.forEach(({ contract, history }, seriesIndex) => {
+        const color = colors[seriesIndex % colors.length] || "#79f373";
+        context.strokeStyle = color;
+        context.lineWidth = 2.25;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.beginPath();
+        history.forEach((point, pointIndex) => {
+          const x = padding + (pointIndex / (history.length - 1)) * width;
+          const y = padding + height * (1 - point / 100);
+          if (pointIndex === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.stroke();
+        const endY = padding + height * (1 - contract.chance / 100);
+        context.fillStyle = color;
+        context.beginPath();
+        context.arc(padding + width, endY, 4, 0, Math.PI * 2);
+        context.fill();
+      });
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [series]);
+
+  return (
+    <section className="oddsLineChart oddsLineChart--multi" aria-label="Outcome odds history">
+      <div className="multiOddsLegend">
+        {contracts.map((contract, index) => (
+          <span key={contract.id}>
+            <i style={{ background: `var(${MULTI_LINE_TOKENS[index % MULTI_LINE_TOKENS.length]})` }} />
+            <span>{contract.label}</span>
+            <strong>{contract.chance}%</strong>
+          </span>
+        ))}
+      </div>
+      <div className="oddsPlot">
+        <div className="oddsYAxis" aria-hidden="true">{[75, 50, 25].map((level) => <span key={level} style={{ top: `${100 - level}%` }}>{level}%</span>)}</div>
+        <canvas ref={canvasRef} className="oddsCanvas" role="img" aria-label={`Odds history for ${contracts.map((contract) => contract.label).join(", ")}`} />
+      </div>
+      <div className="oddsChartScale"><span>30 days ago</span><span>Today</span></div>
+    </section>
+  );
+}
+
 function GenericMarketDetail({ market, selection, stake, setStake, detailTab, setDetailTab, onTrade, onBack, onOpenRelated }: { market: DetailMarket; selection: TradeSelection | null; stake: number; setStake: (stake: number) => void; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onBack: () => void; onOpenRelated: (id: string) => void }) {
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selection?.contractId) ?? firstContract;
@@ -1537,7 +1631,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
         </header>
         <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Yes or No" : `${market.contracts.length} choices`}</span></div>
 
-        <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} />
+        {market.contracts.length > 2 ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} /> : <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} />}
 
         <section className="contractSection" aria-labelledby="contracts-title">
           <div className="marketListHead"><div><h2 id="contracts-title">{market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2><p>{market.contracts.length === 1 ? "Choose Yes or No." : "Choose one."}</p></div></div>
