@@ -1170,6 +1170,7 @@ export default function Home() {
         </>}
       </main>
 
+      <FooterHat />
       <LobbyFooter />
 
       {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
@@ -2333,6 +2334,34 @@ function RecentSportsWins({ games }: { games: Game[] }) {
             </article>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+function FooterHat() {
+  const prompts = [
+    {
+      title: "We want to hear from you",
+      copy: "Longshot is new and building out in the open. If you have strong opinions, let’s talk.",
+      action: "Book a call with the founders",
+    },
+    {
+      title: "What’s on your mind?",
+      copy: "Tell us what’s working, what’s broken, or what you wish existed.",
+      action: "Take a 2 minute survey",
+    },
+  ];
+
+  return (
+    <section className="footerHat" aria-label="Contact and feedback">
+      <div className="footerHat__inner">
+        {prompts.map((prompt) => (
+          <article className="footerHat__prompt" key={prompt.title}>
+            <div className="footerHat__copy"><h2>{prompt.title}</h2><p>{prompt.copy}</p></div>
+            <button>{prompt.action}<span aria-hidden="true">→</span></button>
+          </article>
+        ))}
       </div>
     </section>
   );
