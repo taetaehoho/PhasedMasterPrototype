@@ -66,6 +66,7 @@ function SharePageMenu({ title, className = "" }: { title: string; className?: s
             <img src="/assets/icons/Link.svg" alt="" />
             <span>{copied ? "Copied" : "Copy link"}</span>
           </button>
+          <span className="sharePageDivider" aria-hidden="true" />
           <button type="button" role="menuitem" onClick={shareOnX}>
             <img src="/assets/icons/XLogo.svg" alt="" />
             <span>Share on X</span>
