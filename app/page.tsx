@@ -1465,8 +1465,14 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
                   <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
                 </span>
                 <span className="sportsPreviewPrices">
-                  <small style={{ backgroundColor: game.away.color, color: game.away.ink }}>{game.away.name} {formatMultiplier(awayMoneyline.multiplier)}</small>
-                  <small style={{ backgroundColor: game.home.color, color: game.home.ink }}>{game.home.name} {formatMultiplier(homeMoneyline.multiplier)}</small>
+                  <span className="sportsPreviewPrice" style={{ backgroundColor: game.away.color, color: game.away.ink }}>
+                    <strong>{game.away.name}</strong>
+                    <small>{formatMultiplier(awayMoneyline.multiplier)}</small>
+                  </span>
+                  <span className="sportsPreviewPrice" style={{ backgroundColor: game.home.color, color: game.home.ink }}>
+                    <strong>{game.home.name}</strong>
+                    <small>{formatMultiplier(homeMoneyline.multiplier)}</small>
+                  </span>
                 </span>
               </button>
             );
