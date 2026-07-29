@@ -3041,46 +3041,61 @@ h1, h2, h3, p { margin: 0; }
 .tertiaryButton:active { transform: scale(.98); }
 
 .homeStreaks {
-  min-height: 160px;
-  padding: var(--space-24) var(--space-32);
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.3fr) auto;
-  align-items: center;
-  gap: var(--space-32);
-  border-radius: var(--radius-24);
+  min-height: 390px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  border-radius: 32px;
   background: var(--color-surface-raised);
 }
 
 .homeStreaks__copy {
   display: flex;
   align-items: center;
-  gap: var(--space-16);
+  gap: 30px;
 }
 
-.homeStreaks__copy > img { width: 56px; height: 56px; object-fit: contain; }
-.homeStreaks__copy h1 { font-size: 28px; line-height: 34px; font-weight: 600; }
-.homeStreaks__copy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 15px; line-height: 22px; }
+.homeStreaks__copy > img { width: 98px; height: auto; object-fit: contain; }
+.homeStreaks__copy h1 { font-size: 36px; line-height: 42px; font-weight: 600; letter-spacing: -.02em; }
+.homeStreaks__copy p { margin-top: 8px; color: var(--color-text-secondary); font-size: 24px; line-height: 32px; }
 
 .homeStreaks__progress {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .homeStreaks__progress span {
+  width: 100%;
+  max-width: 120px;
   aspect-ratio: 1;
-  min-width: 26px;
+  justify-self: center;
   display: grid;
   place-items: center;
   border-radius: var(--radius-pill);
   background: var(--color-surface-subtle);
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: 18px;
+  line-height: 24px;
   transition: background var(--motion-step) var(--ease-standard), color var(--motion-step) var(--ease-standard);
 }
 
 .homeStreaks__progress span.isFilled { background: var(--color-action-primary-bg); color: var(--color-text-primary); }
-.homeStreaks__cta { white-space: nowrap; }
+.homeStreaks__cta {
+  width: 100%;
+  min-height: 72px;
+  margin-top: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-text);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.homeStreaks__cta:hover { background: var(--color-action-secondary-bg-hover); }
 
 .homeContestGrid {
   display: grid;
@@ -3210,8 +3225,8 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1180px) {
   .homePage { padding-left: 48px; padding-right: 48px; }
-  .homeStreaks { grid-template-columns: minmax(260px, 1fr) minmax(300px, 1fr); }
-  .homeStreaks__cta { grid-column: 1 / -1; justify-self: start; }
+  .homeStreaks { min-height: 340px; padding: 32px; gap: 28px; }
+  .homeStreaks__progress span { max-width: 92px; }
   .homeContestCard { grid-template-columns: 64px minmax(0, 1fr); }
   .homeContestCard > img { width: 64px; height: 64px; }
   .homeContestCard > button { grid-column: 2; justify-self: start; }
@@ -3224,12 +3239,15 @@ h1, h2, h3, p { margin: 0; }
   .homeSection__head { margin-bottom: 12px; }
   .homeSection__head h2,
   .homeRefer h2 { font-size: 20px; line-height: 28px; }
-  .homeStreaks { min-height: 0; padding: 20px; grid-template-columns: 1fr; gap: 20px; }
-  .homeStreaks__copy > img { width: 48px; height: 48px; }
-  .homeStreaks__copy h1 { font-size: 24px; line-height: 30px; }
-  .homeStreaks__progress { overflow: hidden; }
-  .homeStreaks__progress span { min-width: 0; }
-  .homeStreaks__cta { grid-column: auto; width: 100%; }
+  .homeStreaks { min-height: 0; padding: 24px; gap: 24px; border-radius: var(--radius-24); }
+  .homeStreaks__copy { align-items: flex-start; gap: 16px; }
+  .homeStreaks__copy > img { width: 72px; margin-top: 6px; }
+  .homeStreaks__copy h1 { font-size: 28px; line-height: 34px; }
+  .homeStreaks__copy p { margin-top: 4px; font-size: 16px; line-height: 22px; }
+  .homeStreaks__progress { margin-right: -24px; padding-right: 24px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 58px; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+  .homeStreaks__progress::-webkit-scrollbar { display: none; }
+  .homeStreaks__progress span { width: 58px; min-width: 58px; font-size: 14px; line-height: 20px; }
+  .homeStreaks__cta { min-height: 56px; font-size: 18px; line-height: 24px; }
 
   .homeContestGrid,
   .homeMarketRail {
