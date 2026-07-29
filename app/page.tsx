@@ -1171,7 +1171,6 @@ export default function Home() {
             <div className="lobbySectionHeader">
               <div>
                 <h2 id="upcoming-title">Featured matchups</h2>
-                <p>{selectedLeagues.length === LEAGUES.length ? "Next up in the NFL, NBA, and NHL." : `Next up in ${selectedLeagues.join(" and ")}.`}</p>
               </div>
             </div>
             <div className="compactGameList">
