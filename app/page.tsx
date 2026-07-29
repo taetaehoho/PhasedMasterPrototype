@@ -659,7 +659,7 @@ export default function Home() {
   const [detailTab, setDetailTab] = useState<"rules" | "context">("rules");
   const [propCategory, setPropCategory] = useState("Popular");
   const [slip, setSlip] = useState<Selection[]>([]);
-  const [expanded, setExpanded] = useState<string | null>("kc-buf");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
   const [desktopSlipOpen, setDesktopSlipOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1239,14 +1239,14 @@ function GameCard({
         </div>
       </div>
       <button className="moreMarkets" onClick={onExpand} aria-expanded={expanded}>
-        <span>{expanded ? "Hide player props" : `More ${game.league} markets`}</span>
+        <span>{expanded ? "Hide player props" : "Show player props"}</span>
         <img src="/assets/icons/CaretDown.svg" alt="" className={expanded ? "caret caret--open" : "caret"} />
       </button>
       {expanded && (
         <div className="inlineProps">
-          <div className="inlineProps__head"><strong>Popular player props</strong><span>Most played</span></div>
+          <div className="inlineProps__head"><strong>Popular player props</strong><span>Top 2</span></div>
           <div className="propGrid">
-            {game.props.map((selection) => (
+            {game.props.slice(0, 2).map((selection) => (
               <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />
             ))}
           </div>
