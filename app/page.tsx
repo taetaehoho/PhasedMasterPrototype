@@ -997,8 +997,8 @@ export default function Home() {
         <section className="sportsMarketList marketsBlock" aria-labelledby="games-title" data-ds-node="4240:40941">
               <div className="marketListHead">
                 <div>
-                  <h2 id="games-title">{selectedLeagues.length === LEAGUES.length ? "Sports" : selectedLeagues.join(" and ")} markets</h2>
-                  <p>Game lines and player props.</p>
+                  <h2 id="games-title">{selectedLeagues.length === LEAGUES.length ? "Find your game" : `${selectedLeagues.join(" and ")} games`}</h2>
+                  <p>Browse NFL, NBA, and NHL matchups.</p>
                 </div>
                 <div className="marketListControls">
                   <div className="viewTabs" role="tablist" aria-label="Sports market view">
