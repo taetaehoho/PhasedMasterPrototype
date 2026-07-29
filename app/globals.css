@@ -1793,8 +1793,22 @@ h1, h2, h3, p { margin: 0; }
 .featuredPropAction:disabled { background: var(--color-action-disabled-bg); color: var(--color-text-disabled); cursor: not-allowed; }
 
 .propCategoryRail { margin: 16px 0; padding-bottom: 4px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.propCategoryTab { min-height: 40px; padding: 0 14px; flex: none; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; cursor: pointer; }
-.propCategoryTab--active { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); font-weight: 600; }
+.propCategoryTab {
+  min-height: 36px;
+  padding: 0 13px;
+  flex: none;
+  border: 1px solid var(--color-surface-subtle);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-tab) var(--ease-standard), border-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
+}
+.propCategoryTab:hover { border-color: var(--color-border-default); color: var(--color-text-primary); }
+.propCategoryTab--active,
+.propCategoryTab--active:hover { border-color: var(--color-action-secondary-bg); background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .matchupPropGrid { margin-top: 4px; }
 .emptyPropCategory { min-height: 160px; padding: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-16); background: var(--color-surface-base); text-align: center; }
 .emptyPropCategory h3 { font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
