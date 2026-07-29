@@ -847,7 +847,6 @@ export default function Home() {
             </div>
             {searchOpen && (
               <div className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
-                <div className="globalSearchMenu__head"><span>{normalizedSearchQuery ? "Search results" : "Quick links"}</span></div>
                 {(normalizedSearchQuery ? searchResults : QUICK_SEARCH_RESULTS).map((result) => (
                   <button key={result.id} role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)}>
                     <span className="searchResultArrow" aria-hidden="true">→</span>
