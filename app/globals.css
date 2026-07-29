@@ -1202,32 +1202,37 @@ h1, h2, h3, p { margin: 0; }
 
 .mixedMarketRows {
   margin-top: 16px;
-  border-radius: var(--radius-24);
-  background: var(--color-surface-base);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .mixedMarketRow {
   width: 100%;
-  min-height: 88px;
-  padding: 16px 20px;
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr) minmax(250px, 320px);
-  align-items: center;
-  gap: 16px;
-  background: transparent;
+  min-height: 220px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: var(--radius-20);
+  background: var(--color-surface-base);
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
 }
 
-.mixedMarketRow + .mixedMarketRow { border-top: 1px solid var(--divider); }
+.mixedMarketRow:hover { background: var(--color-surface-raised); }
 .marketCategoryLabel { color: var(--color-text-tertiary); font-size: 11px; }
-.mixedMarketCopy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.mixedMarketCopy strong { font-family: var(--font-brand); font-size: 15px; font-weight: 400; }
+.mixedMarketCopy { min-width: 0; margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.mixedMarketCopy strong { font-family: var(--font-brand); font-size: 17px; font-weight: 400; line-height: 23px; }
 .mixedMarketCopy small { color: var(--color-text-tertiary); font-size: 11px; }
-.mixedMarketOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mixedMarketOptions { margin-top: auto; padding-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .mixedMarketOptions > span { min-height: 44px; padding: 0 10px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 12px; }
+
+@media (max-width: 1099px) {
+  .mixedMarketRows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .breadthFeature--crypto {
   padding: 0;
@@ -2313,15 +2318,8 @@ h1, h2, h3, p { margin: 0; }
     background: var(--color-surface-base);
   }
 
-  .mixedMarketRow {
-    min-height: 120px;
-    grid-template-columns: 72px minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .mixedMarketOptions {
-    grid-column: 1 / -1;
-  }
+  .mixedMarketRows { grid-template-columns: 1fr; gap: 12px; }
+  .mixedMarketRow { min-height: 196px; align-items: stretch; }
 
   .sportsHero {
     display: flex;
