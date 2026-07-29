@@ -828,9 +828,9 @@ export default function Home() {
               }
             }}
           >
-            <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><span className="searchGlyph" /></button>
+            <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
             <div className="globalSearchField">
-              <span className="searchGlyph" aria-hidden="true" />
+              <img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" />
               <input
                 ref={searchInputRef}
                 type="search"

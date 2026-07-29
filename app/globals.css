@@ -120,25 +120,12 @@ h1, h2, h3, p { margin: 0; }
 .globalSearchField input::-webkit-search-cancel-button { display: none; }
 
 .searchGlyph {
-  position: relative;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex: none;
-  display: inline-block;
-  border: 1.7px solid var(--color-text-secondary);
-  border-radius: 50%;
-}
-
-.searchGlyph::after {
-  content: "";
-  position: absolute;
-  right: -4px;
-  bottom: -2px;
-  width: 6px;
-  height: 1.7px;
-  transform: rotate(45deg);
-  border-radius: var(--radius-pill);
-  background: var(--color-text-secondary);
+  display: block;
+  object-fit: contain;
+  opacity: 0.68;
 }
 
 .globalSearchMobileTrigger { display: none; }
