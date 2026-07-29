@@ -1518,6 +1518,65 @@ function Slip({
   );
 }
 
+const HOME_STREAK_COUNT = 3;
+
+function HomeStreaksBanner() {
+  const railItems = Array.from({ length: 25 }, (_, index) => {
+    const slot = index + 1;
+    if (slot === 5 || slot === 10 || slot === 15) return { slot, kind: "gift" as const };
+    if (slot === 25) return { slot, kind: "trophy" as const };
+    return { slot, kind: "pick" as const };
+  });
+
+  return (
+    <section className="homeStreaks" aria-label="Streaks">
+      <div className="homeStreaks__header">
+        <img src="/assets/home/streaks-logo.svg" alt="Streaks" />
+        <p>Get 25 picks correct in a row to win $25K. Pick from today&apos;s slate to keep your streak alive.</p>
+      </div>
+
+      <div className="homeStreaks__rail homeStreaks__rail--desktop" aria-label="Three correct picks in a row">
+        {railItems.map((item, index) => {
+          if (item.slot === HOME_STREAK_COUNT + 1) {
+            return (
+              <button type="button" className="homeStreaks__railCta homeStreaks__railSweep" style={{ animationDelay: `${index * 19}ms` }} key={item.slot}>
+                Make your 4th streaks pick
+                <img src="/assets/home/streaks-arrow-right.svg" alt="" />
+              </button>
+            );
+          }
+
+          if (item.kind !== "pick") {
+            return (
+              <span className="homeStreaks__railMilestone homeStreaks__railSweep" style={{ animationDelay: `${index * 19}ms` }} key={item.slot}>
+                <img src={`/assets/home/streaks-${item.kind}.svg`} alt="" />
+              </span>
+            );
+          }
+
+          return (
+            <span className={`homeStreaks__railPill homeStreaks__railSweep${item.slot <= HOME_STREAK_COUNT ? " homeStreaks__railPill--complete" : ""}`} style={{ animationDelay: `${index * 19}ms` }} key={item.slot}>
+              {item.slot <= HOME_STREAK_COUNT && <img src="/assets/home/streaks-check.svg" alt="" />}
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="homeStreaks__mobileRail" aria-hidden="true">
+        <button type="button" className="homeStreaks__mobileCta">
+          Make your 4th pick
+          <img src="/assets/home/streaks-arrow-right.svg" alt="" />
+        </button>
+        {Array.from({ length: 3 }, (_, index) => (
+          <span className="homeStreaks__mobilePill homeStreaks__mobilePill--complete" key={index}><img src="/assets/home/streaks-check.svg" alt="" /></span>
+        ))}
+        <span className="homeStreaks__mobileMilestone"><img src="/assets/home/streaks-gift.svg" alt="" /></span>
+        {Array.from({ length: 3 }, (_, index) => <span className="homeStreaks__mobilePill" key={index} />)}
+      </div>
+    </section>
+  );
+}
+
 function HomeOverview({
   onOpenMarkets,
   onOpenCrypto,
@@ -1554,16 +1613,7 @@ function HomeOverview({
 
   return (
     <div className="homeOverview">
-      <section className="homeStreaks" aria-labelledby="home-streaks-title">
-        <div className="homeStreaks__copy">
-          <img src="/assets/home/streaks-logo.svg" alt="" />
-          <div><h1 id="home-streaks-title">Streaks</h1><p>Make 25 correct picks in a row to win $25K.</p></div>
-        </div>
-        <div className="homeStreaks__progress" aria-label="Streak progress preview">
-          {Array.from({ length: 10 }, (_, index) => <span key={index} className={index < 3 ? "isFilled" : ""}>{index + 1}</span>)}
-        </div>
-        <button type="button" className="secondaryButton homeStreaks__cta">Make your first pick</button>
-      </section>
+      <HomeStreaksBanner />
 
       <section className="homeSection" aria-labelledby="home-contests-title">
         <div className="homeSection__head">
