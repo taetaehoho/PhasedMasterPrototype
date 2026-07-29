@@ -2046,6 +2046,40 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}</button></article>)}</div></section>
 
       <section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2><p>Browse by category.</p></div></div><div className="propCategoryRail" role="tablist" aria-label="Prop categories">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={() => setCategory(item)}>{item}</button>)}</div>{filteredProps.length > 0 ? <div className="propGrid matchupPropGrid">{filteredProps.map((selection) => <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />)}</div> : <div className="emptyPropCategory"><h3>No {category.toLowerCase()} props yet</h3><p>Check back closer to game time.</p></div>}</section>
+
+      <section className="sportsRules" aria-labelledby="sports-rules-title">
+        <div className="marketListHead"><div><h2 id="sports-rules-title">Rules</h2><p>How picks are settled.</p></div></div>
+        <div className="sportsRulesList">
+          <details className="sportsRuleDisclosure" open>
+            <summary><span>Game markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+            <div className="sportsRuleBody">
+              <p>Winner markets settle using the official final score, including overtime.</p>
+              <p>Spread and total markets also use the official final score unless the market says otherwise.</p>
+            </div>
+          </details>
+          <details className="sportsRuleDisclosure">
+            <summary><span>Player props</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+            <div className="sportsRuleBody">
+              <p>Player props require the player to participate. Any exception will be listed on the market.</p>
+              <p>Official league statistics are used, including stat corrections made before settlement is final.</p>
+            </div>
+          </details>
+          <details className="sportsRuleDisclosure">
+            <summary><span>Same-game parlays</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+            <div className="sportsRuleBody">
+              <p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p>
+              <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is returned.</p>
+            </div>
+          </details>
+          <details className="sportsRuleDisclosure">
+            <summary><span>Postponed and suspended markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+            <div className="sportsRuleBody">
+              <p>Suspended markets cannot be selected. A postponed or canceled game follows the settlement window listed for that market.</p>
+            </div>
+          </details>
+        </div>
+        <div className="sportsRulesSource"><span>Data and settlement</span><strong>OddsBlaze, Tank01, and official league statistics</strong></div>
+      </section>
     </div>
   );
 }

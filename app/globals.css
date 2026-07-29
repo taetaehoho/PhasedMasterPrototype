@@ -1682,7 +1682,8 @@ h1, h2, h3, p { margin: 0; }
 .majorMarkets,
 .matchupPrebuilts,
 .keyProps,
-.allPropsSection { min-width: 0; }
+.allPropsSection,
+.sportsRules { min-width: 0; }
 
 .contractRows { margin-top: 16px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .contractRow { min-height: 92px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(230px, 300px); align-items: center; gap: 16px; }
@@ -1708,6 +1709,19 @@ h1, h2, h3, p { margin: 0; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: 13px; line-height: 21px; }
 .resolutionSource { margin-top: 24px; padding-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; }
 .resolutionSource strong { color: var(--color-text-primary); }
+
+.sportsRulesList { margin-top: 16px; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.sportsRuleDisclosure + .sportsRuleDisclosure { border-top: 1px solid var(--divider); }
+.sportsRuleDisclosure summary { min-height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 15px; font-weight: 500; list-style: none; cursor: pointer; }
+.sportsRuleDisclosure summary::-webkit-details-marker { display: none; }
+.sportsRuleDisclosure summary:hover { background: var(--color-surface-subtle); }
+.sportsRuleDisclosure summary img { width: 16px; height: 16px; flex: none; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
+.sportsRuleDisclosure[open] summary img { transform: rotate(180deg); }
+.sportsRuleBody { max-width: 780px; padding: 0 24px 24px; }
+.sportsRuleBody p { color: var(--color-text-secondary); font-size: 13px; line-height: 21px; }
+.sportsRuleBody p + p { margin-top: 10px; }
+.sportsRulesSource { margin-top: 12px; padding: 0 4px; display: flex; justify-content: space-between; gap: 24px; color: var(--color-text-tertiary); font-size: 11px; }
+.sportsRulesSource strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; }
 
 .relatedMarkets > div:last-child { margin-top: 16px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .relatedMarkets > div:last-child > button { min-height: 76px; padding: 12px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; }
@@ -2290,6 +2304,10 @@ h1, h2, h3, p { margin: 0; }
   .rulesTabs,
   .rulesContent { padding-left: 18px; padding-right: 18px; }
   .resolutionSource { flex-direction: column; gap: 6px; }
+  .sportsRuleDisclosure summary { min-height: 60px; padding: 0 18px; }
+  .sportsRuleBody { padding: 0 18px 20px; }
+  .sportsRulesSource { padding: 0; flex-direction: column; gap: 4px; }
+  .sportsRulesSource strong { text-align: left; }
 
   .matchupDetailHero { min-height: 224px; }
   .matchupScoreboard { min-height: 216px; padding: 20px 16px; grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); }
