@@ -1154,7 +1154,7 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  border-radius: var(--radius-12);
+  border-radius: 999px;
   background: var(--color-surface-subtle);
   color: var(--color-text-primary);
 }
@@ -3079,7 +3079,7 @@ h1, h2, h3, p { margin: 0; }
 .homeMatchupCard__time { flex-direction: column; text-align: center; }
 .homeMatchupCard__time strong { font-size: 18px; }
 .homeMatchupCard__actions { margin-top: var(--space-20); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
-.homeMatchupCard__actions button { min-height: 56px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-pill); transition: filter var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
+.homeMatchupCard__actions button { min-height: 56px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 999px; transition: filter var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 .homeMatchupCard__actions button:hover { filter: brightness(1.12); }
 .homeMatchupCard__actions button:active { transform: scale(.985); }
 .homeMatchupCard__actions button span { font-size: 12px; }
