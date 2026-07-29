@@ -75,6 +75,13 @@ h1, h2, h3, p { margin: 0; }
 .topNav__left { gap: 56px; min-width: 0; }
 .topNav__right { gap: 12px; }
 .desktopNav { gap: var(--space-32); }
+.topNav--searchOpen { background: var(--color-surface-canvas); backdrop-filter: none; }
+.topNav--searchOpen .topNav__left,
+.topNav--searchOpen .topNav__right,
+.topNav--searchOpen .mobileNavLeft {
+  opacity: 0;
+  pointer-events: none;
+}
 
 .brandLogo { width: 105px; height: 28px; flex: none; }
 .mobileNavLeft { display: none; }
@@ -136,76 +143,101 @@ h1, h2, h3, p { margin: 0; }
 
 .globalSearchMobileTrigger { display: none; }
 .globalSearchClose {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   flex: none;
   padding: 0;
-  border-radius: 50%;
-  background: var(--color-surface-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-8);
+  background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
+}
+.globalSearchClose img { width: 16px; height: 16px; }
+.globalSearchClose:hover { background: var(--color-surface-subtle); }
+
+.globalSearch--open {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 370px;
+  padding: 12px max(24px, calc((100vw - 720px) / 2)) 40px;
+  background: var(--color-surface-canvas);
+  animation: searchPanelIn var(--motion-menu) var(--ease-standard);
 }
 
+.globalSearch--open .globalSearchField {
+  height: 48px;
+  padding: 0 4px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.globalSearch--open .globalSearchField:focus-within { background: transparent; }
+.globalSearch--open .globalSearchField input { font-size: 18px; font-weight: 500; }
+.globalSearch--open .searchGlyph { width: 18px; height: 18px; }
+
 .globalSearchMenu {
-  position: absolute;
-  top: 48px;
-  left: 0;
-  right: 0;
-  max-height: min(520px, calc(100vh - 92px));
-  padding: 8px;
+  position: static;
+  max-height: min(420px, calc(100vh - 92px));
+  margin-top: 24px;
+  padding: 0;
   overflow-y: auto;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-16);
-  background: var(--color-surface-overlay);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, .32);
-  animation: menuIn var(--motion-menu) var(--ease-standard);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .globalSearchMenu__head {
-  padding: 10px 10px 8px;
+  min-height: 32px;
+  padding: 0 4px 8px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
-.globalSearchMenu__head span { color: var(--color-text-secondary); font-size: 11px; font-weight: 600; }
-.globalSearchMenu__head small { color: var(--color-text-tertiary); font-size: 9px; }
+.globalSearchMenu__head span { color: var(--color-text-tertiary); font-size: 11px; font-weight: 500; }
 .globalSearchMenu > button {
   width: 100%;
-  min-height: 58px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 7px 4px;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  border-radius: var(--radius-12);
+  border-radius: 0;
   background: transparent;
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
 }
 .globalSearchMenu > button:hover,
 .globalSearchMenu > button:focus-visible { background: var(--color-surface-subtle); }
-.globalSearchMenu > button > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.globalSearchMenu > button > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.globalSearchMenu--results > button { min-height: 50px; }
 .globalSearchMenu strong,
 .globalSearchMenu small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.globalSearchMenu strong { font-size: 13px; }
+.globalSearchMenu strong { font-size: 13px; font-weight: 600; }
 .globalSearchMenu small { color: var(--color-text-tertiary); font-size: 10px; }
-.globalSearchMenu em { color: var(--color-text-tertiary); font-size: 10px; font-style: normal; }
-.searchResultMark {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--color-surface-strong);
-  color: var(--color-text-primary);
-  font-size: 11px;
-  font-weight: 700;
+.searchResultArrow {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  opacity: .72;
+  transform: none;
+  transition: color var(--motion-micro) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard);
 }
-.searchResultMark--market { background: var(--color-action-primary-bg); }
-.searchResultMark--profile { background: var(--identity-avatar-placeholder-bg); }
+.globalSearchMenu > button:hover .searchResultArrow,
+.globalSearchMenu > button:focus-visible .searchResultArrow {
+  color: var(--color-text-primary);
+  opacity: 1;
+  transform: translateX(2px);
+}
 .globalSearchEmpty { padding: 28px 16px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
 .globalSearchEmpty strong { font-size: 14px; }
 .globalSearchEmpty span { color: var(--color-text-tertiary); font-size: 11px; }
@@ -598,6 +630,7 @@ h1, h2, h3, p { margin: 0; }
 
 @keyframes reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes searchPanelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes scrimIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dialogIn { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
 
@@ -628,17 +661,20 @@ h1, h2, h3, p { margin: 0; }
     cursor: pointer;
   }
   .globalSearch--open {
-    position: fixed;
-    z-index: 52;
-    top: 8px;
-    left: 12px;
-    right: 12px;
+    inset: 0;
     width: auto;
+    min-height: 100dvh;
     margin: 0;
+    padding: 8px 16px 40px;
+    overflow-y: auto;
   }
   .globalSearch--open .globalSearchMobileTrigger { display: none; }
-  .globalSearch--open .globalSearchField { display: flex; background: var(--color-surface-inset); }
-  .globalSearch--open .globalSearchMenu { top: 48px; }
+  .globalSearch--open .globalSearchField { display: flex; }
+  .globalSearch--open .globalSearchMenu {
+    max-height: none;
+    margin-top: 24px;
+    overflow: visible;
+  }
   .mobileDrawer {
     position: fixed;
     inset: var(--nav-height-mobile) 0 0;

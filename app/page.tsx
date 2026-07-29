@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import MentionsRail from "./crypto/components/MentionsRail.jsx";
 
@@ -107,6 +107,10 @@ const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
   { id: "search-nba", kind: "Topic", title: "NBA", meta: "Sports markets", keywords: "topic basketball nba sports", destination: "topic-nba" },
   { id: "search-crypto", kind: "Topic", title: "Crypto", meta: "Bitcoin, Ethereum, and Solana", keywords: "topic bitcoin ethereum solana crypto", destination: "topic-crypto" },
 ];
+
+const QUICK_SEARCH_RESULTS = ["search-nfl", "search-crypto", "search-streaks", "search-buf-kc", "search-fourth"]
+  .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
+  .filter((result): result is SearchResult => Boolean(result));
 
 const CRYPTO_ASSETS = [
   { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#ffac00", price: "$68,420", change: "+2.4%", up: 1.76, down: 2.08 },
@@ -637,6 +641,7 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [stake, setStake] = useState(10);
   const [pendingSelection, setPendingSelection] = useState<Selection | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -652,6 +657,12 @@ export default function Home() {
   const payout = Math.round(stake * slipMultiplier * 100) / 100;
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const searchResults = GLOBAL_SEARCH_RESULTS.filter((item) => `${item.title} ${item.meta} ${item.keywords}`.toLowerCase().includes(normalizedSearchQuery)).slice(0, 8);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [searchOpen]);
 
   const openEntry = () => {
     if (typeof window !== "undefined" && window.innerWidth <= 900) setMobileSlipOpen(true);
@@ -789,7 +800,7 @@ export default function Home() {
 
   return (
     <div className="appShell">
-      <header className="topNav">
+      <header className={searchOpen ? "topNav topNav--searchOpen" : "topNav"}>
         <div className="topNav__inner">
           <div className="mobileNavLeft" data-ds-node="3455:1832">
             <button className="menuButton" aria-label="Menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
@@ -821,9 +832,10 @@ export default function Home() {
             <div className="globalSearchField">
               <span className="searchGlyph" aria-hidden="true" />
               <input
+                ref={searchInputRef}
                 type="search"
                 value={searchQuery}
-                placeholder="Search profiles, markets, contests, and topics"
+                placeholder="Search Longshot"
                 aria-label="Search profiles, markets, contests, and topics"
                 onFocus={() => setSearchOpen(true)}
                 onChange={(event) => {
@@ -831,16 +843,15 @@ export default function Home() {
                   setSearchOpen(true);
                 }}
               />
-              {searchOpen && <button type="button" className="globalSearchClose" aria-label="Close search" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}>×</button>}
+              {searchOpen && <button type="button" className="globalSearchClose" aria-label="Close search" onClick={() => { setSearchOpen(false); setSearchQuery(""); }}><img src="/assets/icons/X.svg" alt="" /></button>}
             </div>
             {searchOpen && (
-              <div className="globalSearchMenu" role="listbox" aria-label="Search results">
-                <div className="globalSearchMenu__head"><span>{normalizedSearchQuery ? "Results" : "Popular searches"}</span><small>Profiles, markets, contests, and topics</small></div>
-                {(normalizedSearchQuery ? searchResults : GLOBAL_SEARCH_RESULTS.slice(0, 6)).map((result) => (
+              <div className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
+                <div className="globalSearchMenu__head"><span>{normalizedSearchQuery ? "Search results" : "Quick links"}</span></div>
+                {(normalizedSearchQuery ? searchResults : QUICK_SEARCH_RESULTS).map((result) => (
                   <button key={result.id} role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)}>
-                    <span className={`searchResultMark searchResultMark--${result.kind.toLowerCase()}`}>{result.kind.slice(0, 1)}</span>
-                    <span><strong>{result.title}</strong><small>{result.meta}</small></span>
-                    <em>{result.kind}</em>
+                    <span className="searchResultArrow" aria-hidden="true">→</span>
+                    <span><strong>{result.title}</strong>{normalizedSearchQuery && <small>{result.meta}</small>}</span>
                   </button>
                 ))}
                 {normalizedSearchQuery && searchResults.length === 0 && <div className="globalSearchEmpty"><strong>No matches yet</strong><span>Try a team, player, market, contest, or topic.</span></div>}
