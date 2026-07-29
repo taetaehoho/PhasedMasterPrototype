@@ -820,8 +820,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .marketPrimaryRow {
-  min-height: 64px;
-  padding: 10px 0;
+  min-height: 58px;
+  padding: 8px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -833,13 +833,13 @@ h1, h2, h3, p { margin: 0; }
   padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .marketTopicBubble,
 .marketSportsTopic {
-  height: 44px;
-  padding: 4px;
+  height: 40px;
+  padding: 3px;
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -853,7 +853,7 @@ h1, h2, h3, p { margin: 0; }
 .marketTopicButton,
 .marketSportsTab,
 .marketLeagueButton {
-  height: 36px;
+  height: 32px;
   border-radius: var(--radius-pill);
   background: transparent;
   white-space: nowrap;
@@ -862,9 +862,9 @@ h1, h2, h3, p { margin: 0; }
 
 .marketTopicButton,
 .marketSportsTab {
-  padding: 0 14px;
+  padding: 0 12px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   transition: background var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
 }
@@ -884,7 +884,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   align-self: stretch;
-  gap: 6px;
+  gap: 4px;
   overflow: hidden;
   opacity: 1;
   transition: max-width var(--motion-tab) var(--ease-standard), padding var(--motion-tab) var(--ease-standard), opacity var(--motion-tab) var(--ease-standard);
@@ -893,9 +893,9 @@ h1, h2, h3, p { margin: 0; }
 .marketLeagueExpand--closed { max-width: 0; padding: 0; opacity: 0; pointer-events: none; }
 
 .marketLeagueButton {
-  padding: 0 10px;
+  padding: 0 8px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard);
 }
@@ -2161,7 +2161,7 @@ h1, h2, h3, p { margin: 0; }
     scrollbar-width: none;
   }
 
-  .marketSectionTabs { gap: 12px; }
+  .marketSectionTabs { gap: 10px; }
 
   .sportsSecondaryRow {
     min-height: 54px;
