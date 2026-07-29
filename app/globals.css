@@ -1182,7 +1182,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsPreviewScoreboard {
   min-height: 116px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 126px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 138px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
 }
@@ -1243,8 +1243,8 @@ h1, h2, h3, p { margin: 0; }
   white-space: nowrap;
 }
 
-.sportsPreviewCenter small { max-width: 100%; color: var(--color-text-secondary); font-size: 10px; }
-.sportsPreviewCenter em { max-width: 112px; color: var(--color-text-tertiary); font-size: 9px; font-style: normal; }
+.sportsPreviewCenter small { max-width: 100%; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.sportsPreviewCenter em { max-width: 132px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; font-style: normal; }
 
 .mentionsSection,
 .mixedMarketSection {
@@ -3085,6 +3085,7 @@ h1, h2, h3, p { margin: 0; }
 .homeMatchupCard__teams small { color: var(--color-text-tertiary); font-size: 11px; line-height: 17px; }
 .homeMatchupCard__time { flex-direction: column; text-align: center; }
 .homeMatchupCard__time strong { font-size: 18px; }
+.homeMatchupCard__time small { font-size: 12px; line-height: 18px; }
 .homeMatchupCard__actions { margin-top: var(--space-20); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
 .homeMatchupCard__actions button { min-height: 56px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 999px; transition: filter var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 .homeMatchupCard__actions button:hover { filter: brightness(1.12); }
