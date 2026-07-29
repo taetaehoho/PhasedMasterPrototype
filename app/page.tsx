@@ -122,10 +122,10 @@ const CRYPTO_ASSETS = [
 ];
 
 const MIXED_MARKETS = [
-  { id: "sports-kc-buf", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x" },
-  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: "Above $70K", right: "Above $80K" },
-  { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x" },
-  { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: "Yes 1.74x", right: "No 2.06x" },
+  { id: "sports-kc-buf", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: "Chiefs 1.67x", right: "Bills 2.16x", image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
+  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: "Above $70K", right: "Above $80K", image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
+  { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: "Yes 1.86x", right: "No 1.92x", image: "/assets/markets/mention-fed-unsplash.jpg", imageAlt: "Microphone ready for a press conference" },
+  { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: "Yes 1.74x", right: "No 2.06x", image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
 ];
 
 const DETAIL_MARKETS: DetailMarket[] = [
@@ -1408,9 +1408,12 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
         <div className="mixedMarketRows">
           {MIXED_MARKETS.map((market) => (
             <button className="mixedMarketRow" key={market.id} onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
-              <span className="marketCategoryLabel">{market.category}</span>
-              <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
-              <span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span>
+              <span className="mixedMarketImage"><img src={market.image} alt={market.imageAlt} loading="lazy" /></span>
+              <span className="mixedMarketBody">
+                <span className="marketCategoryLabel">{market.category}</span>
+                <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
+                <span className="mixedMarketOptions"><span>{market.left}</span><span>{market.right}</span></span>
+              </span>
             </button>
           ))}
         </div>
