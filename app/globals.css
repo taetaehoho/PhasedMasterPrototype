@@ -1772,7 +1772,7 @@ h1, h2, h3, p { margin: 0; }
 .matchupPrebuiltGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .matchupPrebuiltCard { min-height: 280px; padding: 22px; display: flex; flex-direction: column; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; cursor: pointer; }
 .matchupPrebuiltCard > div:first-child { display: flex; align-items: center; justify-content: space-between; }
-.matchupPrebuiltCard > div:first-child > strong { color: var(--color-text-accent); font-size: 18px; }
+.matchupPrebuiltCard > div:first-child > strong { color: var(--color-text-primary); font-size: 18px; }
 .matchupPrebuiltCard h3 { margin-top: 22px; font-family: var(--font-brand); font-size: 21px; font-weight: 400; }
 .matchupPrebuiltCard > p { margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .matchupPrebuiltCard .evidenceList { margin-top: 20px; }
@@ -1788,7 +1788,7 @@ h1, h2, h3, p { margin: 0; }
 .propCategoryTag { align-self: flex-start; min-height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 9px; }
 .featuredPropAction { min-height: 64px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer; }
 .featuredPropAction span { font-size: 11px; }
-.featuredPropAction strong { color: var(--color-text-accent); font-size: 14px; }
+.featuredPropAction strong { color: var(--color-text-primary); font-size: 14px; }
 .featuredPropAction img { width: 16px; height: 16px; }
 .featuredPropAction--selected { background: var(--color-action-primary-bg); }
 .featuredPropAction:disabled { background: var(--color-action-disabled-bg); color: var(--color-text-disabled); cursor: not-allowed; }
@@ -2321,7 +2321,7 @@ h1, h2, h3, p { margin: 0; }
   .mobileTradeBar > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .mobileTradeBar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   .mobileTradeBar small { color: var(--color-text-tertiary); font-size: 10px; }
-  .mobileTradeBar > strong { flex: none; color: var(--color-text-accent); font-size: 15px; }
+  .mobileTradeBar > strong { flex: none; color: var(--color-text-primary); font-size: 15px; }
   .mobileTradeSheet { padding-top: 18px; }
   .mobileTradeSheet .tradeTicket {
     min-height: min(620px, calc(92dvh - 18px));

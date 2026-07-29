@@ -600,6 +600,12 @@ function multiplierFor(selections: Selection[]) {
   return Math.round(selections.reduce((total, selection) => total * selection.multiplier, 1) * 10) / 10;
 }
 
+function formatMultiplier(value: number, maxFractionDigits = 2) {
+  const factor = 10 ** maxFractionDigits;
+  const rounded = Math.round((value + Number.EPSILON) * factor) / factor;
+  return `${rounded.toFixed(maxFractionDigits).replace(/\.?0+$/, "")}x`;
+}
+
 function TeamChip({ team, size = "md" }: { team: Team; size?: "sm" | "md" | "lg" }) {
   return (
     <span
@@ -952,7 +958,7 @@ export default function Home() {
                       </div>
                       <div className="prebuiltCard__foot">
                         <span>{prebuilt.popular}</span>
-                        <strong>{mult.toFixed(1)}x <small>$10 pays ${(10 * mult).toFixed(0)}</small></strong>
+                        <strong>{formatMultiplier(mult, 1)} <small>$10 pays ${(10 * mult).toFixed(0)}</small></strong>
                       </div>
                     </button>
                   );
@@ -1064,13 +1070,13 @@ export default function Home() {
 
       {slip.length > 0 && !desktopSlipOpen && !sportsDetailGame && (
         <button className="desktopEntryPill" onClick={() => setDesktopSlipOpen(true)}>
-          <span>{slip.length}</span><strong>Slip</strong><small>{slipMultiplier.toFixed(1)}x</small>
+          <span>{slip.length}</span><strong>Slip</strong><small>{formatMultiplier(slipMultiplier, 1)}</small>
         </button>
       )}
 
       {slip.length > 0 && <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileSlipOpen(true)} aria-label="Open slip">
         <span className="mobileSlipCount">{slip.length}</span>
-        <span><strong>{`${slipMultiplier.toFixed(1)}x combo`}</strong><small>{`$${stake} pays $${payout.toFixed(2)}`}</small></span>
+        <span><strong>{`${formatMultiplier(slipMultiplier, 1)} combo`}</strong><small>{`$${stake} pays $${payout.toFixed(2)}`}</small></span>
         <img className="mobileSlipArrow" src="/assets/icons/CaretDown.svg" alt="" />
       </button>}
 
@@ -1113,7 +1119,7 @@ export default function Home() {
       {detailMarket && tradeSelection && tradeContract && (
         <button className="mobileTradeBar" onClick={() => setMobileTradeOpen(true)} aria-label="Open trade ticket">
           <span className={`tradeSideBadge tradeSideBadge--${tradeSelection.side}`}>{tradeSelection.side === "yes" ? "Yes" : "No"}</span>
-          <span><strong>{tradeContract.label}</strong><small>{tradeMultiplier.toFixed(2)}x · ${tradeStake} pays ${(tradeStake * tradeMultiplier).toFixed(2)}</small></span>
+          <span><strong>{tradeContract.label}</strong><small>{formatMultiplier(tradeMultiplier)} · ${tradeStake} pays ${(tradeStake * tradeMultiplier).toFixed(2)}</small></span>
           <span aria-hidden="true">↑</span>
         </button>
       )}
@@ -1199,11 +1205,11 @@ function MarketButton({ selection, selected, reason, onSelect }: { selection: Se
       disabled={locked}
       title={reason || selection.detail}
       aria-pressed={selected}
-      aria-label={`${selection.label}, ${selection.multiplier.toFixed(2)} times${reason ? `, ${reason}` : ""}`}
+      aria-label={`${selection.label}, ${formatMultiplier(selection.multiplier).replace("x", " times")}${reason ? `, ${reason}` : ""}`}
       data-token-inspector-label="Sports market selector"
       data-token-inspector="Default: --color-surface-subtle; Hover: --color-surface-inset; Selected: --color-action-primary-bg; Disabled: --color-action-disabled-bg"
     >
-      {locked ? <img src="/assets/icons/LockSimple.svg" alt="" /> : <><span>{selection.label}</span><strong>{selection.multiplier.toFixed(2)}x</strong></>}
+      {locked ? <img src="/assets/icons/LockSimple.svg" alt="" /> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}
     </button>
   );
 }
@@ -1222,7 +1228,7 @@ function PropButton({ selection, selected, reason, onSelect }: { selection: Sele
       data-token-inspector="Default: --color-surface-subtle; Hover: --color-surface-inset; Selected: --color-action-primary-bg; Disabled: --color-action-disabled-bg"
     >
       <span className="propIdentity">{team && <TeamChip team={team} size="sm" />}<span><strong>{selection.detail}</strong><small>{selection.label}</small></span></span>
-      {locked ? <span className="lockedValue"><img src="/assets/icons/LockSimple.svg" alt="" /><small>{selection.suspended ? "Suspended" : "Can’t combine"}</small></span> : <strong className="propMultiplier">{selection.multiplier.toFixed(2)}x</strong>}
+      {locked ? <span className="lockedValue"><img src="/assets/icons/LockSimple.svg" alt="" /><small>{selection.suspended ? "Suspended" : "Can’t combine"}</small></span> : <strong className="propMultiplier">{formatMultiplier(selection.multiplier)}</strong>}
     </button>
   );
 }
@@ -1285,7 +1291,7 @@ function Slip({
               <div className="slipLeg" key={selection.id}>
                 {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <span className="slipTeamPlaceholder" aria-hidden="true" />}
                 <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-                <strong>{selection.multiplier.toFixed(2)}x</strong>
+                <strong>{formatMultiplier(selection.multiplier)}</strong>
                 <button onClick={() => onRemove(selection.id)} aria-label={`Remove ${selection.label}`}><img src="/assets/icons/X.svg" alt="" /></button>
               </div>
             ))}
@@ -1294,7 +1300,7 @@ function Slip({
         </>
       )}
       <div className="slipFooter">
-        <div className="payoutRow"><strong>{selections.length ? `${multiplier.toFixed(1)}x` : "–"}</strong><span>${stake} pays <strong>${payout.toFixed(2)}</strong></span></div>
+        <div className="payoutRow"><strong>{selections.length ? formatMultiplier(multiplier, 1) : "–"}</strong><span>${stake} pays <strong>${payout.toFixed(2)}</strong></span></div>
         <div className="stakeRow">
           <div className="quickAdds">{[5, 10, 15].map((amount) => <button key={amount} onClick={() => setStake(stake + amount)}>+${amount}</button>)}</div>
           <label className="stakeInput"><span>$</span><input aria-label="Stake amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></label>
@@ -1326,7 +1332,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
               <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
                 <MatchupVisual game={game} />
                 <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
-                <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {selection.multiplier.toFixed(2)}x</small>)}</span>
+                <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {formatMultiplier(selection.multiplier)}</small>)}</span>
               </button>
             );
           })}
@@ -1374,8 +1380,8 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
             </header>
             <div className="cryptoWindow"><span>Current window</span><strong>Next 5 minutes</strong><small>Locks in 3:42</small></div>
             <div className="cryptoDirectionGrid">
-              <button className={`cryptoDirectionButton cryptoDirectionButton--up ${selected === `${asset.id}-up` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-up`} onClick={() => onSelect(`${asset.id}-up`)}><span>Price up</span><strong>{asset.up.toFixed(2)}x</strong></button>
-              <button className={`cryptoDirectionButton cryptoDirectionButton--down ${selected === `${asset.id}-down` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-down`} onClick={() => onSelect(`${asset.id}-down`)}><span>Price down</span><strong>{asset.down.toFixed(2)}x</strong></button>
+              <button className={`cryptoDirectionButton cryptoDirectionButton--up ${selected === `${asset.id}-up` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-up`} onClick={() => onSelect(`${asset.id}-up`)}><span>Price up</span><strong>{formatMultiplier(asset.up)}</strong></button>
+              <button className={`cryptoDirectionButton cryptoDirectionButton--down ${selected === `${asset.id}-down` ? "cryptoDirectionButton--selected" : ""}`} aria-pressed={selected === `${asset.id}-down`} onClick={() => onSelect(`${asset.id}-down`)}><span>Price down</span><strong>{formatMultiplier(asset.down)}</strong></button>
             </div>
             <div className="cryptoWindows"><span>5 min</span><span>10 min</span><span>15 min</span><span>30 min</span></div>
             <button className="cryptoMarketOpen" onClick={() => onOpenMarket(asset.id === "btc" ? "crypto-btc-targets" : asset.id === "eth" ? "crypto-eth-price" : "crypto-sol-price")}>View market <span aria-hidden="true">→</span></button>
@@ -1421,10 +1427,10 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
             <div className="collectionContractPreview">
               {market.contracts.length === 1 ? (
                 <>
-                  <span><small>Yes</small><strong>{market.contracts[0].yes.toFixed(2)}x</strong></span>
-                  <span><small>No</small><strong>{market.contracts[0].no.toFixed(2)}x</strong></span>
+                  <span><small>Yes</small><strong>{formatMultiplier(market.contracts[0].yes)}</strong></span>
+                  <span><small>No</small><strong>{formatMultiplier(market.contracts[0].no)}</strong></span>
                 </>
-              ) : market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{contract.yes.toFixed(2)}x</strong></span>)}
+              ) : market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{formatMultiplier(contract.yes)}</strong></span>)}
             </div>
             {market.contracts.length > 1 ? <div className="collectionCard__foot"><span>+{market.contracts.length} more</span></div> : null}
           </button>
@@ -1931,8 +1937,8 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
                 <span className="contractCopy"><strong>{contract.label}</strong><small>{contract.volume} volume</small></span>
                 <strong className="contractChance">{contract.chance}%</strong>
                 <div className="contractActions">
-                  <button className={`contractAction contractAction--yes ${selection?.contractId === contract.id && selection.side === "yes" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes <strong>{contract.yes.toFixed(2)}x</strong></button>
-                  <button className={`contractAction contractAction--no ${selection?.contractId === contract.id && selection.side === "no" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "no"} onClick={() => onTrade(market.id, contract.id, "no")}>No <strong>{contract.no.toFixed(2)}x</strong></button>
+                  <button className={`contractAction contractAction--yes ${selection?.contractId === contract.id && selection.side === "yes" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes <strong>{formatMultiplier(contract.yes)}</strong></button>
+                  <button className={`contractAction contractAction--no ${selection?.contractId === contract.id && selection.side === "no" ? "contractAction--selected" : ""}`} aria-pressed={selection?.contractId === contract.id && selection.side === "no"} onClick={() => onTrade(market.id, contract.id, "no")}>No <strong>{formatMultiplier(contract.no)}</strong></button>
                 </div>
               </article>
             ))}
@@ -1962,10 +1968,10 @@ function TradeTicket({ market, selection, stake, setStake, onTrade }: { market: 
       <header><h2>{market.title}</h2></header>
       {!contract || !selection ? <div className="tradeTicketEmpty"><DetailIdentity market={market} /><h3>Choose an outcome</h3><p>Select Yes or No.</p></div> : <>
         <div className="activeContract"><span>{contract.label}</span><strong className={`tradeSideBadge tradeSideBadge--${selection.side}`}>{selection.side === "yes" ? "Yes" : "No"}</strong></div>
-        <div className="tradeSideTabs"><button className={selection.side === "yes" ? "tradeSideTab tradeSideTab--yes tradeSideTab--active" : "tradeSideTab tradeSideTab--yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes {contract.yes.toFixed(2)}x</button><button className={selection.side === "no" ? "tradeSideTab tradeSideTab--no tradeSideTab--active" : "tradeSideTab tradeSideTab--no"} onClick={() => onTrade(market.id, contract.id, "no")}>No {contract.no.toFixed(2)}x</button></div>
+        <div className="tradeSideTabs"><button className={selection.side === "yes" ? "tradeSideTab tradeSideTab--yes tradeSideTab--active" : "tradeSideTab tradeSideTab--yes"} onClick={() => onTrade(market.id, contract.id, "yes")}>Yes {formatMultiplier(contract.yes)}</button><button className={selection.side === "no" ? "tradeSideTab tradeSideTab--no tradeSideTab--active" : "tradeSideTab tradeSideTab--no"} onClick={() => onTrade(market.id, contract.id, "no")}>No {formatMultiplier(contract.no)}</button></div>
         <label className="tradeStake"><span>Amount</span><span><small>$</small><input aria-label="Trade amount" inputMode="numeric" value={stake} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/\D/g, "")) || 0))} /></span></label>
         <div className="tradeQuickAdds">{[5, 10, 25, 100].map((amount) => <button key={amount} onClick={() => setStake(stake + amount)}>+${amount}</button>)}</div>
-        <div className="tradePayout"><span>Potential payout</span><strong>${(stake * multiplier).toFixed(2)}</strong><small>{multiplier.toFixed(2)}x multiplier</small></div>
+        <div className="tradePayout"><span>Potential payout</span><strong>${(stake * multiplier).toFixed(2)}</strong><small>{formatMultiplier(multiplier)} multiplier</small></div>
         <button className="primaryButton" disabled={stake <= 0}>Place trade</button>
         <p className="tradeRule"><img src="/assets/icons/LockSimple.svg" alt="" />Choosing another answer replaces this one.</p>
       </>}
@@ -2020,7 +2026,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <span>{game.day}</span>
             <small>{game.broadcast}</small>
             <div className="scoreboardCenter__meta">
-              {favorite && <span>{favorite.label} {favorite.multiplier.toFixed(2)}x</span>}
+              {favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}
               <span>SGP available</span>
             </div>
           </div>
@@ -2035,9 +2041,9 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 
       <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
 
-      {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>Why these picks work together.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><strong>{multiplierFor(legs).toFixed(1)}x</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Add to slip</small></button>; })}</div></section>}
+      {prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2><p>Why these picks work together.</p></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <button key={prebuilt.id} className="matchupPrebuiltCard" onClick={() => onAddPrebuilt(prebuilt)}><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><small>{prebuilt.popular} · Add to slip</small></button>; })}</div></section>}
 
-      <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span><span className="propCategoryTag">{propCategoryFor(selection, game.league)}</span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{selection.multiplier.toFixed(2)}x</strong></>}</button></article>)}</div></section>
+      <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span><span className="propCategoryTag">{propCategoryFor(selection, game.league)}</span></div><button className={slip.some((item) => item.id === selection.id) ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} disabled={Boolean(lockedReason(selection)) && !slip.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)}>{selection.suspended ? <><img src="/assets/icons/LockSimple.svg" alt="" />Suspended</> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}</button></article>)}</div></section>
 
       <section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2><p>Browse by category.</p></div></div><div className="propCategoryRail" role="tablist" aria-label="Prop categories">{categories.map((item) => <button key={item} role="tab" aria-selected={category === item} className={category === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={() => setCategory(item)}>{item}</button>)}</div>{filteredProps.length > 0 ? <div className="propGrid matchupPropGrid">{filteredProps.map((selection) => <PropButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />)}</div> : <div className="emptyPropCategory"><h3>No {category.toLowerCase()} props yet</h3><p>Check back closer to game time.</p></div>}</section>
     </div>
