@@ -294,11 +294,11 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 1800px) {
   .topNav__left { gap: 40px; }
   .desktopNav { gap: 24px; }
-  .navLink:nth-last-child(-n+2) { display: none; }
+  .navLink:nth-child(7) { display: none; }
 }
 
 @media (max-width: 1500px) {
-  .navLink:nth-last-child(-n+4) { display: none; }
+  .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
 }
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
@@ -648,7 +648,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1180px) {
   .desktopNav { gap: 18px; }
-  .navLink:nth-last-child(-n+2) { display: none; }
+  .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
   .contentGrid { grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; }
   .sportsDetailLayout { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
 }
