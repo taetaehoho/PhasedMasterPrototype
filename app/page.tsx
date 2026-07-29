@@ -1660,7 +1660,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
     <>
       <section className="sportsBreadthSection" aria-labelledby="featured-sports-title">
         <div className="breadthFeature__head">
-          <div><h2 id="featured-sports-title">Featured matchups</h2><p>Upcoming games to watch.</p></div>
+          <h2 id="featured-sports-title">Featured matchups</h2>
           <button className="sectionArrowLink" onClick={onOpenSports}>View sports <span aria-hidden="true">→</span></button>
         </div>
         <div className="sportsPreviewList">
