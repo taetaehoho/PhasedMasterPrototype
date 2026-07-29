@@ -1001,7 +1001,7 @@ h1, h2, h3, p { margin: 0; }
 
 .breadthHero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-items: stretch;
 }
@@ -1313,6 +1313,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .mixedMarketRow {
+  position: relative;
   width: 100%;
   min-height: 324px;
   padding: 0;
@@ -1341,6 +1342,61 @@ h1, h2, h3, p { margin: 0; }
 .mixedMarketOptions > span { min-height: 52px; padding: 8px 10px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-primary); text-align: center; }
 .mixedMarketOptions > span strong { font-size: 12px; font-weight: 600; line-height: 16px; }
 .mixedMarketOptions > span small { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
+
+.marketTopicTag {
+  min-height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.mixedMarketTopicTag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  background: var(--color-surface-raised);
+}
+
+.mixedMarketSelectionChips {
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mixedMarketSelectionChips > span {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mixedMarketSelectionChips > small {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+}
 
 @media (max-width: 1099px) {
   .mixedMarketRows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1697,13 +1753,13 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .collectionCard:hover { background: var(--color-surface-raised); }
-.collectionCard__head { display: flex; align-items: center; gap: 12px; }
-.collectionCard__head > span { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 600; }
+.collectionCard__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .collectionCard__head small { color: var(--color-text-tertiary); font-size: 10px; font-weight: 400; }
 .collectionCard h3 { margin-top: 24px; font-family: var(--font-brand); font-size: 22px; font-weight: 400; line-height: 29px; }
 .collectionCard > p { margin-top: 10px; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.collectionCard__date { margin-top: 8px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
 .collectionContractPreview { margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
-.collectionContractPreview > span { min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: var(--radius-12); background: var(--color-surface-subtle); }
+.collectionContractPreview > span { min-height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
 .collectionContractPreview small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 11px; }
 .collectionContractPreview strong { flex: none; font-size: 12px; }
 .collectionCard__foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-text-tertiary); font-size: 11px; }
@@ -3107,9 +3163,14 @@ h1, h2, h3, p { margin: 0; }
 .homeMarketCard:hover { background: var(--color-surface-overlay); }
 .homeMarketCard > img { width: 100%; height: 132px; object-fit: cover; }
 .homeMarketCard__body { min-height: 198px; padding: var(--space-20); display: flex; flex-direction: column; }
-.homeMarketCard__body > span { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
+.homeMarketCard__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.homeMarketCard__meta > span:first-child { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
 .homeMarketCard h3 { margin-top: 6px; font-size: 18px; line-height: 24px; font-weight: 500; }
 .homeMarketCard p { margin-top: 4px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
+.homeMarketCard__chips { margin-top: auto; padding-top: var(--space-16); display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+.homeMarketCard__chips button { min-height: 40px; max-width: 100%; padding: 0 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; transition: background var(--motion-micro) var(--ease-standard); }
+.homeMarketCard__chips button:hover { background: var(--color-surface-inset); }
+.homeMarketCard__chips > span { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
 .homeMarketCard__actions { margin-top: auto; padding-top: var(--space-16); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
 .homeMarketCard__actions button { min-height: 50px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-primary); transition: background var(--motion-micro) var(--ease-standard); }
 .homeMarketCard__actions button:hover { background: var(--color-surface-inset); }

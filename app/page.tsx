@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
-import MentionsRail from "./crypto/components/MentionsRail.jsx";
 import CryptoMarketExperience from "./crypto/full/App.jsx";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
@@ -135,6 +134,7 @@ type DetailMarket = {
   id: string;
   category: DetailCategory;
   topic: string;
+  tag?: string;
   title: string;
   description: string;
   closes: string;
@@ -162,6 +162,20 @@ type SearchResult = {
   destination?: string;
 };
 
+type MixedMarket = {
+  id: string;
+  category: "Sports" | "Crypto" | "Mention" | "More" | "Culture" | "Weather";
+  topic: string;
+  title: string;
+  meta: string;
+  left: { label: string; odds: string };
+  right: { label: string; odds: string };
+  image: string;
+  imageAlt: string;
+  selectionChips?: string[];
+  remainingSelections?: number;
+};
+
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
   { id: "search-buf-kc", kind: "Market", title: "Buffalo at Kansas City", meta: "NFL · Sunday night football", keywords: "bills chiefs buffalo kansas city nfl", destination: "sports-kc-buf" },
   { id: "search-btc", kind: "Market", title: "What price will Bitcoin hit in June?", meta: "Crypto · Five price targets", keywords: "bitcoin btc crypto price june", destination: "crypto-btc-targets" },
@@ -185,13 +199,13 @@ const CRYPTO_ASSETS = [
   { id: "sol", symbol: "SOL", name: "Solana", color: "#c248ff", price: "$184.20", change: "−0.6%", up: 2.04, down: 1.78 },
 ];
 
-const MIXED_MARKETS = [
-  { id: "sports-kc-buf", category: "Sports", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
-  { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
-  { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: { label: "Yes", odds: "1.86x" }, right: { label: "No", odds: "1.92x" }, image: "/assets/markets/mention-fed-unsplash.jpg", imageAlt: "Microphone ready for a press conference" },
-  { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
-  { id: "more-awards-winners", category: "Culture", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/cinema-unsplash.jpg", imageAlt: "Empty cinema with rows of red seats" },
-  { id: "more-city-record", category: "Weather", title: "Will Chicago set a new September heat record?", meta: "Resolves Sep 30", left: { label: "Yes", odds: "2.94x" }, right: { label: "No", odds: "1.52x" }, image: "/assets/markets/chicago-sun-unsplash.jpg", imageAlt: "Chicago skyline in warm morning light" },
+const MIXED_MARKETS: MixedMarket[] = [
+  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday · 7:20 PM CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
+  { id: "mention-fed-inflation", category: "Mention", topic: "Politics", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: { label: "Yes", odds: "1.86x" }, right: { label: "No", odds: "1.92x" }, image: "/assets/markets/mention-fed-unsplash.jpg", imageAlt: "Microphone ready for a press conference", selectionChips: ["10 or more mentions"] },
+  { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
+  { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "Resolves Dec 31", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
+  { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "Which topics will be mentioned?", meta: "Technology earnings call", left: { label: "AI", odds: "1.28x" }, right: { label: "China", odds: "2.17x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Artificial intelligence", "China", "Jobs or hiring"], remainingSelections: 1 },
+  { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/cinema-unsplash.jpg", imageAlt: "Empty cinema with rows of red seats" },
 ];
 
 const DETAIL_MARKETS: DetailMarket[] = [
@@ -251,6 +265,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "mention-fed-inflation",
     category: "Mention",
     topic: "Fed press conference",
+    tag: "Politics",
     title: "Will “inflation” be mentioned 10 or more times?",
     description: "Every qualifying mention in the official press conference counts.",
     closes: "Sep 17 · 1:00 PM CT",
@@ -265,6 +280,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "mention-earnings-words",
     category: "Mention",
     topic: "Technology earnings call",
+    tag: "Technology",
     title: "Which topics will be mentioned?",
     description: "AI, China, hiring, and tariffs are all in play.",
     closes: "Aug 6 · 4:30 PM CT",
@@ -284,6 +300,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "mention-mayor-transit",
     category: "Mention",
     topic: "City policy address",
+    tag: "Politics",
     title: "Will the mayor mention public transit?",
     description: "Public transit is one of the address’s announced themes.",
     closes: "Aug 12 · 10:00 AM CT",
@@ -298,6 +315,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "more-bieber-baby",
     category: "More",
     topic: "Culture",
+    tag: "Culture",
     title: "Will Justin Bieber’s next child be a boy?",
     description: "A year-end call on the couple’s next birth announcement.",
     closes: "Dec 31 · 11:59 PM CT",
@@ -312,6 +330,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "more-awards-winners",
     category: "More",
     topic: "Culture",
+    tag: "Film",
     title: "Which films will win an award?",
     description: "Eight films are chasing at least one win on ceremony night.",
     closes: "Mar 8 · 7:00 PM CT",
@@ -326,6 +345,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "more-city-record",
     category: "More",
     topic: "Weather",
+    tag: "Weather",
     title: "Will Chicago set a new September heat record?",
     description: "Chicago’s September record is 101°F. Will this year beat it?",
     closes: "Sep 30 · 11:59 PM CT",
@@ -1520,7 +1540,7 @@ function HomeOverview({
   const parlayLegs = featuredParlay.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
   const parlayMultiplier = multiplierFor(parlayLegs);
   const featuredGames = [GAMES.find((game) => game.id === "kc-buf"), GAMES.find((game) => game.id === "okc-bos")].filter(Boolean) as Game[];
-  const compactMarkets = ["mention-fed-inflation", "mention-earnings-words", "more-city-record"]
+  const compactMarkets = ["mention-fed-inflation", "more-bieber-baby", "mention-earnings-words"]
     .map((id) => DETAIL_MARKETS.find((market) => market.id === id))
     .filter(Boolean) as DetailMarket[];
   const leaders = [
@@ -1625,13 +1645,20 @@ function HomeOverview({
               <article className="homeMarketCard" key={market.id} onClick={() => onOpenMarket(market.id)}>
                 {market.image && <img src={market.image.src} alt={market.image.alt} />}
                 <div className="homeMarketCard__body">
-                  <span>{market.topic}</span>
+                  <div className="homeMarketCard__meta"><span>{market.category === "Mention" ? "Mention" : market.category}</span><span className="marketTopicTag">{market.tag ?? market.topic}</span></div>
                   <h3>{market.title}</h3>
                   <p>{market.closes}</p>
-                  <div className="homeMarketCard__actions">
-                    <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>Yes</span><strong>{formatMultiplier(contract.yes)}</strong></button>
-                    <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>No</span><strong>{formatMultiplier(contract.no)}</strong></button>
-                  </div>
+                  {market.category === "Mention" ? (
+                    <div className="homeMarketCard__chips">
+                      {market.contracts.slice(0, 3).map((item) => <button type="button" key={item.id} onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}>{item.label}</button>)}
+                      {market.contracts.length > 3 ? <span>+{market.contracts.length - 3} more</span> : null}
+                    </div>
+                  ) : (
+                    <div className="homeMarketCard__actions">
+                      <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>Yes</span><strong>{formatMultiplier(contract.yes)}</strong></button>
+                      <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>No</span><strong>{formatMultiplier(contract.no)}</strong></button>
+                    </div>
+                  )}
                 </div>
               </article>
             );
@@ -1698,9 +1725,8 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
         </div>
       </section>
 
-      <section className="breadthHero" aria-label="Featured market categories">
+      <section className="breadthHero" aria-label="Featured crypto markets">
         <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
-        <MentionsRail onOpen={() => onOpenMarket("mention-fed-inflation")} />
       </section>
 
       <RecentSportsWins games={GAMES} />
@@ -1711,10 +1737,18 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
           {MIXED_MARKETS.map((market) => (
             <button className="mixedMarketRow" key={market.id} onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
               <span className="mixedMarketImage"><img src={market.image} alt={market.imageAlt} loading="lazy" /></span>
+              <span className="marketTopicTag mixedMarketTopicTag">{market.topic}</span>
               <span className="mixedMarketBody">
                 <span className="marketCategoryLabel">{market.category}</span>
                 <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
-                <span className="mixedMarketOptions"><span><strong>{market.left.label}</strong><small>{market.left.odds}</small></span><span><strong>{market.right.label}</strong><small>{market.right.odds}</small></span></span>
+                {market.selectionChips ? (
+                  <span className="mixedMarketSelectionChips">
+                    {market.selectionChips.map((label) => <span key={label}>{label}</span>)}
+                    {market.remainingSelections ? <small>+{market.remainingSelections} more</small> : null}
+                  </span>
+                ) : (
+                  <span className="mixedMarketOptions"><span><strong>{market.left.label}</strong><small>{market.left.odds}</small></span><span><strong>{market.right.label}</strong><small>{market.right.odds}</small></span></span>
+                )}
               </span>
             </button>
           ))}
@@ -1790,18 +1824,19 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
       <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "More"} market collection`}>
         {markets.map((market) => (
           <button className="collectionCard" key={market.id} onClick={() => onOpenMarket(market.id)}>
-            <div className="collectionCard__head"><DetailIdentity market={market} /><span>{market.topic}<small>{market.closes}</small></span></div>
+            <div className="collectionCard__head"><DetailIdentity market={market} /><span className="marketTopicTag">{market.tag ?? market.topic}</span></div>
             <h3>{market.title}</h3>
             <p>{market.description}</p>
+            <small className="collectionCard__date">{market.closes}</small>
             <div className="collectionContractPreview">
-              {market.contracts.length === 1 ? (
+              {isMentions ? market.contracts.slice(0, 3).map((contract) => <span className="collectionSelectionChip" key={contract.id}><small>{contract.label}</small></span>) : market.contracts.length === 1 ? (
                 <>
                   <span><small>Yes</small><strong>{formatMultiplier(market.contracts[0].yes)}</strong></span>
                   <span><small>No</small><strong>{formatMultiplier(market.contracts[0].no)}</strong></span>
                 </>
               ) : market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{formatMultiplier(contract.yes)}</strong></span>)}
             </div>
-            {market.contracts.length > 1 ? <div className="collectionCard__foot"><span>+{market.contracts.length} more</span></div> : null}
+            {market.contracts.length > 3 ? <div className="collectionCard__foot"><span>+{market.contracts.length - 3} more</span></div> : null}
           </button>
         ))}
       </section>
