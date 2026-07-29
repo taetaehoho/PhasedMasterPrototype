@@ -1815,10 +1815,13 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em></span>
           </div>
           <div className="scoreboardCenter">
-            <strong>{game.time}</strong>
+            <strong>{game.time.replace(" CT", "")}</strong>
             <span>{game.day}</span>
-            {favorite && <small>{favorite.label} {favorite.multiplier.toFixed(2)}x favorite</small>}
-            <em>{game.broadcast} · SGP available</em>
+            <small>{game.broadcast}</small>
+            <div className="scoreboardCenter__meta">
+              {favorite && <span>{favorite.label} {favorite.multiplier.toFixed(2)}x</span>}
+              <span>SGP available</span>
+            </div>
           </div>
           <div className="scoreboardTeam scoreboardTeam--home">
             <TeamChip team={game.home} size="lg" />
