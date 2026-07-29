@@ -1785,7 +1785,6 @@ h1, h2, h3, p { margin: 0; }
 .featuredPlayerIdentity > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .featuredPlayerIdentity strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .featuredPlayerIdentity small { color: var(--color-text-tertiary); font-size: 10px; }
-.propCategoryTag { align-self: flex-start; min-height: 24px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 9px; }
 .featuredPropAction { min-height: 64px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); cursor: pointer; }
 .featuredPropAction span { font-size: 11px; }
 .featuredPropAction strong { color: var(--color-text-primary); font-size: 14px; }
