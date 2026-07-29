@@ -1623,14 +1623,60 @@ function HomeOverview({
         </div>
         <div className="homeContestGrid">
           <article className="homeContestCard">
-            <img src="/assets/home/contest-badge-tweet.png" alt="" />
-            <div><span>Free entry · $15K prizes</span><h3>Who will post the most?</h3><p>Pick the crypto personality who will lead the week.</p></div>
-            <button type="button" className="tertiaryButton">Make a pick</button>
+            <div className="homeContestCard__header">
+              <img className="homeContestCard__badge" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
+              <div className="homeContestCard__titles">
+                <div>
+                  <h3>Basketball Daily Roster</h3>
+                  <p>Build your best 5 player squad</p>
+                </div>
+                <div className="homeContestCard__chips">
+                  <span>
+                    <img src="/assets/home/featured-contests/clock-countdown.svg" alt="" aria-hidden="true" />
+                    15m 59s • $5 entry
+                  </span>
+                  <span>
+                    <img src="/assets/home/featured-contests/users-three.svg" alt="" aria-hidden="true" />
+                    44
+                  </span>
+                  <span className="homeContestCard__bonus">
+                    <img src="/assets/home/featured-contests/checks.svg" alt="" aria-hidden="true" />
+                    $500 perfect slate
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="homeContestCard__prize">
+              <span>Prize pool</span>
+              <strong>$100 to win</strong>
+            </div>
+            <button type="button" className="homeContestCard__cta">Make your entry</button>
           </article>
           <article className="homeContestCard">
-            <img src="/assets/home/contest-badge-mentions.png" alt="" />
-            <div><span>Free entry · 2,410 playing</span><h3>What will the announcers say?</h3><p>Build a card from the biggest match of the week.</p></div>
-            <button type="button" className="tertiaryButton">Enter contest</button>
+            <div className="homeContestCard__header">
+              <img className="homeContestCard__badge" src="/assets/home/featured-contests/badge-survivor-nba.png" alt="" />
+              <div className="homeContestCard__titles">
+                <div>
+                  <h3>NBA 7-Day Survivor</h3>
+                  <p>Pick a different NBA team to win each day</p>
+                </div>
+                <div className="homeContestCard__chips">
+                  <span>
+                    <img src="/assets/home/featured-contests/clock-countdown.svg" alt="" aria-hidden="true" />
+                    15m 59s • $2 entry
+                  </span>
+                  <span>
+                    <img src="/assets/home/featured-contests/users-three.svg" alt="" aria-hidden="true" />
+                    18
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="homeContestCard__prize">
+              <span>Prize pool</span>
+              <strong>$200</strong>
+            </div>
+            <button type="button" className="homeContestCard__cta">View contest</button>
           </article>
         </div>
       </section>

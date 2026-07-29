@@ -3147,26 +3147,129 @@ h1, h2, h3, p { margin: 0; }
 .homeContestGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: var(--space-24);
+  align-items: stretch;
 }
 
 .homeContestCard {
-  min-height: 178px;
-  padding: var(--space-24);
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-20);
+  min-height: 388px;
+  padding: var(--space-32);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   border-radius: var(--radius-24);
   background: var(--color-surface-raised);
+}
+
+.homeContestCard__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.homeContestCard__badge {
+  width: 80px;
+  height: 80px;
+  flex: none;
+  object-fit: contain;
+}
+
+.homeContestCard__titles {
+  min-width: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.homeContestCard h3 {
+  font-family: "Steradian", var(--font-ui);
+  font-size: 24px;
+  line-height: 35px;
+  font-weight: 700;
+}
+
+.homeContestCard p {
+  color: var(--color-text-secondary);
+  font-family: "Steradian", var(--font-ui);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.homeContestCard__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.homeContestCard__chips > span {
+  min-height: 32px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.homeContestCard__chips img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.homeContestCard__chips > .homeContestCard__bonus {
+  color: var(--color-accent-default);
+  background: color-mix(in srgb, var(--color-accent-default) 12%, var(--color-surface-canvas));
+}
+
+.homeContestCard__bonus img {
+  width: 18px;
+}
+
+.homeContestCard__prize {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.homeContestCard__prize span {
+  color: var(--color-text-tertiary);
+  font-family: "Steradian", var(--font-ui);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.homeContestCard__prize strong {
+  color: var(--color-text-primary);
+  font-family: "Steradian", var(--font-ui);
+  font-size: 56px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: -1.12px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.homeContestCard__cta {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--color-action-secondary-bg);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
   transition: background var(--motion-micro) var(--ease-standard);
 }
 
-.homeContestCard:hover { background: var(--color-surface-overlay); }
-.homeContestCard > img { width: 76px; height: 76px; object-fit: contain; }
-.homeContestCard > div > span { color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
-.homeContestCard h3 { margin-top: 6px; font-size: 20px; line-height: 26px; font-weight: 600; }
-.homeContestCard p { margin-top: 4px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.homeContestCard__cta:hover { background: var(--color-action-secondary-bg-hover); }
 
 .homeSportsGrid {
   display: grid;
@@ -3451,9 +3554,11 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1180px) {
   .homePage { padding-left: 48px; padding-right: 48px; }
-  .homeContestCard { grid-template-columns: 64px minmax(0, 1fr); }
-  .homeContestCard > img { width: 64px; height: 64px; }
-  .homeContestCard > button { grid-column: 2; justify-self: start; }
+  .homeContestCard { min-height: 360px; padding: var(--space-24); }
+  .homeContestCard__badge { width: 64px; height: 64px; }
+  .homeContestCard h3 { font-size: 20px; line-height: 28px; }
+  .homeContestCard p { font-size: 18px; line-height: 24px; }
+  .homeContestCard__prize strong { font-size: 40px; line-height: 40px; letter-spacing: -.8px; }
   .homeSportsGrid { grid-template-columns: minmax(330px, .9fr) minmax(0, 1.1fr); }
 }
 
@@ -3525,7 +3630,10 @@ h1, h2, h3, p { margin: 0; }
   .homeSportsGrid::-webkit-scrollbar { display: none; }
   .homeContestCard,
   .homeMarketCard { scroll-snap-align: start; }
-  .homeContestCard { min-height: 210px; grid-template-columns: 60px minmax(0, 1fr); padding: 20px; }
+  .homeContestCard { min-height: 340px; padding: 20px; }
+  .homeContestCard__header { align-items: flex-start; gap: 12px; }
+  .homeContestCard__badge { width: 64px; height: 64px; }
+  .homeContestCard__chips > span { padding: 6px 12px; }
 
   .homeSportsGrid {
     margin: 0 -16px;
