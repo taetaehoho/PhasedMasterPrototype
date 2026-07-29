@@ -12,7 +12,7 @@ type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type AppPage = "Home" | "Markets";
 type DetailCategory = "Crypto" | "Mention" | "More";
 type TradeSide = "yes" | "no";
-type SportsDemoGameState = "pregame" | "live";
+type SportsDemoGameState = "pregame" | "live" | "final";
 type SportsDemoEntryState = "none" | "placed";
 
 function SharePageMenu({ title, className = "" }: { title: string; className?: string }) {
@@ -889,6 +889,16 @@ export default function Home() {
     setMobileSlipOpen(false);
   };
 
+  const selectSportsDemoGameState = (state: SportsDemoGameState) => {
+    setSportsDemoGameState(state);
+    if (state === "final" && sportsDetailGame && sportsDemoEntryState === "none") {
+      setSportsDemoEntryState("placed");
+      setSlip(demoEntrySelections(sportsDetailGame));
+      setSubmitted(true);
+      setMobileSlipOpen(false);
+    }
+  };
+
   const submitSportsEntry = () => {
     setSubmitted(true);
     setSportsDemoEntryState("placed");
@@ -1072,9 +1082,9 @@ export default function Home() {
           <GenericMarketDetail market={detailMarket} selection={tradeSelection} stake={tradeStake} setStake={setTradeStake} detailTab={detailTab} setDetailTab={setDetailTab} onTrade={chooseTrade} onBack={() => { setDetailMarketId(null); setTradeSelection(null); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} />
         ) : sportsDetailGame ? (
           <div className="sportsDetailLayout">
-            <SportsMatchupDetail game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} onBack={() => setSportsDetailGameId(null)} isLive={sportsDemoGameState === "live"} showLiveEntry={sportsDemoEntryState === "placed"} stake={stake} multiplier={slipMultiplier} payout={payout} />
+            <SportsMatchupDetail game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} onBack={() => setSportsDetailGameId(null)} gameState={sportsDemoGameState} showEntry={sportsDemoEntryState === "placed"} stake={stake} multiplier={slipMultiplier} payout={payout} />
             <aside className="sportsDetailSlip desktopSlip" aria-label="Slip">
-              {sportsDemoGameState === "live" && sportsDemoEntryState === "placed" ? <SportsLiveEntry game={sportsDetailGame} selections={slip} stake={stake} multiplier={slipMultiplier} payout={payout} /> : <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={slipMultiplier} payout={payout} submitted={submitted} onSubmit={submitSportsEntry} />}
+              {sportsDemoGameState === "final" && sportsDemoEntryState === "placed" ? <SportsSettledEntry game={sportsDetailGame} selections={slip} stake={stake} multiplier={slipMultiplier} payout={payout} /> : sportsDemoGameState === "live" && sportsDemoEntryState === "placed" ? <SportsLiveEntry game={sportsDetailGame} selections={slip} stake={stake} multiplier={slipMultiplier} payout={payout} /> : <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={slipMultiplier} payout={payout} submitted={submitted} onSubmit={submitSportsEntry} />}
             </aside>
           </div>
         ) : marketSection === "all" ? (
@@ -1237,7 +1247,7 @@ export default function Home() {
         </button>
       )}
 
-      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState === "live" && sportsDemoEntryState === "placed") && <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileSlipOpen(true)} aria-label="Open slip">
+      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileSlipOpen(true)} aria-label="Open slip">
         <span className="mobileSlipCount">{slip.length}</span>
         <span><strong>{`${formatMultiplier(slipMultiplier, 1)} combo`}</strong><small>{`$${stake} pays $${payout.toFixed(2)}`}</small></span>
         <img className="mobileSlipArrow" src="/assets/icons/CaretDown.svg" alt="" />
@@ -1280,7 +1290,7 @@ export default function Home() {
       )}
 
       {sportsDetailGame && (
-        <SportsDemoControls gameState={sportsDemoGameState} entryState={sportsDemoEntryState} visible={demoControlsVisible} minimized={demoControlsMinimized} onGameState={setSportsDemoGameState} onEntryState={selectSportsDemoEntryState} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />
+        <SportsDemoControls gameState={sportsDemoGameState} entryState={sportsDemoEntryState} visible={demoControlsVisible} minimized={demoControlsMinimized} onGameState={selectSportsDemoGameState} onEntryState={selectSportsDemoEntryState} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />
       )}
 
       {detailMarket && tradeSelection && tradeContract && (
@@ -1396,7 +1406,7 @@ function PropButton({ selection, selected, reason, onSelect }: { selection: Sele
       data-token-inspector="Default: --color-surface-subtle; Hover: --color-surface-inset; Selected: --color-action-primary-bg; Disabled: --color-action-disabled-bg"
     >
       <span className="propIdentity">{team && <TeamChip team={team} size="sm" />}<span><strong>{selection.detail}</strong><small>{selection.label}</small></span></span>
-      {locked ? <span className="lockedValue"><img src="/assets/icons/LockSimple.svg" alt="" />{selection.suspended ? <span className="srOnly">Unavailable</span> : <small>Can’t combine</small>}</span> : <strong className="propMultiplier">{formatMultiplier(selection.multiplier)}</strong>}
+      {locked ? <span className="lockedValue"><img src="/assets/icons/LockSimple.svg" alt="" />{selection.suspended || reason === "Market settled" || reason === "Pregame market closed" ? <span className="srOnly">{reason || "Unavailable"}</span> : <small>Can’t combine</small>}</span> : <strong className="propMultiplier">{formatMultiplier(selection.multiplier)}</strong>}
     </button>
   );
 }
@@ -1824,18 +1834,36 @@ function buildSportsProbabilityHistory(gameId: string, currentAwayChance: number
   return awayHistory;
 }
 
-function SportsProbabilityChart({ game, isLive = false }: { game: Game; isLive?: boolean }) {
+function buildSportsFinalProbabilityHistory(gameId: string, pregameAwayChance: number, finalAwayChance: number) {
+  const history = buildSportsProbabilityHistory(`${gameId}-final`, pregameAwayChance);
+  const closingPoints = 12;
+  return history.map((point, index) => {
+    if (index < history.length - closingPoints) return point;
+    const progress = (index - (history.length - closingPoints)) / (closingPoints - 1);
+    const eased = 1 - (1 - progress) ** 2;
+    return point + (finalAwayChance - point) * eased;
+  });
+}
+
+function SportsProbabilityChart({ game, gameState = "pregame" }: { game: Game; gameState?: SportsDemoGameState }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const isLive = gameState === "live";
+  const isFinal = gameState === "final";
   const moneyline = game.selections.filter((selection) => selection.group === "moneyline");
   const awayPrice = moneyline.find((selection) => selection.team === game.away.abbr)?.multiplier ?? 2;
   const homePrice = moneyline.find((selection) => selection.team === game.home.abbr)?.multiplier ?? 2;
   const awayRaw = 1 / awayPrice;
   const homeRaw = 1 / homePrice;
   const pregameAwayChance = Math.round((awayRaw / (awayRaw + homeRaw)) * 100);
-  const awayChance = isLive ? (game.league === "NBA" ? 43 : game.league === "NHL" ? 31 : 36) : pregameAwayChance;
+  const final = finalGameState(game);
+  const finalAwayChance = final.awayScore > final.homeScore ? 100 : 0;
+  const awayChance = isFinal ? finalAwayChance : isLive ? (game.league === "NBA" ? 43 : game.league === "NHL" ? 31 : 36) : pregameAwayChance;
   const homeChance = 100 - awayChance;
-  const awayHistory = useMemo(() => buildSportsProbabilityHistory(game.id, awayChance), [game.id, awayChance]);
+  const awayHistory = useMemo(
+    () => isFinal ? buildSportsFinalProbabilityHistory(game.id, pregameAwayChance, finalAwayChance) : buildSportsProbabilityHistory(game.id, awayChance),
+    [game.id, pregameAwayChance, finalAwayChance, awayChance, isFinal],
+  );
   const series = useMemo(() => [
     { team: game.away, chance: awayChance, history: awayHistory },
     { team: game.home, chance: homeChance, history: awayHistory.map((point) => 100 - point) },
@@ -1972,7 +2000,7 @@ function SportsProbabilityChart({ game, isLive = false }: { game: Game; isLive?:
   return (
     <section className="sportsProbabilityChart" aria-labelledby={`${game.id}-probability-title`}>
       <div className="sportsProbabilityChart__head">
-        <div><h2 id={`${game.id}-probability-title`}>Win probability</h2><p>{isLive ? "Pregame through now" : "Last 30 days"}</p></div>
+        <div><h2 id={`${game.id}-probability-title`}>Win probability</h2><p>{isFinal ? "Pregame through final" : isLive ? "Pregame through now" : "Last 30 days"}</p></div>
         <div className="sportsProbabilityLegend" aria-label="Current win probabilities">
           {series.map(({ team, chance }) => <span key={team.abbr}><i style={{ backgroundColor: team.color }} /><strong>{team.abbr}</strong><em>{chance}%</em></span>)}
         </div>
@@ -2005,7 +2033,7 @@ function SportsProbabilityChart({ game, isLive = false }: { game: Game; isLive?:
           }}
         />
       </div>
-      <div className="sportsProbabilityScale"><span>{isLive ? "Pregame" : "30 days ago"}</span><span>{isLive ? "Now" : "Today"}</span></div>
+      <div className="sportsProbabilityScale"><span>{isFinal || isLive ? "Pregame" : "30 days ago"}</span><span>{isFinal ? "Final" : isLive ? "Now" : "Today"}</span></div>
     </section>
   );
 }
@@ -2362,7 +2390,22 @@ function liveGameState(game: Game) {
   return { awayScore: 17, homeScore: 20, period: "3rd quarter", clock: "8:42", situation: `${game.home.abbr} ball · 2nd & 7` };
 }
 
-function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, onBack, isLive, showLiveEntry, stake, multiplier, payout }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; onBack: () => void; isLive: boolean; showLiveEntry: boolean; stake: number; multiplier: number; payout: number }) {
+function finalGameState(game: Game) {
+  const finals: Record<string, { awayScore: number; homeScore: number }> = {
+    "kc-buf": { awayScore: 24, homeScore: 27 },
+    "sf-phi": { awayScore: 20, homeScore: 24 },
+    "okc-bos": { awayScore: 112, homeScore: 118 },
+    "den-mil": { awayScore: 121, homeScore: 116 },
+    "edm-col": { awayScore: 3, homeScore: 4 },
+    "nyr-tor": { awayScore: 3, homeScore: 5 },
+    "vgk-dal": { awayScore: 2, homeScore: 4 },
+  };
+  return finals[game.id] ?? { awayScore: 21, homeScore: 24 };
+}
+
+function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, onBack, gameState, showEntry, stake, multiplier, payout }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; onBack: () => void; gameState: SportsDemoGameState; showEntry: boolean; stake: number; multiplier: number; payout: number }) {
+  const isLive = gameState === "live";
+  const isFinal = gameState === "final";
   const categories = game.league === "NFL" ? ["Popular", "Passing", "Rushing", "Receiving", "Touchdowns", "Game props"] : game.league === "NBA" ? ["Popular", "Points", "Rebounds", "Assists", "Threes", "Game props"] : ["Popular", "Shots", "Goals", "Points", "Goalie", "Game props"];
   const filteredProps = category === "Popular" ? game.props : game.props.filter((selection) => propCategoryFor(selection, game.league) === category);
   const prebuilts = PREBUILTS[game.league].filter((prebuilt) => prebuilt.gameId === game.id);
@@ -2371,8 +2414,12 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const rows = [game.away, game.home];
   const favorite = cells("moneyline").reduce<Selection | null>((best, selection) => !best || selection.multiplier < best.multiplier ? selection : best, null);
   const live = liveGameState(game);
-  const reasonFor = (selection: Selection) => isLive ? "Pregame market closed" : lockedReason(selection);
-  const selectedFor = (selection: Selection) => !isLive && slip.some((item) => item.id === selection.id);
+  const final = finalGameState(game);
+  const finalWinner = final.awayScore > final.homeScore ? game.away : game.home;
+  const closingAway = cells("moneyline").find((selection) => selection.team === game.away.abbr);
+  const closingHome = cells("moneyline").find((selection) => selection.team === game.home.abbr);
+  const reasonFor = (selection: Selection) => isFinal ? "Market settled" : isLive ? "Pregame market closed" : lockedReason(selection);
+  const selectedFor = (selection: Selection) => gameState === "pregame" && slip.some((item) => item.id === selection.id);
   return (
     <div className="matchupDetail">
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
@@ -2383,30 +2430,30 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           <h2 className="srOnly">{game.away.city} {game.away.name} at {game.home.city} {game.home.name}</h2>
           <div className="scoreboardTeam scoreboardTeam--away">
             <TeamChip team={game.away} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em>{isLive && <b className="scoreboardTeam__score">{live.awayScore}</b>}</span>
+            <span className="scoreboardTeam__copy"><small>Away</small><strong>{game.away.city} {game.away.name}</strong><em>{game.away.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.awayScore : live.awayScore}</b>}</span>
           </div>
           <div className="scoreboardCenter">
-            <strong>{isLive ? live.clock : game.time.replace(" CT", "")}</strong>
-            <span>{isLive ? <><i className="liveStatusDot" />{live.period}</> : game.day}</span>
+            <strong>{isFinal ? "Final" : isLive ? live.clock : game.time.replace(" CT", "")}</strong>
+            <span>{isFinal ? game.day : isLive ? <><i className="liveStatusDot" />{live.period}</> : game.day}</span>
             <small>{game.broadcast}</small>
             <div className="scoreboardCenter__meta">
-              {isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
+              {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.away.abbr} {formatMultiplier(closingAway.multiplier)} · {game.home.abbr} {formatMultiplier(closingHome.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
             </div>
           </div>
           <div className="scoreboardTeam scoreboardTeam--home">
             <TeamChip team={game.home} size="lg" />
-            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em>{isLive && <b className="scoreboardTeam__score">{live.homeScore}</b>}</span>
+            <span className="scoreboardTeam__copy"><small>Home</small><strong>{game.home.city} {game.home.name}</strong><em>{game.home.record}</em>{(isLive || isFinal) && <b className="scoreboardTeam__score">{isFinal ? final.homeScore : live.homeScore}</b>}</span>
           </div>
         </div>
       </header>
 
-      <SportsProbabilityChart game={game} isLive={isLive} />
+      <SportsProbabilityChart game={game} gameState={gameState} />
 
-      {isLive && showLiveEntry && <div className="sportsLiveEntryMobile"><SportsLiveEntry game={game} selections={slip} stake={stake} multiplier={multiplier} payout={payout} /></div>}
+      {showEntry && gameState !== "pregame" && <div className="sportsLiveEntryMobile">{isFinal ? <SportsSettledEntry game={game} selections={slip} stake={stake} multiplier={multiplier} payout={payout} /> : <SportsLiveEntry game={game} selections={slip} stake={stake} multiplier={multiplier} payout={payout} />}</div>}
 
       <section className="majorMarkets" aria-label="Major markets"><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
 
-      {!isLive && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
+      {gameState === "pregame" && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
 
       <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => { const reason = reasonFor(selection); const selected = selectedFor(selection); return <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span></div><button className={selected ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} aria-label={reason ? `${selection.detail}, ${reason}` : `${selection.label}, ${formatMultiplier(selection.multiplier).replace("x", " times")}`} disabled={Boolean(reason)} onClick={() => onSelect(selection)}>{reason ? <><img src="/assets/icons/LockSimple.svg" alt="" /><span className="srOnly">{reason}</span></> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}</button></article>; })}</div></section>
 
@@ -2500,6 +2547,69 @@ function SportsLiveEntry({ game, selections, stake, multiplier, payout }: { game
   );
 }
 
+const SETTLED_PICK_VALUES: Record<string, string> = {
+  "kc-ml": "Kansas City won 27–24",
+  "kc-over": "51 total points",
+  "mahomes-275": "286 passing yards",
+  "kelce-6rec": "7 receptions",
+  "phi-ml": "Philadelphia won 24–20",
+  "hurts-rush": "52 rushing yards",
+  "brown-75": "82 receiving yards",
+  "nba-over": "230 total points",
+  "sga-30": "31 points",
+  "tatum-25": "27 points",
+  "den-ml": "Denver won 121–116",
+  "den-over": "237 total points",
+  "jokic-10ast": "11 assists",
+  "nhl-over": "7 total goals",
+  "mcdavid-point": "2 points",
+  "mack-4shot": "5 shots",
+  "tor-over": "8 total goals",
+  "matthews-4shot": "5 shots",
+  "panarin-point": "1 point",
+};
+
+function settledPickValue(selection: Selection, game: Game) {
+  if (SETTLED_PICK_VALUES[selection.id]) return SETTLED_PICK_VALUES[selection.id];
+  const final = finalGameState(game);
+  if (selection.group === "moneyline") {
+    const winner = final.awayScore > final.homeScore ? game.away : game.home;
+    const winnerScore = winner.abbr === game.away.abbr ? final.awayScore : final.homeScore;
+    const loserScore = winner.abbr === game.away.abbr ? final.homeScore : final.awayScore;
+    return `${winner.city} won ${winnerScore}–${loserScore}`;
+  }
+  if (selection.group === "total") return `${final.awayScore + final.homeScore} final total`;
+  return "Pick settled correctly";
+}
+
+function SportsSettledEntry({ game, selections, stake, multiplier, payout }: { game: Game; selections: Selection[]; stake: number; multiplier: number; payout: number }) {
+  const final = finalGameState(game);
+  const profit = Math.max(0, payout - stake);
+  return (
+    <section className="sportsLiveEntry sportsSettledEntry" aria-label="Your settled entry">
+      <header className="sportsLiveEntry__head">
+        <div>
+          <span className="sportsLiveEntry__status sportsSettledEntry__status"><i aria-hidden="true">✓</i>Settled</span>
+          <h2>Your entry</h2>
+          <p>{selections.length} of {selections.length} picks correct</p>
+        </div>
+        <div className="sportsLiveEntry__value sportsSettledEntry__value"><strong>+${profit.toFixed(2)}</strong><span>${payout.toFixed(2)} paid</span></div>
+      </header>
+      <div className="sportsLiveEntry__game"><MatchupVisual game={game} /><span><strong>{game.away.abbr} {final.awayScore} · {game.home.abbr} {final.homeScore}</strong><small>Final · Official result</small></span></div>
+      <div className="sportsLiveEntry__picks">
+        {selections.map((selection) => (
+          <div className="sportsLivePick sportsSettledPick" key={selection.id}>
+            {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <span className="slipTeamPlaceholder" aria-hidden="true" />}
+            <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
+            <span className="sportsLivePick__progress sportsSettledPick__result"><i aria-hidden="true">✓</i>{settledPickValue(selection, game)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="sportsSettledEntry__summary"><span>Stake</span><strong>${stake.toFixed(2)}</strong><span>Multiplier</span><strong>{formatMultiplier(multiplier, 1)}</strong></div>
+    </section>
+  );
+}
+
 function SportsDemoControls({ gameState, entryState, visible, minimized, onGameState, onEntryState, onMinimize, onClose, onOpen }: { gameState: SportsDemoGameState; entryState: SportsDemoEntryState; visible: boolean; minimized: boolean; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   return (
@@ -2511,7 +2621,7 @@ function SportsDemoControls({ gameState, entryState, visible, minimized, onGameS
         <button className="sportsDemoControls__icon" onClick={onClose} aria-label="Close demo controls"><img src="/assets/icons/X.svg" alt="" /></button>
       </div>
       <div className="sportsDemoControls__body">
-        <div className="sportsDemoControls__row"><span>Game</span><div>{(["pregame", "live"] as SportsDemoGameState[]).map((state) => <button key={state} aria-pressed={gameState === state} onClick={() => onGameState(state)}>{state === "pregame" ? "Pregame" : "Live"}</button>)}</div></div>
+        <div className="sportsDemoControls__row"><span>Game</span><div>{(["pregame", "live", "final"] as SportsDemoGameState[]).map((state) => <button key={state} aria-pressed={gameState === state} onClick={() => onGameState(state)}>{state === "pregame" ? "Pregame" : state === "live" ? "Live" : "Final"}</button>)}</div></div>
         <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={entryState === state} onClick={() => onEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>
       </div>
     </aside>
