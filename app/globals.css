@@ -1009,9 +1009,7 @@ h1, h2, h3, p { margin: 0; }
   border-top: 0;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
-  transition: background var(--motion-micro) var(--ease-standard);
 }
-.sportsBreadthSection .sportsPreviewRow:hover { background: var(--color-surface-subtle); }
 
 .breadthFeature {
   min-width: 0;
