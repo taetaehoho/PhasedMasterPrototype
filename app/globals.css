@@ -1656,6 +1656,26 @@ h1, h2, h3, p { margin: 0; }
 .multiOddsLegend span span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .multiOddsLegend strong { color: var(--color-text-primary); font-size: 12px; }
 
+.sportsProbabilityChart {
+  min-height: 330px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+.sportsProbabilityChart__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.sportsProbabilityChart__head h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
+.sportsProbabilityChart__head p { margin-top: 4px; color: var(--color-text-tertiary); font-size: 11px; }
+.sportsProbabilityLegend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 18px; }
+.sportsProbabilityLegend span { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; }
+.sportsProbabilityLegend i { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); }
+.sportsProbabilityLegend strong { color: var(--color-text-secondary); }
+.sportsProbabilityLegend em { color: var(--color-text-primary); font-style: normal; font-weight: 700; }
+.sportsProbabilityPlot { position: relative; height: 220px; margin-top: 20px; padding-left: 34px; }
+.sportsProbabilityCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
+.sportsProbabilityScale { margin-top: 8px; padding-left: 34px; padding-right: 78px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
+
 .contractSection,
 .rulesSection,
 .relatedMarkets,
@@ -2244,6 +2264,8 @@ h1, h2, h3, p { margin: 0; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
   .oddsLineChart { min-height: 280px; padding: 20px; }
   .oddsPlot { height: 170px; margin-top: 18px; }
+  .sportsProbabilityChart { min-height: 280px; padding: 20px; }
+  .sportsProbabilityPlot { height: 180px; margin-top: 18px; }
 
   .contractRow {
     min-height: 132px;
@@ -2406,4 +2428,8 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardCenter > span:not(.prebuiltBadge) { font-size: 10px; }
   .featuredPropCard { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; }
   .featuredPropAction { min-height: 58px; }
+  .sportsProbabilityChart__head { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .sportsProbabilityLegend { justify-content: flex-start; }
+  .sportsProbabilityPlot { height: 170px; padding-left: 30px; }
+  .sportsProbabilityScale { padding-left: 30px; padding-right: 64px; }
 }

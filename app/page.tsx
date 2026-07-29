@@ -1450,6 +1450,207 @@ function buildOddsHistory(marketId: string, currentChance: number) {
   return history;
 }
 
+function buildSportsProbabilityHistory(gameId: string, currentAwayChance: number) {
+  let seed = gameId.split("").reduce((total, character) => total + character.charCodeAt(0), 0) || 1;
+  const points = 42;
+  let value = Math.max(10, Math.min(90, currentAwayChance + (seed % 17) - 8));
+  const awayHistory: number[] = [];
+  for (let index = 0; index < points - 1; index += 1) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const noise = (seed / 233280 - 0.5) * 4.5;
+    const remaining = points - index;
+    value += (currentAwayChance - value) / remaining + noise;
+    awayHistory.push(Math.max(8, Math.min(92, value)));
+  }
+  awayHistory.push(currentAwayChance);
+  return awayHistory;
+}
+
+function SportsProbabilityChart({ game }: { game: Game }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const moneyline = game.selections.filter((selection) => selection.group === "moneyline");
+  const awayPrice = moneyline.find((selection) => selection.team === game.away.abbr)?.multiplier ?? 2;
+  const homePrice = moneyline.find((selection) => selection.team === game.home.abbr)?.multiplier ?? 2;
+  const awayRaw = 1 / awayPrice;
+  const homeRaw = 1 / homePrice;
+  const awayChance = Math.round((awayRaw / (awayRaw + homeRaw)) * 100);
+  const homeChance = 100 - awayChance;
+  const awayHistory = useMemo(() => buildSportsProbabilityHistory(game.id, awayChance), [game.id, awayChance]);
+  const series = useMemo(() => [
+    { team: game.away, chance: awayChance, history: awayHistory },
+    { team: game.home, chance: homeChance, history: awayHistory.map((point) => 100 - point) },
+  ], [game.away, game.home, awayChance, homeChance, awayHistory]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const draw = () => {
+      const bounds = canvas.getBoundingClientRect();
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(bounds.width * density));
+      canvas.height = Math.max(1, Math.round(bounds.height * density));
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.clearRect(0, 0, bounds.width, bounds.height);
+      const tokens = getComputedStyle(canvas);
+      const divider = tokens.getPropertyValue("--color-divider-default").trim() || "#24262d";
+      const border = tokens.getPropertyValue("--color-border-default").trim() || "#3a3d41";
+      const surface = tokens.getPropertyValue("--color-surface-base").trim() || "#111215";
+      const secondaryText = tokens.getPropertyValue("--color-text-secondary").trim() || "#a8b0bc";
+      const left = 6;
+      const right = 78;
+      const top = 8;
+      const bottom = 8;
+      const width = Math.max(1, bounds.width - left - right);
+      const height = Math.max(1, bounds.height - top - bottom);
+
+      context.strokeStyle = divider;
+      context.lineWidth = 1;
+      [25, 50, 75].forEach((level) => {
+        const y = top + height * (1 - level / 100);
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(left + width, y);
+        context.stroke();
+      });
+
+      series.forEach(({ team, history }) => {
+        context.strokeStyle = team.color;
+        context.lineWidth = 2.5;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        context.beginPath();
+        history.forEach((point, pointIndex) => {
+          const x = left + (pointIndex / (history.length - 1)) * width;
+          const y = top + height * (1 - point / 100);
+          if (pointIndex === 0) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        });
+        context.stroke();
+      });
+
+      const finalRows = series.map(({ team, chance }) => ({
+        team,
+        chance,
+        pointY: top + height * (1 - chance / 100),
+        displayY: top + height * (1 - chance / 100),
+      })).sort((leftRow, rightRow) => leftRow.displayY - rightRow.displayY);
+      if (finalRows[1].displayY - finalRows[0].displayY < 24) {
+        finalRows[0].displayY -= 12;
+        finalRows[1].displayY += 12;
+      }
+      finalRows.forEach(({ team, chance, pointY, displayY }) => {
+        const endX = left + width;
+        context.fillStyle = team.color;
+        context.beginPath();
+        context.arc(endX, pointY, 5, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = 0.14;
+        context.beginPath();
+        context.arc(endX, pointY, 12, 0, Math.PI * 2);
+        context.fill();
+        context.globalAlpha = 1;
+        context.font = "600 12px Inter, sans-serif";
+        context.fillText(`${team.abbr} ${chance}%`, endX + 12, Math.max(14, Math.min(bounds.height - 5, displayY + 4)));
+      });
+
+      if (hoverIndex !== null) {
+        const pointIndex = Math.max(0, Math.min(series[0].history.length - 1, hoverIndex));
+        const hoverX = left + (pointIndex / (series[0].history.length - 1)) * width;
+        context.strokeStyle = border;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(hoverX, top);
+        context.lineTo(hoverX, top + height);
+        context.stroke();
+
+        const daysAgo = Math.round(30 * (1 - pointIndex / (series[0].history.length - 1)));
+        const dateLabel = daysAgo === 0 ? "TODAY" : `${daysAgo} DAYS AGO`;
+        context.font = "600 11px Inter, sans-serif";
+        const dateWidth = context.measureText(dateLabel).width;
+        const dateX = hoverX + dateWidth + 14 > bounds.width ? hoverX - dateWidth - 8 : hoverX + 8;
+        context.fillStyle = surface;
+        context.fillRect(dateX - 4, 0, dateWidth + 8, 20);
+        context.fillStyle = secondaryText;
+        context.fillText(dateLabel, dateX, 14);
+
+        const hoverRows = series.map(({ team, history }) => ({
+          team,
+          label: `${team.abbr} ${history[pointIndex].toFixed(1)}%`,
+          pointY: top + height * (1 - history[pointIndex] / 100),
+          displayY: top + height * (1 - history[pointIndex] / 100),
+        })).sort((leftRow, rightRow) => leftRow.displayY - rightRow.displayY);
+        if (hoverRows[1].displayY - hoverRows[0].displayY < 20) {
+          hoverRows[0].displayY -= 10;
+          hoverRows[1].displayY += 10;
+        }
+        hoverRows.forEach((row) => {
+          const labelWidth = context.measureText(row.label).width;
+          const labelX = hoverX + labelWidth + 24 > bounds.width ? hoverX - labelWidth - 16 : hoverX + 16;
+          const labelY = Math.max(30, Math.min(bounds.height - 8, row.displayY));
+          context.fillStyle = surface;
+          context.fillRect(labelX - 5, labelY - 11, labelWidth + 10, 19);
+          context.fillStyle = row.team.color;
+          context.beginPath();
+          context.arc(hoverX, row.pointY, 4.5, 0, Math.PI * 2);
+          context.fill();
+          context.strokeStyle = surface;
+          context.lineWidth = 2;
+          context.stroke();
+          context.fillStyle = row.team.color;
+          context.fillText(row.label, labelX, labelY + 4);
+        });
+      }
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [series, hoverIndex]);
+
+  return (
+    <section className="sportsProbabilityChart" aria-labelledby={`${game.id}-probability-title`}>
+      <div className="sportsProbabilityChart__head">
+        <div><h2 id={`${game.id}-probability-title`}>Win probability</h2><p>Last 30 days</p></div>
+        <div className="sportsProbabilityLegend" aria-label="Current win probabilities">
+          {series.map(({ team, chance }) => <span key={team.abbr}><i style={{ backgroundColor: team.color }} /><strong>{team.abbr}</strong><em>{chance}%</em></span>)}
+        </div>
+      </div>
+      <div className="sportsProbabilityPlot">
+        <div className="oddsYAxis" aria-hidden="true">{[75, 50, 25].map((level) => <span key={level} style={{ top: `${100 - level}%` }}>{level}%</span>)}</div>
+        <canvas
+          ref={canvasRef}
+          className="sportsProbabilityCanvas"
+          role="img"
+          tabIndex={0}
+          aria-label={`${game.away.abbr} has a ${awayChance} percent win probability and ${game.home.abbr} has a ${homeChance} percent win probability`}
+          onPointerMove={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 84)));
+            setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
+          }}
+          onPointerDown={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 84)));
+            setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
+          }}
+          onPointerLeave={() => setHoverIndex(null)}
+          onFocus={() => setHoverIndex(series[0].history.length - 1)}
+          onBlur={() => setHoverIndex(null)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            event.preventDefault();
+            setHoverIndex((current) => Math.max(0, Math.min(series[0].history.length - 1, (current ?? series[0].history.length - 1) + (event.key === "ArrowRight" ? 1 : -1))));
+          }}
+        />
+      </div>
+      <div className="sportsProbabilityScale"><span>30 days ago</span><span>Today</span></div>
+    </section>
+  );
+}
+
 function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: number; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const history = useMemo(() => buildOddsHistory(marketId, chance), [marketId, chance]);
@@ -1829,6 +2030,8 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           </div>
         </div>
       </header>
+
+      <SportsProbabilityChart game={game} />
 
       <section className="majorMarkets" aria-labelledby="major-markets-title"><div className="marketListHead"><div><h2 id="major-markets-title">Major markets</h2></div></div><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={lockedReason(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>
 
