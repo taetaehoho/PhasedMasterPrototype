@@ -1318,23 +1318,21 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
     <>
       <section className="sportsBreadthSection" aria-labelledby="featured-sports-title">
         <div className="breadthFeature__head">
-          <div><h2 id="featured-sports-title">Sports markets</h2><p>NFL, NBA, and NHL matchups.</p></div>
+          <div><h2 id="featured-sports-title">Featured matchups</h2><p>Upcoming games to watch.</p></div>
           <button onClick={onOpenSports}>View sports <span aria-hidden="true">→</span></button>
         </div>
-        <article className="breadthFeature breadthFeature--sports">
-          <div className="sportsPreviewList">
-            {featuredGames.map((game) => {
-              const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
-              return (
-                <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
-                  <MatchupVisual game={game} />
-                  <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
-                  <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {selection.multiplier.toFixed(2)}x</small>)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </article>
+        <div className="sportsPreviewList">
+          {featuredGames.map((game) => {
+            const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
+            return (
+              <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
+                <MatchupVisual game={game} />
+                <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
+                <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {selection.multiplier.toFixed(2)}x</small>)}</span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       <section className="breadthHero" aria-label="Featured market categories">

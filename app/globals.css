@@ -986,9 +986,16 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .sportsBreadthSection { display: flex; flex-direction: column; gap: 16px; }
-.sportsBreadthSection .breadthFeature { min-height: 260px; }
 .sportsBreadthSection .sportsPreviewList { margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sportsBreadthSection .sportsPreviewRow { border-top: 0; }
+.sportsBreadthSection .sportsPreviewRow {
+  min-height: 148px;
+  padding: 20px;
+  border-top: 0;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+  transition: background var(--motion-micro) var(--ease-standard);
+}
+.sportsBreadthSection .sportsPreviewRow:hover { background: var(--color-surface-subtle); }
 
 .breadthFeature {
   min-width: 0;
