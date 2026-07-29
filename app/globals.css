@@ -837,7 +837,7 @@ h1, h2, h3, p { margin: 0; }
 
 .marketPrimaryRow {
   min-height: 52px;
-  padding: 4px 0;
+  padding: 4px 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
