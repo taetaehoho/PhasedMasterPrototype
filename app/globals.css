@@ -660,7 +660,7 @@ h1, h2, h3, p { margin: 0; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 12px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
-  .globalSearch { width: 36px; flex: none; margin-left: auto; }
+  .globalSearch { width: 36px; flex: none; margin-left: 0; margin-right: auto; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
     width: 36px;
