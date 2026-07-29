@@ -1053,7 +1053,10 @@ export default function Home() {
           </div>
           <div className="topNav__right">
             <span className="balance">$71.08</span>
-            <button className="addFunds"><img src="/assets/icons/Plus.svg" alt="" />Add funds</button>
+            <button className="depositMatchNav" aria-label="Claim deposit match">
+              <img src="/assets/icons/Gift.svg" alt="" aria-hidden="true" />
+              <span>Claim deposit match</span>
+            </button>
             <button className="avatar" aria-label="Account">A<span /></button>
           </div>
         </div>

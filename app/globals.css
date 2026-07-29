@@ -258,23 +258,28 @@ h1, h2, h3, p { margin: 0; }
 .navLink:hover, .navLink--active { color: var(--text-primary); }
 .balance { font-size: 14px; font-weight: 600; white-space: nowrap; }
 
-.addFunds {
-  min-height: 36px;
-  padding: 0 var(--space-16);
+.depositMatchNav {
+  min-height: 44px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border-radius: var(--radius-pill);
-  color: var(--color-text-primary);
-  background: var(--color-surface-subtle);
+  border: 0;
+  border-radius: 999px;
+  color: #f5f7fa;
+  background: #007d6b;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--motion-micro) var(--ease-standard);
 }
 
-.addFunds:hover { background: var(--color-surface-inset); }
+.depositMatchNav:hover { background: #006d5d; }
 
-.addFunds img { width: 16px; height: 16px; }
+.depositMatchNav img { width: 18px; height: 18px; }
 
 .avatar {
   position: relative;
@@ -661,7 +666,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 1099px) {
   .topNav { height: var(--nav-height-mobile); }
   .topNav__inner { height: var(--nav-height-mobile); padding: 0 var(--space-layout-gutter-mobile); gap: 12px; }
-  .topNav__left, .addFunds { display: none; }
+  .topNav__left, .depositMatchNav { display: none; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 12px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
