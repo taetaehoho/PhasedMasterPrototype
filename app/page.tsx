@@ -1380,11 +1380,16 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
         <div className="sportsPreviewList">
           {featuredGames.map((game) => {
             const moneylines = game.selections.filter((selection) => selection.group === "moneyline");
+            const awayMoneyline = moneylines.find((selection) => selection.team === game.away.abbr)!;
+            const homeMoneyline = moneylines.find((selection) => selection.team === game.home.abbr)!;
             return (
               <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
-                <MatchupVisual game={game} />
-                <span><strong>{game.away.abbr} {game.away.record} at {game.home.abbr} {game.home.record}</strong><small>{game.day} · {game.time}</small></span>
-                <span className="sportsPreviewPrices">{moneylines.slice(0, 2).map((selection) => <small key={selection.id}>{selection.label} {formatMultiplier(selection.multiplier)}</small>)}</span>
+                <span className="sportsPreviewScoreboard">
+                  <span className="sportsPreviewTeam sportsPreviewTeam--away"><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></span>
+                  <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em>{game.broadcast}</em></span>
+                  <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
+                </span>
+                <span className="sportsPreviewPrices"><small>{game.away.name} {formatMultiplier(awayMoneyline.multiplier)}</small><small>{game.home.name} {formatMultiplier(homeMoneyline.multiplier)}</small></span>
               </button>
             );
           })}

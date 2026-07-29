@@ -981,8 +981,12 @@ h1, h2, h3, p { margin: 0; }
 .sportsBreadthSection { display: flex; flex-direction: column; gap: 16px; }
 .sportsBreadthSection .sportsPreviewList { margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .sportsBreadthSection .sportsPreviewRow {
-  min-height: 148px;
+  min-height: 224px;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
   border-top: 0;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
@@ -1072,7 +1076,6 @@ h1, h2, h3, p { margin: 0; }
 .assetChip--md { width: 40px; height: 40px; font-size: 10px; }
 
 .cryptoPreviewRow > span:nth-child(2),
-.sportsPreviewRow > span:nth-child(2),
 .cryptoMarketCard header > div > span {
   min-width: 0;
   display: flex;
@@ -1118,7 +1121,6 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .sportsPreviewPrices {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -1134,6 +1136,73 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-subtle);
   color: var(--color-text-primary);
 }
+
+.sportsPreviewScoreboard {
+  min-height: 116px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 126px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.sportsPreviewTeam {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sportsPreviewTeam--home {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.sportsPreviewTeam > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sportsPreviewTeam strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-brand);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sportsPreviewTeam small {
+  color: var(--color-text-tertiary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sportsPreviewCenter {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.sportsPreviewCenter strong {
+  font-family: var(--font-brand);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.sportsPreviewCenter small,
+.sportsPreviewCenter em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sportsPreviewCenter small { max-width: 100%; color: var(--color-text-secondary); font-size: 10px; }
+.sportsPreviewCenter em { max-width: 112px; color: var(--color-text-tertiary); font-size: 9px; font-style: normal; }
 
 .mentionsSection,
 .mixedMarketSection {
