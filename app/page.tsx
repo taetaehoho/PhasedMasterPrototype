@@ -906,6 +906,12 @@ export default function Home() {
             </div>
             {searchOpen && (
               <div className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
+                {normalizedSearchQuery && searchResults.length === 0 && (
+                  <div className="globalSearchNoResults" role="status">
+                    <strong>No matches found</strong>
+                    <span>Try another search or use one of these suggestions.</span>
+                  </div>
+                )}
                 <p className="globalSearchMenu__label">Suggested searches</p>
                 {suggestedSearchResults.map((result) => (
                   <button key={result.id} role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => chooseSearchResult(result)}>

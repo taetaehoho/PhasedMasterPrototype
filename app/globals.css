@@ -190,6 +190,23 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 500;
 }
 
+.globalSearchNoResults {
+  margin: 0 0 28px;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.globalSearchNoResults strong {
+  color: var(--color-text-primary);
+  font-size: 18px;
+  font-weight: 600;
+}
+.globalSearchNoResults span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
 .globalSearchMenu > button {
   width: 100%;
   min-height: 44px;
