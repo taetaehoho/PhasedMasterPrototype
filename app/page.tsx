@@ -14,6 +14,69 @@ type TradeSide = "yes" | "no";
 type SportsDemoGameState = "pregame" | "live";
 type SportsDemoEntryState = "none" | "placed";
 
+function SharePageMenu({ title, className = "" }: { title: string; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => {
+        setCopied(false);
+        setOpen(false);
+      }, 900);
+    } catch {
+      setOpen(false);
+    }
+  };
+
+  const shareOnX = () => {
+    const text = encodeURIComponent(`${title} on Longshot`);
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://x.com/intent/tweet?text=${text}&url=${url}`, "_blank", "noopener,noreferrer");
+    setOpen(false);
+  };
+
+  return (
+    <div className={`sharePageMenu ${className}`.trim()} ref={rootRef}>
+      <button className="sharePageTrigger" type="button" aria-label="Share this market" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((value) => !value)}>
+        <img src="/assets/icons/ShareFat.svg" alt="" />
+      </button>
+      {open && (
+        <div className="sharePagePopover" role="menu" aria-label="Share page">
+          <button type="button" role="menuitem" onClick={copyLink}>
+            <img src="/assets/icons/Link.svg" alt="" />
+            <span>{copied ? "Copied" : "Copy link"}</span>
+          </button>
+          <button type="button" role="menuitem" onClick={shareOnX}>
+            <img src="/assets/icons/XLogo.svg" alt="" />
+            <span>Share on X</span>
+          </button>
+          <span className="srOnly" aria-live="polite">{copied ? "Link copied" : ""}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 type Team = {
   abbr: string;
   city: string;
@@ -2006,6 +2069,7 @@ function GenericMarketDetail({ market, selection, stake, setStake, detailTab, se
         <header className="detailHeader">
           <DetailIdentity market={market} />
           <div><span>{market.category} · {market.topic}</span><h2>{market.title}</h2><p>{market.description}</p></div>
+          <SharePageMenu title={market.title} />
         </header>
         <div className="detailMeta"><span>{market.closes}</span><span>{market.volume}</span><span>{market.contracts.length === 1 ? "Yes or No" : `${market.contracts.length} choices`}</span></div>
 
@@ -2105,6 +2169,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
     <div className="matchupDetail">
       <button className="backButton" onClick={onBack}>← Back to {game.league} markets</button>
       <header className="matchupDetailHero">
+        <SharePageMenu className="matchupShare" title={`${game.away.city} ${game.away.name} at ${game.home.city} ${game.home.name}`} />
         <div className="matchupColorBar" aria-hidden="true"><span style={{ backgroundColor: game.away.color }} /><span style={{ backgroundColor: game.home.color }} /></div>
         <div className="matchupScoreboard">
           <h2 className="srOnly">{game.away.city} {game.away.name} at {game.home.city} {game.home.name}</h2>

@@ -1725,6 +1725,7 @@ h1, h2, h3, p { margin: 0; }
 .backButton:hover { color: var(--color-text-primary); }
 
 .detailHeader {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 18px;
@@ -1734,6 +1735,60 @@ h1, h2, h3, p { margin: 0; }
 .detailHeader > div > span { color: var(--color-text-tertiary); font-size: 12px; }
 .detailHeader h2 { margin-top: 7px; font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
 .detailHeader p { margin-top: 10px; max-width: 720px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.sharePageMenu { position: relative; margin-left: auto; flex: none; }
+.sharePageTrigger {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.sharePageTrigger:hover,
+.sharePageTrigger[aria-expanded="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
+.sharePageTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.sharePageTrigger img { width: 20px; height: 20px; }
+.sharePagePopover {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 180px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-overlay);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .44);
+  animation: sharePageMenuIn 150ms ease-out;
+}
+.sharePagePopover button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.sharePagePopover button + button { border-top: 1px solid var(--divider); border-radius: 0 0 8px 8px; }
+.sharePagePopover button:hover { background: var(--color-surface-subtle); }
+.sharePagePopover button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+.sharePagePopover img { width: 18px; height: 18px; flex: none; opacity: .72; }
+.matchupShare { position: absolute; z-index: 6; top: 18px; right: 18px; margin: 0; }
+@keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .detailMeta { display: flex; flex-wrap: wrap; gap: 8px; }
 .detailMeta span { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; }
 
@@ -2534,6 +2589,7 @@ h1, h2, h3, p { margin: 0; }
   .detailHeader { gap: 14px; }
   .detailHeader h2 { font-size: 32px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
+  .matchupShare { top: 12px; right: 12px; }
   .oddsLineChart { min-height: 280px; padding: 20px; }
   .oddsPlot { height: 170px; margin-top: 18px; }
   .sportsProbabilityChart { min-height: 280px; padding: 20px; }
@@ -2700,6 +2756,12 @@ h1, h2, h3, p { margin: 0; }
   .cryptoPastLabel--first { left: 2%; }
   .cryptoHistory__dates span:nth-child(even) { display: none; }
   .detailHeader { flex-direction: column; }
+  .detailHeader { padding-right: 44px; }
+  .detailHeader > .sharePageMenu { position: absolute; top: 0; right: 0; }
+  .sharePagePopover { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; padding: 6px; border-radius: var(--radius-16); }
+  .sharePagePopover button { min-height: 52px; font-size: 15px; }
+  .matchupShare { position: absolute; top: 12px; right: 12px; }
+
   .contractRow { padding: 14px; }
   .matchupScoreboard { padding: 16px 8px; grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); }
   .scoreboardTeam__copy small { display: none; }
@@ -2712,4 +2774,10 @@ h1, h2, h3, p { margin: 0; }
   .sportsProbabilityLegend { justify-content: flex-start; }
   .sportsProbabilityPlot { height: 170px; padding-left: 30px; }
   .sportsProbabilityScale { padding-left: 30px; padding-right: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sharePageTrigger,
+  .sharePagePopover,
+  .sharePagePopover button { animation: none; transition: none; }
 }
