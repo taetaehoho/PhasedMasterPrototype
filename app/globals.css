@@ -83,7 +83,7 @@ h1, h2, h3, p { margin: 0; }
   pointer-events: none;
 }
 
-.brandLogo { width: 105px; height: 28px; flex: none; }
+.brandLogo { width: auto; height: 22px; flex: none; }
 .mobileNavLeft { display: none; }
 
 .globalSearch {
