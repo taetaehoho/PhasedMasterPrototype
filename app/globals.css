@@ -1666,7 +1666,7 @@ h1, h2, h3, p { margin: 0; }
 .oddsChartHeader > span { display: flex; flex-direction: column; gap: 4px; }
 .oddsChartHeader > span:last-child { align-items: flex-end; text-align: right; }
 .oddsChartHeader strong { color: var(--color-text-primary); font-size: 14px; }
-.oddsChartHeader > span:last-child strong { color: var(--color-market-up-content); font-family: var(--font-brand); font-size: 34px; font-weight: 500; line-height: 1; }
+.oddsChartHeader > span:last-child strong { color: var(--color-text-accent); font-family: var(--font-brand); font-size: 34px; font-weight: 500; line-height: 1; }
 .oddsChartHeader small { color: var(--color-text-tertiary); font-size: 11px; }
 .oddsPlot { position: relative; height: 210px; margin-top: 22px; padding-left: 34px; }
 .oddsCanvas { width: 100%; height: 100%; display: block; }
@@ -1690,10 +1690,12 @@ h1, h2, h3, p { margin: 0; }
 .contractCopy small { color: var(--color-text-tertiary); font-size: 10px; }
 .contractChance { color: var(--color-text-secondary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.contractAction { min-height: 52px; padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: var(--radius-12); font-size: 11px; cursor: pointer; }
-.contractAction--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.contractAction--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
-.contractAction--selected { outline: 2px solid currentColor; outline-offset: -2px; }
+.contractAction { min-height: 52px; padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 11px; cursor: pointer; }
+.contractAction:hover { background: var(--color-action-tertiary-bg-hover); }
+.contractAction:active { background: var(--color-action-tertiary-bg-pressed); }
+.contractAction--selected,
+.contractAction--selected:hover,
+.contractAction--selected:active { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .rulesTabs { padding: 0 24px; display: flex; gap: 24px; border-bottom: 1px solid var(--divider); }
@@ -1721,13 +1723,15 @@ h1, h2, h3, p { margin: 0; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
 .activeContract { margin-top: 24px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: var(--radius-12); background: var(--color-surface-overlay); font-size: 12px; }
 .tradeSideBadge { min-width: 46px; height: 28px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; }
-.tradeSideBadge--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.tradeSideBadge--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.tradeSideBadge--yes,
+.tradeSideBadge--no { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .tradeSideTabs { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tradeSideTab { min-height: 48px; border-radius: var(--radius-12); font-size: 12px; cursor: pointer; }
-.tradeSideTab--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.tradeSideTab--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
-.tradeSideTab--active { outline: 2px solid currentColor; outline-offset: -2px; }
+.tradeSideTab { min-height: 48px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; cursor: pointer; }
+.tradeSideTab:hover { background: var(--color-action-tertiary-bg-hover); }
+.tradeSideTab:active { background: var(--color-action-tertiary-bg-pressed); }
+.tradeSideTab--active,
+.tradeSideTab--active:hover,
+.tradeSideTab--active:active { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .tradeStake { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; color: var(--color-text-secondary); font-size: 12px; }
 .tradeStake > span:last-child { height: 52px; padding: 0 14px; display: flex; align-items: center; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); }
 .tradeStake small { color: var(--color-text-tertiary); font-size: 18px; }

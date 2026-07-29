@@ -1469,7 +1469,7 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
       context.clearRect(0, 0, bounds.width, bounds.height);
       const tokens = getComputedStyle(canvas);
       const divider = tokens.getPropertyValue("--color-divider-default").trim() || "#24262d";
-      const line = tokens.getPropertyValue("--color-market-up-content").trim() || "#3df3d1";
+      const line = tokens.getPropertyValue("--color-text-accent").trim() || "#79f373";
       const padding = 6;
       const width = Math.max(1, bounds.width - padding * 2);
       const height = Math.max(1, bounds.height - padding * 2);
