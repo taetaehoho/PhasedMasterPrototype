@@ -1,0 +1,161 @@
+/* Full-width desktop: headline block + bars side by side. */
+.card {
+  width: 100%;
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 40px;
+  padding: 16px 24px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-surface-lg);
+}
+
+/* Stacked (half-width beside "My entries"): bars underneath the headline. */
+.cardStacked {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 24px;
+}
+.cardStacked .rows {
+  flex: none;
+}
+
+/* Condensed: full-width, compact, stacked — atop the mobile Activity tab. */
+.cardCondensed {
+  width: 100%;
+  height: auto;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.headline {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+.valueInline {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.value {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 40px;
+  color: var(--color-text-primary);
+}
+.label {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.sub {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+.rows {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Mobile condensed keeps bars full-width, natural height. */
+.cardCondensed .rows {
+  flex: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pair {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.coin {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 3px solid var(--color-surface-base);
+  object-fit: cover;
+}
+.coin:first-child {
+  margin-right: -4px;
+}
+.pairLabel {
+  width: 64px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-primary);
+}
+.barWrap {
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 6px;
+}
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--color-surface-subtle);
+}
+.fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-text-secondary);
+  transform-origin: left center;
+  animation: barFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes barFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    animation: none;
+  }
+}
+.pct {
+  flex: none;
+  min-width: 30px;
+  text-align: right;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-primary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}

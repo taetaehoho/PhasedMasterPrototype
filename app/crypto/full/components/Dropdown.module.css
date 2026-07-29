@@ -1,0 +1,164 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Trigger pill — Figma filter control (raised surface, fully rounded). */
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--color-surface-raised);
+  border: none;
+  border-radius: 22px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  transition: background-color 0.15s ease;
+}
+.pill:hover {
+  background: var(--color-surface-subtle);
+}
+
+.triggerContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.caret {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+.caretOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: var(--color-surface-overlay);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 50;
+
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top left;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+}
+.menuOpen {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+.item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.itemSelected {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---- Mobile bottom-sheet variant ---- */
+.sheetTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  padding: 0 4px;
+}
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sheetItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-text-primary);
+  transition: background-color 0.12s ease;
+}
+/* Asset sheet: label flush-left, icon flush-right (spread across the row). */
+.sheetItemRight .sheetItemContent {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.sheetItem:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.sheetItemSelected {
+  background: var(--color-surface-raised);
+}
+.sheetItemContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+}
+.sheetCheck {
+  flex-shrink: 0;
+  display: block;
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret,
+  .menu {
+    transition: none;
+  }
+}

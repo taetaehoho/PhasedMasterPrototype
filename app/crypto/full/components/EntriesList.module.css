@@ -1,0 +1,142 @@
+.panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-surface-lg);
+}
+/* Mobile tab: drop the panel surface — cards sit directly on the page. */
+.bare {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  /* mobile tab: fill the panel so the empty state can center in thumb reach */
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bare .empty {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+/* Inverse count circle (same treatment as the mobile slip bar's count). */
+.countBadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-action-secondary-bg);
+  color: var(--color-text-inverse);
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 16px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* keep the scrollbar off the cards */
+  margin-right: -8px;
+  padding-right: 8px;
+}
+/* Entries are flat (no card surface) on both surfaces — desktop sits on the
+   panel, mobile sits directly on the page — separated by a divider. */
+.list > article + article {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-surface-subtle);
+}
+/* Desktop panel caps the list so it scrolls internally beside the co-movement. */
+.panel:not(.bare) .list {
+  max-height: 320px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 40px 16px;
+}
+.emptyTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+.emptyBody {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+}
+/* Primary CTA back to the Predict surface (matches the slip's submit button). */
+.emptyCta {
+  margin-top: 12px;
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color 0.15s ease;
+}
+.emptyCta:hover {
+  background: var(--color-action-primary-bg-hover);
+}
+.emptyCta:active {
+  background: var(--color-action-primary-bg-pressed);
+}
+
+/* "Older entries can be found in your portfolio" — inline list footnote that
+   scrolls with the entries. Mobile spacing comes from the list's 12px gap. */
+.footnote {
+  margin-top: 16px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+.footnoteLink {
+  color: var(--color-text-tertiary);
+  opacity: 0.75;
+  text-decoration: underline dotted;
+  text-underline-position: from-font;
+  cursor: pointer;
+}

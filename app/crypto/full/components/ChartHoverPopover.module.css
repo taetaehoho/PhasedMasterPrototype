@@ -1,0 +1,108 @@
+/* surface/overlay popover anchored to a chart player dot. */
+.popover {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  min-width: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--color-surface-overlay);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 1;
+  color: #fff;
+  flex: none;
+}
+.user {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.mult {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.sub {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+
+.windows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.winRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.winLabel {
+  width: 40px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-text-secondary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.chipUp {
+  background: var(--color-market-up-bg);
+  color: var(--color-market-up-content);
+}
+.chipDown {
+  background: var(--color-market-down-bg);
+  color: var(--color-market-down-content);
+}

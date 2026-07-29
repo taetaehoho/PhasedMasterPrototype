@@ -1,0 +1,25 @@
+.beam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.beamSeg {
+  /* Duration must match BEAM_DURATION_MS in BeamBorder.jsx (centering maths). */
+  animation: beamTravel 16s linear infinite;
+}
+
+@keyframes beamTravel {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beamSeg {
+    animation: none;
+  }
+}

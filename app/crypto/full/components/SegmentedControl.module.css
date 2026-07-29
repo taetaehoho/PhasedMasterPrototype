@@ -1,0 +1,62 @@
+.group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-control-pill);
+}
+
+/* Sliding active-segment indicator (positioned/sized in JS). */
+.slider {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 36px;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-surface-raised);
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: transparent;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-disabled);
+  transition: color var(--motion-tab) var(--ease-standard);
+}
+
+.tab:hover:not(.tabActive) {
+  color: var(--color-text-secondary);
+}
+
+.tabActive {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider {
+    transition: none;
+  }
+}

@@ -1,0 +1,78 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: var(--overlay-scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-scrim) ease, visibility var(--motion-scrim) ease;
+}
+.scrimOpen {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  z-index: 140;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-base);
+  border-radius: 24px 24px 0 0;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  visibility: hidden;
+  transition: transform var(--motion-sheet) var(--ease-sheet), visibility var(--motion-sheet);
+}
+.sheetOpen {
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.grab {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+.grabBar {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-inset);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+  width: 100%;
+}
+
+/* Full-bleed on phones — no centered max-width margin. */
+@media (max-width: 959px) {
+  .sheet {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet {
+    transition: none;
+  }
+}

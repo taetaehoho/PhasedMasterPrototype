@@ -1,0 +1,100 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--color-surface-overlay);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: menuIn 0.15s ease;
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+}
+.item:hover {
+  background: var(--color-surface-subtle);
+}
+.item svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+
+.divider {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Mobile: rendered inside the bottom Sheet instead of the anchored menu. */
+.sheetHead {
+  /* horizontal gutter comes from the Sheet itself (20px); don't double it */
+  padding: 4px 0 0;
+}
+.sheetTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--color-text-primary);
+}
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  /* 20px gutters, matching the sheet header */
+  padding: 0 20px 8px;
+}
+/* no divider inside the mobile sheet */
+.sheetList .divider {
+  display: none;
+}
+/* larger, thumb-friendly rows in the sheet — content flush to the 20px gutter */
+.sheetList .item {
+  height: 52px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.sheetList .item svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}

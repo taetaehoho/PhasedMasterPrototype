@@ -1,0 +1,310 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-surface-md);
+}
+/* Inside the desktop "My entries" panel the panel is the surface — cards go
+   flat (no nested background) and the list separates them with dividers. */
+.flat {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+/* Tap/click the whole card to share the entry. */
+.tappable {
+  cursor: pointer;
+}
+.tappable:not(.flat) {
+  transition: background-color 0.12s ease;
+}
+.tappable:not(.flat):hover {
+  background: var(--color-surface-strong);
+}
+/* Coin cutout ring matches the surface behind it (panel base vs raised card). */
+.flat .coins img {
+  border-color: var(--color-surface-base);
+}
+
+/* header: identity (coins + title + placed time) / stats (mult + payout) */
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.coins {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.coins img {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2px solid var(--color-surface-raised);
+  object-fit: cover;
+}
+.coins img:not(:first-child) {
+  margin-left: -10px;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.placed {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
+.mult {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.payout {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+/* Money accent = text/accent (NOT market/up/content, which is reserved for
+   "up" market direction). */
+.win {
+  color: var(--color-text-accent);
+  font-weight: 600;
+}
+
+/* per-window rows */
+.windows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.winRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-surface-strong);
+}
+/* Per-window resolution marks: green ✓ (won) / red ✕ (lost). */
+.markWon {
+  flex: none;
+  color: var(--color-accent-default);
+}
+.markLost {
+  flex: none;
+  color: var(--color-error-content);
+}
+/* Live indicator dot — sits right before the time range on a live window. */
+.liveDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  vertical-align: middle;
+}
+/* Closed, waiting on the oracle: pulsing dot. */
+.dotSettling {
+  border-color: var(--color-text-tertiary);
+  animation: settlePulse 1s ease-in-out infinite;
+}
+@keyframes settlePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.winLabelLive {
+  color: var(--color-text-primary);
+}
+/* top-right stats: outcome pill + multiplier on one line. */
+.statLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Lost entries show just the (grey) stake under the pill + multiplier. */
+.stakeOnly {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+/* Bonus-credits marker on the stake readout — masked so it renders in
+   text-secondary (the raw SVG is near-white, too bright next to the stake). */
+.bonusIcon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  background: var(--color-text-secondary);
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+.settlingTag {
+  margin-right: 6px; /* precedes the right-aligned time range */
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+.winLabel {
+  flex: none;
+  margin-left: auto; /* picks sit left; the time range right-aligns */
+  text-align: right;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-secondary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+/* All legs on one row — chips stay compact instead of wrapping. */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+/* Post-submission picks are neutral (action/tertiary/bg + text/secondary) — the
+   ▲/▼ carries direction; the row ✓/✕ conveys the result, and a lost leg dims. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  background: var(--color-action-tertiary-bg);
+  color: var(--color-text-secondary);
+}
+.chipWrong {
+  opacity: 0.45;
+}
+
+/* status footer (no divider) */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-control-pill);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  white-space: nowrap;
+}
+/* Pills mark actual outcomes only (Settling / Won / Lost); active entries show
+   just the countdown text. */
+.pillSettling {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  animation: settlePulse 1s ease-in-out infinite;
+}
+/* Win = brand-green pill; Lost = neutral grey pill (per the Figma). */
+.pillWon {
+  background: var(--color-brand-base);
+  color: var(--color-text-primary);
+}
+.pillLost {
+  background: var(--color-action-tertiary-bg);
+  color: var(--color-text-secondary);
+}
+.payoutDead {
+  color: var(--color-text-disabled);
+  text-decoration: line-through;
+}
+.shareBtn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+}
+.shareBtn:hover {
+  background: var(--color-surface-inset);
+}
+.shareBtn img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dotSettling,
+  .dotLive,
+  .pillSettling {
+    animation: none;
+  }
+}

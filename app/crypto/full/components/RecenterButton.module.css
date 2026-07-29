@@ -1,0 +1,44 @@
+.recenter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  /* Match the neighboring zoom / keyboard chart buttons (muted, subtle fill). */
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.15s ease;
+  animation: recenterIn 0.16s ease;
+}
+.recenter:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+.recenter svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+@keyframes recenterIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recenter {
+    animation: none;
+  }
+}

@@ -1,0 +1,12 @@
+.root {
+  position: relative;
+}
+
+/* legend + zoom-out overlaid bottom-left inside the plot (same placement as
+   the simple chart) so the zoomed view's total height matches it exactly. */
+.legendRow {
+  position: absolute;
+  left: 4px;
+  bottom: 28px; /* clear of the time-axis band */
+  z-index: 8;
+}

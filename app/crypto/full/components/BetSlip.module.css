@@ -1,0 +1,515 @@
+.slip {
+  /* narrows a little on mid-width desktops so the chart keeps room */
+  width: clamp(304px, 27vw, 360px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base-24);
+  padding: var(--space-base-20) var(--space-base-20) var(--space-base-24);
+  background: var(--color-surface-base);
+  border-radius: var(--radius-surface-lg);
+  /* Cap the rail and keep it in view; the prediction list scrolls internally so
+     the payout / stake / bonus / CTA stay reachable (wallet-slip max-height).
+     The offset leaves room for the nav (80) + top padding so the footer is
+     visible without scrolling, and matches the sticky position once scrolled. */
+  position: sticky;
+  top: calc(var(--nav-height) + 68px);
+  max-height: calc(100vh - var(--nav-height) - 92px);
+}
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Scrollable prediction list (windows + add-more). The bottom border is the
+   separator, so content scrolls flush down to the line (no premature cutoff).
+   flex-grow 0 keeps the list content-sized until it needs to shrink + scroll. */
+.scrollArea {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base-24);
+  padding: 0 8px 20px 0;
+  margin-right: -8px;
+  border-bottom: 1px solid var(--color-divider-default);
+}
+.scrollArea::-webkit-scrollbar {
+  width: 6px;
+}
+/* Keep the gutter but only show the thumb while the list is hovered — the
+   always-on scrollbar reads as clutter next to the window remove buttons. */
+.scrollArea::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.scrollArea:hover::-webkit-scrollbar-thumb {
+  background: var(--color-surface-inset);
+}
+.scrollArea::-webkit-scrollbar-track {
+  background: transparent;
+}
+.title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.clearAll {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+.clearAll:hover {
+  color: var(--color-text-secondary);
+}
+
+/* Empty state */
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.emptyBody {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.range {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.removeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.removeBtn:hover {
+  opacity: 1;
+}
+.removeIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.selections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.selectionRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.symbol {
+  width: 32px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.pillPair {
+  display: flex;
+  flex: 1 0 0;
+  gap: 8px;
+  min-width: 0;
+}
+.pill {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.pill:hover {
+  background: var(--color-surface-inset);
+}
+.pillUp {
+  background: var(--color-market-up-bg);
+  color: var(--color-market-up-content);
+}
+.pillUp:hover {
+  background: var(--color-market-up-bg);
+}
+.pillDown {
+  background: var(--color-market-down-bg);
+  color: var(--color-market-down-content);
+}
+.pillDown:hover {
+  background: var(--color-market-down-bg);
+}
+
+.divider {
+  height: 1px;
+  width: 100%;
+  background: var(--color-divider-default);
+}
+
+/* Add more selections — dashed pill (matches the slip prototype). The negative
+   margin tightens it within the slip's 24px gap to ~12px on each side. */
+.addLegs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  flex: none;
+  border: 1px dashed var(--color-divider-default);
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.addLegs:hover {
+  border-color: var(--color-border-default);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.addLegsIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submitGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.caption {
+  text-align: center;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+
+/* Submit success */
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0 8px;
+}
+.successCheck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-brand-active);
+}
+.successCheck img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.successTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--color-text-primary);
+}
+.successDetails {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border-radius: 12px;
+}
+.successRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+.successRow span:last-child {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.successWin {
+  color: var(--color-text-accent) !important;
+}
+
+.payoutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.multiplier {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.payout {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.payoutText {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.gearIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.stakeRow {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.quickAdds {
+  display: flex;
+  flex: 1 0 0;
+  gap: 8px;
+  min-width: 0;
+}
+.quickAdd {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color 0.12s ease;
+}
+.quickAdd:hover {
+  background: var(--color-surface-inset);
+}
+
+.stakeField {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 124px;
+  flex: none;
+  height: 48px;
+  padding: 12px 16px;
+  background: var(--color-surface-base);
+  border: 1px solid var(--color-divider-default);
+  border-radius: 12px;
+}
+.stakeField:focus-within {
+  border-color: var(--color-border-default);
+}
+.stakePrefix {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.stakeInput {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.bonusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bonusLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.coinsIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.bonusText {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-primary);
+}
+
+/* Switch */
+.switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  background: var(--color-surface-inset);
+  transition: background-color 0.18s ease;
+  padding: 0;
+}
+.switchOn {
+  background: var(--color-action-primary-bg);
+}
+.switchKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+.switchOn .switchKnob {
+  transform: translateX(16px);
+}
+
+.submit {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color 0.15s ease;
+}
+.submit:hover {
+  background: var(--color-action-primary-bg-hover);
+}
+.submitDisabled {
+  background: var(--color-action-disabled-bg);
+  color: var(--color-action-disabled-content);
+  cursor: not-allowed;
+}
+/* submitting: spinner in button + dimmed, non-interactive form */
+.submitLoading {
+  background: var(--color-action-disabled-bg);
+  color: var(--color-text-tertiary);
+  cursor: default;
+  gap: 8px;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 999px;
+  border: 2.25px solid rgba(143, 152, 164, 0.3);
+  border-top-color: var(--color-text-tertiary);
+  animation: slipSpin 0.8s linear infinite;
+}
+@keyframes slipSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.slipBusy .scrollArea,
+.slipBusy .payoutRow,
+.slipBusy .stakeRow,
+.slipBusy .bonusRow {
+  pointer-events: none;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

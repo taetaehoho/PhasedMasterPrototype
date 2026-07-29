@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import MentionsRail from "./crypto/components/MentionsRail.jsx";
+import CryptoMarketExperience from "./crypto/full/App.jsx";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NBA", "NHL"];
@@ -626,7 +627,6 @@ export default function Home() {
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
-  const [cryptoPick, setCryptoPick] = useState<string | null>(null);
   const [detailMarketId, setDetailMarketId] = useState<string | null>(null);
   const [sportsDetailGameId, setSportsDetailGameId] = useState<string | null>(null);
   const [tradeSelection, setTradeSelection] = useState<TradeSelection | null>(null);
@@ -914,7 +914,7 @@ export default function Home() {
         ) : marketSection === "all" ? (
           <AllMarketsLobby onOpenCrypto={() => selectMarketSection("crypto")} onOpenSports={() => selectMarketSection("sports")} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} />
         ) : marketSection === "crypto" ? (
-          <CryptoMarketsLobby selected={cryptoPick} onSelect={(id) => setCryptoPick((current) => current === id ? null : id)} onOpenMarket={openDetailMarket} />
+          <CryptoMarketExperience />
         ) : marketSection === "mentions" ? (
           <MarketCollectionLobby section="mentions" markets={DETAIL_MARKETS.filter((market) => market.category === "Mention")} onOpenMarket={openDetailMarket} />
         ) : marketSection === "more" ? (

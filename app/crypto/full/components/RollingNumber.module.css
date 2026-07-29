@@ -1,0 +1,38 @@
+/* Odometer digits. Each .digit is a 1em-tall window over a 10em column; the
+   column slides by translateY to show the active digit. */
+.roll {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.static {
+  display: inline-block;
+}
+
+.digit {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+  vertical-align: baseline;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cell {
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    transition: none;
+  }
+}

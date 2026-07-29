@@ -1,0 +1,391 @@
+.root {
+  position: relative;
+}
+
+.plot {
+  position: relative;
+  cursor: crosshair;
+}
+.plotPannable {
+  touch-action: pan-y;
+}
+
+/* Clips panned content horizontally to the plot edges while letting the live/
+   marked box frames overflow vertically (and the popover lives outside this). */
+.panLayer {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-24px 0px -24px 0px);
+}
+
+/* Faint longshot wordmark watermark (Figma node 4003:2108), top-right. */
+.watermark {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 105px;
+  height: auto;
+  opacity: 0.07;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Live "now" pulse — CSS so it keeps animating when backgrounded. */
+.pulse {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 4;
+}
+.pulse::before,
+.pulse::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%) scale(1);
+  animation: livePing 6s ease-out infinite;
+}
+.pulse::after {
+  animation-delay: 3s;
+}
+@keyframes livePing {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(5);
+    opacity: 0;
+  }
+}
+
+/* Live-window highlight column. Faint source-specified frame (not a card border). */
+.liveBox {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  background: rgba(255, 255, 255, 0.012);
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Mobile selected-window highlight (Figma 4045:585): dashed left/right edges +
+   a subtle top→bottom white gradient. */
+.mobileSelBox {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  border-left: 1px dashed rgba(255, 255, 255, 0.25);
+  border-right: 1px dashed rgba(255, 255, 255, 0.25);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.04));
+  pointer-events: none;
+  /* glide with the canvas easing when a different window chip is selected */
+  transition: left 0.25s ease-out, width 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobileSelBox {
+    transition: none;
+  }
+}
+
+/* Keyboard-focused window ring (desktop hotkeys). Brighter than the marked box. */
+.focusBox {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  border: 1.5px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Goo filter def holder (no visual footprint). */
+.gooDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Gooey-merged highlight for selected windows: solid white blobs run through a
+   goo filter (blur + alpha threshold) so adjacent windows fuse into one shape;
+   the wrapper opacity keeps it a subtle highlight. */
+.gooWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.012;
+}
+.gooLayer {
+  position: absolute;
+  inset: 0;
+  filter: url(#windowGoo);
+}
+.gooBox {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  background: #ffffff;
+  border-radius: 16px;
+  transform-origin: center;
+  animation: gooIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Static merged highlight: one flat rounded rectangle per contiguous run. */
+.runBox {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  background: #ffffff;
+  border-radius: 16px;
+}
+
+/* "Selecting" sweep — a directional wash on the just-picked window. The clip
+   masks the sweep to the window's rounded bounds so the travel doesn't overshoot
+   into neighbouring windows / the axis gutter. */
+.sweepClip {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.sweepUp {
+  background: linear-gradient(
+    to top,
+    var(--color-market-up-bg) 0%,
+    rgba(70, 255, 221, 0.14) 40%,
+    transparent 80%
+  );
+  animation: sweepUp 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.sweepDown {
+  background: linear-gradient(
+    to bottom,
+    var(--color-market-down-bg) 0%,
+    rgba(255, 159, 69, 0.14) 40%,
+    transparent 80%
+  );
+  animation: sweepDown 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* Sweep travels the full window in the picked direction, then clears. */
+@keyframes sweepUp {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes sweepDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* After the sweep, the picked window's labels fade + settle in. */
+.winPicksReveal {
+  animation: picksReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+@keyframes picksReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweepUp,
+  .sweepDown,
+  .winPicksReveal {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
+@keyframes gooIn {
+  from {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* A selected window's picks, shown by default (BTC ▲ / ETH ▲ / SOL ▼). */
+.winPicks {
+  position: absolute;
+  top: -8px;
+  height: calc(100% + 16px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.pickUp {
+  color: var(--color-market-up-content);
+}
+.pickDown {
+  color: var(--color-market-down-content);
+}
+/* Live-window picks sit over the price lines — a subtle backdrop keeps them
+   legible where the lines cross. */
+.pickOnLive {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(12, 12, 14, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gooBox {
+    animation: none;
+  }
+}
+
+/* Live-window price-hover zone: over the lines, above the predict zones. */
+.safeZone {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  z-index: 6;
+  cursor: crosshair;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11%, #000 89%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 11%, #000 89%, transparent 100%);
+}
+
+/* Multi-asset hover tooltip. */
+.tooltip {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--color-surface-subtle);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 4;
+}
+.ttRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ttDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.ttSym {
+  width: 30px;
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+}
+.ttPrice {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+/* Interactive player prediction dots — small visual mark, larger hit target. */
+.playerDot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: none;
+  z-index: 6;
+}
+.playerDotMark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  /* Quiet by default: a small, semi-transparent white dot. */
+  background: rgba(255, 255, 255, 0.7);
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.playerDot:hover .playerDotMark,
+.playerDot:focus-visible .playerDotMark {
+  /* Prominent on hover: the player's asset color with a white ring. */
+  background: var(--dot-color, #fff);
+  transform: translate(-50%, -50%) scale(1.7);
+  box-shadow: 0 0 0 1.5px #fff, 0 0 0 5px rgba(0, 0, 0, 0.25);
+}
+.playerDot:focus-visible {
+  outline: none;
+}
+
+.popAnchor {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+}

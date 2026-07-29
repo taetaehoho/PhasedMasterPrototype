@@ -1,0 +1,30 @@
+import styles from "./MobileSlipBar.module.css";
+import { money, fmtAmt } from "../data/slipMath.js";
+import caretDown from "../assets/icons/CaretDown.svg";
+
+/**
+ * Fixed-bottom mobile slip summary (Figma node 2369:2219). A count badge +
+ * "Predictions" + "$stake pays ~payout" + caret-up. Tapping opens the parlay
+ * sheet (submit happens there).
+ *
+ *   multiplier, legCount, stake, hasLegs, onOpen()
+ */
+export default function MobileSlipBar({ multiplier, windowCount, stake, hasLegs, onOpen }) {
+  const payout = stake * multiplier;
+  return (
+    <button type="button" className={styles.bar} onClick={onOpen} aria-label="Open slip">
+      <div className={styles.left}>
+        <span className={styles.count}>{windowCount}</span>
+        <div className={styles.copy}>
+          <span className={styles.title}>{hasLegs ? "Slip" : "Add a pick"}</span>
+          {hasLegs && (
+            <span className={styles.sub}>
+              ${fmtAmt(stake)} pays {money(payout)}
+            </span>
+          )}
+        </div>
+      </div>
+      <img className={styles.chev} src={caretDown} alt="" />
+    </button>
+  );
+}

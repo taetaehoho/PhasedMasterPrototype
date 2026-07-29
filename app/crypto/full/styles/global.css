@@ -1,0 +1,73 @@
+/* Bridge layer: the chart/dropdown CSS ported from the CryptoChart reference
+   uses short variable names. Map them onto the canonical design-system tokens
+   in tokens.css so all values still resolve from the Figma token set. */
+:root {
+  --font-inter: var(--font-ui);
+  --font-steradian: var(--font-brand);
+
+  --bg-page: var(--color-surface-canvas);
+  --bg-card: var(--color-surface-base);
+  --bg-raised: var(--color-surface-raised);
+  --bg-pill: var(--color-surface-subtle);
+  --bg-up: var(--color-market-up-bg);
+  --bg-down: var(--color-market-down-bg);
+
+  --text-white: #ffffff;
+  --text-bright: var(--color-text-primary);
+  --text-live: #d6dce9;
+  --text-muted: var(--color-text-secondary);
+  --text-tertiary: var(--color-text-tertiary);
+  --text-dim: var(--color-icon-disabled);
+  --text-axis: var(--color-surface-strong);
+
+  --accent-green: var(--color-accent-default);
+  --accent-red: var(--color-error-content);
+  --accent-up: var(--color-market-up-content);
+  --accent-down: var(--color-market-down-content);
+  --predict-up: var(--color-market-up-content);
+  --predict-down: var(--color-market-down-content);
+  --live-red: var(--color-live-content);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-white);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+/* Reset browser defaults so measured Figma geometry isn't shifted by UA margins. */
+h1, h2, h3, h4, h5, h6, p, figure {
+  margin: 0;
+}
+button {
+  margin: 0;
+  font-family: inherit;
+}
+input {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+/* Embed mode: flush, no min-height (iframe sizes to content). */
+body.embed #root {
+  min-height: 0;
+  justify-content: flex-start;
+}

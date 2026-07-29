@@ -1,0 +1,77 @@
+.bar {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  padding-bottom: 9px;
+}
+
+.tab {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.tabActive .label {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Single underline that slides under the active tab. */
+.slider {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--tab-count));
+  display: flex;
+  justify-content: center;
+  transform: translateX(calc(var(--active-index) * 100%));
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slider::after {
+  content: "";
+  width: 96px;
+  max-width: 100%;
+  height: 1px;
+  background: var(--color-action-secondary-bg);
+}
+/* Small count pill after a tab label (e.g. entries in play). */
+/* Inverse count circle — same treatment as the entries panel title and the
+   mobile slip bar's window count. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-action-secondary-bg);
+  color: var(--color-text-inverse);
+  font-family: var(--font-brand);
+  font-size: 11px;
+  line-height: 14px;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider {
+    transition: none;
+  }
+}

@@ -1,0 +1,170 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-brand-active);
+  animation: checkPop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.check img {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+@keyframes checkPop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.title {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+/* Wager / Multiplier / To win — all values white (this panel isn't a payout
+   accent surface; the green accent lives on the My-entries card). */
+.details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px;
+  background: var(--color-surface-raised);
+  border-radius: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+.row span:last-child {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-text-primary);
+}
+
+.shareSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 16px;
+}
+.shareTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.shareActions {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.shareAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-tertiary);
+}
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-action-tertiary-bg);
+  color: var(--color-icon-primary);
+  transition: background 0.15s ease;
+}
+.shareAction:hover .disc {
+  background: var(--color-action-tertiary-bg-hover);
+}
+
+.done {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  transition: background 0.15s ease;
+}
+.done:hover {
+  background: var(--color-action-primary-bg-hover);
+}
+
+/* Off-screen 1200×675 capture target — laid out (not display:none) so
+   html-to-image can rasterize it. */
+.capture {
+  position: absolute;
+  left: -99999px;
+  top: 0;
+  pointer-events: none;
+}
+.placeholderCard {
+  width: 1200px;
+  height: 675px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-raised);
+}
+.placeholderLabel {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 40px;
+  color: var(--color-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check {
+    animation: none;
+  }
+}

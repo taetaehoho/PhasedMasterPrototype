@@ -1,0 +1,66 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  /* Full-bleed: break out of the panel's 16px gutter so chips scroll edge to
+     edge instead of getting clipped mid-chip at the right padding. */
+  margin: 0 -16px;
+  padding: 0 16px;
+  scroll-padding: 0 16px;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  /* same surface as the asset/timeframe dropdown pills above the chart */
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.chipSelected {
+  background: var(--color-action-secondary-bg);
+  color: var(--color-text-inverse);
+}
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  flex: none;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: var(--color-surface-raised);
+}
+.add img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}

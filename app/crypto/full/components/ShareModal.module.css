@@ -1,0 +1,150 @@
+/* Desktop: centered dialog over a scrim. Mobile reuses the Sheet primitive, so
+   .body is the shared inner content for both. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-overlay-scrim, rgba(0, 0, 0, 0.6));
+  animation: scrimIn 0.18s ease;
+}
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dialog {
+  width: 100%;
+  max-width: 560px;
+  background: var(--color-surface-base);
+  border-radius: var(--radius-surface-lg);
+  padding: 20px;
+  animation: dialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.close:hover {
+  color: var(--color-text-primary);
+}
+
+/* card preview: scales the native 1200×675 card to the stage width */
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.scaleWrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 675px;
+  transform-origin: top left;
+}
+/* Grey stand-in for the generated share card (final card design TBD). */
+.placeholderCard {
+  width: 1200px;
+  height: 675px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-subtle);
+  border-radius: 24px;
+}
+.placeholderLabel {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 40px;
+  color: var(--color-text-disabled);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  transition: color 0.12s ease;
+}
+.action:hover {
+  color: var(--color-text-primary);
+}
+.disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.action:hover .disc {
+  background: var(--color-surface-inset);
+  color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .dialog {
+    animation: none;
+  }
+}

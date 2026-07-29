@@ -1,0 +1,162 @@
+/* Swipe-to-delete: the card slides left to reveal a rounded delete action. */
+.swipeWrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+/* Removal phase 2: the slot collapses so the list closes up smoothly instead
+   of snapping when the card unmounts (max-height/margin set inline). */
+.collapsing {
+  transition: max-height 0.22s ease, margin-bottom 0.22s ease;
+}
+.deleteAction {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #e5484d;
+  color: #fff;
+}
+
+/* One row: window range on the left, pick chips on the right. */
+.card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  flex: none;
+}
+.closes {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.chipUp {
+  background: var(--color-market-up-bg);
+  color: var(--color-market-up-content);
+}
+.chipDown {
+  background: var(--color-market-down-bg);
+  color: var(--color-market-down-content);
+}
+.emptyChip {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-tertiary);
+}
+
+/* First-sessions education: the card auto-peeks the delete action twice so new
+   users discover the swipe gesture. Keyframes win over the inline transform/
+   opacity while playing, then hand control back at the resting values. */
+.hintCard {
+  animation: hintPeek 2.6s ease-in-out;
+}
+.hintTrash {
+  animation: hintTrashFade 2.6s ease-in-out;
+}
+@keyframes hintPeek {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-44px);
+  }
+  32% {
+    transform: translateX(-6px);
+  }
+  48%,
+  72% {
+    transform: translateX(-44px);
+  }
+}
+@keyframes hintTrashFade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+}
+
+/* The swipe/delete transitions are inline styles; !important lets this gate
+   override them for reduced-motion users (drag still works, no animation). */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none !important;
+  }
+  .collapsing {
+    transition: none;
+  }
+  .hintCard,
+  .hintTrash {
+    animation: none;
+  }
+}

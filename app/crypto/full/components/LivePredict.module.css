@@ -1,0 +1,159 @@
+/* Overlay matching the live highlight box; clips glows to the rounded frame. */
+.box {
+  position: absolute;
+  border-radius: 16px;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.zone {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+/* Suppress the browser focus ring — it traces the half-height hit-zone and
+   overshoots the window. Keyboard focus is shown via the glow/label below. */
+.zone:focus,
+.zone:focus-visible {
+  outline: none;
+}
+
+.zoneUp {
+  top: 0;
+}
+.zoneDown {
+  bottom: 0;
+}
+/* Live window: shrink the Up/Down zones to the top/bottom thirds so the taller
+   central band stays a safe price-hover area (cursor must go near the edges to
+   trigger a pick). */
+.zoneInset {
+  height: 34%;
+}
+
+.glow {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.glowUp {
+  top: 0;
+  background: linear-gradient(to bottom, var(--color-market-up-bg), rgba(25, 42, 41, 0) 60%);
+}
+.glowDown {
+  bottom: 0;
+  background: linear-gradient(to top, var(--color-market-down-bg), rgba(58, 29, 25, 0) 60%);
+}
+
+.zoneUp:hover .glowUp,
+.zoneUp:focus-visible .glowUp,
+.zoneDown:hover .glowDown,
+.zoneDown:focus-visible .glowDown {
+  opacity: 1;
+}
+
+.arrow {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 0);
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrowUp {
+  top: 26%;
+  color: var(--color-market-up-content);
+}
+.arrowDown {
+  top: 66%;
+  color: var(--color-market-down-content);
+}
+
+/* Empty future windows: faint always-on arrow pair so the predict
+   affordance is discoverable before hover. Hover states below override. */
+.boxHint .arrow {
+  opacity: 0.16;
+  color: var(--text-dim);
+}
+
+/* Empty-slip "Add a window" deep-link: pulse the arrows twice so the eye lands
+   on the chart's pick zones. Re-keyed per nudge so it replays. */
+.arrowNudge {
+  animation: nudgePulse 0.55s ease 0s 2;
+}
+@keyframes nudgePulse {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrowNudge {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.box:hover .arrow {
+  opacity: 0.4;
+  color: var(--text-dim);
+}
+
+.zoneUp:hover .arrowUp,
+.zoneUp:focus-visible .arrowUp {
+  opacity: 1;
+  color: var(--color-market-up-content);
+  transform: translate(-50%, -6px);
+}
+.zoneDown:hover .arrowDown,
+.zoneDown:focus-visible .arrowDown {
+  opacity: 1;
+  color: var(--color-market-down-content);
+  transform: translate(-50%, 6px);
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.labelUp {
+  top: 39%;
+  color: var(--color-market-up-content);
+}
+.labelDown {
+  top: 58%;
+  color: var(--color-market-down-content);
+}
+
+.zoneUp:hover .labelUp,
+.zoneUp:focus-visible .labelUp,
+.zoneDown:hover .labelDown,
+.zoneDown:focus-visible .labelDown {
+  opacity: 1;
+}

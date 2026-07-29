@@ -1,0 +1,209 @@
+.nav {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(20px, 5.5vw, 100px);
+  background: var(--color-surface-canvas);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3.5vw, 56px);
+}
+.logo {
+  width: 105px;
+  height: 28px;
+  display: block;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 32px);
+}
+/* Mid-width desktop: trim the lower-priority links so the nav never overflows. */
+@media (max-width: 1220px) and (min-width: 960px) {
+  .links > :nth-child(5), /* Vault */
+  .links > :nth-child(7) { /* Refer & Earn */
+    display: none;
+  }
+}
+.link {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--color-text-secondary);
+}
+.linkActive {
+  color: var(--color-text-primary);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.balance {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.addFunds {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+.addFunds:hover {
+  background: var(--color-surface-inset);
+}
+.addFundsIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--identity-avatar-placeholder-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatarInitial {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 20px;
+  color: #fff;
+}
+.notificationDot {
+  position: absolute;
+  top: -1px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  border: 2px solid var(--color-surface-canvas);
+}
+
+/* Mobile-only countdown + hamburger (hidden on desktop) */
+.countdown {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+}
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.hamburger img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.drawer {
+  position: absolute;
+  top: var(--nav-height, 64px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-canvas);
+  padding: 8px 16px 24px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity var(--motion-menu) var(--ease-standard),
+    transform var(--motion-menu) var(--ease-standard), visibility var(--motion-menu);
+}
+.drawerOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.drawerLink {
+  padding: 12px 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.drawerLinkActive {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 959px) {
+  .nav {
+    height: var(--nav-height-mobile, 64px);
+    padding: 0 16px;
+  }
+  .links,
+  .addFunds {
+    display: none;
+  }
+  .right {
+    gap: 16px;
+  }
+  .hamburger {
+    display: inline-flex;
+  }
+  .drawer {
+    top: var(--nav-height-mobile, 64px);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition: none;
+  }
+}

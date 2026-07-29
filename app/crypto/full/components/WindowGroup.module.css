@@ -1,0 +1,139 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+  flex: none;
+}
+.removeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.removeBtn:hover {
+  opacity: 1;
+}
+.removeIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.selections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.selectionRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+/* Large (mobile): Up · label · Down. Label centered between the buttons. */
+.selectionRowLarge {
+  gap: 10px;
+}
+/* Large (mobile predict tab): the rows split the panel's full height. */
+.groupLarge {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.selectionsLarge {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.selectionsLarge .selectionRow {
+  flex: 1 1 auto;
+}
+.selectionsLarge .pill {
+  height: auto;
+  min-height: 44px;
+  align-self: stretch;
+}
+.symbol {
+  width: 32px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.symbolCenter {
+  flex: none;
+  width: 44px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.pillPair {
+  display: flex;
+  flex: 1 0 0;
+  gap: 8px;
+  min-width: 0;
+}
+.pill {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.pillLarge {
+  height: 44px;
+}
+.pill:hover {
+  background: var(--color-surface-inset);
+}
+.pillUp,
+.pillUp:hover {
+  background: var(--color-market-up-bg);
+  color: var(--color-market-up-content);
+}
+.pillDown,
+.pillDown:hover {
+  background: var(--color-market-down-bg);
+  color: var(--color-market-down-content);
+}

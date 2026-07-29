@@ -1,0 +1,358 @@
+.page {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  min-height: 0;
+  background: var(--color-surface-canvas);
+  --bg-page: var(--color-surface-canvas);
+  --bg-card: var(--color-surface-base);
+  --bg-raised: var(--color-surface-raised);
+  --bg-pill: var(--color-surface-subtle);
+  --bg-up: var(--color-market-up-bg);
+  --bg-down: var(--color-market-down-bg);
+  --text-white: var(--color-text-primary);
+  --text-bright: var(--color-text-primary);
+  --text-live: var(--color-text-primary);
+  --text-muted: var(--color-text-secondary);
+  --text-tertiary: var(--color-text-tertiary);
+  --text-dim: var(--color-icon-disabled);
+  --text-axis: var(--color-surface-strong);
+  --accent-green: var(--color-accent-default);
+  --accent-red: var(--color-error-content);
+  --accent-up: var(--color-market-up-content);
+  --accent-down: var(--color-market-down-content);
+}
+
+.main {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(20px, 2.5vw, 32px);
+  padding: 0 0 64px;
+}
+
+/* Fluid: the chart column absorbs the leftover width (the plot itself is
+   measured + clamped in JS); the slip keeps its rail width. */
+.leftCol {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---- Chart card (transparent; sits on the page canvas) ---- */
+.chartCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+.shareBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.shareBtn img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.coinStack {
+  display: inline-flex;
+  align-items: center;
+}
+.coinStackIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 3px solid var(--color-surface-raised);
+  margin-right: -4px;
+  object-fit: cover;
+}
+.coinStackIcon:last-child {
+  margin-right: 0;
+}
+.coinSingle {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.priceHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.countdown {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+.countdownTime {
+  color: var(--color-text-primary);
+}
+
+/* Mobile: window-close countdown under the inline predict toggles. */
+.windowClose {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+.windowCloseTime {
+  color: var(--color-text-primary);
+}
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.price {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+.changeUp {
+  color: var(--color-market-up-content);
+}
+.changeDown {
+  color: var(--color-market-down-content);
+}
+
+/* ---- Chart body ---- */
+.chartBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.timeLabels {
+  position: relative;
+  height: 16px;
+  /* Clip panned labels at the plot edges; keep vertical room for the underline. */
+  clip-path: inset(-4px 0px -12px 0px);
+}
+.timeLabel {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.24px;
+  color: var(--color-icon-disabled);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.timeLabelLive,
+.timeLabelNext {
+  color: var(--color-text-primary);
+}
+/* A window with selections in the slip — underline to correspond to the slip. */
+.timeLabelMarked {
+  color: var(--color-text-primary);
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--color-text-primary);
+}
+.timeArrow {
+  display: flex;
+  color: var(--color-icon-disabled);
+}
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-live-content);
+}
+
+.plotRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.yAxis {
+  height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.yAxisLabel {
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.24px;
+  color: var(--color-surface-strong);
+  text-align: right;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+/* ---- Bottom stack (co-movement above chat, both full-width) ---- */
+.bottomRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+}
+/* Co-movement card + "My entries" panel side by side; the entries panel only
+   renders once an entry is placed (else co-movement spans full width). */
+.statsRow {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  /* the entries panel wraps below the co-movement card when the column is
+     too narrow to fit both side by side */
+  flex-wrap: wrap;
+}
+.statsRow > :first-child {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.statsRow > :nth-child(2) {
+  flex: 1 1 340px;
+  max-width: 100%;
+}
+
+/* Mobile chart mount (full column width; canvas measured to fit) */
+.chartMount {
+  position: relative;
+  width: 100%;
+}
+/* Faint right-aligned price axis overlaid on the mobile chart. */
+.mobileYAxis {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 3;
+}
+.mobileYAxis span {
+  font-family: var(--font-brand);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: -0.24px;
+  color: var(--color-surface-strong);
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+/* ---- Mobile (≤959px): tabbed single column + bottom slip bar ---- */
+.mobileCol {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mobileFilters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.mobilePredict {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* minimum spacing; free space is distributed evenly below */
+  padding: 0 16px 16px;
+}
+.mobileTabPanel {
+  padding: 0 16px;
+}
+/* Tabs pin to the top while the panel content scrolls beneath them. */
+  .mobileTabsSticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--color-surface-canvas);
+  padding-bottom: 4px;
+}
+
+@media (max-width: 959px) {
+  .page {
+    width: 100%;
+    /* Chart canvas bleeds ±16px (PAD) past the plot; clip it so the page only
+       scrolls vertically instead of wiggling horizontally. */
+    overflow-x: clip;
+  }
+  /* Fill the viewport so tab panels (and their empty states) can center in
+     thumb reach instead of hugging the top. */
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+  .main {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0 calc(104px + env(safe-area-inset-bottom));
+  }
+  /* Chat/Activity tabs have no fixed slip bar, so drop the reserved space. */
+  .mainNoSlip {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  /* Predict tab: fill the viewport and distribute the chips / predict rows /
+     countdown evenly in the space above the slip bar (gap = the minimum). */
+  .mobileCol {
+    min-height: calc(100dvh - 176px - env(safe-area-inset-bottom));
+  }
+  .mobilePredict {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: space-evenly;
+  }
+  /* Chat/Activity fill the viewport so the message list scrolls internally and
+     the composer stays pinned near the bottom (nav 64 + top pad 8 + bottom 16). */
+  .mainNoSlip .mobileCol {
+    min-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+  }
+  .mainNoSlip .mobileTabPanel {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}

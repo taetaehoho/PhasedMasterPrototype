@@ -1,0 +1,188 @@
+/* Native 1200×675 share card. All sizes in px (the card is rendered at full
+   size off-screen and scaled down by the modal / exported to PNG). */
+.card {
+  position: relative;
+  width: 1200px;
+  height: 675px;
+  background: #151619;
+  border-radius: 24px;
+  overflow: hidden;
+  font-family: var(--font-brand);
+  -webkit-font-smoothing: antialiased;
+}
+
+.panel {
+  position: absolute;
+  left: 21px;
+  top: 18px;
+  width: 1157px;
+  height: 566px;
+  display: block;
+  pointer-events: none;
+}
+
+/* header: brand tab (left, in the panel notch) + summary stats (right) */
+.head {
+  position: absolute;
+  left: 56px;
+  top: 52px;
+  right: 56px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.brandTab {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.coins {
+  display: flex;
+  align-items: center;
+}
+.coins img {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  border: 4px solid #151619;
+  object-fit: cover;
+}
+.coins img:not(:first-child) {
+  margin-left: -18px;
+}
+.brandCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kicker {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+}
+.sub {
+  font-family: var(--font-ui);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 56px;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.statVal {
+  font-family: var(--font-ui);
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+  white-space: nowrap;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.statLbl {
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+.win {
+  color: var(--color-text-accent);
+}
+
+/* window rows */
+.windows {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 214px;
+  bottom: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+.winRow {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.winLabel {
+  font-family: var(--font-ui);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  width: 320px;
+  flex: none;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+.picks {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-family: var(--font-ui);
+  font-size: 30px;
+  font-weight: 700;
+}
+.up {
+  background: var(--color-market-up-bg);
+  color: var(--color-market-up-content);
+}
+.down {
+  background: var(--color-market-down-bg);
+  color: var(--color-market-down-content);
+}
+
+/* footer: user + referral / brand */
+.footer {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-family: var(--font-ui);
+  font-size: 26px;
+  color: var(--color-text-primary);
+}
+.uname {
+  font-weight: 500;
+}
+.ref {
+  font-weight: 500;
+}
+.refLbl {
+  color: var(--color-text-tertiary);
+}
+.brand {
+  font-family: var(--font-brand);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: var(--color-text-primary);
+}

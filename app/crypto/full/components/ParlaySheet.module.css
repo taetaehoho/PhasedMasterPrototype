@@ -1,0 +1,349 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+.clearAll {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+.clearAll:hover {
+  color: var(--color-text-secondary);
+}
+.sub {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+.empty {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+/* Windows list scrolls; the footer (payout/stake/bonus/CTA) stays pinned so it
+   never clips off the bottom of the sheet. */
+.scrollArea {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+.footer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Margins instead of gap so a deleting card's collapse can absorb its own
+   spacing (the wrapper transitions margin-bottom to 0 along with max-height). */
+.cards {
+  display: flex;
+  flex-direction: column;
+}
+.cards > :not(:last-child) {
+  margin-bottom: 12px;
+}
+
+.addLegs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  flex: none; /* never compress inside the scroll area */
+  border: 1px dashed var(--color-divider-default);
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.addLegs:hover {
+  border-color: var(--color-border-default);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+.addLegsIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.payoutRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+.multiplier {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--color-text-primary);
+}
+.payout {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.payoutText {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+.gearIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.stakeRow {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.quickAdds {
+  display: flex;
+  flex: 1 0 0;
+  gap: 8px;
+  min-width: 0;
+}
+.quickAdd {
+  flex: 1 0 0;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+.stakeField {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 110px;
+  flex: none;
+  height: 52px;
+  padding: 0 16px;
+  background: var(--color-surface-base);
+  border: 1px solid var(--color-divider-default);
+  border-radius: 12px;
+}
+.stakePrefix {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+.stakeInput {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.bonusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bonusLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.coinsIcon {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.bonusText {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-primary);
+}
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  background: var(--color-surface-inset);
+  padding: 0;
+  transition: background-color 0.18s ease;
+}
+.switchOn {
+  background: var(--color-action-primary-bg);
+}
+.switchKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s ease;
+}
+.switchOn .switchKnob {
+  transform: translateX(16px);
+}
+
+.submit {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-control-pill);
+  cursor: pointer;
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 20px;
+}
+.submit:hover {
+  background: var(--color-action-primary-bg-hover);
+}
+.submitDisabled {
+  background: var(--color-action-disabled-bg);
+  color: var(--color-action-disabled-content);
+  cursor: not-allowed;
+}
+/* submitting: spinner in button + dimmed, non-interactive form */
+.submitLoading {
+  background: var(--color-action-disabled-bg);
+  color: var(--color-text-tertiary);
+  cursor: default;
+  gap: 8px;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 999px;
+  border: 2.25px solid rgba(143, 152, 164, 0.3);
+  border-top-color: var(--color-text-tertiary);
+  animation: sheetSpin 0.8s linear infinite;
+}
+@keyframes sheetSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.busy,
+.footerBusy .payoutRow,
+.footerBusy .stakeRow,
+.footerBusy .bonusRow {
+  pointer-events: none;
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* success */
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+.successCheck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-brand-active);
+}
+.successCheck img {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.successTitle {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--color-text-primary);
+}
+.successDetails {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border-radius: 12px;
+}
+.successRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+.successRow span:last-child {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.successWin {
+  color: var(--color-text-accent) !important;
+}
