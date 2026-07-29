@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import CryptoMarketExperience from "./crypto/full/App.jsx";
 
@@ -1605,11 +1605,12 @@ function HomeOverview({
   const compactMarkets = ["mention-fed-inflation", "more-bieber-baby", "mention-earnings-words"]
     .map((id) => DETAIL_MARKETS.find((market) => market.id === id))
     .filter(Boolean) as DetailMarket[];
-  const leaders = [
-    { rank: 1, name: "fourthandlong", topic: "Sports", score: "$18,420" },
-    { rank: 2, name: "linewatcher", topic: "Crypto", score: "$14,880" },
-    { rank: 3, name: "northstar", topic: "Mentions", score: "$11,610" },
-    { rank: 4, name: "marketmaker", topic: "Sports", score: "$9,740" },
+  const leaderboardRows = [
+    { rank: "01", name: "Username_123", initial: "A", entryCount: "44", pnl: "+$4,823", payout: "$2,500" },
+    { rank: "02", name: "Username_123", initial: "A", entryCount: "41", pnl: "+$4,102", payout: "$1,500" },
+    { rank: "03", name: "Username_123", initial: "A", entryCount: "44", pnl: "+$3,847", payout: "$500" },
+    { rank: "04", name: "Username_123", initial: "A", entryCount: "38", pnl: "+$3,290", payout: "$100" },
+    { rank: "05", name: "Username_123", initial: "A", entryCount: "36", pnl: "+$2,976", payout: "$100" },
   ];
 
   return (
@@ -1761,15 +1762,57 @@ function HomeOverview({
         </div>
       </section>
 
-      <section className="homeSection homeLeaderboard" aria-labelledby="home-leaderboard-title">
-        <div className="homeSection__head">
-          <h2 id="home-leaderboard-title">Weekly leaderboard</h2>
-          <button type="button" className="sectionArrowLink">View leaderboard <span aria-hidden="true">→</span></button>
+      <button type="button" className="home-lb" aria-label="Open weekly leaderboard">
+        <div className="home-lb__head">
+          <div className="home-lb__titles">
+            <p className="home-lb__title">
+              <span className="home-lb__title-desktop">Weekly leaderboard contest</span>
+              <span className="home-lb__title-mobile">Leaderboard contest</span>
+            </p>
+            <p className="home-lb__subtitle">
+              <span className="home-lb__subtitle-desktop">Top 10 prediction market PnL split an additional $5,000</span>
+              <span className="home-lb__subtitle-mobile">Top 10 weekly PnLs split an extra $5,000</span>
+            </p>
+          </div>
+          <span className="home-lb__link">
+            <span>Full leaderboard</span>
+            <span className="link-arrow" aria-hidden="true">→</span>
+          </span>
         </div>
-        <div className="homeLeaderboard__list">
-          {leaders.map((leader) => <div key={leader.name}><strong>{leader.rank}</strong><span className="homeLeaderboard__avatar">{leader.name.slice(0, 1).toUpperCase()}</span><span><b>{leader.name}</b><small>{leader.topic}</small></span><strong>{leader.score}</strong></div>)}
+
+        <div className="home-lb__table">
+          <div className="lb-toolbar lb-toolbar--preview">
+            <span className="lb-cols__cell lb-cols__cell--rank">Rank</span>
+            <div className="lb-toolbar__spacer" />
+            <div className="lb-cols">
+              <span className="lb-cols__cell">Entry count</span>
+              <span className="lb-cols__cell">Weekly PnL</span>
+              <span className="lb-cols__cell">Projected winnings</span>
+            </div>
+          </div>
+          <div className="lb-rows">
+            {leaderboardRows.map((leader, index) => (
+              <Fragment key={`${leader.rank}-${index}`}>
+                <div className="lb-row">
+                  <div className="lb-row__left">
+                    <span className="lb-row__rank">{leader.rank}</span>
+                    <div className="lb-row__identity">
+                      <span className="leaderboardAvatar"><span className="avatar__initial">{leader.initial}</span></span>
+                      <span className="lb-row__name">{leader.name}</span>
+                    </div>
+                  </div>
+                  <div className="lb-row__right">
+                    <span className="lb-row__cell">{leader.entryCount}</span>
+                    <span className="lb-row__cell">{leader.pnl}</span>
+                    <span className="lb-row__cell">{leader.payout}</span>
+                  </div>
+                </div>
+                {index < leaderboardRows.length - 1 && <hr className="lb-divider" />}
+              </Fragment>
+            ))}
+          </div>
         </div>
-      </section>
+      </button>
     </div>
   );
 }
