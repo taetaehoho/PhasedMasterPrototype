@@ -126,6 +126,8 @@ const MIXED_MARKETS = [
   { id: "crypto-btc-targets", category: "Crypto", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
   { id: "mention-fed-inflation", category: "Mention", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: { label: "Yes", odds: "1.86x" }, right: { label: "No", odds: "1.92x" }, image: "/assets/markets/mention-fed-unsplash.jpg", imageAlt: "Microphone ready for a press conference" },
   { id: "more-bieber-baby", category: "More", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture · Resolves Dec 31", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
+  { id: "more-awards-winners", category: "Culture", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/cinema-unsplash.jpg", imageAlt: "Empty cinema with rows of red seats" },
+  { id: "more-city-record", category: "Weather", title: "Will Chicago set a new September heat record?", meta: "Resolves Sep 30", left: { label: "Yes", odds: "2.94x" }, right: { label: "No", odds: "1.52x" }, image: "/assets/markets/chicago-sun-unsplash.jpg", imageAlt: "Chicago skyline in warm morning light" },
 ];
 
 const DETAIL_MARKETS: DetailMarket[] = [
