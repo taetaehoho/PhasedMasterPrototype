@@ -105,7 +105,7 @@ type Game = {
   league: LeagueId;
   day: string;
   time: string;
-  broadcast: string;
+  coverage: string;
   away: Team;
   home: Team;
   selections: Selection[];
@@ -389,7 +389,7 @@ const GAMES: Game[] = [
     league: "NFL",
     day: "Sunday, Sep 13",
     time: "7:20 PM CT",
-    broadcast: "Sunday Night Football",
+    coverage: "NBC · 72°F · Clear",
     away: TEAM.BUF,
     home: TEAM.KC,
     selections: [
@@ -414,7 +414,7 @@ const GAMES: Game[] = [
     league: "NFL",
     day: "Sunday, Sep 13",
     time: "3:25 PM CT",
-    broadcast: "Game of the week",
+    coverage: "FOX · 68°F · Light wind",
     away: TEAM.SF,
     home: TEAM.PHI,
     selections: [
@@ -437,7 +437,7 @@ const GAMES: Game[] = [
     league: "NFL",
     day: "Monday, Sep 14",
     time: "7:15 PM CT",
-    broadcast: "Monday Night Football",
+    coverage: "ESPN · Indoors",
     away: TEAM.GB,
     home: TEAM.DET,
     selections: [
@@ -460,7 +460,7 @@ const GAMES: Game[] = [
     league: "NBA",
     day: "Wednesday, Oct 21",
     time: "6:30 PM CT",
-    broadcast: "National TV",
+    coverage: "ESPN · Indoors",
     away: TEAM.OKC,
     home: TEAM.BOS,
     selections: [
@@ -484,7 +484,7 @@ const GAMES: Game[] = [
     league: "NBA",
     day: "Wednesday, Oct 21",
     time: "9:00 PM CT",
-    broadcast: "Late game",
+    coverage: "TNT · Indoors",
     away: TEAM.NYK,
     home: TEAM.LAL,
     selections: [
@@ -507,7 +507,7 @@ const GAMES: Game[] = [
     league: "NBA",
     day: "Thursday, Oct 22",
     time: "7:00 PM CT",
-    broadcast: "Prime time",
+    coverage: "ESPN · Indoors",
     away: TEAM.DEN,
     home: TEAM.MIL,
     selections: [
@@ -530,7 +530,7 @@ const GAMES: Game[] = [
     league: "NHL",
     day: "Friday, Oct 9",
     time: "8:00 PM CT",
-    broadcast: "Western spotlight",
+    coverage: "ESPN+ · Indoors",
     away: TEAM.EDM,
     home: TEAM.COL,
     selections: [
@@ -554,7 +554,7 @@ const GAMES: Game[] = [
     league: "NHL",
     day: "Friday, Oct 9",
     time: "6:00 PM CT",
-    broadcast: "Original Six",
+    coverage: "NHL Network · Indoors",
     away: TEAM.NYR,
     home: TEAM.TOR,
     selections: [
@@ -577,7 +577,7 @@ const GAMES: Game[] = [
     league: "NHL",
     day: "Saturday, Oct 10",
     time: "7:30 PM CT",
-    broadcast: "Saturday slate",
+    coverage: "ESPN+ · Indoors",
     away: TEAM.VGK,
     home: TEAM.DAL,
     selections: [
@@ -1154,7 +1154,7 @@ export default function Home() {
                       <MatchupVisual game={game} />
                       <span>{game.time}<small>{game.day}</small></span>
                     </div>
-                    <div className="compactGame__title"><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.broadcast}</span></div>
+                    <div className="compactGame__title"><strong>{game.away.city} ({game.away.record}) at {game.home.city} ({game.home.record})</strong><span>{game.coverage}</span></div>
                     <div className="compactGame__picks">
                       {quickPicks.map((selection) => (
                         <MarketButton key={selection.id} selection={selection} selected={slip.some((item) => item.id === selection.id)} reason={isLocked(selection)} onSelect={addSelection} />
@@ -1672,7 +1672,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
               <button className="sportsPreviewRow" key={game.id} onClick={() => onOpenSportsGame(game.id)}>
                 <span className="sportsPreviewScoreboard">
                   <span className="sportsPreviewTeam sportsPreviewTeam--away"><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></span>
-                  <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em>{game.broadcast}</em></span>
+                  <span className="sportsPreviewCenter"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small><em>{game.coverage}</em></span>
                   <span className="sportsPreviewTeam sportsPreviewTeam--home"><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span></span>
                 </span>
                 <span className="sportsPreviewPrices">
@@ -2435,7 +2435,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           <div className="scoreboardCenter">
             <strong>{isFinal ? "Final" : isLive ? live.clock : game.time.replace(" CT", "")}</strong>
             <span>{isFinal ? game.day : isLive ? <><i className="liveStatusDot" />{live.period}</> : game.day}</span>
-            <small>{game.broadcast}</small>
+            <small>{game.coverage}</small>
             <div className="scoreboardCenter__meta">
               {isFinal ? <>{closingAway && closingHome && <span>Closing odds {game.away.abbr} {formatMultiplier(closingAway.multiplier)} · {game.home.abbr} {formatMultiplier(closingHome.multiplier)}</span>}<span>{finalWinner.abbr} won</span></> : isLive ? <span>{live.situation}</span> : <>{favorite && <span>{favorite.label} {formatMultiplier(favorite.multiplier)}</span>}<span>SGP available</span></>}
             </div>
