@@ -535,7 +535,7 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-radius: var(--radius-12);
+  border-radius: 999px;
   background: var(--color-surface-subtle);
   color: var(--text-primary);
   text-align: left;
