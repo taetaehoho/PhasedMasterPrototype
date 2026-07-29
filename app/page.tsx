@@ -9,6 +9,7 @@ type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NBA", "NHL"];
 type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
+type AppPage = "Home" | "Markets";
 type DetailCategory = "Crypto" | "Mention" | "More";
 type TradeSide = "yes" | "no";
 type SportsDemoGameState = "pregame" | "live";
@@ -711,6 +712,7 @@ function CommunityProof({ label }: { label: string }) {
 }
 
 export default function Home() {
+  const [activePage, setActivePage] = useState<AppPage>("Home");
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
@@ -826,6 +828,7 @@ export default function Home() {
   };
 
   const selectMarketSection = (section: MarketSection) => {
+    setActivePage("Markets");
     if (section !== "sports") clearEntry();
     if (section === "sports" && marketSection !== "sports") {
       setSelectedLeagues(LEAGUES);
@@ -842,6 +845,7 @@ export default function Home() {
   const openDetailMarket = (id: string) => {
     const market = DETAIL_MARKETS.find((item) => item.id === id);
     if (!market) return;
+    setActivePage("Markets");
     clearEntry();
     setMarketSection(market.category === "Crypto" ? "crypto" : market.category === "Mention" ? "mentions" : "more");
     setSportsDetailGameId(null);
@@ -853,6 +857,7 @@ export default function Home() {
   };
 
   const openSportsDetail = (game: Game) => {
+    setActivePage("Markets");
     setMarketSection("sports");
     setSelectedLeagues([game.league]);
     setDetailMarketId(null);
@@ -920,6 +925,28 @@ export default function Home() {
     }
   };
 
+  const navigatePrimary = (item: string) => {
+    if (item === "Home") {
+      clearEntry();
+      setActivePage("Home");
+      setDetailMarketId(null);
+      setSportsDetailGameId(null);
+      setTradeSelection(null);
+      setDrawerOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (item === "Markets") {
+      setActivePage("Markets");
+      setMarketSection("all");
+      setDetailMarketId(null);
+      setSportsDetailGameId(null);
+      setTradeSelection(null);
+      setDrawerOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="appShell">
       <header className={searchOpen ? "topNav topNav--searchOpen" : "topNav"}>
@@ -934,7 +961,7 @@ export default function Home() {
             <img className="brandLogo" src="/assets/longshot-logo.svg" alt="Longshot" />
             <nav className="desktopNav" aria-label="Primary navigation">
               {['Home', 'Contests', 'Markets', 'Portfolio', 'Vault', 'Leaderboard', 'Refer & Earn', 'Docs'].map((item) => (
-                <button key={item} className={item === "Markets" ? "navLink navLink--active" : "navLink"}>{item}</button>
+                <button key={item} className={item === activePage ? "navLink navLink--active" : "navLink"} onClick={() => navigatePrimary(item)}>{item}</button>
               ))}
             </nav>
           </div>
@@ -994,13 +1021,25 @@ export default function Home() {
         {drawerOpen && (
           <div className="mobileDrawer mobileDrawer--open">
             {['Home', 'Contests', 'Markets', 'Portfolio', 'Vault', 'Leaderboard', 'Refer & Earn', 'Docs'].map((item) => (
-              <button key={item} className={item === "Markets" ? "drawerLink drawerLink--active" : "drawerLink"}>{item}</button>
+              <button key={item} className={item === activePage ? "drawerLink drawerLink--active" : "drawerLink"} onClick={() => navigatePrimary(item)}>{item}</button>
             ))}
           </div>
         )}
       </header>
 
-      <main className="page lobbyPage">
+      <main className={activePage === "Home" ? "page homePage" : "page lobbyPage"}>
+        {activePage === "Home" ? (
+          <HomeOverview
+            onOpenMarkets={() => navigatePrimary("Markets")}
+            onOpenCrypto={() => selectMarketSection("crypto")}
+            onOpenSports={() => selectMarketSection("sports")}
+            onOpenMarket={openDetailMarket}
+            onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }}
+            onAddPrebuilt={addPrebuilt}
+            onSelect={addSelection}
+            selected={slip}
+          />
+        ) : <>
         <h1 className="srOnly">{marketSection === "all" ? "Markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>
         <div className="marketNavigation" data-ds-node="2307:443">
           <div className="marketPrimaryRow">
@@ -1167,6 +1206,7 @@ export default function Home() {
                 </div>
               )}
         </section>
+        </>}
         </>}
       </main>
 
@@ -1439,6 +1479,167 @@ function Slip({
   );
 }
 
+function HomeOverview({
+  onOpenMarkets,
+  onOpenCrypto,
+  onOpenSports,
+  onOpenMarket,
+  onOpenSportsGame,
+  onAddPrebuilt,
+  onSelect,
+  selected,
+}: {
+  onOpenMarkets: () => void;
+  onOpenCrypto: () => void;
+  onOpenSports: () => void;
+  onOpenMarket: (id: string) => void;
+  onOpenSportsGame: (id: string) => void;
+  onAddPrebuilt: (prebuilt: Prebuilt) => void;
+  onSelect: (selection: Selection) => void;
+  selected: Selection[];
+}) {
+  const featuredParlay = PREBUILTS.NFL[0];
+  const parlayGame = GAMES.find((game) => game.id === featuredParlay.gameId)!;
+  const parlayLegs = featuredParlay.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+  const parlayMultiplier = multiplierFor(parlayLegs);
+  const featuredGames = [GAMES.find((game) => game.id === "kc-buf"), GAMES.find((game) => game.id === "okc-bos")].filter(Boolean) as Game[];
+  const compactMarkets = ["mention-fed-inflation", "mention-earnings-words", "more-city-record"]
+    .map((id) => DETAIL_MARKETS.find((market) => market.id === id))
+    .filter(Boolean) as DetailMarket[];
+  const leaders = [
+    { rank: 1, name: "fourthandlong", topic: "Sports", score: "$18,420" },
+    { rank: 2, name: "linewatcher", topic: "Crypto", score: "$14,880" },
+    { rank: 3, name: "northstar", topic: "Mentions", score: "$11,610" },
+    { rank: 4, name: "marketmaker", topic: "Sports", score: "$9,740" },
+  ];
+
+  return (
+    <div className="homeOverview">
+      <section className="homeStreaks" aria-labelledby="home-streaks-title">
+        <div className="homeStreaks__copy">
+          <img src="/assets/home/streaks-logo.svg" alt="" />
+          <div><h1 id="home-streaks-title">Streaks</h1><p>Make 25 correct picks in a row to win $25K.</p></div>
+        </div>
+        <div className="homeStreaks__progress" aria-label="Streak progress preview">
+          {Array.from({ length: 10 }, (_, index) => <span key={index} className={index < 3 ? "isFilled" : ""}>{index + 1}</span>)}
+        </div>
+        <button type="button" className="secondaryButton homeStreaks__cta">Make your first pick</button>
+      </section>
+
+      <section className="homeSection" aria-labelledby="home-contests-title">
+        <div className="homeSection__head">
+          <h2 id="home-contests-title">Featured contests</h2>
+          <button type="button" className="sectionArrowLink">View contests <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="homeContestGrid">
+          <article className="homeContestCard">
+            <img src="/assets/home/contest-badge-tweet.png" alt="" />
+            <div><span>Free entry · $15K prizes</span><h3>Who will post the most?</h3><p>Pick the crypto personality who will lead the week.</p></div>
+            <button type="button" className="tertiaryButton">Make a pick</button>
+          </article>
+          <article className="homeContestCard">
+            <img src="/assets/home/contest-badge-mentions.png" alt="" />
+            <div><span>Free entry · 2,410 playing</span><h3>What will the announcers say?</h3><p>Build a card from the biggest match of the week.</p></div>
+            <button type="button" className="tertiaryButton">Enter contest</button>
+          </article>
+        </div>
+      </section>
+
+      <section className="homeSection homeSports" aria-labelledby="home-sports-title">
+        <div className="homeSection__head">
+          <h2 id="home-sports-title">Sports</h2>
+          <button type="button" className="sectionArrowLink" onClick={onOpenSports}>View sports <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="homeSportsGrid">
+          <article className="homeParlayCard">
+            <div className="homeParlayCard__matchup"><MatchupVisual game={parlayGame} /><span>{parlayGame.away.abbr} {parlayGame.away.record} at {parlayGame.home.abbr} {parlayGame.home.record}</span></div>
+            <h3>{featuredParlay.title}</h3>
+            <p>{featuredParlay.reason}</p>
+            <div className="homeParlayEvidence" aria-label="Why these picks">
+              {featuredParlay.evidence.map((item) => <span key={item}>{item}</span>)}
+            </div>
+            <div className="homeParlayLegs">
+              {parlayLegs.map((leg) => <span key={leg.id}>{leg.label}</span>)}
+            </div>
+            <div className="homeParlayCard__foot">
+              <CommunityProof label={featuredParlay.popular} />
+              <span><strong>{formatMultiplier(parlayMultiplier, 1)}</strong><small>$10 pays ${(10 * parlayMultiplier).toFixed(0)}</small></span>
+            </div>
+            <button type="button" className="primaryButton" onClick={() => onAddPrebuilt(featuredParlay)}>Add to slip</button>
+          </article>
+
+          <div className="homeMatchupRail" aria-label="Featured matchups">
+            {featuredGames.map((game) => {
+              const winners = game.selections.filter((selection) => selection.group === "moneyline").slice(0, 2);
+              return (
+                <article className="homeMatchupCard" key={game.id}>
+                  <div className="homeMatchupCard__teams">
+                    <div><TeamChip team={game.away} size="md" /><span><strong>{game.away.city}</strong><small>{game.away.record} away</small></span></div>
+                    <div className="homeMatchupCard__time"><strong>{game.time.replace(" CT", "")}</strong><small>{game.day}</small></div>
+                    <div><span><strong>{game.home.city}</strong><small>{game.home.record} home</small></span><TeamChip team={game.home} size="md" /></div>
+                  </div>
+                  <div className="homeMatchupCard__actions">
+                    {winners.map((selection) => {
+                      const team = selection.team ? TEAM[selection.team] : game.home;
+                      return <button key={selection.id} type="button" aria-pressed={selected.some((item) => item.id === selection.id)} onClick={() => onSelect(selection)} style={{ backgroundColor: team.color, color: team.ink }}><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></button>;
+                    })}
+                  </div>
+                  <button type="button" className="sectionArrowLink homeMatchupCard__link" onClick={() => onOpenSportsGame(game.id)}>View matchup <span aria-hidden="true">→</span></button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="homeSection homeCrypto" aria-label="Crypto">
+        <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
+      </section>
+
+      <section className="homeSection" aria-labelledby="home-more-title">
+        <div className="homeSection__head">
+          <h2 id="home-more-title">Mentions and more</h2>
+          <button type="button" className="sectionArrowLink" onClick={onOpenMarkets}>View markets <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="homeMarketRail">
+          {compactMarkets.map((market) => {
+            const contract = market.contracts[0];
+            return (
+              <article className="homeMarketCard" key={market.id} onClick={() => onOpenMarket(market.id)}>
+                {market.image && <img src={market.image.src} alt={market.image.alt} />}
+                <div className="homeMarketCard__body">
+                  <span>{market.topic}</span>
+                  <h3>{market.title}</h3>
+                  <p>{market.closes}</p>
+                  <div className="homeMarketCard__actions">
+                    <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>Yes</span><strong>{formatMultiplier(contract.yes)}</strong></button>
+                    <button type="button" onClick={(event) => { event.stopPropagation(); onOpenMarket(market.id); }}><span>No</span><strong>{formatMultiplier(contract.no)}</strong></button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="homeRefer" aria-labelledby="home-refer-title">
+        <div><h2 id="home-refer-title">Refer &amp; Earn</h2><p>Earn 10% of your friends’ contest fees for their first year.</p></div>
+        <button type="button" className="secondaryButton">Invite friends</button>
+      </section>
+
+      <section className="homeSection homeLeaderboard" aria-labelledby="home-leaderboard-title">
+        <div className="homeSection__head">
+          <h2 id="home-leaderboard-title">Weekly leaderboard</h2>
+          <button type="button" className="sectionArrowLink">View leaderboard <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="homeLeaderboard__list">
+          {leaders.map((leader) => <div key={leader.name}><strong>{leader.rank}</strong><span className="homeLeaderboard__avatar">{leader.name.slice(0, 1).toUpperCase()}</span><span><b>{leader.name}</b><small>{leader.topic}</small></span><strong>{leader.score}</strong></div>)}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[number]; size?: "sm" | "md" }) {
   return <span className={`assetChip assetChip--${size}`} style={{ backgroundColor: asset.color }} aria-label={asset.name}>{asset.symbol}</span>;
 }
@@ -1450,7 +1651,7 @@ function AllMarketsLobby({ onOpenCrypto, onOpenSports, onOpenMarket, onOpenSport
       <section className="sportsBreadthSection" aria-labelledby="featured-sports-title">
         <div className="breadthFeature__head">
           <div><h2 id="featured-sports-title">Featured matchups</h2><p>Upcoming games to watch.</p></div>
-          <button onClick={onOpenSports}>View sports <span aria-hidden="true">→</span></button>
+          <button className="sectionArrowLink" onClick={onOpenSports}>View sports <span aria-hidden="true">→</span></button>
         </div>
         <div className="sportsPreviewList">
           {featuredGames.map((game) => {
@@ -2327,7 +2528,7 @@ function RecentSportsWins({ games }: { games: Game[] }) {
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <div className="recentWins__head">
         <h2 id="recent-wins-title">Recent winners</h2>
-        <button>View leaderboard <span aria-hidden="true">→</span></button>
+        <button className="sectionArrowLink">View leaderboard <span aria-hidden="true">→</span></button>
       </div>
       <div className="recentWins__grid">
         {activity.map((item, index) => {

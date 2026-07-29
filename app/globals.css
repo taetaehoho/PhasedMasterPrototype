@@ -1043,16 +1043,17 @@ h1, h2, h3, p { margin: 0; }
   line-height: 19px;
 }
 
-.breadthFeature__head button {
+.sectionArrowLink {
   flex: none;
-  padding: 4px 0;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   background: transparent;
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
   cursor: pointer;
 }
 
@@ -2279,18 +2280,6 @@ h1, h2, h3, p { margin: 0; }
   gap: 20px;
 }
 
-.recentWins__head button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  font-size: 14px;
-  line-height: 20px;
-  cursor: pointer;
-}
-
 .recentWins__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2898,4 +2887,293 @@ h1, h2, h3, p { margin: 0; }
   .sharePageTrigger,
   .sharePagePopover,
   .sharePagePopover button { animation: none; transition: none; }
+}
+
+/* Curated Home
+   Home reuses the product surfaces and motion tokens already established in
+   Markets, Streaks, Crypto, and the leaderboard prototypes. */
+.homePage {
+  max-width: var(--page-max);
+  padding: calc(var(--nav-height) + 36px) 100px 96px;
+}
+
+.homeOverview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-layout-section-gap-compact);
+}
+
+.homeSection,
+.homeCrypto { min-width: 0; }
+
+.homeSection__head {
+  min-height: 32px;
+  margin-bottom: var(--space-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.homeSection__head h2,
+.homeRefer h2 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.tertiaryButton {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-tertiary-bg);
+  color: var(--color-action-tertiary-text);
+  font-weight: 600;
+  transition: background var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard);
+}
+
+.tertiaryButton:hover { background: var(--color-action-tertiary-bg-hover); }
+.tertiaryButton:active { transform: scale(.98); }
+
+.homeStreaks {
+  min-height: 160px;
+  padding: var(--space-24) var(--space-32);
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.3fr) auto;
+  align-items: center;
+  gap: var(--space-32);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-raised);
+}
+
+.homeStreaks__copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.homeStreaks__copy > img { width: 56px; height: 56px; object-fit: contain; }
+.homeStreaks__copy h1 { font-size: 28px; line-height: 34px; font-weight: 600; }
+.homeStreaks__copy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 15px; line-height: 22px; }
+
+.homeStreaks__progress {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+
+.homeStreaks__progress span {
+  aspect-ratio: 1;
+  min-width: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  transition: background var(--motion-step) var(--ease-standard), color var(--motion-step) var(--ease-standard);
+}
+
+.homeStreaks__progress span.isFilled { background: var(--color-action-primary-bg); color: var(--color-text-primary); }
+.homeStreaks__cta { white-space: nowrap; }
+
+.homeContestGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.homeContestCard {
+  min-height: 178px;
+  padding: var(--space-24);
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-20);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-raised);
+  transition: background var(--motion-micro) var(--ease-standard);
+}
+
+.homeContestCard:hover { background: var(--color-surface-overlay); }
+.homeContestCard > img { width: 76px; height: 76px; object-fit: contain; }
+.homeContestCard > div > span { color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
+.homeContestCard h3 { margin-top: 6px; font-size: 20px; line-height: 26px; font-weight: 600; }
+.homeContestCard p { margin-top: 4px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+
+.homeSportsGrid {
+  display: grid;
+  grid-template-columns: minmax(360px, .78fr) minmax(0, 1.22fr);
+  gap: var(--space-16);
+  align-items: stretch;
+}
+
+.homeParlayCard,
+.homeMatchupCard,
+.homeMarketCard,
+.homeLeaderboard__list {
+  border-radius: var(--radius-24);
+  background: var(--color-surface-raised);
+}
+
+.homeParlayCard {
+  min-height: 450px;
+  padding: var(--space-24);
+  display: flex;
+  flex-direction: column;
+}
+
+.homeParlayCard__matchup { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text-tertiary); font-size: 12px; }
+.homeParlayCard h3 { margin-top: var(--space-24); font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
+.homeParlayCard > p { margin-top: var(--space-8); color: var(--color-text-secondary); font-size: 15px; line-height: 22px; }
+.homeParlayEvidence { margin-top: var(--space-16); display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.homeParlayEvidence span + span::before { content: "·"; margin-right: 16px; color: var(--color-text-disabled); }
+.homeParlayLegs { margin-top: var(--space-20); display: grid; gap: var(--space-8); }
+.homeParlayLegs span { position: relative; padding-left: 14px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.homeParlayLegs span::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--color-icon-secondary); }
+.homeParlayCard__foot { margin-top: auto; padding-top: var(--space-20); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); border-top: 1px solid var(--divider); }
+.homeParlayCard__foot > span { display: flex; align-items: baseline; gap: 8px; }
+.homeParlayCard__foot > span strong { color: var(--color-text-primary); font-size: 24px; }
+.homeParlayCard__foot > span small { color: var(--color-text-tertiary); font-size: 12px; }
+.homeParlayCard .primaryButton { margin-top: var(--space-16); }
+
+.homeMatchupRail { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+.homeMatchupCard { min-height: 217px; padding: var(--space-20); display: flex; flex-direction: column; }
+.homeMatchupCard__teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-12); }
+.homeMatchupCard__teams > div { min-width: 0; display: flex; align-items: center; gap: var(--space-12); }
+.homeMatchupCard__teams > div:last-child { justify-content: flex-end; text-align: right; }
+.homeMatchupCard__teams span { min-width: 0; display: flex; flex-direction: column; }
+.homeMatchupCard__teams strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; }
+.homeMatchupCard__teams small { color: var(--color-text-tertiary); font-size: 11px; line-height: 17px; }
+.homeMatchupCard__time { flex-direction: column; text-align: center; }
+.homeMatchupCard__time strong { font-size: 18px; }
+.homeMatchupCard__actions { margin-top: var(--space-20); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.homeMatchupCard__actions button { min-height: 56px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-pill); transition: filter var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
+.homeMatchupCard__actions button:hover { filter: brightness(1.12); }
+.homeMatchupCard__actions button:active { transform: scale(.985); }
+.homeMatchupCard__actions button span { font-size: 12px; }
+.homeMatchupCard__actions button strong { font-size: 15px; }
+.homeMatchupCard__link { margin-top: auto; padding-top: var(--space-12); align-self: flex-start; }
+
+.homeCrypto { scroll-margin-top: calc(var(--nav-height) + 24px); }
+
+.homeMarketRail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.homeMarketCard { min-height: 330px; overflow: hidden; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.homeMarketCard:hover { background: var(--color-surface-overlay); }
+.homeMarketCard > img { width: 100%; height: 132px; object-fit: cover; }
+.homeMarketCard__body { min-height: 198px; padding: var(--space-20); display: flex; flex-direction: column; }
+.homeMarketCard__body > span { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
+.homeMarketCard h3 { margin-top: 6px; font-size: 18px; line-height: 24px; font-weight: 500; }
+.homeMarketCard p { margin-top: 4px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
+.homeMarketCard__actions { margin-top: auto; padding-top: var(--space-16); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+.homeMarketCard__actions button { min-height: 50px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-primary); transition: background var(--motion-micro) var(--ease-standard); }
+.homeMarketCard__actions button:hover { background: var(--color-surface-inset); }
+.homeMarketCard__actions button span { color: var(--color-text-secondary); }
+
+.homeRefer {
+  min-height: 156px;
+  padding: var(--space-32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  border-radius: var(--radius-24);
+  background: var(--referral-gradient);
+  color: var(--color-text-primary);
+}
+.homeRefer p { margin-top: 6px; max-width: 560px; color: rgba(245, 247, 250, .82); font-size: 15px; line-height: 22px; }
+
+.homeLeaderboard__list { overflow: hidden; }
+.homeLeaderboard__list > div { min-height: 70px; padding: 0 var(--space-24); display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-16); border-bottom: 1px solid var(--divider); }
+.homeLeaderboard__list > div:last-child { border-bottom: 0; }
+.homeLeaderboard__list > div > strong:first-child { color: var(--color-text-tertiary); }
+.homeLeaderboard__list > div > span:not(.homeLeaderboard__avatar) { display: flex; flex-direction: column; }
+.homeLeaderboard__list b { font-size: 14px; line-height: 20px; }
+.homeLeaderboard__list small { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
+.homeLeaderboard__avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-inset); font-weight: 600; }
+
+@media (max-width: 1180px) {
+  .homePage { padding-left: 48px; padding-right: 48px; }
+  .homeStreaks { grid-template-columns: minmax(260px, 1fr) minmax(300px, 1fr); }
+  .homeStreaks__cta { grid-column: 1 / -1; justify-self: start; }
+  .homeContestCard { grid-template-columns: 64px minmax(0, 1fr); }
+  .homeContestCard > img { width: 64px; height: 64px; }
+  .homeContestCard > button { grid-column: 2; justify-self: start; }
+  .homeSportsGrid { grid-template-columns: minmax(330px, .9fr) minmax(0, 1.1fr); }
+}
+
+@media (max-width: 900px) {
+  .homePage { padding: calc(var(--nav-height-mobile) + 24px) 16px 88px; }
+  .homeOverview { gap: 40px; }
+  .homeSection__head { margin-bottom: 12px; }
+  .homeSection__head h2,
+  .homeRefer h2 { font-size: 20px; line-height: 28px; }
+  .homeStreaks { min-height: 0; padding: 20px; grid-template-columns: 1fr; gap: 20px; }
+  .homeStreaks__copy > img { width: 48px; height: 48px; }
+  .homeStreaks__copy h1 { font-size: 24px; line-height: 30px; }
+  .homeStreaks__progress { overflow: hidden; }
+  .homeStreaks__progress span { min-width: 0; }
+  .homeStreaks__cta { grid-column: auto; width: 100%; }
+
+  .homeContestGrid,
+  .homeMarketRail {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(84vw, 360px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .homeContestGrid::-webkit-scrollbar,
+  .homeMarketRail::-webkit-scrollbar,
+  .homeSportsGrid::-webkit-scrollbar { display: none; }
+  .homeContestCard,
+  .homeMarketCard { scroll-snap-align: start; }
+  .homeContestCard { min-height: 210px; grid-template-columns: 60px minmax(0, 1fr); padding: 20px; }
+
+  .homeSportsGrid {
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 380px);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .homeMatchupRail { display: contents; }
+  .homeParlayCard,
+  .homeMatchupCard { min-height: 420px; scroll-snap-align: start; }
+  .homeMatchupCard { padding: 20px; }
+  .homeMatchupCard__teams { grid-template-columns: 1fr; gap: 18px; }
+  .homeMatchupCard__teams > div,
+  .homeMatchupCard__teams > div:last-child { justify-content: flex-start; text-align: left; }
+  .homeMatchupCard__teams > div:last-child { flex-direction: row-reverse; }
+  .homeMatchupCard__time { align-items: flex-start !important; order: 3; }
+  .homeMatchupCard__actions { margin-top: auto; grid-template-columns: 1fr; }
+  .homeMatchupCard__link { margin-top: 12px; }
+
+  .homeCrypto { margin-left: -16px; margin-right: -16px; }
+  .homeRefer { min-height: 184px; padding: 24px; align-items: flex-start; flex-direction: column; }
+  .homeRefer .secondaryButton { width: 100%; }
+  .homeLeaderboard__list > div { padding: 0 16px; grid-template-columns: 20px 36px minmax(0, 1fr) auto; gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeContestCard,
+  .homeStreaks__progress span,
+  .homeMatchupCard__actions button,
+  .homeMarketCard,
+  .homeMarketCard__actions button,
+  .tertiaryButton { transition: none; }
 }
