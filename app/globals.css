@@ -408,11 +408,8 @@ h1, h2, h3, p { margin: 0; }
   background: var(--surface-raised);
   color: var(--text-primary);
   text-align: left;
-  cursor: pointer;
-  transition: background var(--motion-micro) var(--ease-standard);
 }
 
-.prebuiltCard:hover { background: var(--color-surface-overlay); }
 .prebuiltCard__top, .prebuiltCard__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .prebuiltCard h3 { font-family: Steradian, sans-serif; font-size: 24px; line-height: 30px; font-weight: 500; }
 .prebuiltMatchupRecord { margin-bottom: 6px; color: var(--text-tertiary); font-size: 11px; line-height: 16px; }
@@ -424,9 +421,26 @@ h1, h2, h3, p { margin: 0; }
 .legPreview span { position: relative; padding-left: 14px; color: var(--text-primary); font-size: 13px; line-height: 18px; }
 .legPreview span::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: var(--radius-control-pill); background: var(--color-icon-secondary); }
 .prebuiltCard__foot { padding-top: 18px; border-top: 1px solid var(--divider); }
-.prebuiltCard__foot > span { color: var(--text-tertiary); font-size: 12px; }
 .prebuiltCard__foot strong { display: flex; align-items: flex-end; gap: 8px; color: var(--color-text-primary); font-size: 20px; }
 .prebuiltCard__foot small { color: var(--text-secondary); font-size: 12px; font-weight: 400; }
+.prebuiltAddButton { min-height: 48px; margin-top: -4px; }
+
+.communityProof { min-width: 0; display: inline-flex; align-items: center; gap: 9px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.communityProof__avatars { display: inline-flex; align-items: center; padding-left: 8px; }
+.communityProof__avatars > span {
+  width: 20px;
+  height: 20px;
+  margin-left: -8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface-base);
+  border-radius: var(--radius-pill);
+  background: var(--identity-avatar-placeholder-bg);
+  color: var(--color-text-primary);
+  font-size: 8px;
+  font-weight: 700;
+}
 
 .matchupVisual { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 60px; }
 .teamChip { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; font-weight: 800; letter-spacing: -.03em; }
@@ -1783,13 +1797,14 @@ h1, h2, h3, p { margin: 0; }
 .majorMarkets .marketTableWrap { margin-top: 16px; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .majorMarkets .marketTable { padding-top: 12px; }
 .matchupPrebuiltGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.matchupPrebuiltCard { min-height: 280px; padding: 22px; display: flex; flex-direction: column; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.matchupPrebuiltCard { min-height: 320px; padding: 22px; display: flex; flex-direction: column; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; }
 .matchupPrebuiltCard > div:first-child { display: flex; align-items: center; justify-content: space-between; }
 .matchupPrebuiltCard > div:first-child > strong { color: var(--color-text-primary); font-size: 18px; }
 .matchupPrebuiltCard h3 { margin-top: 22px; font-family: var(--font-brand); font-size: 21px; font-weight: 400; }
 .matchupPrebuiltCard > p { margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .matchupPrebuiltCard .evidenceList { margin-top: 20px; }
-.matchupPrebuiltCard > small { margin-top: auto; padding-top: 18px; color: var(--color-text-tertiary); font-size: 10px; }
+.matchupPrebuiltActions { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.matchupPrebuiltAddButton { min-height: 48px; margin-top: 0; }
 
 .featuredPropGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .featuredPropCard { min-width: 0; min-height: 118px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 16px; border-radius: var(--radius-16); background: var(--color-surface-base); }
