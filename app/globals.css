@@ -3019,8 +3019,7 @@ h1, h2, h3, p { margin: 0; }
   gap: var(--space-16);
 }
 
-.homeSection__head h2,
-.homeRefer h2 {
+.homeSection__head h2 {
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
@@ -3249,18 +3248,163 @@ h1, h2, h3, p { margin: 0; }
 .homeMarketCard__actions button:hover { background: var(--color-surface-inset); }
 .homeMarketCard__actions button span { color: var(--color-text-secondary); }
 
-.homeRefer {
-  min-height: 156px;
-  padding: var(--space-32);
+.deposit-offer {
+  min-height: 132px;
+  padding: 24px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-24);
-  border-radius: var(--radius-24);
-  background: var(--referral-gradient);
+  gap: 32px;
+  border-radius: var(--radius-surface-lg);
+  background: var(--color-surface-raised);
+}
+.deposit-offer__copy {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.deposit-offer h2 {
+  color: var(--color-text-primary);
+  font-family: var(--font-brand);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 30px;
+}
+.deposit-offer p {
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+}
+.deposit-offer__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.deposit-offer__primary {
+  height: 44px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-micro) var(--ease-standard);
+}
+.deposit-offer__primary:hover { background: var(--color-action-primary-bg-hover); }
+.deposit-offer__primary:active { background: var(--color-action-primary-bg-pressed); }
+.deposit-offer__primary:focus-visible {
+  outline: 1px solid var(--color-border-default);
+  outline-offset: 2px;
+}
+
+.refer-banner {
+  height: auto;
+  padding: 24px 32px;
+  border-radius: var(--radius-surface-lg);
+  background: var(--color-surface-base);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.refer-banner__title {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -.8px;
   color: var(--color-text-primary);
 }
-.homeRefer p { margin-top: 6px; max-width: 560px; color: rgba(245, 247, 250, .82); font-size: 15px; line-height: 22px; }
+.refer-banner__title span { color: var(--color-text-accent); }
+.refer-banner__content {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+}
+.refer-banner__stats {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+.refer-banner__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  white-space: nowrap;
+}
+.refer-banner__figure {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 24px;
+  letter-spacing: -1.28px;
+  color: var(--color-text-primary);
+}
+.refer-banner__body {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -.4px;
+  color: var(--color-text-primary);
+}
+.refer-banner__mobile-copy { display: none; }
+.refer-banner__plus {
+  width: 32px;
+  height: 32px;
+  display: block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("/assets/icons/Plus.svg") center / contain no-repeat;
+  mask: url("/assets/icons/Plus.svg") center / contain no-repeat;
+}
+.refer-banner__cta {
+  position: static;
+  transform: none;
+  margin-left: auto;
+  width: auto;
+  height: 44px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-action-primary-bg);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-micro) var(--ease-standard);
+}
+.refer-banner__cta:hover { background: var(--color-action-primary-bg-hover); }
+.refer-banner__cta:active { background: var(--color-action-primary-bg-pressed); }
+.refer-banner__cta:focus-visible {
+  outline: 1px solid var(--color-border-default);
+  outline-offset: 2px;
+}
+.refer-banner__copy {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%20fill='currentColor'%3E%3Cpath%20d='M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%20fill='currentColor'%3E%3Cpath%20d='M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 .homeLeaderboard__list { overflow: hidden; }
 .homeLeaderboard__list > div { min-height: 70px; padding: 0 var(--space-24); display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-16); border-bottom: 1px solid var(--divider); }
@@ -3283,8 +3427,7 @@ h1, h2, h3, p { margin: 0; }
   .homePage { padding: calc(var(--nav-height-mobile) + 24px) 16px 88px; }
   .homeOverview { gap: 40px; }
   .homeSection__head { margin-bottom: 12px; }
-  .homeSection__head h2,
-  .homeRefer h2 { font-size: 20px; line-height: 28px; }
+  .homeSection__head h2 { font-size: 20px; line-height: 28px; }
   .homeStreaks { position: relative; padding: 16px 0 20px 16px; gap: 12px; border-radius: 24px; }
   .homeStreaks__header { gap: 8px; padding-right: 16px; }
   .homeStreaks__header > img { width: 127px; height: 20px; }
@@ -3375,9 +3518,92 @@ h1, h2, h3, p { margin: 0; }
   .homeMatchupCard__link { margin-top: 12px; }
 
   .homeCrypto { margin-left: -16px; margin-right: -16px; }
-  .homeRefer { min-height: 184px; padding: 24px; align-items: flex-start; flex-direction: column; }
-  .homeRefer .secondaryButton { width: 100%; }
   .homeLeaderboard__list > div { padding: 0 16px; grid-template-columns: 20px 36px minmax(0, 1fr) auto; gap: 10px; }
+}
+
+@media (max-width: 1439px) {
+  .refer-banner__content {
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 719px) {
+  .deposit-offer {
+    min-height: 0;
+    padding: 20px;
+    border-radius: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .deposit-offer h2 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .deposit-offer__actions { width: 100%; }
+  .deposit-offer__primary {
+    width: 100%;
+    white-space: nowrap;
+  }
+
+  .refer-banner {
+    height: 224px;
+    padding: 16px;
+    gap: 16px;
+    border-radius: 24px;
+  }
+  .refer-banner__title {
+    position: static;
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -.32px;
+  }
+  .refer-banner__content {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .refer-banner__stats {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .refer-banner__stat {
+    width: auto;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .refer-banner__plus {
+    width: 16px;
+    height: 16px;
+  }
+  .refer-banner__figure {
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -.32px;
+  }
+  .refer-banner__body {
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: -.24px;
+  }
+  .refer-banner__desktop-copy { display: none; }
+  .refer-banner__mobile-copy { display: inline; }
+  .refer-banner__cta {
+    position: static;
+    transform: none;
+    margin-left: 0;
+    width: 100%;
+    height: 44px;
+    padding: 12px 20px;
+    font-size: 14px;
+    line-height: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3387,6 +3613,8 @@ h1, h2, h3, p { margin: 0; }
   .homeMatchupCard__actions button,
   .homeMarketCard,
   .homeMarketCard__actions button,
-  .tertiaryButton { transition: none; }
+  .tertiaryButton,
+  .deposit-offer__primary,
+  .refer-banner__cta { transition: none; }
   .homeStreaks__railSweep { animation: none; }
 }
