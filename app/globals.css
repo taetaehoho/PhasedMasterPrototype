@@ -2145,6 +2145,64 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
 }
 
+@media (min-width: 901px) {
+  .sportsHero .lobbySectionHeader {
+    min-height: 44px;
+    margin-bottom: 12px;
+  }
+
+  .sportsHeroMain .prebuiltCard {
+    min-height: 0;
+    height: 468px;
+    padding: 20px;
+    gap: 14px;
+    justify-content: flex-start;
+  }
+
+  .sportsHeroMain .prebuiltReason {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .sportsHeroMain .evidenceList {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .sportsHeroMain .legPreview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+  }
+
+  .sportsHeroMain .legPreview span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sportsHeroMain .prebuiltCard__foot {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .sportsHeroMain .prebuiltAddButton { min-height: 44px; }
+
+  .compactGameList { gap: 12px; }
+
+  .compactGame {
+    min-height: 214px;
+    padding: 20px;
+  }
+
+  .compactGame__title,
+  .compactGame__picks { margin-top: 12px; }
+
+  .compactGame__more { padding-top: 12px; }
+}
+
 .recentWins {
   display: flex;
   flex-direction: column;
