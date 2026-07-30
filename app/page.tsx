@@ -1166,7 +1166,7 @@ export default function Home() {
             <section aria-labelledby="prebuilt-title">
               <div className="lobbySectionHeader">
                 <div>
-                  <h2 id="prebuilt-title">Ready-made parlays</h2>
+                  <h2 id="prebuilt-title">Featured combos</h2>
                 </div>
               </div>
               <div className="prebuiltRail">
@@ -1501,7 +1501,7 @@ function Slip({
     return (
       <div className="slip slip--success" data-token-inspector-label="Slip success state" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; CTA: --color-action-primary-bg">
         <h2>Entry placed</h2>
-        <p>Your {selections.length}-leg {game?.home.abbr} @ {game?.away.abbr} parlay is in.</p>
+        <p>Your {selections.length}-pick {game?.home.abbr} @ {game?.away.abbr} combo is in.</p>
         <div className="successPayout"><span>Potential payout</span><strong>${payout.toFixed(2)}</strong></div>
         <button className="primaryButton" onClick={onClear}>Place another</button>
       </div>
@@ -2712,7 +2712,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 
       {gameState === "pregame" && <section className="majorMarkets" aria-label="Major markets"><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>}
 
-      {gameState === "pregame" && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="legPreview">{legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
+      {gameState === "pregame" && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Featured combos</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="legPreview">{legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
 
       {gameState === "pregame" && <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => { const reason = reasonFor(selection); const selected = selectedFor(selection); return <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span></div><button className={selected ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} aria-label={reason ? `${selection.detail}, ${reason}` : `${selection.label}, ${formatMultiplier(selection.multiplier).replace("x", " times")}`} disabled={Boolean(reason)} onClick={() => onSelect(selection)}>{reason ? <><img src="/assets/icons/LockSimple.svg" alt="" /><span className="srOnly">{reason}</span></> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}</button></article>; })}</div></section>}
 
@@ -2736,7 +2736,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             </div>
           </details>
           <details className="sportsRuleDisclosure">
-            <summary><span>Same-game parlays</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+            <summary><span>Same-game combos</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
             <div className="sportsRuleBody">
               <p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p>
               <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is returned.</p>
@@ -2890,7 +2890,7 @@ function SportsDemoControls({ gameState, entryState, visible, minimized, onGameS
 function RecentSportsWins({ games }: { games: Game[] }) {
   const activity = [
     { user: "fourthandlong", stake: 10, payout: 96, result: "3 selections correct" },
-    { user: "northstar", stake: 5, payout: 41, result: "Same-game parlay" },
+    { user: "northstar", stake: 5, payout: 41, result: "Same-game combo" },
     { user: "linewatcher", stake: 10, payout: 74, result: "4 selections correct" },
   ];
   return (
