@@ -724,6 +724,11 @@ function formatMultiplier(value: number, maxFractionDigits = 2) {
   return `${rounded.toFixed(maxFractionDigits).replace(/\.?0+$/, "")}x`;
 }
 
+function parlayLegCopy(selection: Selection) {
+  if (selection.group === "moneyline") return `${selection.label} to win`;
+  return `${selection.detail}: ${selection.label}`;
+}
+
 function TeamChip({ team, size = "md" }: { team: Team; size?: "sm" | "md" | "lg" }) {
   return (
     <span
@@ -1183,8 +1188,7 @@ export default function Home() {
                         {prebuilt.evidence.map((evidence) => <span key={evidence}>{evidence}</span>)}
                       </div>
                       <div className="legPreview">
-                        {legs.slice(0, 3).map((leg) => <span key={leg.id}>{leg.label}</span>)}
-                        {legs.length > 3 && <span>+{legs.length - 3} more</span>}
+                        {legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}
                       </div>
                       <div className="prebuiltCard__foot">
                         <CommunityProof label={prebuilt.popular} />
@@ -1736,7 +1740,7 @@ function HomeOverview({
               {featuredParlay.evidence.map((item) => <span key={item}>{item}</span>)}
             </div>
             <div className="homeParlayLegs">
-              {parlayLegs.map((leg) => <span key={leg.id}>{leg.label}</span>)}
+              {parlayLegs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}
             </div>
             <div className="homeParlayCard__foot">
               <CommunityProof label={featuredParlay.popular} />
@@ -2708,7 +2712,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 
       {gameState === "pregame" && <section className="majorMarkets" aria-label="Major markets"><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span>Matchup</span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.name} · {team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.abbr)!; return <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />; })}</div>)}</div></div></section>}
 
-      {gameState === "pregame" && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
+      {gameState === "pregame" && prebuilts.length > 0 && <section className="matchupPrebuilts" aria-labelledby="matchup-prebuilts-title"><div className="lobbySectionHeader"><div><h2 id="matchup-prebuilts-title">Ready-made parlays</h2></div></div><div className="matchupPrebuiltGrid">{prebuilts.map((prebuilt) => { const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[]; return <article key={prebuilt.id} className="matchupPrebuiltCard"><div><strong>{formatMultiplier(multiplierFor(legs), 1)}</strong></div><h3>{prebuilt.title}</h3><p>{prebuilt.reason}</p><div className="evidenceList">{prebuilt.evidence.map((item) => <span key={item}>{item}</span>)}</div><div className="legPreview">{legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}</div><div className="matchupPrebuiltActions"><CommunityProof label={prebuilt.popular} /><button className="primaryButton matchupPrebuiltAddButton" onClick={() => onAddPrebuilt(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>Add to slip</button></div></article>; })}</div></section>}
 
       {gameState === "pregame" && <section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2><p>Popular props for this matchup.</p></div></div><div className="featuredPropGrid">{game.props.slice(0, 6).map((selection) => { const reason = reasonFor(selection); const selected = selectedFor(selection); return <article className="featuredPropCard" key={selection.id}><div><span className="featuredPlayerIdentity">{selection.team && <TeamChip team={TEAM[selection.team]} size="md" />}<span><strong>{selection.detail}</strong></span></span></div><button className={selected ? "featuredPropAction featuredPropAction--selected" : "featuredPropAction"} aria-label={reason ? `${selection.detail}, ${reason}` : `${selection.label}, ${formatMultiplier(selection.multiplier).replace("x", " times")}`} disabled={Boolean(reason)} onClick={() => onSelect(selection)}>{reason ? <><img src="/assets/icons/LockSimple.svg" alt="" /><span className="srOnly">{reason}</span></> : <><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></>}</button></article>; })}</div></section>}
 

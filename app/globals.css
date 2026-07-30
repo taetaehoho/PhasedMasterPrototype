@@ -2156,6 +2156,7 @@ h1, h2, h3, p { margin: 0; }
 .matchupPrebuiltCard h3 { margin-top: 22px; font-family: var(--font-brand); font-size: 21px; font-weight: 400; }
 .matchupPrebuiltCard > p { margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .matchupPrebuiltCard .evidenceList { margin-top: 20px; }
+.matchupPrebuiltCard .legPreview { margin-top: 20px; }
 .matchupPrebuiltActions { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 12px; }
 .matchupPrebuiltAddButton { min-height: 48px; margin-top: 0; }
 
@@ -2367,14 +2368,12 @@ h1, h2, h3, p { margin: 0; }
 
   .sportsHeroMain .legPreview {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 
   .sportsHeroMain .legPreview span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .sportsHeroMain .prebuiltCard__foot {
