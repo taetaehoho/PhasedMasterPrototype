@@ -67,6 +67,8 @@
 @media (max-width: 959px) {
   .sheet {
     max-width: none;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 

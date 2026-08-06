@@ -1,6 +1,7 @@
 import styles from "./MobileSlipBar.module.css";
 import { money, fmtAmt } from "../data/slipMath.js";
 import caretDown from "../assets/icons/CaretDown.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 /**
  * Fixed-bottom mobile slip summary (Figma node 2369:2219). A count badge +
@@ -24,7 +25,7 @@ export default function MobileSlipBar({ multiplier, windowCount, stake, hasLegs,
           )}
         </div>
       </div>
-      <img className={styles.chev} src={caretDown} alt="" />
+      <img className={styles.chev} src={assetUrl(caretDown)} alt="" />
     </button>
   );
 }

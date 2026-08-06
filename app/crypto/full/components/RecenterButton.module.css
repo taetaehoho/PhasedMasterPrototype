@@ -9,7 +9,7 @@
   cursor: pointer;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 16px;
   white-space: nowrap;
   /* Match the neighboring zoom / keyboard chart buttons (muted, subtle fill). */

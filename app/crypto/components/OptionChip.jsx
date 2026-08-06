@@ -19,7 +19,7 @@ export default function OptionChip({ option, selected = false, mentioned = false
           {w}
         </span>
       ))}
-      {mentioned && <span className={styles.mentioned}>· mentioned</span>}
+      {mentioned && <span className={styles.mentioned}>• mentioned</span>}
     </button>
   );
 }

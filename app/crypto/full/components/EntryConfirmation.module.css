@@ -66,7 +66,7 @@
 }
 .row span:last-child {
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--type-desktop-default-md-font-size);
   color: var(--color-text-primary);
 }
 
@@ -132,7 +132,7 @@
   color: var(--color-action-primary-text);
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--type-desktop-default-md-font-size);
   line-height: 20px;
   transition: background 0.15s ease;
 }

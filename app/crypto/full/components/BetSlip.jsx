@@ -15,6 +15,7 @@ import EntryConfirmation from "./EntryConfirmation.jsx";
 import iconGear from "../assets/icons/GearSix.svg";
 import iconCoins from "../assets/icons/CoinsBonus.svg";
 import iconPlus from "../assets/icons/Plus.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 /**
  * Bet slip rail. `legs` is { [windowId]: { [assetId]: 'up'|'down' } } — a window
@@ -66,11 +67,6 @@ export default function BetSlip({
     <aside className={`${styles.slip} ${submitting ? styles.slipBusy : ""}`}>
       <header className={styles.header}>
         <p className={styles.title}>Slip</p>
-        {hasLegs && (
-          <button type="button" className={styles.clearAll} onClick={onClearAll}>
-            Clear all
-          </button>
-        )}
       </header>
 
       {/* Prediction list scrolls when it exceeds the slip's max height; the
@@ -109,7 +105,7 @@ export default function BetSlip({
               onAddWindow();
             }}
           >
-            <img className={styles.addLegsIcon} src={iconPlus} alt="" />
+            <img className={styles.addLegsIcon} src={assetUrl(iconPlus)} alt="" />
             <span>{windowIds.length === 0 ? "Add a window" : "Add more selections"}</span>
           </button>
         )}
@@ -122,7 +118,7 @@ export default function BetSlip({
             <p className={styles.payoutText}>
               ${fmtAmt(stake)} pays {money(payout)}
             </p>
-            <img className={styles.gearIcon} src={iconGear} alt="" />
+            <img className={styles.gearIcon} src={assetUrl(iconGear)} alt="" />
           </div>
         </div>
 
@@ -157,7 +153,7 @@ export default function BetSlip({
 
         <div className={styles.bonusRow}>
           <div className={styles.bonusLabel}>
-            <img className={styles.coinsIcon} src={iconCoins} alt="" />
+            <img className={styles.coinsIcon} src={assetUrl(iconCoins)} alt="" />
             <p className={styles.bonusText}>Use bonus credits • ${BONUS_AVAILABLE} available</p>
           </div>
           <button
@@ -189,7 +185,6 @@ export default function BetSlip({
               "Place entry"
             )}
           </button>
-          <p className={styles.caption}>Winnings are paid in USDC.</p>
         </div>
       </div>
     </aside>

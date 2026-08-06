@@ -65,7 +65,7 @@
   background: var(--color-action-secondary-bg);
   color: var(--color-text-inverse);
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   font-feature-settings: "lnum" 1, "tnum" 1;
 }

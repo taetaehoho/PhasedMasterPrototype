@@ -145,7 +145,7 @@
   --space-layout-content-gap: 32px;
   --space-layout-grid-gap: 16px;
   --space-layout-section-gap: 64px;
-  --space-layout-section-gap-compact: 48px;
+  --space-layout-section-gap-compact: 40px;
   --space-container-inset-compact: 16px;
   --space-container-inset-standard: 24px;
   --space-container-inset-roomy: 32px;
@@ -220,9 +220,13 @@
 
   /* Pattern constants from the top-nav source pattern. */
   --page-max: 1440px;
+  /* The shell gutter every page container and the fixed nav share, so the nav
+     never detaches from the content it sits above. It ramps with the viewport
+     rather than snapping, then floors at the mobile gutter. */
+  --page-gutter: 100px;
   --gutter: var(--space-layout-gutter-desktop);
   --content: calc(var(--page-max) - (var(--gutter) * 2));
-  --nav-height: 72px;
+  --nav-height: 64px;
   --nav-height-mobile: 64px;
 
   --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -473,12 +477,20 @@
   --type-mobile-data-xs-letter-spacing: 0;
 }
 
+@media (max-width: 1240px) {
+  :root { --page-gutter: clamp(16px, 7vw, 100px); }
+}
+
 @media (max-width: 1280px) {
   :root { --gutter: var(--space-layout-section-gap-compact); }
 }
 
 @media (max-width: 1099px) {
   :root { --gutter: var(--space-layout-content-gap); }
+}
+
+@media (max-width: 900px) {
+  :root { --page-gutter: var(--space-layout-gutter-mobile); }
 }
 
 @media (max-width: 720px) {

@@ -10,7 +10,7 @@ const PAIRS = [
 
 /**
  * Co-movement stat card: headline percentage + a pairwise consensus breakdown
- * (coin pair · label · consensus bar · %). `condensed` renders a compact,
+ * (coin pair • label • consensus bar • %). `condensed` renders a compact,
  * full-width variant pinned to the top of the mobile Activity tab. `stacked`
  * puts the bars underneath the headline (used when the "My entries" panel
  * shares the row and the card is half-width).

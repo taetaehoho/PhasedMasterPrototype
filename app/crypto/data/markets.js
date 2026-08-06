@@ -43,7 +43,7 @@ export const MENTIONS = [
 
 // Recent winners strip. Each card shows an avatar with a "bet type" badge
 // (topic image / stacked coins for a multi / a single coin), a 3-line identity
-// block (name · bet · day), and a payout + result descriptor.
+// block (name • bet • day), and a payout + result descriptor.
 export const WINNERS = [
   {
     id: "w1",
@@ -100,7 +100,7 @@ export const MARKETS = [
     id: "survivor-s50",
     image: topicCityUrl,
     name: "Survivor S50: What will Probst say?",
-    detail: "Season 50 finale · CBS",
+    detail: "Season 50 finale • CBS",
     category: "tv",
     state: "open",
     options: [opt("Strategy"), opt("Rope"), opt("Idol"), opt("Merge")],
@@ -111,7 +111,7 @@ export const MARKETS = [
     id: "ufc-320",
     image: topicCityUrl,
     name: "UFC 320: What will Rogan say?",
-    detail: "Main card · ESPN",
+    detail: "Main card • ESPN",
     category: "sports",
     state: "open",
     options: [opt("Knockout"), opt("Slam"), opt("Title"), opt("Hit")],
@@ -133,7 +133,7 @@ export const MARKETS = [
     id: "nba-finals",
     image: topicCityUrl,
     name: "NBA Finals: What gets said?",
-    detail: "Game 7 · ABC",
+    detail: "Game 7 • ABC",
     category: "sports",
     state: "live",
     options: [
@@ -149,7 +149,7 @@ export const MARKETS = [
     id: "emmys-said",
     image: topicCityUrl,
     name: "Emmys: What did the host say?",
-    detail: "76th Emmys · ABC",
+    detail: "76th Emmys • ABC",
     category: "tv",
     state: "settled",
     // Chips tease the words that were actually said.

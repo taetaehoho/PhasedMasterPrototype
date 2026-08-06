@@ -26,6 +26,9 @@ import { ASSETS, ASSET_IDS, ASSET_BY_ID, MULTI, TIMEFRAMES } from "./data/assets
 import { buildUpcomingWindows, buildChartWindows, timeframeMinutes, fmtRange } from "./data/windows.js";
 import { computeSlip } from "./data/slipMath.js";
 import { resolveEntry } from "./data/settle.js";
+import changeArrow from "./assets/icons/ChangeArrow.svg";
+import timeArrow from "./assets/icons/TimeArrow.svg";
+import assetUrl from "./utils/assetUrl.js";
 
 const COMPLEXITY = [
   { value: "simple", label: "Simple" },
@@ -39,21 +42,17 @@ const MOBILE_TABS = [
   { value: "activity", label: "Activity" },
 ];
 
-/* Authentic Figma triangle paths, recolored/rotated inline (not invented). */
+/* Exact exported Figma direction assets. */
 function ChangeTriangle({ down }) {
   return (
-    <svg width="9" height="12" viewBox="0 0 9 12" fill="none" aria-hidden="true"
-      style={down ? { transform: "rotate(180deg)" } : undefined}>
-      <path d="M4.5 3L8.39711 9.75H0.602886L4.5 3Z" fill="currentColor" />
-    </svg>
+    <img width="9" height="12" src={assetUrl(changeArrow)} alt=""
+      style={down ? { transform: "rotate(180deg)" } : undefined} />
   );
 }
 function TimeTriangle({ down }) {
   return (
-    <svg width="10" height="13" viewBox="0 0 10 13" fill="none" aria-hidden="true"
-      style={down ? { transform: "rotate(180deg)" } : undefined}>
-      <path d="M5 3L9.33013 10.5H0.669873L5 3Z" fill="currentColor" />
-    </svg>
+    <img width="10" height="13" src={assetUrl(timeArrow)} alt=""
+      style={down ? { transform: "rotate(180deg)" } : undefined} />
   );
 }
 
@@ -67,12 +66,6 @@ const PAN_MAX = 8; // scroll left into the past (engine historyWindows - panesLe
 // the live price line off-screen, so keep recent price in view.
 const MOBILE_PAN_MIN = -2;
 const BASE_PRICE = 79750;
-
-// Seed the slip to match the Figma default (2 windows, 6 legs).
-const SEED_LEGS = {
-  605: { btc: "up", eth: "down", sol: "up" },
-  610: { btc: "up", eth: "up", sol: "up" },
-};
 
 const money2 = (n) =>
   "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -104,7 +97,7 @@ export default function App() {
     setComplexity(c);
     setZoomed(false);
   }, []);
-  const [legs, setLegs] = useState(SEED_LEGS);
+  const [legs, setLegs] = useState({});
   const [stake, setStake] = useState(50);
   const [useBonus, setUseBonus] = useState(true);
   const [clock, setClock] = useState(null);
@@ -413,7 +406,7 @@ export default function App() {
   const toggleBonus = useCallback(() => setUseBonus((b) => !b), []);
 
   // --- desktop hotkeys: edit the focused window's entry from the graph ---
-  // ↑/↓ pick Up/Down for the focused window · ←/→ move between windows · Enter next.
+  // ↑/↓ pick Up/Down for the focused window • ←/→ move between windows • Enter next.
   const HOTKEY_MAX = 1 - PAN_MIN; // furthest future window keepable in view
   const HOTKEY_MIN = -6; // navigate into the past (view-only; can't predict past)
   const focusedRef = useRef(0);

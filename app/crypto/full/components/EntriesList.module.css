@@ -85,14 +85,14 @@
 .emptyTitle {
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--type-desktop-default-md-font-size);
   line-height: 20px;
   color: var(--color-text-secondary);
 }
 .emptyBody {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   color: var(--color-text-tertiary);
 }

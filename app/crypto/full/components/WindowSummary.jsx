@@ -1,15 +1,7 @@
 import { useRef, useState } from "react";
 import styles from "./WindowSummary.module.css";
 import { ASSETS } from "../data/assets.js";
-
-/* Phosphor Trash. */
-function TrashIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM88 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H88Zm104 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
-    </svg>
-  );
-}
+import IconAsset from "./IconAsset.jsx";
 
 const REVEAL = 76; // px the card slides to reveal the delete action
 const SLIDE_MS = 280; // card slides out…
@@ -180,7 +172,7 @@ export default function WindowSummary({
         onClick={remove}
         tabIndex={offset < 0 ? 0 : -1}
       >
-        <TrashIcon />
+        <IconAsset name="Trash" size={20} />
       </button>
       {card}
     </div>

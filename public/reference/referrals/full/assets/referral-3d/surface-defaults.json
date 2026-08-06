@@ -1,0 +1,101 @@
+{
+  "version": "2026-07-17",
+  "assetBasePath": "/assets/referral-3d/models/",
+  "surfaces": {
+    "modal-trophy": {
+      "label": "Modal trophy",
+      "model": "trophy.glb",
+      "render": {
+        "dotScale": 1.75,
+        "contrast": 1.2,
+        "rippleFrequency": 1.55,
+        "rippleContrast": 0.7,
+        "bloom": 0.18,
+        "chromaticAberration": 0.21
+      },
+      "camera": {
+        "focalLength": 70,
+        "position": [0, 0.25, 7.4],
+        "target": [0, 0.15, 0]
+      },
+      "modelTransform": {
+        "x": 0,
+        "y": 0.02,
+        "scale": 0.85,
+        "tiltDegrees": -18,
+        "baseYawDegrees": 0,
+        "basePitchDegrees": 0
+      },
+      "spin": {
+        "x": 0,
+        "y": 0.52,
+        "z": 0
+      }
+    },
+    "refer-hero-envelope": {
+      "label": "Refer hero envelope",
+      "model": "envelope.glb",
+      "render": {
+        "dotScale": 2.5,
+        "contrast": 2.25,
+        "rippleFrequency": 1.55,
+        "rippleContrast": 0.7,
+        "bloom": 0.34,
+        "chromaticAberration": 0.01
+      },
+      "camera": {
+        "focalLength": 47,
+        "position": [0, 0.05, 6.1],
+        "target": [0, 0.02, 0]
+      },
+      "modelTransform": {
+        "x": 0.02,
+        "y": 0,
+        "scale": 0.88,
+        "tiltDegrees": -5,
+        "baseYawDegrees": 0,
+        "basePitchDegrees": -3
+      },
+      "spin": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "first-pick-modal": {
+      "label": "First pick modal",
+      "model": "check.glb",
+      "render": {
+        "dotScale": 1.75,
+        "contrast": 2.4,
+        "rippleFrequency": 0.6,
+        "rippleContrast": 0.7,
+        "bloom": 0.22,
+        "chromaticAberration": 0.12,
+        "sparkle": 0.7,
+        "levelsLow": 0.34,
+        "levelsHigh": 0.74,
+        "rippleDepth": 0.85,
+        "rippleSpeed": 0.12
+      },
+      "camera": {
+        "focalLength": 70,
+        "position": [0, 0.12, 7.2],
+        "target": [0, 0.02, 0]
+      },
+      "modelTransform": {
+        "x": 0,
+        "y": 0.0,
+        "scale": 0.58,
+        "tiltDegrees": -18,
+        "baseYawDegrees": 0,
+        "basePitchDegrees": 0
+      },
+      "spin": {
+        "x": 0,
+        "y": 0.52,
+        "z": 0
+      }
+    }
+  }
+}

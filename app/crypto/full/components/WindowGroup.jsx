@@ -1,13 +1,14 @@
 import styles from "./WindowGroup.module.css";
 import { ASSETS } from "../data/assets.js";
 import iconX from "../assets/icons/X.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 /**
  * One window's prediction editor: a header (title + optional remove) and a
  * BTC/ETH/SOL row each with Up/Down toggle pills. Shared by the desktop slip
  * rail and the mobile inline predict panel.
  *
- *   title       – header label (e.g. "10:05–10:10am" or "10:05 · pick all 3")
+ *   title       – header label (e.g. "10:05–10:10am" or "10:05 • pick all 3")
  *   selections  – { [assetId]: 'up'|'down' }
  *   onToggle    – (assetId, dir) => void
  *   onRemove    – optional () => void (shows the X)
@@ -38,7 +39,7 @@ export default function WindowGroup({
               aria-label="Remove window"
               onClick={onRemove}
             >
-              <img className={styles.removeIcon} src={iconX} alt="" />
+              <img className={styles.removeIcon} src={assetUrl(iconX)} alt="" />
             </button>
           )}
         </div>
@@ -69,7 +70,7 @@ export default function WindowGroup({
               Down
             </button>
           );
-          // Large (mobile): label sits centered between the buttons — Up · BTC · Down.
+          // Large (mobile): label sits centered between the buttons — Up • BTC • Down.
           if (large) {
             return (
               <div key={a.id} className={`${styles.selectionRow} ${styles.selectionRowLarge}`}>

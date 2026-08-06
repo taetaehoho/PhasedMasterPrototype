@@ -7,7 +7,7 @@
 /* Compact (mobile): tighter OHLC readout, no view pills. */
 .rootCompact .ohlc {
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .rootCompact .viewPills {
   display: none;
@@ -96,7 +96,7 @@
   color: var(--color-text-secondary);
 }
 .winArrow {
-  font-size: 9px;
+  font-size: var(--type-micro-font-size);
   color: var(--color-market-up-content);
 }
 .winArrowDown {

@@ -4,6 +4,7 @@ import logo from "../assets/icons/longshot-logo.svg";
 import iconPlus from "../assets/icons/Plus.svg";
 import iconList from "../assets/icons/List.svg";
 import iconX from "../assets/icons/X.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 const LINKS = ["Home", "Contests", "Markets", "Portfolio", "Vault", "Leaderboard", "Refer & Earn"];
 
@@ -18,7 +19,7 @@ export default function TopNav({ balance = 250, active = "Markets", countdown })
   return (
     <nav className={styles.nav}>
       <div className={styles.left}>
-        <img className={styles.logo} src={logo} alt="Longshot" />
+        <img className={styles.logo} src={assetUrl(logo)} alt="Longshot" />
         <div className={styles.links}>
           {LINKS.map((l) => (
             <a
@@ -44,7 +45,7 @@ export default function TopNav({ balance = 250, active = "Markets", countdown })
           ${balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
         <button type="button" className={styles.addFunds}>
-          <img className={styles.addFundsIcon} src={iconPlus} alt="" />
+          <img className={styles.addFundsIcon} src={assetUrl(iconPlus)} alt="" />
           Add funds
         </button>
         <div className={styles.avatar}>
@@ -58,7 +59,7 @@ export default function TopNav({ balance = 250, active = "Markets", countdown })
           aria-expanded={drawer}
           onClick={() => setDrawer((d) => !d)}
         >
-          <img src={drawer ? iconX : iconList} alt="" />
+          <img src={assetUrl(drawer ? iconX : iconList)} alt="" />
         </button>
       </div>
 

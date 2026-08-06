@@ -3,6 +3,7 @@ import styles from "./ShareCard.module.css";
 import { ASSETS } from "../data/assets.js";
 import { money, fmtMult } from "../data/slipMath.js";
 import panel from "../assets/card-panel.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 export const REFERRAL = "LS-7K2P";
 export const USERNAME = "@gambloor";
@@ -16,7 +17,7 @@ const ShareCard = forwardRef(function ShareCard({ entry }, ref) {
   const windows = entry?.windows ?? [];
   return (
     <div className={styles.card} ref={ref}>
-      <img className={styles.panel} src={panel} alt="" aria-hidden="true" />
+      <img className={styles.panel} src={assetUrl(panel)} alt="" aria-hidden="true" />
 
       <div className={styles.head}>
         <div className={styles.brandTab}>

@@ -18,6 +18,9 @@
 /.vinext/
 /out/
 
+# local editor/agent tooling (launch.json pins a machine-specific interpreter)
+.claude/
+
 # misc
 .DS_Store
 *.pem
@@ -36,6 +39,7 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+tsconfig.tsbuildinfo
 /dist/
 /.wrangler/
 /outputs/

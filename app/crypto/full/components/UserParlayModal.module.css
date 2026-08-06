@@ -86,7 +86,7 @@
 .sub {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   color: var(--color-text-tertiary);
 }
@@ -106,7 +106,7 @@
   width: 104px;
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   color: var(--color-text-secondary);
   font-feature-settings: "lnum" 1, "tnum" 1;

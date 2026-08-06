@@ -1,0 +1,216 @@
+# Acceptance and handoff checklist
+
+Apply this checklist to every phase and feature. The feature-specific requirements remain in [Feature requirements](./feature-requirements.md); this document defines the evidence required to call that work ready.
+
+## Required handoff packet per feature
+
+- **Owner and phase:** engineering owner, design owner, phase flag, dependencies, and upstream project ownership.
+- **Change classification:** net new, extension, visual refresh, or upstream integration.
+- **Route and entry points:** direct route, navigation source, deep-link behavior, default-route effect, and gated destinations.
+- **Data contract:** source, required fields, optional fields, enum values, normalization rules, stale-data behavior, and fallback copy.
+- **State inventory:** loading, ready, empty, partial, error, disabled/locked, logged in/out, responsive, and lifecycle states that apply.
+- **Interaction contract:** pointer, keyboard, touch, focus, hover, selection, dismissal, animation duration/easing, and reduced-motion fallback.
+- **Copy and terminology:** approved labels, formatting rules, date/time rules, number/multiplier formats, and forbidden terms.
+- **Analytics:** exposure, activation, success, failure, recovery, and dismissal events; exclude demo-only controls.
+- **Accessibility:** semantic role, accessible name, focus order/restoration, announcements, contrast, target size, zoom/reflow, and reduced motion.
+- **QA evidence:** screenshots or recordings at target breakpoints, automated checks, manual state coverage, and named regression routes.
+- **Rollout:** flag behavior, safe fallback, monitoring, rollback owner, and criteria for enabling the next cumulative phase.
+
+## Universal acceptance criteria
+
+- A phase does not expose routes, links, filters, search entities, portfolio types, or Home modules from a later phase.
+- Existing capabilities named as refreshes or extensions retain their current data and functional behavior unless a requirement explicitly changes it.
+- Every interactive control is operable with pointer, keyboard, and touch where applicable, and has a visible focus state.
+- Loading, empty, partial, error, disabled/locked, and retry states do not cause layout collapse or dead ends.
+- Motion has a reduced-motion equivalent and does not block task completion.
+- Responsive QA covers narrow mobile, wide mobile, tablet, standard desktop, and wide desktop without collision or horizontal page overflow.
+- Mobile product content uses 16px left/right margins and all interactive tap targets are at least 44×44px.
+- Copy, icons, surfaces, typography, spacing, and terminology use shared tokens/contracts rather than page-local approximations.
+- Analytics and logging contain no sensitive account, wallet, or personally identifiable payloads.
+- Demo controls reproduce the required states without becoming production navigation or altering customer analytics.
+- Components review supports a direct, shareable URL for every card and state. The URL encodes the phase, Components section, card index, and desktop or 390px-mobile viewport; mobile QA uses the real responsive viewport rather than a scaled desktop preview.
+
+## Phase-specific release gates
+
+### Foundations and shared UI — Phase 0
+
+- The single cumulative specimen covers inventory, token roles, responsive shell rules, and universal interaction primitives only.
+- The specimen is private, complete, and mapped to production names.
+- Default, hover, focus, pressed, selected, disabled, locked, error, loading, and reduced-motion states are demonstrated.
+- Product navigation, Home, Search, future routes, Deposit Match, Search-result rows, matchup selectors, L5, contest cards, Mention cards, and social components remain absent.
+
+### Contest lobby UI refresh (denser UI) — Phase 1
+
+- The existing lobby route, contest destinations, and Open/Live/Settled behavior still work.
+- Dense Streaks, featured cards, 24px headings, 24px card padding, 12px chips, free treatment, and whole-card activation match the requirements.
+- Featured examples cover the Roster/Survivor, Crypto, and other Featured contest card variants without flattening their distinct mechanics into one generic card.
+- The customer-facing featured section renders no more than two cards; a Demo Controls selector switches among the full card-set family and never appears in customer UI.
+- Logged-in Crypto Daily exposes a usable slider/input and updates its prediction CTA; logged-out Crypto Daily removes both non-actionable prediction controls and presents the prize with one full-width **Sign up to enter** action. Outcast shows the crowd/outcast state without an input or slider.
+- Crypto Daily uses a flat system surface without a decorative gradient.
+- Contests contains no Deposit Match banner.
+- The Open, Live, and Settled pill visibly transitions on selection; content transitions respect reduced-motion preference.
+- Logged-out states do not imply an entered contest or a Streaks count. Mobile includes Sign up in the top navigation; Crypto Daily uses the condensed no-rail/no-input guest state, while browse-only actions remain view-only.
+- On mobile, the featured-card action reduces to its arrow while keeping "View contest" as its accessible name, the prize wraps rather than being clipped mid-phrase, Streaks breaks its description after the first sentence, and reward milestones are wider than ordinary rail pills. On desktop, completed-pick, empty-slot, and reward-milestone hover/focus behavior matches the Streaks source interaction and uses only canonical exported artwork.
+- Mobile Open rows keep entry-state chips right-aligned in the identity header. Mobile Live rows place the compact contest header, labeled Prize pool amount, and View action in one row, omit entry count, and do not repeat a Live status label beneath the selected tab.
+- Mobile Settled rows use a 16px page gutter without a nested row inset, straight dividers only between rows, secondary-tone trophy icons, compact headers, centered winner/result content, a text-only View results button, and entries/settled-date metadata. The final directory row has no trailing divider.
+- Settled Survivor supports a split-winner presentation with correctly layered avatar stack and an explicit per-winner split payout.
+- Settled winners appear directly in the directory, with the same canonical contest badge family used by Home, Search, and Portfolio and canonical winner avatars where provided.
+- BTC and Outcast fixtures use their designated medallion artwork (mint Bitcoin and yellow Outcast person respectively); neither falls back to a generic coin or Survivor badge.
+- The mobile directory-to-footer transition is compact, and both feedback-footer actions are full width.
+- Refer & Earn is absent from the account panel in Phase 1 and appears only from Phase 2 onward.
+
+### Referral invite count sidepanel card — Phase 2
+
+- Positive counts render with an understandable accessible name.
+- Zero, missing, failed, non-finite, and negative values render no badge and reserve no space.
+- Existing panel routing, sign out, session expiration, focus behavior, and responsive presentation are regression tested.
+- Refer & Earn routes to the existing referrals page.
+- The whole address row copies the address; its “My address” eyebrow stays fixed, its secondary Copy icon becomes Check on success, and “Link copied” is announced.
+- On mobile, Notifications and Account share one stable bottom-sheet height; switching tabs never resizes or shifts the sheet.
+
+### NFL market launch — Phase 3
+
+- Markets exposes NFL discovery as a nav sub-link, and dense NFL matchup/market cards, in the same phase as the NFL event routes; it does not expose a parent Sports filter while NFL is the only available league. The topic-pill row is suppressed at this phase — a row offering NFL and Crypto is a choice between one league and one topic, not a filter — so mobile reaches NFL through the drawer rather than a pill.
+- Every NFL card destination is available and working; the phase contains no orphan event route that cannot be discovered from Markets.
+- The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
+- Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
+- Cannot combine, price unavailable, price changed, suspended/locked, and repricing states preserve context and enforce the correct submission gate.
+- NFL Portfolio rows/details ship in this phase and cover active, live, resolved-win, resolved-loss, void, suspended, and partial/error states as applicable.
+- The demo can switch between Markets and Portfolio without changing phase.
+- Price changes cannot submit until acknowledged; repricing cannot double-submit.
+- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Live score is inline and the Matchup stats trigger is hidden in the live header.
+- Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
+- Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
+- Mobile event pages present tabbed sections — Markets, Props, Chat, Info before kickoff; Entry, Chat, Info once live or final — with the scoreboard hero above the tab row and desktop unchanged as one scroll.
+- Event chat renders its feed, reply and reaction controls, and composer, with a sign-in gate in place of the composer when logged out.
+- The player-prop list carries a Milestones / O-U surface toggle that switches every row at once, defaulting to Milestones.
+- Lineups & injuries opens on real positions and an injury report, and is omitted entirely on matchups where neither club has posted a report.
+- Slip legs remove inline on pointer and by swipe-to-delete on touch, never both; the minimized desktop launcher shows a count badge and multiplier only.
+- Adding a selection from a lobby surface leaves the desktop slip minimized; adding from an event page leaves its inline slip in place.
+- The NFL slate is the full 16-game week-1 card across all 32 clubs, with kickoffs spread across the real Sunday windows rather than a single time.
+- Event-page combos remain hidden for initial launch.
+- NFL Markets and league-preview combo cards use the single shared compact combo-card implementation whose approved Home design is the visual source of truth.
+- Combo-card hierarchy, typography, spacing, team marks, legs, multiplier, stake-to-payout treatment, compact add action, states, and responsive behavior match across every rendered placement.
+- No Markets-specific full-width CTA, proof row, or alternate internal layout is introduced; component QA includes visual regression coverage for each placement.
+
+### Earnings-call markets — Phase 4
+
+Revised 2026-08-06: Phase 4 launches earnings calls only; speeches, press conferences and
+broadcasts move to Phase 11.
+
+- Earnings discovery, detail routes, thresholds, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
+- The surface is labelled **Earnings** through Phase 10 and **Mentions** from Phase 11, when the category widens.
+- Discovery carries no earnings-call schedule block. Superseded 2026-08-06; the schedule and its busy-day / Nebius Q2 2026 / no-calls demo control were cut.
+- Earnings calls use concrete company, quarter, timing, and threshold copy, and resolve to the company's investor relations.
+- Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 4; the remaining mention markets stay absent before Phase 11.
+
+### Recent winners section — Phase 5
+
+- The crypto chart uses the full Markets width when no live Mention cards exist. One or two cards occupy the adjacent rail; only additional cards continue below as overflow.
+- The Markets surface reuses the shared winner-card presentation and shows market winners only; contest winners remain excluded.
+- Cards cover single, combo, numerical-prop, Crypto, and other launched market outcomes without exposing a later-phase taxonomy.
+- Cards have no internal hairline dividers, use normalized surface tokens, and preserve readable payout hierarchy at mobile widths.
+- Any copy action uses the filled copy icon, exposes an accessible label, and confirms success without shifting the card layout.
+- The section and its leaderboard destination remain fully operable by pointer, keyboard, and touch before Search or Community Picks exists.
+
+### Home Lobby — Phase 6
+
+- Home is absent through Phase 5, then becomes both a working navigation destination and the default route.
+- Home is the first product-navigation item; the right action group remains anchored regardless of Search visibility.
+- Home works logged in and logged out without fabricating personal activity.
+- Recent Winners reuses the shared Phase 5 implementation.
+- Before Phase 9, Home Recent Winners has no public-profile or Follow controls. Its market-winner fixtures are limited to launched leagues; NBA winners first appear in Phase 10.
+- The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 4; Novel/Culture fixtures remain gated until Phase 11.
+- Phase 6 Components may use launched Crypto and Mention market fixtures, but must not use Culture fixture data.
+- Home combo modules reuse the shared Phase 3 combo card with no route-specific markup or styling fork.
+- Deposit Match is integrated from the upstream project and is not locally forked.
+- NHL, Social, NBA, Novel/Culture, Search, and Pick Back Up remain absent until their phases.
+
+### Settings UI refresh (Can pick up whenever) — Phase 7
+
+- Existing profile, account, notification, immutable-field, and linked-account behavior is preserved.
+- The visual system is refreshed and X linking is moved higher without changing its connection contract.
+- Invite count is not duplicated into Settings.
+- The work may be picked up at any time after Phase 0; Phase 7 is its cumulative-demo position, not a dependency gate.
+
+### NHL market launch — Phase 8
+
+- NHL adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
+- NHL reuses the NFL event and shared-slip contract with sport-appropriate data and language.
+- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Live score is inline and the Matchup stats trigger is hidden in the live header.
+- Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
+- Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
+- NHL omits obvious indoor-weather language; outdoor weather formatting has no bullet before its icon.
+- Event-page combos remain hidden for initial launch.
+- NHL Portfolio coverage ships with the league launch and uses the shared active/live/resolved presentation established in Phase 3.
+
+### Following profiles and community picks (social) — Phase 9
+
+- Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
+- Community cards omit Following chips, use share instead of location, and progressively disclose entries with more than three picks.
+- The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
+- Profile search remains absent until Advanced Search in Phase 13.
+
+### NBA market launch — Phase 10
+
+- NBA adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
+- NBA reuses the shared sports event and slip contracts with sport-appropriate data and language.
+- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Player rows preserve the shared one-prop-per-player and aligned L5 behavior.
+- NBA omits obvious indoor-weather language.
+- NBA Portfolio coverage ships with the league launch.
+
+### Novel and culture markets — Phase 11
+
+- Topic discovery, detail routes, yes/no and multi-outcome selections, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
+- Event, person, location, topic, and timing copy is concrete rather than generic.
+- Novel/Culture remains absent from filters, footer, Portfolio, winners, and detail routing before Phase 11.
+
+### Markets and topics — Phases 3, 4, 8, 10, and 11
+
+- Phase 3 contains existing Crypto plus a visible top-level NFL entry point and working NFL destinations.
+- Recent Winners appears before Search/Community and contains only market winners on Markets.
+- NHL and NBA sections appear only with their event routes.
+- Mentions launch in Phase 4, before Novel/Culture in Phase 11; each remains absent from filters, discovery, Portfolio, and winners until its own launch.
+- Topic icons and copy are specific, recognizable, and consistent across lobby/detail surfaces.
+- Each new topic type extends the shared slip in its own launch phase, on a compatible detail surface.
+- Each new topic type also extends Portfolio data and presentation in its own launch phase; no taxonomy waits for a later Portfolio catch-up phase.
+
+### Search — Phases 12–13
+
+- Search is completely absent before Phase 12.
+- Foundation covers the overlay, recent and suggested searches, results for launched leagues, markets, contests, and topics, semantic icons, keyboard navigation, and useful no-result recovery.
+- Foundation results open concrete destinations: filtered league markets, a specific market or matchup, the contest lobby, or a filtered topic list.
+- Advanced predictive text works while typing and Enter opens the expected destination or aggregated result view.
+- Winner, Moneyline, Passing yards, player, team, and profile queries return only available content.
+- Player results open a player page with all open props and thresholds, the next matchup, team/position context, and current injury or availability status.
+- Out players and teams without games explain the condition and recommend a relevant alternative rather than ending the flow.
+
+### Portfolio inclusion — Phases 3, 4, 8, 10, and 11
+
+- Existing Crypto rows and lifecycle behavior pass regression unchanged.
+- Every launched selection taxonomy can render active, live, resolved-win, resolved-loss, void, suspended, and error/partial states as applicable before its launch phase is accepted.
+- Numerical props show current progress against target; details use “Combo,” never “SGP.”
+- Markets and Portfolio are both reviewable from the demo controls at phases 3, 7, 8, 10, and 11.
+
+### Pick Back Up (Personalized home section) — Phase 15
+
+- Pick Back Up distinguishes active contests, live market positions, previously visited items, and logged-out alternatives.
+- The section does not fabricate personal activity for logged-out users.
+- Community Picks remains part of the Phase 9 Social increment and is not duplicated here.
+
+### Final — Phase 16
+
+- Route/state matrix, feature flags, analytics, accessibility, supported browsers, responsive layouts, live/resolved lifecycles, and provider failures have release evidence.
+- No earlier phase leaks a later phase when selected in the demo control.
+- Rollback behavior returns users to the last complete phase without broken links or incompatible persisted slip/portfolio state.
+
+## Demo-control acceptance
+
+- Every customer-facing phase whose content or actions change by authentication exposes logged-in/logged-out states.
+- NFL slip-state controls render only while the NFL slip is visible and expanded.
+- Invite-count controls render only while the account panel is expanded.
+- Demo controls remain above account-panel/modal scrims, remain usable on mobile, and never emit customer analytics.
+- Component specimens appear only in the phase that owns them and are paired with an in-context view where useful.

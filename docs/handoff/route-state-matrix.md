@@ -1,0 +1,144 @@
+# Route and state matrix
+
+## Phase-gated routes and destinations
+
+| Surface | Baseline | First phase | Navigation/discovery rule | Default route impact |
+| --- | --- | ---: | --- | --- |
+| Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 5 |
+| Crypto markets | Existing | Baseline | Visible from baseline/current product | No change |
+| NFL Markets slice | Net new/extension | 3 | NFL filter/cards, event routes, slip, and Portfolio launch together; no parent Sports filter yet | No change |
+| Mention detail | Net new | 4 | Earnings calls only; speeches and press conferences follow at Phase 11; hidden before launch | No change |
+| Recent winners section | Net new | 5 | Market winners only; appears before Home, Social, and Search | No change |
+| Home Lobby | Net new | 6 | Add Home first in navigation only at launch | Becomes default at Phase 6 |
+| Settings | Existing | 7 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
+| NHL Markets slice | Net new/extension | 8 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
+| Public profiles/following | Net new | 9 | Linked from Social feed/cards and public activity | No change |
+| Community Picks | Net new | 9 | Launches with profiles and following as one Social phase | No change |
+| NBA Markets slice | Net new/extension | 10 | NBA discovery, event routes, slip, and Portfolio launch together | No change |
+| Novel/Culture detail | Net new | 11 | Topic filters, destinations, outcomes, slip, and Portfolio launch together | No change |
+| Search foundation | Net new | 12 | Search bar absent before launch; indexes only launched leagues, markets, contests, and topics | No change |
+| Player/team/aggregate search | Net new | 13 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
+| People in Search | Net new | 13 | Searches Phase 9 profiles by name or handle | No change |
+| Popular players | Net new Home and Markets section | 14 | Six highest-action player lines across the open slate | No change |
+| Pick Back Up | Net new Home section | 15 | Personalized Home content with logged-out alternative | No change |
+| Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
+
+## Shared shell gating
+
+| Element | Phase 0 | Phase 1 | Phase 6 | Phase 12 |
+| --- | --- | --- | --- | --- |
+| Top navigation | Private foundation specimen | Existing destinations with refreshed styling | Home added first | Search affordance added |
+| Footer | Private specimen | Existing placement and launched links | Home-aware links as required | No special change |
+| Search bar | Hidden | Hidden | Hidden | Visible |
+| Home link | Hidden | Hidden | Visible | Visible |
+| Default landing | Private specimen | Contests | Home | Home |
+
+### Navigation order and alignment
+
+- Before Phase 6, preserve current product destinations and keep Contests as the default.
+- At Phase 6, use `Home, Contests, Markets, Portfolio, Leaderboard`; Home is first and becomes the default.
+- Search appears only from Phase 12. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
+- Refer & Earn is excluded from top navigation.
+
+### Footer capability gates
+
+| Destination | First visible phase |
+| --- | ---: |
+| Crypto | Baseline |
+| NFL (labelled Sports from Phase 8) | 3 |
+| Earnings (labelled Mentions from Phase 11) | 4 |
+| Novel/Culture and More | 11 |
+| Docs | Baseline/current availability |
+
+No footer label may appear before its corresponding route or filtered destination exists.
+
+## Sports event state matrix
+
+On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Props, Chat,
+Info** before kickoff, and **Entry, Chat, Info** once the game is live or final — so the Markets
+and Props columns describe the Markets and Props tabs, and the Slip/entry rail column describes the
+Entry tab. Desktop renders the same sections as a single scroll with the slip in its own column.
+
+| Auth | Game | Entry | Header | Markets/props | Slip/entry rail |
+| --- | --- | --- | --- | --- | --- |
+| Logged out | Pregame | None | Scheduled matchup | Browsable/selectable until auth gate | Sign-up/login submission gate |
+| Logged in | Pregame | None | Scheduled matchup | Selectable | Empty or populated slip |
+| Logged in | Pregame | Placed | Scheduled matchup | Still browsable | Placed-entry confirmation/state |
+| Logged out | Live | None | Live inline score and clock | Pregame markets closed/suspended | Login/create-account rail |
+| Logged in | Live | None | Live inline score and clock | Closed/suspended as applicable | No-entry state |
+| Logged in | Live | Placed | Live inline score and clock | Closed/suspended as applicable | Live pick progress |
+| Logged out | Final | None | Final inline score | Settled/read-only | Login/create-account rail |
+| Logged in | Final | None | Final inline score | Settled/read-only | No-entry state |
+| Logged in | Final | Placed | Final inline score | Settled/read-only | Resolved values and payout |
+
+## Slip provider-state matrix
+
+| State | Preserve selections | Submission | Required recovery |
+| --- | --- | --- | --- |
+| Normal | Yes | Enabled when otherwise valid | None |
+| Cannot combine | Yes | Blocked | Identify conflict; remove or replace |
+| Price unavailable | Yes | Blocked | Retry or view alternatives |
+| Price changed | Yes | Blocked until acknowledged | Show updated multiplier/payout; acknowledge |
+| Suspended/locked | Yes | Blocked | Explain affected selection; wait, remove, or view alternatives |
+| Repricing | Yes | Temporarily blocked | Brief in-progress state while entire combo is checked |
+
+## Topic visibility matrix
+
+| Topic | Lobby | Detail | Search | Portfolio | Recent Winners |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Crypto | Baseline | Baseline | Phase 12 | Baseline | Phase 5 if data exists |
+| NFL | Phase 3 | Phase 3 | Phase 12 | Phase 3 | Phase 5 |
+| Earnings calls | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 5+ |
+| Mentions (speeches, press conferences) | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
+| NHL | Phase 8 | Phase 8 | Phase 12 | Phase 8 | Phase 8+ |
+| NBA | Phase 10 | Phase 10 | Phase 12 | Phase 10 | Phase 10+ |
+| Novel/Culture | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
+
+## Search destination matrix
+
+| Search result | Introduced | Opens |
+| --- | ---: | --- |
+| League | 12 | Filtered league markets |
+| Market | 12 | Specific market or matchup detail |
+| Contest | 12 | Contest lobby/destination |
+| Topic | 12 | Filtered market list, such as Crypto |
+| Player | 13 | Player page with open props, thresholds, next matchup, and injury/availability status |
+| Team | 13 | Next scheduled game or relevant alternative |
+| Market concept, e.g. Passing yards | 13 | Matching options across all available games |
+| Profile | 13 | Public profile from the Phase 9 Social inventory |
+
+## Demo-control contract
+
+- Every phase is cumulative.
+- Phase 0 demonstrates universal foundations only; product components begin in their owning phase.
+- Product phases expose `n.a Components` and `n.b In context` when both are useful.
+- The featured Contest card-set selector exists only in Demo Controls while Contests is active.
+- NFL slip state appears only while the slip is visible and expanded.
+- Sports phases expose Game (pregame / live / final), Entry (no entry / placed), and Jersey numbers (Show / Hide, defaulting to Hide).
+- Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
+- Phases 3, 7, 8, 10, and 11 provide a Markets/Portfolio switch.
+- Social phase 9 opens Home and does not display the Markets/Portfolio switch.
+- The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
+- Demo Controls are not customer UI and are excluded from production navigation and analytics.
+
+## Cumulative demo manifest
+
+| Phase | Name/default demo destination | Additional controls or states introduced |
+| ---: | --- | --- |
+| 0 | Universal foundations | Tokens, shell, hover/focus/pressed/selected/disabled/error/reduced motion; no product UI |
+| 1 | Contest lobby UI refresh (denser UI) — Contests | Open/Live/Settled; logged in/out; Streak progress/reward interactions; compact guest Crypto prediction; canonical contest badges and settled winners; Demo Controls selector for featured-card sets |
+| 2 | Referral invite count sidepanel card — Account panel | Invite count positive/zero/missing while panel is open; address-copy regression |
+| 3 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
+| 4 | Earnings-call markets — earnings detail | Markets/Portfolio switch; thresholds, settlement, slip, and lifecycle states |
+| 5 | Recent winners section — Markets | Market-winner examples only |
+| 6 | Home Lobby — Home | Logged in/out Home; Home becomes default |
+| 7 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
+| 8 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
+| 9 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
+| 10 | NBA market launch • Oct 20 projected — Markets | Markets/Portfolio switch; NBA event, slip, and Portfolio states |
+| 11 | Novel and culture markets — detail | Markets/Portfolio switch; outcomes, related markets, slip, and Portfolio states |
+| 12 | Search foundation — Home/Search | Recent/suggested results, keyboard flow, destinations, and no-result recovery |
+| 13 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
+| 14 | Popular players — Home and Markets lobby | Six player lines with the most action across the open slate |
+| 15 | Pick Back Up (Personalized home section) — Home | Active contest, live position, visited item, and logged-out alternative |
+| 16 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |

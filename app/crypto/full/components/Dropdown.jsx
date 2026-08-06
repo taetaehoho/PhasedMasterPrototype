@@ -3,28 +3,8 @@ import styles from "./Dropdown.module.css";
 import useIsMobile from "../hooks/useIsMobile.js";
 import Sheet from "./Sheet.jsx";
 import caretDown from "../assets/icons/CaretDown.svg";
-
-/* Regular (thin) checkmark for the selected sheet option. */
-function CheckMark() {
-  return (
-    <svg
-      className={styles.sheetCheck}
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M20 6L9 17l-5-5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import assetUrl from "../utils/assetUrl.js";
+import IconAsset from "./IconAsset.jsx";
 
 /**
  * Pill dropdown (ported from the CryptoChart reference). On desktop the menu is
@@ -74,7 +54,7 @@ export default function Dropdown({ options, value, onChange, getKey, render, she
         <span className={styles.triggerContent}>{render(value)}</span>
         <img
           className={`${styles.caret} ${open ? styles.caretOpen : ""}`}
-          src={caretDown}
+          src={assetUrl(caretDown)}
           alt=""
         />
       </button>
@@ -98,7 +78,7 @@ export default function Dropdown({ options, value, onChange, getKey, render, she
                   onClick={() => select(opt)}
                 >
                   <span className={styles.sheetItemContent}>{render(opt)}</span>
-                  {!sheetPlain && selected && <CheckMark />}
+                  {!sheetPlain && selected && <IconAsset name="Check" size={18} className={styles.sheetCheck} />}
                 </button>
               );
             })}

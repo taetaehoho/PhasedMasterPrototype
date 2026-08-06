@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 44px;
+  height: 52px;
   padding: 4px;
   background: var(--color-surface-base);
   border-radius: var(--radius-control-pill);
@@ -14,7 +14,7 @@
   position: absolute;
   top: 4px;
   left: 0;
-  height: 36px;
+  height: 44px;
   border-radius: var(--radius-control-pill);
   background: var(--color-surface-raised);
   transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
@@ -28,7 +28,7 @@
   z-index: 1;
   flex: 1 0 0;
   min-width: 0;
-  height: 36px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

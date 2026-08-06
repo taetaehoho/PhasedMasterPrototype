@@ -193,7 +193,7 @@
 }
 .settlingTag {
   margin-right: 6px; /* precedes the right-aligned time range */
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3px;
   text-transform: uppercase;
@@ -206,7 +206,7 @@
   white-space: nowrap;
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   color: var(--color-text-secondary);
   font-feature-settings: "lnum" 1, "tnum" 1;
@@ -230,7 +230,7 @@
   border-radius: 6px;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   white-space: nowrap;
   background: var(--color-action-tertiary-bg);

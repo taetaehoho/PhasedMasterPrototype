@@ -3,27 +3,7 @@ import styles from "./ShareModal.module.css";
 import Sheet from "./Sheet.jsx";
 import Toast from "./Toast.jsx";
 import useShareCard from "../hooks/useShareCard.js";
-
-const IconDownload = () => (
-  <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-    <path d="M224 152v56a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16v-56a8 8 0 0 1 16 0v56h160v-56a8 8 0 0 1 16 0Zm-101.66 5.66a8 8 0 0 0 11.32 0l40-40a8 8 0 0 0-11.32-11.32L136 132.69V40a8 8 0 0 0-16 0v92.69l-26.34-26.35a8 8 0 0 0-11.32 11.32Z" />
-  </svg>
-);
-const IconCopy = () => (
-  <svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-    <path d="M216 32H88a8 8 0 0 0-8 8v40H40a8 8 0 0 0-8 8v128a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8v-40h40a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8Zm-56 176H48V96h112Zm48-48h-32V88a8 8 0 0 0-8-8H96V48h112Z" />
-  </svg>
-);
-const IconX = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
-const IconClose = () => (
-  <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-    <path d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128 50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z" />
-  </svg>
-);
+import IconAsset from "./IconAsset.jsx";
 
 /**
  * Share modal (ported from the inappshare prototype): previews the generated
@@ -69,7 +49,7 @@ export default function ShareModal({ open, entry, isMobile, onClose }) {
       <div className={styles.head}>
         <h2 className={styles.title}>Share your entry</h2>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-          <IconClose />
+          <IconAsset name="X" size={20} />
         </button>
       </div>
 
@@ -85,19 +65,19 @@ export default function ShareModal({ open, entry, isMobile, onClose }) {
       <div className={styles.actions}>
         <button type="button" className={styles.action} onClick={download}>
           <span className={styles.disc}>
-            <IconDownload />
+            <IconAsset name="DownloadSimple" size={24} />
           </span>
           Download
         </button>
         <button type="button" className={styles.action} onClick={copy}>
           <span className={styles.disc}>
-            <IconCopy />
+            <IconAsset name="Copy" size={24} />
           </span>
           Copy image
         </button>
         <button type="button" className={styles.action} onClick={postX}>
           <span className={styles.disc}>
-            <IconX />
+            <IconAsset name="XLogo" size={22} />
           </span>
           Post on X
         </button>

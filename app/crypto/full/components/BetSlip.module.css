@@ -83,7 +83,7 @@
 .emptyBody {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   color: var(--color-text-tertiary);
   text-align: center;

@@ -116,7 +116,7 @@
 /* Mobile: window-close countdown under the inline predict toggles. */
 .windowClose {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--type-desktop-default-sm-font-size);
   line-height: 18px;
   text-align: center;
   color: var(--color-text-secondary);
@@ -271,7 +271,7 @@
 }
 .mobileYAxis span {
   font-family: var(--font-brand);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
   letter-spacing: -0.24px;
   color: var(--color-surface-strong);

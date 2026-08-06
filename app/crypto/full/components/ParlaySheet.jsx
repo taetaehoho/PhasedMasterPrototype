@@ -17,6 +17,7 @@ import useSubmitFlow from "../hooks/useSubmitFlow.js";
 import iconGear from "../assets/icons/GearSix.svg";
 import iconCoins from "../assets/icons/CoinsBonus.svg";
 import iconPlus from "../assets/icons/Plus.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 // Swipe-to-delete education: auto-peek the first card's delete action during a
 // user's first few sessions. Counted once per page load (module flag), stored
@@ -108,11 +109,6 @@ export default function ParlaySheet({
         <>
           <div className={styles.header}>
             <p className={styles.title}>Slip</p>
-            {hasLegs && (
-              <button type="button" className={styles.clearAll} onClick={onClearAll}>
-                Clear all
-              </button>
-            )}
           </div>
 
           <div className={`${styles.scrollArea} ${submitting ? styles.busy : ""}`}>
@@ -147,7 +143,7 @@ export default function ParlaySheet({
             {/* Capped at 3 windows — same rule as the desktop slip. */}
             {windowIds.length < 3 && (
               <button type="button" className={styles.addLegs} onClick={onAddWindow}>
-                <img className={styles.addLegsIcon} src={iconPlus} alt="" />
+                <img className={styles.addLegsIcon} src={assetUrl(iconPlus)} alt="" />
                 <span>Add more selections</span>
               </button>
             )}
@@ -160,7 +156,7 @@ export default function ParlaySheet({
               <p className={styles.payoutText}>
                 ${fmtAmt(stake)} pays {money(payout)}
               </p>
-              <img className={styles.gearIcon} src={iconGear} alt="" />
+              <img className={styles.gearIcon} src={assetUrl(iconGear)} alt="" />
             </div>
           </div>
 
@@ -195,7 +191,7 @@ export default function ParlaySheet({
 
           <div className={styles.bonusRow}>
             <div className={styles.bonusLabel}>
-              <img className={styles.coinsIcon} src={iconCoins} alt="" />
+              <img className={styles.coinsIcon} src={assetUrl(iconCoins)} alt="" />
               <p className={styles.bonusText}>Use bonus credits • ${BONUS_AVAILABLE} available</p>
             </div>
             <button

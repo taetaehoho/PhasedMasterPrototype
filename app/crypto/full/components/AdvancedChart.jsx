@@ -5,6 +5,7 @@ import RecenterButton from "./RecenterButton.jsx";
 import useTween from "../hooks/useTween.js";
 import { MultiLiveEngine } from "../engine/multiLiveEngine.js";
 import { ASSETS, ASSET_BY_ID } from "../data/assets.js";
+import IconAsset from "./IconAsset.jsx";
 
 /**
  * "Advanced" market view (Figma 4002:237, restyled to the current design
@@ -30,14 +31,6 @@ const PURPLE = "#b57bff"; // SOL identity color, reused for the indicator line
 const fmt2 = (n) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtAxis = (n) => "$" + Math.round(n).toLocaleString("en-US");
-
-function ZoomOutIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M232.49 215.51 185 168a92.12 92.12 0 1 0-17 17l47.53 47.54a12 12 0 0 0 17-17ZM44 112a68 68 0 1 1 68 68 68.07 68.07 0 0 1-68-68Zm100 12H80a12 12 0 0 1 0-24h64a12 12 0 0 1 0 24Z" />
-    </svg>
-  );
-}
 
 export default function AdvancedChart({
   activeAssetIds,
@@ -475,7 +468,7 @@ export default function AdvancedChart({
                 aria-label="Back to simple view"
                 onClick={onZoomOut}
               >
-                <ZoomOutIcon />
+                <IconAsset name="MagnifyingGlassMinus" size={16} />
               </button>
             )}
             {/* Appears only once the price line is panned off-screen. */}

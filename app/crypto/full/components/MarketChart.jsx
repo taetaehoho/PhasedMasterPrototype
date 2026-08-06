@@ -9,6 +9,7 @@ import LivePredict from "./LivePredict.jsx";
 import BeamBorder from "./BeamBorder.jsx";
 import useTween from "../hooks/useTween.js";
 import logo from "../assets/icons/longshot-logo.svg";
+import assetUrl from "../utils/assetUrl.js";
 
 const PAD = 16;
 // Live (0) + future window offsets that accept predictions via hover zones.
@@ -549,7 +550,7 @@ export default function MarketChart({
 
           {!compact && (
             <>
-              <img className={styles.watermark} src={logo} alt="" aria-hidden="true" />
+              <img className={styles.watermark} src={assetUrl(logo)} alt="" aria-hidden="true" />
 
               {/* One flat rounded rectangle per contiguous run of selected
                   windows — flat edges when combined. */}

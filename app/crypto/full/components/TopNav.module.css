@@ -186,6 +186,11 @@
     height: var(--nav-height-mobile, 64px);
     padding: 0 16px;
   }
+  .avatar,
+  .hamburger {
+    width: 44px;
+    height: 44px;
+  }
   .links,
   .addFunds {
     display: none;
@@ -198,6 +203,11 @@
   }
   .drawer {
     top: var(--nav-height-mobile, 64px);
+  }
+  .drawerLink {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
   }
 }
 

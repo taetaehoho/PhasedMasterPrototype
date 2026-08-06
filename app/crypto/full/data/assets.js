@@ -7,11 +7,12 @@
 import coinBtc from "../assets/icons/coin-btc.png";
 import coinEth from "../assets/icons/coin-eth.png";
 import coinSol from "../assets/icons/coin-sol.png";
+import assetUrl from "../utils/assetUrl.js";
 
 export const ASSETS = [
-  { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#FFAC00", icon: coinBtc },
-  { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00C5FF", icon: coinEth },
-  { id: "sol", symbol: "SOL", name: "Solana", color: "#C248FF", icon: coinSol },
+  { id: "btc", symbol: "BTC", name: "Bitcoin", color: "#FFAC00", icon: assetUrl(coinBtc) },
+  { id: "eth", symbol: "ETH", name: "Ethereum", color: "#00C5FF", icon: assetUrl(coinEth) },
+  { id: "sol", symbol: "SOL", name: "Solana", color: "#C248FF", icon: assetUrl(coinSol) },
 ];
 
 export const ASSET_IDS = ASSETS.map((a) => a.id);

@@ -3,20 +3,8 @@ import { ASSETS } from "../data/assets.js";
 import { money, fmtMult } from "../data/slipMath.js";
 import { fmtTime, meridiem } from "../data/windows.js";
 import iconBonus from "../assets/icons/CoinsBonus.svg";
-
-/* Phosphor CheckCircle / XCircle (regular weight) — the per-window resolution
-   marks. Outline rings (green = won, red = lost) so they read as the same
-   circle family as the empty upcoming ring; color via currentColor. */
-const CheckCircle = () => (
-  <svg className={styles.markWon} width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-    <path d="M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z" />
-  </svg>
-);
-const XCircle = () => (
-  <svg className={styles.markLost} width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-    <path d="M165.66 101.66 139.31 128l26.35 26.34a8 8 0 0 1-11.32 11.32L128 139.31l-26.34 26.35a8 8 0 0 1-11.32-11.32L114.69 128 88.34 101.66a8 8 0 0 1 11.32-11.32L128 116.69l26.34-26.35a8 8 0 0 1 11.32 11.32ZM232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104Zm-16 0a88 88 0 1 0-88 88 88.1 88.1 0 0 0 88-88Z" />
-  </svg>
-);
+import assetUrl from "../utils/assetUrl.js";
+import IconAsset from "./IconAsset.jsx";
 
 /**
  * A placed parlay in "My entries" (desktop panel, mobile tab, Advanced
@@ -110,7 +98,7 @@ export default function LiveEntryCard({
                 {entry.useBonus && (
                   <span
                     className={styles.bonusIcon}
-                    style={{ WebkitMaskImage: `url(${iconBonus})`, maskImage: `url(${iconBonus})` }}
+                    style={{ WebkitMaskImage: `url(${assetUrl(iconBonus)})`, maskImage: `url(${assetUrl(iconBonus)})` }}
                     role="img"
                     aria-label="Bonus credits used"
                   />
@@ -138,7 +126,11 @@ export default function LiveEntryCard({
                   (upcoming AND live — the live window also carries the red glint
                   dot beside its range, per Figma 4331:47007) */}
               {state === "resolved" ? (
-                winWrong ? <XCircle /> : <CheckCircle />
+                winWrong ? (
+                  <IconAsset name="XCircle" size={16} className={styles.markLost} />
+                ) : (
+                  <IconAsset name="CheckCircle" size={16} className={styles.markWon} />
+                )
               ) : (
                 <span
                   className={`${styles.dot} ${state === "settling" ? styles.dotSettling : ""}`}

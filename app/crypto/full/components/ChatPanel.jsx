@@ -6,6 +6,8 @@ import { ASSETS } from "../data/assets.js";
 import iconGif from "../assets/icons/Gif.svg";
 import iconSmiley from "../assets/icons/Smiley.svg";
 import iconPlus from "../assets/icons/Plus.svg";
+import assetUrl from "../utils/assetUrl.js";
+import IconAsset from "./IconAsset.jsx";
 
 const TABS = [
   { value: "chat", label: "Chat" },
@@ -18,7 +20,7 @@ function Avatar({ initial, size = 36 }) {
   return (
     <span
       className={styles.avatar}
-      style={{ width: size, height: size, fontSize: size >= 36 ? 18 : 13 }}
+      style={{ width: size, height: size, fontSize: size >= 36 ? 18 : 14 }}
     >
       {initial}
     </span>
@@ -35,29 +37,10 @@ function PickChips({ picks }) {
       key={a.id}
       className={`${styles.entryChip} ${picks[a.id] === "up" ? styles.entryUp : styles.entryDown}`}
     >
-      {a.symbol} {picks[a.id] === "up" ? "▲" : "▼"}
+      {a.symbol}
+      <IconAsset name="ArrowUp" size={10} rotate={picks[a.id] === "up" ? 0 : 180} />
     </span>
   ));
-}
-
-/* Phosphor PaperPlaneRight (fill) — the composer send action, pointing right. */
-function SendIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d="M231.87 114 47.87 22a16 16 0 0 0-22.9 18.55L48.5 128 24.97 215.45A16 16 0 0 0 40 236a16.1 16.1 0 0 0 7.9-2.06l.12-.07L231.87 142a16 16 0 0 0 0-28ZM40 220h0L61.85 136H136a8 8 0 0 0 0-16H61.85L40 36l.15.09L215.89 128Z" />
-    </svg>
-  );
-}
-
-/* Phosphor DotsThree — "more options" affordance on each message. */
-function MoreIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <circle cx="128" cy="128" r="14" />
-      <circle cx="64" cy="128" r="14" />
-      <circle cx="192" cy="128" r="14" />
-    </svg>
-  );
 }
 
 export default function ChatPanel({ view = null, bare = false, topSlot = null, myEntryChip = null }) {
@@ -148,7 +131,7 @@ export default function ChatPanel({ view = null, bare = false, topSlot = null, m
                     </span>
                   )}
                   <button type="button" className={styles.more} aria-label="More options">
-                    <MoreIcon />
+                    <IconAsset name="DotsThree" size={20} />
                   </button>
                 </div>
 
@@ -172,7 +155,7 @@ export default function ChatPanel({ view = null, bare = false, topSlot = null, m
                     aria-label="Add reaction"
                     onClick={() => toggleReaction(m.id, "🔥")}
                   >
-                    <img src={iconPlus} alt="" />
+                    <img src={assetUrl(iconPlus)} alt="" />
                   </button>
                   <span className={styles.reply}>Reply</span>
                 </div>
@@ -210,7 +193,7 @@ export default function ChatPanel({ view = null, bare = false, topSlot = null, m
             />
             <div className={styles.composerActions}>
               <button type="button" className={styles.composerIcon} aria-label="Add GIF">
-                <img src={iconGif} alt="" />
+                <img src={assetUrl(iconGif)} alt="" />
               </button>
               <button
                 type="button"
@@ -218,7 +201,7 @@ export default function ChatPanel({ view = null, bare = false, topSlot = null, m
                 aria-label="Add emoji"
                 onClick={() => setEmojiOpen((o) => !o)}
               >
-                <img src={iconSmiley} alt="" />
+                <img src={assetUrl(iconSmiley)} alt="" />
               </button>
               <button
                 type="button"
@@ -226,7 +209,7 @@ export default function ChatPanel({ view = null, bare = false, topSlot = null, m
                 aria-label="Send"
                 onClick={send}
               >
-                <SendIcon />
+                <IconAsset name="PaperPlaneRight" size={20} />
               </button>
             </div>
           </div>

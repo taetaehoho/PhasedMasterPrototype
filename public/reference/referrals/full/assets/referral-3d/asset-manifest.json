@@ -1,0 +1,50 @@
+{
+  "version": "2026-07-16",
+  "models": {
+    "trophy": {
+      "file": "models/trophy.glb",
+      "bytes": 576392,
+      "sha256": "8d8d955370a7d1d2b7b60766522bbfc52f76d9914bd031dc8bfa40b0cfb664ed",
+      "surface": "modal-trophy"
+    },
+    "envelope": {
+      "file": "models/envelope.glb",
+      "bytes": 805040,
+      "sha256": "eb4eacdb098fb91feff716ee84d4eb65c33d517dbd0a6e1a8f1e167814e7110a",
+      "surface": "refer-hero-envelope"
+    },
+    "check": {
+      "file": "models/check.glb",
+      "bytes": 39856,
+      "sha256": "42c4e869d0c768daa92ca3527967613111d395d2080854ee21b9bdeb22a0a300",
+      "surface": "first-pick-modal"
+    }
+  },
+  "filter": {
+    "source": "filter-source/current-prototype-main.js",
+    "handoff": "docs/dither-filter-handoff.md",
+    "implementationContract": "docs/implementation-contract.md",
+    "visualContract": "docs/visual-contract.md",
+    "referenceCaptureGuide": "docs/reference-captures.md",
+    "productIntegrationNote": "docs/product-integration-note.md",
+    "prQaChecklist": "docs/pr-qa-checklist.md",
+    "example": "three-usage-example.js",
+    "shaderName": "PrintShader",
+    "postProcessing": [
+      "EffectComposer",
+      "RenderPass",
+      "ShaderPass"
+    ],
+    "defaultPattern": "round-halftone"
+  },
+  "references": {
+    "modal-trophy": "reference/current-modal-trophy.png",
+    "refer-hero-envelope": "reference/current-refer-hero-envelope.png",
+    "first-pick-modal": "reference/current-first-pick-modal.png"
+  },
+  "notes": [
+    "Use these GLB files instead of OBJ, MTL, or inline model JavaScript.",
+    "Load each model lazily by surface so the refer page does not pay for modal-only visuals.",
+    "The dithered round-halftone look is shader-driven; do not bake it into the GLB."
+  ]
+}
