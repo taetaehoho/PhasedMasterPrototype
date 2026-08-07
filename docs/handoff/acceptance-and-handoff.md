@@ -75,14 +75,14 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
 - Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
 - Cannot combine, price unavailable, price changed, suspended/locked, and repricing states preserve context and enforce the correct submission gate.
-- NFL Portfolio rows/details ship in this phase and cover active, live, resolved-win, resolved-loss, void, suspended, and partial/error states as applicable.
+- NFL Portfolio rows/details ship in this phase and cover active, live, resolved-win, resolved-loss, void/refund, suspended, rescheduled/carry-over, settlement-pending, stat-correction, forfeit, and partial/error states as applicable.
 - The demo can switch between Markets and Portfolio without changing phase.
 - Price changes cannot submit until acknowledged; repricing cannot double-submit.
-- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Pregame, live, final, delayed, suspended, rescheduled, settlement-pending, stat-correction, no-contest, forfeit, postponed, and canceled headers are demonstrated with matching market/slip and Portfolio consequences.
 - Live score is inline and the Matchup stats trigger is hidden in the live header.
 - Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
 - Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
-- Mobile event pages present tabbed sections — Markets, Info, Chat before kickoff; Entry, Info, Chat once live or final — with game markets and player props sharing the Markets tab, the scoreboard hero above the tab row, and desktop unchanged as one scroll.
+- Mobile event pages present tabbed sections — Markets, Info, Chat while new picks are available; Entry, Info, Chat once live, final, or in an exceptional state that disables new picks — with game markets and player props sharing the Markets tab, the scoreboard hero above the tab row, and desktop unchanged as one scroll.
 - On mobile the winner pair sits between the probability chart and the tab row, the market table shows spread and total without a horizontal scroll, and the standalone Key player props section is suppressed in favour of the All props Featured category.
 - Mobile event pages render no footer hat and no site footer; both return on lobby surfaces.
 - Event chat renders its feed, reply and reaction controls, and composer, with a sign-in gate in place of the composer when logged out. On mobile it has no panel container, and the emoji and GIF pickers open fully in view.
@@ -98,15 +98,21 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - Win-probability endpoint rings breathe, with the series held still, no clipping at the canvas edge, and a single static frame under reduced motion.
 - Resolved Portfolio detail panels drop a `1 / 1` Picks column and a zero `Returned`, show the settled date as their fourth metric, and carry a box score when the entry took a winner, spread or game total.
 - The box score is not settled-only: a live entry on a core market shows it too, scoring the periods already played and dashing the rest, with the totals matching the running score in the header above.
-- The Components tab catalogues an entry as a lifecycle rather than a list of states. Both Portfolio specimens take an entry type — single, combo, contest — and then walk that type through the states it can reach: a single runs pregame to settled and splits prop from market wherever the box score does; a combo cannot push and comes back recalculated instead. The event-page entries panel catalogues the same three shapes, minus pregame, which it has no variant of because the slip holds that column until kickoff.
+- Every Components-tab card states the surfaces its component ships on — surface, position, viewport, and the phase when that surface arrives later than the one being reviewed.
+- On the mobile review viewport the phone frame holds the component and nothing else: every specimen's state controls appear in the review bar around it, never inside it. No control is reachable on desktop but not on mobile.
+- The Components tab catalogues an entry as a lifecycle rather than a disconnected state list. Phase 3 Portfolio specimens cover market entries only — single and combo; contest remains in contest-owned documentation. A single runs pregame to settled and splits prop from core market wherever the box score does. A partially voided combo is labelled `1 pick voided`, with the remaining multiplier recalculated; an all-void combo is `Refunded`. The event-page entries panel covers the same market shapes minus pregame, because the slip holds that column until kickoff.
 - Nothing a customer reads says "leg."
 - Slip legs remove inline on pointer and by swipe-to-delete on touch, never both; the minimized desktop launcher shows a count badge and multiplier only.
+- The mobile slip launcher always reflects the current selection count and price lifecycle. Empty is `0 picks`; price-changed and repricing states are visible while collapsed; submitting forces the bottom sheet open and cannot collapse.
+- Scroll feathers describe real overflow only: the top edge feathers after the pick list has scrolled, the bottom edge feathers only while more content remains, and neither edge stays feathered at its boundary.
+- Sports money omits a trailing `.00` for whole-dollar values and keeps grouping separators for large values.
 - Adding a selection from a lobby surface leaves the desktop slip minimized; adding from an event page leaves its inline slip in place.
 - The NFL slate is the full 16-game week-1 card across all 32 clubs, with kickoffs spread across the real Sunday windows rather than a single time.
 - Event-page combos remain hidden for initial launch.
 - NFL Markets and league-preview combo cards use the single shared compact combo-card implementation whose approved Home design is the visual source of truth.
 - Combo-card hierarchy, typography, spacing, team marks, legs, multiplier, stake-to-payout treatment, compact add action, states, and responsive behavior match across every rendered placement.
 - No Markets-specific full-width CTA, proof row, or alternate internal layout is introduced; component QA includes visual regression coverage for each placement.
+- Live review fixtures advance on a readable cadence rather than replaying from an origin frame: the base simulation updates every eight seconds with staggered dependent motion, resolved transitions do not pulse, and reduced motion remains static.
 
 ### Earnings-call markets — Phase 4
 
@@ -147,6 +153,7 @@ broadcasts move to Phase 11.
 
 - Existing profile, account, notification, immutable-field, and linked-account behavior is preserved.
 - X linking sits in the Profile card and explains the benefit: claim the X handle and use the custom X profile picture across Longshot. Linked state updates the Settings and account avatars; unlinking is intentionally unavailable.
+- The Portfolio profile identity opens Settings. The account avatar is not an inline photo editor, so no `Edit` overlay or unsupported profile-picture action appears on it.
 - Invite count is not duplicated into Settings.
 - The work may be picked up at any time after Phase 0; Phase 7 is its cumulative-demo position, not a dependency gate.
 
@@ -154,7 +161,7 @@ broadcasts move to Phase 11.
 
 - NHL adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NHL reuses the NFL event and shared-slip contract with sport-appropriate data and language.
-- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Pregame, live, final, and exceptional event lifecycle headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
 - Live score is inline and the Matchup stats trigger is hidden in the live header.
 - Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
 - Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
@@ -173,7 +180,7 @@ broadcasts move to Phase 11.
 
 - NBA adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NBA reuses the shared sports event and slip contracts with sport-appropriate data and language.
-- Pregame, live, and final headers; logged-in/out; entry/no-entry; loading/error; and suspended markets are demonstrated.
+- Pregame, live, final, and exceptional event lifecycle headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
 - Player rows preserve the shared one-prop-per-player and aligned L5 behavior.
 - NBA omits obvious indoor-weather language.
 - NBA Portfolio coverage ships with the league launch.

@@ -14,12 +14,32 @@ type DetailCategory = "Crypto" | "Mention" | "More";
 type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
 type TradeTicketState = "ready" | "submitting" | "success" | "price-changed" | "unavailable" | "suspended";
-type SportsDemoGameState = "pregame" | "live" | "final";
+type SportsDemoGameState = "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "settlement-pending" | "stat-correction" | "no-contest" | "forfeit" | "postponed" | "canceled";
+
+const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
+  { id: "pregame", label: "Pregame" },
+  { id: "live", label: "Live" },
+  { id: "final", label: "Final" },
+  { id: "delayed", label: "Delayed" },
+  { id: "suspended", label: "Suspended" },
+  { id: "rescheduled", label: "Rescheduled" },
+  { id: "settlement-pending", label: "Settlement pending" },
+  { id: "stat-correction", label: "Stat correction" },
+  { id: "no-contest", label: "No contest" },
+  { id: "forfeit", label: "Forfeit" },
+  { id: "postponed", label: "Postponed" },
+  { id: "canceled", label: "Canceled" },
+];
+
+const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "live" || state === "suspended";
+const sportsStateHasFinalScore = (state: SportsDemoGameState) => state === "final" || state === "settlement-pending" || state === "stat-correction" || state === "forfeit";
+const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "delayed" || state === "rescheduled" || state === "postponed" || state === "canceled" || state === "no-contest";
+const sportsStateEntryOutcome = (state: SportsDemoGameState): SettledEntryOutcome | undefined => state === "final" || state === "forfeit" ? "won" : state === "canceled" || state === "no-contest" ? "void" : undefined;
 type SportsDemoEntryState = "none" | "placed" | "multiple";
 type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
-type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
+type PhaseFiveMentionState = "none" | "one" | "overflow";
 type MentionDemoCallState = "pre-live" | "live" | "settled";
 type XLinkState = "unlinked" | "linked";
 type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" | "submitting" | "success";
@@ -50,10 +70,12 @@ const SLIP_SPECIMEN_STATES: Array<{ id: SlipSpecimenState; label: string }> = [
 ];
 
 const PHASE_FIVE_MENTION_STATES: Array<{ id: PhaseFiveMentionState; label: string; count: number; summary: string }> = [
-  { id: "none", label: "None", count: 0, summary: "No Mention markets are available yet." },
-  { id: "one", label: "One", count: 1, summary: "One Mention market is available." },
-  { id: "two", label: "Two", count: 2, summary: "Two Mention markets are available." },
-  { id: "overflow", label: "3+", count: 3, summary: "Three or more Mention markets are available." },
+  { id: "none", label: "0", count: 0, summary: "No Mention markets are available yet." },
+  { id: "one", label: "1", count: 1, summary: "One Mention market is available." },
+  // 2+ renders three, so the demo shows the many-markets layout rather than the
+  // exact boundary. Two and three never rendered differently — the count is a
+  // slice limit — so the extra stop was a step with nothing behind it.
+  { id: "overflow", label: "2+", count: 3, summary: "Three Mention markets are available." },
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -373,7 +395,9 @@ function TopicIcon({ topic }: { topic: string }) {
   }
 
   if (normalizedTopic.includes("energy")) {
-    return maskedIcon("/assets/icons/CloudLightning.svg");
+    // Lightning, not CloudLightning: the cloud variant is a weather component
+    // and reads as a thunderstorm rather than the energy sector.
+    return maskedIcon("/assets/icons/Lightning.svg");
   }
 
   if (normalizedTopic.includes("industrial")) {
@@ -607,6 +631,9 @@ type DetailMarket = {
   title: string;
   description: string;
   closes: string;
+  // Sortable instant behind the `closes` display string, with an explicit
+  // offset so markets in different zones still order correctly.
+  closesAt?: string;
   volume: string;
   identity?: { symbol: string; name: string; color: string; logo?: string };
   image?: { src: string; alt: string };
@@ -635,6 +662,22 @@ type MentionEntry = {
   selections: TradeSelection[];
   stake: number;
 };
+
+/** Seeded entries for the demo controls. Reviewing the live entry rail should
+    not require submitting an entry before the call starts — by then the market
+    has locked and there is no way back. */
+function demoMentionEntries(market: DetailMarket, state: SportsDemoEntryState): MentionEntry[] {
+  if (state === "none") return [];
+  const [first, second, third] = market.contracts;
+  const entry = (id: string, contracts: BinaryContract[], stake: number): MentionEntry => ({
+    id: `${market.id}-demo-${id}`,
+    marketId: market.id,
+    selections: contracts.filter(Boolean).map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide })),
+    stake,
+  });
+  if (state === "placed") return [entry("single", [first], 25)];
+  return [entry("single", [first], 25), entry("combo", [second, third], 10)];
+}
 
 function nextTradeSelections(current: TradeSelection[], next: TradeSelection) {
   const existing = current.find((selection) => selection.marketId === next.marketId && selection.contractId === next.contractId);
@@ -985,6 +1028,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "Will “inflation” be mentioned 10 or more times?",
     description: "Every qualifying mention in the official press conference counts.",
     closes: "Sep 17 • 1:00 PM CT",
+    closesAt: "2026-09-17T13:00:00-05:00",
     volume: "$420K volume",
     image: { src: "/assets/markets/mention-fed-unsplash.jpg", alt: "Microphone ready for a press conference" },
     contracts: [{ id: "fed-inflation-10", label: "10 or more mentions", chance: 54, yes: 1.86, no: 1.92, volume: "$420K" }],
@@ -1001,6 +1045,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "What will Nebius say during its Q2 2026 earnings call?",
     description: "Investors expect updates on AI cloud capacity and major partners as Nebius continues its buildout. The call will test whether demand and funding appear to be keeping pace.",
     closes: "Aug 12 • 8am",
+    closesAt: "2026-08-12T08:00:00-04:00",
     volume: "$59K volume",
     identity: { symbol: "NBIS", name: "Nebius Group N.V.", color: "#ffe900", logo: "https://logo.clearbit.com/nebius.com" },
     contracts: [
@@ -1025,6 +1070,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "What will Datadog say during its Q2 2026 earnings call?",
     description: "Expect discussion of AI products, enterprise demand, and usage growth. Datadog is viewed as resilient, with attention on whether consumption and margins can stay strong.",
     closes: "Aug 11 • 8am",
+    closesAt: "2026-08-11T08:00:00-04:00",
     volume: "$48K volume",
     identity: { symbol: "DDOG", name: "Datadog", color: "#b18cff", logo: "https://logo.clearbit.com/datadoghq.com" },
     contracts: [
@@ -1047,6 +1093,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "What will Constellation Energy say during its Q2 2026 earnings call?",
     description: "Investors expect updates on data-center power demand, nuclear operations, and capacity contracts. Constellation is seen as well positioned if that demand converts into long-term wins.",
     closes: "Aug 11 • 7:30am",
+    closesAt: "2026-08-11T07:30:00-04:00",
     volume: "$37K volume",
     identity: { symbol: "CEG", name: "Constellation Energy", color: "#5ad0c0", logo: "https://logo.clearbit.com/constellationenergy.com" },
     contracts: [
@@ -1068,6 +1115,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "Will “buyback” be said 5 or more times on the ConocoPhillips call?",
     description: "Investors expect a capital-return update alongside production and cash-flow commentary. ConocoPhillips is viewed as disciplined; the call will show whether management reinforces that stance.",
     closes: "Aug 11 • 7am",
+    closesAt: "2026-08-11T07:00:00-04:00",
     volume: "$54K volume",
     identity: { symbol: "COP", name: "ConocoPhillips", color: "#ff8a5c", logo: "https://logo.clearbit.com/conocophillips.com" },
     contracts: [{ id: "cop-buyback-5", label: "5 or more mentions", chance: 63, yes: 1.59, no: 2.70, volume: "$54K" }],
@@ -1083,6 +1131,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "Will “tariff” be said 3 or more times on the Parker-Hannifin call?",
     description: "Investors will listen for tariff exposure, pricing, and industrial-demand commentary. Sentiment is steady, but the call may clarify how trade friction affects margins and guidance.",
     closes: "Aug 11 • 8:30am",
+    closesAt: "2026-08-11T08:30:00-04:00",
     volume: "$29K volume",
     identity: { symbol: "PH", name: "Parker-Hannifin", color: "#7ec8ff", logo: "https://logo.clearbit.com/parker.com" },
     contracts: [{ id: "ph-tariff-3", label: "3 or more mentions", chance: 49, yes: 2.04, no: 1.96, volume: "$29K" }],
@@ -1098,6 +1147,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     title: "Will Chicago Mayor Brandon Johnson mention public transit in his policy address?",
     description: "Track whether Mayor Johnson discusses public transit during Chicago’s scheduled city policy address.",
     closes: "Aug 12 • 10:00 AM CT",
+    closesAt: "2026-08-12T10:00:00-05:00",
     volume: "$86K volume",
     image: { src: "/assets/markets/mention-transit-unsplash.jpg", alt: "City bus traveling through downtown" },
     contracts: [{ id: "mayor-transit", label: "Public transit mentioned", chance: 47, yes: 2.12, no: 1.71, volume: "$86K" }],
@@ -2423,7 +2473,7 @@ function playerLastFive(selection: Selection) {
   });
 }
 
-function MatchupFormStats({ game, variant = "card", team, defaultOpen = false }: { game: Game; variant?: "card" | "detail" | "team"; team?: Team; defaultOpen?: boolean }) {
+function MatchupFormStats({ game, variant = "card", team, defaultOpen = false, reviewPreview = false }: { game: Game; variant?: "card" | "detail" | "team"; team?: Team; defaultOpen?: boolean; reviewPreview?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const [activeTeam, setActiveTeam] = useState(team?.abbr ?? game.home.abbr);
   const [popoverPosition, setPopoverPosition] = useState<{ top: number; left: number } | null>(null);
@@ -2433,6 +2483,35 @@ function MatchupFormStats({ game, variant = "card", team, defaultOpen = false }:
   const cancelClose = () => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } };
   const scheduleClose = () => { cancelClose(); closeTimer.current = setTimeout(() => setOpen(false), 180); };
   useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  /* A product interaction supplies a trigger rectangle through openStats.
+     The catalogue's Open state deliberately mounts the popover immediately,
+     so it has no click event to anchor against. Measure its real trigger
+     before paint on desktop; otherwise the portalled popover falls back to
+     absolute positioning at the bottom of the full review page. */
+  useLayoutEffect(() => {
+    if (!open || popoverPosition || window.innerWidth <= 720) return;
+    const trigger = rootRef.current?.querySelector<HTMLButtonElement>(".matchupFormStats__view");
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const halfPopover = 221;
+    setPopoverPosition({ top: rect.bottom + 8, left: Math.min(window.innerWidth - halfPopover - 16, Math.max(halfPopover + 16, rect.left + rect.width / 2)) });
+  }, [open, popoverPosition]);
+  /* Hover-to-open belongs to the desktop presentation, where the popover is
+     anchored under the button and nothing covers it. Below 721px the same
+     popover becomes a sheet over a full-screen backdrop, and that backdrop
+     covers the button the instant it opens: the pointer leaves the button, the
+     close timer fires, the backdrop unmounts, the pointer is back over the
+     button, and it opens again - a flicker loop that also swallows the click.
+     Matched on the same 720px the backdrop and the popover's own positioning
+     use, and on (hover: hover) so a touch device never arms it either. */
+  const [hoverToOpen, setHoverToOpen] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 721px) and (hover: hover)");
+    const sync = () => setHoverToOpen(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
   const homeGames = recentTeamGames(game.home, game.league);
   const awayGames = recentTeamGames(game.away, game.league);
   const active = activeTeam === game.home.abbr ? game.home : game.away;
@@ -2463,29 +2542,33 @@ function MatchupFormStats({ game, variant = "card", team, defaultOpen = false }:
     setOpen(true);
   };
 
+  const statsPopover = (
+    <div ref={popoverRef} className="matchupFormStats__popover" role="dialog" aria-label={`${active.city} recent form`} onMouseEnter={cancelClose} onMouseLeave={scheduleClose} style={popoverPosition ? { position: "fixed", top: popoverPosition.top, left: popoverPosition.left, transform: "translateX(-50%)" } : undefined}>
+      <div className={activeTeam === game.away.abbr ? "matchupFormStats__tabs matchupFormStats__tabs--second" : "matchupFormStats__tabs"} role="tablist" aria-label="Teams" style={{ "--stats-tab-color": active.color } as CSSProperties}>
+        {[game.home, game.away].map((team) => <button key={team.abbr} type="button" role="tab" aria-selected={activeTeam === team.abbr} className={activeTeam === team.abbr ? "matchupFormStats__tab matchupFormStats__tab--active" : "matchupFormStats__tab"} style={activeTeam === team.abbr ? { color: team.ink } : undefined} onClick={(event) => { event.stopPropagation(); setActiveTeam(team.abbr); }}>{team.abbr}</button>)}
+      </div>
+      <div className="matchupFormStats__head"><strong>L5 • {wins}-{5 - wins}</strong><span>{splitWins}-{5 - splitWins} vs {opponent.abbr}</span></div>
+      <div className="matchupFormStats__rows">
+        {activeGames.map((item) => <div key={`${item.opponent}-${item.date}`}><span>{item.venue} {item.opponent}</span><strong className={item.won ? "matchupFormStats__win" : undefined}>{item.result}</strong><time>{item.date}</time></div>)}
+      </div>
+    </div>
+  );
+
   return (
-    <div className={`matchupFormStats matchupFormStats--${variant}`} ref={rootRef} onClick={(event) => event.stopPropagation()}>
+    <div className={`matchupFormStats matchupFormStats--${variant}${reviewPreview ? " matchupFormStats--reviewPreview" : ""}`} ref={rootRef} onClick={(event) => event.stopPropagation()}>
       {variant === "team" ? (
         <button type="button" className="matchupFormStats__summary matchupFormStats__summary--team" aria-expanded={open} onClick={(event) => openStats(team ?? game.home, event)}><img src="/assets/icons/ChartBar.svg" alt="" /><span>{teamWins === 5 ? "Won last 5 games" : <>Won last <span className="matchupFormStats__recordLink">{teamWins}/5 games</span></>}</span></button>
       ) : variant === "detail" ? (
-        <button type="button" className="matchupFormStats__view" aria-expanded={open} onMouseEnter={(event) => { cancelClose(); openStats(active, event); }} onMouseLeave={scheduleClose} onFocus={(event) => openStats(active, event)} onBlur={scheduleClose} onClick={(event) => openStats(active, event)}><img src="/assets/icons/ChartBar.svg" alt="" />Matchup stats</button>
+        <button type="button" className="matchupFormStats__view" aria-expanded={open} onMouseEnter={hoverToOpen ? (event) => { cancelClose(); openStats(active, event); } : undefined} onMouseLeave={hoverToOpen ? scheduleClose : undefined} onFocus={hoverToOpen ? (event) => openStats(active, event) : undefined} onBlur={hoverToOpen ? scheduleClose : undefined} onClick={(event) => { cancelClose(); if (open) setOpen(false); else openStats(active, event); }}><img src="/assets/icons/ChartBar.svg" alt="" />Matchup stats</button>
       ) : (<>
         <button type="button" className="matchupFormStats__summary" onClick={(event) => openStats(game.home, event)}>Won {homeGames.filter((item) => item.won).length} of last 5</button>
         <button type="button" className="matchupFormStats__view" aria-expanded={open} onClick={(event) => openStats(active, event)}><img src="/assets/icons/ChartBar.svg" alt="" />Matchup stats</button>
         <button type="button" className="matchupFormStats__summary matchupFormStats__summary--right" onClick={(event) => openStats(game.away, event)}>Won {awayGames.filter((item) => item.won).length} of last 5</button>
       </>)}
-      {open && typeof document !== "undefined" && createPortal(<>
+      {open && typeof document !== "undefined" && (reviewPreview ? <div className="matchupFormStats__reviewSheet">{statsPopover}</div> : createPortal(<>
         <button type="button" className="sportsStatsBackdrop" aria-label="Close matchup stats" onClick={(event) => { event.stopPropagation(); setOpen(false); }} />
-        <div ref={popoverRef} className="matchupFormStats__popover" role="dialog" aria-label={`${active.city} recent form`} onMouseEnter={cancelClose} onMouseLeave={scheduleClose} style={popoverPosition ? { position: "fixed", top: popoverPosition.top, left: popoverPosition.left, transform: "translateX(-50%)" } : undefined}>
-          <div className={activeTeam === game.away.abbr ? "matchupFormStats__tabs matchupFormStats__tabs--second" : "matchupFormStats__tabs"} role="tablist" aria-label="Teams" style={{ "--stats-tab-color": active.color } as CSSProperties}>
-            {[game.home, game.away].map((team) => <button key={team.abbr} type="button" role="tab" aria-selected={activeTeam === team.abbr} className={activeTeam === team.abbr ? "matchupFormStats__tab matchupFormStats__tab--active" : "matchupFormStats__tab"} style={activeTeam === team.abbr ? { color: team.ink } : undefined} onClick={(event) => { event.stopPropagation(); setActiveTeam(team.abbr); }}>{team.abbr}</button>)}
-          </div>
-          <div className="matchupFormStats__head"><strong>L5 • {wins}-{5 - wins}</strong><span>{splitWins}-{5 - splitWins} vs {opponent.abbr}</span></div>
-          <div className="matchupFormStats__rows">
-            {activeGames.map((item) => <div key={`${item.opponent}-${item.date}`}><span>{item.venue} {item.opponent}</span><strong className={item.won ? "matchupFormStats__win" : undefined}>{item.result}</strong><time>{item.date}</time></div>)}
-          </div>
-        </div>
-      </>, document.body)}
+        {statsPopover}
+      </>, document.body))}
     </div>
   );
 }
@@ -2656,7 +2739,7 @@ function SportsHeroBlock({ games, prebuilts, selected, reasonFor, onSelect, onAd
       <div className={!featuredPrebuilt ? "sportsHero sportsHero--matchupsOnly" : !showMatchupRail ? "sportsHero sportsHero--comboOnly" : "sportsHero"} data-ds-node="4207:96">
         {featuredPrebuilt && <div className="sportsHeroMain">
           <div className="prebuiltRail">
-            <HomeComboCard prebuilt={featuredPrebuilt} onAdd={onAddPrebuilt} showTopMultiplier={!showMatchupRail} />
+            <HomeComboCard prebuilt={featuredPrebuilt} selected={selected} onAdd={onAddPrebuilt} showTopMultiplier={!showMatchupRail} />
           </div>
         </div>}
 
@@ -2686,9 +2769,10 @@ function PropSpotlightCard({ game, selections, reasonFor, onSelect, onOpenGame, 
         onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onExpand(); } }}
       >
         <button type="button" className="propSpotlight__identity" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><MatchupVisual game={game} /><span className="propSpotlight__headCopy"><strong>{game.home.name} @ {game.away.name}<LibraryIcon name="ArrowRight" /></strong><span>{shortDay(game.day)} • {shortTime(game.time)}</span></span></button>
-        {/* Caret, not an arrow: this control expands the card in place. Navigation
-            to the event page lives on the matchup identity beside it. */}
-        <button type="button" className="sectionArrowLink propSpotlight__toggle" aria-expanded={expanded} aria-controls={`prop-spotlight-${game.id}`} onClick={onExpand}>{expanded ? "Hide props" : "View props"} <LibraryIcon name="CaretDown" className="propSpotlight__caret" /></button>
+        {/* The collapsed action belongs with the matchup summary. Once props are
+            visible, its counterpart moves below the list so it reads as a
+            closing action, rather than interrupting the first prop. */}
+        {!expanded && <button type="button" className="sectionArrowLink propSpotlight__toggle" aria-expanded="false" aria-controls={`prop-spotlight-${game.id}`} onClick={onExpand}>View props <LibraryIcon name="CaretDown" className="propSpotlight__caret" /></button>}
       </div>
       <div className="propSpotlight__body" id={`prop-spotlight-${game.id}`} aria-hidden={!expanded}>
         <div className="propMilestoneList propMilestoneList--spotlight">
@@ -2697,6 +2781,7 @@ function PropSpotlightCard({ game, selections, reasonFor, onSelect, onOpenGame, 
           ))}
         </div>
       </div>
+      {expanded && <button type="button" className="sectionArrowLink propSpotlight__toggle" aria-expanded="true" aria-controls={`prop-spotlight-${game.id}`} onClick={onExpand}>Hide props <LibraryIcon name="CaretDown" className="propSpotlight__caret" /></button>}
     </section>
   );
 }
@@ -2722,13 +2807,39 @@ function CommunityProof({ label }: { label: string }) {
   );
 }
 
-function HomeComboCard({ prebuilt, onAdd, showTopMultiplier = false }: { prebuilt: Prebuilt; onAdd: (prebuilt: Prebuilt) => void; showTopMultiplier?: boolean }) {
+function HomeComboCard({ prebuilt, selected = [], onAdd, showTopMultiplier = false }: { prebuilt: Prebuilt; selected?: Selection[]; onAdd: (prebuilt: Prebuilt) => void; showTopMultiplier?: boolean }) {
+  const [pulseKey, setPulseKey] = useState(0);
   const game = GAMES.find((item) => item.id === prebuilt.gameId);
   if (!game) return null;
 
   const legs = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+  const isSelected = legs.length > 0 && legs.every((leg) => selected.some((item) => item.id === leg.id));
   const multiplier = multiplierFor(legs);
   const payout = `$10 → $${(10 * multiplier).toFixed(0)}`;
+
+  const legsBlock = (
+    <div className="homeParlayLegs">
+      {legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}
+    </div>
+  );
+  const footBlock = (
+    <div className={`homeParlayCard__foot${showTopMultiplier ? " homeParlayCard__foot--addOnly" : ""}`}>
+      {!showTopMultiplier && <span className="homeParlayCard__payout"><strong className="homeParlayCard__multiplier">{formatMultiplier(multiplier, 1)}</strong><small>{payout}</small></span>}
+      <button
+        type="button"
+        className={`homeParlayCard__add${isSelected ? " homeParlayCard__add--selected" : ""}`}
+        onClick={() => {
+          setPulseKey((current) => current + 1);
+          onAdd(prebuilt);
+        }}
+        aria-label={isSelected ? `${prebuilt.title} added to slip` : `Add ${prebuilt.title} to slip`}
+        aria-pressed={isSelected}
+      >
+        {pulseKey > 0 && <span key={pulseKey} className="homeParlayCard__addPulse" aria-hidden="true" />}
+        <img src="/assets/icons/Plus.svg" alt="" aria-hidden="true" />
+      </button>
+    </div>
+  );
 
   return (
     <article className="homeParlayCard" data-token-inspector-label="Combo card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Padding: --space-24; Border/shadow: none">
@@ -2738,15 +2849,12 @@ function HomeComboCard({ prebuilt, onAdd, showTopMultiplier = false }: { prebuil
       </div>
       <h3>{prebuilt.title}</h3>
       <p>{prebuilt.reason}</p>
-      <div className="homeParlayLegs">
-        {legs.map((leg) => <span key={leg.id}>{parlayLegCopy(leg)}</span>)}
-      </div>
-      <div className={`homeParlayCard__foot${showTopMultiplier ? " homeParlayCard__foot--addOnly" : ""}`}>
-        {!showTopMultiplier && <span className="homeParlayCard__payout"><strong className="homeParlayCard__multiplier">{formatMultiplier(multiplier, 1)}</strong><small>{payout}</small></span>}
-        <button type="button" className="homeParlayCard__add" onClick={() => onAdd(prebuilt)} aria-label={`Add ${prebuilt.title} to slip`}>
-          <img src="/assets/icons/Plus.svg" alt="" aria-hidden="true" />
-        </button>
-      </div>
+      {/* With the multiplier moved up top the foot carries nothing but the add
+          button, and a row of its own would only open a gap under the legs, so
+          there the button rides alongside them instead. */}
+      {showTopMultiplier
+        ? <div className="homeParlayCard__legsRow">{legsBlock}{footBlock}</div>
+        : <>{legsBlock}{footBlock}</>}
     </article>
   );
 }
@@ -2768,7 +2876,7 @@ function SlipCountTicker({ count }: { count: number }) {
     const timer = window.setTimeout(() => {
       setOutgoingCount(null);
       setIsTicking(false);
-    }, 180);
+    }, 260);
     return () => window.clearTimeout(timer);
   }, [count]);
 
@@ -2826,9 +2934,11 @@ export default function Home() {
   const [showJerseyNumbers, setShowJerseyNumbers] = useState(false);
   const [inviteDemoState, setInviteDemoState] = useState<InviteDemoState>("has-invites");
   const [slipDemoState, setSlipDemoState] = useState<SlipDemoState>("normal");
-  const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("two");
+  const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("overflow");
   const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>("pre-live");
+  const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
   const [xLinkState, setXLinkState] = useState<XLinkState>("linked");
+  const [pushDemoState, setPushDemoState] = useState<NotificationDemoState>("default");
   const linkedXAccount = xLinkState === "linked" ? LINKED_X_ACCOUNT : null;
   const availableMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   const [featuredContestSet, setFeaturedContestSet] = useState<FeaturedContestSet>("crypto-culture");
@@ -2841,7 +2951,10 @@ export default function Home() {
   const [isComponentReviewEmbed, setIsComponentReviewEmbed] = useState(false);
   const [componentReviewRouteResolved, setComponentReviewRouteResolved] = useState(false);
   const [demoControlsVisible, setDemoControlsVisible] = useState(true);
-  const [demoControlsMinimized, setDemoControlsMinimized] = useState(false);
+  // Keep the prototype controls out of the product by default. Reviewers can
+  // expand the pill when they need to change a scenario; this is especially
+  // important on a 390px viewport, where the expanded panel covers the work.
+  const [demoControlsMinimized, setDemoControlsMinimized] = useState(true);
 
   useEffect(() => {
     setRecentSearchIds(readRecentSearchIds());
@@ -2852,6 +2965,12 @@ export default function Home() {
       if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string; open?: boolean };
       if (data?.type === "portfolio-panel-visibility") setPortfolioPanelOpen(Boolean(data.open));
+      if (data?.type === "portfolio-open-settings") {
+        setPortfolioPanelOpen(false);
+        setDetailMarketId(null);
+        setSportsDetailGameId(null);
+        setActivePage("Settings");
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -2921,7 +3040,12 @@ export default function Home() {
     const contract = detailMarket.contracts.find((item) => item.id === selection.contractId);
     return contract ? [{ contract, selection }] : [];
   }) : [];
-  const detailMentionEntries = detailMarket ? mentionEntries.filter((entry) => entry.marketId === detailMarket.id) : [];
+  // Real submissions win; the demo state only fills in when there are none, so
+  // placing an entry from the slip still shows your own entry.
+  const submittedMentionEntries = detailMarket ? mentionEntries.filter((entry) => entry.marketId === detailMarket.id) : [];
+  const detailMentionEntries = detailMarket && submittedMentionEntries.length === 0
+    ? demoMentionEntries(detailMarket, mentionEntryDemoState)
+    : submittedMentionEntries;
   const tradeMultiplier = detailTradeLegs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
   const slipGame = GAMES.find((game) => game.id === slip[0]?.gameId);
   const slipMultiplier = multiplierFor(slip);
@@ -3796,7 +3920,7 @@ export default function Home() {
             <iframe className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"} src={`/portfolio/index.html?embed&phase=${demoPhase}`} title="Portfolio" />
           )
         ) : activePage === "Settings" ? (
-          <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} />
+          <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
         ) : <>
         {!activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Keep the standalone market switcher hidden while NFL is the only
@@ -3881,7 +4005,7 @@ export default function Home() {
                 ticket to build. The column carries whatever is still useful: any
                 standing entries, with the chat stacked underneath them. */}
             {sportsDetailChatInAside ? <aside className="sportsDetailSlip desktopSlip sportsDetailSlip--stack" aria-label={sportsDemoEntryState !== "none" ? "Entries and chat" : "Chat"}>
-              {sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} entries={sportsEntriesFor(sportsDetailGame, slip, stake, slipMultiplier, payout, sportsDemoGameState === "final" ? "won" : undefined, sportsDemoEntryState === "multiple")} />}
+              {sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} entries={sportsEntriesFor(sportsDetailGame, slip, stake, slipMultiplier, payout, sportsStateEntryOutcome(sportsDemoGameState), sportsDemoEntryState === "multiple")} />}
               <EventChat authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} hideHeading />
             </aside> : <aside className="sportsDetailSlip desktopSlip" aria-label={isLoggedOut && sportsDemoGameState !== "pregame" ? "Sign up" : "Slip"}>
               {isLoggedOut && sportsDemoGameState !== "pregame" ? <LoggedOutSportsRail gameState={sportsDemoGameState} onAuth={() => selectSportsDemoAuthState("logged-in")} /> : <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={displayedSlipMultiplier} payout={displayedPayout} submitted={submitted} authState={sportsDemoAuthState} demoState={slipDemoState} onAuth={() => selectSportsDemoAuthState("logged-in")} onSubmit={submitSportsEntry} />}
@@ -3993,10 +4117,14 @@ export default function Home() {
         </button>
       )}
 
-      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileSlipOpen(true)} aria-label="Open slip">
+      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slip.length} ${slip.length === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"}>
         <span className="mobileSlipCount"><SlipCountTicker count={slip.length} /></span>
-        <span><strong>{`${formatMultiplier(displayedSlipMultiplier, 1)} combo`}</strong><small>{`$${stake} pays $${displayedPayout.toFixed(2)}`}</small></span>
+        {slipDemoState === "repricing"
+          ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
+          : <span><strong>{slip.length === 1 ? "Pick" : "Picks"}</strong><small>{`$${stake} pays $${displayedPayout.toFixed(2)}`}</small></span>}
         <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
+        {slipDemoState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
+        {slipDemoState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
       </button>}
 
       {mobileSlipOpen && (
@@ -4039,12 +4167,12 @@ export default function Home() {
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} />}
 
-      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} mentionCallState={mentionDemoCallState} xLinkState={xLinkState} featuredContestSet={featuredContestSet} showContestVariants={activePage === "Contests"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onMentionCallState={setMentionDemoCallState} onXLinkState={setXLinkState} onFeaturedContestSet={setFeaturedContestSet} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
+      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onMentionCallState={setMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
       {detailMarket && detailTradeLegs.length > 0 && !(displayedDetailMarket?.category === "Mention" && displayedDetailMarket.lifecycle !== "scheduled") && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
           <span className="mobileSlipCount"><SlipCountTicker count={detailTradeLegs.length} /></span>
-          <span><strong>{`${formatMultiplier(tradeMultiplier, 1)} combo`}</strong><small>{`$${tradeStake} pays $${(tradeStake * tradeMultiplier).toFixed(2)}`}</small></span>
+          <span><strong>{detailTradeLegs.length === 1 ? "Pick" : "Picks"}</strong><small>{`$${tradeStake} pays $${(tradeStake * tradeMultiplier).toFixed(2)}`}</small></span>
           <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
         </button>
       )}
@@ -4466,7 +4594,9 @@ const SHARE_REFERRAL = "LS-7K2P";
     cardRef to the capture target, then download / copy / post the rasterized
     PNG. html-to-image is loaded from the document, so every handler degrades to
     a toast when it is unavailable. */
-function useShareCard(selections: Selection[], stake: number, payout: number, game?: Game) {
+// Takes a pick count rather than the selections themselves: the Mention slip
+// carries a different leg shape and only the count reaches the share copy.
+function useShareCard(pickCount: number, stake: number, payout: number, game?: Game) {
   const [toast, setToast] = useState("");
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -4512,12 +4642,51 @@ function useShareCard(selections: Selection[], stake: number, payout: number, ga
     }
     setToast("Image copied. Paste it into your post");
     const matchup = game ? `${game.home.abbr} @ ${game.away.abbr} ` : "";
-    const text = encodeURIComponent(`${selections.length}-pick ${matchup}combo locked in on @longshot. $${stake.toFixed(2)} to win $${payout.toFixed(2)}. Some shots are worth taking →`);
+    const text = encodeURIComponent(`${pickCount}-pick ${matchup}combo locked in on @longshot. $${stake.toFixed(2)} to win $${payout.toFixed(2)}. Some shots are worth taking →`);
     const url = encodeURIComponent(`https://longshot.bet/r/${SHARE_REFERRAL}`);
     window.open(`https://x.com/intent/post?text=${text}&url=${url}`, "_blank", "noopener,noreferrer");
-  }, [makeBlob, selections.length, stake, payout, game]);
+  }, [makeBlob, pickCount, stake, payout, game]);
 
   return { cardRef, toast, setToast, download, copyLink, postX };
+}
+
+/** The submitted state for every slip. Sports and Mention entries settle the
+    same way, so they confirm the same way: one mark, the same three figures,
+    the same share row. Callers differ only in the shell class they sit in. */
+function SlipSuccessState({ stake, multiplier, payout, share, onDone, className = "slip" }: {
+  stake: number;
+  multiplier: number;
+  payout: number;
+  share: ReturnType<typeof useShareCard>;
+  onDone: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={`${className} slip--success`} data-token-inspector-label="Slip success state" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; CTA: --color-action-primary-bg">
+      <span className="slipSuccess__check" aria-hidden="true"><img src="/assets/icons/CheckFat.svg" alt="" /></span>
+      <h2>Submitted</h2>
+      <div className="slipSuccess__details">
+        <div><span>Wager</span><span>{formatEntryAmount(stake)}</span></div>
+        <div><span>Multiplier</span><span>{formatMultiplier(multiplier)}</span></div>
+        <div><span>To win</span><span>{formatEntryAmount(payout)}</span></div>
+      </div>
+      <div className="slipSuccess__share">
+        <p>Share your entry</p>
+        <div>
+          <button type="button" onClick={() => void share.copyLink()}><span className="slipSuccess__disc"><img src="/assets/icons/Link.svg" alt="" /></span>Copy link</button>
+          <button type="button" onClick={() => void share.download()}><span className="slipSuccess__disc"><img src="/assets/icons/DownloadSimple.svg" alt="" /></span>Download</button>
+          <button type="button" onClick={() => void share.postX()}><span className="slipSuccess__disc"><img src="/assets/icons/XLogo.svg" alt="" /></span>Post on X</button>
+        </div>
+      </div>
+      <button className="primaryButton" onClick={onDone}>Done</button>
+      {/* Off-screen 1200×675 capture target — laid out rather than hidden so
+          html-to-image can rasterize it. */}
+      <div className="slipShareCapture" aria-hidden="true">
+        <div className="slipShareCard" ref={share.cardRef}><span>Share card</span></div>
+      </div>
+      <SlipToast message={share.toast} onDone={() => share.setToast("")} />
+    </div>
+  );
 }
 
 // The wallet and crypto sheets both dismiss from the grab handle. Keep the
@@ -4773,7 +4942,29 @@ function Slip({
   const [swipeEnabled, setSwipeEnabled] = useState(false);
   const [openLegId, setOpenLegId] = useState<string | null>(null);
   const [hintLegId, setHintLegId] = useState<string | null>(null);
+  const slipLegsRef = useRef<HTMLDivElement | null>(null);
+  const [legListEdges, setLegListEdges] = useState({ above: false, below: false });
   const hintPlayedRef = useRef(false);
+  const updateSlipLegFade = useCallback(() => {
+    const list = slipLegsRef.current;
+    if (!list) return;
+    const next = {
+      above: list.scrollTop > 2,
+      below: list.scrollTop + list.clientHeight < list.scrollHeight - 2,
+    };
+    setLegListEdges((current) => current.above === next.above && current.below === next.below ? current : next);
+  }, []);
+  /* Fades are directional continuation cues: one appears only when legs are
+     hidden above, the other only when legs remain below. */
+  useLayoutEffect(() => {
+    const list = slipLegsRef.current;
+    if (!list) return undefined;
+    updateSlipLegFade();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(updateSlipLegFade);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [renderedSelections.length, updateSlipLegFade]);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 720px) and (pointer: coarse)");
     const sync = () => setSwipeEnabled(query.matches);
@@ -4791,7 +4982,7 @@ function Slip({
     const stop = window.setTimeout(() => setHintLegId(null), SLIP_HINT_DELAY_MS + SLIP_HINT_PLAY_MS);
     return () => { window.clearTimeout(start); window.clearTimeout(stop); };
   }, [swipeEnabled, firstLegId]);
-  const { cardRef, toast, setToast, download, copyLink, postX } = useShareCard(selections, stake, payout, game);
+  const share = useShareCard(selections.length, stake, payout, game);
   useEffect(() => {
     const previous = renderedSelectionsRef.current;
     const nextIds = new Set(selections.map((selection) => selection.id));
@@ -4822,32 +5013,7 @@ function Slip({
   }, []);
 
   if (submitted) {
-    return (
-      <div className="slip slip--success" data-token-inspector-label="Slip success state" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; CTA: --color-action-primary-bg">
-        <span className="slipSuccess__check" aria-hidden="true"><img src="/assets/icons/CheckFat.svg" alt="" /></span>
-        <h2>Submitted</h2>
-        <div className="slipSuccess__details">
-          <div><span>Wager</span><span>${stake.toFixed(2)}</span></div>
-          <div><span>Multiplier</span><span>{formatMultiplier(multiplier)}</span></div>
-          <div><span>To win</span><span>${payout.toFixed(2)}</span></div>
-        </div>
-        <div className="slipSuccess__share">
-          <p>Share your entry</p>
-          <div>
-            <button type="button" onClick={() => void copyLink()}><span className="slipSuccess__disc"><img src="/assets/icons/Link.svg" alt="" /></span>Copy link</button>
-            <button type="button" onClick={() => void download()}><span className="slipSuccess__disc"><img src="/assets/icons/DownloadSimple.svg" alt="" /></span>Download</button>
-            <button type="button" onClick={() => void postX()}><span className="slipSuccess__disc"><img src="/assets/icons/XLogo.svg" alt="" /></span>Post on X</button>
-          </div>
-        </div>
-        <button className="primaryButton" onClick={onClear}>Done</button>
-        {/* Off-screen 1200×675 capture target — laid out rather than hidden so
-            html-to-image can rasterize it. */}
-        <div className="slipShareCapture" aria-hidden="true">
-          <div className="slipShareCard" ref={cardRef}><span>Share card</span></div>
-        </div>
-        <SlipToast message={toast} onDone={() => setToast("")} />
-      </div>
-    );
+    return <SlipSuccessState stake={stake} multiplier={multiplier} payout={payout} share={share} onDone={onClear} />;
   }
   const selectedIds = new Set(selections.map((selection) => selection.id));
   // The pair that actually clashes, so the conflict message can name both picks
@@ -4945,7 +5111,7 @@ function Slip({
               <span><strong>{game.home.abbr} @ {game.away.abbr}</strong><small>{shortDay(game.day)} • {shortTime(game.time)}</small></span>
             </div>
           )}
-          <div className="slipLegs">
+          <div ref={slipLegsRef} className={`slipLegs${legListEdges.above ? " slipLegs--fade-top" : ""}${legListEdges.below ? " slipLegs--fade-bottom" : ""}`} onScroll={updateSlipLegFade}>
             {renderedSelections.map((selection) => {
               const isAffected = affectedSelection?.id === selection.id;
               // The message says "remove it above", so the leg it points at is
@@ -5819,7 +5985,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onSelect, sele
   );
 }
 
-function SettingsProfileCard({ displayName, handle, avatar, xAccount, saved, saveDisabled, onDisplayNameChange, onHandleChange, onConnectX, onSave }: { displayName: string; handle: string; avatar?: string; xAccount?: typeof LINKED_X_ACCOUNT | null; saved: boolean; saveDisabled: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onConnectX?: () => void; onSave: () => void }) {
+function SettingsProfileCard({ displayName, handle, avatar, saved, saveDisabled, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; saved: boolean; saveDisabled: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
   const [handleDraft, setHandleDraft] = useState(handle);
   const [isEditingHandle, setIsEditingHandle] = useState(false);
   const normalizedHandle = handleDraft.trim().replace(/^@/, "");
@@ -5833,10 +5999,9 @@ function SettingsProfileCard({ displayName, handle, avatar, xAccount, saved, sav
   };
   return (
     <div className="settingsProfileCard">
-      <button type="button" className="settingsAvatar" aria-label="Change profile picture">
+      <div className="settingsAvatar" aria-hidden="true">
         {avatar ? <img src={avatar} alt="" /> : <span className="settingsAvatar__fallback">G</span>}
-        <span className="settingsAvatar__edit">Edit</span>
-      </button>
+      </div>
       <div className="settingsProfileFields">
         <label className="settingsField">
           <span>Display name <small>{displayName.length}/50</small></span>
@@ -5855,28 +6020,68 @@ function SettingsProfileCard({ displayName, handle, avatar, xAccount, saved, sav
           <span className="settingsStatus" role="status">{saved ? "Changes saved" : ""}</span>
           {!saveDisabled && <button type="button" className="settingsPrimaryButton" onClick={onSave}>Save changes</button>}
         </div>}
-        <SettingsConnectedAccountRow handle={xAccount?.handle ?? handle} connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
       </div>
     </div>
   );
 }
 
 function SettingsConnectedAccountRow({ handle, connected, busy, onToggle }: { handle: string; connected: boolean; busy: boolean; onToggle: () => void }) {
+  const icon = <span className="settingsRowIcon settingsRowIcon--x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg></span>;
+  if (connected) {
+    return (
+      <div className="settingsField">
+        <span>Linked X account</span>
+        <strong className="settingsStaticText">@{handle}</strong>
+      </div>
+    );
+  }
   return (
     <div className="settingsPreferenceRow">
-      <span className="settingsRowIcon settingsRowIcon--x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg></span>
-      <span className="settingsRowCopy"><strong>{connected ? `@${handle}` : "Claim your X handle"}</strong><small>{connected ? "Your X handle and profile picture are now used across Longshot." : "Connect X to claim your handle and use your custom profile picture across Longshot."}</small></span>
-      {!connected && <button type="button" className="settingsSecondaryButton" disabled={busy} onClick={onToggle}>{busy ? "Connecting…" : "Connect X"}</button>}
+      {icon}
+      <span className="settingsRowCopy"><strong>Claim your X handle</strong><small>Connect X to claim your handle and use your custom profile picture across Longshot.</small></span>
+      <button type="button" className="settingsSecondaryButton" disabled={busy} onClick={onToggle}>{busy ? "Connecting…" : "Connect X"}</button>
     </div>
   );
 }
 
-function SettingsNotificationRow({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
+// Push permission is one-way: once the browser prompt is declined it never
+// shows again, and on iOS the API only exists once the app is installed to the
+// Home Screen. Both dead ends need their own copy — a switch that silently
+// snaps back reads as a bug.
+//
+// `standalone` is the real `window.matchMedia("(display-mode: standalone)")`
+// signal. It decides where a blocked user has to go to undo it: an installed
+// app has no browser UI, so the permission lives in OS settings instead.
+type NotificationStatus = "default" | "granted" | "denied" | "install";
+
+type NotificationDemoState = "default" | "granted" | "denied-browser" | "denied-app" | "install";
+
+const NOTIFICATION_DEMO_STATES: Record<NotificationDemoState, { status: NotificationStatus; standalone: boolean; label: string; summary: string }> = {
+  default: { status: "default", standalone: false, label: "Off — not asked yet", summary: "The switch triggers the browser permission prompt. You only get one shot at it." },
+  granted: { status: "granted", standalone: false, label: "On", summary: "Permission is granted, so the switch genuinely controls the push subscription." },
+  "denied-browser": { status: "denied", standalone: false, label: "Blocked — browser tab", summary: "Declined in a browser tab, so the site permission is undone from the browser's own settings." },
+  "denied-app": { status: "denied", standalone: true, label: "Blocked — installed app", summary: "Declined inside the installed app. There is no browser UI here, so the fix lives in OS notification settings." },
+  install: { status: "install", standalone: false, label: "iOS, not installed", summary: "iOS Safari has no push API until the app is on the Home Screen, so there is nothing to toggle yet." },
+};
+
+function SettingsNotificationRow({ status, standalone = false, onToggle }: { status: NotificationStatus; standalone?: boolean; onToggle: () => void }) {
+  const enabled = status === "granted";
+  const copy = status === "install"
+    ? "Add Longshot to your Home Screen to turn on notifications."
+    : status === "denied"
+      ? standalone
+        ? "Notifications are blocked. Turn them back on in your device settings."
+        : "Notifications are blocked. Turn them back on in your browser settings."
+      : enabled
+        ? "Updates are sent to this device."
+        : "Get entry, market, and account updates on this device.";
   return (
     <div className="settingsPreferenceRow">
       <span className="settingsRowIcon" style={{ WebkitMaskImage: "url(/assets/icons/Notification.svg)", maskImage: "url(/assets/icons/Notification.svg)" }} aria-hidden="true" />
-      <span className="settingsRowCopy"><strong>Push notifications</strong><small>{enabled ? "Updates are sent to this device." : "Get entry, market, and account updates on this device."}</small></span>
-      <button type="button" role="switch" aria-checked={enabled} className={enabled ? "settingsSwitch settingsSwitch--on" : "settingsSwitch"} onClick={onToggle}><span /></button>
+      <span className="settingsRowCopy"><strong>Push notifications</strong><small>{copy}</small></span>
+      {status === "install"
+        ? <span className="settingsInstallHint"><img src="/assets/icons/ShareFat.svg" alt="" /><span>Share → Add to Home Screen</span></span>
+        : <button type="button" role="switch" aria-checked={enabled} disabled={status === "denied"} className={enabled ? "settingsSwitch settingsSwitch--on" : "settingsSwitch"} onClick={onToggle}><span /></button>}
     </div>
   );
 }
@@ -5898,7 +6103,7 @@ function SettingsAccountField({ variant, copied = false, onCopy }: { variant: "e
       <span>{isAddress ? "Wallet address" : "Email address"}</span>
       {isAddress ? <div className="settingsReadout settingsReadout--readonly">
         <strong>0x195e96dF49Dc9E57cc9d60Ef842f6933Aa065eD3</strong>
-        <button type="button" className="settingsCopyButton" aria-label="Copy wallet address" onClick={onCopy}><img src={copied ? "/assets/icons/Check.svg" : "/assets/icons/CopySimple.svg"} alt="" /><span>{copied ? "Copied" : "Copy"}</span></button>
+        <button type="button" className="settingsCopyButton" aria-label={copied ? "Wallet address copied" : "Copy wallet address"} onClick={onCopy}><img src={copied ? "/assets/icons/Check.svg" : "/assets/icons/CopySimple.svg"} alt="" /></button>
       </div> : <strong className="settingsStaticText">kia@longshot.xyz</strong>}
     </div>
   );
@@ -5915,11 +6120,11 @@ function SettingsHandleDialog({ value, onChange, onCancel, onSave }: { value: st
   );
 }
 
-function SettingsPage({ xAccount, onConnectX }: { xAccount: typeof LINKED_X_ACCOUNT | null; onConnectX: () => void }) {
+function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccount: typeof LINKED_X_ACCOUNT | null; onConnectX: () => void; pushState: NotificationDemoState; onPushState: (state: NotificationDemoState) => void }) {
+  const push = NOTIFICATION_DEMO_STATES[pushState];
   const [displayName, setDisplayName] = useState("gambloor");
   const [savedDisplayName, setSavedDisplayName] = useState("gambloor");
   const [handle, setHandle] = useState("gambloor");
-  const [pushEnabled, setPushEnabled] = useState(false);
   const [anonymousMode, setAnonymousMode] = useState(false);
   const [walletCopied, setWalletCopied] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -5938,13 +6143,13 @@ function SettingsPage({ xAccount, onConnectX }: { xAccount: typeof LINKED_X_ACCO
       <h1 className="srOnly">Settings</h1>
 
       <section className="settingsSection" aria-labelledby="settings-profile-title">
-        <div className="settingsSection__heading"><h2 id="settings-profile-title">Profile</h2><p>Claim your handle and use your custom profile picture across Longshot.</p></div>
-        <SettingsProfileCard displayName={displayName} handle={handle} avatar={xAccount?.avatar} xAccount={xAccount} saved={saved} saveDisabled={!dirty || !displayName.trim()} onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }} onHandleChange={setHandle} onConnectX={onConnectX} onSave={saveProfile} />
+        <div className="settingsSection__heading"><h2 id="settings-profile-title">Profile</h2></div>
+        <SettingsProfileCard displayName={displayName} handle={handle} avatar={xAccount?.avatar} saved={saved} saveDisabled={!dirty || !displayName.trim()} onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }} onHandleChange={setHandle} onSave={saveProfile} />
       </section>
 
       <section className="settingsSection" aria-labelledby="settings-notifications-title">
         <div className="settingsSection__heading"><h2 id="settings-notifications-title">Notifications</h2></div>
-        <SettingsNotificationRow enabled={pushEnabled} onToggle={() => setPushEnabled((value) => !value)} />
+        <SettingsNotificationRow status={push.status} standalone={push.standalone} onToggle={() => onPushState(pushState === "granted" ? "default" : "granted")} />
       </section>
 
       <section className="settingsSection" aria-labelledby="settings-trading-title">
@@ -5961,6 +6166,7 @@ function SettingsPage({ xAccount, onConnectX }: { xAccount: typeof LINKED_X_ACCO
             setWalletCopied(true);
             window.setTimeout(() => setWalletCopied(false), 1800);
           }} />
+          <SettingsConnectedAccountRow handle={xAccount?.handle ?? handle} connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
         </div>
       </section>
 
@@ -6239,7 +6445,7 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
         <span className="sectionArrowLink">More {league} <LibraryIcon name="ArrowRight" /></span>
       </button>
       <div className={gridClassName}>
-        {parlay && <HomeComboCard prebuilt={parlay} onAdd={onAddPrebuilt} showTopMultiplier={featuredGames.length === 1} />}
+        {parlay && <HomeComboCard prebuilt={parlay} selected={selected} onAdd={onAddPrebuilt} showTopMultiplier={featuredGames.length === 1} />}
         <div className={matchupRailClassName} aria-label={`${league} matchups`}>
           {featuredGames.map((game) => <HomeMatchupCard key={game.id} game={game} onOpenGame={onOpenGame} onSelect={onSelect} selected={selected} />)}
         </div>
@@ -6383,9 +6589,75 @@ function DetailIdentity({ market }: { market: DetailMarket }) {
   return <span className={`detailIdentity detailIdentity--${market.category.toLowerCase()}`}>{market.category === "Mention" ? "“”" : "•••"}</span>;
 }
 
+// Collection rows identify the event being tracked; the full prediction prompt
+// belongs to the detail page, where the terms and resolution rules are visible.
+function mentionEventLabel(market: DetailMarket) {
+  const earningsCall = market.topic.match(/^(.+?)(?:\s+Q\d\s+\d{4})?\s+earnings call$/i);
+  return earningsCall ? `${earningsCall[1]} earnings call` : market.topic;
+}
+
+/** Only the part of the topic the title drops — the quarter. Printing the whole
+    topic under the title repeats the company and "earnings call" verbatim. */
+function mentionEventQualifier(market: DetailMarket) {
+  const earningsCall = market.topic.match(/^(.+?)(\s+Q\d\s+\d{4})?\s+earnings call$/i);
+  return earningsCall?.[2]?.trim() ?? "";
+}
+
 function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: DetailMarket; onOpen: () => void; onPick?: (contractId: string) => void }) {
-  const desktopOverflowCount = market.contracts.length - 5;
-  const mobileOverflowCount = market.contracts.length - 3;
+  const optionsRef = useRef<HTMLDivElement | null>(null);
+  const [visibleCount, setVisibleCount] = useState(market.contracts.length);
+
+  // Chip widths vary with the term ("PJM" against "Crane Clean Energy Center"),
+  // so a fixed slice cannot promise two rows at every card width. Trim what is
+  // actually rendered, one chip at a time, until it fits. Measuring the full
+  // set once and predicting the cut was wrong at load: the first measurement
+  // runs on fallback metrics, and the webfont swap widens every chip after it.
+  // Safety net only, and shrink-only so it always terminates. The prediction
+  // below is what picks the count; this catches the case where adding the
+  // "+N more" control is what tips the last row over.
+  useLayoutEffect(() => {
+    const container = optionsRef.current;
+    if (!container) return;
+    const shown = Array.from(container.children).filter((child) => !(child as HTMLElement).hasAttribute("hidden")) as HTMLElement[];
+    if (shown.length === 0) return;
+    if (new Set(shown.map((child) => child.offsetTop)).size > 2 && visibleCount > 1) setVisibleCount(visibleCount - 1);
+  });
+
+  // Predict the count from the full set laid out at the current width, and
+  // redo it whenever that changes. Measuring once on mount is not enough: the
+  // first pass runs on fallback font metrics and the webfont swap widens every
+  // chip afterwards.
+  useEffect(() => {
+    const container = optionsRef.current;
+    if (!container) return undefined;
+    const reset = () => {
+      const chips = Array.from(container.querySelectorAll<HTMLElement>(".mentionCollectionCard__option"));
+      if (chips.length === 0) return;
+      // Lay the full set out to read its natural wrap. React owns this
+      // attribute on the next render, so the write is only ever transient.
+      chips.forEach((chip) => chip.removeAttribute("hidden"));
+      const tops = chips.map((chip) => chip.offsetTop);
+      const rows = Array.from(new Set(tops)).sort((a, b) => a - b);
+      setVisibleCount(rows.length <= 2 ? chips.length : tops.filter((top) => top < rows[2]).length);
+    };
+    reset();
+    document.fonts?.ready.then(reset).catch(() => {});
+    if (typeof ResizeObserver === "undefined") return undefined;
+    // Width only. Re-opening the set changes the container's height, and an
+    // unguarded observer would re-fire on that forever — a ResizeObserver loop
+    // pegs the main thread, and clicks stop landing.
+    let lastWidth = Math.round(container.getBoundingClientRect().width);
+    const observer = new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width === lastWidth) return;
+      lastWidth = width;
+      reset();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [market.contracts.length]);
+
+  const overflowCount = market.contracts.length - visibleCount;
   return (
     <article className="mentionCollectionCard">
       <button type="button" className="mentionCollectionCard__open" onClick={onOpen}>
@@ -6393,16 +6665,15 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
           <DetailIdentity market={market} />
           <span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span>
         </span>
-        <span className="mentionCollectionCard__copy"><strong>{market.title}</strong><small>{market.topic} • {market.closes}</small></span>
+        <span className="mentionCollectionCard__copy"><strong>{mentionEventLabel(market)}</strong><small>{[mentionEventQualifier(market), market.closes].filter(Boolean).join(" • ")}</small></span>
       </button>
-      <div className="mentionCollectionCard__options">
-        {market.contracts.map((contract) => (
-          <button type="button" className="mentionCollectionCard__option" key={contract.id} onClick={() => onPick(contract.id)}>
-            {contract.label.split(/\s+(or)\s+/i).map((part, index) => <span className={part.toLowerCase() === "or" ? "mentionCollectionCard__or" : undefined} key={`${contract.id}-${index}`}>{part}</span>)}
+      <div className="mentionCollectionCard__options" ref={optionsRef}>
+        {market.contracts.map((contract, index) => (
+          <button type="button" className="mentionCollectionCard__option" hidden={index >= visibleCount} key={contract.id} onClick={() => onPick(contract.id)}>
+            {contract.label.split(/\s+(or)\s+/i).map((part, partIndex) => <span className={part.toLowerCase() === "or" ? "mentionCollectionCard__or" : undefined} key={`${contract.id}-${partIndex}`}>{part}</span>)}
           </button>
         ))}
-        {desktopOverflowCount > 0 && <button type="button" className="mentionCollectionCard__more mentionCollectionCard__more--desktop" onClick={onOpen}>+{desktopOverflowCount} more</button>}
-        {mobileOverflowCount > 0 && <button type="button" className="mentionCollectionCard__more mentionCollectionCard__more--mobile" onClick={onOpen}>+{mobileOverflowCount} more</button>}
+        {overflowCount > 0 && <button type="button" className="mentionCollectionCard__more" onClick={onOpen}>+{overflowCount} more</button>}
       </div>
     </article>
   );
@@ -6483,21 +6754,28 @@ function buildSportsFinalProbabilityHistory(gameId: string, pregameAwayChance: n
 }
 
 type DemoGameScores = { homeScore: number; awayScore: number };
+type DemoScoreBumps = { key: string; home: number; away: number; step: number };
+const freshDemoScoreBumps = (key: string): DemoScoreBumps => ({ key, home: 0, away: 0, step: 0 });
 
 function useDemoGameScores(game: Game, gameState: SportsDemoGameState): DemoGameScores {
   const isLive = gameState === "live";
-  const isFinal = gameState === "final";
+  const isFinal = sportsStateHasFinalScore(gameState);
   const live = liveGameState(game);
   const final = finalGameState(game);
   // Demo simulation: a shared score source keeps every live presentation of a
   // game (scoreboard, probability chart, and labels) on the same beat.
-  const [scoreBumps, setScoreBumps] = useState({ home: 0, away: 0, step: 0 });
+  const simulationKey = `${game.id}:${gameState}`;
+  const freshScoreBumps = freshDemoScoreBumps(simulationKey);
+  const [storedScoreBumps, setScoreBumps] = useState(freshScoreBumps);
+  const scoreBumps = storedScoreBumps.key === simulationKey ? storedScoreBumps : freshScoreBumps;
+
+  // Reset scenario-owned animation state during reconciliation rather than in
+  // an effect. React rerenders this component before committing, so switching
+  // Live → Final → Live cannot expose the previous run for a frame.
+  if (storedScoreBumps.key !== simulationKey) setScoreBumps(freshScoreBumps);
 
   useEffect(() => {
-    if (!isLive) {
-      setScoreBumps({ home: 0, away: 0, step: 0 });
-      return undefined;
-    }
+    if (!isLive) return undefined;
     /* The drive stops at the game's own final score. Left uncapped it added a
        field goal or a touchdown every nine seconds forever, so a page open for
        ten minutes showed a 137-point NFL game - three digits in a scoreboard
@@ -6507,21 +6785,28 @@ function useDemoGameScores(game: Game, gameState: SportsDemoGameState): DemoGame
     const ceiling = { home: final.homeScore - live.homeScore, away: final.awayScore - live.awayScore };
     const id = window.setInterval(() => {
       setScoreBumps((current) => {
-        if (current.home >= ceiling.home && current.away >= ceiling.away) return current;
-        const step = current.step + 1;
+        const active = current.key === simulationKey ? current : freshDemoScoreBumps(simulationKey);
+        if (active.home >= ceiling.home && active.away >= ceiling.away) return active;
+        const step = active.step + 1;
         const points = step % 3 === 0 ? 7 : 3;
         const side = step % 2 === 0 ? "away" : "home";
         const other = side === "away" ? "home" : "away";
         // Whichever side still has room takes the score, so the drive does not
         // stall on a team that has already arrived.
-        const target = current[side] < ceiling[side] ? side : other;
-        return { ...current, step, [target]: Math.min(ceiling[target], current[target] + points) };
+        const target = active[side] < ceiling[side] ? side : other;
+        return { ...active, step, [target]: Math.min(ceiling[target], active[target] + points) };
       });
     }, 9000);
     return () => window.clearInterval(id);
-  }, [game.id, isLive]);
+  }, [final.awayScore, final.homeScore, isLive, live.awayScore, live.homeScore, simulationKey]);
 
-  if (isFinal) return { homeScore: final.homeScore, awayScore: final.awayScore };
+  if (isFinal) {
+    // The correction specimen deliberately changes one official point so the
+    // scoreboard and the affected Portfolio entry have a visible before/after.
+    return gameState === "stat-correction"
+      ? { homeScore: final.homeScore, awayScore: Math.max(0, final.awayScore - 1) }
+      : { homeScore: final.homeScore, awayScore: final.awayScore };
+  }
   return { homeScore: live.homeScore + scoreBumps.home, awayScore: live.awayScore + scoreBumps.away };
 }
 
@@ -6549,8 +6834,9 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const introDoneRef = useRef(false);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const isLive = gameState === "live";
-  const isFinal = gameState === "final";
+  const isLive = sportsStateHasLiveScore(gameState);
+  const isFinal = sportsStateHasFinalScore(gameState);
+  const pulseEndpoints = gameState === "pregame" || gameState === "live";
   const moneyline = game.selections.filter((selection) => selection.group === "moneyline");
   const awayPrice = moneyline.find((selection) => selection.team === game.away.abbr)?.multiplier ?? 2;
   const homePrice = moneyline.find((selection) => selection.team === game.home.abbr)?.multiplier ?? 2;
@@ -6600,7 +6886,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
       const left = 8;
       // Every state reserves a right gutter so endpoint labels sit beyond the
       // dot instead of overlapping the probability line.
-      const right = gameState === "final" ? 92 : 78;
+      const right = isFinal ? 92 : 78;
       const top = 8;
       const bottom = 8;
       const width = Math.max(1, bounds.width - left - right);
@@ -6664,13 +6950,13 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
       }
       finalRows.forEach(({ team, chance, pointY, displayY }) => {
         const endX = left + width;
-        const swell = ringSwell(time);
+        const swell = pulseEndpoints ? ringSwell(time) : 0;
         context.fillStyle = team.chartColor;
         context.globalAlpha = endAlpha;
         context.beginPath();
         context.arc(endX, pointY, 5, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha = endAlpha * ringAlpha(swell);
+        context.globalAlpha = pulseEndpoints ? endAlpha * ringAlpha(swell) : 0;
         context.beginPath();
         context.arc(endX, pointY, ringRadius(swell), 0, Math.PI * 2);
         context.fill();
@@ -6766,7 +7052,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
       };
       raf = requestAnimationFrame(step);
     };
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || !pulseEndpoints) {
       introDoneRef.current = true;
       draw(1);
     } else if (introDoneRef.current || hoverIndex !== null) {
@@ -6792,7 +7078,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
     const observer = new ResizeObserver(() => draw(1, lastFrame === -Infinity ? 0 : lastFrame));
     observer.observe(canvas);
     return () => { observer.disconnect(); if (raf) cancelAnimationFrame(raf); };
-  }, [series, hoverIndex]);
+  }, [series, hoverIndex, pulseEndpoints]);
 
   return (
     <section className={`sportsProbabilityChart sportsProbabilityChart--${gameState}`} aria-label={`${game.home.abbr} win probability`}>
@@ -6828,7 +7114,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
   );
 }
 
-function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: number; label: string }) {
+function OddsLineChart({ marketId, chance, label, pulseEndpoints = true }: { marketId: string; chance: number; label: string; pulseEndpoints?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const history = useMemo(() => buildOddsHistory(marketId, chance), [marketId, chance]);
 
@@ -6884,12 +7170,12 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
       context.stroke();
 
       const endY = padding + height * (1 - chance / 100);
-      const swell = ringSwell(time);
+      const swell = pulseEndpoints ? ringSwell(time) : 0;
       context.fillStyle = line;
       context.beginPath();
       context.arc(padding + width, endY, 4.5, 0, Math.PI * 2);
       context.fill();
-      context.globalAlpha = ringAlpha(swell);
+      context.globalAlpha = pulseEndpoints ? ringAlpha(swell) : 0;
       context.beginPath();
       context.arc(padding + width, endY, ringRadius(swell), 0, Math.PI * 2);
       context.fill();
@@ -6897,7 +7183,7 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
     };
     let raf = 0;
     let lastFrame = -Infinity;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !pulseEndpoints) {
       draw();
     } else {
       const step = (time: number) => {
@@ -6911,7 +7197,7 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
     const observer = new ResizeObserver(() => draw(lastFrame === -Infinity ? 0 : lastFrame));
     observer.observe(canvas);
     return () => { observer.disconnect(); if (raf) cancelAnimationFrame(raf); };
-  }, [history, chance]);
+  }, [history, chance, pulseEndpoints]);
 
   return (
     <section className="oddsLineChart" aria-label={`${label} odds history`}>
@@ -6934,7 +7220,7 @@ function OddsLineChart({ marketId, chance, label }: { marketId: string; chance: 
 // from the neutral text tokens used elsewhere in the UI.
 const MULTI_LINE_COLORS = ["#56b4e9", "#d55e00", "#009e73", "#e69f00", "#cc79a7"];
 
-function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marketId: string; contracts: BinaryContract[]; highlightId?: string | null }) {
+function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndpoints = true }: { marketId: string; contracts: BinaryContract[]; highlightId?: string | null; pulseEndpoints?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [legendHighlightId, setLegendHighlightId] = useState<string | null>(null);
@@ -6978,9 +7264,13 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marke
       // A full 0–100% range makes high-probability outcomes stack at the top
       // of a tall panel. Give the current data a little breathing room instead
       // so its movement is readable without clipping the endpoints.
-      const valuePadding = Math.max(4, (high - low) * 0.25);
-      const domainMin = Math.max(0, Math.floor((low - valuePadding) / 5) * 5);
-      const domainMax = Math.min(100, Math.ceil((high + valuePadding) / 5) * 5);
+      //
+      // Keep the padding small and snap to 2, not 5: a wide pad rounded out to
+      // the next 5 spends most of a short panel on empty domain, and clamping
+      // the top at 100 pushes the whole band down off-centre.
+      const valuePadding = Math.max(2, (high - low) * 0.12);
+      const domainMin = Math.max(0, Math.floor((low - valuePadding) / 2) * 2);
+      const domainMax = Math.min(100, Math.ceil((high + valuePadding) / 2) * 2);
       const domainRange = Math.max(1, domainMax - domainMin);
       const valueToY = (value: number) => padding + height * (1 - (value - domainMin) / domainRange);
 
@@ -7017,12 +7307,12 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marke
         context.stroke();
         context.shadowBlur = 0;
         const endY = valueToY(contract.chance);
-        const swell = ringSwell(time);
+        const swell = pulseEndpoints ? ringSwell(time) : 0;
         context.fillStyle = color;
         context.beginPath();
         context.arc(padding + width, endY, isHighlighted ? 5 : 4.5, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha *= ringAlpha(swell);
+        context.globalAlpha *= pulseEndpoints ? ringAlpha(swell) : 0;
         context.beginPath();
         context.arc(padding + width, endY, ringRadius(swell), 0, Math.PI * 2);
         context.fill();
@@ -7094,7 +7384,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marke
     };
     let raf = 0;
     let lastFrame = -Infinity;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !pulseEndpoints) {
       draw();
     } else {
       const step = (time: number) => {
@@ -7108,7 +7398,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marke
     const observer = new ResizeObserver(() => draw(lastFrame === -Infinity ? 0 : lastFrame));
     observer.observe(canvas);
     return () => { observer.disconnect(); if (raf) cancelAnimationFrame(raf); };
-  }, [series, hoverIndex, activeHighlightId]);
+  }, [series, hoverIndex, activeHighlightId, pulseEndpoints]);
 
   return (
     <section className="oddsLineChart oddsLineChart--multi" aria-label="Outcome odds history">
@@ -7164,18 +7454,188 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null }: { marke
 
 function MarketDetailHeader({ market, demoPhase: _demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; demoPhase?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
-  const mentionStatus = market.category === "Mention" && lifecycle === "live"
-    ? <span className="detailLiveStatus" role="status"><i aria-hidden="true" />Live now <span aria-hidden="true">•</span> Earnings call in progress</span>
-    : market.category === "Mention" && lifecycle === "resolved"
-      ? "Call complete • Outcomes resolved"
-      : market.closes;
-  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2><p className={lifecycle === "live" && market.category === "Mention" ? "detailDeadline detailDeadline--live" : "detailDeadline"}>{mentionStatus}</p><p>{market.description}</p>{market.category !== "Mention" && market.lifecycle && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{lifecycle}</em>}</div></header>;
+  const isLiveMention = market.category === "Mention" && lifecycle === "live";
+  // Nothing between the title and the Live audio panel while a Mention call is
+  // running: the status line duplicates the panel's own live mark, and the
+  // description is pre-call framing ("expect updates on…") that has expired
+  // the moment the call starts.
+  const mentionStatus = market.category === "Mention" && lifecycle === "resolved"
+    ? "Call complete • Outcomes resolved"
+    : market.closes;
+  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <><p className="detailDeadline">{mentionStatus}</p><p>{market.description}</p></>}{market.category !== "Mention" && market.lifecycle && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{lifecycle}</em>}</div></header>;
 }
 
-function MarketContractRow({ market, contract, selection, onTrade, onHover }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void }) {
+// Speech is not a sine wave. Each bar gets its own duration and offset, chosen
+// so no two share a common multiple — the row never resolves into a marching
+// pattern the way a single shared duration does.
+// Enough bars to run the full width of the panel at any size; the row clips
+// from the left, the way a rolling meter does. Generated rather than typed so
+// nothing repeats on a short cycle and gives the loop away.
+const WAVEFORM_BAR_DURATIONS = [610, 970, 730, 1130, 830, 1290, 670, 1070, 790, 1190, 710, 890];
+const WAVEFORM_BARS: { peak: number; duration: number; delay: number }[] = (() => {
+  let seed = 20260807;
+  const next = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  return Array.from({ length: 72 }, (_, index) => ({
+    peak: 0.24 + next() * 0.76,
+    duration: WAVEFORM_BAR_DURATIONS[index % WAVEFORM_BAR_DURATIONS.length] + (index % 7) * 23,
+    delay: -Math.round(next() * 1400),
+  }));
+})();
+
+/** Replaces the odds chart while a Mention call is live. A price history of a
+    call still in progress is the least useful thing on the page; the call
+    itself is what settles the picks, so the audio takes that slot.
+    Transcript deferred — the waveform is the whole widget for now. */
+/** Elapsed call time. Starts from a fixed offset rather than zero so the demo
+    opens on a call already in progress instead of one that just began. */
+function useCallElapsed(active: boolean) {
+  const [seconds, setSeconds] = useState(CALL_START_OFFSET_SECONDS);
+  useEffect(() => {
+    if (!active) { setSeconds(CALL_START_OFFSET_SECONDS); return undefined; }
+    const timer = window.setInterval(() => setSeconds((current) => current + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+const CALL_START_OFFSET_SECONDS = 8 * 60 + 12;
+
+function MentionLiveAudio() {
+  // Starts off: audio that begins on its own is a hostile default, and browsers
+  // block unmuted autoplay regardless.
+  const [on, setOn] = useState(false);
+  const elapsed = useCallElapsed(true);
+  return (
+    <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
+      {/* Icon Library Timer, Fill=False. Tabular figures so the seconds tick
+          without the label shifting under them. */}
+      <span className="mentionLiveAudio__elapsed"><span className="mentionLiveAudio__icon" style={{ "--icon": "url(/assets/icons/Timer.svg)" } as CSSProperties} aria-hidden="true" /><span aria-label={`Call running for ${elapsed}`}>{elapsed}</span></span>
+      {/* Nothing while muted: a flat row of dots is a waveform of silence, which
+          is just noise next to a button that already says Unmute. */}
+      {on && <span className="mentionWaveform" aria-hidden="true">
+        {WAVEFORM_BARS.map((bar, index) => <i key={index} style={{ "--peak": bar.peak, "--bar-duration": `${bar.duration}ms`, "--bar-delay": `${bar.delay}ms` } as CSSProperties} />)}
+      </span>}
+      {/* Icon Library SpeakerHigh / SpeakerSlash, Fill=False, masked so the
+          mark takes the button's own text colour through its hover state. */}
+      <button type="button" className="mentionLiveAudio__toggle" aria-pressed={on} onClick={() => setOn((value) => !value)}>
+        <span className="mentionLiveAudio__icon" style={{ "--icon": `url(/assets/icons/${on ? "SpeakerHigh" : "SpeakerSlash"}.svg)` } as CSSProperties} aria-hidden="true" />
+        {on ? "Mute" : "Unmute"}
+      </button>
+    </section>
+  );
+}
+
+const MENTION_SAID_TICK_MS = 5200;
+// Not every term gets said on a call. Marking all of them eventually would make
+// the state meaningless — the interesting part is which ones land.
+const MENTION_SAID_SHARE = 0.6;
+
+/** Which terms have been said so far, in a deterministic order seeded by the
+    market so the same call always plays out the same way. */
+function useMentionSaidTerms(market: DetailMarket, active: boolean) {
+  const order = useMemo(() => {
+    let seed = market.id.split("").reduce((total, character) => total + character.charCodeAt(0), 0) || 1;
+    return market.contracts
+      .map((contract) => { seed = (seed * 9301 + 49297) % 233280; return { id: contract.id, key: seed }; })
+      .sort((a, b) => a.key - b.key)
+      .map((entry) => entry.id)
+      .slice(0, Math.ceil(market.contracts.length * MENTION_SAID_SHARE));
+  }, [market]);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!active) { setCount(0); return undefined; }
+    const timer = window.setInterval(() => setCount((current) => Math.min(order.length, current + 1)), MENTION_SAID_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [active, order.length]);
+  return useMemo(() => new Set(order.slice(0, count)), [order, count]);
+}
+
+/** Per-term probability history for a live call. Inline SVG because this is a
+    chart, not an icon — same shape as MatchupOddsSparkline, same generator as
+    the detail chart, so a term's line matches the chart it replaced. */
+function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marketId: string; contract: BinaryContract; said: boolean; delayMs?: number }) {
+  // The viewBox tracks the rendered width so user units are pixels. A fixed
+  // viewBox stretched by preserveAspectRatio="none" scales the dash pattern
+  // too, which turns the draw-in animation into a dotted line.
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+  const [W, setW] = useState(240);
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return undefined;
+    const apply = (value: number) => setW(Math.max(60, Math.round(value)));
+    apply(wrap.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return undefined;
+    let lastWidth = Math.round(wrap.getBoundingClientRect().width);
+    const observer = new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width === lastWidth) return;
+      lastWidth = width;
+      apply(width);
+    });
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
+  const H = 28;
+  const PAD = 3;
+  const history = useMemo(() => {
+    const base = buildOddsHistory(`${marketId}-${contract.id}`, contract.chance);
+    // A said term is settled: the line resolves to certainty rather than
+    // drifting around a probability that no longer has anything to predict.
+    return said ? [...base, 100, 100] : base;
+  }, [marketId, contract.id, contract.chance, said]);
+  const low = Math.min(...history);
+  const high = Math.max(...history);
+  const span = Math.max(1, high - low);
+  const points = history
+    .map((value, index) => `${((index / (history.length - 1)) * W).toFixed(2)},${(PAD + (1 - (value - low) / span) * (H - PAD * 2)).toFixed(2)}`)
+    .join(" ");
+  // The dash length has to be the real path length. `pathLength` looks like the
+  // tidy way to normalise it, but the dash pattern is not scaled by it — a
+  // dasharray of 1 renders as a 1px dotted line, not one full-length dash.
+  const lineRef = useRef<SVGPolylineElement | null>(null);
+  useLayoutEffect(() => {
+    const line = lineRef.current;
+    if (!line) return;
+    const length = line.getTotalLength();
+    line.style.setProperty("--spark-length", `${length}`);
+  }, [points]);
+  return (
+    // The line draws itself in, staggered down the list, and redraws when the
+    // term lands so you watch it resolve to certainty. `key` on said forces the
+    // replay. One-shot, not a loop — it says "this just changed", then stops.
+    <span className="mentionTermSparkline" ref={wrapRef} style={{ "--spark-delay": `${delayMs}ms` } as CSSProperties}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+        <polyline ref={lineRef} key={String(said)} points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
-  const locked = lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved" || (market.category === "Mention" && lifecycle === "live");
+  const isLiveMention = market.category === "Mention" && lifecycle === "live";
+  const locked = lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved" || isLiveMention;
   const settledSide = market.category === "Mention" && lifecycle === "resolved" ? mentionSettledSide(contract) : null;
+  // Once the call is running there is nothing to select, so the row stops
+  // offering it: the live question is which terms have landed, not what you
+  // would pay for them.
+  if (isLiveMention) {
+    return (
+      <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
+        {/* The chip sits with the term it belongs to, not in a column of its
+            own: it is a fact about that word, and nothing when it has not
+            happened yet. */}
+        <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
+        <MentionTermSparkline marketId={market.id} contract={contract} said={said} delayMs={rowIndex * 70} />
+        {/* Keyed on the value so a change remounts the span and replays the
+            roll — a number that changes silently on a live page is easy to
+            miss. */}
+        <strong className="contractChance contractChance--ticker" key={said ? "said" : "live"}>{said ? 100 : contract.chance}%</strong>
+      </article>
+    );
+  }
   return (
     <article className={`contractRow contractRow--${lifecycle}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
       <span className="contractCopy"><strong>{contract.label}</strong></span>
@@ -7189,19 +7649,22 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover }: { 
 }
 
 function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void }) {
+  const showMarketContext = market.category !== "Mention";
+  const visibleTab = showMarketContext ? activeTab : "rules";
   return (
     <section className="rulesSection" aria-labelledby="rules-title">
-      <div className="rulesTabs" role="tablist" aria-label="Market information">
-        <button role="tab" aria-selected={activeTab === "rules"} className={activeTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("rules")}>Rules</button>
-        <button role="tab" aria-selected={activeTab === "context"} className={activeTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("context")}>Market context</button>
-      </div>
-      {activeTab === "rules" ? <div key={activeTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={activeTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
+      {showMarketContext && <div className="rulesTabs" role="tablist" aria-label="Market information">
+        <button role="tab" aria-selected={visibleTab === "rules"} className={visibleTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("rules")}>Rules</button>
+        <button role="tab" aria-selected={visibleTab === "context"} className={visibleTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("context")}>Market context</button>
+      </div>}
+      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
     </section>
   );
 }
 
 function RelatedMarketRow({ market, onOpen }: { market: DetailMarket; onOpen: () => void }) {
-  return <button onClick={onOpen}><DetailIdentity market={market} /><span><strong>{market.title}</strong><small>{market.closes}</small></span><LibraryIcon name="ArrowRight" /></button>;
+  const label = market.category === "Mention" ? mentionEventLabel(market) : market.title;
+  return <button onClick={onOpen}><DetailIdentity market={market} /><span><strong>{label}</strong><small>{market.closes}</small></span><LibraryIcon name="ArrowRight" /></button>;
 }
 
 /* A market is available once its phase has landed. Phase 4 ships earnings calls
@@ -7216,8 +7679,16 @@ const mentionSectionLabel = (_phase: number) => "Mentions";
 function GenericMarketDetail({ market, selections, mentionEntries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; mentionEntries: MentionEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; demoPhase?: number }) {
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
-  const related = DETAIL_MARKETS.filter((item) => item.category === market.category && item.id !== market.id && marketAvailable(item, demoPhase)).slice(0, 3);
+  const pulseChartEndpoints = market.lifecycle !== "resolved";
+  // Soonest first, so a list of scheduled events reads as a running order
+  // rather than fixture order. Markets without a time keep their source order.
+  const related = DETAIL_MARKETS
+    .filter((item) => item.category === market.category && item.id !== market.id && marketAvailable(item, demoPhase))
+    .sort((a, b) => (a.closesAt ? Date.parse(a.closesAt) : Infinity) - (b.closesAt ? Date.parse(b.closesAt) : Infinity))
+    .slice(0, 3);
   const showMentionActivity = market.category === "Mention" && (market.lifecycle === "live" || market.lifecycle === "resolved");
+  const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
+  const saidTerms = useMentionSaidTerms(market, isLiveMention);
   const [hoveredContractId, setHoveredContractId] = useState<string | null>(null);
   return (
     <div className="detailLayout">
@@ -7228,12 +7699,14 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
       <div className="detailMain">
         <MarketDetailHeader market={market} demoPhase={demoPhase} />
 
-        {market.contracts.length > 2 ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} highlightId={hoveredContractId} /> : <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} />}
+        {isLiveMention
+          ? <MentionLiveAudio />
+          : market.contracts.length > 2 ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} highlightId={hoveredContractId} pulseEndpoints={pulseChartEndpoints} /> : <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} pulseEndpoints={pulseChartEndpoints} />}
 
         <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
-          <div className="marketListHead"><div><h2 id="contracts-title">{market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2><p>{market.category === "Mention" ? "Select which terms will be said." : market.contracts.length === 1 ? "Choose Yes or No." : "Choose one."}</p></div></div>
+          <div className="marketListHead"><div><h2 id="contracts-title">{market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2><p>{market.category === "Mention" ? (isLiveMention ? "Terms are marked as they are said on the call." : "Select which terms will be said.") : market.contracts.length === 1 ? "Choose Yes or No." : "Choose one."}</p></div></div>
           <div className="contractRows">
-            {market.contracts.map((contract) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} />)}
+            {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} />)}
           </div>
         </section>
 
@@ -7329,7 +7802,8 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
     const stop = window.setTimeout(() => setHintLegId(null), SLIP_HINT_DELAY_MS + SLIP_HINT_PLAY_MS);
     return () => { window.clearTimeout(start); window.clearTimeout(stop); };
   }, [swipeEnabled, firstLegId]);
-  if (state === "success" && !isEmpty) return <div className="slip tradeTicket slip--success"><h2>Entry placed</h2><p>Your prediction is in.</p><div className="successPayout"><span>Potential payout</span><strong>${(stake * multiplier).toFixed(2)}</strong></div><button className="primaryButton" onClick={onClear}>Place another</button></div>;
+  const share = useShareCard(legs.length, stake, stake * multiplier, undefined);
+  if (state === "success" && !isEmpty) return <SlipSuccessState stake={stake} multiplier={multiplier} payout={stake * multiplier} share={share} onDone={onClear} className="slip tradeTicket" />;
   const blocked = state === "submitting" || state === "unavailable" || state === "suspended";
   const submitLabel = authState === "logged-out" ? "Sign up to submit entry" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? "Market suspended" : state === "price-changed" ? "Accept updated price" : "Submit entry";
   return (
@@ -7683,16 +8157,23 @@ const LIVE_FIELD_YARDS = [34, 29, 41, 47, 38, 26];
 const LIVE_CLOCK_RUNOFF = [6, 9, 5, 12, 7, 8];
 
 function useLiveDrive(live: LiveGameState, active: boolean) {
-  const [snaps, setSnaps] = useState(0);
+  const simulationKey = `${active ? "live" : "resting"}:${live.clock}`;
+  const freshDrive = { key: simulationKey, snaps: 0 };
+  const [storedDrive, setDrive] = useState(freshDrive);
+  const drive = storedDrive.key === simulationKey ? storedDrive : freshDrive;
+  if (storedDrive.key !== simulationKey) setDrive(freshDrive);
   useEffect(() => {
     if (!active) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setSnaps((value) => value + 1), 6000);
+    const id = window.setInterval(() => setDrive((value) => ({
+      key: simulationKey,
+      snaps: value.key === simulationKey ? value.snaps + 1 : 1,
+    })), 6000);
     return () => window.clearInterval(id);
-  }, [active]);
-  useEffect(() => { if (!active) setSnaps(0); }, [active]);
+  }, [active, simulationKey]);
   if (!active) return live;
+  const { snaps } = drive;
   const [minutes, seconds] = live.clock.split(":").map(Number);
   let runoff = 0;
   for (let index = 0; index < snaps; index += 1) runoff += LIVE_CLOCK_RUNOFF[index % LIVE_CLOCK_RUNOFF.length];
@@ -7716,46 +8197,67 @@ function LiveClock({ clock }: { clock: string }) {
 
 function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores }) {
   const isLive = gameState === "live";
-  const isFinal = gameState === "final";
+  const isSuspended = gameState === "suspended";
+  const hasLiveScore = sportsStateHasLiveScore(gameState);
+  const hasFinalScore = sportsStateHasFinalScore(gameState);
+  const isSettlementPending = gameState === "settlement-pending";
+  const isStatCorrection = gameState === "stat-correction";
+  const isForfeit = gameState === "forfeit";
+  const isDelayed = gameState === "delayed";
+  const isRescheduled = gameState === "rescheduled";
+  const isNoContest = gameState === "no-contest";
+  const isPostponed = gameState === "postponed";
+  const isCanceled = gameState === "canceled";
+  const isUnavailable = isDelayed || isRescheduled || isPostponed || isCanceled || isNoContest;
   const live = useLiveDrive(liveGameState(game), isLive);
   const final = finalGameState(game);
-  const homeScore = scores?.homeScore ?? (isFinal ? final.homeScore : live.homeScore);
-  const awayScore = scores?.awayScore ?? (isFinal ? final.awayScore : live.awayScore);
+  const homeScore = scores?.homeScore ?? (hasFinalScore ? final.homeScore : live.homeScore);
+  const awayScore = scores?.awayScore ?? (hasFinalScore ? final.awayScore : live.awayScore);
+  const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
+  const eventMessage = isDelayed ? "New start time pending" : isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected picks will be refunded" : "";
+  const activeStatus = isSuspended ? "Game suspended" : isForfeit ? "Final • Forfeit" : "Final";
+  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isSettlementPending ? "Settlement pending" : isStatCorrection ? "Official stats corrected" : "";
+  const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
 
   return (
-    <div className={isLive || isFinal ? "matchupScoreboard matchupScoreboard--active" : "matchupScoreboard"} aria-label={isFinal ? `Final score, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}` : isLive ? `Live score, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}` : undefined}>
+    <div
+      className={hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"}
+      aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.home.name} at ${game.away.name}. ${eventMessage}.` : undefined}
+    >
       <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{isLive && <PossessionMark game={game} team={game.home} live={live} />}</span>
-          {!isLive && !isFinal && <em>{game.home.record}</em>}
-          {isLive && <em className="scoreboardTeam__situation"><TimeoutIndicator timeouts={live.homeTimeouts} /></em>}
+          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.home} live={live} />}</span>
+          {!hasLiveScore && !hasFinalScore && !isUnavailable && <em>{game.home.record}</em>}
+          {hasLiveScore && <em className="scoreboardTeam__situation"><TimeoutIndicator timeouts={live.homeTimeouts} /></em>}
         </span>
-        {(isLive || isFinal) && <b className="scoreboardTeam__score"><span key={homeScore} className="scoreTick">{homeScore}</span></b>}
+        {(hasLiveScore || hasFinalScore) && <b className="scoreboardTeam__score"><span key={homeScore} className="scoreTick">{homeScore}</span></b>}
       </div>
-      <div className={isLive || isFinal ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
-        {isLive || isFinal ? <strong>{isFinal ? "Final" : <LiveClock clock={live.clock} />}</strong> : <strong className={isSameDayEvent(game.day) ? "scoreboardCenter__schedule scoreboardCenter__schedule--time" : "scoreboardCenter__schedule scoreboardCenter__schedule--dated"}>{gameScheduleLabel(game.day, game.time)}</strong>}
+      <div className={hasLiveScore || hasFinalScore ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
+        {hasLiveScore || hasFinalScore ? <strong>{isLive ? <LiveClock clock={live.clock} /> : activeStatus}</strong> : isUnavailable ? <strong className="scoreboardCenter__eventStatus">{eventStatus}</strong> : <strong className={isSameDayEvent(game.day) ? "scoreboardCenter__schedule scoreboardCenter__schedule--time" : "scoreboardCenter__schedule scoreboardCenter__schedule--dated"}>{gameScheduleLabel(game.day, game.time)}</strong>}
         {isLive && <span className="scoreboardCenter__state">{live.period}</span>}
-        {!isLive && !isFinal && <small><CoverageMeta coverage={game.coverage} /></small>}
+        {(isSuspended || isSettlementPending || isStatCorrection) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+        {isUnavailable && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
+        {!hasLiveScore && !hasFinalScore && !isUnavailable && <small><CoverageMeta coverage={game.coverage} /></small>}
         {isLive && live.downDistance && <div className="scoreboardCenter__meta"><span key={`${live.downDistance}-${live.fieldPosition ?? ""}`} className="scoreTick">{live.downDistance}{live.fieldPosition ? ` • ${live.fieldPosition}` : ""}</span></div>}
-        {!isLive && !isFinal && <MatchupFormStats game={game} variant="detail" />}
+        {!hasLiveScore && !hasFinalScore && !isUnavailable && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
         <TeamChip team={game.away} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{isLive && <PossessionMark game={game} team={game.away} live={live} />}</span>
-          {!isLive && !isFinal && <em>{game.away.record}</em>}
-          {isLive && <em className="scoreboardTeam__situation"><TimeoutIndicator timeouts={live.awayTimeouts} /></em>}
+          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.away} live={live} />}</span>
+          {!hasLiveScore && !hasFinalScore && !isUnavailable && <em>{game.away.record}</em>}
+          {hasLiveScore && <em className="scoreboardTeam__situation"><TimeoutIndicator timeouts={live.awayTimeouts} /></em>}
         </span>
-        {(isLive || isFinal) && <b className="scoreboardTeam__score"><span key={awayScore} className="scoreTick">{awayScore}</span></b>}
+        {(hasLiveScore || hasFinalScore) && <b className="scoreboardTeam__score"><span key={awayScore} className="scoreTick">{awayScore}</span></b>}
       </div>
-      {(isLive || isFinal) && (
+      {(hasLiveScore || hasFinalScore) && (
         <div className="scoreboardMobileScoreline" aria-hidden="true">
           <b><span key={homeScore} className="scoreTick">{homeScore}</span></b>
           <span className="scoreboardMobileScoreline__state">
-            <strong>{isFinal ? "Final" : live.clock}</strong>
-            {isLive && <small>{live.period}</small>}
+            <strong>{isLive ? live.clock : activeStatus}</strong>
+            {hasLiveScore && <small>{isSuspended ? activeDetail : live.period}</small>}
             {isLive && live.downDistance && <span className="scoreboardMobileScoreline__meta">{live.downDistance}{live.fieldPosition ? ` • ${live.fieldPosition}` : ""}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
@@ -7767,7 +8269,10 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
 
 function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, stake, multiplier, payout, altTreatment = false, chatInAside = false, entryState = "none" }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; stake: number; multiplier: number; payout: number; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState }) {
   const isLive = gameState === "live";
-  const isFinal = gameState === "final";
+  const isFinal = sportsStateHasFinalScore(gameState);
+  const isPostponed = gameState === "postponed";
+  const isCanceled = gameState === "canceled";
+  const isUnavailable = sportsStateHidesProbability(gameState);
   const demoScores = useDemoGameScores(game, gameState);
   // One surface mode for both prop sections on the event page.
   const [altView, setAltView] = useState<AltView>("milestones");
@@ -7817,7 +8322,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
     gamePropPair("home-team-total", `${game.home.city} team total ${game.league === "NHL" ? "goals" : "points"}`, `Over ${homeTeamTotal.toFixed(1)}`, `Under ${homeTeamTotal.toFixed(1)}`, 1.86, 1.96, game.home.abbr),
     gamePropPair("away-team-total", `${game.away.city} team total ${game.league === "NHL" ? "goals" : "points"}`, `Over ${awayTeamTotal.toFixed(1)}`, `Under ${awayTeamTotal.toFixed(1)}`, 1.92, 1.88, game.away.abbr),
   ];
-  const reasonFor = (selection: Selection) => isFinal ? "Market settled" : isLive ? "Pregame market closed" : lockedReason(selection);
+  const reasonFor = (selection: Selection) => gameState === "delayed" ? "Game delayed" : gameState === "suspended" ? "Game suspended" : gameState === "rescheduled" ? "Game rescheduled" : gameState === "settlement-pending" ? "Settlement pending" : gameState === "stat-correction" ? "Official stats under review" : gameState === "no-contest" ? "Game declared no contest" : gameState === "forfeit" ? "Game ended by forfeit" : isCanceled ? "Game canceled" : isPostponed ? "Game postponed" : isFinal ? "Market settled" : isLive ? "Pregame market closed" : lockedReason(selection);
   const selectedFor = (selection: Selection) => gameState === "pregame" && slip.some((item) => item.id === selection.id);
   // Mobile splits the page into tabbed sections rather than one long scroll,
   // following the roster-contest build's .mobile-section-tabs. The set is built
@@ -7838,7 +8343,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
     <div className="matchupDetail" data-event-section={activeEventSection}>
       <header className="matchupDetailHero" style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
-        <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />
+        {!isUnavailable && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
 
       {/* Mobile only. The winner is the market most people came for, and inside
@@ -7866,9 +8371,9 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
         </div>
       </nav>
 
-      <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={isLive || isFinal} /></div>
+      <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>
 
-      {gameState !== "pregame" && <div className="eventSection" data-section="markets"><div className="sportsLiveEntryMobile">{authState === "logged-out" ? <LoggedOutSportsRail gameState={gameState} onAuth={onAuth} /> : showEntry ? <SportsEntriesPanel game={game} entries={sportsEntriesFor(game, slip, stake, multiplier, payout, isFinal ? "won" : undefined, entryState === "multiple")} /> : null}</div></div>}
+      {gameState !== "pregame" && <div className="eventSection" data-section="markets"><div className="sportsLiveEntryMobile">{authState === "logged-out" ? <LoggedOutSportsRail gameState={gameState} onAuth={onAuth} /> : showEntry ? <SportsEntriesPanel game={game} entries={sportsEntriesFor(game, slip, stake, multiplier, payout, sportsStateEntryOutcome(gameState), entryState === "multiple")} /> : null}</div></div>}
 
       {gameState === "pregame" && <div className="eventSection" data-section="markets"><section id="event-first-markets" className="majorMarkets" aria-label="Major markets"><div className="marketTableWrap"><div className="marketTable"><div className="marketTable__labels"><span></span><span>Winner</span><span>Spread</span><span>Total</span></div>{rows.map((team, rowIndex) => <div className="marketRow" key={team.abbr}><div className="teamRow"><TeamChip team={team} size="md" /><span><strong>{team.city}</strong><small>{team.record}</small></span></div>{groups.map((group) => { const groupSelections = cells(group); const selection = group === "total" ? groupSelections[rowIndex] : groupSelections.find((item) => item.team === team.key)!; const spread = selection.label.match(/[+-]\d+(?:\.\d+)?/); return <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} displayLabel={group === "spread" && spread ? `${team.abbr} ${spread[0]}` : undefined} />; })}</div>)}</div></div><button className="altLinesToggle" type="button" aria-expanded={altLinesOpen} aria-controls="event-alt-lines" onClick={() => setAltLinesOpen((open) => !open)}><span>{altLinesOpen ? "Hide alt lines" : "View alt lines"}</span></button><div id="event-alt-lines" className={altLinesOpen ? "altLinesDisclosure altLinesDisclosure--open" : "altLinesDisclosure"}><div className="altLinesDisclosure__inner"><div className="altLinesPanel"><AltLineEditor label="Spread" values={spreadLines} activeIndex={spreadLineIndex} onChange={setSpreadLineIndex} formatValue={formatLine} selections={altSpreadSelections} selectedFor={selectedFor} reasonFor={reasonFor} onSelect={onSelect} /><AltLineEditor label="Total" values={totalLines} activeIndex={totalLineIndex} onChange={setTotalLineIndex} formatValue={(line) => line.toFixed(1)} selections={altTotalSelections} selectedFor={selectedFor} reasonFor={reasonFor} onSelect={onSelect} /></div></div></div></section></div>}
 
@@ -7910,7 +8415,8 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           <details className="sportsRuleDisclosure">
             <summary><span>Postponed and suspended markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
             <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
-                <p>Suspended markets cannot be selected. A postponed or canceled game follows the settlement window listed for that market.</p>
+                <p>Delayed or suspended markets cannot be selected. Rescheduled picks carry over only when the market rule explicitly says so.</p>
+                <p>No-contest and canceled picks are voided. Forfeits follow the explicit rule for each market rather than normal-final settlement.</p>
             </div></div></div>
           </details>
         </div>
@@ -8130,46 +8636,55 @@ const legProgressUnit = (value: number, unit: string) => unit && Math.abs(value)
 // reception or a touchdown by one. Cycled rather than random so a leg plays out
 // the same way every time the panel opens.
 const LEG_STEPS: Record<string, number[]> = { yds: [7, 4, 12, 3, 9, 5], points: [3, 7, 2, 4], goals: [1] };
+type LiveLegValueState = { key: string; current: number; beat: number; gain: { id: number; step: number } | null };
+const freshLiveLegValue = (key: string, current: number): LiveLegValueState => ({ key, current, beat: 0, gain: null });
 
 // One source of truth for a running leg: the value, whether it has cleared or
 // busted, and the gain to announce. The leg's mark and its rail both read this,
 // so a leg that clears mid-game shows its check straight away.
 function useLiveLegValue(progress: LiveLegProgress, live: boolean) {
   const { target, unit, dir } = progress;
-  const [current, setCurrent] = useState(progress.current);
-  const [gain, setGain] = useState<{ id: number; step: number } | null>(null);
-  const beat = useRef(0);
+  const simulationKey = `${progress.current}:${target}:${unit}:${dir}`;
+  const freshValue = freshLiveLegValue(simulationKey, progress.current);
+  const [storedValue, setValue] = useState(freshValue);
+  const value = storedValue.key === simulationKey ? storedValue : freshValue;
+  if (storedValue.key !== simulationKey) setValue(freshValue);
+  const { current, gain } = value;
 
   const under = dir === "under";
   const busted = under && current > target;
   const hit = !under && current >= target;
   const settled = hit || busted;
 
-  useEffect(() => { setCurrent(progress.current); beat.current = 0; }, [progress.current]);
-
   useEffect(() => {
     if (!live || settled) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
-      const steps = LEG_STEPS[unit] ?? [1];
-      const step = steps[beat.current % steps.length];
-      beat.current += 1;
-      // A stat only ever climbs. An under leg is not counting down - it is
-      // hoping the number stays short of the line, and busts when it does not.
-      setCurrent((value) => value + step);
-      setGain({ id: beat.current, step });
+      setValue((stored) => {
+        const activeValue = stored.key === simulationKey ? stored : freshLiveLegValue(simulationKey, progress.current);
+        const steps = LEG_STEPS[unit] ?? [1];
+        const step = steps[activeValue.beat % steps.length];
+        const beat = activeValue.beat + 1;
+        // A stat only ever climbs. An under leg is not counting down - it is
+        // hoping the number stays short of the line, and busts when it does not.
+        return { ...activeValue, beat, current: activeValue.current + step, gain: { id: beat, step } };
+      });
     }, 4200);
     return () => window.clearInterval(id);
-  }, [live, settled, unit]);
+  }, [live, progress.current, settled, simulationKey, unit]);
 
   // The chip clears itself so a later gain replaces it rather than stacking two
-  // over the same marker.
+  // over the same marker. 2650, not 1500: the 1500 was left behind when the
+  // chip's animation went from 1.5s to 2.6s, so React was pulling the element
+  // out of the DOM at 58% of the run, mid-hold and fully opaque - the fade
+  // never played. The extra 50ms lands the unmount after the last frame rather
+  // than on it. The leg ticks every 4.2s, so the chip still clears first.
   useEffect(() => {
     if (!gain) return;
-    const id = window.setTimeout(() => setGain(null), 1500);
+    const id = window.setTimeout(() => setValue((stored) => stored.key === simulationKey ? { ...stored, gain: null } : stored), 2650);
     return () => window.clearTimeout(id);
-  }, [gain]);
+  }, [gain, simulationKey]);
 
   return { current, gain, hit, busted, settled };
 }
@@ -8196,8 +8711,14 @@ function LiveLegProgressRail({ progress, live = false, state }: { progress: Live
         {/* The key sits on the inner span, not the marker: remounting the marker
             itself replays its entry keyframes and snaps it back to the start of
             the rail. Only the digits re-enter. */}
-        <span className="legProgress__marker"><span key={current} className="legProgress__tick">{legProgressNumber(current)}</span></span>
-        {gain && <span key={gain.id} className="legProgress__gain"><span className="legProgress__tick">+{legProgressNumber(gain.step)}{deltaUnit ? ` ${legProgressUnit(gain.step, unit)}` : ""}</span></span>}
+        {/* The chip hangs off the marker rather than off the track: the two used
+            separate clamps, so wherever those disagreed - the ends of the rail,
+            and the hit state's right anchor - the chip sat beside the value it
+            was reporting instead of over it. */}
+        <span className="legProgress__marker">
+          <span key={current} className="legProgress__tick">{legProgressNumber(current)}</span>
+          {gain && <span key={gain.id} className="legProgress__gain"><span className="legProgress__tick">+{legProgressNumber(gain.step)}{deltaUnit ? ` ${legProgressUnit(gain.step, unit)}` : ""}</span></span>}
+        </span>
       </span>
       {copy && <span className="legProgress__copy">{copy}</span>}
     </span>
@@ -8281,95 +8802,6 @@ function SportsLivePickRow({ selection, game }: { selection: Selection; game: Ga
   );
 }
 
-// Winner, spread and total legs all settle on the same number, so a settled
-// entry that holds one earns the box score rather than a sentence about it.
-// Periods are split deterministically from the final so the columns always add
-// up, with the last one carrying the remainder.
-const LEAGUE_PERIODS: Record<LeagueId, { count: number; label: string }> = {
-  NFL: { count: 4, label: "Q" },
-  NBA: { count: 4, label: "Q" },
-  NHL: { count: 3, label: "P" },
-};
-
-function periodSplit(total: number, count: number, seed: number, football: boolean) {
-  const parts = Array.from({ length: count }, () => 0);
-  let left = total;
-  if (football) {
-    // Built from touchdowns and field goals so no quarter lands on a score a
-    // football game cannot produce. A stray 1 or 2 becomes a two-point try on a
-    // quarter that already has a touchdown.
-    let cursor = seed % count;
-    for (const step of [7, 7, 7, 7, 7, 7, 3, 3, 3, 3]) {
-      if (left < step) continue;
-      parts[cursor % count] += step;
-      left -= step;
-      cursor += 1;
-    }
-    if (left > 0) {
-      const withTouchdown = parts.findIndex((value) => value >= 7);
-      parts[withTouchdown === -1 ? 0 : withTouchdown] += left;
-    }
-    return parts;
-  }
-  for (let index = 0; index < count - 1; index += 1) {
-    const share = Math.round((total / count) * (0.6 + ((seed >> index) & 3) * 0.25));
-    const value = Math.max(0, Math.min(left, share));
-    parts[index] = value;
-    left -= value;
-  }
-  parts[count - 1] = Math.max(0, left);
-  return parts;
-}
-
-function isGameOutcome(selection: Selection) {
-  return selection.group === "moneyline" || selection.group === "spread" || selection.group === "total";
-}
-
-/* A game in progress has a score too, so the box score is not settled-only: it
-   fills the periods already played and leaves the rest blank, which is what a
-   broadcast linescore does at the half. `live` also carries the running score,
-   because the demo drives it and the table has to agree with the scoreboard
-   above it rather than with the fixture's eventual final. */
-function SettledLinescore({ game, live }: { game: Game; live?: { homeScore: number; awayScore: number } }) {
-  const final = finalGameState(game);
-  const { count, label } = LEAGUE_PERIODS[game.league];
-  const seed = stableHash(game.id);
-  const football = game.league === "NFL";
-  const home = live ? live.homeScore : final.homeScore;
-  const away = live ? live.awayScore : final.awayScore;
-  // Which period the game has reached, from the live state's own label.
-  const playedText = liveGameState(game).period.match(/^(\d)/)?.[1];
-  const played = live ? Math.min(count, Number(playedText ?? count)) : count;
-  const rows = [
-    { team: game.home, score: home, periods: periodSplit(home, played, seed, football) },
-    { team: game.away, score: away, periods: periodSplit(away, played, seed >> 3, football) },
-  ];
-  return (
-    <table className="linescore">
-      <thead>
-        <tr>
-          {/* The row is two club names; a column called Team says nothing the
-              rows do not. It stays as the row header's accessible label. */}
-          <th scope="col"><span className="srOnly">Team</span></th>
-          {Array.from({ length: count }, (_, index) => <th scope="col" key={index}><span className="srOnly">{label === "Q" ? "Quarter " : "Period "}</span>{index + 1}</th>)}
-          <th scope="col">T</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.team.key}>
-            <th scope="row">{row.team.city} {row.team.name}</th>
-            {/* Periods not yet played hold a dash, so the columns still line up
-                under their headings while the game runs. */}
-            {Array.from({ length: count }, (_, index) => <td key={index}>{index < played ? row.periods[index] : <span className="linescore__pending">&ndash;</span>}</td>)}
-            <td className="linescore__total">{row.score}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 // Its own component so the running value is a hook: the mark and the rail then
 // read the same number, which is what lets a leg show its check the moment it
 // clears rather than waiting for the whistle.
@@ -8413,11 +8845,7 @@ function SportsEntryCard({ game, entry }: { game: Game; entry: SportsEntry }) {
 
      Only the header changes: the pill, the won treatment, and the payout, which
      stops being a projection. The legs keep rendering live, because the game is
-     still live, and the box score stays behind the real settlement - there is no
-     final score to draw one from yet. */
-  /* Shares the demo's score source so the box score below agrees with the
-     scoreboard above rather than telling a second story about the same game. */
-  const liveScores = useDemoGameScores(game, settled ? "final" : "live");
+     still live. */
   const [liveHits, setLiveHits] = useState<Record<string, boolean>>({});
   const reportLiveHit = useCallback((id: string, hit: boolean) => {
     setLiveHits((current) => current[id] === hit ? current : { ...current, [id]: hit });
@@ -8433,13 +8861,20 @@ function SportsEntryCard({ game, entry }: { game: Game; entry: SportsEntry }) {
   const single = isCombo ? undefined : entry.selections[0];
   const singleMetric = single ? playerMetric(single) : undefined;
   const singleStat = singleMetric && singleMetric.player !== single?.detail ? singleMetric.label : undefined;
+  const priorityProgress = !isCombo && single?.group === "total";
+  /* A winner or a spread has no number to run toward, so its leg carries no rail
+     and only ever restated the header: "Winner" over "Chiefs". Those two fold
+     into the one phrase the combo cards already use, and the leg row goes. A
+     game total keeps its row - the running score against the line is the point -
+     and so does a prop. */
+  const foldedSingle = single && (single.group === "moneyline" || single.group === "spread") ? single : undefined;
   const title = isCombo
     ? `${entry.selections.length}-pick combo`
-    : singleStat ? singleMetric!.player.trim() : single?.detail ?? "Entry";
+    : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? singleMetric!.player.trim() : single?.detail ?? "Entry";
   const pill = !decided ? null : outcome === "won" ? "Win" : outcome === "lost" ? "Lost" : outcome === "void" ? "Void" : "Recalculated";
   const won = decided && outcome === "won";
   return (
-    <article className={won ? "entryCard entryCard--won" : "entryCard"}>
+    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`}>
       <div className="entryCard__head">
         <div className="entryCard__ident">
           {/* No matchup badge: this panel only ever appears on that matchup's
@@ -8454,11 +8889,10 @@ function SportsEntryCard({ game, entry }: { game: Game; entry: SportsEntry }) {
             {pill && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{pill}</span>}
             <strong>{formatMultiplier(entry.multiplier, 1)}</strong>
           </span>
-          <span className="entryCard__payout">{formatEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatEntryAmount(displayedPayout)}</b></span>
+          <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>
         </div>
       </div>
-      {entry.selections.some(isGameOutcome) && <SettledLinescore game={game} live={settled ? undefined : liveScores} />}
-      <div className="entryCard__legs">
+      {!foldedSingle && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
           const voidLeg = settled && outcome !== "won" && outcome !== "lost" && index === entry.selections.length - 1;
@@ -8466,7 +8900,7 @@ function SportsEntryCard({ game, entry }: { game: Game; entry: SportsEntry }) {
           // and no readout either - the scoreboard above already says who won.
           return <SportsEntryLeg key={selection.id} selection={selection} game={game} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} showDetail={isCombo} onLiveHit={reportLiveHit} />;
         })}
-      </div>
+      </div>}
     </article>
   );
 }
@@ -8535,6 +8969,10 @@ const SETTLED_PICK_VALUES: Record<string, string> = {
 // Whole dollars read as whole dollars: "$5 → $9.10", not "$5.00 → $9.10".
 const formatEntryAmount = (value: number) => `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
 
+// Portfolio payouts may run to seven figures, so retain grouping on those
+// surfaces while following the same no-redundant-cents rule.
+const formatGroupedEntryAmount = (value: number) => `$${value.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
+
 function settledPickValue(selection: Selection, game: Game) {
   if (SETTLED_PICK_VALUES[selection.id]) return SETTLED_PICK_VALUES[selection.id];
   const final = finalGameState(game);
@@ -8596,7 +9034,7 @@ function LoggedOutSportsRail({ gameState, onAuth }: { gameState: SportsDemoGameS
   );
 }
 
-function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, mentionCallState, xLinkState, featuredContestSet, showContestVariants, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onMentionCallState, onXLinkState, onFeaturedContestSet, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; mentionCallState: MentionDemoCallState; xLinkState: XLinkState; featuredContestSet: FeaturedContestSet; showContestVariants: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onMentionCallState: (state: MentionDemoCallState) => void; onXLinkState: (state: XLinkState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, mentionCallState, mentionEntryState, xLinkState, pushState, featuredContestSet, showContestVariants, showMentionCallState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onMentionCallState, onMentionEntryState, onXLinkState, onPushState, onFeaturedContestSet, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; showContestVariants: boolean; showMentionCallState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const phaseFiveMentionIndex = Math.max(0, PHASE_FIVE_MENTION_STATES.findIndex((state) => state.id === phaseFiveMentionState));
@@ -8633,6 +9071,13 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           </select>
           <p>{xLinkState === "linked" ? `Your profile now uses @${LINKED_X_ACCOUNT.handle}’s X picture and identity. Disconnect is intentionally unavailable.` : "Connect X from Settings to add an X identity to your profile."}</p>
         </div>}
+        {section === "context" && phase === 7 && <div className="sportsDemoControls__scenario">
+          <label htmlFor="demo-push-state">Push notifications</label>
+          <select id="demo-push-state" value={pushState} onChange={(event) => onPushState(event.target.value as NotificationDemoState)}>
+            {(Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => <option key={state} value={state}>{NOTIFICATION_DEMO_STATES[state].label}</option>)}
+          </select>
+          <p>{NOTIFICATION_DEMO_STATES[pushState].summary}</p>
+        </div>}
         {section === "context" && phase === 4 && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-phase-five-mentions">Available Mention markets</label>
           <div className="mentionMarketSlider">
@@ -8653,7 +9098,10 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           </div>
           <p>{currentPhaseFiveMentionState.summary}</p>
         </div>}
-        {section === "context" && phase === 4 && <div className="sportsDemoControls__row"><span>Earnings call</span><div>{(["pre-live", "live", "settled"] as MentionDemoCallState[]).map((state) => <button key={state} aria-pressed={mentionCallState === state} onClick={() => onMentionCallState(state)}>{state === "pre-live" ? "Pre-live" : state === "live" ? "Live" : "Settled"}</button>)}</div></div>}
+        {section === "context" && phase === 4 && showMentionCallState && <div className="sportsDemoControls__row"><span>Earnings call</span><div>{(["pre-live", "live", "settled"] as MentionDemoCallState[]).map((state) => <button key={state} aria-pressed={mentionCallState === state} onClick={() => onMentionCallState(state)}>{state === "pre-live" ? "Pre-live" : state === "live" ? "Live" : "Settled"}</button>)}</div></div>}
+        {/* The entry rail only appears once the call is live, by which point the
+            market has locked — so seeding entries needs its own control. */}
+        {section === "context" && phase === 4 && showMentionCallState && mentionCallState !== "pre-live" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && [3, 13].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
         {section === "context" && phase === 13 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
@@ -8674,7 +9122,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           <p>The badge appears only when invites are available.</p>
         </div>}
         {section === "context" && phase >= 1 && <div className="sportsDemoControls__row"><span>Experience</span><div>{(["logged-in", "logged-out"] as SportsDemoAuthState[]).map((state) => <button key={state} aria-pressed={authState === state} onClick={() => onAuthState(state)}>{state === "logged-in" ? "Logged in" : "Logged out"}</button>)}</div></div>}
-        {showSportsStates && phase !== 4 && <div className="sportsDemoControls__row"><span>Game</span><div>{(["pregame", "live", "final"] as SportsDemoGameState[]).map((state) => <button key={state} aria-pressed={gameState === state} onClick={() => onGameState(state)}>{state === "pregame" ? "Pregame" : state === "live" ? "Live" : "Final"}</button>)}</div></div>}
+        {showSportsStates && phase !== 4 && <div className="sportsDemoControls__row"><span>Game</span><div>{SPORTS_DEMO_GAME_STATES.map((state) => <button key={state.id} aria-pressed={gameState === state.id} onClick={() => onGameState(state.id)}>{state.label}</button>)}</div></div>}
         {showSportsStates && phase !== 4 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={entryState === state} onClick={() => onEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
       </div>
     </aside>
@@ -8852,15 +9300,15 @@ function SportsScoreboardSpecimen({ game, state, onStateChange }: { game: Game; 
   return (
     <div className="phaseActualComponent">
       <div className="phaseStateTabs" role="tablist" aria-label="Scoreboard state">
-        {(["pregame", "live", "final"] as SportsDemoGameState[]).map((state) => (
-          <button key={state} type="button" role="tab" aria-selected={gameState === state} onClick={() => setGameState(state)}>
-            {state === "pregame" ? "Pregame" : state === "live" ? "Live" : "Final"}
+        {SPORTS_DEMO_GAME_STATES.map((state) => (
+          <button key={state.id} type="button" role="tab" aria-selected={gameState === state.id} onClick={() => setGameState(state.id)}>
+            {state.label}
           </button>
         ))}
       </div>
       <header key={gameState} className="matchupDetailHero phaseScoreboardSpecimen tabPanelMotion" style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
-        <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />
+        {!sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
     </div>
   );
@@ -8969,9 +9417,9 @@ function SportsHeroBlockSpecimen({ league, reviewState }: { league: LeagueId; re
 }
 
 function SportsMatchupStatsSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
-  const [localState, setLocalState] = useState<"closed" | "open">("closed");
+  const [localState, setLocalState] = useState<"closed" | "open">("open");
   const state = reviewState === "open" || reviewState === "closed" ? reviewState : localState;
-  return <div className="phaseActualComponent phaseActualComponent--compact"><div className="phaseStateTabs" role="tablist" aria-label="Matchup stats state">{(["closed", "open"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={state === value} onClick={() => setLocalState(value)}>{value === "open" ? "Open" : "Closed"}</button>)}</div><MatchupFormStats key={state} game={game} variant="detail" defaultOpen={state === "open"} /></div>;
+  return <div className={`phaseActualComponent phaseActualComponent--compact${reviewState ? " phaseActualComponent--statsReview" : ""}`}><div className="phaseStateTabs" role="tablist" aria-label="Matchup stats state">{(["closed", "open"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={state === value} onClick={() => setLocalState(value)}>{value === "open" ? "Open" : "Closed"}</button>)}</div><MatchupFormStats key={state} game={game} variant="detail" defaultOpen={state === "open"} reviewPreview={Boolean(reviewState)} /></div>;
 }
 
 function SportsCompactMatchupSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
@@ -9112,7 +9560,7 @@ function SportsSlipWarningsSpecimen() {
   );
 }
 
-function SportsSlipVariantsSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
+function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePreview = false }: { game: Game; reviewState?: string; reviewPicks?: string; mobilePreview?: boolean }) {
   const moneylineSelections = game.selections.filter((selection) => selection.group === "moneyline");
   const conflictingSelections = moneylineSelections.slice(0, 2);
   /* Combo size is what stresses this component - the leg list grows, the panel
@@ -9138,6 +9586,14 @@ function SportsSlipVariantsSpecimen({ game, reviewState }: { game: Game; reviewS
     return chosen;
   }, [game]);
   const maxPicks = Math.min(9, comboPool.length);
+  /* Keep the incompatible moneyline pair at the front, then fill out the
+     specimen with otherwise-valid legs. This lets the error state exercise the
+     same long-slip geometry as a normal 3–9 pick combo, while retaining a real
+     reason it cannot submit. */
+  const cannotCombinePool = [
+    ...conflictingSelections,
+    ...comboPool.filter((selection) => !conflictingSelections.some((conflict) => conflict.id === selection.id)),
+  ];
   const [pickCount, setPickCount] = useState(2);
   const readySelections = comboPool.slice(0, Math.min(pickCount, maxPicks));
   const [selections, setSelections] = useState<Selection[]>(readySelections);
@@ -9149,20 +9605,49 @@ function SportsSlipVariantsSpecimen({ game, reviewState }: { game: Game; reviewS
   const demoState = SLIP_DEMO_STATES.some((state) => state.id === specimenState) ? specimenState as SlipDemoState : "normal";
   const chooseState = (next: SlipSpecimenState) => {
     setLocalSpecimenState(next);
-    setSelections(next === "empty" ? [] : next === "cannot-combine" ? conflictingSelections : readySelections);
+    setSelections(next === "empty" ? [] : next === "cannot-combine" ? cannotCombinePool.slice(0, pickCount) : readySelections);
     setStake(next === "zero-stake" ? 0 : 10);
   };
-  /* Resizing puts the slip back into its ordinary state: the states that carry
-     their own selection set - empty, and the conflicting pair - have nothing to
-     resize, so staying in them would leave the control looking broken. */
+  /* Resizing keeps a conflict in place when that is the chosen state, so the
+     size rail can review an incompatible combo at any available leg count. */
   const choosePickCount = (next: number) => {
     setPickCount(next);
-    setSelections(comboPool.slice(0, next));
-    if (specimenState === "empty" || specimenState === "cannot-combine") setLocalSpecimenState("normal");
+    setSelections(specimenState === "cannot-combine" ? cannotCombinePool.slice(0, next) : comboPool.slice(0, next));
+    if (specimenState === "empty") setLocalSpecimenState("normal");
   };
+  /* Derived, not pushed into state, because the review bar drives this from
+     outside the frame and two owners of one selection set can only disagree.
+
+     It also repairs the states the review bar could not previously reach.
+     chooseState carries the side effects - empty clears the slip, the
+     conflicting pair swaps the set, zero stake zeroes the amount - and a state
+     arriving as a prop never ran it, so Empty rendered two picks in the phone
+     frame and No stake rendered $10. Deriving them here is the same rule for
+     both paths. */
+  const reviewPickCount = Number(reviewPicks);
+  const reviewDriven = SLIP_SPECIMEN_STATES.some((state) => state.id === reviewState);
+  const reviewSizedPickCount = Number.isInteger(reviewPickCount) && reviewPickCount >= 2
+    ? Math.min(reviewPickCount, maxPicks)
+    : pickCount;
+  const sizedSelections = Number.isInteger(reviewPickCount) && reviewPickCount >= 2
+    ? comboPool.slice(0, reviewSizedPickCount)
+    : selections;
+  const shownSelections = !reviewDriven ? selections
+    : specimenState === "empty" ? []
+    : specimenState === "cannot-combine" ? cannotCombinePool.slice(0, reviewSizedPickCount)
+    : sizedSelections;
+  const shownStake = reviewDriven && specimenState === "zero-stake" ? 0 : stake;
+  const baseMultiplier = multiplierFor(shownSelections);
+  const shownMultiplier = specimenState === "price-changed"
+    ? Math.max(1, Math.round(baseMultiplier * 0.94 * 100) / 100)
+    : baseMultiplier;
+  const pickCountOptions = specimenState === "empty" ? [SLIP_EMPTY_PICK_OPTION] : COMBO_SIZE_OPTIONS;
+  // A submission has already begun, so it cannot collapse back into a launcher
+  // that hides the in-flight status. Every mobile submitting surface stays open
+  // until that state resolves.
+  const mobileSheetExpanded = mobileExpanded || specimenState === "submitting";
   const renderSlip = (floating = false) => {
-    const multiplier = multiplierFor(selections);
-    return <Slip selections={selections} game={game} stake={stake} setStake={setStake} onRemove={(id) => setSelections((current) => current.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={multiplier} payout={stake * multiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} />;
+    return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} />;
   };
   return (
     <div className="phaseSlipComparison">
@@ -9170,32 +9655,36 @@ function SportsSlipVariantsSpecimen({ game, reviewState }: { game: Game; reviewS
         {SLIP_SPECIMEN_STATES.map((state) => <button key={state.id} type="button" role="tab" aria-selected={specimenState === state.id} onClick={() => chooseState(state.id)}>{state.label}</button>)}
       </div>
       <div className="phaseStateTabs" role="tablist" aria-label="Picks in the combo">
-        {Array.from({ length: maxPicks - 1 }, (_, index) => index + 2).map((count) => (
-          <button key={count} type="button" role="tab" aria-selected={selections.length === count} onClick={() => choosePickCount(count)}>{count}</button>
+        {pickCountOptions.map((item) => (
+          <button key={item.key} type="button" role="tab" aria-selected={shownSelections.length === Number(item.key)} onClick={() => item.key === "0" ? chooseState("empty") : choosePickCount(Number(item.key))}>{item.label}</button>
         ))}
       </div>
-      <div className="phaseSlipVariants">
-        <section className="phaseSlipEmbedded"><h3><span className="phaseSlipDesktopLabel">Embedded panel</span><span className="phaseSlipMobileLabel">Mobile floating bar</span></h3>
-          <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>
-          <div className="phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly">
-            {mobileExpanded ? (
+      <div className={mobilePreview ? "phaseSlipVariants phaseSlipVariants--mobileReview" : "phaseSlipVariants"}>
+        <section className="phaseSlipEmbedded"><h3>{mobilePreview ? "Mobile floating bar" : <><span className="phaseSlipDesktopLabel">Embedded panel</span><span className="phaseSlipMobileLabel">Mobile floating bar</span></>}</h3>
+          {!mobilePreview && <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>}
+          <div className={mobilePreview ? "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly phaseSlipMobileOnly--review" : "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly"}>
+            {mobileSheetExpanded ? (
               <div className="phaseMobileSlipLayer sheetLayer" role="presentation">
-                <button type="button" className="sheetScrim" aria-label="Close slip" onClick={() => setMobileExpanded(false)} />
+                {specimenState !== "submitting" && <button type="button" className="sheetScrim" aria-label="Close slip" onClick={() => setMobileExpanded(false)} />}
                 <div className="phaseMobileSlipSheet mobileSheet" role="dialog" aria-modal="true" aria-label="Slip">
                   <div className="sheetHandle" />
                   {renderSlip()}
                 </div>
               </div>
             ) : (
-              <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}>
-                <span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span>
-                <span><strong>{`${formatMultiplier(multiplierFor(selections), 1)} combo`}</strong><small>{`$${stake} pays $${(stake * multiplierFor(selections)).toFixed(2)}`}</small></span>
+              <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${specimenState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${specimenState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open slip" aria-expanded="false" aria-busy={specimenState === "repricing"} onClick={() => setMobileExpanded(true)}>
+                <span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span>
+                {specimenState === "repricing"
+                  ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
+                  : <span><strong>{shownSelections.length ? (shownSelections.length === 1 ? "Pick" : "Picks") : "No picks"}</strong><small>{shownSelections.length ? `$${shownStake} pays $${(shownStake * shownMultiplier).toFixed(2)}` : "Add a selection to begin"}</small></span>}
                 <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
+                {specimenState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
+                {specimenState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
               </button>
             )}
           </div>
         </section>
-        <section className="phaseSlipFloating"><h3>Floating drawer overlay</h3><div className="phaseActualComponent phaseActualComponent--slipDrawer">{drawerExpanded ? <div className="desktopEntryDrawer" aria-label="Slip"><button type="button" className="desktopEntryClose" aria-label="Minimize slip" aria-expanded="true" onClick={() => setDrawerExpanded(false)}><LibraryIcon name="CaretDown" /></button>{renderSlip(true)}</div> : <button type="button" className="slipLauncher phaseSlipLauncher" aria-label={`Open slip, ${selections.length} ${selections.length === 1 ? "pick" : "picks"}`} aria-expanded="false" onClick={() => setDrawerExpanded(true)}><span className="slipLauncher__badge"><SlipCountTicker count={selections.length} /></span><span className="slipLauncher__copy"><span>{selections.length === 1 ? "Pick" : "Picks"}</span><strong>{formatMultiplier(multiplierFor(selections))}</strong></span></button>}</div></section>
+        {!mobilePreview && <section className="phaseSlipFloating"><h3>Floating drawer overlay</h3><div className="phaseActualComponent phaseActualComponent--slipDrawer">{drawerExpanded ? <div className="desktopEntryDrawer" aria-label="Slip"><button type="button" className="desktopEntryClose" aria-label="Minimize slip" aria-expanded="true" onClick={() => setDrawerExpanded(false)}><LibraryIcon name="CaretDown" /></button>{renderSlip(true)}</div> : <button type="button" className="slipLauncher phaseSlipLauncher" aria-label={`Open slip, ${selections.length} ${selections.length === 1 ? "pick" : "picks"}`} aria-expanded="false" onClick={() => setDrawerExpanded(true)}><span className="slipLauncher__badge"><SlipCountTicker count={selections.length} /></span><span className="slipLauncher__copy"><span>{selections.length === 1 ? "Pick" : "Picks"}</span><strong>{formatMultiplier(multiplierFor(selections))}</strong></span></button>}</div></section>}
       </div>
     </div>
   );
@@ -9205,40 +9694,59 @@ function SportsSlipVariantsSpecimen({ game, reviewState }: { game: Game; reviewS
    kickoff the aside holds the slip, and the entries panel only takes the column
    once the game is running. Pregame entries live in the portfolio, which is
    where that state is catalogued. */
+/* Every market settles and reads differently, so one of them is not a stand-in
+   for the others: a moneyline or a spread takes the box score and has no rail to
+   run, a total takes both, a player prop takes only the rail. A combo is a
+   bundle of markets and so has no market of its own. */
 const ENTRY_SHAPES = [
-  { key: "prop", label: "Single prop" },
-  { key: "market", label: "Single market" },
+  { key: "moneyline", label: "Moneyline" },
+  { key: "spread", label: "Spread" },
+  { key: "total", label: "Total" },
+  { key: "prop", label: "Player prop" },
   { key: "combo", label: "Combo" },
 ] as const;
 
+/* The same two lists as plain objects, so the mobile review bar can drive them
+   through useSpecimenUrlState without the specimen and the toolbar keeping two
+   different spellings of the same set. */
+const ENTRY_SHAPE_OPTIONS = ENTRY_SHAPES.map((item) => ({ key: item.key as string, label: item.label }));
+const ENTRY_COUNT_OPTIONS = [{ key: "single", label: "1 entry" }, { key: "multiple", label: "Multiple entries" }];
+
 function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
   const [localState, setLocalState] = useState<"live" | SettledEntryOutcome>("live");
-  const [shape, setShape] = useState<(typeof ENTRY_SHAPES)[number]["key"]>("combo");
-  const [entryCount, setEntryCount] = useState<"single" | "multiple">("single");
+  const [shapeState, setShape] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
+  const [countState, setEntryCount] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
+  const shape = shapeState.key as (typeof ENTRY_SHAPES)[number]["key"];
+  const entryCount = countState.key;
   const combo = shape === "combo";
   const requested = reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
   /* Recalculated is a combo outcome: it is what is left when one pick of several
      voids. A single with a voided pick is simply void, so the state cannot be
      reached from here and the tab goes with it. */
   const state = !combo && requested === "partial" ? "void" : requested;
-  const moneyline = game.selections.filter((selection) => selection.group === "moneyline").slice(0, 1);
-  /* Market and prop are both worth seeing: a core-market pick carries the box
-     score and has no rail to run, a player prop the other way round. */
-  const selections = combo ? [...moneyline, ...game.props.slice(0, 2)] : shape === "market" ? moneyline : game.props.slice(0, 1);
+  const pick = (group: string) => game.selections.filter((selection) => selection.group === group).slice(0, 1);
+  /* The prop has to be one the fixture can actually run: a prop whose stat has
+     no pattern to read gets no rail, and because a prop earns no box score
+     either, the card would be a title over a bare label - which documents
+     nothing. Falls back to the first prop so the tab is never empty. */
+  const railProp = game.props.find((item) => !item.suspended && liveSelectionProgress(item, game)) ?? game.props[0];
+  const selections = combo
+    ? [...pick("moneyline"), ...game.props.slice(0, 2)]
+    : shape === "prop" ? [railProp].filter(Boolean)
+    : pick(shape);
   const multiplier = multiplierFor(selections);
   const outcome = state === "live" ? undefined : state;
-  const entries = sportsEntriesFor(game, selections, 10, multiplier, 10 * multiplier, outcome);
+  const entries = sportsEntriesFor(game, selections, 10, multiplier, 10 * multiplier, outcome, entryCount === "multiple");
   return (
     <div className="phaseActualComponent phaseActualComponent--entry">
-      <div className="phaseStateTabs" role="tablist" aria-label="Entry shape">
-        {ENTRY_SHAPES.map((item) => <button key={item.key} type="button" role="tab" aria-selected={shape === item.key} onClick={() => setShape(item.key)}>{item.label}</button>)}
+      <div className="phaseStateTabs" role="tablist" aria-label="Entry market">
+        {ENTRY_SHAPE_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={shape === item.key} onClick={() => setShape(item)}>{item.label}</button>)}
       </div>
       <div className="phaseStateTabs" role="tablist" aria-label="Entry lifecycle state">
         {(["live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "live" ? "Live" : item}</button>)}
       </div>
       <div className="phaseStateTabs phaseEntryCountTabs" role="tablist" aria-label="Number of entries">
-        <button type="button" role="tab" aria-selected={entryCount === "single"} onClick={() => setEntryCount("single")}>1 entry</button>
-        <button type="button" role="tab" aria-selected={entryCount === "multiple"} onClick={() => setEntryCount("multiple")}>Multiple entries</button>
+        {ENTRY_COUNT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={entryCount === item.key} onClick={() => setEntryCount(item)}>{item.label}</button>)}
       </div>
       {/* Both counts render the shipping panel. The single case used to render
           SportsLiveEntry/SportsSettledEntry, which the event page stopped using
@@ -9258,6 +9766,18 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
 function PortfolioSpecimenFrame({ specimen, label, mobile = false, comboSize }: { specimen: string; label: string; mobile?: boolean; comboSize?: number }) {
   const [height, setHeight] = useState(220);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  // The mobile catalogue is itself rendered in an iframe. Its URL is already
+  // mobile, but the nested portfolio frame needs the flag again so it does not
+  // fall back to its desktop-width document while the review is mounted.
+  const isMobileReview = typeof window !== "undefined" && (
+    new URLSearchParams(window.location.search).get("viewport") === "mobile" ||
+    (mobile && window.self !== window.top)
+  );
+  /* The sheet's own document is sized by the height it reports back, so a `vh`
+     cap inside it would be circular - it would measure the frame it is asking
+     for. The phone frame's height is only knowable out here, so the 92vh the
+     real bottom sheet takes is resolved here and passed in. */
+  const sheetMax = isMobileReview ? Math.round(window.innerHeight * 0.92) : 0;
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
@@ -9272,17 +9792,16 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, comboSize }: 
       ref={frameRef}
       className={mobile ? "portfolioSpecimenFrame portfolioSpecimenFrame--mobile" : "portfolioSpecimenFrame"}
       style={{ height }}
-      src={`/portfolio/index.html?embed&phase=3&specimen=${encodeURIComponent(specimen)}${comboSize ? `&comboSize=${comboSize}` : ""}`}
+      src={`/portfolio/index.html?embed&phase=3&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}`}
       title={label}
     />
   );
 }
 
 // The mobile review viewport re-mounts the whole components page inside a
-// 390px frame built from the current URL, so a specimen state held only in
-// React state could never be inspected there. Threading it through the URL is
-// the same mechanism heroVariant and scoreboardState already use, and it makes
-// "Copy review link" land on the state you were looking at.
+// 390px frame built from the current URL. URL-backed review controls preserve
+// a copied review link; each specimen also keeps its own state controls visible
+// in the frame so desktop and mobile documentation expose the same states.
 function useSpecimenUrlState<T extends { key: string }>(param: string, states: T[]) {
   const [state, setState] = useState(() => {
     if (typeof window === "undefined") return states[0];
@@ -9299,32 +9818,63 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
   return [state, select] as const;
 }
 
-/* An entry is a lifecycle, not a bag of states, so the catalogue is read in two
-   moves: pick the shape, then walk that shape through the states it can actually
-   reach. A single can push or void; a combo cannot push and comes back
-   recalculated instead when one of its picks voids; only a single appears before
-   kickoff, because the combo fixture is a game already running.
+/* An entry is a lifecycle, not a bag of states, so the catalogue is read in
+   moves: pick the shape, then, for a single, pick the market and walk it from
+   before kickoff to settlement.
 
-   Prop and market are split wherever they diverge. A core-market pick settles on
-   the scoreline, so it carries a box score and no rail; a player prop is the
-   other way round. One of each is the only way to see both.
+   The market axis is the one that was missing. Every market settles differently
+   and shows differently - a moneyline and a spread take the box score and have
+   no rail to run, a total takes both, a player prop takes only the rail - so a
+   single moneyline is not a stand-in for a single prop, and a reviewer asking
+   "what does a settled total look like" should not have to know which fixture
+   happens to be one.
 
-   NBA fixtures stay out - they belong to the phase that launches the league. */
-type PortfolioEntryState = { key: string; label: string };
+   A combo has no market axis: it is a bundle of them by definition. It also has
+   no pregame state, because the combo fixture is a game already running, and it
+   cannot push - a voided pick comes back recalculated instead.
 
-const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; states: PortfolioEntryState[] }> = [
+   NBA and NHL fixtures stay out - they belong to the phases that launch those
+   leagues. */
+type PortfolioEntryState = { key: string; label: string; market?: string };
+
+const PORTFOLIO_MARKETS = [
+  { key: "moneyline", label: "Moneyline" },
+  { key: "spread", label: "Spread" },
+  { key: "total", label: "Total" },
+  { key: "prop", label: "Player prop" },
+];
+
+const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; byMarket?: boolean; states: PortfolioEntryState[] }> = [
   {
     key: "single",
     label: "Single",
+    byMarket: true,
+    /* Ordered market by market, each running pregame → live → settled, so the
+       row reads as one entry's life rather than a bag of fixtures. Where a
+       market settles more than one way the outcomes sit side by side. */
     states: [
-      { key: "phi-atd-pre", label: "Pregame prop" },
-      { key: "sf-spread-pre", label: "Pregame market" },
-      { key: "cook-rush-under", label: "Live prop" },
-      { key: "chiefs-winner-single", label: "Live market" },
-      { key: "chiefs-winner-resolved", label: "Won" },
-      { key: "kelce-rec-under", label: "Missed" },
-      { key: "chiefs-spread-push", label: "Push" },
-      { key: "kelce-receptions-void", label: "Void" },
+      { key: "phi-ml-pre", label: "Pregame", market: "moneyline" },
+      { key: "phi-ml-delayed", label: "Delayed", market: "moneyline" },
+      { key: "phi-ml-suspended", label: "Game suspended", market: "moneyline" },
+      { key: "phi-ml-rescheduled", label: "Rescheduled • carries", market: "moneyline" },
+      { key: "phi-ml-postponed", label: "Postponed", market: "moneyline" },
+      { key: "phi-ml-settlement-pending", label: "Settlement pending", market: "moneyline" },
+      { key: "phi-stat-correction", label: "Stat corrected", market: "moneyline" },
+      { key: "phi-ml-no-contest", label: "No contest • refunded", market: "moneyline" },
+      { key: "phi-ml-forfeit", label: "Final • forfeit", market: "moneyline" },
+      { key: "phi-ml-canceled", label: "Canceled • refunded", market: "moneyline" },
+      { key: "chiefs-winner-single", label: "Live", market: "moneyline" },
+      { key: "chiefs-winner-resolved", label: "Won", market: "moneyline" },
+      { key: "sf-spread-pre", label: "Pregame", market: "spread" },
+      { key: "kc-spread-single", label: "Live", market: "spread" },
+      { key: "chiefs-spread-push", label: "Push", market: "spread" },
+      { key: "sf-total-under", label: "Pregame", market: "total" },
+      { key: "kc-total-single", label: "Live", market: "total" },
+      { key: "min-total-won", label: "Won", market: "total" },
+      { key: "phi-atd-pre", label: "Pregame", market: "prop" },
+      { key: "cook-rush-under", label: "Live", market: "prop" },
+      { key: "kelce-rec-under", label: "Missed", market: "prop" },
+      { key: "kelce-receptions-void", label: "Void", market: "prop" },
     ],
   },
   {
@@ -9334,15 +9884,11 @@ const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; states: Portfol
       { key: "sgp-kc-buf", label: "Live" },
       { key: "sgp-buf-kc-won", label: "Won" },
       { key: "sgp-cross-lost", label: "Lost" },
-      { key: "sgp-recalc", label: "Recalculated" },
-    ],
-  },
-  {
-    key: "contest",
-    label: "Contest",
-    states: [
-      { key: "roster-nfl-sched-1", label: "1 entry" },
-      { key: "roster-nfl-sched-2", label: "2 entries" },
+      { key: "sgp-recalc", label: "1 pick voided" },
+      /* The void rule has two ends: one leg goes and the rest reprice, or every
+         leg goes and the stake comes back. Both are here because only the pair
+         shows where the line between them sits. */
+      { key: "sgp-kelce-void", label: "Refunded" },
     ],
   },
 ];
@@ -9352,13 +9898,15 @@ const PORTFOLIO_ENTRY_STATES = PORTFOLIO_ENTRY_TYPES.flatMap((type) => type.stat
 const portfolioEntryType = (state: PortfolioEntryState) =>
   PORTFOLIO_ENTRY_TYPES.find((type) => type.states.includes(state)) ?? PORTFOLIO_ENTRY_TYPES[0];
 
-/* Both portfolio specimens take the same two rows: the card and the panel are
-   two views of one entry, and a state worth seeing on one is worth seeing on the
+/* Both portfolio specimens take the same rows: the card and the panel are two
+   views of one entry, and a state worth seeing on one is worth seeing on the
    other. The panel is where most of the differences land - the box score, the
    dropped Picks and Returned columns, the settled date - so it needs the whole
    spread rather than a sample of it. */
 function PortfolioEntryTabs({ state, onSelect }: { state: PortfolioEntryState; onSelect: (next: PortfolioEntryState) => void }) {
   const type = portfolioEntryType(state);
+  const market = state.market ?? PORTFOLIO_MARKETS[0].key;
+  const lifecycle = type.byMarket ? type.states.filter((item) => item.market === market) : type.states;
   return (
     <>
       <div className="phaseStateTabs" role="tablist" aria-label="Entry type">
@@ -9366,8 +9914,19 @@ function PortfolioEntryTabs({ state, onSelect }: { state: PortfolioEntryState; o
           <button key={item.key} type="button" role="tab" aria-selected={type.key === item.key} onClick={() => onSelect(item.states[0])}>{item.label}</button>
         ))}
       </div>
-      <div className="phaseStateTabs" role="tablist" aria-label={`${type.label} lifecycle state`}>
-        {type.states.map((item) => (
+      {type.byMarket && <div className="phaseStateTabs" role="tablist" aria-label="Market">
+        {PORTFOLIO_MARKETS.map((item) => {
+          /* Switching market holds the point in the lifecycle you were looking
+             at, so you can compare the same moment across markets. It falls back
+             to the first state only when that market cannot reach it - nothing
+             settles as a push except a spread. */
+          const cells = type.states.filter((entry) => entry.market === item.key);
+          const held = cells.find((entry) => entry.label === state.label) ?? cells[0];
+          return <button key={item.key} type="button" role="tab" aria-selected={market === item.key} onClick={() => held && onSelect(held)}>{item.label}</button>;
+        })}
+      </div>}
+      <div className="phaseStateTabs" role="tablist" aria-label={type.byMarket ? "Lifecycle state" : `${type.label} lifecycle state`}>
+        {lifecycle.map((item) => (
           <button key={item.key} type="button" role="tab" aria-selected={state.key === item.key} onClick={() => onSelect(item)}>{item.label}</button>
         ))}
       </div>
@@ -9380,11 +9939,18 @@ function PortfolioEntryTabs({ state, onSelect }: { state: PortfolioEntryState; o
    two picks conflicting - the same ceiling the Slip specimen uses. */
 const COMBO_SIZE_KEYS = new Set(["sgp-kc-buf"]);
 
-function ComboSizeTabs({ size, onChange }: { size: number; onChange: (size: number) => void }) {
+/* Held as options rather than a number so the size travels in the URL like
+   every other specimen state, which is what lets the mobile review bar drive it
+   from outside the phone frame. */
+const COMBO_SIZE_OPTIONS = Array.from({ length: 8 }, (_, index) => ({ key: String(index + 2), label: String(index + 2) }));
+const SLIP_EMPTY_PICK_OPTION = { key: "0", label: "0" };
+const SLIP_PICK_COUNT_OPTIONS = [SLIP_EMPTY_PICK_OPTION, ...COMBO_SIZE_OPTIONS];
+
+function ComboSizeTabs({ size, onChange }: { size: string; onChange: (next: { key: string; label: string }) => void }) {
   return (
     <div className="phaseStateTabs" role="tablist" aria-label="Picks in the combo">
-      {Array.from({ length: 8 }, (_, index) => index + 2).map((count) => (
-        <button key={count} type="button" role="tab" aria-selected={size === count} onClick={() => onChange(count)}>{count}</button>
+      {COMBO_SIZE_OPTIONS.map((item) => (
+        <button key={item.key} type="button" role="tab" aria-selected={size === item.key} onClick={() => onChange(item)}>{item.label}</button>
       ))}
     </div>
   );
@@ -9392,30 +9958,30 @@ function ComboSizeTabs({ size, onChange }: { size: number; onChange: (size: numb
 
 function SportsPortfolioCardsSpecimen() {
   const [state, setState] = useSpecimenUrlState("portfolioCard", PORTFOLIO_ENTRY_STATES);
-  const [comboSize, setComboSize] = useState(3);
+  const [comboSize, setComboSize] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
   const sizeable = COMBO_SIZE_KEYS.has(state.key);
   return (
     <div className="phaseActualComponent sportsPortfolioSpecimen">
       <div className="sportsPortfolioSpecimen__controls">
         <PortfolioEntryTabs state={state} onSelect={setState} />
-        {sizeable && <ComboSizeTabs size={comboSize} onChange={setComboSize} />}
+        {sizeable && <ComboSizeTabs size={comboSize.key} onChange={setComboSize} />}
       </div>
-      <PortfolioSpecimenFrame specimen={state.key} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} entry, ${state.label}`} comboSize={sizeable ? comboSize : undefined} />
+      <PortfolioSpecimenFrame specimen={state.key} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} entry, ${state.label}`} comboSize={sizeable ? Number(comboSize.key) : undefined} />
     </div>
   );
 }
 
 function SportsPortfolioSidepanelSpecimen() {
   const [state, setState] = useSpecimenUrlState("portfolioPanel", PORTFOLIO_ENTRY_STATES);
-  const [comboSize, setComboSize] = useState(3);
+  const [comboSize, setComboSize] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
   const sizeable = COMBO_SIZE_KEYS.has(state.key);
   return (
     <div className="phaseActualComponent sportsPortfolioSidepanelSpecimen">
       <div className="sportsPortfolioSpecimen__controls">
         <PortfolioEntryTabs state={state} onSelect={setState} />
-        {sizeable && <ComboSizeTabs size={comboSize} onChange={setComboSize} />}
+        {sizeable && <ComboSizeTabs size={comboSize.key} onChange={setComboSize} />}
       </div>
-      <PortfolioSpecimenFrame specimen={`panel:${state.key}`} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} detail panel, ${state.label}`} mobile comboSize={sizeable ? comboSize : undefined} />
+      <PortfolioSpecimenFrame specimen={`panel:${state.key}`} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} detail panel, ${state.label}`} mobile comboSize={sizeable ? Number(comboSize.key) : undefined} />
     </div>
   );
 }
@@ -9485,10 +10051,8 @@ const FEATURED_CONTEST_COMPONENT_VARIANTS: Array<{ card: FeaturedContestCardVari
 ];
 
 function PhaseFeaturedContestCardSpecimen() {
-  /* The mobile review frame re-mounts this page from the current URL and hides
-     the state controls, so a view held only in React could never be inspected
-     at 390px - the frame always showed one card. Threading it through the URL
-     is the mechanism heroVariant and portfolioCard already use. */
+  /* URL-backed state keeps a copied mobile review link on the same card view.
+     The frame also exposes this specimen's controls, matching desktop review. */
   const [variant, setVariant] = useSpecimenUrlState("contestVariant", FEATURED_CONTEST_COMPONENT_VARIANTS.map((item) => ({ key: item.card })));
   const [view, setView] = useSpecimenUrlState("contestCardView", [{ key: "single" }, { key: "grid" }]);
   const current = FEATURED_CONTEST_COMPONENT_VARIANTS.find((item) => item.card === variant.key) ?? FEATURED_CONTEST_COMPONENT_VARIANTS[0];
@@ -9559,9 +10123,12 @@ function PhaseSettingsConnectedAccountSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Connected account state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><SettingsConnectedAccountRow handle="gambloor" connected={state === "connected"} busy={state === "connecting"} onToggle={() => setState((current) => current === "connected" ? "disconnected" : "connected")} /></div>;
 }
 
+const NOTIFICATION_STATE_TAB_LABELS: Record<NotificationDemoState, string> = { default: "Off", granted: "On", "denied-browser": "Blocked (tab)", "denied-app": "Blocked (app)", install: "Not installed" };
+
 function PhaseSettingsNotificationSpecimen() {
-  const [enabled, setEnabled] = useState(false);
-  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Notification state">{([false, true] as const).map((item) => <button key={String(item)} type="button" role="tab" aria-selected={enabled === item} onClick={() => setEnabled(item)}>{item ? "On" : "Off"}</button>)}</div><SettingsNotificationRow enabled={enabled} onToggle={() => setEnabled((value) => !value)} /></div>;
+  const [state, setState] = useState<NotificationDemoState>("default");
+  const push = NOTIFICATION_DEMO_STATES[state];
+  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Notification state">{(Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{NOTIFICATION_STATE_TAB_LABELS[item]}</button>)}</div><SettingsNotificationRow status={push.status} standalone={push.standalone} onToggle={() => setState((current) => current === "granted" ? "default" : "granted")} /></div>;
 }
 
 function PhaseSettingsAccountFieldSpecimen({ variant }: { variant: "email" | "address" }) {
@@ -9668,7 +10235,10 @@ function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
   return (
     <div className="phaseActualComponent phaseActualComponent--trade-ticket">
       <div className="phaseStateTabs" role="tablist" aria-label="Slip state">{(["empty", "selected", "logged-out", "zero-stake", "price-changed", "unavailable", "suspended", "submitting", "success"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
-      <MarketSlip market={market} selections={selection ? [selection] : []} stake={stake} setStake={setStake} authState={state === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseState("empty")} onRemove={() => chooseState("empty")} onSubmit={() => setState("success")} />
+      <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Slip">
+        <MobileSheetHandle onDismiss={() => {}} />
+        <MarketSlip market={market} selections={selection ? [selection] : []} stake={stake} setStake={setStake} authState={state === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseState("empty")} onRemove={() => chooseState("empty")} onSubmit={() => setState("success")} />
+      </div>
     </div>
   );
 }
@@ -9850,7 +10420,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [scoreboardReviewState, setScoreboardReviewState] = useState<SportsDemoGameState>(() => {
     if (typeof window === "undefined") return "pregame";
     const requested = new URLSearchParams(window.location.search).get("scoreboardState");
-    return requested === "live" || requested === "final" ? requested : "pregame";
+    return SPORTS_DEMO_GAME_STATES.some((state) => state.id === requested) ? requested as SportsDemoGameState : "pregame";
   });
   const [heroReviewVariant, setHeroReviewVariant] = useState<"full" | "no-combos" | "one-game">(() => {
     if (typeof window === "undefined") return "full";
@@ -9872,6 +10442,19 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       ? requested as FeaturedContestCardVariant
       : "core-roster";
   });
+  /* The phone frame is a clean product preview, so its own state controls are
+     hidden inside it - which left the portfolio and entry specimens with no
+     controls at all on mobile, and those are the specimens whose whole point is
+     the state you pick. These mirror the controls out into the review bar. They
+     reach the frame through the URL rather than a prop: the specimen inside
+     already reads these params, and componentReviewUrl carries whatever is on
+     the address bar into the iframe src. */
+  const [portfolioCardReview, setPortfolioCardReview] = useSpecimenUrlState("portfolioCard", PORTFOLIO_ENTRY_STATES);
+  const [portfolioPanelReview, setPortfolioPanelReview] = useSpecimenUrlState("portfolioPanel", PORTFOLIO_ENTRY_STATES);
+  const [comboSizeReview, setComboSizeReview] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
+  const [slipPicksReview, setSlipPicksReview] = useSpecimenUrlState("slipPicks", SLIP_PICK_COUNT_OPTIONS);
+  const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
+  const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 8;
@@ -9883,60 +10466,60 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const nflComponents = (
     <>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Featured combos &amp; matchups block</strong>
+        <strong>Featured combos &amp; matchups block</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL lobby, top of page above View all matchups (desktop and mobile). Its only surface — Home’s league rows use a different renderer.</p>
         <SportsHeroBlockSpecimen league={specimenGame.league} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>The exact composed lobby hero: one featured combo beside the matchup rail (up to three games), sharing one height so the stacked matchup cards split the combo’s vertical space with their selectors pinned to the bottom edge.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Compact matchup card</strong>
+        <strong>Compact matchup card</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL lobby, the matchup rail inside the hero block (desktop and mobile; three cards, two between 721 and 900px).</p>
         <SportsCompactMatchupSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact Featured-matchups compact card: stacked team rows, schedule metadata, and bottom-pinned moneyline selectors. The card body navigates; the selectors add to the slip.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Featured combo card</strong>
+        <strong>Featured combo card</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL lobby hero (desktop and mobile) · Markets All topics league rows, phase 5 · Home league rows, phase 5.</p>
         <div className="phaseActualComponent phaseActualComponent--combo"><HomeComboCard prebuilt={specimenPrebuilt} onAdd={() => {}} /></div>
         <small>Uses the exact featured-combo renderer, selections, copy, and calculated multiplier shown in context.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Event scoreboard header</strong>
+        <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} />
-        <small>Switch among pregame, live, and final. This is the same scoreboard and probability-chart renderer used on the event page.</small>
+        <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Matchup stats overlay</strong>
+        <strong>Matchup stats overlay</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page, inside the scoreboard hero’s centre column, pregame only (desktop and mobile). Nested inside the Event scoreboard header.</p>
         <SportsMatchupStatsSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>The exact Matchup stats trigger and popover from the scoreboard: open it to inspect the team switcher, L5 record, head-to-head record, and dated game log for both teams.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Matchup market card</strong>
+        <strong>Matchup market card</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL lobby, View all matchups › Games tab (desktop and mobile). The event page builds its own market table and does not use this card.</p>
         <SportsGameCardSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact market-card renderer, market selectors, and More picks event-page destination shown in the league lobby.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Alternate lines editor</strong>
+        <strong>Alternate lines editor</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page Markets section, inside the View alt lines disclosure, pregame only (desktop scroll, mobile Markets tab).</p>
         <SportsAltLinesSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact spread and total alt-line editors from the event page, sharing the event’s line/price model. Stepping a line reprices both sides; alternate lines block their standard-market counterparts.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Player prop row and L5</strong>
+        <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 13.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Prop spotlight card</strong>
+        <strong>Prop spotlight card</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL lobby, View all matchups › Player props tab (desktop and mobile).</p>
         <SportsPropSpotlightSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact Player-props spotlight: matchup header, up to six featured prop rows, and the View props disclosure. Switch between the desktop accordion’s expanded and collapsed states.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Lineups &amp; injuries accordion</strong>
+        <strong>Lineups &amp; injuries accordion</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page Info section, in every game state (desktop scroll, mobile Info tab). Hidden entirely when neither club has a report.</p>
         <SportsLineupsSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} />
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><SportsSlipVariantsSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Live and settled entry</strong><SportsEntryStateSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} /><small>The entries panel that takes the aside once a game is running. Walk a single prop, a single market pick and a combo through live, won, lost and void; a combo adds recalculated. Pregame has no variant here - the slip holds that column until kickoff.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><SportsPortfolioCardsSpecimen /><small>Every card Portfolio shows: a single from before kickoff to settlement, a combo at any size from 2 to 9 picks, and scheduled roster contests in their one-entry and multi-entry treatments.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><SportsPortfolioSidepanelSpecimen /><small>The same entries as detail panels, where the differences show: the box score a core-market pick earns, the columns a settled entry drops, and entry switching for multi-entry contests.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} reviewPicks={reviewViewport === "mobile" || embedded ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile" || embedded} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · market detail trade ticket, phase 4 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside once the game is running (desktop only) · Event page Entry tab, live and final (mobile only). It replaces the slip in that column at kickoff.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={reviewViewport === "mobile" || embedded ? phaseThreeReviewState : undefined} /><small>The entries panel that takes the aside once a game is running. Walk a single on any market - moneyline, spread, total, player prop - or a combo through live, won, lost and void; a combo adds recalculated. Pregame has no variant here: the slip holds that column until kickoff.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
     </>
   );
 
@@ -10022,7 +10605,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Binary odds chart", <PhaseMarketChartSpecimen section="mentions" variant="single" />, "The interactive single-outcome odds-history chart.")}
     {actualCard("Multi-outcome odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line odds-history chart and legend.")}
     {actualCard("Mention outcome row", <PhaseMarketContractRowSpecimen section="mentions" />, "The selectable Yes and No outcome row used in the detail page.")}
-    {actualCard("Rules and context panel", <PhaseMarketInfoSpecimen section="mentions" />, "The tabbed resolution-rules and market-context molecule.")}
+    {actualCard("Rules panel", <PhaseMarketInfoSpecimen section="mentions" />, "The resolution rules and source used on a Mention market.")}
     {actualCard("Related market row", <PhaseRelatedMarketSpecimen section="mentions" />, "The compact related-market navigation row.")}
     {actualCard("Slip", <PhaseSlipSpecimen section="mentions" />, "The shared entry slip with empty and selected states.")}
   </> : phase === 9 ? <>
@@ -10079,45 +10662,59 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       .join("");
     return label || `Component ${index + 1}`;
   });
+  /* Lifted out of the card the same way its title is, because the mobile
+     viewport renders only the phone frame - the card node itself never reaches
+     the outer page there, so without this the Surfaces line would be desktop
+     documentation only. */
+  const componentSurfaces = componentCards.map((card) => {
+    if (!isValidElement<{ children?: ReactNode }>(card)) return "";
+    const line = Children.toArray(card.props.children).find(
+      (child) => isValidElement<{ className?: string }>(child) && child.props?.className === "phaseComponentSurfaces",
+    );
+    if (!isValidElement<{ children?: ReactNode }>(line)) return "";
+    return Children.toArray(line.props.children)
+      .filter((child): child is string | number => typeof child === "string" || typeof child === "number")
+      .join("");
+  });
   const isScoreboardReview = componentLabels[selectedComponentIndex]?.toLowerCase().includes("scoreboard") ?? false;
   const isHeroBlockReview = phase === 3 && selectedComponentIndex === 0;
   const isFeaturedContestCardReview = phase === 1 && selectedComponentIndex === 1;
+  /* Matched on the label rather than the index. The index map below already
+     drifted once when a card was inserted ahead of it, and these three are the
+     cards whose controls the phone frame hides, so a silent miss here means a
+     specimen with no controls at all on mobile. Matching the label also picks up
+     the NHL and NBA entry cards, which are the same specimen. */
+  const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
+  // A mobile overlay must be reviewable at first glance. Its product behavior
+  // remains bottom-anchored, but the catalogue gives it a shorter phone stage
+  // so the sheet is visible without asking a reviewer to scroll past blank
+  // viewport space.
+  const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
+  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
+  const isEntryPanelReview = componentLabel.includes("live and settled entry");
+  const isPortfolioCardReview = componentLabel === "nfl portfolio cards";
+  const isPortfolioPanelReview = componentLabel === "nfl portfolio sidepanel";
+  const portfolioReviewState = isPortfolioCardReview ? portfolioCardReview : portfolioPanelReview;
+  const selectPortfolioReview = isPortfolioCardReview ? setPortfolioCardReview : setPortfolioPanelReview;
+  const portfolioReviewType = portfolioEntryType(portfolioReviewState);
   const phaseThreeStateOptions = phase === 3 ? ({
     0: [{ key: "empty", label: "Empty" }, { key: "combo-added", label: "Combo added" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
-    4: [{ key: "closed", label: "Closed" }, { key: "open", label: "Open" }],
+    4: [{ key: "open", label: "Open" }, { key: "closed", label: "Closed" }],
     5: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }, { key: "suspended", label: "Suspended" }],
     6: [{ key: "default", label: "Default" }, { key: "alternate", label: "Alternate line" }, { key: "selected", label: "Selected" }],
     7: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }, { key: "suspended", label: "Suspended" }],
     8: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     9: [{ key: "projected", label: "Projected" }, { key: "confirmed", label: "Confirmed" }],
     10: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
-    11: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
+    /* 12, not 11: Slip warnings was inserted at 11 and these options went on
+       pointing at it, so the entry card's lifecycle buttons rendered over a
+       specimen that has no lifecycle and the entry card got none. */
+    12: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
   }[selectedComponentIndex] ?? []) : [];
   const phaseThreeStateForReview = phaseThreeStateOptions.some((state) => state.key === phaseThreeReviewState)
     ? phaseThreeReviewState
     : phaseThreeStateOptions[0]?.key;
-
-  // Component state is initially rendered on the server, where the URL is not
-  // available. Reconcile the requested specimen and viewport before paint so
-  // a mobile review never falls back to component zero at desktop size.
-  useLayoutEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const requestedIndex = Number(params.get("component"));
-    if (Number.isInteger(requestedIndex) && requestedIndex >= 0) {
-      setActiveComponentIndex(requestedIndex);
-    }
-    setReviewViewport(params.get("viewport") === "mobile" ? "mobile" : "desktop");
-    const requestedHeroVariant = params.get("heroVariant");
-    setHeroReviewVariant(requestedHeroVariant === "no-combos" || requestedHeroVariant === "one-game" ? requestedHeroVariant : "full");
-    setContestCardReviewView(params.get("contestCardView") === "grid" ? "grid" : "single");
-    const requestedContestVariant = params.get("contestVariant");
-    setContestCardReviewVariant(FEATURED_CONTEST_COMPONENT_VARIANTS.some((item) => item.card === requestedContestVariant)
-      ? requestedContestVariant as FeaturedContestCardVariant
-      : "core-roster");
-    setPhaseThreeReviewState(params.get("componentState") ?? "");
-  }, []);
 
   useEffect(() => {
     if (embedded || typeof window === "undefined") return;
@@ -10199,9 +10796,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             </>}
             {reviewViewport === "mobile" && isScoreboardReview && <>
               <span className="phaseComponentReviewStateLabel">Scoreboard state</span>
-              {(["pregame", "live", "final"] as SportsDemoGameState[]).map((state) => (
-                <button key={state} type="button" aria-pressed={scoreboardReviewState === state} onClick={() => setScoreboardReviewState(state)}>
-                  {state === "pregame" ? "Pregame" : state === "live" ? "Live" : "Settled"}
+              {SPORTS_DEMO_GAME_STATES.map((state) => (
+                <button key={state.id} type="button" aria-pressed={scoreboardReviewState === state.id} onClick={() => setScoreboardReviewState(state.id)}>
+                  {state.label}
                 </button>
               ))}
             </>}
@@ -10220,8 +10817,78 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             {reviewViewport === "mobile" && phaseThreeStateOptions.length > 0 && <>
               <span className="phaseComponentReviewStateLabel">Component state</span>
               {phaseThreeStateOptions.map((state) => (
-                <button key={state.key} type="button" aria-pressed={phaseThreeStateForReview === state.key} onClick={() => setPhaseThreeReviewState(state.key)}>{state.label}</button>
+                <button key={state.key} type="button" aria-pressed={phaseThreeStateForReview === state.key} onClick={() => {
+                  setPhaseThreeReviewState(state.key);
+                  if (isSlipReview && state.key === "empty") setSlipPicksReview(SLIP_EMPTY_PICK_OPTION);
+                  else if (isSlipReview && slipPicksReview.key === "0") setSlipPicksReview(COMBO_SIZE_OPTIONS[0]);
+                }}>{state.label}</button>
               ))}
+            </>}
+            {reviewViewport === "mobile" && isSlipReview && <>
+              <span className="phaseComponentReviewStateLabel">Picks</span>
+              {(phaseThreeStateForReview === "empty" ? [SLIP_EMPTY_PICK_OPTION] : COMBO_SIZE_OPTIONS).map((item) => (
+                <button key={item.key} type="button" aria-pressed={slipPicksReview.key === item.key} onClick={() => setSlipPicksReview(item)}>{item.label}</button>
+              ))}
+            </>}
+            {reviewViewport === "mobile" && (isPortfolioCardReview || isPortfolioPanelReview) && <>
+              <div className="phaseComponentReviewContestControls">
+                <div className="phaseComponentReviewControlRow">
+                  <span>Entry type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Entry type">
+                    {PORTFOLIO_ENTRY_TYPES.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={portfolioReviewType.key === item.key} onClick={() => selectPortfolioReview(item.states[0])}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>
+                {portfolioReviewType.byMarket && <div className="phaseComponentReviewControlRow">
+                  <span>Market</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Market">
+                    {PORTFOLIO_MARKETS.map((item) => {
+                      const cells = portfolioReviewType.states.filter((entry) => entry.market === item.key);
+                      const held = cells.find((entry) => entry.label === portfolioReviewState.label) ?? cells[0];
+                      return <button key={item.key} type="button" aria-pressed={(portfolioReviewState.market ?? PORTFOLIO_MARKETS[0].key) === item.key} onClick={() => held && selectPortfolioReview(held)}>{item.label}</button>;
+                    })}
+                  </div>
+                </div>}
+                <div className="phaseComponentReviewControlRow">
+                  <span>State</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Lifecycle state">
+                    {(portfolioReviewType.byMarket
+                      ? portfolioReviewType.states.filter((entry) => entry.market === (portfolioReviewState.market ?? PORTFOLIO_MARKETS[0].key))
+                      : portfolioReviewType.states).map((item) => (
+                      <button key={item.key} type="button" aria-pressed={portfolioReviewState.key === item.key} onClick={() => selectPortfolioReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>
+                {COMBO_SIZE_KEYS.has(portfolioReviewState.key) && <div className="phaseComponentReviewControlRow">
+                  <span>Picks</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Picks in the combo">
+                    {COMBO_SIZE_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={comboSizeReview.key === item.key} onClick={() => setComboSizeReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+              </div>
+            </>}
+            {reviewViewport === "mobile" && isEntryPanelReview && <>
+              <div className="phaseComponentReviewContestControls">
+                <div className="phaseComponentReviewControlRow">
+                  <span>Market</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Entry market">
+                    {ENTRY_SHAPE_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={entryShapeReview.key === item.key} onClick={() => setEntryShapeReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="phaseComponentReviewControlRow">
+                  <span>Entries</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Number of entries">
+                    {ENTRY_COUNT_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={entryCountReview.key === item.key} onClick={() => setEntryCountReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </>}
             {reviewViewport === "mobile" && isFeaturedContestCardReview && <>
               <div className="phaseComponentReviewContestControls">
@@ -10245,15 +10912,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
           </div>
           <button type="button" className="phaseComponentReviewLink" onClick={() => void copyReviewLink()}>{linkCopied ? "Link copied" : "Copy review link"}</button>
         </div>
+        {reviewViewport === "mobile" && componentSurfaces[selectedComponentIndex] && (
+          <p className="phaseComponentSurfaces"><span>Surfaces</span>{componentSurfaces[selectedComponentIndex]}</p>
+        )}
         {reviewViewport === "mobile" ? (
           <div
-            className="phaseComponentMobileFrame"
+            className={isBottomSheetReview ? "phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet" : "phaseComponentMobileFrame"}
             id={`phase-${phase}-component-panel`}
             role="tabpanel"
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}`}
+              key={`${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}`}
               src={componentReviewUrl(phase, selectedComponentIndex, "mobile", true, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview)}
               title={`${componentLabels[selectedComponentIndex]} mobile review`}
             />

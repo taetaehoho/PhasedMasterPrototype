@@ -43,10 +43,19 @@ export default defineConfig(async () => {
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
+  /* Agent worktrees live inside the repo at .claude/worktrees/<name>, so they
+     are a second full copy of it under the dev server's watch root. Left
+     watched, a background agent editing its own copy reloads YOUR prototype -
+     and because each worktree carries its own tsconfig.json, Vite treats it as
+     a config change, clears its cache and forces a full reload. Requests go
+     from ~80ms to ~1.5s and the component review frame paints blank while it
+     happens. Nothing in there is ever served. */
+  const watchIgnored = ["**/.claude/worktrees/**", "**/.wrangler/**"];
+
   return {
     server: isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined,
+      ? { watch: { useFsEvents: false, usePolling: true, ignored: watchIgnored } }
+      : { watch: { ignored: watchIgnored } },
     plugins: [
       vinext(),
       sites(),

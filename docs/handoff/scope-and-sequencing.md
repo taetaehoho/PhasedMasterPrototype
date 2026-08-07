@@ -51,12 +51,14 @@
 
 - Add NFL discovery with working event destinations. Do not show a parent Sports filter while NFL is the only launched league, and do not show a topic-pill row either: a row offering NFL beside Crypto is a choice between one league and one topic, not a filter. NFL is reached from the nav Markets group on desktop and the drawer on mobile; the pill row returns at Phase 4.
 - Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12:00, 3:05, 3:25 and 7:20, Monday night) rather than a single time.
-- Add NFL event headers, pregame/live/final states, win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and live/resolved entries.
+- Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
 - Extend the existing Crypto slip to NFL singles and combos, including cannot-combine, price-unavailable, price-changed, suspended/locked, and repricing states.
-- Extend Portfolio with NFL singles, combos, game markets, and player/game props in active, live, and resolved states.
+- Extend Portfolio with NFL singles, combos, game markets, and player/game props in active, live, resolved, void/refund, suspended, rescheduled/carry-over, settlement-pending, stat-correction, and forfeit states.
 - Introduce the shared compact combo card used later by Home and league previews.
-- `3.a Components`: 14 cards — the combos/matchups hero block, compact matchup card, combo card, scoreboard, stats overlay, market card, alt lines, prop row and L5, prop spotlight, lineups & injuries, slip, live/settled entry, and both Portfolio cards.
+- `3.a Components`: 15 cards — the combos/matchups hero block, compact matchup card, combo card, scoreboard, stats overlay, market card, alt lines, prop row and L5, prop spotlight, lineups & injuries, slip, slip warnings, event-page entry panel, NFL Portfolio cards, and NFL Portfolio sidepanel.
+- Phase 3 Portfolio documentation covers market entries only: single and combo. Contest entries remain in the contest-owned documentation and must not appear as a Phase 3 type or state.
+- Mobile slip and entry-detail specimens use their shipping bottom-sheet anatomy. Review controls remain outside the phone frame, and Demo Controls initialize minimized so the reviewed surface is visible on arrival.
 - `3.b In context`: NFL Markets, event, slip, and Portfolio vertical slice.
 
 ### Phase 4 — Earnings-call markets

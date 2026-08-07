@@ -67,7 +67,8 @@
 - Support sports, Culture/Other, Mention, yes/no, single, and combo selections.
 - Deliver NFL slip support with the NFL event phase, then add each later market taxonomy in its own launch phase rather than treating the slip as a separate product phase.
 - Demonstrate each extension on a compatible event/detail surface; never place a sports selection beside the Crypto chart merely to show the slip.
-- Use one normalized desktop sidebar, floating drawer, and mobile-sheet presentation.
+- Use one normalized desktop sidebar, floating drawer, and mobile bottom-sheet presentation. At mobile widths, a slip is never an inline card: it opens from its compact launcher into a bottom-anchored sheet with a scrim, grab handle, top-only radius, and safe-area bottom padding. The 390px component review must show this same sheet anatomy.
+- The collapsed mobile launcher is stateful, not decorative: it uses the selected pick count (`0` when empty), reflects price-change and repricing feedback, and opens the same state in the sheet. `Submitting` is expanded-only and forces the sheet open.
 - Do not use accent green as generic probability or price color.
 - Handle correlation and provider responses without discarding selection context.
 - “Cannot combine” names the conflict and offers remove/replace.
@@ -79,6 +80,8 @@
 - Removing a leg follows the input: a pointer surface keeps the inline remove control, and a touch surface uses swipe-to-delete — tap or swipe reveals a trash behind the leg and a second tap confirms. The two are never rendered together, and revealing one leg closes any other.
 - The minimized desktop launcher shows a count badge and the multiplier. It does not repeat the count in words beside the badge, does not carry a caret, and does not quote a payout, which is still unconfirmed and stake-dependent.
 - Adding a selection from a lobby surface leaves the desktop slip minimized; the lobby is for browsing and expanding the drawer over the slate interrupts picking. An event page, which renders its slip inline, is unaffected. Mobile opens the sheet in both cases.
+- Scroll feathers are conditional affordances: show a top feather only after scrolling, show a bottom feather only while additional picks remain, and remove the bottom feather at the end of the list.
+- Format whole-dollar values without `.00`; retain cents only when meaningful and group thousands in all payout and confirmation surfaces.
 
 ## Sports event pages
 
@@ -87,6 +90,8 @@
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
 - Live headers show inline score and hide the Matchup stats trigger.
+- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; settlement pending keeps a Final game Active; stat correction identifies official review; no contest closes the game and refunds; forfeit is `Final • Forfeit`; postponed and canceled retain their existing neutral status treatment.
+- Portfolio must mirror the event state and explain the consequence. Delayed, suspended, rescheduled, and settlement-pending remain Active. The rescheduled demo explicitly carries picks to the new start. Stat corrections show the official value and whether an entry was recalculated. Canceled/no-contest picks are voided and the full stake is `Returned`. Forfeit settlement is market-specific: the demo winner market settles on the official forfeit result while spreads, totals, and player-stat markets void unless explicit rules say otherwise.
 - Use weather only for outdoor sports; remove the bullet between temperature and weather icon.
 - Use team colors for event market selections.
 - Support winner, spread, total, alt lines, player props, and distinct game props.
@@ -100,7 +105,7 @@
 - Win-probability endpoints carry a slowly breathing ring so a market still moving reads as live. Only the ring changes — the series holds still, or the chart becomes an aquarium — and every plot reserves the ring's fully swollen reach so it never clips against the canvas edge. Series are offset from each other so a multi-line market pulses as a loose wave rather than strobing as one block. Reduced motion draws one static frame.
 - Accordions use controlled expansion/collapse motion and consistent section spacing.
 - Hide event-page combos for initial launch.
-- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Info, Chat** before kickoff, and **Entry, Info, Chat** once the game is live or final. Game markets and player props share the Markets tab — both are things to pick, and the prop category rail already sorts them. Chat is last. The tab row sticks under the nav with the same frosted treatment as the nav itself; the scoreboard hero stays above it because it is the page's identity, not one of its sections. Desktop keeps the single scroll.
+- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Info, Chat** only while the event is selectable pregame, and **Entry, Info, Chat** for live, final, and every exceptional lifecycle state. Game markets and player props share the Markets tab. Chat is last. The tab row sticks under the nav; the scoreboard hero stays above it because it is the page's identity. Desktop keeps the single scroll.
 - On mobile the winner market is lifted out of the market table and rendered as a side-by-side pair between the probability chart and the tab row, so the market most entries start from is reachable without a horizontal scroll. The table keeps spread and total. Desktop keeps all three columns in place.
 - On mobile the standalone Key player props section is suppressed: the All props **Featured** category is the same list, and rendering both is one screen of duplication. Desktop keeps both.
 - The event page carries a **Chat** section per matchup: a message feed with reply and reaction controls and a pinned composer supporting emoji and GIFs. Logged-out visitors see the feed behind a sign-in gate rather than a composer. On mobile the chat has no panel container of its own — it sits directly on the page, which is also what lets the emoji and GIF pickers open without being clipped.
@@ -132,8 +137,14 @@
 - Use specific event, person, location, topic, and timing copy; avoid vague titles.
 - Mention-specific imagery, thresholds, settlement, related markets, Portfolio rows, and winner content remain hidden before Phase 4. Mention Search results remain hidden until Search launches.
 - Normalize detail breadcrumbs, share placement, chart treatment, and slip with sports detail patterns.
-- Mention detail follows the shared lifecycle contract. Before the call, outcomes are selectable into the slip. Once live, outcome controls lock, the slip is replaced by submitted entries and event chat, and a pending selection is never represented as an entry. Once settled, the same rail resolves those submitted entries as won or lost from the declared market result — never by inferring an outcome from the displayed odds.
+- Mention detail follows the shared lifecycle contract. Before the call, outcomes are selectable into the slip. Once live, outcome controls lock, the odds chart is replaced by the live call audio, the slip is replaced by submitted entries and event chat, and a pending selection is never represented as an entry.
+- The live call audio (added 2026-08-07) is one Mute/Unmute button carrying the `SpeakerHigh`/`SpeakerSlash` marks, plus a waveform that animates while unmuted and sits flat while muted. It starts muted. The waveform is neutral, not red. A live transcript is deferred, not cancelled. See `DESIGN_SYSTEM_NOTES.md` for the open looping-motion and focus-token decisions.
+- While live, the header shows nothing between the title and the audio panel: no status line (the panel carries the live mark) and no description (pre-call framing such as "Expect discussion of…" has expired once the call starts).
+- Live Mention outcome rows carry no Yes/No selector at all (revised 2026-08-07). A disabled selector still reads as an offer, and there is nothing to select once the call is running. The row becomes term, probability sparkline, current percentage, and a neutral `Mentioned` chip once the term lands. Terms that have not been said carry nothing — absence already reads as "not yet", and a column of that label buries the terms that did land. A said term resolves to 100% and its sparkline ends at certainty. The section subhead changes to "Terms are marked as they are said on the call." Selectors return in every other lifecycle state, including settled, where they carry Won/Lost. Once settled, the same rail resolves those submitted entries as won or lost from the declared market result — never by inferring an outcome from the displayed odds.
 - The mobile Mention detail title is 24px. The odds chart is edge-to-edge within its content flow: it has no added background colour or inset padding. Do not add lifecycle/status chips to the detail; use concise inline call status instead.
+- Mention detail shows rules and its resolution source only; it does not include a Market context tab or context section.
+- Mention collection and related-market cards identify the tracked event as `Company earnings call` (for example, `ConocoPhillips earnings call`). The full prediction question belongs only on the detail page; individual words and phrases are the selectable outcomes.
+- The card subhead carries only what the title does not: the quarter and the scheduled time (`Q2 2026 • Aug 11 • 7:30am`), never the full topic string, which repeats the company and `earnings call` verbatim. Events with no quarter show the time alone.
 - In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. Hide **Add more selections** when every outcome on the current page is already selected, and omit the selection-list hairline when there is only one pick.
 
 ## Search
@@ -166,6 +177,7 @@
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
 - Establish shared row density, details, sticky summary, terminology, and active/live/resolved presentation with NFL in Phase 3, then reuse it for every later market type.
+- Phase 3 component documentation covers sports market entries only — single and combo. Contest examples belong to the contest documentation and are not a Phase 3 Portfolio state.
 - Support active and resolved states for every market type.
 - Show live numerical progress and resolved values in details.
 - Use “Combo,” never “SGP.” Say **pick**, never **leg**, in anything a customer reads.
@@ -174,6 +186,10 @@
 - The fourth metric on a resolved sports entry is the settled date, not a restatement of the final number; the progress rail already carries the number.
 - A settled entry that took a **core market** — winner, spread or game total — carries a box score in its detail panel, since all three settle on the same number and the panel should show how it was reached. A player prop does not qualify, and neither does a cross-game combo, which has no single game to score.
 - A busted under pins its rail marker to the end of the track, as a hit does. Leaving the marker short implies there is track still to run when the leg is already over.
+- On mobile, entry detail opens as a bottom sheet. Neighbour arrows are not interactive there, repeated scheduled-start metrics are omitted, and a divider appears only when additional detail follows it.
+- Core-market box scores sit immediately below the summary divider and before the pick list, use 14px team/period/total text, and stay close to that divider. A live spread shows the score context without a progress rail or a provisional win/loss statement.
+- Mobile cards distribute three metrics across the full row, center the middle metric, and keep a resolved payout in that same row. Dense cards omit overflow chips such as `+9 more` rather than creating a truncated pseudo-row.
+- Loss and void examples show every outcome with the canonical hit/miss/void marks; labels wrap instead of truncating meaningful pick or inactive-player copy.
 
 ## Settings
 
@@ -182,6 +198,7 @@
 - Apply current design-system layout, surface, typography, field, toggle, and button patterns.
 - Put X account linking inside the Profile card. Its value proposition is claiming the X handle and using the linked account's profile picture across Longshot.
 - The linked state shows the handle and custom X profile picture in Settings and the account avatar. There is no unlink control in this prototype.
+- The Portfolio profile identity routes to Settings. The linked profile photo is displayed as identity, not as an inline avatar editor; no unsupported `Edit` treatment appears over it.
 - Preserve existing profile, account, notification, and immutable-field behavior.
 - Do not merge the account-panel invite-count work into the Settings refresh.
 - Treat Settings as non-blocking work that can be picked up whenever after Phase 0; Phase 7 is its cumulative-demo position.
@@ -212,11 +229,14 @@
 
 ## Demo controls
 
+- Demo Controls initialize minimized so they do not cover the reviewed component. URL-backed phase, viewport, component, and state values are applied for the initial render rather than corrected after paint.
+- In mobile component documentation, the review bar owns all controls and the phone frame owns only the product component or bottom sheet.
+
 **Change type:** prototype-only review tooling.
 
 - Keep phase selection cumulative and prevent future routes, fixtures, footer links, navigation, or components from leaking backward.
 - Phase 0 shows universal foundations only. Each product phase provides `n.a Components` and `n.b In context` views for the UI introduced in that phase.
-- Components review links carry the phase, card, explicit desktop/mobile viewport, and the specimen's own state so a FE can open the exact thing under review. Mobile review is a true 390px responsive rendering, not a scaled desktop canvas; it re-mounts the page from the link and hides the state controls, so any specimen state a reviewer can choose has to travel in the URL or the frame cannot show it.
+- Components review links carry the phase, card, explicit desktop/mobile viewport, and URL-backed specimen state so a FE can open the reviewed component directly. Mobile review is a true 390px responsive rendering, not a scaled desktop canvas; it re-mounts the page from the link and keeps review controls in the surrounding component browser rather than inside the phone frame. Any state that must be inspected at 390px is URL-backed or surfaced in that toolbar.
 - Logged-in/logged-out controls are available on customer-facing phases where authentication changes content or actions.
 - Show the NFL slip-state selector only when the NFL slip is both visible and expanded.
 - Show the invite-count selector only while the account panel is expanded.

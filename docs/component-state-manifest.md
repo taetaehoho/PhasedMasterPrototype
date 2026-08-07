@@ -47,7 +47,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Featured-combo cards.
 - Compact matchup card (Featured matchups rail) with bottom-pinned moneyline selectors.
 - The composed Featured combos + Featured matchups hero block: one featured combo beside a rail of up to three matchup cards under a shared-height contract. Variants: combo-plus-matchups, no-combo (matchups expand full-width), and one-game (the rail needs two-plus games, so the parlay is featured alone at full block width).
-- Pregame, live, and final scoreboards.
+- Pregame, live, final, delayed, suspended, rescheduled, final/settlement-pending, stat-correction, no-contest, forfeit, postponed, and canceled scoreboards. The same controls drive market availability and matching Portfolio specimens: delayed/suspended entries remain Active, rescheduled picks explicitly carry over in the demo, settlement-pending remains Active, corrections explain recalculation, no-contest/canceled return stake, and forfeits use market-specific rules.
 - The Matchup stats overlay: trigger, team switcher tabs, L5 and head-to-head records, and the dated game log.
 - Default, selected, and suspended market selectors and player props, across both prop surfaces — the Milestones / O-U toggle sets the treatment for every row at once and defaults to Milestones. Locked is not a selector state (decision 2026-08-04): slip conflicts surface in the slip's cannot-combine flow, not on the buttons.
 - The slip demos all eleven submission states, including `submitting` (added 2026-08-04). The submit dwell is 1000ms, too short to review on its own, so `Slip` takes a `forceSubmitting` prop that holds it open for the state control. Product callers never pass it.
@@ -55,17 +55,17 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Alternate spread and total line editors with two-sided repricing and standard-market blocking.
 - Prop spotlight card with its six-prop cap and desktop expanded/collapsed accordion states.
 - Lineups & injuries: closed and open, per-team tabs, positional lineup and injury report. The section is omitted entirely when neither club has a report, so most of the slate does not render it. The hot-streak rail renders in context but has no Components card.
-- Empty, ready, logged-out, zero-stake, provider-error, repricing, and submitted slip states.
-- The slip's two presentations: the panel used beside the event page, and the lobby's floating drawer. They run the same renderer and differ only in the drawer's floating surface, so the drawer is cataloged for that chrome rather than for a different slip. Leg removal follows the input — inline on pointer, swipe-to-delete on touch, never both. The minimized launcher is a count badge and a multiplier; it lost its caret and its spelled-out count on 2026-08-06.
-- The mobile event page's tabbed sections: Markets, Props, Chat, Info before kickoff and Entry, Chat, Info once live or final. Desktop renders the same sections as one scroll.
+- All eleven slip states: empty, ready, logged out, no stake, cannot combine, price unavailable, price changed, suspended, repricing, submitting, and submitted.
+- The slip's desktop presentations are the event-page panel and lobby floating drawer. Mobile uses the shared bottom sheet, opened from a launcher whose count and lifecycle feedback stay in sync. Pointer removal is inline; touch removal is swipe-to-delete; submitting forces the sheet expanded.
+- The mobile event page's tabbed sections: Markets, Info, Chat while new picks are available and Entry, Info, Chat once live, final, or in an exceptional state that disables new picks. Desktop renders the same sections as one scroll.
 - Event chat: feed, reply, reactions, composer, and the logged-out sign-in gate.
-- Live, won, lost, void, and partially recalculated entry states.
+- Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
 
 ### 4 • Earnings-call markets
 
-- Single-term and multi-term cards, header, binary and multi-series charts, outcome row, rules/context, related row, and trade ticket. No schedule specimen — the earnings-call schedule was cut from the lobby 2026-08-06.
+- Single-term and multi-term cards, header, binary and multi-series charts, outcome row, rules, related row, and slip. No schedule specimen — the earnings-call schedule was cut from the lobby 2026-08-06.
 - Scheduled, live, suspended, closed, and resolved market lifecycle states.
-- Empty, selected, logged-out, zero-stake, price-change, unavailable, suspended, submitting, and successful trade-ticket states.
+- Empty, selected, logged-out, zero-stake, price-change, unavailable, suspended, submitting, and successful slip states.
 
 ### 5 • Recent winners
 
@@ -90,7 +90,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, hockey lineups/injuries, and period/clock scoreboard language.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
-- NHL live-entry and Portfolio lifecycle states: live, won, lost, void, and recalculated after a void.
+- NHL live-entry and Portfolio lifecycle states: live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), and refunded.
 - Reuses the Phase 3 renderers, but Phase 8.a exposes them with NHL data and terminology for acceptance.
 
 ### 9 • Social
@@ -103,13 +103,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, basketball lineups/injuries, and quarter/possession scoreboard language.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
-- NBA live-entry and Portfolio lifecycle states: live, won, lost, void, and recalculated after a void.
+- NBA live-entry and Portfolio lifecycle states: live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), and refunded.
 - Reuses the Phase 3 renderers, but Phase 10.a exposes them with NBA data and terminology for acceptance.
 
 ### 11 • Novel and culture markets
 
 - Binary and multi-outcome culture collection cards (the CollectionMarketCard family this phase introduces).
-- The detail header, charts, outcome row, rules/context, related row, and trade ticket are unchanged Phase 4 components running on culture fixtures — in-context only, per the hard rule.
+- The detail header, charts, outcome row, rules, related row, and slip are unchanged Phase 4 components running on culture fixtures — in-context only, per the hard rule.
 
 ### 12 • Search foundation
 

@@ -14,6 +14,10 @@ type EntryState = "none" | "placed";
 
 Every selectable component must expose a visible focus state, a programmatic selected/pressed state, disabled reasoning when relevant, and reduced-motion behavior.
 
+## Page top spacing
+
+Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 24px) below the fixed nav, on top of `--nav-height`. This is the gap to the page's first element — the breadcrumb on detail routes, the section heading elsewhere — and the breadcrumb itself adds no top margin of its own. Mobile pages start flush under the nav and take their breath from the first element instead.
+
 ## Section header
 
 ```ts
@@ -199,7 +203,14 @@ type MatchupHeaderProps = {
 
 - Pregame future schedule uses date and time on one line; same-day uses time only.
 - Live score is inline with team identity and game clock.
-- Hide the Matchup stats trigger in live state. It is the only route into the L5 record, so it is present in every other state at every width — on mobile it sits under the schedule in the scoreboard's centre column rather than being dropped when the header compacts.
+- On mobile, live/final scores use a compact 28px scale and the clock uses the 18px mobile heading scale, so live state remains subordinate to team identity.
+- Live mobile headers omit the repeated full team names; team marks, score, clock, possession, and timeout indicators remain. Final-state team names are retained.
+- Mobile live and final states use fixed 76px team lanes so each score is evenly spaced between its team mark and the centred flexible state lane.
+- Delayed, rescheduled, postponed, canceled, and no-contest use the neutral pregame team layout without records. The center lane becomes the status plus timing or settlement consequence; score, clock, possession, timeouts, form stats, coverage, probability chart, and pulse are omitted. Suspended preserves the live score, quarter, clock, possession, and timeouts but freezes simulation and endpoint motion. Settlement pending, stat correction, and forfeit retain final-score anatomy and never pulse.
+- In a live mobile header, the possession indicator sits visually centred beside the team mark toward its score, rather than below the mark.
+- Live mobile timeout bars span the same 52px width as the team mark above them.
+- Chart endpoint rings pulse only while an event or market is still active. They are static (without a halo) in sports final and Mention resolved states at every viewport.
+- Hide the Matchup stats trigger in live state. It is the only route into the L5 record, so it is present in every other state at every width — on mobile it sits directly below the schedule in the scoreboard's centre column as a compact metadata pair, while retaining a 44px tap target.
 - Weather icon uses secondary icon tone and no bullet between temperature and icon.
 - Header chart surface uses subtle glassy team-color reflection without a rough/plastic texture.
 
@@ -224,16 +235,31 @@ type SlipProps = {
 ```
 
 - Extend the existing Crypto implementation instead of creating a parallel sports slip.
-- Desktop sidebar, floating drawer, and mobile sheet use the same state contract.
+- Desktop sidebar, floating drawer, and mobile bottom sheet use the same state contract. A mobile slip never renders as an inline card: it opens from the compact launcher into a bottom-anchored sheet with a scrim, a top grab handle, top corner radius only, and safe-area bottom padding. Component documentation must render this sheet presentation at 390px rather than centring or inlining the desktop card.
+- The mobile launcher derives its badge and summary from the selected state: empty renders `0`, every chosen combo size renders its real count, and price-changed or repricing feedback remains visible while collapsed. Submitting is an expanded-only state and forces the sheet open.
+- When the first pick appears, the mobile launcher rises and settles as one surface; its count badge and copy follow in a short stagger. Later additions or removals roll the digit in the correct direction with a restrained badge response. Reduced motion collapses the sequence to an immediate state change.
 - Leg removal follows the input: pointer surfaces keep the inline remove control, touch surfaces use swipe-to-delete (tap or swipe reveals the trash, a second tap confirms, and revealing one leg closes any other). The two are never rendered together.
 - The minimized desktop launcher is a count badge and a multiplier only — no spelled-out count beside the badge, no caret, no payout figure.
-- **Max height** (Wallet/Slip `2342:353`): the slip caps at 746px, the pick list at 458px with its own scroll, and the footer stays pinned below it. The last 32px of the list fades to say there is more under the fold. Without the cap a nine-pick combo pushed the payout, stake control and submit button out of the column — the parts the customer has to act on. A list short enough to fit carries no fade.
+- **Max height** (Wallet/Slip `2342:353`): the slip caps at 746px, the pick list at 458px with its own scroll, and the footer stays pinned below it. The bottom 32px fades only while more content remains; the top fades only after the list has scrolled. At either boundary the corresponding fade is removed, and a list short enough to fit carries neither. Without the cap a nine-pick combo pushed the payout, stake control and submit button out of the column — the parts the customer has to act on.
 - While a price is unknown, a leg's shimmer stops on hover: the remove control sits beside it, and a moving placeholder competes with the gesture being aimed at it.
 - Provider exceptions preserve selections and explain recovery.
 - A message must not point at a pick with a demonstrative — the pick may be scrolled out of the capped list. Say `There's a pick in this slip…`, not `This pick…`.
 - Price changes require explicit acknowledgment before submission.
 - A leg carrying a state ring — conflicting or suspended — takes clearance from the leg above it. Flat legs are separated by their own hairline and need no gap, but two rings meeting read as one double-struck box rather than as the two picks in conflict.
 - A game-level pick belongs to the fixture, not to either club, so it carries the sport's mark rather than team identity: the ball, not the equipment, and matching the other leagues' marks. Two overlapping team discs read as a third club.
+- **Submitted state is one component across every market type** (normalized 2026-08-07). Sports and Mention entries settle the same way, so they confirm the same way: the `CheckFat` mark, the heading `Submitted`, the three figures Wager / Multiplier / To win, the share row (Copy link · Download · Post on X) with its off-screen 1200×675 capture target, and a `Done` CTA. Callers vary only the shell class. Mention previously had its own `Entry placed` card with a single payout row, no mark, and no share — do not reintroduce a per-category variant.
+- Money is grouped to thousands wherever it renders. A long-odds combo payout runs to seven figures and is unreadable ungrouped.
+- Whole-dollar values omit `.00`; cents remain only when the value is not an exact dollar.
+
+## Sports entry and Portfolio detail
+
+- Phase 3 documents market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
+- `1 pick voided` is the customer-facing label for a combo whose remaining picks are repriced; `Refunded` is reserved for an all-void combo. Do not expose `Recalculated` as a standalone outcome label.
+- Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation and repeated scheduled-start metrics.
+- The summary divider is conditional: omit it when there is no detail below. When a core-market box score exists, place it directly below the divider and before the picks; render team names, periods and totals at 14px.
+- Spread picks do not receive a live progress rail or provisional result. Totals and player-stat picks may show numerical progress; hit, miss and void outcomes use the canonical icons and labels wrap rather than truncate.
+- A three-metric mobile row distributes all metrics across the available width and centers the middle value. Resolved payouts remain in the metrics row rather than dropping to a new row.
+- Single moneyline detail removes redundant context: use a subtitle such as `vs SF`, omit `Starts`, omit the repeated scheduled-start metric, and show no divider when nothing follows.
 
 ## Slip provider notice
 

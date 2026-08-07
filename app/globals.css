@@ -1479,8 +1479,8 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
 }
 .slipCountTicker > span { grid-area: 1 / 1; }
-.slipCountTicker.is-ticking .slipCountTicker__current { animation: slip-count-tick-in 180ms var(--ease-standard) both; }
-.slipCountTicker.is-ticking .slipCountTicker__outgoing { animation: slip-count-tick-out 180ms var(--ease-standard) both; }
+.slipCountTicker.is-ticking .slipCountTicker__current { animation: slip-count-tick-in 260ms var(--ease-standard) both; }
+.slipCountTicker.is-ticking .slipCountTicker__outgoing { animation: slip-count-tick-out 260ms var(--ease-standard) both; }
 .slipCountTicker--up .slipCountTicker__current { --slip-count-in: 100%; --slip-count-out: -100%; }
 .slipCountTicker--down .slipCountTicker__current { --slip-count-in: -100%; --slip-count-out: 100%; }
 .slipCountTicker--up .slipCountTicker__outgoing { --slip-count-out: -100%; }
@@ -1505,8 +1505,11 @@ h1, h2, h3, p { margin: 0; }
 
 .emptySlip { flex: 1; display: flex; flex-direction: column; }
 .slip--empty { min-height: 0; padding-bottom: 24px; }
-.slip--empty .emptySlip { flex: 0 0 auto; margin-top: 24px; }
-.slip--empty .slipFooter { margin-top: 24px; }
+/* The empty slip is three stacked blocks with nothing between them to read, so
+   the 24px it inherited from the populated slip's row rhythm read as drift
+   rather than grouping. */
+.slip--empty .emptySlip { flex: 0 0 auto; margin-top: 16px; }
+.slip--empty .slipFooter { margin-top: 16px; }
 .emptySlipAdd {
   width: 100%;
   height: 56px;
@@ -1536,22 +1539,26 @@ h1, h2, h3, p { margin: 0; }
 /* Max height, per Wallet/Slip 2342:353: the pick list caps at 458px and scrolls,
    the footer stays pinned below it, and the whole slip stops at 746px. Without
    the cap a nine-pick combo pushed the payout, the stake control and the submit
-   button off the bottom of the column - the parts you need to act on.
-   The last 32px fade is the rectangle the frame carries at y=425: it says there
-   is more list under the fold without spending a row on saying so. */
+   button off the bottom of the column - the parts you need to act on. */
 .slipLegs {
   margin-top: 4px;
   padding-right: 3px;
   max-height: 458px;
   overflow-y: auto;
+}
+/* Directional continuation cues are applied by the scroll container: the top
+   fades only after scrolling down; the bottom fades only while more legs remain. */
+.slipLegs--fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 32px, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 32px, #000 100%);
+}
+.slipLegs--fade-bottom {
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
   mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
 }
-/* A list short enough to fit needs no fade - masking it dimmed the last leg of a
-   two-pick slip for no reason. */
-.slipLegs:not(:has(> :nth-child(6))) {
-  -webkit-mask-image: none;
-  mask-image: none;
+.slipLegs--fade-top.slipLegs--fade-bottom {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
 }
 /* A ringed leg draws its own outline right under the fixture line, so the two
    need parting; a flat list sits closer. */
@@ -1832,9 +1839,6 @@ h1, h2, h3, p { margin: 0; }
 
 /* Still used by the single-prediction trade-ticket confirmation, which keeps the
    older one-row payout treatment. */
-.successPayout { width: 100%; margin-top: 28px; padding: 14px; display: flex; align-items: center; justify-content: space-between; border-radius: var(--radius-12); background: var(--surface-inset); }
-.successPayout span { color: var(--text-secondary); font-size: 12px; }
-.successPayout strong { color: var(--color-text-primary); }
 .slip--success.tradeTicket h2 { font-size: 24px; line-height: 32px; }
 .slip--success.tradeTicket > p { color: var(--text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 19px; }
 
@@ -1854,6 +1858,27 @@ h1, h2, h3, p { margin: 0; }
 .slip--busy .slipBonusRow { pointer-events: none; opacity: .5; }
 
 .mobileSlipBar, .sheetLayer { display: none; }
+
+/* A price can move while the slip is collapsed. Give the launcher a brief,
+   finite confirmation cue rather than making the changed value wait inside the
+   sheet; the number itself updates in the same beat. */
+.mobileSlipBar--priceChanged { animation: mobileSlipPriceChanged 720ms var(--ease-standard) 2; }
+.mobileSlipBar--priceChanged > span:nth-child(2) strong { display: inline-block; animation: mobileSlipPriceValue 720ms var(--ease-standard) 2; }
+@keyframes mobileSlipPriceChanged {
+  0%, 100% { transform: translateY(0); box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3); }
+  38% { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--color-warning-content), 0 16px 36px -8px rgba(0, 0, 0, 0.64), 0 2px 8px rgba(0, 0, 0, 0.3); }
+}
+@keyframes mobileSlipPriceValue {
+  0% { opacity: .45; transform: translateY(6px); }
+  55%, 100% { opacity: 1; transform: translateY(0); }
+}
+.mobileSlipRepricing strong { display: inline-flex; align-items: center; gap: 7px; }
+.mobileSlipRepricing i { width: 12px; height: 12px; flex: none; border: 2px solid var(--color-text-tertiary); border-right-color: transparent; border-radius: 50%; animation: slipSpin .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mobileSlipBar--priceChanged,
+  .mobileSlipBar--priceChanged > span:nth-child(2) strong,
+  .mobileSlipRepricing i { animation: none; }
+}
 
 .dialogLayer, .sheetLayer { position: fixed; inset: 0; z-index: 80; }
 .dialogScrim, .sheetScrim { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--overlay-scrim); animation: scrimIn var(--motion-scrim) ease; }
@@ -2106,18 +2131,40 @@ h1, h2, h3, p { margin: 0; }
     color: var(--text-primary);
     box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3);
     text-align: left;
+    transform-origin: 50% 100%;
+    animation: mobile-slip-bar-reveal 360ms var(--ease-sheet) both;
   }
   /* The ready variant was re-opaquing the bar and cancelling the floating
      treatment above; keep the translucent surface and vary only the count. */
-  .mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--surface-inset); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
+  .mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--surface-inset); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; animation: mobile-slip-count-reveal 420ms var(--ease-sheet) 70ms both; }
   .mobileSlipBar--ready .mobileSlipCount { background: var(--color-action-secondary-bg); color: var(--color-text-inverse); }
-  .mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+  .mobileSlipCount:has(.slipCountTicker.is-ticking) { animation: mobile-slip-count-change 300ms var(--ease-standard) both; }
+  .mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 90ms both; }
   .mobileSlipBar strong { font-size: 14px; line-height: 20px; font-weight: 600; }
   .mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
   /* Was boxed 14x9 around a square 16x16 caret, which stretched it. The
      roster-contest reference specifies a 16x16 chevron rotated 180; rotation
      now comes from LibraryIcon so it composes with the mask. */
-  .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); }
+  .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 120ms both; }
+
+  @keyframes mobile-slip-bar-reveal {
+    from { opacity: 0; transform: translateY(22px) scale(.975); }
+    68% { opacity: 1; transform: translateY(-2px) scale(1); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes mobile-slip-count-reveal {
+    from { opacity: 0; transform: translateY(8px) scale(.72); }
+    72% { opacity: 1; transform: translateY(-1px) scale(1.08); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes mobile-slip-count-change {
+    0%, 100% { transform: scale(1); }
+    48% { transform: scale(1.1); }
+  }
+  @keyframes mobile-slip-copy-reveal {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   .sheetLayer { display: block; }
   .sheetScrim { border: 0; }
@@ -2158,8 +2205,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .lobbyPage {
-  /* Clears the fixed nav plus a consistent 24px breath. */
-  padding: calc(var(--nav-height) + 24px) var(--page-gutter) 80px;
+  /* Clears the fixed nav plus the shared breath below it. */
+  padding: calc(var(--nav-height) + var(--nav-to-content-gap)) var(--page-gutter) 80px;
   display: flex;
   flex-direction: column;
   /* Keep market modules on the shared content rhythm. 48px made compact
@@ -3474,15 +3521,17 @@ h1, h2, h3, p { margin: 0; }
 .mentionCollectionCard__options {
   margin-top: auto;
   display: flex;
-  align-items: center;
+  /* Top-aligned, not centred: a chip whose term wraps to two lines is taller
+     than its neighbours, and centring gives same-row chips different offsetTop
+     values — which is how the two-row measurement counts rows. */
+  align-items: flex-start;
   flex-wrap: wrap;
   column-gap: 8px;
   row-gap: 12px;
 }
 
-/* Lobby cards preview enough terms to make the market legible, without
-   letting a third chip row turn them into dense mini market lists. */
-.mentionCollectionCard__option:nth-child(n + 6) { display: none; }
+/* Two rows maximum. The count is measured at runtime rather than fixed here:
+   a nth-child cap cannot know how wide a term is. */
 
 .mentionCollectionCard__option {
   border: 0;
@@ -3514,7 +3563,6 @@ h1, h2, h3, p { margin: 0; }
   transition: color var(--motion-micro) var(--ease-standard);
 }
 
-.mentionCollectionCard__more--mobile { display: none; }
 
 .mentionCollectionCard__more:hover { color: var(--color-text-primary); }
 
@@ -3689,10 +3737,82 @@ h1, h2, h3, p { margin: 0; }
 .matchupShare { position: relative; z-index: 6; margin: 0; }
 @keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .detailHeader .detailDeadline { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.detailHeader .detailDeadline--live { color: var(--color-live-content); }
 .detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; }
-.detailLiveStatus > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: detail-live-pulse 1.8s var(--ease-standard) infinite; }
-@keyframes detail-live-pulse { 0%, 100% { box-shadow: 0 0 0 0 currentColor; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 16%, transparent); } }
+/* The ring expands and fades outward continuously rather than swelling and
+   retracting — the old keyframes ran the shadow out and back, which reads as a
+   blink rather than a pulse. */
+.detailLiveStatus > i { position: relative; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
+.detailLiveStatus > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; animation: detail-live-pulse 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes detail-live-pulse {
+  0% { transform: scale(1); opacity: .55; }
+  70% { transform: scale(3.2); opacity: 0; }
+  100% { transform: scale(3.2); opacity: 0; }
+}
+
+/* Live call audio — takes the odds-chart slot while a Mention call is running,
+   so it carries the same shell: surface-base, radius-24. Transcript deferred. */
+.mentionLiveAudio { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: var(--radius-24); background: var(--color-surface-base); }
+/* The label carries these itself — it used to be an h2 inside this element, so
+   a descendant selector worked; now it is the element, and the heading would
+   otherwise fall back to the global h2 size in default ink. */
+.mentionLiveAudio__copy { min-width: 0; flex: none; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
+.mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mentionLiveAudio__toggle { min-height: 36px; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
+.mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
+/* Fallback because --color-border-focus is referenced across this prototype but
+   never defined; without it the outline is invalid and focus is invisible. */
+.mentionLiveAudio__toggle:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-border-default)); outline-offset: 2px; }
+/* Source frame is 32x32; rendered at 20x20 with flex: none so the mark keeps
+   its aspect ratio and inset rather than stretching to the wrapper. */
+.mentionLiveAudio__icon { width: 20px; height: 20px; flex: none; display: block; background-color: currentColor; -webkit-mask-image: var(--icon); mask-image: var(--icon); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+
+/* Bars, not an icon: a status visualization of the call audio. Neutral, not
+   red — red is gated to the live indicator itself, and the contest timeline
+   sets the precedent that a live-adjacent mark stays icon/primary. */
+/* Two layers, because speech has two rhythms: syllables inside a phrase, and
+   the phrase itself starting and stopping. The bars carry the first, the
+   container carries the second. */
+/* Fills the space between the label and the button rather than sitting as a
+   small block beside it — the bars spread to whatever width is going spare. */
+.mentionWaveform { height: 24px; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; gap: 3px; transform-origin: center; animation: mention-waveform-phrase 7300ms var(--ease-standard) infinite; }
+.mentionWaveform > i { width: 3px; flex: none; height: calc(4px + (20px * var(--peak))); border-radius: 999px; background: var(--color-icon-primary); transform-origin: center; animation: mention-waveform var(--bar-duration) var(--ease-standard) infinite alternate; animation-delay: var(--bar-delay); }
+/* Uneven stops rather than a straight from/to: a syllable attacks fast and
+   trails off, it does not glide symmetrically. */
+@keyframes mention-waveform {
+  0% { transform: scaleY(.2); }
+  14% { transform: scaleY(.92); }
+  27% { transform: scaleY(.44); }
+  41% { transform: scaleY(1); }
+  55% { transform: scaleY(.3); }
+  68% { transform: scaleY(.76); }
+  79% { transform: scaleY(.36); }
+  90% { transform: scaleY(.88); }
+  100% { transform: scaleY(.24); }
+}
+/* Breaths and sentence breaks — the quiet stretches are what stop it reading
+   as a loop. */
+@keyframes mention-waveform-phrase {
+  0%, 21% { transform: scaleY(1); }
+  25%, 29% { transform: scaleY(.14); }
+  33%, 57% { transform: scaleY(1); }
+  60%, 62% { transform: scaleY(.3); }
+  65%, 84% { transform: scaleY(1); }
+  88%, 94% { transform: scaleY(.1); }
+  100% { transform: scaleY(1); }
+}
+
+@media (max-width: 900px) {
+  /* One row fits again now that the label is just "Live" with no status copy. */
+  .mentionLiveAudio { padding: 16px; gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentionWaveform { animation: none; }
+  .mentionWaveform > i { animation: none; transform: scaleY(.7); }
+  .mentionTermSparkline polyline { animation: none; stroke-dashoffset: 0; }
+  .contractChance--ticker { animation: none; }
+  .detailLiveStatus > i::after { animation: none; opacity: 0; }
+}
 
 .oddsLineChart {
   min-height: 330px;
@@ -3955,6 +4075,37 @@ h1, h2, h3, p { margin: 0; }
 .contractCopy strong { font-family: var(--font-brand); font-size: var(--type-desktop-default-md-font-size); font-weight: 400; }
 .contractChance { color: var(--color-text-primary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* Live Mention row: no selector, because there is nothing to select once the
+   call is running. Term, its probability trend, the number, and whether it has
+   landed yet. */
+/* The sparkline takes the slack, not the term column — a fixed 120px chart
+   left a dead gap between the word and the trend at every card width. */
+.contractRow--mentionLive { min-height: 72px; grid-template-columns: auto minmax(0, 1fr) 64px; }
+.contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
+.mentionTermSparkline { width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
+.mentionTermSparkline svg { display: block; }
+/* The new value rolls up into place, the way a price ticker does. */
+.contractChance--ticker { display: inline-block; animation: mention-chance-roll 320ms var(--ease-standard) both; }
+@keyframes mention-chance-roll {
+  from { transform: translateY(60%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+/* pathLength="1" on the polyline normalises the dash maths, so one keyframe
+   draws any line shape left to right. Staggered down the list, one-shot. */
+.mentionTermSparkline polyline { stroke-dasharray: var(--spark-length, 400); animation: mention-spark-draw 800ms var(--ease-standard) both; animation-delay: var(--spark-delay, 0ms); }
+@keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
+.contractRow--said .mentionTermSparkline { color: var(--color-text-primary); }
+/* Neutral, per the settled-outcome rule: the copy carries the result, not
+   colour. Sits beside its term, so it stays quiet against the row. */
+.mentionSaidChip { flex: none; min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  /* The generic mobile row reserves 132px for the Yes/No pair on its own line.
+     This row has no selector, so it takes none of that. */
+  .contractRow.contractRow--mentionLive { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px; }
+  .contractRow--mentionLive .mentionTermSparkline { display: none; }
+}
 .contractAction { min-height: 52px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; cursor: pointer; }
 .contractAction > span { font-size: 14px; font-weight: 600; }
 .contractAction strong { font-weight: 400; font-size: 12px; opacity: .75; }
@@ -4043,7 +4194,9 @@ h1, h2, h3, p { margin: 0; }
 .tradeTicket__legs > .slipLegSwipe + .slipLegSwipe { border-top: 1px solid var(--divider); }
 .tradeTicket__addMore { margin-top: 12px; }
 .tradeTicket__leg { min-height: 72px; }
-.tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto 20px; }
+/* A Mention leg is text only — it has no 36px identity chip to clear, so the
+   72px sports-leg row leaves a band of dead space above and below one line. */
+.tradeTicket__leg--mention { min-height: 52px; grid-template-columns: minmax(0, 1fr) auto 20px; }
 /* Mention selections are a single decision, so keep the term and its Yes/No
    outcome together instead of making the outcome read like secondary metadata. */
 .tradeTicket__leg--mention > span { flex-direction: row; align-items: baseline; gap: 0; }
@@ -4170,9 +4323,12 @@ h1, h2, h3, p { margin: 0; }
 .matchupDetailHero > .sportsProbabilityChart { min-height: 0; }
 .matchupScoreboard { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: start; }
 .matchupScoreboard--active { align-items: center; }
-.scoreboardTeam { min-width: 0; display: flex; align-items: center; gap: 16px; }
+/* The timeout bars sit directly under the chip and read as its underline, so
+   they track the chip's width rather than carrying a second number that has to
+   be kept in step by hand. */
+.scoreboardTeam { --scoreboard-chip-size: 52px; min-width: 0; display: flex; align-items: center; gap: 16px; }
 .scoreboardTeam--home { flex-direction: row-reverse; text-align: right; }
-.scoreboardTeam .teamChip--lg { width: 52px; height: 52px; font-size: 14px; }
+.scoreboardTeam .teamChip--lg { width: var(--scoreboard-chip-size); height: var(--scoreboard-chip-size); font-size: 14px; }
 .scoreboardTeam__copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .scoreboardTeam__copy small { color: var(--color-text-tertiary); font-size: 12px; }
 .scoreboardTeam__copy strong { font-family: var(--font-brand); font-size: clamp(18px, 1.8vw, 22px); font-weight: 500; line-height: 1.15; letter-spacing: -.4px; }
@@ -4216,6 +4372,10 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardCenter > span:not(.prebuiltBadge) { display: inline-flex; align-items: center; gap: 7px; }
 .scoreboardCenter__state { color: var(--color-text-secondary) !important; }
 .scoreboardCenter > small { color: var(--color-text-secondary); font-size: var(--scoreboard-meta-size); line-height: var(--scoreboard-meta-line); font-weight: 400; }
+.matchupScoreboard--unavailable { align-items: center; }
+.scoreboardCenter > strong.scoreboardCenter__eventStatus { font-size: 20px; line-height: 24px; }
+.scoreboardCenter > small.scoreboardCenter__eventMessage { max-width: 190px; color: var(--color-text-secondary); }
+.matchupScoreboard--canceled .scoreboardCenter__eventStatus { color: var(--color-text-secondary); }
 .scoreboardCenter > .matchupFormStats--detail { margin: 0; padding: 0; background: transparent; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view { color: var(--color-text-secondary); font-size: var(--scoreboard-meta-size); line-height: var(--scoreboard-meta-line); font-weight: 400; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view img { width: 14px; height: 14px; opacity: .8; }
@@ -4419,21 +4579,12 @@ h1, h2, h3, p { margin: 0; }
 /* The figure a win actually returned is the one number worth colouring. */
 .entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
-/* Box score for a settled game-outcome entry. Numeric columns are tabular so
-   the periods line up under their headings, and the team column takes the slack. */
-.linescore { width: 100%; margin: 4px 0 2px; border-collapse: collapse; font-size: 12px; line-height: 16px; }
-.linescore th,
-.linescore td { padding: 5px 0; font-weight: 400; text-align: right; }
-.linescore thead th { color: var(--color-text-tertiary); font-weight: 400; }
-.linescore th:first-child { width: 100%; color: var(--color-text-tertiary); text-align: left; }
-.linescore tbody th:first-child { overflow: hidden; color: var(--color-text-primary); text-overflow: ellipsis; white-space: nowrap; }
-.linescore tbody tr:first-child th,
-.linescore tbody tr:first-child td { border-top: 1px solid var(--divider); }
-.linescore td { min-width: 22px; padding-left: 10px; color: var(--color-text-secondary); font-feature-settings: "lnum" 1, "tnum" 1; }
-.linescore .linescore__total { color: var(--color-text-primary); font-weight: 600; }
-/* A period the game has not reached: holds the column without claiming a zero
-   was scored in it. */
-.linescore__pending { color: var(--color-text-disabled); }
+/* A single game total has a live line to follow, unlike an outcome-only winner
+   or a multi-pick combo. Its selection belongs immediately under the market
+   title. Let the right-aligned multiplier/payout stack occupy its own space
+   rather than making the left-side outcome wait for that second line. */
+.entryCard--priorityProgress .entryCard__head { position: relative; min-height: 20px; }
+.entryCard--priorityProgress .entryCard__stats { position: absolute; top: 0; right: 0; }
 
 .entryCard__legs { display: flex; flex-direction: column; }
 /* 6px between the mark and the copy, not 10: the mark is a circle, so its own
@@ -4494,8 +4645,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .legProgress--hit .legProgress__fill { background: var(--color-text-primary); }
 /* A hit leg is pinned at 100%, where the 20px clamp would leave a stub of empty
-   rail past the marker. Anchor it to the end instead. */
-.legProgress--hit .legProgress__marker { left: auto; right: 0; transform: none; animation: legProgressMarkerHit 650ms var(--ease-sheet) both; }
+   rail past the marker. It has just arrived from its live position, so do not
+   replay an entry keyframe here: animating `right` from its start value briefly
+   places the marker at the left edge before it returns to the finish. */
+.legProgress--hit .legProgress__marker { left: auto; right: 0; transform: none; animation: none; }
 /* A lost leg goes quiet rather than yellow. Yellow is the slip's warning tone -
    something to act on - and a leg that has already busted is over. It sits below
    the running fill's secondary tone so a settled loss reads as spent. */
@@ -4517,9 +4670,10 @@ h1, h2, h3, p { margin: 0; }
   /* Below the track, not above it: rising out of the top put the chip through
      the scroll container's clip and over the row above. */
   bottom: calc(100% + 4px);
-  /* 44px, not the marker's 20px: this pill runs to ~88px, so half of it needs
-     to fit either side or it hangs off the end of the track. */
-  left: clamp(44px, var(--progress), calc(100% - 44px));
+  /* Centred on the marker, which is this chip's whole subject. It is a child of
+     the marker, so it needs no clamp of its own - it inherits wherever the
+     marker ended up, including the hit state's right anchor. */
+  left: 50%;
   z-index: 4;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
@@ -4539,10 +4693,19 @@ h1, h2, h3, p { margin: 0; }
 @keyframes legProgressGain {
   /* Rises from below and falls away below. Entering from above put the chip
      4px into the marker for the first frames of every gain. Most of the run is
-     the hold - the arrival and the exit are quick, the dwell is the point. */
+     the hold - the arrival is quick, the dwell is the point.
+
+     The leave carries its own curve. A timing function declared inside a
+     keyframe governs the interval starting there, so the element's fast-out
+     easing keeps the arrival - right for a landing - while the exit gets a
+     slow-start one. Under the fast-out curve the leave spent three quarters of
+     its opacity in the first eighth of a second and read as a cut; over 728ms
+     with an ease-in-out it dissolves. The hold gives up 260ms to pay for it and
+     the chip stays legible longer overall, because it is now legible while it
+     is leaving. */
   0% { opacity: 0; transform: translate(-50%, -8px); }
   10% { opacity: 1; transform: translate(-50%, 0); }
-  82% { opacity: 1; transform: translate(-50%, 0); }
+  72% { opacity: 1; transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   100% { opacity: 0; transform: translate(-50%, -8px); }
 }
 /* Both numbers tick: the marker's value when it changes, and the gain's when the
@@ -4575,7 +4738,6 @@ h1, h2, h3, p { margin: 0; }
 }
 @keyframes legProgressFill { from { width: 0; } to { width: var(--progress); } }
 @keyframes legProgressMarker { from { left: 20px; } to { left: clamp(20px, var(--progress), calc(100% - 20px)); } }
-@keyframes legProgressMarkerHit { from { right: calc(100% - 20px); } to { right: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .legProgress__fill, .legProgress__marker { animation: none; }
 }
@@ -4961,16 +5123,40 @@ h1, h2, h3, p { margin: 0; }
 .phaseComponentReviewViewport button[aria-pressed="true"] { border-color: var(--color-surface-strong); background: var(--color-surface-strong); color: var(--color-text-primary); }
 .phaseComponentReviewLink { flex: 0 0 auto; }
 .phaseComponentMobileFrame { width: min(100%, 390px); height: 844px; margin: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-canvas); box-shadow: 0 18px 40px rgb(0 0 0 / .18); }
+/* Bottom sheets stay anchored to the device edge. Their review stage is
+   deliberately shorter than a full phone so the open sheet is in view when a
+   reviewer arrives, rather than being hidden below a blank 844px viewport. */
+.phaseComponentMobileFrame--bottomSheet { height: 520px; }
 .phaseComponentMobileFrame iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--color-surface-canvas); }
-/* Mobile frames are a clean product preview; review-only state controls stay
-   in the surrounding component browser rather than becoming phone content. */
+/* Mobile documentation needs the same component-state controls as desktop, but
+   they belong in the review bar around the phone, not inside it. They are
+   catalogue chrome rather than product: a reviewer looking at the frame should
+   see the component and nothing else, and a screenshot of it should be the
+   component alone. They also cost real room in there - the portfolio specimen's
+   rows ran to a fifth of the phone before its card began - and squeeze every
+   row into 390px. Every control a specimen owns is mirrored into the toolbar,
+   so hiding them here leaves no state unreachable. */
 .phaseSpecimen--componentReviewEmbed .phaseStateTabs,
-.phaseSpecimen--componentReviewEmbed .phaseStateControls { display: none; }
+.phaseSpecimen--componentReviewEmbed .phaseStateControls,
+.phaseSpecimen--componentReviewEmbed .phaseComponentSurfaces,
+.phaseSpecimen--componentReviewEmbed .sportsPortfolioSpecimen__controls { display: none; }
 .appShell--componentReviewEmbed { min-width: 0; }
 /* One 16px inset owned by the page container. The embed hides the product nav,
    so it needs none of the page's nav clearance, and the specimen must not add a
    second inset of its own on top of the gutter. */
 .appShell--componentReviewEmbed .page { padding: 16px; }
+/* An overlay's natural fixed positioning is relative to its browsing context.
+   In a 390px review iframe that puts most of the sheet below the catalogue
+   viewport. The embedded review uses the identical sheet content in-flow, with
+   the same top-only corners, so reviewers can inspect the whole mobile sheet
+   immediately. Shipping screens continue to portal the fixed overlay. */
+@media (max-width: 720px) {
+  .appShell--componentReviewEmbed .phaseActualComponent--statsReview { width: 100%; }
+  .appShell--componentReviewEmbed .matchupFormStats--reviewPreview { width: 100%; padding: 0; display: block; background: transparent; }
+  .appShell--componentReviewEmbed .matchupFormStats--reviewPreview > .matchupFormStats__view { display: none; }
+  .appShell--componentReviewEmbed .matchupFormStats__reviewSheet { width: 100%; }
+  .appShell--componentReviewEmbed .matchupFormStats__reviewSheet .matchupFormStats__popover { width: 100%; max-height: none; padding: 20px; position: relative; inset: auto; overflow: visible; border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; }
+}
 .appShell--componentReviewEmbed .phaseSpecimen { width: 100%; margin: 0; }
 /* The phone frame is the viewport boundary. Let the product's rail preserve
    its actual mobile edge treatment inside it instead of flattening it into a
@@ -5017,6 +5203,25 @@ h1, h2, h3, p { margin: 0; }
 /* Card captions retired 2026-08-04: the title + implementation-source panel
    carry the documentation; the caption copy stays in the JSX if ever needed. */
 .phaseSpecimen__grid > article.phaseComponentCard--actual > small { display: none; }
+/* Where the component ships. A specimen shows what a thing looks like and says
+   nothing about where you would ever meet it, which is the question a reviewer
+   asks first and the one the catalogue never answered. A <p> rather than a
+   <small>, because every direct <small> in one of these cards is hidden above,
+   and the label is a <span> rather than a <strong> so it stays out of the tab
+   labels the browser derives from <strong>. */
+.phaseComponentSurfaces {
+  max-width: 76ch;
+  margin: -4px 0 0;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.phaseComponentSurfaces > span {
+  margin-right: 6px;
+  color: var(--color-text-secondary);
+  font-weight: 650;
+}
+.phaseComponentSurfaces > span::after { content: ":"; }
 /* Card titles retired 2026-08-04: the selected tab, the pagination footer, and
    the mobile frame title all already name the component, so repeating it above
    the specimen is redundant chrome. The <strong> stays in the JSX because the
@@ -5167,9 +5372,11 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--slipDrawer .phaseSlipLauncher { position: relative; right: auto; bottom: auto; width: 100%; }
 .phaseSlipComparison { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 .phaseSlipVariants { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 16px; align-items: start; }
+.phaseSlipVariants--mobileReview { grid-template-columns: minmax(0, 1fr); }
 .phaseSlipVariants > section { min-width: 0; }
 .phaseSlipVariants h3 { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
 .phaseSlipMobileOnly { display: none; }
+.phaseSlipMobileOnly--review { display: block; }
 .phaseSlipMobileLabel { display: none; }
 .phaseMobileSlipLayer { position: relative; min-height: 540px; overflow: hidden; border-radius: var(--radius-24); }
 .phaseMobileSlipLayer .sheetScrim { position: absolute; inset: 0; display: block; width: 100%; background: rgb(0 0 0 / .35); }
@@ -5183,6 +5390,41 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseMobileSlipBar { position: relative; inset: auto; width: 100%; }
   .phaseMobileSlipSheet.mobileSheet { position: absolute; inset: auto 0 0; max-height: 92dvh; }
+/* The component-review iframe is rendered at desktop CSS dimensions even when
+   it represents a 390px phone. Keep an expanded slip anchored to that phone
+   stage so reviewers see the actual bottom-sheet anatomy immediately. */
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer { min-height: 100%; height: 100%; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { max-height: calc(100dvh - 16px); }
+/* The review frame is rendered at a desktop CSS width, so explicitly apply the
+   shipping mobile anatomy within its mobile-preview branch. */
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 20px 12px 16px;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--radius-control-pill);
+  background: rgba(22, 24, 28, 0.9);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3);
+  text-align: left;
+}
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer { display: block; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 18px; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); box-shadow: none; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSheet .slip { min-height: 0; max-height: calc(100dvh - 34px); border-radius: 0; background: var(--color-surface-base); padding: 18px 20px 24px; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
 .phaseActualComponent--entry { width: 100%; max-width: 360px; }
 .phaseActualComponent--entry .sportsLiveEntry { min-height: 500px; }
 .sportsPortfolioSpecimen,
@@ -5226,6 +5468,21 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
 .phaseActualComponent--trade-ticket { width: 100%; max-width: 360px; }
+/* Component review should show the slip's real content rhythm, not preserve the
+   production rail's 500px minimum height. That minimum keeps a sticky desktop
+   rail stable; in the specimen it leaves a misleading void below one pick. */
+.phaseActualComponent--trade-ticket .slip { min-height: 0; }
+.phaseMentionSlipSpecimen__sheet > .sheetHandle { display: none; }
+/* The 390px review is a real mobile presentation, not a scaled card. The
+   state tabs remain review controls at the top; the shipping slip is anchored
+   to the bottom as a bottom sheet, with the same grab-handle anatomy. */
+.appShell--componentReviewEmbed .phaseActualComponent--trade-ticket {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100dvh - 32px);
+}
+.appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
 .phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
@@ -5637,6 +5894,11 @@ h1, h2, h3, p { margin: 0; }
   .phaseSlipMobileOnly { display: block; }
   .phaseSlipDesktopLabel { display: none; }
   .phaseSlipMobileLabel { display: inline; }
+  /* A labelled mobile specimen needs explicit separation from its floating bar;
+     adjacent margins collapsed to the bar edge and made the label read as part
+     of the control. */
+  .phaseSlipEmbedded { display: grid; gap: 16px; }
+  .phaseSlipEmbedded h3 { margin: 0; }
   .phaseSlipFloating { display: none; }
   .phaseMobileSlipSheet .slip { border-radius: 0; }
   .phaseScoreboardSpecimen { padding: 16px; }
@@ -5810,9 +6072,6 @@ h1, h2, h3, p { margin: 0; }
    thirds of it and leaves the rail a ~110px porthole scrolling 468px of chips,
    so the two stack and each gets the full gutter. */
 @media (max-width: 600px) {
-  .mentionCollectionCard__option:nth-child(n + 4) { display: none; }
-  .mentionCollectionCard__more--desktop { display: none; }
-  .mentionCollectionCard__more--mobile { display: inline-flex; }
   .allPropsFilters { flex-direction: column; align-items: stretch; gap: 12px; }
   .allPropsFilters > .viewTabs--surface { width: 100%; }
 }
@@ -6620,7 +6879,11 @@ h1, h2, h3, p { margin: 0; }
   /* On a phone the odds history is part of the market detail flow, not a
      nested card: it keeps the page canvas and uses the full content width. */
   .oddsLineChart { min-height: 0; padding: 0; border-radius: 0; background: transparent; }
-  .oddsPlot { height: 170px; margin-top: 18px; }
+  .oddsPlot { height: 200px; margin-top: 18px; }
+  /* The multi chart stacks up to five series in the space the single chart
+     gives one, so on a phone it needs at least the same height, not the
+     narrow-viewport floor its desktop clamp would hand it. */
+  .oddsLineChart--multi .oddsPlot { height: 200px; }
   .sportsProbabilityChart { min-height: 280px; padding: 20px; }
   .sportsProbabilityPlot { height: 180px; margin-top: 18px; }
 
@@ -6649,9 +6912,12 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardTeam--home { flex-direction: column; }
   .scoreboardTeam__score,
   .scoreboardTeam--home .scoreboardTeam__score { margin: 0; font-size: 32px; }
-  .scoreboardTeam .teamChip--lg { width: 52px; height: 52px; font-size: 14px; }
+  .scoreboardTeam .teamChip--lg { font-size: 14px; }
   .scoreboardTeam__copy { align-items: center; }
   .scoreboardTeam__copy strong { font-size: var(--type-mobile-heading-xs-font-size); }
+  /* The record is a supporting detail under the team name; at 14px it read as a
+     second line of the name rather than a caption. */
+  .scoreboardTeam__copy em { font-size: 12px; }
   /* Stacked teams centre under their chip, so there is no inside edge left to
      mirror toward — both sides keep the mark after the name. */
   .scoreboardTeam--home .scoreboardTeam__name { flex-direction: row; }
@@ -6836,12 +7102,15 @@ h1, h2, h3, p { margin: 0; }
    crushes the primary switcher and they have to stack; a 712px window holds
    both on one row with room to spare. */
 @media (max-width: 600px) {
-  /* Both controls share the row at phone width by splitting it evenly and
-     dropping to the compact 12px tab scale, rather than stacking into 120px of
-     chrome above the list. */
-  .marketListControls { gap: 8px; }
-  .marketListControls > .viewTabs { flex: 1 1 0; width: auto; min-width: 0; }
-  .marketListControls > .viewTabs .viewTab { padding: 0 6px; font-size: 12px; }
+  /* Market type and prop treatment are separate decisions. At phone width each
+     gets a full row, so Player props never competes with Milestones / O/U for
+     label width or makes the two segmented controls read as one four-part set. */
+  .marketListControls { flex-direction: column; align-items: stretch; gap: 8px; }
+  .marketListControls > .viewTabs { flex: none; width: 100%; max-width: none; min-width: 0; }
+  .marketListControls > .viewTabs--surface {
+    animation: viewTabsSurfaceInMobile var(--motion-tab) var(--ease-standard) both;
+  }
+  .marketListControls > .viewTabs .viewTab { padding: 0 8px; font-size: 12px; }
 
   /* Team chips + matchup title + date + the collapse action need ~336px in a
      328px row, so the title and the date both wrapped. Stack the action under
@@ -6857,6 +7126,11 @@ h1, h2, h3, p { margin: 0; }
   /* The action owns its whole row, so it centres rather than hanging off the
      left edge under the copy. */
   .propSpotlight__head > .propSpotlight__toggle { align-self: center; }
+}
+
+@keyframes viewTabsSurfaceInMobile {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (max-width: 600px) {
@@ -6892,7 +7166,8 @@ h1, h2, h3, p { margin: 0; }
   .matchupScoreboard > .scoreboardTeam--away .scoreboardTeam__copy,
   .matchupScoreboard > .scoreboardTeam--home .scoreboardTeam__copy { align-items: center; text-align: center; }
   .matchupScoreboard > .scoreboardCenter { padding: 0; }
-  .scoreboardTeam .teamChip--lg { width: 40px; height: 40px; font-size: var(--type-desktop-default-xs-font-size); }
+  .scoreboardTeam { --scoreboard-chip-size: 40px; }
+  .scoreboardTeam .teamChip--lg { font-size: var(--type-desktop-default-xs-font-size); }
 
   /* Mobile pregame is one compact matchup row: away identity, game time, home
      identity. Coverage, weather, and the stats trigger live elsewhere on the
@@ -6924,6 +7199,21 @@ h1, h2, h3, p { margin: 0; }
     font-size: 14px;
     line-height: 18px;
   }
+  .matchupScoreboard--unavailable:not(.matchupScoreboard--active) > .scoreboardCenter {
+    padding-top: 7px;
+    gap: 1px;
+  }
+  .matchupScoreboard--unavailable:not(.matchupScoreboard--active) > .scoreboardCenter > strong.scoreboardCenter__eventStatus {
+    font-size: 14px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .matchupScoreboard--unavailable:not(.matchupScoreboard--active) > .scoreboardCenter > small.scoreboardCenter__eventMessage {
+    display: block;
+    max-width: 118px;
+    font-size: 11px;
+    line-height: 14px;
+  }
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > small,
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > .matchupFormStats--detail { display: none; }
 
@@ -6931,7 +7221,9 @@ h1, h2, h3, p { margin: 0; }
      compact row. The mobile-only scoreline uses display: contents so its
      values participate directly in the scoreboard grid. */
   .matchupScoreboard--active {
-    grid-template-columns: minmax(64px, 1fr) auto minmax(68px, auto) auto minmax(64px, 1fr);
+    /* Fixed team lanes keep each score optically between its team mark and the
+       centre state, rather than collecting both scores at the middle. */
+    grid-template-columns: 76px auto minmax(68px, 1fr) auto 76px;
     align-items: center;
     column-gap: 6px;
     row-gap: 0;
@@ -6949,18 +7241,33 @@ h1, h2, h3, p { margin: 0; }
     margin-top: 5px;
     color: var(--color-text-primary);
     font-family: var(--font-brand);
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 500;
     line-height: 1;
   }
   .scoreboardMobileScoreline > b:first-child { grid-column: 2; grid-row: 1; }
   .scoreboardMobileScoreline > b:last-child { grid-column: 4; grid-row: 1; }
   .scoreboardMobileScoreline__state { grid-column: 3; grid-row: 1; align-self: start; min-height: 40px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; text-align: center; }
-  .scoreboardMobileScoreline__state strong { font-family: var(--font-brand); font-size: var(--type-desktop-heading-xs-font-size); font-weight: 500; line-height: 1; }
+  .scoreboardMobileScoreline__state strong { font-family: var(--font-brand); font-size: var(--type-mobile-heading-xs-font-size); font-weight: 500; line-height: 1; }
   .scoreboardMobileScoreline__state small { color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
   .scoreboardMobileScoreline__meta { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
   .scoreboardTeam__copy small { display: none; }
   .scoreboardTeam__copy strong { font-size: 14px; }
+  /* In a live mobile header, the marks, scores, clock, and timeouts already
+     identify both teams. Dropping the repeated full names keeps that row clear
+     without hiding the possession marker that shares the same wrapper. */
+  .matchupScoreboard--live .scoreboardTeam__copy strong { display: none; }
+  /* Possession belongs beside the team mark on this compact live row, not on a
+     second line below it. Mirror it into the gap toward that team's score. */
+  .matchupScoreboard--live .scoreboardTeam { position: relative; width: 52px; }
+  /* The football artwork sits low in its viewbox, so the marker's box starts
+     12px from the top to make the visible mark centre against the 52px bubble. */
+  .matchupScoreboard--live .scoreboardTeam__name { position: absolute; top: 12px; }
+  .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 56px; }
+  .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 56px; }
+  /* Match the timeout row to the team mark above it so the live identity stack
+     keeps one clear width on both sides of the scoreboard. */
+  .matchupScoreboard--live .scoreboardTimeouts { width: var(--scoreboard-chip-size); justify-content: space-between; }
   .scoreboardTeam__name { gap: 4px; }
   .scoreboardCenter > span:not(.prebuiltBadge) { font-size: var(--scoreboard-meta-size); }
   .scoreboardScoreline { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); }
@@ -8071,11 +8378,29 @@ h1, h2, h3, p { margin: 0; }
 .homeParlayLegs span::before { content: ""; position: absolute; left: 0; top: 8px; width: 4px; height: 4px; border-radius: var(--radius-pill); background: var(--color-icon-secondary); }
 .homeParlayCard__foot { margin-top: auto; padding-top: var(--space-24); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); }
 .homeParlayCard__foot--addOnly { justify-content: flex-end; }
+/* Add-only foot: legs and button share one row, the button bottom-aligned to
+   the last leg. The row takes the slack the foot used to push down. */
+.homeParlayCard__legsRow { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); }
+.homeParlayCard__legsRow .homeParlayLegs { flex: 1 1 auto; min-width: 0; }
+.homeParlayCard__legsRow .homeParlayCard__foot { margin-top: 0; padding-top: 0; flex: none; }
 .homeParlayCard__payout { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .homeParlayCard__payout small { color: var(--color-text-secondary); font-size: var(--type-desktop-default-md-font-size); line-height: 20px; }
-.homeParlayCard__add { width: 56px; height: 56px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--color-text-primary); cursor: pointer; transition: filter var(--motion-micro) var(--ease-standard); }
+.homeParlayCard__add { position: relative; width: 56px; height: 56px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--color-text-primary); color: var(--color-text-inverse); cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard), border-color var(--motion-micro) var(--ease-standard), filter var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 .homeParlayCard__add:hover { filter: brightness(.9); }
-.homeParlayCard__add img { width: 24px; height: 24px; filter: brightness(0); }
+.homeParlayCard__add:active { transform: scale(.94); }
+.homeParlayCard__add--selected { border: 2px solid var(--color-text-primary); background: var(--color-text-inverse); color: var(--color-text-primary); }
+.homeParlayCard__add--selected:hover { background: var(--color-surface-subtle); filter: none; }
+.homeParlayCard__add--selected:active { background: var(--color-surface-inset); }
+.homeParlayCard__add img { position: relative; z-index: 1; width: 24px; height: 24px; filter: brightness(0); }
+.homeParlayCard__add--selected img { filter: none; }
+.homeParlayCard__addPulse { position: absolute; inset: -2px; border: 2px solid var(--color-text-primary); border-radius: 50%; pointer-events: none; animation: home-combo-add-pulse 560ms var(--ease-standard) both; }
+@keyframes home-combo-add-pulse {
+  from { opacity: .72; transform: scale(.92); }
+  to { opacity: 0; transform: scale(1.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homeParlayCard__addPulse { animation-duration: .01ms; }
+}
 
 .homeMatchupRail { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
 .homeMatchupRail--single { grid-template-rows: minmax(0, 1fr); }
@@ -9442,13 +9767,10 @@ h1, h2, h3, p { margin: 0; }
 .settingsSection { display: flex; flex-direction: column; gap: 16px; }
 .settingsSection__heading { display: flex; flex-direction: column; gap: 4px; }
 .settingsSection__heading h2 { margin: 0; font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; color: var(--color-text-primary); }
-.settingsProfileCard { padding: 24px; display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 24px; border-radius: var(--radius-16); background: var(--color-surface-raised); }
-.settingsAvatar { position: relative; width: 80px; height: 80px; padding: 0; overflow: hidden; border: 0; border-radius: 50%; background: var(--identity-avatar-placeholder-bg); cursor: pointer; }
-.settingsAvatar img { width: 100%; height: 100%; display: block; object-fit: cover; transition: opacity var(--motion-micro) var(--ease-standard); }
+.settingsProfileCard { padding: 24px; display: flex; flex-direction: column; gap: 24px; border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.settingsAvatar { width: 80px; height: 80px; flex: none; align-self: flex-start; overflow: hidden; border-radius: 50%; background: var(--identity-avatar-placeholder-bg); }
+.settingsAvatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .settingsAvatar__fallback { display: grid; width: 100%; height: 100%; place-items: center; color: var(--color-action-primary-text); font-family: Steradian, sans-serif; font-size: 36px; font-weight: 500; }
-.settingsAvatar .settingsAvatar__edit { position: absolute; inset: auto 0 0; padding: 5px 0 7px; background: rgba(12,12,14,.82); color: var(--color-text-primary); font: 600 12px/16px var(--font-ui); transform: translateY(100%); transition: transform var(--motion-micro) var(--ease-standard); }
-.settingsAvatar:hover .settingsAvatar__edit, .settingsAvatar:focus-visible .settingsAvatar__edit { transform: translateY(0); }
-.settingsAvatar:hover img { opacity: .78; }
 .settingsProfileFields, .settingsAccountFields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .settingsField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .settingsField > span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
@@ -9458,7 +9780,8 @@ h1, h2, h3, p { margin: 0; }
 .settingsReadout strong { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; color: var(--color-text-primary); font-size: 14px; font-weight: 400; line-height: 20px; white-space: nowrap; }
 .settingsStaticText { color: var(--color-text-primary); font-size: 14px; font-weight: 400; line-height: 20px; }
 .settingsReadout > button:not(.settingsCopyButton) { min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 14px/20px var(--font-ui); cursor: pointer; }
-.settingsReadout--readonly { color: var(--color-text-secondary); }
+.settingsReadout--readonly { min-height: 0; padding: 0; gap: 4px; border-radius: 0; background: none; color: var(--color-text-secondary); }
+.settingsReadout--readonly strong { flex: 0 1 auto; }
 .settingsReadout--readonly > img { width: 18px; height: 18px; margin-right: 9px; opacity: .72; }
 .settingsSaveRow { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
 .settingsStatus { flex: 1; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); }
@@ -9472,8 +9795,7 @@ h1, h2, h3, p { margin: 0; }
 .settingsPrimaryButton:disabled, .settingsSecondaryButton:disabled, .settingsTertiaryButton:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: default; }
 .settingsPreferenceRow { min-height: 80px; padding: 16px; display: flex; align-items: center; gap: 16px; border-radius: var(--radius-16); background: var(--color-surface-raised); }
 .settingsRowIcon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background-color: var(--color-icon-primary); background-repeat: no-repeat; background-position: center; background-size: 20px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: 20px; mask-size: 20px; }
-.settingsRowIcon--x { background: var(--color-surface-subtle); }
-.settingsRowIcon--x { color: var(--color-text-primary); }
+.settingsRowIcon--x { width: 20px; height: 20px; background: none; border-radius: 0; color: var(--color-text-primary); }
 .settingsRowIcon--x svg { width: 20px; height: 20px; }
 .settingsRowIcon--anonymous { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .settingsRowIcon--anonymous .libraryIcon { width: 24px; height: 24px; }
@@ -9484,6 +9806,9 @@ h1, h2, h3, p { margin: 0; }
 .settingsSwitch span { width: 20px; height: 20px; display: block; border-radius: 50%; background: var(--color-text-primary); transition: transform var(--motion-micro) var(--ease-standard); }
 .settingsSwitch--on { background: var(--color-action-primary-bg); }
 .settingsSwitch--on span { transform: translateX(20px); }
+.settingsSwitch:disabled { opacity: .4; cursor: not-allowed; }
+.settingsInstallHint { flex: none; display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); }
+.settingsInstallHint img { width: 16px; height: 16px; opacity: .72; }
 .settingsCopyButton { min-height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: var(--radius-8); background: transparent; color: var(--color-text-secondary); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; }
 .settingsCopyButton:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .settingsCopyButton img { width: 16px; height: 16px; }
@@ -9573,13 +9898,12 @@ h1, h2, h3, p { margin: 0; }
   .settingsPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
   .settingsContent { gap: 44px; }
   .settingsHeader h1 { font-size: 32px; }
-  .settingsProfileCard { grid-template-columns: 1fr; padding: 16px; }
+  .settingsProfileCard { padding: 16px; }
   .settingsAvatar { width: 64px; height: 64px; }
   .settingsPreferenceRow { align-items: flex-start; flex-wrap: wrap; }
   .settingsPreferenceRow .settingsSecondaryButton, .settingsPreferenceRow .settingsTertiaryButton { width: 100%; }
   .settingsSwitch { margin: 8px 0 0 auto; }
   .settingsReadout--readonly strong { white-space: normal; overflow-wrap: anywhere; }
-  .settingsCopyButton span { display: none; }
   .settingsDialog { align-self: end; width: calc(100% + 32px); margin: 0 -16px -16px; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); border-radius: var(--radius-24) var(--radius-24) 0 0; }
 }
 
@@ -9666,6 +9990,17 @@ h1, h2, h3, p { margin: 0; }
   .propMilestoneIdentity > .teamChip--sm { width: 28px; height: 28px; }
   .propMilestoneIdentity .playerLastFive__trigger { gap: 8px; }
   .propMilestoneIdentity .playerLastFive__trigger > span:first-child { font-size: 12px; }
+  /* The L5 bars are supporting context on a phone, not the row's headline.
+     Keep their hit target unchanged via the trigger pseudo-element, while
+     tightening the visible spark chart so it leaves the player identity room. */
+  .propMilestoneIdentity .playerLastFive__bars { height: 18px; gap: 3px; }
+  .propMilestoneIdentity .playerLastFive__bar { width: 3px; min-height: 5px; max-height: 18px; }
+  /* The milestone rungs carry two compact text lines, not a card action. At
+     58px they dominated the mobile prop row; 44px keeps the mobile control
+     rhythm while retaining both the line and its price. */
+  .propMilestoneButton { height: 44px; min-height: 44px; padding: 4px 12px; gap: 0; }
+  .propMilestoneButton span { line-height: 20px; }
+  .propMilestoneButton strong { line-height: 16px; }
   .propMilestoneIdentity > .teamChip--sm { grid-row: 1 / span 2; align-self: center; }
   .propMilestoneIdentity__copy { display: contents; }
   .propMilestoneIdentity__copy > strong,
@@ -9680,6 +10015,10 @@ h1, h2, h3, p { margin: 0; }
   .entryCard__head { flex-direction: column; align-items: stretch; gap: 10px; }
   .entryCard__ident { gap: 8px; }
   .entryCard__stats { flex-direction: row; align-items: baseline; justify-content: flex-end; gap: 8px; }
+  /* A single total keeps its outcome directly beneath the market title even on
+     a phone; its compact title has room beside the vertically stacked figures. */
+  .entryCard--priorityProgress .entryCard__head { flex-direction: row; align-items: flex-start; gap: 0; }
+  .entryCard--priorityProgress .entryCard__stats { flex-direction: column; align-items: flex-end; gap: 2px; }
 
   /* A settled result ("Philadelphia won 24-20") is nowrap and auto-sized, so it
      took 135px of a 288px card and clipped every leg label. Selections are
@@ -9770,6 +10109,10 @@ h1, h2, h3, p { margin: 0; }
   .homeParlayLegs { margin-top: var(--space-16); gap: var(--space-8); }
   .homeParlayLegs span { font-size: 14px; line-height: 19px; }
   .homeParlayCard__foot { padding-top: var(--space-16); }
+  /* A 328px card has no room to seat the button beside the legs - it would only
+     buy a wider button gutter at the cost of wrapping every leg. Stack it. */
+  .homeParlayCard__legsRow { display: block; }
+  .homeParlayCard__legsRow .homeParlayCard__foot { padding-top: var(--space-16); }
 
   .viewTabs:not(.viewTabs--surface) { width: 100%; }
   .marketListControls > .viewTabs--surface { width: fit-content; }
@@ -9976,11 +10319,8 @@ h1, h2, h3, p { margin: 0; }
      handled with the labels row further down - it also carries the kickoff.) */
   .gameCard__morePicks { display: none; }
 
-  /* 9 + 11. The action owns its row, so it centres, and steps back to secondary
-     since the card itself is the primary target. */
-  /* Back into flow: on desktop an expanded card pins this to its bottom-right,
-     which align-self cannot move. On a phone it is the row's only element, so it
-     flows and centres. */
+  /* The expanded closing action follows the prop list on a phone. It steps
+     back to secondary because the card itself remains the primary target. */
   .propSpotlight:not(.propSpotlight--collapsed) .propSpotlight__toggle,
   .propSpotlight__head > .propSpotlight__toggle {
     position: static;
@@ -9988,8 +10328,11 @@ h1, h2, h3, p { margin: 0; }
     color: var(--color-text-secondary);
   }
 
-  /* 10. The action already carries its own tap height. */
-  .propSpotlight__head { padding-bottom: 4px; }
+  /* The desktop action is absolutely positioned and reserves space below the
+     list. Mobile keeps it in document flow, so the list can end naturally
+     above the closing action. */
+  .propSpotlight:not(.propSpotlight--collapsed) .propSpotlight__body > div { padding-bottom: 0; }
+  .propSpotlight__head { padding-bottom: 16px; }
 
   /* 12. Swipe removes a leg and the sheet closes on the scrim, so a bulk clear
      in the header is a mis-tap waiting to happen. */
@@ -10102,12 +10445,26 @@ h1, h2, h3, p { margin: 0; }
      wrapper goes with it, or the gap it used to fill stays behind. */
   .matchupDetail[data-event-section="markets"] .eventSection[data-section="markets"]:has(> .keyProps) { display: none; }
 
-  /* Both series are clamped to a 20-80% band, so a 112px plot spent roughly a
-     quarter of its height on empty air above and below the lines. */
-  .matchupDetailHero > .sportsProbabilityChart .sportsProbabilityPlot { height: 88px; margin-top: 0; }
+  /* Both series are clamped to a 20-80% band, so the plot spends roughly a
+     quarter of its height on empty air above and below the lines. Height is
+     set for the band the lines actually occupy: at 88px that band flattened
+     the crossings into a single smear. */
+  /* The lines never enter the top 20% of the plot, so that band is always empty
+     air between the records and the first line. Pull the plot up into it: the
+     lines keep their height and the header stops floating above a gap. */
+  .matchupDetailHero > .sportsProbabilityChart .sportsProbabilityPlot { height: 140px; margin-top: -16px; }
 
   /* An event page is a destination you arrived at from somewhere - the sitemap
      under it is for browsing surfaces. */
   .appShell[data-event-detail="true"] .footerHat,
   .appShell[data-event-detail="true"] .lobbyFooter { display: none; }
+}
+
+@media (max-width: 520px) {
+  /* The 44px stats target centres its label below the schedule. Pull the
+     transparent control up a step so those two pieces read as one compact
+     pregame metadata group, while retaining the full tap target. */
+  .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > .matchupFormStats--detail {
+    margin-top: -6px;
+  }
 }

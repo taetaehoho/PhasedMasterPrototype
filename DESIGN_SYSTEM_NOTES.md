@@ -33,7 +33,7 @@ Documented exception:
 - The live crypto hero is a direct port of the original Markets prototype’s `CryptoModule`, `LivePriceChart`, `MultiLiveEngine`, asset selector, time-window data, and responsive styles. Integration changes are limited to navigation and selection callbacks.
 - The original crypto-plus-featured-mentions hero composition is preserved in the broad lobby. Sports merchandising follows it as a separate section so added category breadth does not alter the established crypto module.
 - Sports matchup color bars and team chips use team identity colors only. Selection, action, status, and pricing states continue to use the canonical Longshot tokens.
-- Tab, segmented-control, and filter-pill shells are raised to a 44px minimum touch target on mobile, rather than the 40px baseline in `INTERACTION_STATES.md` (decision 2026-08-04, extended to the surface control 2026-08-05). This applies inside the `@media (max-width: 720px)` block only; on desktop each family keeps its source geometry, which ranges from 34px to 52px. The 4px internal padding and gap, motion, and state bindings are unchanged; only the hit height is raised. Where the visible control must keep smaller geometry, such as the slip's 40x24 bonus-credits switch or the L5 trigger, the target is grown with a transparent `::before`/`::after` inset instead of resizing the mark. `tests/rendered-html.test.mjs` asserts the shared tab *motion* contract across these families; it does not assert the heights.
+- Tab, segmented-control, and filter-pill shells are raised to a 44px minimum touch target on mobile, rather than the 40px baseline in `INTERACTION_STATES.md` (decision 2026-08-04, extended to the surface control 2026-08-05). This applies inside the `@media (max-width: 720px)` block only; on desktop each family keeps its source geometry, which ranges from 34px to 52px. The 4px internal padding and gap, motion, and state bindings are unchanged; only the hit height is raised. Where the visible control must keep smaller geometry, such as the slip's 40x24 bonus-credits switch or the L5 trigger, the target is grown with a transparent `::before`/`::after` inset instead of resizing the mark. Paired page-level selectors stack as separate full-width rows below 600px: `Games / Player props` first and `Milestones / O/U` second, preserving their independent semantics. `tests/rendered-html.test.mjs` asserts the shared tab *motion* contract across these families; it does not assert the heights.
 - Type below `type/desktop/default/xs` (12/16) is not used for Phase 3 product copy (decision 2026-08-04). Three exclusions stand: team and asset tricode chips size their label to the chip geometry, the ported crypto module keeps its original type per the port exception above, and the demo-controls rig and components subpage are prototype chrome rather than product UI.
 - Suspended selectors render `LockSimple` (decision 2026-08-04). `LibraryIcon` masks from the `longshot-icon-*` naming convention, so the existing approved `LockSimple.svg` export is also present as `longshot-icon-LockSimple.svg`. It is the same Icon Library asset under the mask-variant name, not a redrawn or substituted icon, and the mask keeps the mark on `text/disabled` through `currentColor`.
 
@@ -93,3 +93,49 @@ Documented exception:
 - On mobile the entry card head stacks: identity on its own row, multiplier and payout on a second row run horizontally. Within a leg, the settled result pairs with the short selection and the market name spans the row beneath it. A single row cannot hold both a 175px market name and a 135px settled result on a 288px card.
 
 No decorative card shadows, third-party icon packages, inline SVG UI icons, or unapproved UI-state colors are used. The directional gradients are the unchanged Up and Down hover treatments from the original Markets crypto chart.
+
+## Live call audio (2026-08-07)
+
+On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A price history of a call still in progress is the least useful thing on the page; the call itself is what settles the picks, so the audio takes that slot. It reverts to the chart in every other lifecycle state. A live transcript was built first and then deferred by request — the waveform is the whole widget for now.
+
+- The control is one Mute/Unmute button carrying the Icon Library `SpeakerHigh` / `SpeakerSlash` marks (`Fill=False`, nodes `1:1598` / `1:1639`), exported 2026-08-07 and recorded in `prototype-kit/ASSET_MANIFEST.md`. They are masked to `currentColor` so the mark follows the button through its hover state, rendered at 20×20 from a 32×32 source frame with `flex: none`.
+- The waveform is bars, not an icon: a status visualization of call audio, in the same category as the odds canvas. It is `--color-icon-primary` when unmuted and `--color-text-tertiary` when muted. **Not red** (decision 2026-08-07) — red stays gated to the live indicator itself, matching the contest-timeline precedent that a live-adjacent mark stays icon/primary.
+- Audio starts muted. Audio that begins on its own is hostile, and browsers block unmuted autoplay regardless.
+- Muted renders no waveform at all (revised 2026-08-07). A flat row of dots is a waveform of silence, and it read as noise beside a button already labelled Unmute.
+- At or below 900px the strip wraps: copy takes a full row, waveform and button share the next one.
+
+Open design-system items this raised:
+
+```text
+NEEDS DECISION: looping motion exception
+Needed for: the audio waveform, which animates while unmuted
+Missing: permission — DESIGN.md core motion rules say "Do not add decorative looping motion. Looping is reserved for loading/spinner states and the Streaks milestone hover halo."
+Temporary handling: built as requested. The loop is a status readout, not decoration — it is the only thing distinguishing unmuted from muted, it runs only while unmuted, and it stops under prefers-reduced-motion. Precedent already in this prototype: the live dot's detail-live-pulse loop.
+Resolve from: DESIGN.md motion rules — either add live-audio state to the reserved list or specify a non-looping treatment.
+```
+
+```text
+NEEDS DECISION: --color-border-focus is undefined
+Needed for: focus rings across this prototype, not just this widget
+Missing: the token. globals.css references var(--color-border-focus) in ~40 places; design-tokens.css never defines it, so those outlines resolve invalid and no focus ring paints.
+Temporary handling: the audio button uses var(--color-border-focus, var(--color-border-default)) so it has a visible ring. Everything else still has none.
+Resolve from: Design System / Color — then drop the fallback and fix the other call sites.
+```
+
+Live outcome rows (2026-08-07):
+
+- A live Mention row drops the Yes/No pair entirely rather than disabling it. A greyed selector still presents itself as an offer, and once the call is running there is nothing to select — the live question is which terms have landed. The row becomes term → sparkline → percentage → a `Mentioned` chip once the term lands. Terms not yet said carry nothing: absence already reads as not-yet, and a column of that label buries the ones that did land.
+- `Mentioned` uses the neutral settled-outcome treatment (`surface/strong` + `text/primary`), not green. Only the copy carries the result, per the entry-outcome rule.
+- The sparkline is inline SVG, which the icon rules permit because it is a chart, not an icon. It follows `MatchupOddsSparkline`'s shape and shares `buildOddsHistory` with the detail chart, so a term's line is the same data the chart showed before the call started. A said term's line resolves to 100% — it is settled, not still drifting.
+- Which terms land is deterministic, seeded by market id, and capped at 60% of the terms. Marking every term eventually would make the state meaningless.
+- On mobile the sparkline is hidden and the row drops to 64px. The generic mobile contract row reserves 132px for the Yes/No pair on its own line; this row has no selector and takes none of it.
+
+Live-panel revisions (2026-08-07):
+
+- The panel label is `Live transcript` with a stopwatch showing elapsed call time, using the Icon Library `Timer` (`Fill=False`, node `1:1885`). Figures are tabular so the seconds tick without shifting the label. It starts at 08:12 rather than zero — a demo should open on a call in progress, not one that just began.
+- The live dot's ring expands and fades outward continuously instead of swelling and retracting. The old keyframes ran a box-shadow out and back, which reads as a blink; the ring is now a pseudo-element that scales from 1 to 3.2 while fading.
+- The waveform fills the width between the label and the button, clipping from the left the way a rolling meter does, with 72 generated bars so nothing repeats on a short cycle.
+- Percentages roll up into place when they change, keyed on the value so a change replays the animation. A number that changes silently on a live page is easy to miss.
+- Sparklines size their viewBox to their rendered width. A fixed viewBox stretched by `preserveAspectRatio="none"` also scales the dash pattern, which turned the draw-in animation into a dotted line — and `pathLength` does not fix it, because the dash pattern is not normalised by it.
+
+RESOLVED 2026-08-07: the Energy topic icon is Icon Library `Lightning` (`Fill=False`, node `1:3915`), exported and recorded in `prototype-kit/ASSET_MANIFEST.md`. It replaces `CloudLightning`, a `weather & nature` component that read as a thunderstorm rather than the energy sector.

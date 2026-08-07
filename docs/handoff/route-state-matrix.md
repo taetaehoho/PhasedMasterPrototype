@@ -55,8 +55,9 @@ No footer label may appear before its corresponding route or filtered destinatio
 ## Sports event state matrix
 
 On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Info, Chat**
-before kickoff, and **Entry, Info, Chat** once the game is live or final — so the Markets/props
-column describes the Markets tab and the Slip/entry rail column describes the Entry tab. Game
+while new picks are available, and **Entry, Info, Chat** once the game is live, final, or in any exceptional
+lifecycle state that closes or temporarily disables new picks — so the Markets/props column describes the Markets
+tab and the Slip/entry rail column describes the Entry tab. Game
 markets and player props share the Markets tab. Desktop renders the same sections as a single
 scroll with the slip in its own column.
 
@@ -71,6 +72,17 @@ scroll with the slip in its own column.
 | Logged out | Final | None | Final inline score | Settled/read-only | Login/create-account rail |
 | Logged in | Final | None | Final inline score | Settled/read-only | No-entry state |
 | Logged in | Final | Placed | Final inline score | Settled/read-only | Resolved values and payout |
+| Logged out | Postponed | None | Postponed; new date pending | Closed/unavailable | Login/create-account rail |
+| Logged in | Postponed | Placed | Postponed; new date pending | Closed/unavailable | Entry remains open; timing pending |
+| Logged out | Canceled | None | Canceled; refund consequence | Closed/unavailable | Login/create-account rail |
+| Logged in | Canceled | Placed | Canceled; refund consequence | Closed/unavailable | Pick void; full stake returned |
+| Logged in | Delayed | Placed | Delayed; known time or start pending | Temporarily unavailable | Entry remains Active |
+| Logged in | Suspended | Placed | Preserve score, quarter, and clock; `Game suspended` | New picks disabled | Entry remains Active |
+| Logged in | Rescheduled | Placed | Revised date/time; `Rescheduled` | Closed until reopened; carry/void policy stated | Demo carries pick to new schedule |
+| Logged in | Final, awaiting settlement | Placed | Final score; `Settlement pending` | Closed | Entry remains Active until official settlement |
+| Logged in | Stat correction | Placed | Corrected official score/stat | No new market action | Affected entry recalculated with explanation |
+| Logged in | No contest | Placed | `No contest` | Closed | Pick void; full stake returned |
+| Logged in | Forfeit | Placed | `Final • Forfeit` | Closed | Market-specific rule shown; never infer normal-final settlement |
 
 ## Earnings-call Mention event state matrix
 
@@ -119,10 +131,12 @@ scroll with the slip in its own column.
 ## Demo-control contract
 
 - Every phase is cumulative.
+- Demo Controls initialize minimized, and URL-backed review state is applied on the initial render so specimens do not visibly reset after paint.
 - Phase 0 demonstrates universal foundations only; product components begin in their owning phase.
 - Product phases expose `n.a Components` and `n.b In context` when both are useful.
 - The featured Contest card-set selector exists only in Demo Controls while Contests is active.
 - NFL slip state appears only while the slip is visible and expanded.
+- Mobile component review controls remain in the review bar outside the phone frame; the frame contains only the product component or its shipping bottom sheet.
 - Phase 4 exposes available-market, pre-live/live/settled call-state controls. Live and settled review must show the entry/chat rail only for submitted entries.
 - Phase 7 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose Game (pregame / live / final), Entry (no entry / placed), and Jersey numbers (Show / Hide, defaulting to Hide).

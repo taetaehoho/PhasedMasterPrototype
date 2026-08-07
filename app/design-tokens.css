@@ -228,6 +228,10 @@
   --content: calc(var(--page-max) - (var(--gutter) * 2));
   --nav-height: 64px;
   --nav-height-mobile: 64px;
+  /* Breath between the fixed nav and the first element of a page — the
+     breadcrumb on detail routes, the section heading elsewhere. Desktop only;
+     mobile pages start flush under the nav. */
+  --nav-to-content-gap: 20px;
 
   --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-brand: "Steradian", "Inter", system-ui, sans-serif;
