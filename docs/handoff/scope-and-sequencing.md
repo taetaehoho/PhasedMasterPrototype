@@ -76,8 +76,10 @@ from the lobby.
   content. Earnings markets resolve to the company's investor relations, not Longshot.
 - Extend the shared slip and Portfolio with mention thresholds/outcomes and active/live/resolved
   states.
-- Expose the surface — labelled **Earnings** until Phase 11 — in lobby filters, footer, and other
-  launched discovery surfaces only now.
+- At live and settled states, replace the pre-live slip with submitted entries and call-specific chat. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
+- Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
+- Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
+  surfaces only now; earnings calls are its only inventory until Phase 11.
 - `4.a Components`: earnings-call card, threshold selector, detail header, chart, slip selection,
   and Portfolio row.
 - `4.b In context`: earnings discovery, detail, slip, and Portfolio slice.
@@ -105,7 +107,8 @@ from the lobby.
 ### Phase 7 — Settings UI refresh (Can pick up whenever)
 
 - Refresh the existing Settings page using current tokens and component patterns.
-- Move X account linking higher in the hierarchy.
+- Place X account linking in the Profile card, with the benefit of claiming the X handle and using its profile picture across Longshot.
+- Linked X state updates the account avatar and has no unlink control in this prototype.
 - Preserve existing profile, account, notification, immutable-field, and connection behavior.
 - This work can be implemented any time after Phase 0; its numeric position only describes the cumulative demo.
 - `7.a Components`: field groups, locked values, linking controls, switches, and save states.
@@ -170,8 +173,9 @@ from the lobby.
 ### Phase 14 — Popular players
 
 - Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.
-- `14.a Components`: the popular-player line card.
-- `14.b In context`: the section on Home and on the Markets lobby.
+- The league lobby's `On a hot streak` rail — players clearing their line in four of their last five games — launches in the same phase. Both are prop-discovery rails driven by aggregate play, so neither ships before the other.
+- `14.a Components`: the popular-player line card and the hot-streak card.
+- `14.b In context`: both sections on Home and on the Markets lobby.
 
 ### Phase 15 — Pick Back Up (Personalized home section)
 

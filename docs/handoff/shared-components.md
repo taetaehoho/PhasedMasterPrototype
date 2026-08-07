@@ -24,7 +24,7 @@ type SectionHeaderProps = {
 };
 ```
 
-- Use 24px Steradian for product section headings.
+- Lobby and collection section headings use the shared 20/28 Steradian role. Supporting copy sits 2px below the title; content begins after 16px on desktop and 12px on mobile. The header owns that spacing, so its first grid or list must not add a second top margin.
 - Directional actions move the arrow slightly on hover/focus without elevation.
 - The full row may be clickable only when it has one unambiguous destination.
 
@@ -199,7 +199,7 @@ type MatchupHeaderProps = {
 
 - Pregame future schedule uses date and time on one line; same-day uses time only.
 - Live score is inline with team identity and game clock.
-- Hide the Matchup stats trigger in live state.
+- Hide the Matchup stats trigger in live state. It is the only route into the L5 record, so it is present in every other state at every width — on mobile it sits under the schedule in the scoreboard's centre column rather than being dropped when the header compacts.
 - Weather icon uses secondary icon tone and no bullet between temperature and icon.
 - Header chart surface uses subtle glassy team-color reflection without a rough/plastic texture.
 
@@ -227,8 +227,41 @@ type SlipProps = {
 - Desktop sidebar, floating drawer, and mobile sheet use the same state contract.
 - Leg removal follows the input: pointer surfaces keep the inline remove control, touch surfaces use swipe-to-delete (tap or swipe reveals the trash, a second tap confirms, and revealing one leg closes any other). The two are never rendered together.
 - The minimized desktop launcher is a count badge and a multiplier only — no spelled-out count beside the badge, no caret, no payout figure.
+- **Max height** (Wallet/Slip `2342:353`): the slip caps at 746px, the pick list at 458px with its own scroll, and the footer stays pinned below it. The last 32px of the list fades to say there is more under the fold. Without the cap a nine-pick combo pushed the payout, stake control and submit button out of the column — the parts the customer has to act on. A list short enough to fit carries no fade.
+- While a price is unknown, a leg's shimmer stops on hover: the remove control sits beside it, and a moving placeholder competes with the gesture being aimed at it.
 - Provider exceptions preserve selections and explain recovery.
+- A message must not point at a pick with a demonstrative — the pick may be scrolled out of the capped list. Say `There's a pick in this slip…`, not `This pick…`.
 - Price changes require explicit acknowledgment before submission.
+- A leg carrying a state ring — conflicting or suspended — takes clearance from the leg above it. Flat legs are separated by their own hairline and need no gap, but two rings meeting read as one double-struck box rather than as the two picks in conflict.
+- A game-level pick belongs to the fixture, not to either club, so it carries the sport's mark rather than team identity: the ball, not the equipment, and matching the other leagues' marks. Two overlapping team discs read as a third club.
+
+## Slip provider notice
+
+```ts
+type SlipNoticeTone = "warning" | "status";
+
+type SlipProviderNoticeProps = {
+  tone: SlipNoticeTone;
+  title: string;
+  body: string;
+};
+```
+
+- One renderer for every message the slip raises. The slip and the Components-tab catalogue both go through it, so the catalogue cannot drift from the shipped treatment; only the copy is supplied per call, because live copy counts games and names the affected leg.
+- `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted — the primary button reads `Accept new price` and will not submit until it is pressed.
+- One mark for the whole family (decision 2026-08-06). Per-case glyphs were reviewed against the Icon Library — `LockSimple` for suspended, `CloudSlash` for an unavailable price, `ArrowsSplit` for a multi-fixture slip — and rejected: the tint already carries the severity, and five different marks would leave none of them reading as *warning*.
+- `status` keeps the neutral surface with a primary-tone title and secondary-tone body, announces as `role="status"`, and carries no mark. **No slip message currently uses it.** A notice exists only while submission is blocked; once it is unblocked the notice is removed rather than restated in a calmer tone. Accepting a price change is the case that proved it — the button already flips to `Submit entry` and the payout row already carries the new figure, so a `New price accepted` card said the same thing a third time. The acceptance is announced through the visually hidden live region beside the button instead. The tone stays in the component for a future message that genuinely does not block.
+- **One message at a time.** Several conditions can be true at once, but the slip shows only the highest-ranked; fixing it reveals the next. Stacking them asked the customer to hold several fixes at once, and the lower ones were usually moot — there is no point pricing a combo that is not yet a legal combo. The ranking, most blocking first, is composition → leg → price:
+  1. `One game per combo` — picks span more than one fixture
+  2. `These picks can't be combined` — picks conflict inside one fixture
+  3. `Market suspended` — one pick is holding up the rest
+  4. `Price unavailable` — no price came back
+  5. `Your price changed` — a price came back and needs accepting
+- Copy is one line: the title carries the rule, the body carries the fix, and neither restates what the leg list above already shows. No counts (`picks from 2 games`) — the list groups by game. Phrase conflicts for any number of picks: `Keep one and remove the rest`, not `Remove one to continue`, because three mutually exclusive picks need two removed.
+- The mark sits outside the copy and centres against the whole message; it does not ride the title line.
+- The warning treatment is the Deposit & Withdraw project's `.warn` callout at the slip's scale: `--color-warning-bg` fill, whole message in `--color-warning-content`, mark outside the copy — run at 12/16 with a 16px mark because the slip column is 320px wide, where the callout's 14/20 and 20px mark suit its 432px sheet. Keep the two in step if either moves.
+- Suspension copy must not promise the market reopens.
+- Customer-facing slip language is **Slip**, **pick**, **Entry amount**, and **Submit entry**. Do not surface the implementation names “trade ticket” or “leg.” A single selected Mention outcome is formatted as `Term • Yes/No` rather than as stacked label and side copy.
 
 ## Invite-count badge
 

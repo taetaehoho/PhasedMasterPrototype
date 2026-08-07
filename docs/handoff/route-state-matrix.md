@@ -46,7 +46,7 @@
 | --- | ---: |
 | Crypto | Baseline |
 | NFL (labelled Sports from Phase 8) | 3 |
-| Earnings (labelled Mentions from Phase 11) | 4 |
+| Mentions (earnings calls only) | 4 |
 | Novel/Culture and More | 11 |
 | Docs | Baseline/current availability |
 
@@ -54,10 +54,11 @@ No footer label may appear before its corresponding route or filtered destinatio
 
 ## Sports event state matrix
 
-On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Props, Chat,
-Info** before kickoff, and **Entry, Chat, Info** once the game is live or final — so the Markets
-and Props columns describe the Markets and Props tabs, and the Slip/entry rail column describes the
-Entry tab. Desktop renders the same sections as a single scroll with the slip in its own column.
+On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Info, Chat**
+before kickoff, and **Entry, Info, Chat** once the game is live or final — so the Markets/props
+column describes the Markets tab and the Slip/entry rail column describes the Entry tab. Game
+markets and player props share the Markets tab. Desktop renders the same sections as a single
+scroll with the slip in its own column.
 
 | Auth | Game | Entry | Header | Markets/props | Slip/entry rail |
 | --- | --- | --- | --- | --- | --- |
@@ -70,6 +71,14 @@ Entry tab. Desktop renders the same sections as a single scroll with the slip in
 | Logged out | Final | None | Final inline score | Settled/read-only | Login/create-account rail |
 | Logged in | Final | None | Final inline score | Settled/read-only | No-entry state |
 | Logged in | Final | Placed | Final inline score | Settled/read-only | Resolved values and payout |
+
+## Earnings-call Mention event state matrix
+
+| Call state | Outcome controls | Right rail | Entry rule |
+| --- | --- | --- | --- |
+| Pre-live | Selectable | Shared slip | A selection remains a draft until submitted. |
+| Live | Locked | Submitted entries (if any) and call-specific chat | No new selections or submissions. |
+| Settled | Read-only, labelled Won/Lost | Resolved submitted entries and call-specific chat | Winners and payouts use the declared market result, not odds. |
 
 ## Slip provider-state matrix
 
@@ -114,6 +123,8 @@ Entry tab. Desktop renders the same sections as a single scroll with the slip in
 - Product phases expose `n.a Components` and `n.b In context` when both are useful.
 - The featured Contest card-set selector exists only in Demo Controls while Contests is active.
 - NFL slip state appears only while the slip is visible and expanded.
+- Phase 4 exposes available-market, pre-live/live/settled call-state controls. Live and settled review must show the entry/chat rail only for submitted entries.
+- Phase 7 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose Game (pregame / live / final), Entry (no entry / placed), and Jersey numbers (Show / Hide, defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
 - Phases 3, 7, 8, 10, and 11 provide a Markets/Portfolio switch.

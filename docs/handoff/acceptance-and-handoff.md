@@ -82,10 +82,24 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - Live score is inline and the Matchup stats trigger is hidden in the live header.
 - Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
 - Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
-- Mobile event pages present tabbed sections — Markets, Props, Chat, Info before kickoff; Entry, Chat, Info once live or final — with the scoreboard hero above the tab row and desktop unchanged as one scroll.
-- Event chat renders its feed, reply and reaction controls, and composer, with a sign-in gate in place of the composer when logged out.
+- Mobile event pages present tabbed sections — Markets, Info, Chat before kickoff; Entry, Info, Chat once live or final — with game markets and player props sharing the Markets tab, the scoreboard hero above the tab row, and desktop unchanged as one scroll.
+- On mobile the winner pair sits between the probability chart and the tab row, the market table shows spread and total without a horizontal scroll, and the standalone Key player props section is suppressed in favour of the All props Featured category.
+- Mobile event pages render no footer hat and no site footer; both return on lobby surfaces.
+- Event chat renders its feed, reply and reaction controls, and composer, with a sign-in gate in place of the composer when logged out. On mobile it has no panel container, and the emoji and GIF pickers open fully in view.
 - The player-prop list carries a Milestones / O-U surface toggle that switches every row at once, defaulting to Milestones.
-- Lineups & injuries opens on real positions and an injury report, and is omitted entirely on matchups where neither club has posted a report.
+- Lineups & injuries opens on real positions and an injury report, and is omitted entirely on matchups where neither club has posted a report. Its closed state is the heading alone; projected-versus-confirmed is stated on the list once opened.
+- On mobile the lobby matchup market card shows the winner only, with no sideways scroll, and still carries its kickoff time and broadcaster. Desktop shows all three market columns with their headings.
+- Every slip provider message renders through the one shared notice component, so the Components-tab catalogue cannot drift from the shipped treatment. All of them are warnings on the warning fill with the WarningFill mark; a message exists only while submission is blocked, and there is no message once it is not.
+- The slip never shows two messages at once: with several conditions true it shows the highest-ranked (composition, then leg, then price) and reveals the next as each is fixed.
+- An entry whose every pick has cleared its line reads as won while the game is still running — pill, treatment and payout — without waiting for the whistle. An entry holding a pick that cannot be decided from a stat line, such as a winner or a spread, waits for settlement.
+- A busted leg's rail is a spent grey, never the warning yellow: yellow means something to act on, and a lost leg is over.
+- The Slip specimen can be built at any combo size from 2 to 9 picks, assembled so no two picks conflict.
+- A leg carrying a state ring takes clearance from the leg above it, so a conflicting pair never reads as one double-struck box.
+- Win-probability endpoint rings breathe, with the series held still, no clipping at the canvas edge, and a single static frame under reduced motion.
+- Resolved Portfolio detail panels drop a `1 / 1` Picks column and a zero `Returned`, show the settled date as their fourth metric, and carry a box score when the entry took a winner, spread or game total.
+- The box score is not settled-only: a live entry on a core market shows it too, scoring the periods already played and dashing the rest, with the totals matching the running score in the header above.
+- The Components tab catalogues an entry as a lifecycle rather than a list of states. Both Portfolio specimens take an entry type — single, combo, contest — and then walk that type through the states it can reach: a single runs pregame to settled and splits prop from market wherever the box score does; a combo cannot push and comes back recalculated instead. The event-page entries panel catalogues the same three shapes, minus pregame, which it has no variant of because the slip holds that column until kickoff.
+- Nothing a customer reads says "leg."
 - Slip legs remove inline on pointer and by swipe-to-delete on touch, never both; the minimized desktop launcher shows a count badge and multiplier only.
 - Adding a selection from a lobby surface leaves the desktop slip minimized; adding from an event page leaves its inline slip in place.
 - The NFL slate is the full 16-game week-1 card across all 32 clubs, with kickoffs spread across the real Sunday windows rather than a single time.
@@ -100,10 +114,12 @@ Revised 2026-08-06: Phase 4 launches earnings calls only; speeches, press confer
 broadcasts move to Phase 11.
 
 - Earnings discovery, detail routes, thresholds, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
-- The surface is labelled **Earnings** through Phase 10 and **Mentions** from Phase 11, when the category widens.
+- The surface is labelled **Mentions** from Phase 4, even while its first inventory is earnings calls only. The wider mention category arrives in Phase 11.
 - Discovery carries no earnings-call schedule block. Superseded 2026-08-06; the schedule and its busy-day / Nebius Q2 2026 / no-calls demo control were cut.
 - Earnings calls use concrete company, quarter, timing, and threshold copy, and resolve to the company's investor relations.
 - Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 4; the remaining mention markets stay absent before Phase 11.
+- Pre-live, live, and settled call states are reviewable. Live locks outcome controls and replaces the slip with submitted entries and call-specific chat; settled resolves those entries using declared fixtures rather than displayed odds. A drafted, unsubmitted selection never appears as an entry.
+- Mobile Mention detail uses the 24px title role, has no extra right inset, and keeps the odds chart free of an added background or inset padding.
 
 ### Recent winners section — Phase 5
 
@@ -130,7 +146,7 @@ broadcasts move to Phase 11.
 ### Settings UI refresh (Can pick up whenever) — Phase 7
 
 - Existing profile, account, notification, immutable-field, and linked-account behavior is preserved.
-- The visual system is refreshed and X linking is moved higher without changing its connection contract.
+- X linking sits in the Profile card and explains the benefit: claim the X handle and use the custom X profile picture across Longshot. Linked state updates the Settings and account avatars; unlinking is intentionally unavailable.
 - Invite count is not duplicated into Settings.
 - The work may be picked up at any time after Phase 0; Phase 7 is its cumulative-demo position, not a dependency gate.
 

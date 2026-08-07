@@ -64,6 +64,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   --icon-secondary:#8F98A4;
   /* radius */
   --r-sm:12px; --r-md:16px; --r-lg:24px; --r-pill:999px;
+  /* Foundation tab contract: one track owns the border and inset; only the
+     selected segment owns a fill. Keep portfolio filters on this rhythm. */
+  --tab-track-inset:4px; --tab-track-gap:4px; --tab-track-border:1px solid var(--border-subtle);
+  --tab-segmented-height:36px; --tab-segmented-mobile-height:44px;
+  --tab-label-size:14px; --tab-label-line-height:20px; --tab-label-weight:600;
   /* canonical type sizes; individual roles own weight and line-height */
   --type-default-xs-size:12px; --type-default-sm-size:14px; --type-default-md-size:16px;
   --gutter:100px;
@@ -325,16 +330,17 @@ body.nav-collapsed .hamburger{display:flex}
   .progress-dots .pd.live,
   .streak-progress .spdot.next{animation:none}
 }
-/* category filter bar (node 4002:1485): outlined 44px pill container, 4px pad, 36px pills, 12px gap */
-.catbar{margin-left:auto;display:flex;gap:12px;align-items:center;height:44px;padding:4px;
-  border:1px solid var(--border-subtle);border-radius:var(--r-pill)}
-.catpill{height:36px;padding:0 12px;border-radius:var(--r-pill);font:600 14px/20px Inter;
-  background:var(--surface-raised);color:var(--text-primary);display:inline-flex;align-items:center;gap:4px;
+/* Category filters use the canonical Foundation segmented-control pattern. */
+.catbar{width:316px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--tab-track-gap);align-items:center;padding:var(--tab-track-inset);
+  border:var(--tab-track-border);border-radius:var(--r-pill)}
+.catpill{min-width:0;height:var(--tab-segmented-height);padding:0 12px;border-radius:var(--r-pill);
+  font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
+  background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:4px;
   transition:background .15s ease,color .15s ease}
-.catpill:hover{background:var(--surface-subtle)}
-.catpill.on{background:var(--action-secondary-bg);color:var(--action-secondary-text)}
-.catpill .cnt{color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
-.catpill .cnt::before{content:'• '}
+.catpill:hover{background:var(--surface-subtle);color:var(--text-primary)}
+.catpill.on{background:var(--surface-overlay);color:var(--text-primary)}
+.catpill .cnt{margin-left:6px;color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
 .catpill.on .cnt{color:inherit}   /* count matches label color on the selected pill */
 .card.cat-hidden{display:none!important}
 
@@ -800,7 +806,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-listhead{display:flex;justify-content:space-between;font:400 16px/24px Inter;color:var(--text-leg-time);flex:none;margin-bottom:20px}
 /* The panel scrolls, but its scrollbar is chrome the design does not want;
    the fade at the foot of the list already signals more content. */
-.pv-scroll{flex:1;overflow-y:auto;min-height:0;position:relative;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column}
+/* The list runs under the metrics rule above it, so a hard clip cut the first
+   row mid-glyph. It feathers instead - and carries the padding that gives the
+   fade something to act on, plus room for a gain chip above the top rail. */
+.pv-scroll{flex:1;overflow-y:auto;min-height:0;position:relative;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;
+  padding-block:14px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .pv-scroll::-webkit-scrollbar{width:0;height:0}
 .pv-list{display:flex;flex-direction:column;gap:12px}
 .pv-list .pv-divider{margin:0}
@@ -925,12 +937,23 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pl-state{width:16px;height:16px;border-radius:var(--r-pill);flex:none;display:grid;place-items:center}
 .pl-state.done{background:var(--text-primary)}
 .pl-state.done .ic{width:8px;height:8px;color:#0C0C0E;display:block}
-.pl-state.miss{background:var(--surface-strong)}
-.pl-state.miss .ic{width:8px;height:8px;color:var(--text-primary);display:block}
-/* void / push: stake returned, neutral chip like miss (entry outcomes are never red or green) */
-.pl-state.void{background:var(--surface-strong)}
-.pl-state.void .ic{width:8px;height:8px;color:var(--text-primary);display:block}
+/* No disc and no ring: the X is the mark. Ringed, it had to shrink to fit
+   inside its own circle and read as a tiny glyph at 16px. */
+.pl-state.miss{background:transparent}
+.pl-state.miss .ic{width:16px;height:16px;color:var(--text-secondary);display:block}
+/* void / push: the stake came back, so the marker takes the same warning wash as
+   the Push and Void pills rather than reading as another neutral chip. */
+.pl-state.void{background:rgba(255,181,22,.14)}
+.pl-state.void .ic{width:8px;height:8px;color:var(--warning);display:block}
 .pl-state.pending,.pl-state.live{background:url(assets/figma/live-ring-16.svg) center/112.5% 112.5% no-repeat}
+/* A sports leg still in play shows no marker at all - the ring read as a
+   spinner, and the rail beneath it already says the leg is running. */
+.pm-row.has-progress .pl-state.pending,.pm-row.has-progress .pl-state.live{display:none}
+/* Only close the row up where the marker is actually hidden. Blanket gap:0 also
+   hit settled progress rows, whose marker does render - so the miss mark sat
+   against the label. */
+.pm-row.has-progress .pm-l:has(> .pl-state.pending),
+.pm-row.has-progress .pm-l:has(> .pl-state.live){gap:0}
 /* danger-zone marker: entry close to being the outcast — solid yellow warning dot */
 .pl-state.live{position:relative}
 .pl-state.live::before{content:'';position:absolute;inset:-1px;border-radius:var(--r-pill);
@@ -960,31 +983,34 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pl-live-price{font:400 16px/24px Inter;color:var(--text-price-open)} .pl-live-price b{color:var(--text-primary);font-weight:400}
 /* mention rows (nodes 4002:2427/3306) */
 .pm-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
-.pm-row.has-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:10px}
+.pm-row.has-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px}
 .pm-row.has-progress .pm-progress{grid-column:1/-1}
 .pm-l{display:flex;gap:8px;align-items:center;min-width:0}
 .pv-list.no-marker .pl-state{display:none}
 .pm-label{font:400 16px/20px Inter;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm-label .sep{color:var(--text-price-open)}
 .pm-label b{font-weight:400;color:var(--text-primary)}
-.pm-row .pm-label{color:var(--text-price-open)}   /* opponent grey; pick carries primary via <b> */
+.pm-row .pm-label{color:var(--text-primary)}   /* the pick is the row; only an opponent name greys back */
 .pv-note.tie{color:var(--text-tertiary);font:400 var(--type-default-sm-size)/18px Inter;padding-top:8px}
 .pm-res{font:400 16px/20px Inter;color:var(--text-tile-label);white-space:nowrap}
 .pm-res.dim{color:var(--text-price-open)}
-.pm-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+/* The gap copy sits under the rail rather than beside it: alongside, it squeezed
+   the track and the value marker collided with the longer strings. */
+.pm-progress{display:grid;grid-template-columns:minmax(0,1fr);row-gap:4px}
 .pm-progress-track{position:relative;height:24px;display:block}
-.pm-progress-track::before{content:'';position:absolute;left:0;right:0;top:11px;height:2px;border-radius:var(--r-pill);background:var(--divider)}
-.pm-progress-fill{position:absolute;left:0;top:11px;width:var(--progress);height:2px;border-radius:var(--r-pill);background:var(--text-secondary);animation:pmProgressFill .65s cubic-bezier(.22,.8,.24,1) both}
+.pm-progress-track::before{content:'';position:absolute;left:0;right:0;top:10px;height:3px;border-radius:var(--r-pill);background:var(--divider)}
+.pm-progress-fill{position:absolute;left:0;top:10px;width:var(--progress);height:3px;border-radius:var(--r-pill);background:var(--text-secondary);animation:pmProgressFill .65s cubic-bezier(.22,.8,.24,1) both}
 /* The marker carries the live value, so it is a pill sized to its digits
    rather than a 12px dot. min-width keeps single digits circular. */
 .pm-progress-current{position:absolute;left:clamp(20px, var(--progress), calc(100% - 20px));top:0;min-width:26px;height:24px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-pill);background:var(--text-primary);color:var(--surface-base);font:600 12px/1 Inter;font-feature-settings:"lnum" 1,"tnum" 1;transform:translateX(-50%);animation:pmProgressDot .65s cubic-bezier(.22,.8,.24,1) both}
 .pm-progress.hit .pm-progress-fill{background:var(--text-primary)}
-.pm-progress-copy{font:400 var(--type-default-sm-size)/18px Inter;color:var(--text-secondary);white-space:nowrap;text-align:right}
+.pm-progress-copy{font:400 var(--type-default-sm-size)/18px Inter;color:var(--text-secondary);white-space:nowrap;transition:opacity .18s ease}
 @keyframes pmProgressFill{from{width:0}to{width:var(--progress)}}
 @keyframes pmProgressDot{from{left:20px}to{left:clamp(20px, var(--progress), calc(100% - 20px))}}
 /* A hit leg is pinned at 100%, where the 20px clamp above would leave a stub of
    empty rail past the marker. Anchor it to the end instead. */
-.pm-progress.hit .pm-progress-current{left:auto;right:0;transform:none;animation:pmProgressDotHit .65s cubic-bezier(.22,.8,.24,1) both}
+.pm-progress.hit .pm-progress-current,
+.pm-progress.busted .pm-progress-current{left:auto;right:0;transform:none;animation:pmProgressDotHit .65s cubic-bezier(.22,.8,.24,1) both}
 @keyframes pmProgressDotHit{from{right:calc(100% - 20px)}to{right:0}}
 @media (prefers-reduced-motion:reduce){.pm-progress-fill,.pm-progress-current{animation:none}}
 /* A leg still in play hands the rail from its entry animation to a transition,
@@ -995,30 +1021,38 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pm-progress--live .pm-progress-current{animation:none;transition:left 620ms cubic-bezier(.22,.8,.24,1)}
 /* A leg that resolves mid-session has no entry keyframes left to pin it, so the
    hit position is stated outright and the marker slides into it. */
-.pm-progress--live.hit .pm-progress-current{left:auto;right:0;transform:none;animation:none;transition:right 620ms cubic-bezier(.22,.8,.24,1)}
+.pm-progress--live.hit .pm-progress-current,
+.pm-progress--live.busted .pm-progress-current{left:auto;right:0;transform:none;animation:none;transition:right 620ms cubic-bezier(.22,.8,.24,1)}
 /* Ticker, after roster's .entry-liverow__now.is-ticking: the value lifts and
    brightens for a beat when it changes, so a number that moved is not mistaken
    for one that was always there. */
-@keyframes pmValueTick{0%{transform:translate(-50%,5px);opacity:.45}55%{transform:translate(-50%,-1px);opacity:1}100%{transform:translate(-50%,0);opacity:1}}
-.pm-progress-current.is-ticking{animation:pmValueTick 420ms cubic-bezier(.2,.8,.2,1)}
-.pm-progress.hit .pm-progress-current.is-ticking{animation:none}
+@keyframes pmValueTick{0%{transform:translate(-50%,6px);opacity:.35}55%{transform:translate(-50%,-1.5px);opacity:1}100%{transform:translate(-50%,0);opacity:1}}
+.pm-progress-current.is-ticking{animation:pmValueTick 620ms cubic-bezier(.2,.8,.2,1)}
+.pm-progress.hit .pm-progress-current.is-ticking,
+.pm-progress.busted .pm-progress-current.is-ticking{animation:none}
 /* The "what just happened" chip, after roster's .play-pop: the gain floats up
    off the marker and fades. A moment, so it never takes pointer events. */
 .rail-pop{
-  position:absolute;bottom:calc(100% - 2px);z-index:4;
-  left:clamp(20px, var(--progress), calc(100% - 20px));transform:translateX(-50%);
+  position:absolute;bottom:calc(100% + 4px);z-index:4;
+  /* 44px, not the marker's 20px: this pill is far wider, so half of it has to
+     fit either side or it hangs off the end of the track. */
+  left:clamp(44px, var(--progress), calc(100% - 44px));transform:translateX(-50%);
   padding:2px 8px;border-radius:var(--r-pill);
   background:var(--action-secondary-bg);
   color:var(--action-secondary-text);
   font:600 var(--type-default-xs-size)/14px Inter;white-space:nowrap;pointer-events:none;
-  animation:railPop 1.5s cubic-bezier(.2,.8,.2,1) forwards;
+  animation:railPop 2.6s cubic-bezier(.2,.8,.2,1) forwards;
 }
 @keyframes railPop{
-  0%{opacity:0;transform:translate(-50%,4px)}
-  14%{opacity:1;transform:translate(-50%,0)}
-  72%{opacity:1;transform:translate(-50%,-7px)}
-  100%{opacity:0;transform:translate(-50%,-14px)}
+  0%{opacity:0;transform:translate(-50%,-8px)}
+  10%{opacity:1;transform:translate(-50%,0)}
+  82%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,-8px)}
 }
+/* Both numbers tick, and slower than the scoreboard: a gain is the one thing
+   worth watching on a running rail. Mirrors .legProgress__tick in the app. */
+.rail-pop-tick{display:inline-block;animation:railPopTick 620ms cubic-bezier(.2,.8,.2,1)}
+@keyframes railPopTick{0%{opacity:.35;transform:translateY(6px)}55%{opacity:1;transform:translateY(-1.5px)}100%{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){
   .pm-progress--live .pm-progress-fill,.pm-progress--live .pm-progress-current{transition:none}
   .pm-progress-current.is-ticking{animation:none}
@@ -1037,11 +1071,25 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-note.bonus{color:var(--text-accent)} .pv-note.bonus img{width:16px;height:16px}
 .pv-note.voided{color:var(--warning)}
 /* brand filler on won panels (node 4002:2908) */
+/* Box score for a core-market entry, mirroring .linescore in the app so the two
+   surfaces read the same: team name takes the slack, periods are a fixed narrow
+   column each, and the total is the only figure at full contrast. */
+.pv-linescore{width:100%;margin:14px 0 2px;border-collapse:collapse;font:400 12px/16px Inter;font-feature-settings:"lnum" 1,"tnum" 1}
+.pv-linescore th,.pv-linescore td{padding:5px 0;font-weight:400;text-align:right}
+.pv-linescore thead th{color:var(--text-tertiary)}
+.pv-linescore th:first-child{width:100%;color:var(--text-tertiary);text-align:left}
+.pv-linescore tbody th:first-child{overflow:hidden;color:var(--text-primary);text-overflow:ellipsis;white-space:nowrap}
+.pv-linescore tbody tr:first-child th,.pv-linescore tbody tr:first-child td{border-top:1px solid var(--divider-subtle)}
+.pv-linescore td{min-width:22px;padding-left:10px;color:var(--text-secondary)}
+.pv-linescore .pv-linescore-total{color:var(--text-primary);font-weight:600}
+/* A period the live game has not reached yet. */
+.pv-linescore .pv-linescore-pending{color:var(--text-disabled,var(--text-tertiary))}
+.pv-linescore .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .pv-fill{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;margin:auto 0;padding:56px 0 40px}
 .pv-fill img{width:120px;height:32px}
 .pv-fill span{font:400 16px/20px Inter;color:var(--text-primary)}
 /* dividerless list variant for legs/mentions (gap 24 per node 4002:2164) */
-.pv-list.plain{gap:24px}
+.pv-list.plain{gap:20px}
 /* carousel progress indicator (node 4002:3233) */
 .pv-dots{display:flex;gap:7px;align-items:center;justify-content:center;padding:2px}
 .pv-dots .pd6{width:6px;height:6px;border-radius:var(--r-pill);background:rgba(152,161,173,.34);padding:0;position:relative}
@@ -1200,10 +1248,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .tab{flex:1;justify-content:center;font:400 16px/24px Inter;padding:0 0 9px;margin-bottom:0}
   .tab.active{font-weight:600}
   .tab-underline{height:2px;bottom:0}
-  /* pills: 8px gap, fixed 130px All pill (Parent Pill node 4002:3466), 12px below underline */
-  .catbar{width:100%;margin:12px 0 16px;gap:8px;border:none;padding:0;height:auto}   /* mobile group 4002:3465: no outline */
-  .catpill{flex:1 1 0;justify-content:center}
-  .catpill[data-cat="all"]{flex:0 0 130px}
+  /* Same segmented-control contract on mobile; only the segment height grows
+     to preserve the 44px touch target. */
+  .catbar{width:100%;margin:12px 0 16px;gap:var(--tab-track-gap);border:var(--tab-track-border);padding:var(--tab-track-inset)}
+  .catpill{height:var(--tab-segmented-mobile-height)}
   .mp-actions{flex-direction:column}
   .mp-actions .btn{width:100%}
   .pbody{padding:20px 20px 32px}
@@ -1368,10 +1416,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="tab" id="tab-resolved" onclick="showTab('resolved')">Resolved</div>
       <span class="tab-underline" id="tabUnderline"></span>
     </div>
-    <div class="catbar" id="catbar">
-      <button class="catpill on" data-cat="all" onclick="setCat('all')">All<span class="cnt js-catcount" data-for="all"></span></button>
-      <button class="catpill" data-cat="contest" onclick="setCat('contest')">Contests<span class="cnt js-catcount" data-for="contest"></span></button>
-      <button class="catpill" data-cat="market" onclick="setCat('market')">Markets<span class="cnt js-catcount" data-for="market"></span></button>
+    <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category">
+      <button class="catpill on" role="tab" aria-selected="true" data-cat="all" onclick="setCat('all')">All<span class="cnt js-catcount" data-for="all"></span></button>
+      <button class="catpill" role="tab" aria-selected="false" data-cat="contest" onclick="setCat('contest')">Contests<span class="cnt js-catcount" data-for="contest"></span></button>
+      <button class="catpill" role="tab" aria-selected="false" data-cat="market" onclick="setCat('market')">Markets<span class="cnt js-catcount" data-for="market"></span></button>
     </div>
   </div>
 
@@ -1637,7 +1685,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">KC Chiefs to win</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12</div></div>
+          <div><div class="ft">KC Chiefs to win</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1712,7 +1760,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #0076b6 0 50%, #203731 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Detroit −3.5</div><div class="fs"><span class="livedot" aria-label="Live"></span>DET @ GB • Q2 3:48</div></div>
+          <div><div class="ft">Detroit −3.5</div><div class="fs"><span class="livedot" aria-label="Live"></span>DET 10 – GB 17 • Q2 3:48</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1730,7 +1778,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #041e42 0 50%, #5a1414 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Over 44.5 points</div><div class="fs"><span class="livedot" aria-label="Live"></span>DAL @ WAS • Q4 11:05</div></div>
+          <div><div class="ft">Over 44.5 points</div><div class="fs"><span class="livedot" aria-label="Live"></span>DAL 27 – WAS 24 • Q4 11:05</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1748,7 +1796,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Travis Kelce anytime touchdown</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12</div></div>
+          <div><div class="ft">Travis Kelce anytime touchdown</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1766,7 +1814,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Patrick Mahomes 275+ passing yds</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12</div></div>
+          <div><div class="ft">Patrick Mahomes 275+ passing yds</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1784,7 +1832,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Under 65.5 rushing yds</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12</div></div>
+          <div><div class="ft">James Cook under 65.5 rushing yds</div><div class="fs"><span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1797,28 +1845,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="kelce-rec-under" data-min-phase="3">
-      <div class="fhead">
-        <div class="fid">
-          <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #041e42 0 50%, #5a1414 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Under 5.5 receptions</div><div class="fs"><span class="livedot" aria-label="Live"></span>DAL @ WAS • Q4 11:05</div></div>
-        </div>
-        <div class="fmeta">
-          <div class="fmoney">
-            <div class="metric"><span class="mk">Multiplier</span><span class="mv">2.05x</span></div>
-            <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-            <div class="metric"><span class="mk">Payout</span><span class="mv">$19.50</span></div>
-          </div>
-          <button class="btn btn-tertiary" onclick="openPanel('kelce-rec-under')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
-        </div>
-      </div>
-    </div>
-
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="sf-total-under" data-min-phase="3">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Under 45.5 game total</div><div class="fs">PHI @ SF • Starts 3:25 PM</div></div>
+          <div><div class="ft">Under 45.5 game total</div><div class="fs">PHI @ SF • Starts 3:25pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1837,7 +1868,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">PHI @ SF</div><div class="fs">4 picks • Starts 3:25 PM</div></div>
+          <div><div class="ft">PHI @ SF</div><div class="fs">4 picks • Starts 3:25pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1860,7 +1891,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">A.J. Brown anytime touchdown</div><div class="fs">PHI @ SF • Starts 3:25 PM</div></div>
+          <div><div class="ft">A.J. Brown anytime touchdown</div><div class="fs">PHI @ SF • Starts 3:25pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1877,7 +1908,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">SF 49ers +2.5</div><div class="fs">PHI @ SF • Starts 3:25 PM</div></div>
+          <div><div class="ft">SF 49ers +2.5</div><div class="fs">PHI @ SF • Starts 3:25pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1895,7 +1926,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #007a33 0 50%, #007ac1 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-BasketballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">Over 221.5 points</div><div class="fs">BOS @ OKC • Starts 7:30 PM</div></div>
+          <div><div class="ft">Over 221.5 points</div><div class="fs">BOS @ OKC • Starts 7:30pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -1913,7 +1944,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00205b 0 50%, #0038a8 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-HockeyFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
-          <div><div class="ft">TOR Maple Leafs −1.5</div><div class="fs">TOR @ NYR • Starts 6:00 PM</div></div>
+          <div><div class="ft">TOR Maple Leafs −1.5</div><div class="fs">TOR @ NYR • Starts 6pm</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -2189,11 +2220,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="chiefs-winner-resolved" data-min-phase="3">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">KC Chiefs to win</div><div class="fs">Winner • Settled Sep 13</div></div>
+        <div><div class="ft">KC Chiefs to win</div><div class="fs">Sep 13</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
-          <div class="metric left"><span class="mk">Picks</span><span class="mv">1 / 1</span></div>
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.67x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div>
           <div class="metric"><span class="mk">Won</span><span class="mv won">$41.75</span></div>
@@ -2205,21 +2235,42 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <!-- NFL player prop single • an under already busted mid-game. The clock is
+         still running but the entry cannot come back, so it settles now rather
+         than sitting in Active pretending to be in play. -->
+    <div class="card rrow" data-cat="market" data-panel="kelce-rec-under" data-min-phase="3">
+      <div class="fid">
+        <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #041e42 0 50%, #5a1414 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
+        <div><div class="ft">CeeDee Lamb under 5.5 receptions</div><div class="fs">Sep 13</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Multiplier</span><span class="mv">2.05x</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('CeeDee Lamb under 5.5 receptions')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('kelce-rec-under')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
     <!-- NFL spread single • push, stake returned -->
     <div class="card rrow" data-cat="market" data-panel="chiefs-spread-push" data-min-phase="3">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Kansas City -3</div><div class="fs">Spread • Settled Sep 13</div></div>
+        <div><div class="ft">Kansas City -3</div><div class="fs">Sep 13</div></div>
         <span class="tag push">Push</span>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
-          <div class="metric left"><span class="mk">Picks</span><span class="mv">1 / 1</span></div>
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.91x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div>
           <div class="metric"><span class="mk">Returned</span><span class="mv">$25</span></div>
         </div>
         <div class="rbtns">
+          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Kansas City -3')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
           <button class="btn btn-tertiary" onclick="openPanel('chiefs-spread-push')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
@@ -2229,18 +2280,77 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="kelce-receptions-void" data-min-phase="3">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Travis Kelce receptions</div><div class="fs">Player prop • Settled Sep 13</div></div>
+        <div><div class="ft">Travis Kelce receptions</div><div class="fs">Sep 13</div></div>
         <span class="tag void">Void</span>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
-          <div class="metric left"><span class="mk">Picks</span><span class="mv">1 / 1</span></div>
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
           <div class="metric"><span class="mk">Returned</span><span class="mv">$10</span></div>
         </div>
         <div class="rbtns">
+          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Travis Kelce receptions')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
           <button class="btn btn-tertiary" onclick="openPanel('kelce-receptions-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NFL same-game combo • settled win -->
+    <div class="card rrow" data-cat="market" data-panel="sgp-buf-kc-won" data-min-phase="3">
+      <div class="fid">
+        <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
+        <div><div class="ft">Bills @ Chiefs Combo</div><div class="fs">Sep 13</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric left"><span class="mk">Picks</span><span class="mv">4 / 4</span></div>
+          <div class="metric"><span class="mk">Multiplier</span><span class="mv">9.4x</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$188</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry(&quot;Bills @ Chiefs Combo • won&quot;)" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('sgp-buf-kc-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NFL cross-game combo • one leg short -->
+    <div class="card rrow" data-cat="market" data-panel="sgp-cross-lost" data-min-phase="3">
+      <div class="fid">
+        <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #041e42 0 50%, #0b162a 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
+        <div><div class="ft">Sunday 3-pick Combo</div><div class="fs">Sep 13</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric left"><span class="mk">Picks</span><span class="mv">2 / 3</span></div>
+          <div class="metric"><span class="mk">Multiplier</span><span class="mv">6.8x</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$15</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Sunday 3-pick Combo')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('sgp-cross-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NFL combo • one leg void, recalculated -->
+    <div class="card rrow" data-cat="market" data-panel="sgp-recalc" data-min-phase="3">
+      <div class="fid">
+        <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #4f2683 0 50%, #008e97 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
+        <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric left"><span class="mk">Picks</span><span class="mv">2 / 2</span></div>
+          <div class="metric"><span class="mk">Multiplier</span><span class="mv">3.1x</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$31</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry(&quot;Vikings @ Dolphins Combo • won&quot;)" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('sgp-recalc')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
     </div>
@@ -2249,7 +2359,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="sgp-bos-okc-won" data-min-phase="10">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #007a33 0 50%, #007ac1 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-BasketballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Celtics @ Thunder Combo</div><div class="fs">Settled Jun 8</div></div>
+        <div><div class="ft">Celtics @ Thunder Combo</div><div class="fs">Jun 8</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2269,7 +2379,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="assets/figma/topic-outcast.png" alt="" />
-        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Settled Jun 9</div></div>
+        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Jun 9</div></div>
         <span class="rchip">3 entries</span>
       </div>
       <div class="rdetails">
@@ -2288,7 +2398,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="assets/figma/topic-outcast.png" alt="" />
-        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Settled Jun 2</div></div>
+        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Jun 2</div></div>
         <span class="rchip">3 entries</span>
       </div>
       <div class="rdetails">
@@ -2307,7 +2417,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
-        <div><div class="ft">NBA Daily Roster</div><div class="fs">Settled Jun 1</div></div>
+        <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2324,7 +2434,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
-        <div><div class="ft">NBA Daily Roster</div><div class="fs">Settled Jun 1</div></div>
+        <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
         <span class="rchip">2 entries</span>
       </div>
       <div class="rdetails">
@@ -2342,7 +2452,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-x.png" alt="" />
-        <div><div class="ft">X Daily Roster</div><div class="fs">Settled May 31</div></div>
+        <div><div class="ft">X Daily Roster</div><div class="fs">May 31</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2359,7 +2469,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-x.png" alt="" />
-        <div><div class="ft">X Daily Roster</div><div class="fs">Settled May 31</div></div>
+        <div><div class="ft">X Daily Roster</div><div class="fs">May 31</div></div>
         <span class="rchip">2 entries</span>
       </div>
       <div class="rdetails">
@@ -2377,7 +2487,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-football.png" alt="" />
-        <div><div class="ft">NFL Weekly Roster</div><div class="fs">Settled May 30</div></div>
+        <div><div class="ft">NFL Weekly Roster</div><div class="fs">May 30</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2394,7 +2504,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-football.png" alt="" />
-        <div><div class="ft">NFL Weekly Roster</div><div class="fs">Settled May 30</div></div>
+        <div><div class="ft">NFL Weekly Roster</div><div class="fs">May 30</div></div>
         <span class="rchip">2 entries</span>
       </div>
       <div class="rdetails">
@@ -2412,7 +2522,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-golf.png" alt="" />
-        <div><div class="ft">Golf Round Roster</div><div class="fs">Settled May 29</div></div>
+        <div><div class="ft">Golf Round Roster</div><div class="fs">May 29</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2429,7 +2539,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/contests/badge-golf.png" alt="" />
-        <div><div class="ft">Golf Round Roster</div><div class="fs">Settled May 29</div></div>
+        <div><div class="ft">Golf Round Roster</div><div class="fs">May 29</div></div>
         <span class="rchip">3 entries</span>
       </div>
       <div class="rdetails">
@@ -2525,7 +2635,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="assets/figma/topic-outcast.png" alt="" />
-        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Settled May 26</div></div>
+        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">May 26</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2545,7 +2655,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="contest">
       <div class="fid">
         <img class="topicimg badge48" src="assets/figma/topic-outcast.png" alt="" />
-        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">Settled May 19</div></div>
+        <div><div class="ft">Outcast: Bitcoin Price</div><div class="fs">May 19</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2866,6 +2976,7 @@ const ICON_ASSETS = {
    game-level markets already do. */
 const TEAMC={KC:'#e31837',BUF:'#00338d',SF:'#aa0000',PHI:'#004c54',
   DET:'#0076b6',GB:'#203731',DAL:'#041e42',WAS:'#5a1414',
+  MIN:'#4f2683',MIA:'#008e97',CHI:'#0b162a',
   BOS:'#007a33',OKC:'#007ac1',TOR:'#00205b',NYR:'#0038a8'};
 const SPORTIC={nfl:'football',nba:'basketball',nhl:'hockey'};
 /* Topic tile, matching the composition of the artwork it replaces: rounded
@@ -2880,9 +2991,13 @@ function shade(hex,pct){
 }
 function pteamTile(teams,sport,size){
   const t=[].concat(teams), z=size||40;
+  /* An unlisted code used to leave `undefined` inside the gradient, which drops
+     the whole declaration and paints a bare tile - a missing colour looked like
+     a design choice. Fall back to the surface tone so it degrades visibly. */
+  const hue=code=>TEAMC[code]||'#2a2d32';
   const stops = t.length>1
-    ? [TEAMC[t[0]], TEAMC[t[1]]]
-    : [shade(TEAMC[t[0]],0.18), shade(TEAMC[t[0]],-0.22)];
+    ? [hue(t[0]), hue(t[1])]
+    : [shade(hue(t[0]),0.18), shade(hue(t[0]),-0.22)];
   const bg=`linear-gradient(135deg, ${stops[0]} 0 50%, ${stops[1]} 50% 100%)`;
   const ic=ICON_ASSETS[SPORTIC[sport]||'football'], g=Math.round(z*0.58);
   return `<span class="pv-teamtile" style="width:${z}px;height:${z}px;background:${bg}">`
@@ -2897,7 +3012,19 @@ function svg(name){
   return `<span class="ic iconAsset" style="--icon-src:url('${src}')" aria-hidden="true"></span>`;
 }
 function hydrate(root){
-  (root||document).querySelectorAll('[data-ic]').forEach(el=>{el.innerHTML=svg(el.dataset.ic);el.style.display='inline-flex';el.style.alignItems='center';if(!el.style.width){el.style.width='1em';el.style.height='1em';}});
+  (root||document).querySelectorAll('[data-ic]').forEach(el=>{
+    el.innerHTML=svg(el.dataset.ic);
+    el.style.display='inline-flex';
+    el.style.alignItems='center';
+    if(!el.style.width){el.style.width='1em';el.style.height='1em';}
+    /* The span svg() returns is a masked background with no intrinsic size, so
+       it needs a box from somewhere. Fixed call sites give it one in CSS
+       (.pl-state .ic and friends); a hydrated wrapper has to hand down its own,
+       or the icon resolves its mask and colour correctly and still paints at
+       0x0 - which is what emptied the streak chips. */
+    const ic=el.firstElementChild;
+    if(ic){ic.style.width='100%';ic.style.height='100%';}
+  });
 }
 
 /* ---------- tab navigation ---------- */
@@ -2966,7 +3093,11 @@ function setStreakVariant(v){
 }
 function setCat(cat){
   currentCat=cat;
-  document.querySelectorAll('.catpill').forEach(p=>p.classList.toggle('on',p.dataset.cat===cat));
+  document.querySelectorAll('.catpill').forEach(p=>{
+    const selected=p.dataset.cat===cat;
+    p.classList.toggle('on',selected);
+    p.setAttribute('aria-selected',String(selected));
+  });
   applyCat(); updateCatCounts();
   if(typeof collapseChips==='function') collapseChips();
 }
@@ -3067,7 +3198,7 @@ const pbrandMulti=(title,status,statCls)=>pcluster(34)+`<div class="pv-hcopy"><s
 const sparkUp='<svg class="pl-spark" viewBox="0 0 40 21" preserveAspectRatio="none"><polyline fill="none" stroke="#46FFDD" stroke-width="1.6" points="1,16 10,14 18,15 27,9 39,5"/></svg>';
 const sparkDown='<svg class="pl-spark" viewBox="0 0 40 21" preserveAspectRatio="none"><polyline fill="none" stroke="#FF9641" stroke-width="1.6" points="1,5 10,7 18,6 27,12 39,16"/></svg>';
 const plState=st=> st==='done'?`<span class="pl-state done"><span class="ic">${svg('checkFat')}</span></span>`
-  : st==='miss'?`<span class="pl-state miss"><span class="ic">${svg('x')}</span></span>`
+  : st==='miss'?`<span class="pl-state miss">${svg('x')}</span>`
   : st==='void'?`<span class="pl-state void"><span class="ic">${svg('minus')}</span></span>`
   : st==='outcast'?`<img class="pl-outcast" src="assets/figma/person-outcast-16.svg" alt="outcast">`
   : `<span class="pl-state ${st}"></span>`;
@@ -3198,19 +3329,27 @@ const TPL = {
       {state:'done', label:'Patrick Mahomes 2+ passing TDs', result:'2 TDs', progress:{current:2,target:2,unit:'TDs'}},
       {state:'live', label:'Over 47.5 game total', result:'38 points', progress:{current:38,target:47.5,unit:'points'}}
     ],
+    /* Live: the quarters played are scored, the rest wait. The game total is a
+       core market, so the scoreline is what the pick is actually riding on. */
+    linescore:{period:'Q', rows:[['Buffalo Bills',[3,7,7,null]],['Kansas City Chiefs',[7,10,3,null]]]},
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'sgp-kc-buf-9':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12'), shareLabel:'BUF @ KC Combo',
     metrics:[['4 / 9','Progress'],['62.5x','Multiplier'],['$5','Amount'],['$312.50','Potential payout']],
     listHead:['Your picks','Status'], listType:'mentions',
-    rows:[{state:'done', label:'Josh Allen 250+ passing yds', result:'287 yds', progress:{current:287,target:250,unit:'yds'}},
-      {state:'done', label:'Patrick Mahomes 2+ passing TDs', result:'2 TDs', progress:{current:2,target:2,unit:'TDs'}},
-      {state:'done', label:'Travis Kelce anytime TD', result:'1 TD', progress:{current:1,target:1,unit:'TDs'}},
-      {state:'done', label:'Isiah Pacheco 60+ rushing yds', result:'74 yds', progress:{current:74,target:60,unit:'yds'}},
-      {state:'live', label:'KC Chiefs −3.5', result:'Chiefs by 3', progress:{current:3,target:3.5,unit:'points'}},
-      {state:'live', label:'Over 47.5 game total', result:'38 points', progress:{current:38,target:47.5,unit:'points'}},
-      {state:'live', label:'Rashee Rice 5+ receptions', result:'4 receptions', progress:{current:4,target:5,unit:'receptions'}},
-      {state:'live', label:'James Cook anytime TD', result:'No TD yet', progress:{current:0,target:1,unit:'TDs'}},
-      {state:'live', label:'Khalil Shakir 40+ receiving yds', result:'31 yds', progress:{current:31,target:40,unit:'yds'}}],
+    /* odds are per-pick so a combo sliced to any size can quote a multiplier that
+       is the product of the picks actually in it. The ladder is set so the first
+       three multiply to 4.8x and all nine to 62.5x - the figures the sgp-kc-buf
+       and sgp-kc-buf-9 cards already publish, so a resized combo agrees with
+       them rather than contradicting the card sitting next to it. */
+    rows:[{state:'done', label:'Josh Allen 250+ passing yds', result:'287 yds', progress:{current:287,target:250,unit:'yds'}, odds:1.6},
+      {state:'done', label:'Patrick Mahomes 2+ passing TDs', result:'2 TDs', progress:{current:2,target:2,unit:'TDs'}, odds:1.5},
+      {state:'done', label:'Travis Kelce anytime TD', result:'1 TD', progress:{current:1,target:1,unit:'TDs'}, odds:2},
+      {state:'done', label:'Isiah Pacheco 60+ rushing yds', result:'74 yds', progress:{current:74,target:60,unit:'yds'}, odds:1.5},
+      {state:'live', label:'KC Chiefs −3.5', result:'Chiefs by 3', progress:{current:3,target:3.5,unit:'points'}, odds:1.52},
+      {state:'live', label:'Over 47.5 game total', result:'38 points', progress:{current:38,target:47.5,unit:'points'}, odds:1.55},
+      {state:'live', label:'Rashee Rice 5+ receptions', result:'4 receptions', progress:{current:4,target:5,unit:'receptions'}, odds:1.58},
+      {state:'live', label:'James Cook anytime TD', result:'No TD yet', progress:{current:0,target:1,unit:'TDs'}, odds:1.6},
+      {state:'live', label:'Khalil Shakir 40+ receiving yds', result:'31 yds', progress:{current:31,target:40,unit:'yds'}, odds:1.4575}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'sgp-kc-buf-8':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12'), shareLabel:'BUF @ KC Combo',
     metrics:[['4 / 8','Progress'],['28.4x','Multiplier'],['$10','Amount'],['$284','Potential payout']],
@@ -3224,47 +3363,51 @@ const TPL = {
       {state:'live', label:'Rashee Rice 5+ receptions', result:'4 receptions', progress:{current:4,target:5,unit:'receptions'}},
       {state:'live', label:'James Cook anytime TD', result:'No TD yet', progress:{current:0,target:1,unit:'TDs'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'chiefs-winner-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','KC Chiefs to win','<span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12'), shareLabel:'KC Chiefs to win',
+  'chiefs-winner-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','KC Chiefs to win','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'KC Chiefs to win',
     metrics:[['1.67x','Multiplier'],['$25','Amount'],['$41.75','Potential payout'],['Q3 7:12','Status']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'BUF @ KC • Winner', result:'Chiefs lead 20–17'}],
+    /* A winner pick settles on the scoreline, so it earns the box score while the
+       game runs as much as after it - the quarters played are scored and the rest
+       wait. Same game as sgp-kc-buf, so the same periods. */
+    linescore:{period:'Q', rows:[['Buffalo Bills',[3,7,7,null]],['Kansas City Chiefs',[7,10,3,null]]]},
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'kc-spread-single':{ kind:'active', brand:pteam(['DET','GB'],'nfl','Detroit −3.5','<span class="livedot" aria-label="Live"></span>DET @ GB • Q2 3:48'), shareLabel:'Detroit −3.5',
+  'kc-spread-single':{ kind:'active', brand:pteam(['DET','GB'],'nfl','Detroit −3.5','<span class="livedot" aria-label="Live"></span>DET 10 – GB 17 • Q2 3:48'), shareLabel:'Detroit −3.5',
     metrics:[['1.91x','Multiplier'],['$20','Amount'],['$38.20','Potential payout'],['Q3 7:12','Status']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'DET @ GB • Spread', result:'Lions lead by 7'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'kc-total-single':{ kind:'active', brand:pteam(['DAL','WAS'],'nfl','Over 44.5 points','<span class="livedot" aria-label="Live"></span>DAL @ WAS • Q4 11:05'), shareLabel:'Over 44.5 points',
+  'kc-total-single':{ kind:'active', brand:pteam(['DAL','WAS'],'nfl','Over 44.5 points','<span class="livedot" aria-label="Live"></span>DAL 27 – WAS 24 • Q4 11:05'), shareLabel:'Over 44.5 points',
     metrics:[['1.87x','Multiplier'],['$15','Amount'],['$28.05','Potential payout'],['38 points','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'DAL @ WAS • Game total', result:'41 points', progress:{current:41,target:44.5,unit:'points'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
+  'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
     metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['0 TDs','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'BUF @ KC • Anytime TD', result:'No TD yet • 4 targets'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'mahomes-passing-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Patrick Mahomes 275+ passing yds','<span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12'), shareLabel:'Patrick Mahomes 275+ passing yds',
+  'mahomes-passing-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Patrick Mahomes 275+ passing yds','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Patrick Mahomes 275+ passing yds',
     metrics:[['1.83x','Multiplier'],['$10','Amount'],['$18.30','Potential payout'],['214 yds','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'Patrick Mahomes • 275+ passing yds', result:'214 yds'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'cook-rush-under':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Under 65.5 rushing yds','<span class="livedot" aria-label="Live"></span>BUF @ KC • Q3 7:12'), shareLabel:'James Cook under 65.5 rushing yds',
+  'cook-rush-under':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','James Cook under 65.5 rushing yds','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'James Cook under 65.5 rushing yds',
     metrics:[['1.85x','Multiplier'],['$15','Amount'],['$27.75','Potential payout'],['41 yds','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'James Cook under 65.5 rushing yds', result:'41 yds', progress:{current:41,target:65.5,unit:'yds',dir:'under'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'kelce-rec-under':{ kind:'active', brand:pteam(['DAL','WAS'],'nfl','Under 5.5 receptions','<span class="livedot" aria-label="Live"></span>DAL @ WAS • Q4 11:05'), shareLabel:'CeeDee Lamb under 5.5 receptions',
-    metrics:[['2.05x','Multiplier'],['$10','Amount'],['$19.50','Potential payout'],['7 receptions','Live result']],
+  'kelce-rec-under':{ kind:'resolved', brand:pteam(['DAL','WAS'],'nfl','CeeDee Lamb under 5.5 receptions','DAL @ WAS • Settled Q4 11:05'), shareLabel:'CeeDee Lamb under 5.5 receptions',
+    metrics:[['2.05x','Multiplier'],['$10','Amount'],['$0.00','Returned'],['Sep 13','Settled']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'miss', label:'CeeDee Lamb under 5.5 receptions', result:'7 receptions', progress:{current:7,target:5.5,unit:'receptions',dir:'under'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'sf-total-under':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','Under 45.5 game total','PHI @ SF • Starts 3:25 PM'), shareLabel:'PHI @ SF under 45.5',
+  'sf-total-under':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','Under 45.5 game total','PHI @ SF • Starts 3:25pm'), shareLabel:'PHI @ SF under 45.5',
     metrics:[['1.92x','Multiplier'],['$20','Amount'],['$38.40','Potential payout'],['3:25pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'Under 45.5 game total', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'sgp-phi-sf-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','PHI @ SF','Starts 3:25 PM'), shareLabel:'PHI @ SF Combo',
+  'sgp-phi-sf-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','PHI @ SF','Starts 3:25pm'), shareLabel:'PHI @ SF Combo',
     metrics:[['0 / 4','Progress'],['12.6x','Multiplier'],['$10','Amount'],['$126','Potential payout']],
     listHead:['Your picks','Status'], listType:'mentions',
     rows:[{state:'pending', label:'A.J. Brown anytime TD', result:'Pending'},
@@ -3272,23 +3415,23 @@ const TPL = {
       {state:'pending', label:'Over 45.5 game total', result:'Pending'},
       {state:'pending', label:'PHI Eagles −2.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'phi-atd-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','A.J. Brown anytime touchdown','PHI @ SF • Starts 3:25 PM'), shareLabel:'A.J. Brown anytime touchdown',
+  'phi-atd-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','A.J. Brown anytime touchdown','PHI @ SF • Starts 3:25pm'), shareLabel:'A.J. Brown anytime touchdown',
     metrics:[['2.90x','Multiplier'],['$10','Amount'],['$29.00','Potential payout'],['3:25pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'A.J. Brown anytime TD', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'sf-spread-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','SF 49ers +2.5','PHI @ SF • Starts 3:25 PM'), shareLabel:'SF 49ers +2.5',
+  'sf-spread-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','SF 49ers +2.5','PHI @ SF • Starts 3:25pm'), shareLabel:'SF 49ers +2.5',
     metrics:[['1.90x','Multiplier'],['$20','Amount'],['$38.00','Potential payout'],['3:25pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'PHI @ SF • Spread', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'nba-total-single':{ kind:'active', brand:pteam(['BOS','OKC'],'nba','Over 221.5 points','BOS @ OKC • Starts 7:30 PM'), shareLabel:'BOS @ OKC over 221.5',
+  'nba-total-single':{ kind:'active', brand:pteam(['BOS','OKC'],'nba','Over 221.5 points','BOS @ OKC • Starts 7:30pm'), shareLabel:'BOS @ OKC over 221.5',
     metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['7:30pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'Game total • Over 221.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'nhl-spread-single':{ kind:'active', brand:pteam(['TOR','NYR'],'nhl','TOR Maple Leafs −1.5','TOR @ NYR • Starts 6:00 PM'), shareLabel:'Maple Leafs −1.5',
-    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['6:00pm','Starts']],
+  'nhl-spread-single':{ kind:'active', brand:pteam(['TOR','NYR'],'nhl','TOR Maple Leafs −1.5','TOR @ NYR • Starts 6pm'), shareLabel:'Maple Leafs −1.5',
+    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['6pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'TOR −1.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -3311,9 +3454,33 @@ const TPL = {
       {state:'done', win:'10:10 – 10:15', legs:[['BTC','up'],['ETH','down'],['SOL','up']]}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
+  'sgp-buf-kc-won':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Bills @ Chiefs Combo','Won','won'), shareLabel:'Bills @ Chiefs Combo', fill:true,
+    metrics:[['4 / 4','Picks'],['9.4x','Multiplier'],['$20','Amount'],['$188','Won']],
+    listHead:['Your picks','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['Buffalo Bills',[3,7,6,6]],['Kansas City Chiefs',[7,10,3,9]]]},
+    rows:[{state:'done', label:'KC Chiefs \u22123.5', result:'Won by 7'},
+      {state:'done', label:'Over 47.5 game total', result:'51 points', progress:{current:51,target:47.5,unit:'points',settled:1}},
+      {state:'done', label:'Travis Kelce 5+ receptions', result:'7 receptions', progress:{current:7,target:5,unit:'receptions',settled:1}},
+      {state:'done', label:'Josh Allen 250+ passing yds', result:'287 yards', progress:{current:287,target:250,unit:'yds',settled:1}}],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'sgp-cross-lost':{ kind:'resolved', brand:pteam(['DAL','CHI'],'nfl','Sunday 3-pick Combo','Lost'), shareLabel:'Sunday 3-pick Combo',
+    metrics:[['2 / 3','Picks'],['6.8x','Multiplier'],['$15','Amount'],['$0','Returned']],
+    listHead:['Your picks','Result'], listType:'mentions',
+    rows:[{state:'done', label:'Bijan Robinson 60+ rushing yds', result:'84 yards', progress:{current:84,target:60,unit:'yds',settled:1}},
+      {state:'done', label:'Under 44.5 game total', result:'41 points', progress:{current:41,target:44.5,unit:'points',dir:'under',settled:1}},
+      {state:'miss', label:'CeeDee Lamb anytime TD', result:'No touchdown'}],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'sgp-recalc':{ kind:'resolved', brand:pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won','won'), shareLabel:'Vikings @ Dolphins Combo', fill:true,
+    metrics:[['2 / 2','Picks'],['3.1x','Multiplier'],['$10','Amount'],['$31','Won']],
+    listHead:['Your picks','Result'], listType:'mentions',
+    rows:[{state:'done', label:'Justin Jefferson 70+ receiving yds', result:'96 yards', progress:{current:96,target:70,unit:'yds',settled:1}},
+      {state:'done', label:'Tyreek Hill 5+ receptions', result:'6 receptions', progress:{current:6,target:5,unit:'receptions',settled:1}},
+      {state:'void', label:'De\u2019Von Achane rushing yds', result:'Inactive \u2022 pick voided'}],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
   'sgp-bos-okc-won':{ kind:'resolved', brand:pteam(['BOS','OKC'],'nba','Celtics @ Thunder Combo','Won','won'), shareLabel:'Celtics @ Thunder Combo', fill:true,
     metrics:[['3 / 3','Picks'],['5.2x','Multiplier'],['$10','Amount'],['$52','Won','won']],
     listHead:['Your picks','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['Boston Celtics',[28,24,31,27]],['Oklahoma City Thunder',[30,29,28,31]]]},
     rows:[
       {state:'done', label:'Jayson Tatum • 25+ points', result:'31 points'},
       {state:'done', label:'Shai Gilgeous-Alexander • 6+ assists', result:'8 assists'},
@@ -3323,6 +3490,7 @@ const TPL = {
   'chiefs-winner-resolved':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','KC Chiefs to win','Won','won'), shareLabel:'KC Chiefs to win', fill:true,
     metrics:[['1 / 1','Picks'],['1.67x','Multiplier'],['$25','Amount'],['$41.75','Won','won']],
     listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['Buffalo Bills',[7,3,7,7]],['Kansas City Chiefs',[7,7,3,10]]]},
     rows:[
       {state:'done', label:'BUF @ KC • Winner', result:'Chiefs 27–24'}
     ],
@@ -3332,6 +3500,7 @@ const TPL = {
   'chiefs-spread-push':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Kansas City -3','Push'), shareLabel:'Kansas City -3',
     metrics:[['1 / 1','Picks'],['1.91x','Multiplier'],['$25','Amount'],['$25','Returned']],
     listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['Buffalo Bills',[7,3,7,7]],['Kansas City Chiefs',[7,7,3,10]]]},
     rows:[
       {state:'void', label:'BUF @ KC • Kansas City -3', result:'Chiefs 27-24, won by 3'}
     ],
@@ -3656,7 +3825,7 @@ const TPL = {
     metrics:[['$5','Amount'],['$250','Prize pool'],['Thu, 8:15pm','Locks']],
     listHead:['Your picks','Starts'], listType:'mentions',
     rows:[
-      {state:'pending', label:'QB • Josh Allen', result:'Sun 1:00pm'},
+      {state:'pending', label:'QB • Josh Allen', result:'Sun 1pm'},
       {state:'pending', label:'RB • Saquon Barkley', result:'Sun 8:20pm'},
       {state:'pending', label:'WR • Ja’Marr Chase', result:'Thu 8:15pm'},
       {state:'pending', label:'TE • Mark Andrews', result:'Thu 8:15pm'},
@@ -3668,7 +3837,7 @@ const TPL = {
     listHead:['Your picks','Starts'], listType:'mentions',
     entryTabs:[
       {tab:'Entry 1', rows:[
-        {state:'pending', label:'QB • Josh Allen', result:'Sun 1:00pm'},
+        {state:'pending', label:'QB • Josh Allen', result:'Sun 1pm'},
         {state:'pending', label:'RB • Saquon Barkley', result:'Sun 8:20pm'},
         {state:'pending', label:'WR • Ja’Marr Chase', result:'Thu 8:15pm'},
         {state:'pending', label:'TE • Mark Andrews', result:'Thu 8:15pm'},
@@ -3676,7 +3845,7 @@ const TPL = {
       ]},
       {tab:'Entry 2', rows:[
         {state:'pending', label:'QB • Joe Burrow', result:'Thu 8:15pm'},
-        {state:'pending', label:'RB • Bijan Robinson', result:'Sun 1:00pm'},
+        {state:'pending', label:'RB • Bijan Robinson', result:'Sun 1pm'},
         {state:'pending', label:'WR • CeeDee Lamb', result:'Sun 8:20pm'},
         {state:'pending', label:'TE • Sam LaPorta', result:'Sun 4:25pm'},
         {state:'pending', label:'Tiebreaker • 305 passing yds', result:'Pending'}
@@ -3710,9 +3879,9 @@ const TPL = {
       {tab:'Entry 2', rows:[
         {state:'pending', label:'Favorites • Rory McIlroy', result:'Tees 1:40pm'},
         {state:'pending', label:'Chasers • Collin Morikawa', result:'Tees 9:40am'},
-        {state:'pending', label:'Mid pack • Sahith Theegala', result:'Tees 10:00am'},
+        {state:'pending', label:'Mid pack • Sahith Theegala', result:'Tees 10am'},
         {state:'pending', label:'Sleepers • Akshay Bhatia', result:'Tees 1:50pm'},
-        {state:'pending', label:'Longshots • Nick Dunlap', result:'Tees 9:00am'},
+        {state:'pending', label:'Longshots • Nick Dunlap', result:'Tees 9am'},
         {state:'pending', label:'Tiebreaker • −5 winning score', result:'Pending'}
       ]},
       {tab:'Entry 3', rows:[
@@ -3971,7 +4140,10 @@ function initRailTicker(){
     let current=start, timer;
     const advance=()=>{
       const step=stepFor();
-      const next=dir==='under'?current-step:current+step;
+      /* A stat only ever climbs. An under leg is not counting down - it is hoping
+               the number stays short of the line, and busts when it does not.
+               Decrementing made a rushing total visibly fall, which no game does. */
+            const next=current+step;
       const st=progressState(next,target,unit,dir,st_settled());
       track.style.setProperty('--progress',st.progress.toFixed(2)+'%');
       if(copy) copy.textContent=st.copy;
@@ -4041,9 +4213,9 @@ function popGain(track,step,unit){
   const old=track.querySelector('.rail-pop'); if(old) old.remove();
   const chip=document.createElement('span');
   chip.className='rail-pop';
-  chip.textContent=`+${progressNumber(step)}${unit?` ${unitFor(step,unit)}`:''}`;
+  chip.innerHTML=`<span class="rail-pop-tick">+${progressNumber(step)}${unit?` ${unitFor(step,unit)}`:''}</span>`;
   track.appendChild(chip);
-  setTimeout(()=>chip.remove(),1500);
+  setTimeout(()=>chip.remove(),2600);
 }
 /* link each chart prediction dot to its list row (marker[i] ↔ row[i]); hovering either lights the pair */
 function initChartLinks(){
@@ -4081,7 +4253,16 @@ function openPanel(key){
     if(i<keys.length-2) dots+='<span class="pd6 more"></span>';
     dots+='</div>';
   }
-  const metrics = t.metrics?`<div class="pv-metrics">${t.metrics.map(m=>
+  /* A single-pick entry's "1 / 1" only says the one pick is the whole entry, and
+     the row below already shows that. The denominator is the tell: anything over
+     one pick keeps the column, because there the ratio is the result. */
+  /* A zero Returned is not a figure, it is the absence of one - the entry lost
+     and nothing came back, which the outcome already says. A push or a void
+     returns real money and keeps the column. */
+  const panelMetrics = (t.metrics||[]).filter(m=>
+    !(m[1]==='Picks' && /^\s*\d+\s*\/\s*1\s*$/.test(m[0])) &&
+    !(m[1]==='Returned' && Number(String(m[0]).replace(/[^0-9.]/g,''))===0));
+  const metrics = panelMetrics.length?`<div class="pv-metrics">${panelMetrics.map(m=>
     `<div class="metric left"><span class="mk">${m[1]}</span><span class="mv${m[2]==='won'?' won':''}">${m[0]}</span></div>`).join('')}</div>`:'';
   const copy = t.copy?`<p class="pv-copy">${t.copy}</p>`:'';
   const chart = t.chart?`<div class="pv-chart">${t.chart.ts?`<span class="pv-chart-ts">${t.chart.ts}</span>`:''}
@@ -4118,8 +4299,30 @@ function openPanel(key){
     .map((r,i)=>[r,i])
     .sort((a,b)=>((SETTLED_LAST[a[0].state]??0)-(SETTLED_LAST[b[0].state]??0))||(a[1]-b[1]))
     .map(x=>x[0]);
-  const rows = activeRows.map((r,idx)=>render(r)
+  /* Nothing has happened yet before kickoff, so every leg reading "Pending" is a
+     column of the same word. The state marker already says unresolved. And a
+     single-leg entry's one row only repeats the header above it, so the list is
+     dropped entirely rather than restating the pick. */
+  const allPending = activeRows.length>0 && activeRows.every(r=>r.state==='pending');
+  const listRows = allPending
+    ? (activeRows.length===1 ? [] : activeRows.map(r=>({...r, result:''})))
+    : activeRows;
+  const rows = listRows.map((r,idx)=>render(r)
     +(t.note&&idx===t.note.after?`<div class="pv-note ${t.note.cls}">${t.note.cls==='bonus'?'<img src="assets/figma/gift.svg" alt="">':''}${t.note.text}</div>`:'')).join(joiner);
+  /* Box score, for an entry that took a core market. The moneyline, the
+     spread and the game total all settle on the same number, so the panel shows
+     how that number was reached rather than only the final. It is not
+     settled-only: a game in progress has a score too, and the table fills the
+     periods played and leaves the rest dashed, as a broadcast linescore does at
+     the half. A player prop does
+     not qualify - a scoreline says nothing about a receptions line - and nor
+     does a cross-game combo, which has no single game to score. Periods are
+     authored per fixture to sum to the stated final; they are not derived. */
+  const linescore = t.linescore?`<table class="pv-linescore"><thead><tr><th scope="col"><span class="sr-only">Team</span></th>${
+      t.linescore.rows[0][1].map((_,ix)=>`<th scope="col"><span class="sr-only">${t.linescore.period==='P'?'Period ':'Quarter '}</span>${ix+1}</th>`).join('')
+    }<th scope="col">T</th></tr></thead><tbody>${
+      t.linescore.rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1].map(v=>v==null?'<td class="pv-linescore-pending">–</td>':`<td>${v}</td>`).join('')}<td class="pv-linescore-total">${r[1].reduce((a,b)=>a+(b||0),0)}</td></tr>`).join('')
+    }</tbody></table>`:'';
   const fill = t.fill?`<div class="pv-fill"><img src="assets/nav-logo.svg" alt="Longshot"><span>Some shots are worth taking</span></div>`:'';
   const ctaClick = (t.cta.cls==='primary'||t.cta.icon==='share-network.svg'||t.cta.icon==='share-fat.svg') ? 'sharePanel()' : `goContest('${t.shareLabel}')`;
   p.innerHTML = `<div class="pv">
@@ -4133,7 +4336,7 @@ function openPanel(key){
     <div class="pv-divider"></div>
     ${chart}
     ${etabs}
-    <div class="pv-scroll"><div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}">${rows}</div>${fill}</div>
+    <div class="pv-scroll"><div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}">${rows}</div>${linescore}${fill}</div>
     <div class="pv-bottom"><span class="pv-fade" id="pvFade"></span>
       <button class="pv-btn ${t.cta.cls||'tertiary'}" onclick="${ctaClick}">${t.cta.label}<img src="assets/figma/${t.cta.icon||'share-network.svg'}" alt=""></button>
       ${dots}
@@ -4371,6 +4574,43 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
   var btn=row.querySelector('.rbtns button[onclick^="openPanel("]');
   if(btn) btn.click();
 });
+/* Combo size, for the component catalogue: ?comboSize=2..9 rebuilds the live
+   combo at that many picks. The nine-pick fixture is the source and the rest are
+   slices of it, so every size shows real picks with a multiplier that is the
+   product of the ones present rather than a figure inherited from a longer
+   combo. Card and panel are rewritten together - the card's chips and count and
+   the panel's rows come from the same slice. */
+const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
+function applyComboSize(n){
+  const full=TPL['sgp-kc-buf-9']; const target=TPL['sgp-kc-buf'];
+  if(!full||!target)return;
+  const rows=full.rows.slice(0,n);
+  const mult=rows.reduce((m,r)=>m*(r.odds||1),1);
+  const stake=20, payout=stake*mult;
+  /* House money format: group thousands, and drop the cents when there are none. */
+  const cash=v=>'$'+(Math.round(v*100)%100===0?Math.round(v).toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+  /* The box score belongs to the core markets - a scoreline says nothing about a
+     receptions line - so it comes and goes with the slice. Below five picks the
+     combo is all player props and there is nothing for it to explain. */
+  const core=/(^|\s)(−|\+)\d|game total|to win/i;
+  target.linescore=rows.some(r=>core.test(r.label))?LIVE_KC_BUF_LINESCORE:undefined;
+  const done=rows.filter(r=>r.state==='done').length;
+  const money=[[`${done} / ${n}`,'Progress'],[`${mult.toFixed(1)}x`,'Multiplier'],[cash(stake),'Amount'],[cash(payout),'Potential payout']];
+  target.rows=rows; target.metrics=money;
+  const card=document.querySelector('.card[data-panel="sgp-kc-buf"]');
+  if(!card)return;
+  const count=card.querySelector('.fs'); if(count)count.textContent=`${n} picks`;
+  const cells=[...card.querySelectorAll('.fmoney .metric')];
+  const cardMoney=[[`${mult.toFixed(1)}x`],[cash(stake)],[cash(payout)]];
+  cells.forEach((cell,i)=>{ const v=cell.querySelector('.mv'); if(v&&cardMoney[i])v.textContent=cardMoney[i][0]; });
+  const chips=card.querySelector('.optrow');
+  if(chips)chips.innerHTML=rows.map(r=>`<span class="optchip">${r.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':''}${r.label}</span>`).join('');
+  hydrate(card);
+  if(typeof collapseChips==='function')collapseChips();
+}
+const _qaComboSize=Number(new URLSearchParams(location.search).get('comboSize'));
+if(_qaComboSize>=2&&_qaComboSize<=9)applyComboSize(_qaComboSize);
+
 /* QA deep-link: ?panel=<key> opens a panel on load */
 const _qaPanel=new URLSearchParams(location.search).get('panel');
 if(_qaPanel && TPL[_qaPanel]) openPanel(_qaPanel);

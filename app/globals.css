@@ -25,6 +25,43 @@
   --page: var(--color-surface-canvas);
   --surface-disabled: var(--color-action-disabled-bg);
   --brand-hover: var(--color-action-primary-bg-hover);
+  /* Section headers are product foundations, not per-screen spacing decisions.
+     A header owns the complete handoff to the content it labels; the following
+     grid/list must not add another top margin. Lobby aliases below keep older
+     surfaces on the same source of truth while they are migrated. */
+  --section-header-title-to-support-gap: 2px;
+  --section-header-to-content-gap: var(--space-16);
+  --lobby-title-font-size: 20px;
+  --lobby-title-line-height: 28px;
+  --lobby-title-letter-spacing: -.4px;
+  --lobby-intro-support-font-size: 16px;
+  --lobby-intro-support-line-height: 24px;
+  --lobby-section-support-font-size: 14px;
+  --lobby-section-support-line-height: 20px;
+  --lobby-title-to-support-gap: var(--section-header-title-to-support-gap);
+  --lobby-header-to-content-gap: var(--section-header-to-content-gap);
+  /* Tabs have only two product patterns: a segmented control for sibling
+     views and an underline row for section navigation. Keep their shared
+     rhythm here so individual surfaces cannot quietly fork the system. */
+  --tab-track-inset: 4px;
+  --tab-track-gap: 4px;
+  --tab-track-border: 1px solid var(--color-divider-default);
+  --tab-track-radius: var(--radius-pill);
+  --tab-segmented-height: 36px;
+  --tab-segmented-mobile-height: 44px;
+  --tab-segmented-padding-inline: 14px;
+  --tab-label-font-size: 14px;
+  --tab-label-line-height: 20px;
+  --tab-label-font-weight: 600;
+  --tab-compact-label-font-size: 12px;
+  --tab-section-height: 52px;
+  --tab-section-mobile-height: 48px;
+  --tab-section-gap: 24px;
+  --tab-section-indicator-height: 2px;
+  /* A mobile tab row hands off to its selected content after one compact
+     rhythm step. Components must consume this token rather than adding a
+     bespoke section margin below the tab bar. */
+  --tab-content-gap-mobile: 12px;
   /* Exception to the 12px minimum type role: reserved for dense chart axes
      and abbreviations inside sub-24px identity marks. */
   --type-micro-font-size: 10px;
@@ -436,10 +473,15 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .avatar__initial { display: grid; width: 100%; height: 100%; place-items: center; }
+.avatar > img { width: 100%; height: 100%; display: block; border-radius: inherit; object-fit: cover; }
 .avatar__status { position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border: 2px solid var(--color-surface-canvas); border-radius: var(--radius-control-pill); background: var(--color-live-content); }
 .menuButton { display: none; width: 24px; height: 24px; padding: 0; background: transparent; cursor: pointer; }
 .menuButton .libraryIcon { width: 24px; height: 24px; color: var(--color-icon-primary); }
-.mobileBrandLogo { height: 20px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 20px; font-weight: 700; line-height: 20px; letter-spacing: -1px; transform: translateY(2px); }
+/* Optical nudge, not a nominal one: "longshot" has no ascenders past the l/h/t
+   and no descenders at all, so its ink sits high inside a 20px line box and the
+   wordmark reads above the 24px menu glyph beside it. 1px settles it; 2px
+   overshot and dropped it below. */
+.mobileBrandLogo { height: 20px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 20px; font-weight: 700; line-height: 20px; letter-spacing: -1px; transform: translateY(1px); }
 .mobileDrawer { display: none; }
 
 @media (max-width: 1800px) {
@@ -638,10 +680,10 @@ h1, h2, h3, p { margin: 0; }
 .matchupVisual > .teamChip:first-child { position: relative; z-index: 1; }
 .matchupVisual > .teamChip + .teamChip { margin-left: -3px; }
 /* Game-level picks: both team chips arranged diagonally in the 28px icon slot. */
-.slipGamePair { position: relative; width: 28px; height: 28px; flex: none; }
-.slipGamePair .teamChip { position: absolute; width: 18px; height: 18px; font-size: var(--type-micro-font-size); }
-.slipGamePair .teamChip:first-child { top: 0; left: 0; z-index: 2; }
-.slipGamePair .teamChip:last-child { bottom: 0; right: 0; z-index: 1; }
+/* One mark for the fixture, on the same 28px footprint the team chip occupies so
+   mixed slips keep a single identity column. */
+.slipGameMark { width: 36px; height: 36px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-surface-strong); }
+.slipGameMark .libraryIcon { width: 21px; height: 21px; color: var(--color-icon-secondary); }
 .teamChip { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; font-weight: 800; letter-spacing: -.03em; }
 .teamChip--sm { width: 28px; height: 28px; font-size: var(--type-micro-font-size); }
 .teamChip--md { width: 44px; height: 44px; font-size: 12px; }
@@ -650,35 +692,35 @@ h1, h2, h3, p { margin: 0; }
 .sectionHeading--markets { align-items: center; }
 /* Segmented control with a sliding selected pill (per the segmented-control
    contract): equal columns so the indicator can translate between them. */
-.viewTabs { position: relative; width: 272px; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border: 1px solid var(--divider); border-radius: var(--radius-pill); }
+.viewTabs { position: relative; width: 272px; padding: var(--tab-track-inset); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tab-track-gap); border: var(--tab-track-border); border-radius: var(--tab-track-radius); }
 .viewTabs::before {
   content: "";
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
+  top: var(--tab-track-inset);
+  bottom: var(--tab-track-inset);
+  left: var(--tab-track-inset);
   width: calc((100% - 12px) / 2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--tab-track-radius);
   background: var(--color-surface-overlay);
   transition: transform var(--motion-tab) var(--ease-standard);
 }
-.viewTabs--second::before { transform: translateX(calc(100% + 4px)); }
+.viewTabs--second::before { transform: translateX(calc(100% + var(--tab-track-gap))); }
 .viewTab {
   position: relative;
   z-index: 1;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
+  height: var(--tab-segmented-height);
+  padding: 0 var(--tab-segmented-padding-inline);
+  border-radius: var(--tab-track-radius);
   background: transparent;
   color: var(--text-tertiary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--tab-label-font-size);
+  line-height: var(--tab-label-line-height);
   cursor: pointer;
   transition: color var(--motion-tab) var(--ease-standard);
 }
 .viewTab--active { color: var(--text-primary); background: transparent; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
-  .altLineStepper__values .altLineStepper__value { animation: none; transition: none; }
+  .altLineStepper__values .altLineStepper__value { transition: none; }
   .viewTabs--surface { animation: none; } .viewTabs::before { transition: none; } }
 
 .gameList, .propSpotlights { display: flex; flex-direction: column; gap: 16px; }
@@ -700,10 +742,18 @@ h1, h2, h3, p { margin: 0; }
 .propSpotlight__body > div { overflow: hidden; min-height: 0; }
 .propSpotlight--collapsed .propSpotlight__body { grid-template-rows: 0fr; }
 .propSpotlight--collapsed .propSpotlight__head { cursor: pointer; }
+/* Once the full prop list is visible, the disclosure becomes the card's
+   closing action. Park it at the bottom edge instead of competing with the
+   matchup identity in the header. */
+.propSpotlight:not(.propSpotlight--collapsed) { position: relative; }
+.propSpotlight:not(.propSpotlight--collapsed) .propSpotlight__body > div { padding-bottom: 64px; }
+.propSpotlight:not(.propSpotlight--collapsed) .propSpotlight__toggle { position: absolute; right: 22px; bottom: 20px; z-index: 1; }
+/* Doubled class beats the later base .propSpotlight padding rule; matches the
+   4px top padding so the collapsed header sits vertically centered. The rule
+   used to be desktop-only, which left mobile's collapsed card carrying the
+   expanded 20px below its action. */
+.propSpotlight.propSpotlight--collapsed { padding-bottom: 4px; }
 @media (min-width: 901px) {
-  /* Doubled class beats the later base .propSpotlight padding rule; matches
-     the 4px top padding so the collapsed header sits vertically centered. */
-  .propSpotlight.propSpotlight--collapsed { padding-bottom: 4px; }
   .propSpotlight__head:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; border-radius: var(--radius-16); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -740,8 +790,10 @@ h1, h2, h3, p { margin: 0; }
 .propSpotlight__identity { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .propSpotlight__identity { display: flex; align-items: center; gap: 12px; }
 /* Accordion caret: points down when collapsed, flips when the card is open. */
-.propSpotlight__toggle img { width: 16px; height: 16px; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
-.propSpotlight__toggle[aria-expanded="true"] img { transform: rotate(180deg); }
+.propSpotlight__toggle img,
+.propSpotlight__toggle .propSpotlight__caret { width: 16px; height: 16px; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
+.propSpotlight__toggle[aria-expanded="true"] img,
+.propSpotlight__toggle[aria-expanded="true"] .propSpotlight__caret { transform: rotate(180deg); }
 /* Arrow marks the matchup identity as a link to the event page. It rides the
    title line beside the text, not the full two-line block, and nudges on hover
    the same way the directory-row actions do. */
@@ -783,9 +835,9 @@ h1, h2, h3, p { margin: 0; }
 .marketButton--selected { background: var(--color-text-primary); }
 .marketButton--selected span { color: var(--color-text-inverse); }
 .marketButton--selected strong { color: var(--color-text-inverse); opacity: .82; }
-/* Locked/suspended markets recede: darker than the button's own resting
-   surface, never brighter than it. */
-.marketButton--locked { background: var(--color-surface-base); cursor: not-allowed; }
+/* A suspended control is unavailable, not absent. It keeps a raised surface so
+   the disabled button remains distinct from the game card behind it. */
+.marketButton--locked { background: var(--color-surface-raised); cursor: not-allowed; }
 .marketButton--locked .libraryIcon { width: 16px; height: 16px; color: var(--color-text-disabled); }
 
 .gameCard__eventMeta .gameCard__morePicks {
@@ -819,7 +871,7 @@ h1, h2, h3, p { margin: 0; }
 .propMultiplier { flex: none; color: var(--color-text-primary); font-size: var(--type-desktop-default-sm-font-size); }
 .propButton--selected { background: var(--color-text-primary); }
 .propButton--selected .propMultiplier { color: var(--color-text-inverse); }
-.propButton--locked { background: var(--color-surface-base); cursor: not-allowed; }
+.propButton--locked { background: var(--color-surface-raised); cursor: not-allowed; }
 .lockedValue { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-disabled); }
 .lockedValue .libraryIcon { width: 16px; height: 16px; }
 .lockedValue small { font-size: var(--type-micro-font-size); white-space: nowrap; }
@@ -840,7 +892,7 @@ h1, h2, h3, p { margin: 0; }
 .propMilestoneList--spotlight .propMilestoneRow { padding-inline: 0; }
 .propMilestoneRow {
   min-width: 0;
-  padding: 10px 14px;
+  padding: 20px;
   display: grid;
   grid-template-columns: minmax(400px, 0.8fr) minmax(560px, 1.2fr);
   align-items: center;
@@ -900,8 +952,8 @@ h1, h2, h3, p { margin: 0; }
 
 .altTreatment { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .altTreatment--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.altTreatment__views { display: inline-flex; align-items: center; gap: 4px; padding: 4px; align-self: flex-start; border-radius: var(--radius-pill); background: var(--color-surface-canvas); }
-.altTreatment__views button { min-height: 32px; padding: 0 12px; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
+.altTreatment__views { display: inline-flex; align-items: center; gap: var(--tab-track-gap); padding: var(--tab-track-inset); align-self: flex-start; border-radius: var(--tab-track-radius); background: var(--color-surface-canvas); }
+.altTreatment__views button { min-height: 32px; padding: 0 12px; border-radius: var(--tab-track-radius); background: transparent; color: var(--color-text-tertiary); font-size: var(--tab-compact-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
 .altTreatment__views button[aria-selected="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .altTreatment__views button:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
 /* Gray-zone marker: 20-40% lower-side handle, flagged for test not hardcoded. */
@@ -1002,9 +1054,9 @@ h1, h2, h3, p { margin: 0; }
 .marketButton--selected:hover:not(:disabled),
 .propButton--selected:hover:not(:disabled),
 .propMilestoneButton--selected:hover:not(:disabled) { background: var(--color-action-secondary-bg-hover); }
-.propMilestoneButton--locked { background: var(--color-surface-base); cursor: not-allowed; }
+.propMilestoneButton--locked { background: var(--color-surface-raised); cursor: not-allowed; }
 .propMilestoneButton--locked img { opacity: .64; }
-.propMilestoneButton--suspended { background: var(--color-surface-base); }
+.propMilestoneButton--suspended { background: var(--color-surface-raised); }
 .propMilestoneButton--suspended img { opacity: .72; }
 
 .sportsStatsBackdrop { display: none; }
@@ -1342,7 +1394,12 @@ h1, h2, h3, p { margin: 0; }
 
 .desktopSlip { position: sticky; top: 104px; }
 .sportsDetailLayout { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+/* A live event drops its slip column, so the detail takes the full width rather
+   than leaving a 340px hole beside it. */
+.sportsDetailLayout:not(:has(> .sportsDetailSlip)) { grid-template-columns: minmax(0, 1fr); }
 .sportsDetailSlip { top: calc(var(--nav-height) + 24px); }
+/* Live: entries first, chat under them, in one sticky column. */
+.sportsDetailSlip--stack { display: flex; flex-direction: column; gap: 16px; }
 
 .floatingSlip.desktopSlip {
   position: fixed;
@@ -1440,7 +1497,7 @@ h1, h2, h3, p { margin: 0; }
 .slipLauncher__copy > span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .slipLauncher__copy strong { font-size: 14px; line-height: 20px; font-weight: 600; }
 .slipLauncher__copy small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.slip { display: flex; flex-direction: column; min-height: 500px; max-height: calc(100vh - 128px); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.slip { display: flex; flex-direction: column; min-height: 500px; max-height: min(746px, calc(100vh - 128px)); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .slip__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .slip__head h2 { font-family: Inter, sans-serif; font-size: 16px; line-height: 20px; font-weight: 600; }
 .clearButton { padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
@@ -1476,7 +1533,30 @@ h1, h2, h3, p { margin: 0; }
 .slipGame strong { flex: none; font-size: var(--type-desktop-default-sm-font-size); white-space: nowrap; }
 .slipGame small { min-width: 0; margin-left: auto; overflow: hidden; color: var(--text-tertiary); font-size: var(--type-desktop-default-sm-font-size); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
-.slipLegs { margin-top: 4px; padding-right: 3px; overflow-y: auto; }
+/* Max height, per Wallet/Slip 2342:353: the pick list caps at 458px and scrolls,
+   the footer stays pinned below it, and the whole slip stops at 746px. Without
+   the cap a nine-pick combo pushed the payout, the stake control and the submit
+   button off the bottom of the column - the parts you need to act on.
+   The last 32px fade is the rectangle the frame carries at y=425: it says there
+   is more list under the fold without spending a row on saying so. */
+.slipLegs {
+  margin-top: 4px;
+  padding-right: 3px;
+  max-height: 458px;
+  overflow-y: auto;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+}
+/* A list short enough to fit needs no fade - masking it dimmed the last leg of a
+   two-pick slip for no reason. */
+.slipLegs:not(:has(> :nth-child(6))) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* A ringed leg draws its own outline right under the fixture line, so the two
+   need parting; a flat list sits closer. */
+.slipGame:has(+ .slipLegs .slipLeg--conflict),
+.slipGame:has(+ .slipLegs .slipLeg--suspended) { margin-bottom: 6px; }
 .slipLegReveal {
   display: grid;
   grid-template-rows: 1fr;
@@ -1493,6 +1573,14 @@ h1, h2, h3, p { margin: 0; }
   to { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
 }
 .slipLeg { min-height: 64px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 20px; align-items: center; gap: 9px; border-bottom: 1px solid var(--divider); }
+@media (max-width: 720px) and (pointer: coarse) {
+  /* Swipe replaces the inline remove control, so the column it would occupy is
+     dropped. Left in, it held each leg's price 20px short of the payout row.
+     Query mirrors the one Slip uses to turn swipe on. */
+  .slipLeg { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .slipLegs { padding-right: 0; }
+}
+
 .slipLeg > .teamChip { width: 36px; height: 36px; font-size: 12px; }
 .slipLegReveal:last-child .slipLeg { border-bottom: 0; }
 .slipLeg > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1560,10 +1648,24 @@ h1, h2, h3, p { margin: 0; }
    closes, and it stays on the list surface rather than a lighter fill. */
 .slipLeg--conflict,
 .slipLeg--suspended {
+  /* Padding, not a negative margin (see above): the ring needs clearance from
+     the chip and the copy, and the row can only get it from the inside. */
+  padding: 8px 12px;
   border-bottom-color: transparent;
   border-radius: var(--radius-12);
   box-shadow: inset 0 0 0 1px var(--color-warning-content);
 }
+/* Flat legs are separated by their own hairline, so they need no gap. A ringed
+   leg draws its own outline, and two of those meeting read as one double-struck
+   box rather than the two picks in conflict. The margin sits on the leg rather
+   than between siblings because a touch surface wraps each one in its own
+   swipe container - the legs are not siblings there. */
+.slipLeg--conflict,
+.slipLeg--suspended { margin-top: 6px; }
+.slipLegs > :first-child .slipLeg--conflict,
+.slipLegs > :first-child .slipLeg--suspended,
+.slipLegs > .slipLeg--conflict:first-child,
+.slipLegs > .slipLeg--suspended:first-child { margin-top: 0; }
 .slipLeg--suspended > .libraryIcon { width: 16px; height: 16px; color: var(--color-text-disabled); }
 /* Leg tags stay neutral and inherit text/tertiary. Per the design-system audit
    (AGENT_START_HERE.md, 2026-08-03) error/content is sanctioned in the slip only
@@ -1573,9 +1675,33 @@ h1, h2, h3, p { margin: 0; }
 
 /* Provider states are messages, not action surfaces: every control they used to
    offer already exists on the leg or in the footer button. */
-.slipProviderState { margin-top: 12px; padding: 12px; border-radius: var(--radius-12); background: var(--color-surface-overlay); }
+/* One shape for the family, taken from the Deposit & Withdraw callout: the mark
+   sits outside the copy and centres against the whole message rather than
+   riding the title line. Scale stays the slip's - 12/16 type, 12px padding, a
+   16px mark - because the slip column is 320px and the callout's 14/20 at 20px
+   pushed every message onto a third line. */
+.slipProviderState {
+  margin: 12px 0 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-12);
+  background: var(--color-surface-overlay);
+}
+.slipProviderState > .libraryIcon { width: 16px; height: 16px; flex: none; }
+.slipProviderState__copy { min-width: 0; }
+.slipProviderState__copy > strong,
 .slipProviderState > strong { display: block; color: var(--color-text-primary); font-size: 12px; line-height: 16px; }
-.slipProviderState p { margin-top: 3px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.slipProviderState p { margin-top: 2px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+/* A warning fills, the same way the Deposit & Withdraw callout does, and the
+   whole message takes warning/content. A status keeps the neutral surface and
+   neutral text: the two tones have to stay tellable apart at a glance, and
+   colouring both would spend the signal on things that need no action. */
+.slipProviderState--warning { background: var(--color-warning-bg); }
+.slipProviderState--warning > .libraryIcon,
+.slipProviderState--warning .slipProviderState__copy > strong,
+.slipProviderState--warning p { color: var(--color-warning-content); }
 /* No severity rail (decision 2026-08-05). The 2px inset left edge had no design
    source: it originated here and was transcribed into INTERACTION_STATES.md by
    the 2026-08-03 audit, which then read as if it authorised it. The message card
@@ -1585,14 +1711,37 @@ h1, h2, h3, p { margin: 0; }
 /* The footer's submit takes the secondary treatment while it is only confirming
    a price change, so it still needs the full-width footer button geometry. */
 .slipFooter > .secondaryButton { width: 100%; margin-top: 14px; }
-.slipAuthNote { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
+/* Skeletons, not stale figures: while the provider is repricing or has failed
+   there is no number to show, and leaving the last one on screen reads as the
+   current price. */
+.slipSkeleton {
+  display: inline-block;
+  height: 16px;
+  border-radius: var(--radius-8);
+  background: linear-gradient(90deg, var(--color-surface-strong) 0, var(--color-surface-overlay) 40%, var(--color-surface-strong) 80%);
+  background-size: 220% 100%;
+  animation: slipSkeletonSheen 1.4s var(--ease-standard) infinite;
+}
+.slipSkeleton--multiplier { width: 46px; height: 20px; }
+.slipSkeleton--payout { width: 128px; height: 20px; }
+.slipSkeleton--leg { width: 38px; }
+/* The hovered leg drops its shimmer. The remove control sits beside it, and a
+   moving placeholder next to the X you are reaching for competes for exactly the
+   attention that gesture needs. The row still reads as unpriced - it simply has
+   no price where one would be. */
+.slipLeg:hover .slipSkeleton--leg { animation: none; background: none; }
+@keyframes slipSkeletonSheen { from { background-position: 140% 0; } to { background-position: -40% 0; } }
+@media (prefers-reduced-motion: reduce) { .slipSkeleton { animation: none; } }
+
 .payoutRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .payoutRow > strong { font-family: Inter, sans-serif; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--color-text-primary); }
 /* The whole payout line reads at one weight, matching the crypto slip — the
    stake and the figure are one statement, not a label and a value. */
 .payoutRow span { color: var(--color-text-primary); font-size: 16px; line-height: 20px; font-weight: 600; }
 .payoutRow span strong { color: var(--color-text-primary); font-weight: 600; }
-.payoutRow--changed { margin-inline: -10px; padding: 10px; border-radius: var(--radius-12); background: var(--color-surface-overlay); }
+/* No fill: the price change is carried by the figures and the acknowledgement
+   button beneath, not by tinting the row they sit in. */
+.payoutRow--changed { margin-inline: 0; padding: 0; }
 .stakeRow { display: grid; grid-template-columns: 1fr 124px; gap: 12px; }
 .quickAdds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .quickAdds button { min-width: 0; min-height: 48px; padding: 0 8px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); cursor: pointer; font-size: 14px; font-weight: 600; }
@@ -1621,7 +1770,10 @@ h1, h2, h3, p { margin: 0; }
 /* Confirmation panel — same anatomy as the crypto module's EntryConfirmation and
    the wallet_betslip prototype: check disc, title, Wager/Multiplier/To win, share
    actions, Done. */
-.slip--success { align-items: center; justify-content: center; gap: 16px; text-align: center; }
+/* The success state centres its content, so the absolutely-positioned minimise
+   caret landed on the check disc. It keeps a row of its own above. */
+.slip--success { padding-top: 52px; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.slip--success .desktopEntryClose { top: 12px; }
 .slipSuccess__check {
   width: 64px;
   height: 64px;
@@ -1797,43 +1949,33 @@ h1, h2, h3, p { margin: 0; }
   .drawerLink:hover { color: var(--color-text-secondary); }
   .drawerLink--active { color: var(--color-text-primary); background: transparent; }
 
-  /* Markets categories are children of one destination, so they group under an
-     eyebrow instead of each row repeating "… Markets". The eyebrow reuses the
-     app's existing convention (see .loggedOutSportsRail__eyebrow) and the
-     children sit one step below the top-level links, as the desktop
-     .navSubLink comment describes. */
-  .drawerGroup { display: flex; flex-direction: column; }
-  .drawerGroup__eyebrow {
-    padding: var(--space-16) 0 var(--space-8);
-    color: var(--color-text-tertiary);
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-  }
+  /* Markets categories are children of one destination. Hairlines fence the
+     group rather than an eyebrow labelling it, so nothing in the drawer is
+     set in a second, smaller type treatment — the rules carry the grouping and
+     the children read as peers of the links above and below them. */
+  .drawerGroup { display: flex; flex-direction: column; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
   .drawerSubLink {
     display: block;
     width: 100%;
-    min-height: 56px;
-    /* Inset one step: the eyebrow labels the group, and the indent is what says
-       these two are children of Markets rather than peers of Contests. */
-    padding: var(--space-8) 0 var(--space-8) var(--space-16);
+    /* Same row metrics as the links either side: the hairlines carry the
+       grouping, so the rows themselves keep one rhythm down the drawer. */
+    min-height: 70px;
+    padding: var(--space-16) 0;
     border-radius: var(--radius-none);
     background: transparent;
     color: var(--color-text-secondary);
-    font-family: var(--type-mobile-heading-md-font-family);
-    font-size: var(--type-mobile-heading-md-font-size);
+    font-family: var(--type-mobile-heading-lg-font-family);
+    font-size: var(--type-mobile-heading-lg-font-size);
     font-weight: var(--type-desktop-display-lg-font-weight);
-    line-height: var(--type-mobile-heading-md-line-height);
-    letter-spacing: var(--type-mobile-heading-md-letter-spacing);
+    line-height: var(--type-mobile-heading-lg-line-height);
+    letter-spacing: var(--type-mobile-heading-lg-letter-spacing);
     text-align: left;
     cursor: pointer;
     transition: color var(--motion-micro) var(--ease-standard);
   }
   /* Primary like the top-level links above them. Muting the inactive child made
      Crypto read as unavailable rather than as the destination you are not
-     currently on; the eyebrow and the page already say where you are. */
+     currently on; the rules and the page already say where you are. */
   .drawerSubLink,
   .drawerSubLink--active { color: var(--color-text-primary); }
   .drawerSubLink:hover { color: var(--color-text-secondary); }
@@ -1981,11 +2123,10 @@ h1, h2, h3, p { margin: 0; }
   .sheetScrim { border: 0; }
   .mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; padding-top: 18px; border-radius: var(--radius-24) var(--radius-24) var(--radius-none) var(--radius-none); background: var(--color-surface-base); box-shadow: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
   .mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 18px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 18px 20px max(24px, env(safe-area-inset-bottom)); }
-  .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; transform: translateX(-50%); border-radius: var(--radius-pill); background: var(--border-strong); }
+  .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
+  .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
   /* top aligns the button's center with the slip header title's center
      (18px sheet padding + 18px slip padding + 10px half line-height - 18px half button). */
-  .sheetClose { position: absolute; top: 28px; right: 16px; z-index: 2; width: 36px; height: 36px; padding: 8px; background: transparent; }
-  .sheetClose .libraryIcon { width: 20px; height: 20px; }
   .mobileSheet .slip__head { padding-right: 34px; }
   .mobileSheet .slipLegs { max-height: 34dvh; }
   .mobileSheet .emptySlip { min-height: 300px; }
@@ -2212,21 +2353,24 @@ h1, h2, h3, p { margin: 0; }
 .lobbyIntro {
   max-width: 720px;
 }
+/* A lobby introduction is a single foundation: heading, support copy, then
+   the content it labels. Keep that last handoff on the shared 16px rhythm. */
+.lobbyIntro:has(+ .collectionGrid) { margin-bottom: -16px; }
 
 .lobbyIntro h2 {
-  margin-top: 8px;
+  margin: 0;
   font-family: var(--font-brand);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .lobbyIntro > p:last-child {
-  margin-top: 12px;
+  margin-top: var(--lobby-title-to-support-gap);
   color: var(--color-text-secondary);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--lobby-intro-support-font-size);
+  line-height: var(--lobby-intro-support-line-height);
 }
 
 .marketFeatureSplit,
@@ -2278,16 +2422,16 @@ h1, h2, h3, p { margin: 0; }
 
 .featuredMarketRail__head h2 {
   font-family: var(--font-brand);
-  font-size: 20px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 28px;
-  letter-spacing: -.4px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .featuredMarketRail__head p {
   color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--lobby-section-support-font-size);
+  line-height: var(--lobby-section-support-line-height);
 }
 
 .featuredMarketRail__cards {
@@ -2430,7 +2574,7 @@ h1, h2, h3, p { margin: 0; }
 
 .sportsLeagueSections { min-width: 0; display: flex; flex-direction: column; gap: 44px; }
 .sportsBreadthSection { display: flex; flex-direction: column; gap: 16px; }
-.sportsBreadthSection .breadthFeature__head h2 { font-size: 24px; line-height: 32px; }
+.sportsBreadthSection .breadthFeature__head h2 { font-size: var(--lobby-title-font-size); line-height: var(--lobby-title-line-height); }
 .sportsBreadthSection .sportsPreviewList { margin-top: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .leagueParlayCard { min-height: 224px; padding: 20px; display: flex; flex-direction: column; gap: 14px; border-radius: var(--radius-24); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; }
 .leagueParlayCard__mult { display: flex; align-items: baseline; gap: 8px; }
@@ -2470,16 +2614,17 @@ h1, h2, h3, p { margin: 0; }
 
 .breadthFeature__head h2 {
   font-family: var(--font-brand);
-  font-size: 20px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 28px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .breadthFeature__head p {
   margin-top: 4px;
   color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--lobby-section-support-font-size);
+  line-height: var(--lobby-section-support-line-height);
 }
 
 .sectionArrowLink {
@@ -2719,6 +2864,26 @@ h1, h2, h3, p { margin: 0; }
 .coverageMeta__icon--wind {
   -webkit-mask-image: url("/assets/icons/Wind.svg");
   mask-image: url("/assets/icons/Wind.svg");
+}
+
+.coverageMeta__icon--cloud {
+  -webkit-mask-image: url("/assets/icons/Cloud.svg");
+  mask-image: url("/assets/icons/Cloud.svg");
+}
+
+.coverageMeta__icon--rain {
+  -webkit-mask-image: url("/assets/icons/CloudRain.svg");
+  mask-image: url("/assets/icons/CloudRain.svg");
+}
+
+.coverageMeta__icon--snow {
+  -webkit-mask-image: url("/assets/icons/CloudSnow.svg");
+  mask-image: url("/assets/icons/CloudSnow.svg");
+}
+
+.coverageMeta__icon--storm {
+  -webkit-mask-image: url("/assets/icons/CloudLightning.svg");
+  mask-image: url("/assets/icons/CloudLightning.svg");
 }
 
 .mentionsSection,
@@ -3226,6 +3391,9 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .detailIdentity--image { object-fit: cover; }
+.detailIdentity--logo { padding: 9px; }
+.detailIdentity--logo > img { width: 100%; height: 100%; object-fit: contain; }
+.detailIdentity__fallback { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 
 .detailIdentity--mention { background: var(--color-brand-active); color: var(--color-text-primary); font-family: var(--font-brand); font-size: 22px; }
 .detailIdentity--more { background: var(--identity-avatar-placeholder-bg); color: var(--color-text-primary); }
@@ -3252,6 +3420,23 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .mentionCollectionCard:hover { background: var(--color-surface-raised); }
+
+.mentionCollectionCard__open {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mentionCollectionCard__open:focus-visible,
+.mentionCollectionCard__option:focus-visible,
+.mentionCollectionCard__more:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 
 .mentionCollectionCard__top {
   display: flex;
@@ -3295,7 +3480,12 @@ h1, h2, h3, p { margin: 0; }
   row-gap: 12px;
 }
 
+/* Lobby cards preview enough terms to make the market legible, without
+   letting a third chip row turn them into dense mini market lists. */
+.mentionCollectionCard__option:nth-child(n + 6) { display: none; }
+
 .mentionCollectionCard__option {
+  border: 0;
   min-height: 36px;
   padding: 8px 16px;
   display: inline-flex;
@@ -3306,15 +3496,27 @@ h1, h2, h3, p { margin: 0; }
   color: var(--color-text-primary);
   font-size: 12px;
   line-height: 16px;
+  cursor: pointer;
+  transition: background var(--motion-micro) var(--ease-standard);
 }
+
+.mentionCollectionCard__option:hover { background: var(--color-action-tertiary-bg-hover); }
 
 .mentionCollectionCard__or { color: var(--color-text-tertiary); }
 
-.mentionCollectionCard__options > small {
+.mentionCollectionCard__more {
+  padding: 0;
+  background: transparent;
   color: var(--color-text-tertiary);
   font-size: 14px;
   line-height: 20px;
+  cursor: pointer;
+  transition: color var(--motion-micro) var(--ease-standard);
 }
+
+.mentionCollectionCard__more--mobile { display: none; }
+
+.mentionCollectionCard__more:hover { color: var(--color-text-primary); }
 
 .collectionCard {
   min-width: 0;
@@ -3377,15 +3579,17 @@ h1, h2, h3, p { margin: 0; }
 /* The event page is a long scroll of dense market sections, so it breathes more
    than the lobby: 40px between sections and 24px under each section header,
    scoped here rather than raised for every header in the app. */
-.matchupDetail { min-width: 0; display: flex; flex-direction: column; gap: 40px; }
+.matchupDetail { min-width: 0; display: flex; flex-direction: column; gap: 28px; }
 /* Desktop keeps the single scroll: the wrappers flatten so each section is a
    direct flex item of .matchupDetail exactly as before, and the tab row that
    drives them on mobile is not rendered at all. */
 .eventSection { display: contents; }
 .eventSectionTabs { display: none; }
+/* Mobile-only: the desktop table has room for the winner column in place. */
+.matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
 .matchupDetail .marketListHead,
-.matchupDetail .recentWins__head { margin-bottom: 24px; }
+.matchupDetail .recentWins__head { margin-bottom: var(--section-header-to-content-gap); }
 
 .backButton {
   align-self: flex-start;
@@ -3400,7 +3604,15 @@ h1, h2, h3, p { margin: 0; }
 .backButton__arrow { display: inline-block; transition: transform var(--motion-micro) var(--ease-standard); }
 .backButton:hover .backButton__arrow,
 .backButton:focus-visible .backButton__arrow { transform: translateX(-3px); }
-.matchupDetailPage { display: block; }
+/* The event page opens on a back link, not a section heading, so it needs less
+   run-up than a lobby: the page's 24px top padding plus a 36px breadcrumb plus
+   its 20px margin put 80px between the nav and the scoreboard. */
+.matchupDetailPage { display: block; margin-top: -8px; }
+/* The event slip sizes to its picks. The 500px floor gives the lobby drawer a
+   presence while it fills, but beside a matchup it left a tall empty gap under
+   a single leg. */
+.sportsDetailLayout .slip,
+.sportsDetailLayout .tradeTicket { min-height: 0; }
 /* No top margin: the page container already clears the fixed nav with 24px of
    breath, and stacking another 24px here doubled the gap under the nav. */
 .matchupBreadcrumb { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
@@ -3415,8 +3627,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .detailHeader > div { min-width: 0; }
-.detailHeader > div > span { color: var(--color-text-tertiary); font-size: 12px; }
-.detailHeader h2 { margin-top: 7px; font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
+.detailHeader h2 { font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
 .detailHeader p { margin-top: 10px; max-width: 720px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .marketLifecycle { width: fit-content; margin-top: 12px; padding: 5px 9px; display: inline-flex; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; text-transform: capitalize; }
 .marketLifecycle--live { color: var(--color-live-content); }
@@ -3477,12 +3688,15 @@ h1, h2, h3, p { margin: 0; }
 .sharePagePopover img { width: 16px; height: 16px; flex: none; opacity: .72; }
 .matchupShare { position: relative; z-index: 6; margin: 0; }
 @keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-.detailMeta { display: flex; flex-wrap: wrap; gap: 8px; }
-.detailMeta span { min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; }
+.detailHeader .detailDeadline { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
+.detailHeader .detailDeadline--live { color: var(--color-live-content); }
+.detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; }
+.detailLiveStatus > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: detail-live-pulse 1.8s var(--ease-standard) infinite; }
+@keyframes detail-live-pulse { 0%, 100% { box-shadow: 0 0 0 0 currentColor; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 16%, transparent); } }
 
 .oddsLineChart {
   min-height: 330px;
-  padding: 24px 28px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-24);
@@ -3500,11 +3714,28 @@ h1, h2, h3, p { margin: 0; }
 .oddsYAxis { display: none; }
 .oddsYAxis span { position: absolute; right: 0; text-align: right; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 10px; }
 .oddsChartScale { margin-top: 8px; padding-left: 34px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
-.oddsLineChart--multi { min-height: 350px; }
+.oddsLineChart--multi { min-height: 0; }
+.oddsLineChart--multi .oddsPlot { height: clamp(140px, 14vw, 180px); margin-top: 16px; padding-left: 0; }
+.oddsLineChart--multi .oddsChartScale { margin-top: 8px; padding-left: 0; font-size: 12px; line-height: 16px; }
 .multiOddsLegend { display: flex; flex-wrap: wrap; gap: 10px 20px; }
-.multiOddsLegend > span { min-width: 0; display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; }
+.multiOddsLegend > button {
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.multiOddsLegend > button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; border-radius: 2px; }
+.multiOddsLegend > button.multiOddsLegend__item--dimmed { opacity: .35; }
 .multiOddsLegend i { width: 7px; height: 7px; flex: none; border-radius: var(--radius-pill); }
-.multiOddsLegend span span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiOddsLegend button > span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .multiOddsLegend strong { color: var(--color-text-primary); font-size: 12px; }
 
 .sportsProbabilityChart {
@@ -3536,6 +3767,7 @@ h1, h2, h3, p { margin: 0; }
 .keyProps,
 .allPropsSection,
 .sportsRules { min-width: 0; display: flex; flex-direction: column; }
+.contractSection > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 /* Rules and chat sit side by side on the event page: the rules are reference,
    the chat is live, and neither should push the other down the page. */
 .sportsRulesLayout {
@@ -3545,14 +3777,28 @@ h1, h2, h3, p { margin: 0; }
   align-items: start;
   gap: 24px;
 }
+/* The slip column carries the chat on a live event with no picks, so this copy
+   steps aside and Rules takes the row. Only above 900px: below it the aside is
+   display:none and the mobile Chat tab renders from here. */
+@media (min-width: 901px) {
+  .sportsRulesLayout[data-chat-in-aside="true"] { grid-template-columns: minmax(0, 1fr); }
+  .sportsRulesLayout[data-chat-in-aside="true"] > .eventSection[data-section="chat"] { display: none; }
+}
 .eventChat { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .eventChat > .marketListHead,
-.sportsRules > .marketListHead { margin-bottom: 0; }
+.sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
   height: var(--sports-support-panel-height);
   min-height: 0;
   flex: none;
-  margin-top: 8px;
+  margin-top: 0;
+}
+/* With the heading hidden the 8px below it is dead space, and the panel sat
+   that much lower than the hero it lines up against. */
+.eventChat:has(> .marketListHead.srOnly) .eventChat__panel {
+  margin-top: 0;
+}
+.eventChat__panel {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3634,7 +3880,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .eventChatAction .libraryIcon { width: 12px; height: 12px; }
 .eventChatAction--reply { width: auto; padding: 4px 8px; color: var(--color-text-secondary); font-size: 14px; }
-.eventChat__composerWrap { position: relative; border-top: 1px solid var(--divider); }
+.eventChat__composerWrap { position: relative; }
 .eventChat__replyPreview { min-height: 32px; padding: 7px 18px 0; display: flex; align-items: center; justify-content: space-between; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); }
 .eventChat__replyPreview strong { color: var(--color-text-secondary); }
 .eventChat__replyPreview button { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
@@ -3647,31 +3893,67 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > button { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
 .eventChat__tools > button:hover,
 .eventChat__tools > button.is-active { background: transparent; color: var(--color-text-primary); }
-.eventChat__tools > button .libraryIcon { width: 19px; height: 19px; }
-.eventChat__tools > button:first-child .libraryIcon { width: 24px; height: 14px; }
+/* Optical, not nominal: a 28x16 wordmark has roughly 11px of cap height, so
+   beside a full 24px circle it read small and the smiley read heavy. The
+   wordmark comes up and the circle comes down until the two carry equal weight. */
+.eventChat__tools > button .libraryIcon { width: 20px; height: 20px; }
+.eventChat__tools > button:first-child { width: 38px; }
+.eventChat__tools > button:first-child .libraryIcon { width: 38px; height: 21px; }
 .eventChat__tools > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
 .eventChat__tools > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .eventChatPicker { position: absolute; right: 14px; bottom: calc(100% - 2px); z-index: 3; padding: 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-12); background: var(--color-surface-overlay); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
-.eventChatPicker--emoji { display: grid; grid-template-columns: repeat(6, 32px); gap: 2px; }
-.eventChatPicker--emoji button { width: 32px; height: 32px; border-radius: var(--radius-8); font-size: 18px; cursor: pointer; }
-.eventChatPicker--emoji button:hover { background: var(--color-surface-strong); }
+/* Emoji picker, following the chat prototype: a panel above the composer with a
+   search pill, category spine and an 11-up grid. */
+.eventChatPicker--emoji {
+  left: 14px;
+  right: 14px;
+  max-height: 320px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+.eventChatPicker__search {
+  height: 44px;
+  flex: none;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-surface-subtle);
+}
+.eventChatPicker__search .libraryIcon { width: 20px; height: 20px; flex: none; color: var(--color-text-tertiary); }
+.eventChatPicker__search input { min-width: 0; flex: 1 1 auto; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--color-text-primary); font-size: var(--type-desktop-default-sm-font-size); }
+.eventChatPicker__search input:focus-visible { outline: none; }
+.eventChatPicker__search input::-webkit-search-cancel-button { display: none; }
+.eventChatPicker__scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-surface-inset) transparent; }
+.eventChatPicker__scroll::-webkit-scrollbar { width: 6px; }
+.eventChatPicker__scroll::-webkit-scrollbar-thumb { background: var(--color-surface-inset); border-radius: var(--radius-pill); }
+.eventChatPicker__catLabel { display: block; margin: 12px 0 4px 4px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 600; }
+.eventChatPicker__catLabel:first-child { margin-top: 0; }
+.eventChatPicker__grid { display: grid; grid-template-columns: repeat(11, 1fr); column-gap: 4px; row-gap: 12px; justify-items: center; }
+.eventChatPicker__grid button { width: 100%; padding: 4px 0; border: 0; border-radius: var(--radius-8); background: transparent; font-size: 22px; line-height: 1; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.eventChatPicker__grid button:hover { background: var(--color-surface-subtle); }
+.eventChatPicker__empty { padding: 24px 16px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); text-align: center; }
 .eventChatPicker--gif { width: 220px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .eventChatPicker--gif button { min-height: 54px; padding: 8px; border-radius: var(--radius-8); background: linear-gradient(135deg, var(--color-surface-strong), var(--color-surface-raised)); color: var(--color-text-primary); font-size: var(--type-desktop-default-xs-font-size); cursor: pointer; }
 .eventChatPicker--gif button:hover { background: var(--color-surface-subtle); }
 .eventChat__gate { margin: 12px 14px; min-height: 44px; border-radius: var(--radius-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .eventChat__gate:hover { background: var(--color-action-tertiary-bg-hover); }
 
-.contractRows { margin-top: 16px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+/* The section header owns the handoff to its list. Keeping this at zero avoids
+   a second, component-specific gap beneath every market-list heading. */
+.contractRows { margin-top: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .contractRow { min-height: 92px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(230px, 300px); align-items: center; gap: 16px; }
 .contractRow + .contractRow { border-top: 1px solid var(--divider); }
-.contractRow { transition: background 120ms ease; }
-.contractRow:hover { background: var(--color-surface-raised); }
-.contractCopy { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.contractCopy { min-width: 0; display: flex; flex-direction: column; }
 .contractCopy strong { font-family: var(--font-brand); font-size: var(--type-desktop-default-md-font-size); font-weight: 400; }
-.contractCopy small { color: var(--color-text-tertiary); font-size: 10px; }
-.contractChance { color: var(--color-text-secondary); font-size: 18px; text-align: right; }
+.contractChance { color: var(--color-text-primary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .contractAction { min-height: 52px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; cursor: pointer; }
 .contractAction > span { font-size: 14px; font-weight: 600; }
@@ -3685,18 +3967,19 @@ h1, h2, h3, p { margin: 0; }
 .contractAction--selected strong { opacity: .6; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.rulesTabs { padding: 0 24px; display: flex; gap: 24px; border-bottom: 1px solid var(--divider); }
+.rulesTabs { padding: 0 24px; display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
 .rulesTab {
-  min-height: 52px;
+  min-height: var(--tab-section-height);
   padding: 0;
   background: transparent;
   color: var(--color-text-tertiary);
   box-shadow: inset 0 0 transparent;
-  font-size: var(--type-desktop-default-sm-font-size);
+  font-size: var(--tab-label-font-size);
+  line-height: var(--tab-label-line-height);
   cursor: pointer;
   transition: color var(--motion-tab) var(--ease-standard), box-shadow var(--motion-tab) var(--ease-standard);
 }
-.rulesTab--active { color: var(--color-text-primary); box-shadow: inset 0 -2px var(--color-text-primary); }
+.rulesTab--active { color: var(--color-text-primary); box-shadow: inset 0 calc(-1 * var(--tab-section-indicator-height)) var(--color-text-primary); }
 .rulesContent { padding: 24px; }
 .rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
@@ -3708,6 +3991,11 @@ h1, h2, h3, p { margin: 0; }
 .sportsRuleDisclosure { transition: background-color var(--motion-micro) var(--ease-standard); }
 .sportsRuleDisclosure:hover { background: var(--color-surface-overlay); }
 .sportsRuleDisclosure + .sportsRuleDisclosure { border-top: 1px solid var(--divider); }
+/* Each rule is its own card rather than a row in one shell: the four topics are
+   independent, so a shared container and its hairlines implied a sequence. */
+.sportsRulesList--cards { height: auto; display: flex; flex-direction: column; gap: 12px; overflow: visible; border-radius: 0; background: transparent; }
+.sportsRulesList--cards .sportsRuleDisclosure { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.sportsRulesList--cards .sportsRuleDisclosure + .sportsRuleDisclosure { border-top: 0; }
 .sportsRuleDisclosure summary { min-height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-text-primary); font-family: var(--font-brand); font-size: var(--type-desktop-default-md-font-size); font-weight: 500; list-style: none; cursor: pointer; }
 .sportsRuleDisclosure summary::-webkit-details-marker { display: none; }
 .sportsRuleDisclosure summary img { width: 16px; height: 16px; flex: none; opacity: .72; transition: transform var(--motion-step) var(--ease-sheet); }
@@ -3730,15 +4018,17 @@ h1, h2, h3, p { margin: 0; }
 .sportsRulesSource { margin-top: 12px; padding: 0 4px; display: flex; justify-content: space-between; gap: 24px; color: var(--color-text-tertiary); font-size: 12px; }
 .sportsRulesSource strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; }
 
-.relatedMarkets > div:last-child { margin-top: 16px; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.relatedMarkets > div:last-child { margin-top: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .relatedMarkets > div:last-child > button { min-height: 76px; padding: 12px 16px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; }
 .relatedMarkets > div:last-child > button + button { border-top: 1px solid var(--divider); }
 .relatedMarkets .detailIdentity { width: 40px; height: 40px; border-radius: var(--radius-12); font-size: var(--type-micro-font-size); }
 .relatedMarkets button > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; }
 .relatedMarkets button strong { font-family: var(--font-brand); font-size: 14px; font-weight: 400; }
-.relatedMarkets button small { color: var(--color-text-tertiary); font-size: 10px; }
+.relatedMarkets button small { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: var(--type-desktop-default-xs-line-height); }
 
 .detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); }
+.detailTradeRail--activity { display: flex; flex-direction: column; gap: 16px; }
+.mentionEventActivityMobile { display: none; }
 .tradeTicket { min-height: 500px; }
 .tradeTicket.slip--empty { min-height: 0; }
 .tradeTicket header h2 { font-family: Inter, sans-serif; font-size: 16px; font-weight: 600; line-height: 20px; }
@@ -3747,30 +4037,22 @@ h1, h2, h3, p { margin: 0; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
 .slipAddSelection { margin-top: 20px; min-height: 62px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-16); border: 1px dashed var(--color-border-default); color: var(--color-text-tertiary); font-size: 14px; }
 .slipAddSelection__plus { font-size: var(--type-mobile-heading-xs-font-size); line-height: 1; }
-.ticketPrediction { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
-.ticketPrediction__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.ticketPrediction__head > span { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.ticketPrediction__head button { width: 20px; height: 20px; padding: 2px; flex: none; background: transparent; cursor: pointer; }
-.ticketPrediction__head button .libraryIcon { width: 16px; height: 16px; opacity: .72; }
-.ticketPrediction > strong { font-size: 14px; line-height: 20px; }
+.tradeTicket__legs { margin-top: 12px; padding-right: 0; overflow: visible; }
+.tradeTicket__legs > :only-child .slipLeg { border-bottom: 0; }
+.tradeTicket__legs > .slipLegReveal + .slipLegReveal .slipLeg,
+.tradeTicket__legs > .slipLegSwipe + .slipLegSwipe { border-top: 1px solid var(--divider); }
+.tradeTicket__addMore { margin-top: 12px; }
+.tradeTicket__leg { min-height: 72px; }
+.tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto 20px; }
+/* Mention selections are a single decision, so keep the term and its Yes/No
+   outcome together instead of making the outcome read like secondary metadata. */
+.tradeTicket__leg--mention > span { flex-direction: row; align-items: baseline; gap: 0; }
+.tradeTicket__leg--mention > span small::before { content: "•"; margin: 0 6px; color: var(--color-text-tertiary); }
+.tradeTicket__leg .detailIdentity { width: 36px; height: 36px; padding: 6px; border-radius: var(--radius-12); font-size: 12px; }
+.tradeTicket__leg .detailIdentity--logo { padding: 6px; }
 .tradeSideBadge { min-width: 46px; height: 28px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
 .tradeSideBadge--yes,
 .tradeSideBadge--no { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-.tradeSideTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tradeSideTab {
-  min-height: 48px;
-  border-radius: var(--radius-12);
-  background: var(--color-action-tertiary-bg);
-  color: var(--color-action-tertiary-text);
-  font-size: 12px;
-  cursor: pointer;
-  transition: transform var(--motion-micro) var(--ease-standard);
-}
-.tradeSideTab:hover { background: var(--color-action-tertiary-bg-hover); }
-.tradeSideTab:active { background: var(--color-action-tertiary-bg-pressed); }
-.tradeSideTab--active,
-.tradeSideTab--active:hover,
-.tradeSideTab--active:active { background: var(--color-text-primary); color: var(--color-text-inverse); }
 .tradeStake { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; color: var(--color-text-secondary); font-size: 12px; }
 .tradeStake > span:last-child { height: 52px; padding: 0 14px; display: flex; align-items: center; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); }
 .tradeStake small { color: var(--color-text-tertiary); font-size: 18px; }
@@ -3782,37 +4064,80 @@ h1, h2, h3, p { margin: 0; }
 .tradePayout strong { color: var(--color-text-accent); font-size: 20px; }
 .tradePayout small { grid-column: 1 / -1; color: var(--color-text-tertiary); font-size: 10px; }
 .tradeTicket .slipFooter { margin-top: auto; }
-.tradeRule { margin-top: 16px; display: flex; align-items: flex-start; gap: 6px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.tradeRule img { width: 13px; height: 13px; flex: none; }
 
 .matchupDetailHero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-24);
-  padding: 24px;
+  /* The plot already carries its own breathing room below the last gridline,
+     so a full 24px underneath it read as a gap rather than padding. */
+  padding: 24px 24px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   background:
-    radial-gradient(40% 17% at 10% -7%, color-mix(in srgb, var(--home-tint, #444) 38%, transparent) 0, color-mix(in srgb, var(--home-tint, #444) 15%, transparent) 32%, transparent 66%),
-    radial-gradient(40% 17% at 90% -7%, color-mix(in srgb, var(--away-tint, #444) 38%, transparent) 0, color-mix(in srgb, var(--away-tint, #444) 15%, transparent) 32%, transparent 66%),
+    radial-gradient(40% 17% at 10% -7%, color-mix(in srgb, var(--home-tint, #444) 24%, transparent) 0, color-mix(in srgb, var(--home-tint, #444) 9.6%, transparent) 32%, transparent 66%),
+    radial-gradient(40% 17% at 90% -7%, color-mix(in srgb, var(--away-tint, #444) 24%, transparent) 0, color-mix(in srgb, var(--away-tint, #444) 9.6%, transparent) 32%, transparent 66%),
     color-mix(in srgb, var(--color-surface-base) 96%, transparent);
   /* Light falls from above: the top edge is brightest, the sides quiet, and
-     the bottom edge dimmest so it doesn't read as a reflection. */
-  border: 1px solid rgba(255, 255, 255, .06);
-  border-bottom-color: rgba(255, 255, 255, .02);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .03);
+     the bottom edge dimmest so it doesn't read as a reflection. Every value
+     that carries the sheen - the tints, the edge, the inner highlight and the
+     light bar above - moves together by the same factor, so the direction of
+     the light is unchanged and only its strength drops. Dialled back 20% on
+     2026-08-06 and another 20% on top of that in the same pass. */
+  border: 1px solid rgba(255, 255, 255, .038);
+  border-bottom-color: rgba(255, 255, 255, .013);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .019);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* The angle has to be a registered <angle> or the conic gradient snaps between
+   keyframes instead of sweeping. */
+@property --hero-shimmer-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* A highlight travelling the container's edge: one conic gradient masked down to
+   the 1px ring. It is a single arc that shifts hue along its length, from one
+   club's tone through the blend into the other's, so a point on the border sees
+   the colour change as the light passes rather than watching one team's colour
+   go round. Kept faint enough to read as light moving over the border rather
+   than a lit outline.
+
+   The glow uses each club's chartColor, not its identity colour: a dark primary
+   like Baltimore's #241773 is invisible at 70% over this surface, which is what
+   made the ring look like it only carried the left team. chartColor is the same
+   lightened tone the probability chart already plots the club in. */
 .matchupDetailHero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--hero-shimmer-angle),
+    transparent 0deg,
+    color-mix(in srgb, var(--home-glow, var(--home-tint, #444)) 72%, transparent) 42deg,
+    color-mix(in srgb,
+      color-mix(in srgb, var(--home-glow, var(--home-tint, #444)) 50%, var(--away-glow, var(--away-tint, #444)))
+      72%, transparent) 92deg,
+    color-mix(in srgb, var(--away-glow, var(--away-tint, #444)) 72%, transparent) 142deg,
+    transparent 184deg,
+    transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .34;
+  animation: heroShimmer 9s linear infinite;
+}
+@keyframes heroShimmer { to { --hero-shimmer-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .matchupDetailHero::before { animation: none; }
 }
 .matchupDetailHero::after {
   content: "";
@@ -3829,7 +4154,7 @@ h1, h2, h3, p { margin: 0; }
     color-mix(in srgb, var(--home-tint, #444) 50%, var(--away-tint, #444)) 50%,
     var(--away-tint, #444) 90%,
     transparent 100%);
-  opacity: .72;
+  opacity: .46;
   filter: blur(.25px);
 }
 .matchupDetailHero > * { position: relative; z-index: 1; }
@@ -3858,12 +4183,23 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardTeam__name { min-width: 0; display: flex; align-items: center; gap: 8px; }
 .scoreboardTeam--home .scoreboardTeam__name { flex-direction: row-reverse; }
 .scoreboardTeam__possession { width: 15px; height: 15px; }
-.scoreboardTeam__copy em.scoreboardTeam__situation { color: var(--color-text-tertiary); font-size: 12px; line-height: 3px; }
+.scoreboardTeam__copy em.scoreboardTeam__situation { margin-top: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 3px; }
 .scoreboardTimeouts { display: inline-flex; align-items: center; gap: 4px; }
 .scoreboardTimeouts__bar { width: 12px; height: 3px; display: block; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
 .scoreboardTimeouts__bar--remaining { background: var(--color-text-secondary); }
 .scoreboardTeam--home .scoreboardTimeouts { justify-content: flex-end; }
-.scoreboardTeam__score { margin-left: auto; overflow: hidden; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; line-height: 1; font-weight: 500; }
+/* line-height 1.15, not 1: the box clips its overflow so a changed digit rolls
+   in rather than appearing, and at line-height 1 the clip box is the em square,
+   which is shorter than Steradian's figures - it shaved the top off every
+   score. The tick still starts 62% below, well outside the taller box. */
+/* flex: none, because the clip cuts sideways as readily as it cuts down: as a
+   shrinkable flex item the score gave width back to the team name beside it and
+   lost a digit to its own overflow.
+   line-height 1.15, not 1: the box clips its overflow so a changed digit rolls
+   in rather than appearing, and at line-height 1 the clip box is the em square,
+   which is shorter than Steradian's figures - it shaved the top off every
+   score. The tick still starts 62% below, well outside the taller box. */
+.scoreboardTeam__score { margin-left: auto; flex: none; overflow: hidden; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; line-height: 1.15; font-weight: 500; }
 /* Ticker: a fresh score rolls up into place. */
 .scoreTick { display: inline-block; animation: scoreTickIn 360ms var(--ease-standard); }
 @keyframes scoreTickIn { from { transform: translateY(62%); opacity: 0; } }
@@ -3894,7 +4230,7 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardScoreline__state small { display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
 .liveStatusDot { width: 6px; height: 6px; flex: none; display: inline-block; border-radius: var(--radius-pill); background: var(--color-live-content); }
 
-.availabilitySection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.availabilitySection { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 
 .availabilitySection__toggle {
   width: 100%;
@@ -3914,6 +4250,15 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 500;
   line-height: 26px;
 }
+.availabilitySection__toggle small,
+.availabilityLineup__label {
+  display: block;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.availabilitySection__toggle h2 + small { margin-top: 2px; }
 
 .availabilitySection__toggle p {
   margin-top: 4px;
@@ -3955,6 +4300,7 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 20px;
 }
+.availabilityLineup__label { grid-column: 1 / -1; margin-bottom: 4px; }
 
 .availabilityRow {
   min-width: 0;
@@ -3990,6 +4336,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .availabilityRow strong small { color: inherit; font: inherit; }
 
+/* The report leads the panel now, so it takes the same 16px the lineup does —
+   the rule reads the same whichever block sits first. */
 .injuryReport { margin-top: 16px; }
 .injuryReport h3 { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); font-weight: 600; line-height: 18px; }
 .injuryReport__row { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -4018,20 +4366,42 @@ h1, h2, h3, p { margin: 0; }
 /* My entries: crypto EntriesList/LiveEntryCard anatomy. Panel surface holds a
    titled head with a count badge, a list of entry cards, and a portfolio
    footnote. Each card is one head row (identity | stats) over its leg list. */
-.entriesPanel { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-24); background: var(--color-surface-raised); animation: liveEntryIn var(--motion-sheet) var(--ease-standard); }
+/* One surface, matching the slip this panel stands in for. Entries used to each
+   sit on a lighter card with its own padding, which stacked two insets and two
+   fills for a list that only needed to be divided. */
+.entriesPanel { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-24); background: var(--color-surface-base); animation: liveEntryIn var(--motion-sheet) var(--ease-standard); }
 .entriesPanel__head { display: flex; align-items: center; gap: 8px; }
 .entriesPanel__head h2 { color: var(--color-text-primary); font-size: 16px; line-height: 20px; font-weight: 600; }
-.entriesPanel__count { min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; }
-.entriesPanel__list { min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: thin; }
+/* Feathered, not cut: the list scrolls under the panel head, and a gain chip
+   sits above the top rail, so the edges need room and a soft fade. */
+.entriesPanel__list {
+  min-height: 0;
+  padding-block: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+/* The block padding is the scroll mask's fade zone, not spacing. A single entry
+   on a single market has nothing to scroll, so the card was sitting in 28px of
+   dead space to serve a fade that never ran. */
+.entriesPanel__list:has(.entryCard:only-child .entryCard__leg:only-child) {
+  padding-block: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 .entriesPanel__footnote { padding-top: 4px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.entriesPanel__footnote button { padding: 0; background: transparent; color: var(--color-text-secondary); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.entriesPanel__footnote button { padding: 0; background: transparent; color: var(--color-text-secondary); font: inherit; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
 .entriesPanel__footnote button:hover { color: var(--color-text-primary); }
 .entriesPanel__empty { padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .entriesPanel__empty strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .entriesPanel__empty p { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 
-.entryCard { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.entryCard__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.entryCard { display: flex; flex-direction: column; gap: 2px; }
+.entryCard + .entryCard { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-border-default); }
+.entryCard__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .entryCard__ident { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .entryCard__copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .entryCard__copy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -4039,20 +4409,176 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__stats { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .entryCard__statLine { display: inline-flex; align-items: center; gap: 8px; }
 .entryCard__statLine strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; }
-/* Settled outcomes stay neutral: no green win pill, no red loss pill. */
+/* A loss or void stays neutral; a win is green, per the entries panel in Figma
+   (Markets 4431:770). That supersedes the earlier blanket "settled outcomes stay
+   neutral" rule here - it was never what the design specified for a win. */
 .entryCard__pill { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; font-weight: 600; }
-.entryCard__payout { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.entryCard__pill--win { background: var(--color-brand-base); }
+.entryCard__payout { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.entryCard__payout b { color: var(--color-text-secondary); font-weight: 400; }
+/* The figure a win actually returned is the one number worth colouring. */
+.entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
+/* Box score for a settled game-outcome entry. Numeric columns are tabular so
+   the periods line up under their headings, and the team column takes the slack. */
+.linescore { width: 100%; margin: 4px 0 2px; border-collapse: collapse; font-size: 12px; line-height: 16px; }
+.linescore th,
+.linescore td { padding: 5px 0; font-weight: 400; text-align: right; }
+.linescore thead th { color: var(--color-text-tertiary); font-weight: 400; }
+.linescore th:first-child { width: 100%; color: var(--color-text-tertiary); text-align: left; }
+.linescore tbody th:first-child { overflow: hidden; color: var(--color-text-primary); text-overflow: ellipsis; white-space: nowrap; }
+.linescore tbody tr:first-child th,
+.linescore tbody tr:first-child td { border-top: 1px solid var(--divider); }
+.linescore td { min-width: 22px; padding-left: 10px; color: var(--color-text-secondary); font-feature-settings: "lnum" 1, "tnum" 1; }
+.linescore .linescore__total { color: var(--color-text-primary); font-weight: 600; }
+/* A period the game has not reached: holds the column without claiming a zero
+   was scored in it. */
+.linescore__pending { color: var(--color-text-disabled); }
+
 .entryCard__legs { display: flex; flex-direction: column; }
-.entryCard__leg { min-height: 44px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.entryCard__leg + .entryCard__leg { border-top: 1px solid var(--divider); }
+/* 6px between the mark and the copy, not 10: the mark is a circle, so its own
+   curve adds space the square-sided text does not, and at 10 the two read as
+   separate rather than as a marked line. Same figure as the row gap. */
+.entryCard__leg { min-height: 44px; padding: 4px 0 10px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+/* Unsettled legs carry no mark, so the row closes up rather than holding an
+   empty 16px column where the dot used to be. */
+.entryCard__leg--unmarked { grid-template-columns: minmax(0, 1fr) auto; }
 .entryCard__leg > .liveStatusDot { justify-self: center; }
 .entryCard__mark { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
+/* A correct leg is the Icon Library CheckCircle at 16px in accent. The ring is
+   part of the glyph so it needs no disc behind it - and background IS the paint
+   for a masked icon, so it carries the accent rather than being cleared. */
+.entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legCopy small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legResult { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-align: right; white-space: nowrap; }
+
+/* Leg progress rail, shared with the Portfolio prototype's .pm-progress: a
+   hairline track, a pill marker carrying the live value, and the gap still to
+   close. A leg in flight reads the same on both surfaces. */
+.entryCard__leg--progress { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+.entryCard__leg--progress:not(.entryCard__leg--unmarked) { grid-template-columns: 16px minmax(0, 1fr); }
+/* The gap copy sits under the rail rather than beside it: alongside, it squeezed
+   the track and the value pill collided with it on the longer strings. */
+.legProgress { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+/* The rail spans the row rather than sitting in the copy column: it is a scale
+   for the whole leg, and starting it 26px in past the mark left the track
+   reading as an indented detail of the line above it. */
+.entryCard__leg--progress > .legProgress { grid-column: 1 / -1; }
+.legProgress__track { position: relative; height: 24px; display: block; }
+.legProgress__track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: var(--radius-pill); background: var(--divider); }
+.legProgress__fill { position: absolute; left: 0; top: 10px; width: var(--progress); height: 3px; border-radius: var(--radius-pill); background: var(--color-text-secondary); animation: legProgressFill 650ms var(--ease-sheet) both; }
+/* The marker carries the live value, so it is a pill sized to its digits rather
+   than a dot. min-width keeps single digits circular. */
+.legProgress__marker {
+  position: absolute;
+  left: clamp(20px, var(--progress), calc(100% - 20px));
+  top: 0;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  transform: translateX(-50%);
+  animation: legProgressMarker 650ms var(--ease-sheet) both;
+}
+.legProgress--hit .legProgress__fill { background: var(--color-text-primary); }
+/* A hit leg is pinned at 100%, where the 20px clamp would leave a stub of empty
+   rail past the marker. Anchor it to the end instead. */
+.legProgress--hit .legProgress__marker { left: auto; right: 0; transform: none; animation: legProgressMarkerHit 650ms var(--ease-sheet) both; }
+/* A lost leg goes quiet rather than yellow. Yellow is the slip's warning tone -
+   something to act on - and a leg that has already busted is over. It sits below
+   the running fill's secondary tone so a settled loss reads as spent. */
+.legProgress--busted .legProgress__fill { background: var(--color-text-disabled); }
+.legProgress__copy { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; white-space: nowrap; transition: color var(--motion-step) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard); }
+/* The gap to the line reads louder the closer it gets: secondary while the leg
+   is a way off, primary within reach, and primary-with-weight when it is about
+   to land. Colour and weight only - the figure does not move or grow, because a
+   number that jumps size while it is counting is harder to read, not easier. */
+.legProgress--close .legProgress__copy { color: var(--color-text-primary); }
+.legProgress--imminent .legProgress__copy { color: var(--color-text-primary); font-weight: 600; }
+/* The rail's own fill brightens with it, so the whole row moves together. */
+.legProgress--close .legProgress__fill { background: color-mix(in srgb, var(--color-text-primary) 60%, var(--color-text-secondary)); }
+.legProgress--imminent .legProgress__fill { background: var(--color-text-primary); }
+/* The gain chip from the Portfolio rail: one per marker, replaced rather than
+   stacked, clearing itself after the animation. */
+.legProgress__gain {
+  position: absolute;
+  /* Below the track, not above it: rising out of the top put the chip through
+     the scroll container's clip and over the row above. */
+  bottom: calc(100% + 4px);
+  /* 44px, not the marker's 20px: this pill runs to ~88px, so half of it needs
+     to fit either side or it hangs off the end of the track. */
+  left: clamp(44px, var(--progress), calc(100% - 44px));
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-action-secondary-bg);
+  color: var(--color-action-secondary-text);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  /* 2.6s, not 1.5: a gain is the only thing that happens on a running leg, and
+     at 1.5s it was gone before you had finished reading it. The leg ticks every
+     4.2s, so the chip still clears well before the next one. */
+  animation: legProgressGain 2.6s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+@keyframes legProgressGain {
+  /* Rises from below and falls away below. Entering from above put the chip
+     4px into the marker for the first frames of every gain. Most of the run is
+     the hold - the arrival and the exit are quick, the dwell is the point. */
+  0% { opacity: 0; transform: translate(-50%, -8px); }
+  10% { opacity: 1; transform: translate(-50%, 0); }
+  82% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+/* Both numbers tick: the marker's value when it changes, and the gain's when the
+   chip arrives. Slower than the scoreboard's 360ms - the scoreboard ticks every
+   few seconds and should not draw the eye, where this is the one thing on the
+   rail worth watching. */
+.legProgress__tick { display: inline-block; animation: legValueTick 620ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes legValueTick {
+  0% { opacity: .35; transform: translateY(6px); }
+  55% { opacity: 1; transform: translateY(-1.5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+/* A leg still running breathes: the faintest white halo on the marker, enough
+   to say the number is live without competing with the scoreboard. */
+.legProgress--live .legProgress__marker {
+  animation: legProgressPulse 2.4s var(--ease-standard) infinite;
+  transition: left 620ms cubic-bezier(.22, .8, .22, 1);
+}
+@keyframes legProgressPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  45% { box-shadow: 0 0 0 4px rgba(255, 255, 255, .07); }
+}
+/* Once a leg is live the rail hands off from its entry keyframes to a
+   transition, so later values slide rather than jump. */
+.legProgress--live .legProgress__fill { transition: width 620ms cubic-bezier(.22, .8, .22, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .legProgress__gain { animation: none; opacity: 1; }
+  .legProgress--live .legProgress__marker { animation: none; }
+  .legProgress__tick { animation: none; }
+}
+@keyframes legProgressFill { from { width: 0; } to { width: var(--progress); } }
+@keyframes legProgressMarker { from { left: 20px; } to { left: clamp(20px, var(--progress), calc(100% - 20px)); } }
+@keyframes legProgressMarkerHit { from { right: calc(100% - 20px); } to { right: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .legProgress__fill, .legProgress__marker { animation: none; }
+}
 
 .sportsLiveEntry {
   min-height: 520px;
@@ -4270,6 +4796,52 @@ h1, h2, h3, p { margin: 0; }
 .phaseSpecimen__grid > article > strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
 .phaseSpecimen__grid > article > p { margin-top: 12px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .phaseSpecimen__grid > article > small { display: block; margin-top: 14px; color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
+.phaseLobbyHeaderFoundation,
+.phaseTabFoundation {
+  margin-top: 16px;
+  padding: 24px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+.phaseLobbyHeaderFoundation__head,
+.phaseTabFoundation__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.phaseLobbyHeaderFoundation__head strong,
+.phaseTabFoundation__head strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
+.phaseLobbyHeaderFoundation__head p,
+.phaseTabFoundation__head p { max-width: 640px; margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
+.phaseLobbyHeaderFoundation__head > span,
+.phaseTabFoundation__head > span { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseLobbyHeaderFoundation__previews,
+.phaseTabFoundation__previews { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.phaseLobbyHeaderFoundation__preview,
+.phaseTabFoundation__preview { min-width: 0; padding: 20px 24px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
+.phaseLobbyHeaderFoundation__label,
+.phaseTabFoundation__label { display: block; margin-bottom: 20px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; line-height: 16px; }
+.phaseLobbyHeaderFoundation__preview .lobbyIntro { max-width: none; margin: 0; }
+.phaseLobbyHeaderFoundation__action { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.phaseLobbyHeaderFoundation__action h2 { margin: 0; font-family: var(--font-brand); font-size: var(--lobby-title-font-size); font-weight: 500; line-height: var(--lobby-title-line-height); letter-spacing: var(--lobby-title-letter-spacing); }
+.phaseLobbyHeaderFoundation__action .sectionArrowLink { flex: none; }
+.phaseLobbyHeaderFoundation__spec { margin-top: 16px; padding-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--divider); }
+.phaseLobbyHeaderFoundation__spec div { min-width: 0; }
+.phaseLobbyHeaderFoundation__spec dt { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.phaseLobbyHeaderFoundation__spec dd { margin: 2px 0 0; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.phaseLobbyHeaderFoundation__preview--mobile { max-width: 390px; }
+.phaseLobbyHeaderFoundation__preview--mobile .lobbyIntro > p:last-child { font-size: 14px; line-height: 20px; }
+.phaseLobbyHeaderFoundation__preview--mobile .phaseLobbyHeaderFoundation__spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phaseTabFoundation__preview .viewTabs { width: 100%; }
+.phaseTabFoundation__preview--mobile { max-width: 390px; }
+.phaseTabFoundation__spec { margin-top: 16px; padding-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--divider); }
+.phaseTabFoundation__preview--mobile .phaseTabFoundation__spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phaseTabFoundation__spec div { min-width: 0; }
+.phaseTabFoundation__spec dt { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.phaseTabFoundation__spec dd { margin: 2px 0 0; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.phaseTabFoundation__underline { display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
+.phaseTabFoundation__underlineTab { position: relative; min-height: var(--tab-section-height); padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: color var(--motion-tab) var(--ease-standard); }
+.phaseTabFoundation__underlineTab--active { color: var(--color-text-primary); }
+.phaseTabFoundation__underlineTab--active::after { content: ""; position: absolute; right: 0; bottom: calc(-1 * var(--tab-section-indicator-height)); left: 0; height: var(--tab-section-indicator-height); border-radius: 1px; background: var(--color-text-primary); }
+.phaseTabFoundation__underline--mobile { width: 100%; gap: 0; }
+.phaseTabFoundation__underline--mobile .phaseTabFoundation__underlineTab { min-height: var(--tab-section-mobile-height); flex: 1 1 0; min-width: 0; padding: 12px 4px; text-align: center; white-space: nowrap; }
 .phaseSwatches { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .phaseSwatches i { height: 56px; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); }
 .phaseSwatches i:nth-child(1) { background: var(--color-surface-canvas); }
@@ -4298,8 +4870,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSystemButton--secondary:hover { background: var(--color-action-secondary-bg-hover); }
 .phaseSystemButton--secondary:active { background: var(--color-action-secondary-bg-pressed); }
 .phasePrimitiveRow > .phaseSystemButton--disabled:disabled { background: var(--color-action-disabled-bg); color: var(--color-text-tertiary); cursor: not-allowed; }
-.phaseTabs { padding: 4px; display: inline-flex; gap: 4px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: var(--color-surface-canvas); }
-.phaseTabs button { min-height: 38px; padding: 0 20px; border-radius: var(--radius-pill); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
+.phaseTabs { padding: var(--tab-track-inset); display: inline-flex; gap: var(--tab-track-gap); border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-canvas); }
+.phaseTabs button { min-height: var(--tab-segmented-height); padding: 0 20px; border-radius: var(--tab-track-radius); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
 .phaseTabs button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .phaseAccordion > button { width: 100%; min-height: 72px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .phaseAccordion > button img { width: 16px; height: 16px; transition: transform var(--motion-menu) var(--ease-standard); }
@@ -4388,7 +4960,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseComponentReviewLink:hover { border-color: var(--color-text-tertiary); color: var(--color-text-primary); }
 .phaseComponentReviewViewport button[aria-pressed="true"] { border-color: var(--color-surface-strong); background: var(--color-surface-strong); color: var(--color-text-primary); }
 .phaseComponentReviewLink { flex: 0 0 auto; }
-.phaseComponentMobileFrame { width: min(100%, 390px); height: clamp(520px, 65vh, 680px); margin: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-canvas); box-shadow: 0 18px 40px rgb(0 0 0 / .18); }
+.phaseComponentMobileFrame { width: min(100%, 390px); height: 844px; margin: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-canvas); box-shadow: 0 18px 40px rgb(0 0 0 / .18); }
 .phaseComponentMobileFrame iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--color-surface-canvas); }
 /* Mobile frames are a clean product preview; review-only state controls stay
    in the surrounding component browser rather than becoming phone content. */
@@ -4400,14 +4972,10 @@ h1, h2, h3, p { margin: 0; }
    second inset of its own on top of the gutter. */
 .appShell--componentReviewEmbed .page { padding: 16px; }
 .appShell--componentReviewEmbed .phaseSpecimen { width: 100%; margin: 0; }
-/* The live mobile page deliberately lets its single combo rail use the outer
-   viewport edge. A component-review frame already supplies its own boundary,
-   so that same negative rail margin would push the card outside the specimen. */
-.appShell--componentReviewEmbed .sportsHeroMain .prebuiltRail {
-  width: 100%;
-  margin: 0;
-  padding: 0 0 6px;
-}
+/* The phone frame is the viewport boundary. Let the product's rail preserve
+   its actual mobile edge treatment inside it instead of flattening it into a
+   catalog-only card width. */
+.appShell--componentReviewEmbed .phaseActualComponent--page { overflow: visible; }
 /* Catalog subpages hide the product nav, so the page top padding no longer
    needs to clear it. */
 .appShell--componentCatalog .page { padding-top: 48px; }
@@ -4586,45 +5154,35 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--event-main,
 .phaseScoreboardSpecimen { width: 100%; max-width: 848px; }
 .phaseActualComponent--slip { width: 100%; max-width: 360px; }
-.phaseActualComponent--slip .slip { height: auto; min-height: 0; max-height: none; }
+/* The specimen drops the viewport cap - a review page is not a product
+   column - but keeps the 746px the design specifies, or the card would show a
+   slip taller than the component is allowed to be. */
+.phaseActualComponent--slip .slip { height: auto; min-height: 0; max-height: 746px; }
 /* Drawer specimen: the product's own .desktopEntryDrawer, unpinned from its
    fixed viewport position so it can be reviewed inside a card. Everything that
    defines the variant — surface, blur, shadow, radius, caret — stays untouched. */
 .phaseActualComponent--slipDrawer { width: 100%; max-width: 360px; }
 .phaseActualComponent--slipDrawer .desktopEntryDrawer { position: relative; inset: auto; width: 100%; max-height: none; }
-.phaseActualComponent--slipDrawer .slip { max-height: none; }
-.phaseSlipLauncher {
-  width: 100%;
-  min-height: 64px;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 16px;
-  border: 0;
-  border-radius: var(--radius-24);
-  background: var(--surface-canvas-scrolled);
-  color: var(--color-text-primary);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  cursor: pointer;
-  text-align: left;
-}
-.phaseSlipLauncher span { font-size: 16px; font-weight: 700; }
-.phaseSlipLauncher strong { font-size: 14px; }
-.phaseSlipLauncher .libraryIcon { width: 16px; height: 16px; color: var(--color-text-tertiary); }
-.phaseSlipLauncher:hover .libraryIcon { color: var(--color-text-primary); }
+.phaseActualComponent--slipDrawer .slip { max-height: 746px; }
+.phaseActualComponent--slipDrawer .phaseSlipLauncher { position: relative; right: auto; bottom: auto; width: 100%; }
 .phaseSlipComparison { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 .phaseSlipVariants { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 16px; align-items: start; }
 .phaseSlipVariants > section { min-width: 0; }
 .phaseSlipVariants h3 { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
 .phaseSlipMobileOnly { display: none; }
+.phaseSlipMobileLabel { display: none; }
+.phaseMobileSlipLayer { position: relative; min-height: 540px; overflow: hidden; border-radius: var(--radius-24); }
+.phaseMobileSlipLayer .sheetScrim { position: absolute; inset: 0; display: block; width: 100%; background: rgb(0 0 0 / .35); }
 .phaseMobileSlipSheet {
-  position: relative;
+  position: absolute;
+  inset: auto 0 0;
   overflow: hidden;
   border-radius: var(--radius-24) var(--radius-24) 0 0;
   background: var(--surface-canvas-scrolled);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
+.phaseMobileSlipBar { position: relative; inset: auto; width: 100%; }
+  .phaseMobileSlipSheet.mobileSheet { position: absolute; inset: auto 0 0; max-height: 92dvh; }
 .phaseActualComponent--entry { width: 100%; max-width: 360px; }
 .phaseActualComponent--entry .sportsLiveEntry { min-height: 500px; }
 .sportsPortfolioSpecimen,
@@ -4671,13 +5229,42 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
-.phaseActualComponent--page { width: 100%; max-width: 1240px; overflow: hidden; }
+.phaseActualComponent--page { width: 100%; max-width: 1240px; overflow: visible; }
 /* The Streaks rail has hover/focus tooltips beneath its completed picks. Its
    catalog specimen needs the same overflow behavior as the in-context banner. */
 .phaseActualComponent--streaks { overflow: visible; position: relative; z-index: 1; }
 .phaseActualComponent--compact { width: max-content; max-width: 100%; }
 /* Matches the 360px Featured-matchups rail the card occupies in context. */
 .phaseActualComponent--compact-matchup { width: 100%; max-width: 360px; }
+/* Slip warnings catalogue. The notices size to the slip column they live in, so
+   the card holds them at that width and puts the trigger note beside them - the
+   messages are short enough that stacking notes underneath would have doubled
+   the card's height for no gain. */
+.phaseActualComponent--notices { width: 100%; max-width: 880px; display: grid; gap: 24px; }
+.noticeCatalogue { display: grid; gap: 4px; }
+.noticeCatalogue__row {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+/* The notice carries its own 12/16 margin for the slip's rhythm; inside a
+   catalogue row that margin is what separates the rows. */
+.noticeCatalogue__row .slipProviderState { width: 100%; margin: 0; }
+.noticeCatalogue__trigger { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.noticeCatalogue__trigger code {
+  padding: 1px 4px;
+  border-radius: var(--radius-4, 4px);
+  background: var(--color-surface-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .noticeCatalogue__row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .noticeCatalogue { gap: 20px; }
+}
+
 .phaseActualComponent--contest-card { width: min(100%, 612px); }
 .phaseActualComponent--contest-card-grid { width: 100%; max-width: 1240px; }
 .phaseFeaturedContestGrid {
@@ -4695,26 +5282,27 @@ h1, h2, h3, p { margin: 0; }
 .phaseStateTabs {
   max-width: 100%;
   margin-bottom: 14px;
-  padding: 4px;
+  padding: var(--tab-track-inset);
   display: inline-flex;
-  gap: 4px;
+  gap: var(--tab-track-gap);
   overflow-x: auto;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-pill);
+  border: var(--tab-track-border);
+  border-radius: var(--tab-track-radius);
   background: var(--color-surface-canvas);
 }
 .phaseStateControls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; min-width: 0; }
 .phaseStateControls .phaseStateTabs { min-width: 0; margin-bottom: 14px; flex: 0 0 auto; }
 .phaseStateControls .phaseStateTabs--variants { width: 100%; flex: 1 1 100%; }
 .phaseStateTabs button {
-  min-height: 36px;
+  min-height: var(--tab-segmented-height);
   padding: 0 14px;
   flex: 0 0 auto;
-  border-radius: var(--radius-pill);
+  border-radius: var(--tab-track-radius);
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--tab-compact-label-font-size);
+  font-weight: var(--tab-label-font-weight);
+  line-height: var(--tab-label-line-height);
   text-transform: capitalize;
   cursor: pointer;
   transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
@@ -4982,6 +5570,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseActivity { min-height: 76px; padding: 12px 16px; border-radius: var(--radius-16); background: var(--color-surface-raised); }
 
 @media (max-width: 720px) {
+  :root {
+    --lobby-intro-support-font-size: 14px;
+    --lobby-intro-support-line-height: 20px;
+  }
   .sportsDemoControls { width: min(320px, calc(100vw - 32px)); }
   .demoPhaseNotice {
     width: calc(100% - 24px);
@@ -4992,6 +5584,18 @@ h1, h2, h3, p { margin: 0; }
   .phaseSpecimen { width: calc(100% - 32px); margin-top: 32px; }
   .phaseSpecimen__grid { grid-template-columns: 1fr; }
   .phaseSpecimen__grid--components > article { min-height: 224px; padding: 20px; }
+  .phaseLobbyHeaderFoundation,
+  .phaseTabFoundation { padding: 20px; }
+  .phaseLobbyHeaderFoundation__head,
+  .phaseTabFoundation__head { display: block; }
+  .phaseLobbyHeaderFoundation__head > span,
+  .phaseTabFoundation__head > span { width: fit-content; margin-top: 12px; }
+  .phaseLobbyHeaderFoundation__previews,
+  .phaseTabFoundation__previews { grid-template-columns: 1fr; }
+  .phaseLobbyHeaderFoundation__preview,
+  .phaseTabFoundation__preview { padding: 20px 16px; }
+  .phaseLobbyHeaderFoundation__spec,
+  .phaseTabFoundation__spec { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .phaseAnalyticsLayout { grid-template-columns: 1fr; }
   .phaseAnalyticsEvent { grid-template-columns: 1fr; gap: 4px; }
   .phaseComponentTabs { top: calc(var(--nav-height-mobile) + 6px); margin-right: -16px; padding-right: 16px; }
@@ -5031,7 +5635,9 @@ h1, h2, h3, p { margin: 0; }
   .phaseActualComponent--slipDrawer { max-width: none; }
   .phaseSlipDesktopOnly { display: none; }
   .phaseSlipMobileOnly { display: block; }
-  .phaseMobileSlipLauncher { min-height: 72px; }
+  .phaseSlipDesktopLabel { display: none; }
+  .phaseSlipMobileLabel { display: inline; }
+  .phaseSlipFloating { display: none; }
   .phaseMobileSlipSheet .slip { border-radius: 0; }
   .phaseScoreboardSpecimen { padding: 16px; }
   .phasePrimitiveRow { align-items: flex-start; flex-wrap: wrap; }
@@ -5086,7 +5692,7 @@ h1, h2, h3, p { margin: 0; }
 .altLineEditor { display: grid; grid-template-columns: minmax(300px, 1.35fr) repeat(2, minmax(150px, 1fr)); align-items: start; gap: 12px; }
 /* No rule between the two editors — the panel's own gap separates them. */
 .altLineEditor + .altLineEditor { padding-top: 12px; }
-.altLineEditor__control { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.altLineEditor__control { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .altLineEditor__label { order: 2; max-width: 100%; color: var(--color-text-secondary); font-size: 12px; font-weight: 400; line-height: 16px; overflow-wrap: break-word; text-align: center; }
 .altLineStepper { order: 1; }
 .altLineEditor__label > span { color: var(--color-text-primary); }
@@ -5099,13 +5705,16 @@ h1, h2, h3, p { margin: 0; }
   .altLineEditor__tickerValue { animation: none; }
 }
 .altLineEditor__markets { display: contents; }
-.altLineStepper { min-height: 42px; padding: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; border: 0; }
+.altLineStepper { min-height: 36px; padding: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; border: 0; }
 /* Icon rather than a ‹ › glyph: a guillemet's ink sits off the box's centre, so
    centring its line box left the carets riding high against the line values.
    A masked icon centres on the box itself. */
 .altLineStepper > button { height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
 .altLineStepper > button .libraryIcon { width: 14px; height: 14px; }
-.altLineStepper > button:disabled { color: var(--color-text-disabled); cursor: default; }
+/* At either end of the rail the arrow has nothing to step to. It is hidden
+   rather than removed so the values column keeps its centred track and the
+   numbers do not jump sideways as you scrub through the lines. */
+.altLineStepper > button:disabled { visibility: hidden; }
 /* Scrubbable: drag along the rail to move the line. pan-y keeps vertical page
    scrolling available while the horizontal gesture belongs to the control. */
 .altLineStepper__values { min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(38px, 1fr)); align-items: center; touch-action: pan-y; cursor: grab; }
@@ -5114,14 +5723,16 @@ h1, h2, h3, p { margin: 0; }
 .altLineStepper__values .altLineStepper__value--active { color: var(--color-text-primary); font-size: 16px; font-weight: 700; }
 /* Buttons are keyed by value, so a number entering a slot remounts and plays
    this; ones that only change emphasis transition instead of snapping. */
+/* Colour only. Two things made this feel jerky: every value is keyed by its
+   number, so shifting the window mounts new elements that replayed an entry
+   animation, and the surviving ones transitioned font-size - which reflows the
+   whole row mid-step. The size change is instant now and nothing re-enters, so
+   stepping reads as a clean cut rather than a scramble. */
 .altLineStepper__values .altLineStepper__value {
   transition: color var(--motion-tab) var(--ease-standard),
-              font-size var(--motion-tab) var(--ease-standard),
               opacity var(--motion-tab) var(--ease-standard);
-  animation: altStepperValueIn var(--motion-tab) var(--ease-standard) both;
 }
-@keyframes altStepperValueIn { from { opacity: 0; } to { opacity: 1; } }
-.altLineEditor .marketButton { min-height: 44px; height: 44px; }
+.altLineEditor .marketButton { min-height: 52px; height: 52px; }
 @media (max-width: 900px) {
   .majorMarkets .marketTable { padding: 16px; }
   .altLinesPanel { padding: 8px 16px 16px; }
@@ -5163,8 +5774,48 @@ h1, h2, h3, p { margin: 0; }
 
 .propCategoryRail { margin: 16px 0; padding-bottom: 4px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .allPropsFilters { margin-bottom: var(--space-16); display: flex; align-items: center; gap: 16px; }
-.allPropsFilters > .propCategoryRail { flex: 1 1 auto; min-width: 0; margin: 0; padding-bottom: 0; }
+/* The rail and the surface toggle share a row, so the rail borrows the toggle's
+   shell — one pill track, 4px inset, 4px between tabs — and its chips drop their
+   individual outlines. Two controls, one language. */
+.allPropsFilters > .propCategoryRail {
+  /* Hug the chips: as a growing track it stretched to the row's slack and left
+     a wide empty tail inside the border. It still shrinks and scrolls when the
+     chips outrun the space. The slack goes to the right instead, so the surface
+     toggle sits at the row's far edge rather than trailing the filters. */
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 auto 0 0;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+}
+.allPropsFilters .propCategoryTab {
+  padding: 0 14px;
+  border: 0;
+  color: var(--text-tertiary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+.allPropsFilters .propCategoryTab:hover { background: transparent; color: var(--text-primary); }
+.allPropsFilters .propCategoryTab--active,
+.allPropsFilters .propCategoryTab--active:hover {
+  background: var(--color-surface-overlay);
+  color: var(--text-primary);
+  font-weight: 600;
+}
 .allPropsFilters > .viewTabs--surface { flex: none; }
+/* One row holds at tablet width and up. On a phone the surface toggle takes two
+   thirds of it and leaves the rail a ~110px porthole scrolling 468px of chips,
+   so the two stack and each gets the full gutter. */
+@media (max-width: 600px) {
+  .mentionCollectionCard__option:nth-child(n + 4) { display: none; }
+  .mentionCollectionCard__more--desktop { display: none; }
+  .mentionCollectionCard__more--mobile { display: inline-flex; }
+  .allPropsFilters { flex-direction: column; align-items: stretch; gap: 12px; }
+  .allPropsFilters > .viewTabs--surface { width: 100%; }
+}
 /* Title, filters and the surface control share one line. The rail takes the
    slack between them and scrolls inside itself when the filters overflow. */
 .marketListHead--filters { align-items: center; gap: 16px; }
@@ -5216,8 +5867,6 @@ h1, h2, h3, p { margin: 0; }
 .emptyPropCategory h3 { font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .emptyPropCategory p { margin-top: 7px; color: var(--color-text-tertiary); font-size: 12px; }
 
-.mobileTradeBar { display: none; }
-
 .sportsHero {
   display: grid;
   /* Matchups run slightly wider than the combo; the 16px column gap matches
@@ -5250,7 +5899,7 @@ h1, h2, h3, p { margin: 0; }
 .lobbySectionHeader,
 .marketListHead,
 .recentWins__head {
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--section-header-to-content-gap);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -5259,25 +5908,24 @@ h1, h2, h3, p { margin: 0; }
 
 .lobbySectionHeader {
   min-height: 52px;
-  margin-bottom: 16px;
 }
 
 .lobbySectionHeader h2,
 .marketListHead h2,
 .recentWins__head h2 {
   font-family: var(--font-brand);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .lobbySectionHeader p,
 .marketListHead p {
-  margin-top: 4px;
+  margin-top: var(--section-header-title-to-support-gap);
   color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--lobby-section-support-font-size);
+  line-height: var(--lobby-section-support-line-height);
 }
 
 .lobbySectionHeader > span {
@@ -5314,6 +5962,10 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
 }
+@media (max-width: 900px) {
+  .compactGame { padding: 16px; }
+}
+
 
 /* Head-to-head layout: home identity left, schedule centered, away right. */
 .compactGame__h2h {
@@ -5397,7 +6049,7 @@ h1, h2, h3, p { margin: 0; }
 @media (min-width: 901px) {
   .sportsHero .lobbySectionHeader {
     min-height: 44px;
-    margin-bottom: 12px;
+    margin-bottom: var(--section-header-to-content-gap);
   }
 
   .sportsHeroMain .prebuiltCard {
@@ -5445,13 +6097,10 @@ h1, h2, h3, p { margin: 0; }
 .recentWins {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: 0;
 }
 
-/* The shared header already has a bottom margin for grid-based sections.
-   Recent winners is a flex stack with its own 16px gap, so retaining that
-   margin doubled the breathing room before the cards on mobile. */
-.recentWins > .recentWins__head { margin-bottom: 0; }
+/* The shared header owns the full handoff to the winners grid. */
 
 .recentWins__grid {
   display: grid;
@@ -5520,7 +6169,7 @@ h1, h2, h3, p { margin: 0; }
 /* Popular players: six lines, so a wrapping grid rather than the hot-streak
    rail's horizontal scroll. Three up on desktop, two on tablet, one on phone. */
 .popularPlayers { min-width: 0; }
-.popularPlayers .recentWins__head p { margin-top: 4px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.popularPlayers .recentWins__head p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .popularPlayersGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .popularPlayerCard { min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .popularPlayerCard__head { display: flex; align-items: center; gap: 10px; }
@@ -5531,7 +6180,7 @@ h1, h2, h3, p { margin: 0; }
 .popularPlayerCard .marketButton { margin-top: auto; }
 
 .hotStreaks .recentWins__head p {
-  margin-top: 4px;
+  margin-top: var(--section-header-title-to-support-gap);
   color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 20px;
@@ -5583,14 +6232,10 @@ h1, h2, h3, p { margin: 0; }
 .sportsMarketList {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 0;
 }
 
-/* The section's flex gap owns the head-to-list spacing here; without this the
-   head's shared margin-bottom stacked on top of it. */
-.sportsMarketList .marketListHead {
-  margin-bottom: 0;
-}
+/* The shared header owns the full handoff to the market list. */
 
 .marketListHead {
   padding-bottom: 0;
@@ -5633,7 +6278,8 @@ h1, h2, h3, p { margin: 0; }
 /* On pointer devices every slip variant shares the floating drawer's quiet
    remove behavior: odds stay flush right until hover/focus reveals the X. */
 @media (hover: hover) and (pointer: fine) {
-  .slipLeg { position: relative; grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .slipLeg { position: relative; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; }
+  .tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLeg > strong { transition: transform var(--motion-micro) var(--ease-standard); }
   .slipLeg > button {
     position: absolute;
@@ -5649,12 +6295,6 @@ h1, h2, h3, p { margin: 0; }
   .slipLeg:hover > button,
   .slipLeg > button:focus-visible { opacity: 1; }
 
-  /* The floating drawer uses the larger 36px team bubble. Reserve its full
-     footprint before the pick copy so the label doesn't crowd the badge. */
-  .desktopEntryDrawer .slipLeg {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
-    column-gap: 12px;
-  }
 }
 
 /* The drawer is the panel slip on a floating surface — it no longer restyles the
@@ -5664,7 +6304,10 @@ h1, h2, h3, p { margin: 0; }
 .desktopEntryDrawer .slip {
   height: auto;
   min-height: 0;
-  max-height: calc(100vh - var(--nav-height) - 48px);
+  /* Whichever is smaller: the viewport is an environmental limit, 746px is the
+     design's. The drawer floats over the page, so without the second one a tall
+     screen would show a taller slip here than the panel allows. */
+  max-height: min(746px, calc(100vh - var(--nav-height) - 48px));
   overflow-y: auto;
   border-radius: var(--radius-24);
   background: transparent;
@@ -5728,7 +6371,10 @@ h1, h2, h3, p { margin: 0; }
 .footerHat__copy h2 {
   color: var(--color-text-primary);
   font-family: "Steradian", Inter, sans-serif;
-  font-size: clamp(24px, 2.5vw, 32px);
+  /* Flat 32px, not a viewport clamp: the pair reached 32 only above ~1280px and
+     shrank toward 24 everywhere else, so the same heading read at a different
+     size on almost every screen. */
+  font-size: 32px;
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.02em;
@@ -5877,6 +6523,11 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 900px) {
+  :root {
+    /* Mobile section headers use the compact foundation rhythm. Individual
+       lists consume this token and must not add a second top margin. */
+    --section-header-to-content-gap: var(--space-12);
+  }
   .sportsLeagueSections { gap: 32px; }
   .lobbyPage {
     padding: var(--nav-height-mobile) 16px 120px;
@@ -5921,8 +6572,6 @@ h1, h2, h3, p { margin: 0; }
     scrollbar-width: none;
   }
 
-  .lobbyIntro h2 { font-size: 22px; line-height: 30px; }
-
   .breadthHero {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -5955,6 +6604,7 @@ h1, h2, h3, p { margin: 0; }
 
   .detailLayout { display: block; }
   .detailTradeRail { display: none; }
+  .mentionEventActivityMobile { display: flex; flex-direction: column; gap: 24px; }
   .sportsDetailLayout { display: block; }
   .sportsLiveEntryMobile { display: block; }
   .sportsLiveEntryMobile .sportsLiveEntry { min-height: 0; }
@@ -5965,8 +6615,11 @@ h1, h2, h3, p { margin: 0; }
   .matchupDetail { gap: 24px; }
   .detailHeader { gap: 14px; }
   .detailHeader h2 { font-size: 32px; }
+  .detailHeader--mention h2 { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
-  .oddsLineChart { min-height: 280px; padding: 20px; }
+  /* On a phone the odds history is part of the market detail flow, not a
+     nested card: it keeps the page canvas and uses the full content width. */
+  .oddsLineChart { min-height: 0; padding: 0; border-radius: 0; background: transparent; }
   .oddsPlot { height: 170px; margin-top: 18px; }
   .sportsProbabilityChart { min-height: 280px; padding: 20px; }
   .sportsProbabilityPlot { height: 180px; margin-top: 18px; }
@@ -5989,7 +6642,7 @@ h1, h2, h3, p { margin: 0; }
   .sportsRulesSource { padding: 0; flex-direction: column; gap: 4px; }
   .sportsRulesSource strong { text-align: left; }
 
-  .matchupDetailHero { padding: 16px; gap: 8px; }
+  .matchupDetailHero { padding: 16px 16px 12px; gap: 8px; }
   .matchupScoreboard { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); }
   .matchupScoreboard--active { row-gap: 14px; }
   .scoreboardTeam { flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
@@ -6021,28 +6674,7 @@ h1, h2, h3, p { margin: 0; }
     padding-right: 16px;
   }
 
-  .mobileTradeBar {
-    position: fixed;
-    z-index: 60;
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    min-height: 64px;
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface-overlay);
-    color: var(--color-text-primary);
-    text-align: left;
-    cursor: pointer;
-  }
-  .mobileTradeBar > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .mobileTradeBar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-desktop-default-sm-font-size); }
-  .mobileTradeBar small { color: var(--color-text-tertiary); font-size: 10px; }
-  .mobileTradeBar > strong { flex: none; color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); }
+  .tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto; }
   .mobileTradeSheet { padding-top: 18px; }
   .mobileTradeSheet .tradeTicket {
     min-height: min(620px, calc(92dvh - 18px));
@@ -6077,10 +6709,13 @@ h1, h2, h3, p { margin: 0; }
      had nothing to peek at and just left the card 26px short of the content
      edge. Match the desktop rule and run it full width. */
   .sportsHeroMain .prebuiltRail {
-    width: calc(100% + 32px);
+    /* Not full bleed: the negative margin put the rail's box at 0-398 while the
+       rest of the page runs 16-414, so its 16px padding landed the single card
+       32px short of the right gutter. One card, no peek, so it just aligns. */
+    width: 100%;
     max-width: none;
-    margin: 0 -16px;
-    padding: 0 16px 6px;
+    margin: 0;
+    padding: 0 0 6px;
     grid-template-columns: minmax(0, 1fr);
     grid-auto-columns: 100%;
     overflow-x: auto;
@@ -6145,6 +6780,10 @@ h1, h2, h3, p { margin: 0; }
     max-width: none;
   }
 
+  /* 32px is the desktop size; on a 358px column both prompts wrapped to two
+     lines at it. */
+  .footerHat__copy h2 { font-size: 24px; }
+
   .footerHat__prompt { gap: 22px; }
   .footerHat__prompt button {
     width: 100%;
@@ -6197,13 +6836,27 @@ h1, h2, h3, p { margin: 0; }
    crushes the primary switcher and they have to stack; a 712px window holds
    both on one row with room to spare. */
 @media (max-width: 600px) {
-  .marketListControls { flex-direction: column; align-items: stretch; gap: 12px; }
+  /* Both controls share the row at phone width by splitting it evenly and
+     dropping to the compact 12px tab scale, rather than stacking into 120px of
+     chrome above the list. */
+  .marketListControls { gap: 8px; }
+  .marketListControls > .viewTabs { flex: 1 1 0; width: auto; min-width: 0; }
+  .marketListControls > .viewTabs .viewTab { padding: 0 6px; font-size: 12px; }
 
   /* Team chips + matchup title + date + the collapse action need ~336px in a
      328px row, so the title and the date both wrapped. Stack the action under
      the copy and each line gets the full width. Above this the card is wide
      enough to keep the action in its top corner. */
   .propSpotlight__head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  /* The identity spans the card so its arrow can sit at the right edge, centred
+     against both lines of copy instead of trailing the title. */
+  .propSpotlight__head > .propSpotlight__identity { position: relative; width: 100%; padding-right: 28px; }
+  .propSpotlight__headCopy > strong { width: 100%; }
+  .propSpotlight__headCopy > strong .libraryIcon { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+  .propSpotlight__identity:hover .libraryIcon { transform: translateY(-50%) translateX(3px); }
+  /* The action owns its whole row, so it centres rather than hanging off the
+     left edge under the copy. */
+  .propSpotlight__head > .propSpotlight__toggle { align-self: center; }
 }
 
 @media (max-width: 600px) {
@@ -6223,7 +6876,6 @@ h1, h2, h3, p { margin: 0; }
   .cryptoPastLabel--first { left: 2%; }
   .cryptoHistory__dates span:nth-child(even) { display: none; }
   .detailHeader { flex-direction: column; }
-  .detailHeader { padding-right: 44px; }
   .detailHeader > .sharePageMenu { position: absolute; top: 0; right: 0; }
   .sharePagePopover { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; padding: 6px; border-radius: var(--radius-16); }
   .sharePagePopover button { min-height: 52px; font-size: var(--type-desktop-default-md-font-size); }
@@ -6364,7 +7016,7 @@ h1, h2, h3, p { margin: 0; }
 .contestLobbySection__head {
   width: 100%;
   min-height: 32px;
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--section-header-to-content-gap);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -6376,10 +7028,10 @@ h1, h2, h3, p { margin: 0; }
   margin: 0;
   color: var(--color-text-primary);
   font-family: var(--font-brand);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .contestFeaturedVariantControl {
@@ -6428,39 +7080,39 @@ h1, h2, h3, p { margin: 0; }
 
 .contestStateTabs {
   position: relative;
-  padding: 4px;
+  padding: var(--tab-track-inset);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-control-pill);
+  gap: var(--tab-track-gap);
+  border: var(--tab-track-border);
+  border-radius: var(--tab-track-radius);
 }
 .contestStateTabs::before {
   content: "";
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
+  top: var(--tab-track-inset);
+  bottom: var(--tab-track-inset);
+  left: var(--tab-track-inset);
   width: calc((100% - 16px) / 3);
-  border-radius: var(--radius-control-pill);
+  border-radius: var(--tab-track-radius);
   background: var(--color-surface-subtle);
   transition: transform var(--motion-tab) var(--ease-standard);
 }
-.contestStateTabs--live::before { transform: translateX(calc(100% + 4px)); }
+.contestStateTabs--live::before { transform: translateX(calc(100% + var(--tab-track-gap))); }
 .contestStateTabs--settled::before { transform: translateX(calc(200% + 8px)); }
 
 .contestStateTab {
   position: relative;
   z-index: 1;
   min-width: 72px;
-  min-height: 36px;
+  min-height: var(--tab-segmented-height);
   padding: 8px 14px;
-  border-radius: var(--radius-control-pill);
+  border-radius: var(--tab-track-radius);
   background: transparent;
   color: var(--color-text-tertiary);
-  font-size: var(--type-desktop-default-sm-font-size);
-  line-height: 20px;
-  font-weight: 600;
+  font-size: var(--tab-label-font-size);
+  line-height: var(--tab-label-line-height);
+  font-weight: var(--tab-label-font-weight);
   text-transform: capitalize;
   cursor: pointer;
   transition: color var(--motion-tab) var(--ease-standard);
@@ -6698,7 +7350,7 @@ h1, h2, h3, p { margin: 0; }
 .pickBackUp { min-width: 0; }
 .pickBackUp__head {
   min-height: 48px;
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--section-header-to-content-gap);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -6706,12 +7358,12 @@ h1, h2, h3, p { margin: 0; }
 }
 .pickBackUp__head h2 {
   font-family: var(--font-brand);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
-.pickBackUp__head p { margin-top: 4px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.pickBackUp__head p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: var(--lobby-section-support-font-size); line-height: var(--lobby-section-support-line-height); }
 .pickBackUp__head .sectionArrowLink { flex: none; }
 .pickBackUp__head .sectionArrowLink:hover > span { transform: translateX(3px); }
 
@@ -6867,7 +7519,7 @@ h1, h2, h3, p { margin: 0; }
 .homeSection__head {
   width: 100%;
   min-height: 32px;
-  margin-bottom: var(--space-16);
+  margin-bottom: var(--section-header-to-content-gap);
   padding: 0;
   display: flex;
   align-items: center;
@@ -6878,10 +7530,10 @@ h1, h2, h3, p { margin: 0; }
 .homeSection__head h2,
 .homeSection__head [role="heading"] {
   font-family: "Steradian", var(--font-ui);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
 }
 
 .homeSection__head--link {
@@ -7749,7 +8401,7 @@ h1, h2, h3, p { margin: 0; }
     min-height: 40px;
     flex: 1 0 auto;
   }
-  .pickBackUp__head { min-height: 0; margin-bottom: 12px; align-items: flex-start; }
+  .pickBackUp__head { min-height: 0; margin-bottom: var(--section-header-to-content-gap); align-items: flex-start; }
   .pickBackUp__head p { max-width: 260px; }
   .pickBackUp__grid {
     --carousel-edge-feather: 40px;
@@ -7771,12 +8423,12 @@ h1, h2, h3, p { margin: 0; }
   .pickBackUpStreak { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .pickBackUpStreak__copy { display: none; }
   .contestsLobby { gap: 32px; }
-  .contestLobbySection__head { margin-bottom: 12px; }
+  .contestLobbySection__head { margin-bottom: var(--section-header-to-content-gap); }
   .contestDirectory__head { align-items: flex-start; flex-direction: column; gap: 20px; }
   .contestDirectory__head h2 {
-    font-size: 20px;
-    line-height: 20px;
-    letter-spacing: -.4px;
+    font-size: var(--lobby-title-font-size);
+    line-height: var(--lobby-title-line-height);
+    letter-spacing: var(--lobby-title-letter-spacing);
   }
   .contestStateTabs--desktop { display: none; }
   .contestStateTabs.contestStateTabs--mobile { width: 100%; display: inline-flex; }
@@ -7954,9 +8606,7 @@ h1, h2, h3, p { margin: 0; }
     align-self: center;
   }
   .contestDirectoryRow__cta { align-self: end; }
-  .homeSection__head { margin-bottom: 12px; }
-  .homeSection__head h2,
-  .homeSection__head [role="heading"] { font-size: 20px; line-height: 28px; letter-spacing: -.4px; }
+  .homeSection__head { margin-bottom: var(--section-header-to-content-gap); }
   /* One 16px inset on every side, owned by the card, so the rail ends level with
      the copy above it. The card still clips: when the run of slots is wider than
      the rail, the overflow is cut at the padding box — 16px in from the card edge
@@ -8278,20 +8928,20 @@ h1, h2, h3, p { margin: 0; }
 /* Section headers reuse the recentWins__head flex row; these sections use a
    span[role=heading] + subtitle stack rather than a bare h2. */
 .winnersSection .recentWins__head,
-.tailFadeSection .recentWins__head { align-items: flex-end; margin-bottom: var(--space-16); }
+.tailFadeSection .recentWins__head { align-items: flex-end; margin-bottom: var(--section-header-to-content-gap); }
 .winnersSection .recentWins__head [role="heading"],
 .tailFadeSection .recentWins__head [role="heading"] {
   display: block;
   font-family: var(--font-brand);
-  font-size: 24px;
+  font-size: var(--lobby-title-font-size);
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -.48px;
+  line-height: var(--lobby-title-line-height);
+  letter-spacing: var(--lobby-title-letter-spacing);
   color: var(--color-text-primary);
 }
 .winnersSection .recentWins__head p,
 .tailFadeSection .recentWins__head p {
-  margin-top: 4px;
+  margin-top: var(--section-header-title-to-support-gap);
   color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 20px;
@@ -8353,6 +9003,8 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
+.winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
+.winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
 .winnerCard__amount { display: flex; flex-direction: column; gap: 1px; }
 .winnerCard__amount strong { color: var(--color-text-accent); font-size: 16px; line-height: 20px; }
 .winnerCard__amount small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
@@ -8783,7 +9435,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ─── Settings ─── */
 .settingsPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
-.settingsContent { width: min(100%, 760px); display: flex; flex-direction: column; gap: 44px; }
+.settingsContent { width: min(100%, 760px); margin-inline: auto; display: flex; flex-direction: column; gap: 44px; }
 .settingsHeader { display: flex; flex-direction: column; gap: 8px; }
 .settingsHeader h1 { margin: 0; font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -1px; color: var(--color-text-primary); }
 .settingsHeader p, .settingsSection__heading p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
@@ -8824,7 +9476,7 @@ h1, h2, h3, p { margin: 0; }
 .settingsRowIcon--x { color: var(--color-text-primary); }
 .settingsRowIcon--x svg { width: 20px; height: 20px; }
 .settingsRowIcon--anonymous { background: var(--color-surface-subtle); color: var(--color-text-primary); }
-.settingsRowIcon--anonymous svg { width: 22px; height: 22px; }
+.settingsRowIcon--anonymous .libraryIcon { width: 24px; height: 24px; }
 .settingsRowCopy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .settingsRowCopy strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .settingsRowCopy small { color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 18px; }
@@ -8841,7 +9493,8 @@ h1, h2, h3, p { margin: 0; }
 .settingsDialog h2 { margin: 0; font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; color: var(--color-text-primary); }
 .settingsDialog > p { margin: -12px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .settingsHandleInput { display: flex; align-items: center; gap: 4px; }
-.settingsHandleInput--inline { border: 1px solid var(--color-text-primary); }
+.settingsHandleInput--inline { border: 1px solid transparent; }
+.settingsHandleInput--editing { border-color: var(--color-text-primary); }
 .settingsHandleInput > span { color: var(--color-text-secondary); }
 .settingsHandleInput input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: 400 14px/20px var(--font-ui); }
 .settingsHandleValid { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-action-primary-bg); color: var(--color-action-primary-text) !important; font-size: 12px; font-weight: 700; line-height: 1; }
@@ -8861,20 +9514,28 @@ h1, h2, h3, p { margin: 0; }
   .eventSection { display: block; }
   .matchupDetail .eventSection { display: none; }
   .matchupDetail[data-event-section="markets"] .eventSection[data-section="markets"],
-  .matchupDetail[data-event-section="props"] .eventSection[data-section="props"],
   .matchupDetail[data-event-section="chat"] .eventSection[data-section="chat"],
   .matchupDetail[data-event-section="info"] .eventSection[data-section="info"] { display: block; }
+  /* Markets and props are one tab, so the sections stack inside it. */
+  .matchupDetail[data-event-section="markets"] .eventSection[data-section="markets"] + .eventSection[data-section="markets"] { margin-top: 28px; }
   /* Chat and Rules share one grid on desktop but land in different tabs here. */
   .sportsRulesLayout { display: contents; }
 
+  /* Same glass as the nav it sits under: content scrolls through it rather than
+     behind an opaque bar, so the two read as one piece of chrome. */
   .eventSectionTabs {
     position: sticky;
     top: var(--nav-height-mobile);
     z-index: 5;
     display: block;
-    margin: -16px -16px 0;
+    /* .matchupDetail is a 24px flex stack on phones. Pull the tab row's
+       bottom edge back by 12px so every selected section begins on the
+       shared 12px mobile tab handoff. */
+    margin: -16px -16px calc(var(--tab-content-gap-mobile) - 24px);
     padding: 0 16px;
-    background: var(--color-surface-canvas);
+    background: var(--surface-canvas-scrolled);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    backdrop-filter: blur(20px) saturate(1.15);
     border-bottom: 1px solid var(--color-divider-default);
   }
   .eventSectionTabs__inner { display: flex; align-items: stretch; width: 100%; }
@@ -8882,12 +9543,12 @@ h1, h2, h3, p { margin: 0; }
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--tab-section-mobile-height);
     padding: 12px 4px;
     background: transparent;
     color: var(--color-text-secondary);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: var(--tab-label-font-size);
+    line-height: var(--tab-label-line-height);
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--motion-tab) var(--ease-standard);
@@ -8899,7 +9560,7 @@ h1, h2, h3, p { margin: 0; }
     left: 0;
     right: 0;
     bottom: -1px;
-    height: 2px;
+    height: var(--tab-section-indicator-height);
     border-radius: 1px;
     background: var(--color-action-secondary-bg);
   }
@@ -8952,7 +9613,6 @@ h1, h2, h3, p { margin: 0; }
   .menuButton,
   .globalSearchMobileTrigger,
   .globalSearchClose,
-  .sheetClose,
   .settingsCopyButton {
     width: 44px;
     min-width: 44px;
@@ -8963,7 +9623,12 @@ h1, h2, h3, p { margin: 0; }
     justify-content: center;
   }
 
-  .avatar { width: 44px; height: 44px; }
+  /* 40px, not the 44 the touch minimum would suggest: the avatar is the heaviest
+     mark in the bar - a filled disc against a wordmark and a hairline menu glyph
+     - so at 44 it read as the nav's subject. It keeps a 44px target through the
+     pseudo below rather than by being that size. */
+  .avatar { position: relative; width: 40px; height: 40px; }
+  .avatar::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; }
   .navLink,
   .drawerLink,
   .globalSearchOption,
@@ -9005,7 +9670,7 @@ h1, h2, h3, p { margin: 0; }
   .propMilestoneIdentity__copy { display: contents; }
   .propMilestoneIdentity__copy > strong,
   .propMilestoneIdentity__copy > .propMilestoneIdentity__name { grid-row: 1; grid-column: 2; align-self: center; }
-  .propMilestoneIdentity > .playerLastFive { grid-row: 1; grid-column: 3; justify-self: end; align-self: center; }
+  .propMilestoneIdentity > .playerLastFive { grid-row: 1 / span 2; grid-column: 3; justify-self: end; align-self: center; }
   .propMilestoneIdentity__copy > small { grid-row: 2; grid-column: 2 / -1; }
 
   /* A two-column head cannot hold both the title and the stats on a 288px
@@ -9108,7 +9773,7 @@ h1, h2, h3, p { margin: 0; }
 
   .viewTabs:not(.viewTabs--surface) { width: 100%; }
   .marketListControls > .viewTabs--surface { width: fit-content; }
-  .viewTab { height: 44px; }
+  .viewTab { height: var(--tab-segmented-mobile-height); }
   /* The filters header stops being a flex row here, so the control's desktop
      width:auto stretched it edge to edge. Size it to its labels instead. */
   .marketListHead--filters > .viewTabs--surface { width: fit-content; }
@@ -9165,8 +9830,7 @@ h1, h2, h3, p { margin: 0; }
     inset: -8px 0;
   }
 
-  .mobileSlipBar,
-  .mobileTradeBar {
+  .mobileSlipBar {
     left: 16px;
     right: 16px;
     bottom: max(16px, env(safe-area-inset-bottom));
@@ -9230,7 +9894,6 @@ h1, h2, h3, p { margin: 0; }
   .settingsReadout > button:not(.settingsCopyButton),
   .clearButton,
   .slipLeg > button,
-  .ticketPrediction__head button,
   .sharePageTrigger,
   .matchupBreadcrumb .backButton,
   .tradeQuickAdds button,
@@ -9282,4 +9945,169 @@ h1, h2, h3, p { margin: 0; }
   .contestDirectoryRow { column-gap: 10px; }
   .sportsDemoControls { padding: 12px; }
   .sportsDemoControls--minimized { padding: 4px 8px; }
+}
+
+/* Mobile pass. Each of these overrides a rule elsewhere in the file, so the
+   block sits at the end - several of these selectors are also set in later
+   media blocks, and at equal specificity source order is what decides. */
+@media (max-width: 900px) {
+  /* 2. The toast clears the slip bar and the thumb rather than sitting under
+     both. */
+  .slipToast { top: calc(var(--nav-height) + 12px); bottom: auto; animation-name: slipToastInTop; }
+@keyframes slipToastInTop {
+    from { opacity: 0; transform: translate(-50%, -8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* 3. O/U is two short words, so it takes only the width it needs and leaves
+     the primary switcher enough to keep "Player props" on one line. */
+  .marketListControls > .viewTabs--surface { flex: 0 0 auto; width: fit-content; min-width: max-content; }
+  .marketListControls > .viewTabs--surface .viewTab { padding: 0 8px; }
+  .marketListControls > .viewTabs:not(.viewTabs--surface) { flex: 1 1 auto; }
+  .marketListControls { gap: 8px; }
+  .marketListControls .viewTab { padding-inline: 6px; white-space: nowrap; }
+
+  /* 4 + 5. Identity reads small at 28px on a phone: matchup pairs go to 36 and
+     the single player chip on a prop row to 40. */
+  .propSpotlight__head .teamChip--sm { width: 36px; height: 36px; font-size: 12px; }
+  .propMilestoneIdentity > .teamChip--sm { width: 40px; height: 40px; font-size: 12px; }
+
+  /* 6. The whole row already opens the event. (7, the column headings, is
+     handled with the labels row further down - it also carries the kickoff.) */
+  .gameCard__morePicks { display: none; }
+
+  /* 9 + 11. The action owns its row, so it centres, and steps back to secondary
+     since the card itself is the primary target. */
+  /* Back into flow: on desktop an expanded card pins this to its bottom-right,
+     which align-self cannot move. On a phone it is the row's only element, so it
+     flows and centres. */
+  .propSpotlight:not(.propSpotlight--collapsed) .propSpotlight__toggle,
+  .propSpotlight__head > .propSpotlight__toggle {
+    position: static;
+    align-self: center;
+    color: var(--color-text-secondary);
+  }
+
+  /* 10. The action already carries its own tap height. */
+  .propSpotlight__head { padding-bottom: 4px; }
+
+  /* 12. Swipe removes a leg and the sheet closes on the scrim, so a bulk clear
+     in the header is a mis-tap waiting to happen. */
+  .slip__head .clearButton { display: none; }
+
+  /* 14. The hero is the page on mobile, not a card on it: no fill, no edge, no
+     radius, and it keeps only the page gutter. */
+  .matchupDetailHero {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .matchupDetailHero::before,
+  .matchupDetailHero::after { display: none; }
+
+  /* The column headers were the target, not the row: it also carries the
+     kickoff time and broadcaster on a lobby game card, and hiding the whole
+     thing took those with it. */
+  .marketTable__labels { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .marketTable__labels > span { display: none; }
+  .majorMarkets .marketTable__labels { display: none; }
+
+  /* The winner moved above the tabs. On a phone, keep each team paired with
+     its spread, then place the Over/Under pair together as the total row.
+     This follows the market hierarchy without making a third cramped column. */
+  .majorMarkets .marketTable {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .majorMarkets .marketRow { display: contents; }
+  .majorMarkets .marketRow > :nth-child(2) { display: none; }
+  .majorMarkets .marketRow > :nth-child(4) { grid-column: 1; grid-row: 3; }
+  .majorMarkets .marketRow + .marketRow > :nth-child(4) { grid-column: 2; }
+
+  /* A lobby card is a summary, not the market. Three price columns only fit
+     behind a 620px sideways scroll, so on a phone the card carries the winner
+     and the card itself is the way to the rest. */
+  .gameCard .marketRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gameCard .marketRow > :nth-child(n + 3) { display: none; }
+
+  /* The schedule label already owns a 44px touch target. Keeping the desktop
+     16px table inset above it made the mobile matchup cards read top-heavy,
+     so tighten the outer inset without shrinking the target itself. */
+  .gameCard .marketTable { padding-top: 8px; }
+
+  .majorMarkets .marketTable,
+  .gameCard .marketTable { min-width: 0; }
+  .majorMarkets .marketTableWrap,
+  .gameCard .marketTableWrap { overflow-x: visible; mask-image: none; }
+
+  /* The winner is the market most people came for. Above the tabs it is a plain
+     pair, sized to the page rather than to a scrolling grid column. */
+  .matchupWinnerPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .matchupWinnerPair .marketButton { min-height: 56px; }
+
+  /* The heading repeats the tab that opened the section. It stays in the tree
+     as the region's accessible name. */
+  .matchupDetail .eventChat > .marketListHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  /* Chat is the page here, not a card sitting on it. Dropping the panel also
+     drops the overflow that was clipping the GIF and emoji pickers, which is
+     why tapping either did nothing on a phone. */
+  .matchupDetail .eventChat__panel {
+    height: auto;
+    margin-top: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  .matchupDetail .eventChat__feed { max-height: 60vh; padding: 0; }
+  .matchupDetail .eventChat__composer,
+  .matchupDetail .eventChat__gate { margin-inline: 0; }
+  .matchupDetail .eventChatPicker { right: 0; }
+  .matchupDetail .eventChatPicker--emoji { left: 0; }
+
+  /* The trigger was dropped when the scoreboard compacted to one row. It is the
+     only way into the L5 record, so it comes back under the date - one small
+     line, and the popover portals out of the header either way. */
+  .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > .matchupFormStats--detail {
+    display: flex;
+    margin-top: 2px;
+  }
+
+  /* A back link needs to clear the nav rather than sit against it. */
+  .matchupDetailPage > .matchupBreadcrumb { margin-top: 8px; }
+
+  /* 24px headings are a desktop scale; on a phone the section label sits closer
+     to the rows it names. */
+  .matchupDetail .marketListHead h2,
+  .matchupDetail .lobbySectionHeader h2 { font-size: 16px; line-height: 24px; letter-spacing: -.1px; }
+
+  /* The Featured chip in the prop rail is the same six props under another
+     name, so the standalone section is one scroll of duplication. Its tab
+     wrapper goes with it, or the gap it used to fill stays behind. */
+  .matchupDetail[data-event-section="markets"] .eventSection[data-section="markets"]:has(> .keyProps) { display: none; }
+
+  /* Both series are clamped to a 20-80% band, so a 112px plot spent roughly a
+     quarter of its height on empty air above and below the lines. */
+  .matchupDetailHero > .sportsProbabilityChart .sportsProbabilityPlot { height: 88px; margin-top: 0; }
+
+  /* An event page is a destination you arrived at from somewhere - the sitemap
+     under it is for browsing surfaces. */
+  .appShell[data-event-detail="true"] .footerHat,
+  .appShell[data-event-detail="true"] .lobbyFooter { display: none; }
 }

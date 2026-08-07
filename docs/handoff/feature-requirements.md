@@ -96,11 +96,15 @@
 - Primary player-prop list uses one prop per player.
 - Player rows show name first and a `POSITION • STAT` subtitle. The jersey number is opt-in — it renders as `POSITION • #JERSEY • STAT` only while the Jersey numbers demo control is set to Show, which is not the default.
 - L5 gets a dedicated aligned column, value text before bars, animated bars, hover details, and DNP examples.
-- Lineups/injuries name real positions, not “skill lineup.” The section is omitted entirely when neither club has an availability report — a control that only ever opens onto “posts closer to kickoff” is not worth the row. Where one club has posted, the section stands and the other tab carries the pending copy.
+- Lineups/injuries name real positions, not “skill lineup.” The section is omitted entirely when neither club has an availability report — a control that only ever opens onto “posts closer to kickoff” is not worth the row. Where one club has posted, the section stands and the other tab carries the pending copy. The closed accordion is the heading alone; whether a lineup is projected or confirmed is stated on the list once opened, where it attaches to something.
+- Win-probability endpoints carry a slowly breathing ring so a market still moving reads as live. Only the ring changes — the series holds still, or the chart becomes an aquarium — and every plot reserves the ring's fully swollen reach so it never clips against the canvas edge. Series are offset from each other so a multi-line market pulses as a loose wave rather than strobing as one block. Reduced motion draws one static frame.
 - Accordions use controlled expansion/collapse motion and consistent section spacing.
 - Hide event-page combos for initial launch.
-- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Props, Chat, Info** before kickoff, and **Entry, Chat, Info** once the game is live or final. The tab row sticks under the nav; the scoreboard hero stays above it because it is the page's identity, not one of its sections. Desktop keeps the single scroll.
-- The event page carries a **Chat** section per matchup: a message feed with reply and reaction controls and a pinned composer supporting emoji and GIFs. Logged-out visitors see the feed behind a sign-in gate rather than a composer.
+- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Info, Chat** before kickoff, and **Entry, Info, Chat** once the game is live or final. Game markets and player props share the Markets tab — both are things to pick, and the prop category rail already sorts them. Chat is last. The tab row sticks under the nav with the same frosted treatment as the nav itself; the scoreboard hero stays above it because it is the page's identity, not one of its sections. Desktop keeps the single scroll.
+- On mobile the winner market is lifted out of the market table and rendered as a side-by-side pair between the probability chart and the tab row, so the market most entries start from is reachable without a horizontal scroll. The table keeps spread and total. Desktop keeps all three columns in place.
+- On mobile the standalone Key player props section is suppressed: the All props **Featured** category is the same list, and rendering both is one screen of duplication. Desktop keeps both.
+- The event page carries a **Chat** section per matchup: a message feed with reply and reaction controls and a pinned composer supporting emoji and GIFs. Logged-out visitors see the feed behind a sign-in gate rather than a composer. On mobile the chat has no panel container of its own — it sits directly on the page, which is also what lets the emoji and GIF pickers open without being clipped.
+- Event pages do not render the footer hat or site footer on mobile.
 - Player props expose a **Milestones / O-U** surface toggle that sets the treatment for every row in the list at once, rather than a control on each row. Milestones is the default.
 - Launch each league as a complete vertical slice: Markets filter and league discovery, event routes, and compatible slip support arrive together.
 
@@ -116,6 +120,8 @@
 - Do not fork combo-card markup or introduce a Markets-specific full-width CTA, proof row, typography scale, spacing model, or interaction treatment.
 - Recent Winners launches before Search; Markets contains market winners only.
 - Keep topic icons consistent with the Search topic icon system.
+- On mobile the matchup market card carries the **winner only**. Three price columns need a 620px floor, which put the card behind a sideways scroll and a feathered edge; two columns fit the page. Spread, total and everything else are one tap away on the event page, which the whole card already opens. Desktop keeps all three columns and their headings.
+- The card's kickoff time and broadcaster share a row with those column headings. Hiding the headings on mobile must not take the kickoff with them.
 
 ## Mention and Novel/Culture markets
 
@@ -126,6 +132,9 @@
 - Use specific event, person, location, topic, and timing copy; avoid vague titles.
 - Mention-specific imagery, thresholds, settlement, related markets, Portfolio rows, and winner content remain hidden before Phase 4. Mention Search results remain hidden until Search launches.
 - Normalize detail breadcrumbs, share placement, chart treatment, and slip with sports detail patterns.
+- Mention detail follows the shared lifecycle contract. Before the call, outcomes are selectable into the slip. Once live, outcome controls lock, the slip is replaced by submitted entries and event chat, and a pending selection is never represented as an entry. Once settled, the same rail resolves those submitted entries as won or lost from the declared market result — never by inferring an outcome from the displayed odds.
+- The mobile Mention detail title is 24px. The odds chart is edge-to-edge within its content flow: it has no added background colour or inset padding. Do not add lifecycle/status chips to the detail; use concise inline call status instead.
+- In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. Hide **Add more selections** when every outcome on the current page is already selected, and omit the selection-list hairline when there is only one pick.
 
 ## Search
 
@@ -159,15 +168,20 @@
 - Establish shared row density, details, sticky summary, terminology, and active/live/resolved presentation with NFL in Phase 3, then reuse it for every later market type.
 - Support active and resolved states for every market type.
 - Show live numerical progress and resolved values in details.
-- Use “Combo,” never “SGP.”
+- Use “Combo,” never “SGP.” Say **pick**, never **leg**, in anything a customer reads.
 - Maintain a consistent sticky-header and summary layout.
+- A resolved detail panel drops any metric that carries no information. A single-pick entry has no `Picks` column — `1 / 1` only says the one pick is the whole entry, which the row below already shows, while a combo's `2 / 3` is the result. `Returned` is dropped when it is zero: nothing came back and the outcome says so, where a push or a void returns real money and keeps it. Both are filtered by rule, not per fixture.
+- The fourth metric on a resolved sports entry is the settled date, not a restatement of the final number; the progress rail already carries the number.
+- A settled entry that took a **core market** — winner, spread or game total — carries a box score in its detail panel, since all three settle on the same number and the panel should show how it was reached. A player prop does not qualify, and neither does a cross-game combo, which has no single game to score.
+- A busted under pins its rail marker to the end of the track, as a hit does. Leaving the marker short implies there is track still to run when the leg is already over.
 
 ## Settings
 
 **Change type:** UI refresh of an existing route.
 
 - Apply current design-system layout, surface, typography, field, toggle, and button patterns.
-- Move X account linking higher.
+- Put X account linking inside the Profile card. Its value proposition is claiming the X handle and using the linked account's profile picture across Longshot.
+- The linked state shows the handle and custom X profile picture in Settings and the account avatar. There is no unlink control in this prototype.
 - Preserve existing profile, account, notification, and immutable-field behavior.
 - Do not merge the account-panel invite-count work into the Settings refresh.
 - Treat Settings as non-blocking work that can be picked up whenever after Phase 0; Phase 7 is its cumulative-demo position.
