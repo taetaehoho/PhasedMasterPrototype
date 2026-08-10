@@ -116,7 +116,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
 - Live headers show inline score and hide the Matchup stats trigger.
-- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; settlement pending keeps a Final game Active; stat correction identifies official review; no contest closes the game and refunds; forfeit is `Final • Forfeit`; postponed and canceled retain their existing neutral status treatment.
+- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; settlement pending keeps a Final game Active; stat correction identifies official review; no contest closes the game and refunds; forfeit shows `Final` as the primary state with `Forfeit` underneath; postponed and canceled retain their existing neutral status treatment.
 - Portfolio must mirror the event state and explain the consequence. Delayed, suspended, rescheduled, and settlement-pending remain Active. The rescheduled demo explicitly carries picks to the new start. Stat corrections show the official value and whether an entry was recalculated. Canceled/no-contest picks are voided and the full stake is `Returned`. Forfeit settlement is market-specific: the demo winner market settles on the official forfeit result while spreads, totals, and player-stat markets void unless explicit rules say otherwise.
 - Use weather only for outdoor sports; remove the bullet between temperature and weather icon.
 - Use team colors for event market selections.
@@ -261,6 +261,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Render one shared implementation on Home and Markets; do not fork the cards by destination.
 - Show settled market wins only, with a concrete market, outcome, amount/multiplier context and a route back to the launched market or matchup.
 - Support single-market and combo winner cards across Sports, Mentions, and Crypto. Contest winners stay in Contest surfaces and never enter this module.
+- Crypto winner cards must use the Crypto product’s timed-window selection model: one asset or the complete BTC + ETH + SOL set per window, Up/Down direction chips, and the associated time range. Do not translate Crypto into generic price-target picks.
 - Filter content to the leagues and taxonomies launched in the selected cumulative phase; NBA cannot appear before Phase 10 and Culture cannot appear before Phase 11.
 - Before Social launches in Phase 9, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.

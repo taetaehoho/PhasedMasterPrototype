@@ -93,7 +93,7 @@ as a single scroll with the slip or event activity in its own column.
 | Logged in | Final, awaiting settlement | Placed | Final score; `Settlement pending` | Closed | Entry remains Active until official settlement |
 | Logged in | Stat correction | Placed | Corrected official score/stat | No new market action | Affected entry recalculated with explanation |
 | Logged in | No contest | Placed | `No contest` | Closed | Pick void; full stake returned |
-| Logged in | Forfeit | Placed | `Final • Forfeit` | Closed | Market-specific rule shown; never infer normal-final settlement |
+| Logged in | Forfeit | Placed | `Final`, with `Forfeit` underneath | Closed | Market-specific rule shown; never infer normal-final settlement |
 
 ## Earnings-call Mention event state matrix
 

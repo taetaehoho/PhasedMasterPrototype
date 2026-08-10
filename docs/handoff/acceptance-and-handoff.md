@@ -152,6 +152,7 @@ broadcasts move to Phase 11.
 - Markets and Home reuse one shared winner-card presentation and show market winners only; contest winners remain excluded.
 - Before Phase 9, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 10.
 - Cards cover single, combo, numerical-prop, Crypto, and other launched market outcomes without exposing a later-phase taxonomy.
+- The full-entry winner modal is independently reviewable in Components with Sports, Mentions, and Crypto fixtures; it reuses the shipping modal opened from the cards.
 - Cards have no internal hairline dividers, use normalized surface tokens, and preserve readable payout hierarchy at mobile widths.
 - Any copy action uses the filled copy icon, exposes an accessible label, and confirms success without shifting the card layout.
 - The section and its leaderboard destination remain fully operable by pointer, keyboard, and touch before Search or Community Picks exists.

@@ -84,6 +84,7 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 6 \| Matchup discovery card \|/m);
   assert.match(docs.componentIndex, /^\| 6 \| Combo winner card \|.*Sports, Mentions and Crypto subfilters/m);
   assert.match(docs.componentIndex, /^\| 6 \| Single winner card \|.*Sports, Mentions and Crypto subfilters/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Winner detail modal \|.*Sports, Mentions and Crypto subfilters/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);

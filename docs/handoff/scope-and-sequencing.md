@@ -111,7 +111,7 @@ from the lobby.
 - In the all-Markets view, place up to two live Mention cards in the rail beside the crypto chart. Only third-and-later cards appear below as overflow; with no live Mention cards, the chart uses the full row.
 - Markets shows market winners only; no contest winners.
 - Remove card hairlines, normalize surfaces, and support single, combo, and numerical-result disclosure.
-- `6.a Components`: matchup discovery plus single-market and multi-pick winner cards, each with Sports, Mentions, and Crypto subfilters using the same shared renderer.
+- `6.a Components`: matchup discovery, single-market and multi-pick winner cards, and the full-entry winner modal, each with Sports, Mentions, and Crypto subfilters using the same shared renderers.
 - `6.b In context`: Recent Winners on Markets and Home.
 
 ### Phase 7 — Settings UI refresh (Can pick up whenever)

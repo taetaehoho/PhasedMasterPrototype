@@ -7,6 +7,7 @@ import CryptoMarketExperience from "./crypto/full/App.jsx";
 import CryptoEntriesList from "./crypto/full/components/EntriesList.jsx";
 import CryptoWindowGroup from "./crypto/full/components/WindowGroup.jsx";
 import CryptoWindowSummary from "./crypto/full/components/WindowSummary.jsx";
+import { ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED } from "./crypto/full/data/chat.js";
 import cryptoCaretDown from "./crypto/full/assets/icons/CaretDown.svg";
 import cryptoCoinsIcon from "./crypto/full/assets/icons/CoinsBonus.svg";
 import cryptoGearIcon from "./crypto/full/assets/icons/GearSix.svg";
@@ -6230,8 +6231,10 @@ function Reactions({ initial }: { initial: ReactionState[] }) {
   );
 }
 
+type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" | "sol", "up" | "down">> };
+
 type Winner =
-  | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; stake: number; payout: number }
+  | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
   | { kind: "contest"; handle: string; when: string; contest: string; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
@@ -8556,7 +8559,7 @@ function sportsScoreboardPresentation(game: Game, gameState: SportsDemoGameState
   if (gameState === "suspended") return { running: false, status: "Game suspended", period: live.period, context: `${live.clock} · Existing entries remain active` };
   if (gameState === "settlement-pending") return { running: false, status: "Final", context: "Settlement pending" };
   if (gameState === "stat-correction") return { running: false, status: "Final", context: "Official stats corrected" };
-  if (gameState === "forfeit") return { running: false, status: "Final • Forfeit", context: "Settlement follows published rules" };
+  if (gameState === "forfeit") return { running: false, status: "Final", context: "Forfeit" };
   return { running: false, status: "Final" };
 }
 
@@ -8894,7 +8897,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isDelayed ? "New start time pending" : isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected picks will be refunded" : "";
   const activeStatus = presentation.status;
-  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isSettlementPending ? "Settlement pending" : isStatCorrection ? "Official stats corrected" : "";
+  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isSettlementPending ? "Settlement pending" : isStatCorrection ? "Official stats corrected" : isForfeit ? "Forfeit" : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
 
   return (
@@ -8917,9 +8920,9 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
         {presentation.period && <span className="scoreboardCenter__state">{presentation.period}</span>}
         {/* Suspended already carries the clock in presentation.context and the
             period immediately above it. Rendering activeDetail here repeated
-            both values; keep this extra line for the two settled-score states
-            whose detail is not otherwise visible. */}
-        {(isSettlementPending || isStatCorrection) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+            both values; keep this extra line for settled-score states whose
+            detail is not otherwise visible. */}
+        {(isSettlementPending || isStatCorrection || isForfeit) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
@@ -12439,29 +12442,33 @@ const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   payout: 27,
 };
 
+function cryptoActivityWindows(id: string): CryptoWinnerWindow[] {
+  const activity = CRYPTO_ACTIVITY_SEED.find((item) => item.id === id);
+  return (activity?.parlay?.windows ?? []) as CryptoWinnerWindow[];
+}
+
 const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
   when: "Aug 9, 2026",
-  marketId: "crypto-btc-targets",
-  result: "Bitcoin above $70,000",
-  stake: 15,
-  payout: 31,
+  result: "BTC price up",
+  cryptoWindows: cryptoActivityWindows("a2"),
+  stake: 10,
+  payout: 15,
 };
 
 const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
   when: "Aug 8, 2026",
-  marketId: "crypto-btc-targets",
-  result: "4-pick crypto combo",
-  picks: ["BTC • Price up", "ETH • Price up", "SOL • Price down", "BTC • Above $70,000"],
-  stake: 10,
-  payout: 86,
+  result: "3-window crypto combo",
+  cryptoWindows: cryptoActivityWindows("a3"),
+  stake: 76,
+  payout: 2910,
 };
 
-function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "single"; category: WinnerCategoryReview }) {
-  const winner = category === "sports"
+function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" | "single") {
+  return category === "sports"
     ? RECENT_WINNERS.find(
       (item): item is MarketWinner => item.kind === "market" && GAMES.find((game) => game.id === item.gameId)?.league === "NFL" && (variant === "combo" ? Boolean(item.picks?.length) : !item.picks?.length),
     )
@@ -12472,8 +12479,22 @@ function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "si
       : variant === "combo"
         ? PHASE_CRYPTO_COMBO_WINNER
         : PHASE_CRYPTO_SINGLE_WINNER;
+}
+
+function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "single"; category: WinnerCategoryReview }) {
+  const winner = phaseWinnerForReview(category, variant);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
+}
+
+function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
+  const [open, setOpen] = useState(true);
+  const winner = phaseWinnerForReview(category, "combo");
+  if (!winner) return null;
+  return <div className="phaseActualComponent phaseActualComponent--winner-modal">
+    <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
+    {open && <WinnerEntryModal winner={winner} games={GAMES} onClose={() => setOpen(false)} />}
+  </div>;
 }
 
 function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
@@ -12694,6 +12715,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Matchup discovery card", <PhaseHomeMatchupSpecimen />, "The exact league-preview matchup card that first surfaces on the combined Markets lobby in this phase, with unselected and selected market states.")}
     {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, and Crypto fixtures.")}
     {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, and Crypto fixtures.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened from winner cards, with Sports, Mentions, and Crypto fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -12799,7 +12821,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 6 && (componentLabel === "combo winner card" || componentLabel === "single winner card");
+  const isWinnerCardReview = phase === 6 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -13100,6 +13122,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result;
+  const cryptoWindows = winner.cryptoWindows ?? [];
   return (
     <article
       className={onOpen ? "winnerCard winnerCard--interactive" : "winnerCard"}
@@ -13125,7 +13148,11 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       </div>
       <div className="winnerCard__what">
         <strong>{context}</strong>
-        <WinnerPickChips picks={winner.picks} fallback={winner.result} />
+        {cryptoWindows.length > 0 ? (
+          <div className="winnerCard__cryptoWindows">
+            {cryptoWindows.map((window) => <CryptoWindowSummary key={window.label} title={window.label} selections={window.picks} />)}
+          </div>
+        ) : <WinnerPickChips picks={winner.picks} fallback={winner.result} />}
       </div>
     </article>
   );

@@ -5521,7 +5521,7 @@ h1, h2, h3, p { margin: 0; }
   border-top: 0;
 }
 .entriesScenarioSurface--mobile > .entriesPanel .entryCard__head { align-items: flex-start; }
-.entriesScenarioSurface--mobile > .entriesPanel .entryCard__ident { gap: 8px; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__ident { align-self: center; gap: 8px; }
 .entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg {
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: start;
@@ -6426,6 +6426,11 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--advanced-search { width: 100%; max-width: 848px; }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
+.phaseActualComponent--winner-modal { width: 100%; min-height: 220px; display: grid; place-items: center; }
+/* The component catalogue's sticky tab rail sits above ordinary page content.
+   An overlay specimen still has to cover that documentation chrome exactly as
+   it covers product navigation in context. */
+.phaseActualComponent--winner-modal .dialogLayer { z-index: 220; }
 .phaseActualComponent--pickup-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--pickup-card > .pickupCard { width: 100%; }
 .pickupCard--loggedOut { justify-content: center; cursor: default; }
@@ -10505,6 +10510,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.winnerCard__cryptoWindows { min-width: 0; margin-top: 4px; display: grid; gap: 8px; }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
 .winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
@@ -11634,12 +11640,12 @@ h1, h2, h3, p { margin: 0; }
   .propMilestoneIdentity > .playerLastFive { grid-row: 1 / span 2; grid-column: 3; justify-self: end; align-self: center; }
   .propMilestoneIdentity__copy > small { grid-row: 2; grid-column: 2 / -1; }
 
-  /* The stats belong in the top-right corner, on the title's own line. This
-     head used to stack into two rows on a phone, sized against the 288px
-     desktop rail card — but that rail is hidden here, and the mobile Entries
-     tab is full-bleed, so the row fits. Align to the top so the multiplier
-     sits level with the title rather than centred against its subtitle. */
+  /* The stats belong in the top-right corner, on the title's own line. Keep
+     that stack pinned to the top, while centring a shorter left-side market
+     label against its multiplier and payout pair. Two-line labels retain the
+     same height as the stats and therefore do not shift. */
   .entryCard__head { align-items: flex-start; }
+  .entryCard__ident { align-self: center; }
   /* The mobile Entries tab and event rail already establish this content as
      the user's entries. Repeating "My entries" inside the card spends a full
      row without adding context; the section keeps its aria-label. */

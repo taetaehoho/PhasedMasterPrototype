@@ -501,6 +501,13 @@ test("mobile entries panels omit the redundant visible heading", async () => {
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard \+ \.entryCard \{ margin-top: 0; padding-top: 20px; border-top: 0; \}/);
 });
 
+test("mobile entry headers vertically center a short market label beside the stats stack", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.entriesScenarioSurface--mobile > \.entriesPanel \.entryCard__ident \{ align-self: center; gap: 8px; \}/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard__head \{ align-items: flex-start; \}[\s\S]*?\.entryCard__ident \{ align-self: center; \}/);
+});
+
 test("sports slips compact anytime-touchdown detail without truncating the player", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const compactDetail = sliceBetween(page, "function slipLegDetail", "function TeamChip");
@@ -860,16 +867,26 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 5 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
+  const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
   assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSix, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen key=\{winnerCategoryReview\.key\} category=\{winnerCategoryReview\.key\}/);
   assert.doesNotMatch(phaseSix, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
-  assert.match(winnerSpecimens, /marketId: "crypto-btc-targets"/);
+  assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
+  assert.match(winnerSpecimens, /result: "BTC price up"/);
+  assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
+  assert.match(winnerSpecimens, /cryptoActivityWindows\("a2"\)/);
+  assert.match(winnerSpecimens, /cryptoActivityWindows\("a3"\)/);
+  assert.doesNotMatch(winnerSpecimens, /Bitcoin above|crypto-btc-targets/, "Crypto winner fixtures must not be translated into price-target markets");
   assert.match(winnerSpecimens, /category === "mentions"/);
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
+  assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
+  assert.match(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must reuse the timed-window selection renderer");
   assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
   assert.match(componentBrowser, /aria-label="Winner market type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
+  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
   assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
@@ -1322,7 +1339,7 @@ test("suspended scoreboards show period and clock once with a clear score lane",
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
 
   assert.match(presentation, /gameState === "suspended"[^\n]*status: "Game suspended", period: live\.period, context: `\$\{live\.clock\} · Existing entries remain active`/);
-  assert.match(scoreboard, /\{\(isSettlementPending \|\| isStatCorrection\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
+  assert.match(scoreboard, /\{\(isSettlementPending \|\| isStatCorrection \|\| isForfeit\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{\(isSuspended \|\| isSettlementPending \|\| isStatCorrection\) && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}\s*\}/);
 });
@@ -1343,7 +1360,10 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
   assert.match(presentation, /Settlement pending/);
   assert.match(presentation, /Official stats corrected/);
   assert.match(page, /No contest/);
-  assert.match(presentation, /Final • Forfeit/);
+  assert.match(presentation, /gameState === "forfeit"[^\n]*status: "Final", context: "Forfeit"/);
+  assert.doesNotMatch(presentation, /status: "Final • Forfeit"/);
+  assert.match(scoreboard, /isForfeit \? "Forfeit" : ""/);
+  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
   assert.match(page, /Affected picks will be refunded/);
   assert.doesNotMatch(scoreboard, /isUnavailable\s*&&\s*<SportsProbabilityChart/);
   assert.match(portfolioStates, /key: "phi-ml-postponed", label: "Postponed"/);

@@ -85,6 +85,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns one shared winner implementation used on both Home and Markets.
 - Contains settled market winners only. Contest winners remain in Contest surfaces.
+- Documents the shared full-entry winner modal alongside the single and combo winner cards.
 - Before Phase 9 it is browse-only and has no follow controls or public-profile destination.
 
 ### Phase 7 — Settings
