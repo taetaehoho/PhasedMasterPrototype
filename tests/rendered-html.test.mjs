@@ -654,7 +654,8 @@ test("mobile entry headers vertically center a short market label beside the sta
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(css, /\.entriesScenarioSurface--mobile > \.entriesPanel \.entryCard__ident \{ align-self: center; gap: 8px; \}/);
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard__head \{ align-items: flex-start; \}[\s\S]*?\.entryCard__ident \{ align-self: center; \}/);
+  assert.match(css, /\.entriesScenarioSurface--mobile > \.entriesPanel \.entryCard__copy \{ align-self: center; \}/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard__head \{ align-items: flex-start; \}[\s\S]*?\.entryCard__ident,\s*\.entryCard__head > \.entryCard__copy \{ align-self: center; \}/);
 });
 
 test("sports slips compact anytime-touchdown detail without truncating the player", async () => {
@@ -3044,7 +3045,16 @@ test("single Mention entry cards fold their result into the header without repea
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
 });
 
-test("mobile entry results center beside two-line Mention legs", async () => {
+test("multi-term Mention entry rows keep the selected side on the phrase line", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const card = sliceTopLevelFunction(page, "MentionEntryCard");
+
+  assert.match(card, /<strong>\{contract\.label\}<span className="entryCard__legChoice"> • \{selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/strong>/);
+  assert.match(css, /\.entryCard__legChoice \{ color: var\(--color-text-secondary\); font-weight: 400; \}/);
+});
+
+test("mobile entry results center beside two-line legs", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.equal((css.match(/entryCard__legResult \{ grid-row: 1 \/ 3; grid-column: 3; align-self: center; \}/g) ?? []).length, 2);

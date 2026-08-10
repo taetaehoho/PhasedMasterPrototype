@@ -8721,7 +8721,7 @@ function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entr
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = settled ? mentionPhraseFact(contract) : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null;
-        return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span>{result && <span className="entryCard__legResult">{result}</span>}</div>;
+        return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className="entryCard__legResult">{result}</span>}</div>;
       })}</div>}
     </article>
   );
