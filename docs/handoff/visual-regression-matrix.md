@@ -33,6 +33,13 @@ At minimum, every phase includes:
 
 ## Shared scenario baselines
 
+### Product header
+
+- At 1440px, capture signed-in product context in Phases 1, 3, 4, 5, and 6. Every capture keeps one flat row in the exact order **Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard**, with no Markets parent, NFL/Sports item, separator, second tier, wrapping, collision, or horizontal overflow.
+- Phase 1 proves Home, Mentions, and Culture are visibly disabled; Phase 3 proves Mentions is enabled while Home and Culture remain disabled; Phase 4 proves Culture is enabled while Home remains disabled; Phase 6 proves every listed destination is enabled and Home is active by default.
+- Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
+- Phase 7 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns, and its inline category group plus hairline behave as documented through Phase 11.
+
 ### Slip scenarios
 
 - Consolidated `#slip-scenarios` workspace with Sports, Mentions, Culture, and Crypto selected in turn; each capture shows four tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.

@@ -7,14 +7,16 @@
 - Keep Contests as the default landing page until Home Lobby launches in Phase 6.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- Hide Home until Phase 6. At launch, place Home first in the product-navigation order and make it the default route.
+- In signed-in product context for Phases 1–6, keep one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home visible but disabled before Phase 6. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 6, enable Home and make it the default route.
+- At Phase 7, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Navigation destinations and footer links must not lead to unavailable routes. Footer topic links are gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 5 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability-gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 5 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
 
 ## Contest lobby
 
@@ -178,7 +180,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - The embedded live audio is a first-class Phase 3 component. It is one Mute/Unmute button carrying the `SpeakerHigh`/`SpeakerSlash` marks, an elapsed-call timer, and a waveform that animates while unmuted and sits flat while muted. It starts muted and replaces the odds chart while the call is live. The waveform is neutral, not red. Transcript text remains deferred.
 - While live, the header shows nothing between the title and the audio panel: no status line (the panel carries the live mark) and no description (pre-call framing such as "Expect discussion of…" has expired once the call starts).
 - Once the call ends, both Closed and Resolved headers replace the scheduled time, prospective description, and lifecycle prose with one factual metadata line: `{call date} • {call duration}` (for example, `Aug 11, 2026 • 58 min`). Verification and settlement belong in the outcome and entry surfaces, not in the event header.
-- Mention outcome rows change form with the call lifecycle (revised 2026-08-10). Scheduled rows expose selectable Yes/No outcomes. Live rows carry no selector at all: the row becomes term, a compact 160px probability sparkline, current percentage, and a neutral `Mentioned` chip once the term lands. Closed rows replace odds and offer controls with one `Reviewing results` status while the call-level result set is certified; this conservative market-row treatment does not erase phrase facts already verified in a submitted entry, where only an ambiguous phrase says `Under review`. Resolved rows become factual result rows with one `Mentioned` or `Not mentioned` result—never two disabled controls and never `Won` / `Lost`. Submitted entries retain `Won` / `Lost` only at the entry-summary and payout level, while every settled phrase leg reports its actual mentioned/not-mentioned result. Resolution always comes from the declared market result—never from the displayed odds.
+- Mention outcome rows change form with the call lifecycle (revised 2026-08-10). Scheduled rows expose selectable Yes/No outcomes. Live rows carry no selector at all: the row becomes term, a compact 160px probability sparkline, current percentage, and a neutral `Mentioned` chip once the term lands. Closed rows retain those live-confirmed `Mentioned` facts and show `Reviewing results` only for phrases that still need certification. Submitted entries use the same evidence, so a known mismatch can lose early and an entry whose every selection is already decided can win before the remaining call results finish certification. Resolved rows become factual result rows with one `Mentioned` or `Not mentioned` result—never two disabled controls and never `Won` / `Lost`. Submitted entries retain `Won` / `Lost` only at the entry-summary and payout level, while every settled phrase leg reports its actual mentioned/not-mentioned result. Resolution always comes from the declared market result—never from the displayed odds.
 - Phase 3 component review exposes the complete outcome-row matrix: live/not mentioned yet, live/mentioned, resolved/not mentioned, and resolved/mentioned. These are outcome variants beneath the lifecycle control, not additional market lifecycles.
 - Earnings-call probability history is a scheduled-state aid only. Live replaces it with the live audio surface; Closed and Resolved remove the prediction chart and prioritize verification, settlement, entries, and chat.
 - The mobile Mention detail title is 24px. The odds chart is edge-to-edge within its content flow: it has no added background colour or inset padding. Do not add lifecycle/status chips to the detail; use concise inline call status instead.
@@ -268,7 +270,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 **Change type:** net-new route at Phase 6.
 
-- Home must not appear in navigation or become the default before Phase 6.
+- Home appears first in the Phase 1–6 flat desktop shell but stays disabled before Phase 6. Its route, modules, and default-route behavior remain unavailable until Phase 6.
 - Core launch modules include contests, sports, markets, Crypto, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.

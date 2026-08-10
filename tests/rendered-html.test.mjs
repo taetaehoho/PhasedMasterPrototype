@@ -128,7 +128,8 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(sharedSelector, /LibraryIcon name="LockSimple"/);
   assert.match(propSelector, /<OutcomeSelectorButton/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "closed"/);
-  assert.match(mentionSelector, /Reviewing results/);
+  assert.match(mentionSelector, /const result = said \? "Mentioned" : "Reviewing results"/);
+  assert.match(mentionSelector, /className=\{said \? "marketResolution" : "marketResolution marketResolution--pending"\}/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
   assert.match(mentionSelector, /const factualResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/);
   assert.match(mentionSelector, /aria-label=\{`\$\{contract\.label\}: \$\{factualResult\}`\}/);
@@ -1458,6 +1459,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
+  const confirmedTerms = sliceTopLevelFunction(page, "useMentionSaidTerms");
 
   // A slate, not a single call: the lobby is a heading above one card without it.
   for (const ticker of ["NBIS", "DDOG", "CEG", "COP", "PH"]) {
@@ -1506,7 +1508,13 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
   assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
   assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use embedded audio while closed and resolved calls omit the probability chart");
-  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}Reviewing results/, "closed Mention rows must communicate result review without retaining offers");
+  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}said \? "Mentioned" : "Reviewing results"/, "closed Mention rows must retain live-confirmed facts and review only unresolved phrases");
+  assert.match(page, /useMentionSaidTerms\(market, isLiveMention, isClosedMention\)/, "closed calls must retain the facts confirmed during live play");
+  assert.match(confirmedTerms, /filter\(\(contract\) => mentionSettledSide\(contract\) === "yes"\)/, "only phrases actually heard live should be confirmed before final review");
+  assert.match(confirmedTerms, /completed \? order : active \? order\.slice\(0, count\) : \[\]/, "closing the call must preserve every live-confirmed phrase instead of resetting them");
+  assert.match(detail, /confirmedMentionIds=\{saidTerms\}/, "the same confirmed facts must drive the entry rail");
+  assert.match(page, /Undecided entries remain active until their remaining results are confirmed\./, "closed chat must acknowledge entries that have already settled from live facts");
+  assert.match(page, /demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "closed in-context entries must receive the displayed lifecycle and its retained phrase facts");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
   assert.match(page, /function mentionPhraseFact\(contract: BinaryContract\): MentionPhraseResult \{[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/, "entry legs must report the phrase result separately from the entry win/loss");
 
@@ -1562,12 +1570,39 @@ test("Phase 6 uses documented earnings Mention cards beside the chart and places
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
-test("the expanded Markets header separates its subcategories from primary destinations", async () => {
+test("Phases 1 through 6 use the exact flat desktop navigation and gate future destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const desktopNav = sliceBetween(page, '<nav className="desktopNav"', "</nav>");
+  const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
+  const earlyItems = page.match(/const EARLY_PHASE_NAV_ITEMS = \[([^\]]+)\] as const;/);
 
-  assert.match(page, /const usesInlineMarketNav = demoPhase >= 3 && demoPhase <= 11;/, "the one-line Markets nav should remain through Phase 11");
+  assert.ok(earlyItems, "the early desktop navigation must have one canonical item list");
+  assert.deepEqual(
+    [...earlyItems[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+    ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"],
+    "the signed-in Phase 1–6 header must preserve the approved one-line order",
+  );
+  assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 6;/);
+  assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
+  assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
+  assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
+  assert.match(desktopNav, /className=\{usesEarlyFlatNav \? "desktopNav desktopNav--earlyFlat" : "desktopNav"\}/);
+  assert.match(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/);
+  assert.match(page, /if \(item === "Home"\) return demoPhase >= 6;/);
+  assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
+  assert.match(page, /if \(item === "Culture"\) return demoPhase >= 4;/);
+  assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
+  assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
+  assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
+  assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "all seven early links must remain visible at narrower desktop widths");
+});
+
+test("Phase 7 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
+
+  assert.match(page, /const usesInlineMarketNav = demoPhase >= 7 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
   assert.match(desktopNav, /\{demoPhase >= 5 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 5 and use the category label once NHL launches");
@@ -3205,10 +3240,11 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   const inContextFixture = sliceTopLevelFunction(page, "demoMentionEntries");
   const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
-  assert.match(card, /state === "pending" \? "Pending" : state === "upcoming" \? "Upcoming" : null/);
+  assert.match(card, /const decided = state === "resolved" \|\| \(\(state === "live" \|\| state === "pending"\) && \(hasKnownMiss \|\| allKnown\)\)/);
+  assert.match(card, /const status = decided \? \(won \? "Won" : "Lost"\) : state === "pending" \? "Pending" : state === "upcoming" \? "Upcoming" : null/);
   assert.match(card, /\{status && <span className=/);
-  assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, legs\[0\]\.contract\) : null/);
-  assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null/);
+  assert.match(card, /const phraseResults = legs\.map\(\(\{ contract \}\) => state === "resolved" \? mentionPhraseFact\(contract\) : confirmedMentionIds\.has\(contract\.id\) \? "Mentioned" : state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null\)/);
+  assert.match(card, /const predictionMatches = legs\.map\(\(\{ selection \}, index\) => mentionPredictionMatch\(selection, phraseResults\[index\]\)\)/);
   assert.match(card, /result === "Under review" \? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"/);
   assert.match(css, /\.entryCard__copy \.mentionEntrySingleResult--warning \{ color: var\(--color-warning-content\); \}/);
   assert.match(css, /\.entryCard__legResult--warning \{ color: var\(--color-warning-content\); \}/);
@@ -3218,7 +3254,8 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   assert.match(fixture, /index < selectedContracts\.length - 1 \? result : liveSide/);
   assert.match(fixture, /const selectedContracts = contracts\.slice\(0, Math\.min\(legCount, contracts\.length\)\)/);
   assert.match(fixture, /const liveSide: TradeSide = \(index \+ offset\) % 2 === 0/);
-  assert.match(inContextFixture, /index === selectedContracts\.length - 1 \? "Under review" : mentionPhraseFact\(contract\)/);
+  assert.match(inContextFixture, /market\.lifecycle === "closed"[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Under review"/);
+  assert.match(inContextFixture, /const unresolved = market\.contracts\.find\(\(contract\) => mentionSettledSide\(contract\) === "no"\)/);
   assert.doesNotMatch(coverage, /Pending\/Under review/);
   assert.match(coverage, /results: "Upcoming · Live · Pending · Won · Lost"/);
   assert.doesNotMatch(card, /state === "pending" \? "Under review"/);
@@ -3251,12 +3288,13 @@ test("Mention detail and documentation share the compact entry card without repe
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
 
   assert.match(detail, /entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{entries\} \/> : <MarketEntriesPanel/);
-  assert.match(activityRail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} \/>/);
+  assert.match(activityRail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
   assert.match(documentation, /<MentionEntriesPanel market=\{market\} entries=\{entries\} \/>/);
   assert.match(panel, /entries\.map\(\(entry\) => <MentionEntryCard/);
   assert.doesNotMatch(panel, /<MarketEntryCard/);
   assert.match(card, /const singleResult = legs\.length === 1/);
-  assert.match(card, /const singlePredictionMatched = settled && legs\.length === 1/);
+  assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /const singlePredictionMatched = legs\.length === 1 \? predictionMatches\[0\] : null/);
   assert.match(card, /legs\.length === 1 \? `\$\{legs\[0\]\.contract\.label\} • \$\{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}`/);
   assert.match(card, /singleResult === "Under review" \? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"/);
   assert.match(card, /<MentionEntryResultMark correct=\{singlePredictionMatched\}/);
@@ -3280,7 +3318,7 @@ test("resolved Mention entries use Sports check and miss marks for each predicti
 
   assert.match(mark, /name="CheckCircle" className="entryCard__mark entryCard__mark--correct"/);
   assert.match(mark, /<span className="entryCard__mark"><LibraryIcon name="X" \/><\/span>/);
-  assert.match(card, /const predictionMatched = settled \? selection\.side === mentionSettledSide\(contract\) : null/);
+  assert.match(card, /const predictionMatched = predictionMatches\[index\]/);
   assert.match(card, /predictionMatched !== null && <MentionEntryResultMark correct=\{predictionMatched\}/);
   assert.match(card, /`\$\{predictionMatched \? "Correct pick" : "Missed pick"\}: \$\{result\}`/);
   assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,100}an X when it did not/);
@@ -3580,7 +3618,7 @@ test("mobile Mention activity leads related content and keeps visible section he
   assert.match(detail, /\{isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail[^>]*presentation="mobile-flow"/);
   assert.equal((detail.match(/className="mentionEventActivityMobile"/g) ?? []).length, 1, "the old trailing mobile activity copy must be removed");
   assert.match(rail, /presentation[^\n]*"mobile-flow"/);
-  assert.match(rail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} \/>/);
+  assert.match(rail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
   assert.match(rail, /hideHeading=\{!mobileFlow\}/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventChatPre \{ display: none; \}/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventActivityMobile \{ display: flex;/);

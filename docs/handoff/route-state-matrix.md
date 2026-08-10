@@ -16,10 +16,10 @@ The viewport query is part of every copied Components review link and must prese
 | --- | --- | ---: | --- | --- |
 | Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 5 |
 | Crypto markets | Existing | Baseline | Visible from baseline/current product | No change |
-| Mention detail | Net new | 3 | Earnings calls only; speeches and press conferences follow at Phase 4; hidden before launch | No change |
-| Novel/Culture detail | Net new | 4 | Topic filters, destinations, outcomes, slip, and Portfolio launch together | No change |
+| Mention detail | Net new | 3 | The early-shell Mentions label is disabled before launch; Phase 3 enables earnings calls, and speeches and press conferences follow at Phase 4 | No change |
+| Novel/Culture detail | Net new | 4 | The early-shell Culture label is disabled before launch; topic discovery, destinations, outcomes, slip, and Portfolio then launch together | No change |
 | NFL Markets slice | Net new/extension | 5 | NFL filter/cards, event routes, slip, and Portfolio launch together; no parent Sports filter yet | No change |
-| Home Lobby | Net new | 6 | Add Home first in navigation only at launch | Becomes default at Phase 6 |
+| Home Lobby | Net new | 6 | Home is the first early-shell label but remains disabled before launch | Becomes enabled and default at Phase 6 |
 | Recent winners section | Net new | 7 | Shared market-winner section on Markets and Home; first visible Culture winner; appears before Social and Search | No change |
 | Settings | Existing | 8 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
 | NHL Markets slice | Net new/extension | 9 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
@@ -37,16 +37,18 @@ The viewport query is part of every copied Components review link and must prese
 
 | Element | Phase 0 | Phase 1 | Phase 6 | Phase 12 |
 | --- | --- | --- | --- | --- |
-| Top navigation | Private foundation specimen | Existing destinations with refreshed styling | Home added first | Search affordance added |
+| Top navigation | Private foundation specimen; product header hidden | Flat early shell; pre-launch labels disabled | Same flat shell; every listed destination enabled | Search affordance added |
 | Footer | Private specimen | Existing placement and launched links | Home-aware links as required | No special change |
 | Search bar | Hidden | Hidden | Hidden | Visible |
-| Home link | Hidden | Hidden | Visible | Visible |
+| Home link | Hidden with the product header | Visible but disabled | Visible and enabled | Visible and enabled |
 | Default landing | Private specimen | Contests | Home | Home |
 
 ### Navigation order and alignment
 
-- Before Phase 6, preserve current product destinations and keep Contests as the default.
-- At Phase 6, use `Home, Contests, Markets, Portfolio, Leaderboard`; Home is first and becomes the default.
+- In signed-in product context for Phases 1–6, use one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Do not show a Markets parent, NFL/Sports link, category separator, or second navigation tier in this interval.
+- Home, Mentions, and Culture stay visible but disabled before Phases 6, 3, and 4 respectively. Disabling the shell label must not unlock its content, route, fixtures, footer link, or Portfolio data. Contests remains the default through Phase 5; Home becomes enabled and the default in Phase 6.
+- Logged-out navigation preserves the same early order but omits Portfolio. Phase 0 is a private component catalogue and does not render the product header.
+- Phase 7 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 11.
 - Search appears only from Phase 12. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 
@@ -105,7 +107,7 @@ Lifecycle names are the shared market vocabulary — `scheduled`, `live`, `close
 | --- | --- | --- | --- |
 | `scheduled` | Selectable | Shared slip | A selection remains a draft until submitted. |
 | `live` | Locked | Submitted entries (if any) and call-specific chat | No new selections or submissions. |
-| `closed` | Read-only `Reviewing results` evidence state | Submitted entries and call-specific chat | The call has ended; no entry result is declared yet, so nothing is labelled won or lost. |
+| `closed` | Read-only mix of live-confirmed `Mentioned` facts and `Reviewing results` for unresolved phrases | Submitted entries and call-specific chat | The call has ended. Entries already fully decided by known phrase facts may be Won or Lost; only entries that still depend on unresolved phrases remain Pending. |
 | `resolved` | Read-only `Mentioned` / `Not mentioned` phrase facts | Resolved submitted entries and call-specific chat | Entry-level winners and payouts use the declared market result, not displayed odds. |
 
 ## Slip provider-state matrix

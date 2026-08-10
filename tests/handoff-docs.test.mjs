@@ -106,6 +106,18 @@ test("Culture discovery reuses the universal outcome selector contract", () => {
   assert.match(docs.acceptance, /never nested buttons/);
 });
 
+test("the early flat desktop navigation contract is explicit and phase-safe", () => {
+  const exactOrder = /Home(?:[, /`]|\s)+Contests(?:[, /`]|\s)+Crypto(?:[, /`]|\s)+Mentions(?:[, /`]|\s)+Culture(?:[, /`]|\s)+Portfolio(?:[, /`]|\s)+Leaderboard/;
+  assert.match(docs.routes, exactOrder);
+  assert.match(docs.features, exactOrder);
+  assert.match(docs.scope, exactOrder);
+  assert.match(docs.acceptance, exactOrder);
+  assert.match(docs.routes, /Home, Mentions, and Culture stay visible but disabled before Phases 6, 3, and 4/);
+  assert.match(docs.features, /Phase 0 remains a private component catalogue with no product header/);
+  assert.match(docs.scope, /Phase 7 replaces the early flat market labels with the Markets parent/);
+  assert.match(docs.visualRegression, /Phase 7 is the transition baseline/);
+});
+
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. NFL market launch[\s\S]*6\. Home Lobby[\s\S]*7\. Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
@@ -209,7 +221,8 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
 
 test("My entries handoff distinguishes phrase ambiguity from call-wide certification", () => {
   assert.match(docs.entries, /clear phrases retain[^\n]*`Mentioned` or `Not mentioned`/i);
-  assert.match(docs.entries, /only a genuinely ambiguous phrase says `Under review`/i);
+  assert.match(docs.entries, /only entries that still depend on an ambiguous phrase remain Pending/i);
+  assert.match(docs.entries, /known mismatch can make the entry Lost immediately/i);
   assert.match(docs.entries, /every phrase says `Pending certification`/i);
   assert.match(docs.entries, /Do not label every phrase `Under review`/i);
   assert.match(docs.entries, /exactly one phrase `Under review`/i);

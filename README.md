@@ -22,7 +22,7 @@ This repository contains the cumulative Longshot product prototype for the Conte
 15. Pick Back Up (Personalized home section)
 16. Final
 
-The phases are cumulative. A selected phase may show only routes, navigation, fixtures, Search results, Portfolio types, and Home sections available by that point.
+The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–6: it keeps the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, while Home, Mentions, and Culture remain disabled until their owning phases. Phase 0 remains a private component catalogue with no product header.
 
 ## Documentation
 
