@@ -4450,6 +4450,12 @@ h1, h2, h3, p { margin: 0; }
 .phaseScoreboardSpecimen--collapsed .scoreboardCenter__eventMessage { display: none; }
 .matchupScoreboard { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: start; }
 .matchupScoreboard--active { align-items: center; }
+/* The suspension label is materially wider than the live clock and final-state
+   labels. Reserve extra desktop space for it without squeezing every other
+   active scoreboard or changing the compact mobile score grid. */
+@media (min-width: 901px) {
+  .matchupScoreboard--suspended { grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr); }
+}
 /* The timeout bars sit directly under the chip and read as its underline, so
    they track the chip's width rather than carrying a second number that has to
    be kept in step by hand. */
@@ -10087,14 +10093,17 @@ h1, h2, h3, p { margin: 0; }
   }
   .homeMatchupRail::-webkit-scrollbar { display: none; }
   .homeParlayCard { width: 100%; min-height: 0; }
-  .homeMatchupCard { min-height: 420px; scroll-snap-align: start; }
-  .homeMatchupCard { padding: 20px; }
+  .homeMatchupCard { min-height: 0; padding: 20px; justify-content: flex-start; scroll-snap-align: start; }
   .homeMatchupCard__teams { grid-template-columns: 1fr; gap: 18px; }
   .homeMatchupCard__teams > div,
   .homeMatchupCard__teams > div:last-child { justify-content: flex-start; text-align: left; }
-  .homeMatchupCard__teams > div:last-child { flex-direction: row-reverse; }
+  /* The away-side markup is text-first on desktop. Reversing it restores the
+     mobile chip-first order, and flex-end compensates for row-reverse's flipped
+     main axis so the row stays aligned with the home team instead of drifting
+     to the card's right edge. */
+  .homeMatchupCard__teams > div:last-child { flex-direction: row-reverse; justify-content: flex-end; }
   .homeMatchupCard__time { align-items: flex-start !important; order: 3; }
-  .homeMatchupCard__actions { margin-top: auto; grid-template-columns: 1fr; }
+  .homeMatchupCard__actions { margin-top: var(--space-16); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Keep crypto aligned to the same 16px mobile page gutter as every other
      Home section; only the internal rails may scroll edge-to-edge. */
@@ -10134,11 +10143,11 @@ h1, h2, h3, p { margin: 0; }
   .lb-row { height: 40px; gap: 8px; }
   .lb-row__left { width: auto; flex: 1 1 auto; gap: 8px; min-width: 0; }
   .lb-row__identity { gap: 8px; min-width: 0; }
-  .lb-row__rank { font-size: 12px; line-height: 40px; letter-spacing: -.24px; }
-  .lb-row__name { overflow: hidden; font-size: 12px; line-height: 14px; letter-spacing: -.24px; text-overflow: ellipsis; }
+  .lb-row__rank { font-size: 14px; line-height: 40px; letter-spacing: -.28px; }
+  .lb-row__name { overflow: hidden; font-size: 14px; line-height: 20px; letter-spacing: -.28px; text-overflow: ellipsis; }
   .lb-row .leaderboardAvatar { width: 24px; height: 24px; }
   .lb-row__right { gap: 24px; flex: none; }
-  .lb-row__cell { font-size: 12px; line-height: 14px; letter-spacing: -.24px; }
+  .lb-row__cell { font-size: 14px; line-height: 20px; letter-spacing: -.28px; }
   .lb-row__cell:first-child { display: none; }
   .home-lb .lb-row__right,
   .home-lb .lb-row__cell:nth-child(2) { width: 100px; }

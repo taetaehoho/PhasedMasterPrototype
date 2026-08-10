@@ -1281,6 +1281,18 @@ test("delayed sports events preserve their pregame context and probability histo
   assert.match(detail, /\{!hideProbability && <SportsProbabilityChart game=\{game\} gameState=\{gameState\}/);
 });
 
+test("suspended scoreboards show period and clock once with a clear score lane", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const presentation = sliceBetween(page, "function sportsScoreboardPresentation", "function finalGameState");
+  const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
+
+  assert.match(presentation, /gameState === "suspended"[^\n]*status: "Game suspended", period: live\.period, context: `\$\{live\.clock\} · Existing entries remain active`/);
+  assert.match(scoreboard, /\{\(isSettlementPending \|\| isStatCorrection\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
+  assert.doesNotMatch(scoreboard, /\{\(isSuspended \|\| isSettlementPending \|\| isStatCorrection\) && <small/);
+  assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}\s*\}/);
+});
+
 test("NFL exceptional event states carry from scoreboard controls into Portfolio", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");

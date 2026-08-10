@@ -8907,7 +8907,11 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
       <div className={hasLiveScore || hasFinalScore ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
         {hasLiveScore || hasFinalScore ? <strong>{presentation.running && /^\d+:\d+$/.test(presentation.status) ? <LiveClock clock={presentation.status} /> : activeStatus}</strong> : isUnavailable ? <strong className="scoreboardCenter__eventStatus">{eventStatus}</strong> : <strong className={isSameDayEvent(game.day) ? "scoreboardCenter__schedule scoreboardCenter__schedule--time" : "scoreboardCenter__schedule scoreboardCenter__schedule--dated"}>{gameScheduleLabel(game.day, game.time)}</strong>}
         {presentation.period && <span className="scoreboardCenter__state">{presentation.period}</span>}
-        {(isSuspended || isSettlementPending || isStatCorrection) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+        {/* Suspended already carries the clock in presentation.context and the
+            period immediately above it. Rendering activeDetail here repeated
+            both values; keep this extra line for the two settled-score states
+            whose detail is not otherwise visible. */}
+        {(isSettlementPending || isStatCorrection) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
