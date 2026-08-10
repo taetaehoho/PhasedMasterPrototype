@@ -2257,6 +2257,11 @@ h1, h2, h3, p { margin: 0; }
   .mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 18px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 16px 20px max(24px, env(safe-area-inset-bottom)); }
   .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
   .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
+  .mobileSheetClose { position: absolute; z-index: 1; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-primary); cursor: pointer; }
+  .mobileSheetClose::before { content: ""; position: absolute; width: 32px; height: 32px; border-radius: inherit; background: var(--color-action-tertiary-bg); transition: background var(--motion-micro) var(--ease-standard); }
+  .mobileSheetClose:hover::before { background: var(--color-action-tertiary-bg-hover); }
+  .mobileSheetClose .libraryIcon { position: relative; width: 16px; height: 16px; }
+  .mobileSheetClose:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
   /* top aligns the button's center with the slip header title's center
      (18px sheet padding + 18px slip padding + 10px half line-height - 18px half button). */
   .mobileSheet .slip__head { padding-right: 34px; }
@@ -5120,6 +5125,60 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioTable tbody td { color: var(--color-text-secondary); }
 .slipScenarioTable tbody tr:last-child > * { border-bottom: 0; }
 .slipScenarioTable tbody td:first-child { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.slipScenarioTable__row { cursor: pointer; }
+.slipScenarioTable__row > * { transition: background-color var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
+.slipScenarioTable__row:hover > *,
+.slipScenarioTable__row:focus-within > * { background: var(--color-surface-raised); }
+.slipScenarioTable__row--expanded > * { background: var(--color-surface-raised); }
+.slipScenarioTable__row th > button {
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.slipScenarioTable__row th > button .libraryIcon { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--color-text-tertiary); transition: transform var(--motion-tab) var(--ease-standard); }
+.slipScenarioTable__examples > td { padding: 0; background: var(--color-surface-canvas); }
+.slipScenarioExamples { padding: 28px; display: grid; gap: 24px; }
+.slipScenarioExamples > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.slipScenarioExamples > header > div { max-width: 760px; }
+.slipScenarioExamples > header span { color: var(--color-text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.slipScenarioExamples > header h3 { margin: 4px 0 0; font-family: var(--font-brand); font-size: 24px; line-height: 30px; }
+.slipScenarioExamples > header p { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.slipScenarioExamples > header > button { width: 36px; height: 36px; flex: none; padding: 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); cursor: pointer; }
+.slipScenarioExamples > header > button:hover { color: var(--color-text-primary); }
+.slipScenarioExamples > header > button .libraryIcon { width: 18px; height: 18px; }
+.slipScenarioExamples__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.slipScenarioExampleCard { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
+.slipScenarioExampleCard > header { padding: 16px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--color-border-default); }
+.slipScenarioExampleCard > header > div { display: grid; gap: 2px; }
+.slipScenarioExampleCard > header span { color: var(--color-text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.slipScenarioExampleCard > header strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.slipScenarioExampleCard > header small { max-width: 112px; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 11px; font-weight: 600; line-height: 16px; text-align: right; }
+.slipScenarioExampleCard__renderer { min-width: 0; padding: 16px; }
+.slipScenarioFocusedRenderer { min-width: 0; margin: 0; }
+.slipScenarioFocusedRenderer.phaseActualComponent { padding: 0; background: transparent; }
+.slipScenarioFocusedRenderer .slip,
+.slipScenarioFocusedRenderer .marketSlip,
+.slipScenarioFocusedRenderer .cryptoSlipDoc { width: 100%; max-width: none; }
+.slipScenarioFocusedRenderer.slipScenarioMobileStage { min-height: 560px; }
+.slipScenarioSharedCard { min-height: 310px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.slipScenarioSharedCard > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.slipScenarioSharedCard > header span { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 11px; font-weight: 600; }
+.slipScenarioSharedCard__selection { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-block: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 13px; }
+.slipScenarioSharedCard__selection strong { color: var(--color-text-primary); }
+.slipScenarioSharedCard__message { padding: 14px; display: grid; gap: 5px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
+.slipScenarioSharedCard__message span { color: var(--color-text-secondary); font-size: 13px; line-height: 19px; }
+.slipScenarioSharedCard > button { min-height: 44px; margin-top: auto; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
+.slipScenarioSharedCard > button:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .slipScenarioVariants { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 390px); gap: 32px; align-items: start; }
 .slipScenarioVariants > section { min-width: 0; }
 .slipScenarioVariants h3,
@@ -5352,12 +5411,14 @@ h1, h2, h3, p { margin: 0; }
   .portfolioBehaviorGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .portfolioBehaviorGrid article:last-child { border-bottom: 0; }
   .crossVerticalSpecimen__stage { grid-template-columns: minmax(0, 1fr); }
+  .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {
   .slipScenarioPage > header { margin-bottom: -16px; }
   .slipScenarioNav { width: 100%; border-radius: var(--radius-16); }
   .slipScenarioSection__head h2 { font-size: 24px; line-height: 30px; }
+  .slipScenarioExamples { padding: 20px; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioMobileStage { min-height: 600px; }
   .portfolioAuditViewport { margin-top: -20px; align-items: flex-start; flex-direction: column; }
@@ -11254,6 +11315,36 @@ h1, h2, h3, p { margin: 0; }
   .categoryPill {
     min-height: 44px;
   }
+
+  /* Keep compact visual controls compact, while their transparent pseudo-element
+     gives touch input the same dependable 44px target as the surrounding UI. */
+  .mentionCollectionCard__option,
+  .mentionCollectionCard__more,
+  .leagueTab,
+  .reactionChip,
+  .reactionAdd,
+  .feedCopyButton,
+  .feedEntry__more {
+    position: relative;
+  }
+  .mentionCollectionCard__option::after,
+  .leagueTab::after,
+  .reactionChip::after,
+  .reactionAdd::after,
+  .feedCopyButton::after {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
+  }
+  .mentionCollectionCard__more::after,
+  .feedEntry__more::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+  .feedCard__who,
+  .winnerCard__who,
+  .portfolioViewer__who { min-height: 44px; }
 
   .homeMarketCard__actions button,
   .reactionPicker__option,

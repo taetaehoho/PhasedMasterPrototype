@@ -3447,6 +3447,9 @@ export default function Home() {
     setMobileSlipOpen(false);
   };
 
+  const sportsSlipSheet = useBottomSheetFocus(mobileSlipOpen, () => setMobileSlipOpen(false));
+  const marketSlipSheet = useBottomSheetFocus(mobileTradeOpen, () => setMobileTradeOpen(false));
+
   const removeSelection = (id: string) => {
     setSlip((items) => items.filter((item) => item.id !== id));
     if (slip.length === 1) {
@@ -4354,7 +4357,9 @@ export default function Home() {
       {mobileSlipOpen && (
         <div className="sheetLayer" role="presentation">
           <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)} />
-          <div className="mobileSheet" role="dialog" aria-modal="true" aria-label="Slip">
+          <div ref={sportsSlipSheet.ref} className="mobileSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="sports-slip-dialog-description" tabIndex={-1} onKeyDown={sportsSlipSheet.onKeyDown}>
+            <span id="sports-slip-dialog-description" className="srOnly">Review your picks. Press Escape or use Close slip to return to the market.</span>
+            <button type="button" className="mobileSheetClose" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)}><LibraryIcon name="X" /></button>
             <MobileSheetHandle onDismiss={() => setMobileSlipOpen(false)} />
             <Slip
               selections={slip}
@@ -4405,7 +4410,9 @@ export default function Home() {
       {detailMarket && mobileTradeOpen && !(displayedDetailMarket?.category === "Mention" && displayedDetailMarket.lifecycle !== "scheduled") && (
         <div className="sheetLayer" role="presentation">
           <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileTradeOpen(false)} />
-          <div className="mobileSheet mobileTradeSheet" role="dialog" aria-modal="true" aria-label="Slip">
+          <div ref={marketSlipSheet.ref} className="mobileSheet mobileTradeSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="market-slip-dialog-description" tabIndex={-1} onKeyDown={marketSlipSheet.onKeyDown}>
+            <span id="market-slip-dialog-description" className="srOnly">Review your picks. Press Escape or use Close slip to return to the market.</span>
+            <button type="button" className="mobileSheetClose" aria-label="Close slip" onClick={() => setMobileTradeOpen(false)}><LibraryIcon name="X" /></button>
             <MobileSheetHandle onDismiss={() => setMobileTradeOpen(false)} />
             <MarketSlip market={detailMarket} selections={detailTradeSelections} stake={tradeStake} setStake={setTradeStake} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onClear={clearTradeTicket} onRemove={(contractId) => removeTradeSelection(detailMarket.id, contractId)} state={tradeTicketState} onSubmit={submitTradeTicket} />
           </div>
@@ -4993,6 +5000,68 @@ function MobileSheetHandle({ onDismiss }: { onDismiss: () => void }) {
       }}
     />
   );
+}
+
+const BOTTOM_SHEET_FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
+/** Keep a modal sheet self-contained for keyboard users, while preserving the
+    launcher as the destination when the sheet is dismissed. */
+function useBottomSheetFocus(open: boolean, onDismiss: () => void) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+  const dismissRef = useRef(onDismiss);
+
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  useEffect(() => {
+    if (!open) return;
+    previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = window.requestAnimationFrame(() => {
+      const first = ref.current?.querySelector<HTMLElement>(BOTTOM_SHEET_FOCUSABLE);
+      (first ?? ref.current)?.focus();
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      const launcher = previouslyFocused.current;
+      if (launcher?.isConnected) window.requestAnimationFrame(() => launcher.focus());
+    };
+  }, [open]);
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dismissRef.current();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...(ref.current?.querySelectorAll<HTMLElement>(BOTTOM_SHEET_FOCUSABLE) ?? [])]
+      .filter((element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      ref.current?.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable.at(-1)!;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  return { ref, onKeyDown };
 }
 
 // Swipe-to-delete for slip legs, ported from the crypto module's WindowSummary
@@ -10342,7 +10411,7 @@ function SportsSlipWarningsSpecimen() {
   );
 }
 
-function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePreview = false }: { game: Game; reviewState?: string; reviewPicks?: string; mobilePreview?: boolean }) {
+function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePreview = false, focused = false }: { game: Game; reviewState?: string; reviewPicks?: string; mobilePreview?: boolean; focused?: boolean }) {
   const moneylineSelections = game.selections.filter((selection) => selection.group === "moneyline");
   const conflictingSelections = moneylineSelections.slice(0, 2);
   /* Combo size is what stresses this component - the leg list grows, the panel
@@ -10438,6 +10507,10 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePrev
   const renderSlip = (floating = false) => {
     return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} />;
   };
+  if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
+    {mobileSheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Sports slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open sports slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span><span><strong>{shownSelections.length === 1 ? "Pick" : "Picks"}</strong><small>{shownSelections.length ? `$${shownStake} pays $${(shownStake * shownMultiplier).toFixed(2)}` : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>}
+  </div>;
+  if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
     <div className="phaseSlipComparison">
       <div className="phaseStateTabs" role="tablist" aria-label="Slip state">
@@ -11091,12 +11164,12 @@ const MENTION_SLIP_SCENARIO_STATES: Array<{ id: MentionSlipScenarioState; label:
   { id: "success", label: "Submitted" },
 ];
 
-function MentionsSlipScenarioSpecimen() {
+function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, focused = false, mobilePreview = false }: { initialState?: MentionSlipScenarioState; initialCount?: number; focused?: boolean; mobilePreview?: boolean } = {}) {
   const market = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
   const allSelections = market.contracts.map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide }));
-  const [scenarioState, setScenarioState] = useState<MentionSlipScenarioState>("ready");
-  const [selections, setSelections] = useState<TradeSelection[]>(allSelections.slice(0, 1));
-  const [stake, setStake] = useState(10);
+  const [scenarioState, setScenarioState] = useState<MentionSlipScenarioState>(initialState);
+  const [selections, setSelections] = useState<TradeSelection[]>(initialState === "empty" ? [] : allSelections.slice(0, Math.max(1, Math.min(initialCount, allSelections.length))));
+  const [stake, setStake] = useState(initialState === "zero-stake" ? 0 : 10);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const ticketState: TradeTicketState = scenarioState === "empty" || scenarioState === "ready" || scenarioState === "logged-out" || scenarioState === "zero-stake" ? "ready" : scenarioState;
   const chooseState = (next: MentionSlipScenarioState) => {
@@ -11115,6 +11188,10 @@ function MentionsSlipScenarioSpecimen() {
   }, 1);
   const sheetExpanded = mobileExpanded || scenarioState === "submitting";
   const renderSlip = () => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} />;
+  if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
+    {sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Mention slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open mention slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span><span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? `$${stake} pays $${(stake * multiplier).toFixed(2)}` : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>}
+  </div>;
+  if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
     <div className="phaseSlipComparison phaseMentionScenario">
       <div className="phaseStateTabs" role="tablist" aria-label="Mention slip state">
@@ -11285,12 +11362,13 @@ const CRYPTO_SLIP_WINDOWS = [
   { id: "10:10", label: "10:10–10:15", picks: [["BTC", "Up"], ["ETH", "Up"], ["SOL", "Down"]] },
 ] as const;
 
-function CryptoSlipScenarioSpecimen() {
-  const [state, setState] = useState<CryptoSlipDocState>("ready");
-  const [windowCount, setWindowCount] = useState(2);
+function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount = 2, singleAsset = false, focused = false, mobilePreview = false }: { initialState?: CryptoSlipDocState; initialWindowCount?: number; singleAsset?: boolean; focused?: boolean; mobilePreview?: boolean } = {}) {
+  const [state, setState] = useState<CryptoSlipDocState>(initialState);
+  const [windowCount, setWindowCount] = useState(initialWindowCount);
   const [mobileExpanded, setMobileExpanded] = useState(true);
   const windows = state === "empty" ? [] : state === "partial"
     ? [{ ...CRYPTO_SLIP_WINDOWS[0], picks: CRYPTO_SLIP_WINDOWS[0].picks.slice(0, 2) }]
+    : singleAsset ? [CRYPTO_SLIP_WINDOWS[1]]
     : CRYPTO_SLIP_WINDOWS.slice(0, windowCount);
   const legCount = windows.reduce((total, window) => total + window.picks.length, 0);
   const multiplier = legCount ? Math.pow(1.5, legCount) : 0;
@@ -11315,6 +11393,9 @@ function CryptoSlipScenarioSpecimen() {
       {isReceipt ? <div className="cryptoSlipDoc__receipt"><strong>{state === "submitted" ? "Submitted" : state === "settling" ? "Entry in progress" : "Resolved"}</strong><button type="button">Share</button></div> : <><div className="cryptoSlipDoc__stake"><button type="button">+$5</button><button type="button">+$10</button><button type="button">+$15</button><span>${stake}</span></div><button className="cryptoSlipDoc__submit" type="button" disabled={state === "partial" || state === "no-stake" || state === "submitting"}>{state === "submitting" ? "Submitting…" : "Submit entry"}</button></>}
     </footer> : null}
   </div>;
+
+  if (focused && mobilePreview) return <div className="slipScenarioMobileStage cryptoSlipMobileStage slipScenarioFocusedRenderer">{mobileExpanded ? <div className="cryptoSlipDoc__sheet"><span className="sheetHandle" />{slip(true)}</div> : null}<button className="cryptoSlipLauncher" type="button" aria-expanded={mobileExpanded} onClick={() => setMobileExpanded((value) => !value)}><span>{windows.length}</span><strong>{windows.length === 1 ? "1 window" : `${windows.length} windows`}</strong><small>{legCount ? `${legCount} picks · ${multiplier.toFixed(2)}x` : "Add a prediction"}</small><b aria-hidden="true">⌃</b></button></div>;
+  if (focused) return <div className="cryptoSlipSpecimen slipScenarioFocusedRenderer">{slip()}</div>;
 
   return <div className="cryptoSlipSpecimen">
     <div className="phaseStateTabs" role="tablist" aria-label="Crypto slip state">{(["empty", "ready", "partial", "no-stake", "submitting", "submitted", "settling", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item.replace("-", " ")}</button>)}</div>
@@ -11436,14 +11517,158 @@ const SLIP_SCENARIO_AUDIT = [
   { category: "Responsive", scenario: "Mobile collapsed / expanded", sports: "Bar + sheet", mentions: "Bar + sheet", crypto: "Bar + sheet", behavior: "Collapsed state summarizes count and payout; expanded state is a bottom sheet with a drag handle." },
 ] as const;
 
+type SlipScenarioAuditRow = (typeof SLIP_SCENARIO_AUDIT)[number];
+type SlipScenarioDomain = "sports" | "mentions" | "crypto";
+
+const SLIP_SCENARIO_DOMAIN_LABELS: Record<SlipScenarioDomain, string> = {
+  sports: "Sports",
+  mentions: "Mentions",
+  crypto: "Crypto",
+};
+
+const SHARED_SCENARIO_EXAMPLES = new Set<string>([
+  "Mixed vertical attempt",
+  "Session expired",
+  "Insufficient balance",
+  "Location / identity restriction",
+  "Responsible-play limit",
+  "Minimum / maximum stake",
+  "Bonus credits",
+  "Stale / disconnected data",
+  "Reconnecting",
+  "Submission result unknown",
+]);
+
+function scenarioUsesSharedExample(row: SlipScenarioAuditRow, domain: SlipScenarioDomain) {
+  if (SHARED_SCENARIO_EXAMPLES.has(row.scenario)) return true;
+  if (domain === "crypto" && ["Logged out", "Price changed", "Repricing", "Price unavailable", "Market unavailable"].includes(row.scenario)) return true;
+  if (domain === "mentions" && row.scenario === "Repricing") return true;
+  if (domain !== "crypto" && ["Awaiting settlement", "Early combo loss"].includes(row.scenario)) return true;
+  return false;
+}
+
+function sharedScenarioAction(scenario: string) {
+  if (scenario === "Mixed vertical attempt") return "Start separate slip";
+  if (scenario === "Logged out") return "Sign up to submit";
+  if (scenario === "Session expired") return "Sign in";
+  if (scenario === "Insufficient balance") return "Add funds";
+  if (scenario === "Location / identity restriction") return "Verify eligibility";
+  if (scenario === "Responsible-play limit") return "View limits";
+  if (scenario === "Minimum / maximum stake") return "Adjust stake";
+  if (scenario === "Bonus credits") return "Use cash balance";
+  if (scenario === "Price changed") return "Accept new price";
+  if (scenario === "Price unavailable" || scenario === "Market unavailable") return "View alternatives";
+  if (scenario === "Stale / disconnected data") return "Refresh prices";
+  if (scenario === "Awaiting settlement" || scenario === "Early combo loss") return "View entry";
+  return "Checking…";
+}
+
+function SharedSlipScenarioExample({ row, domain }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain }) {
+  const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
+  const selection = domain === "sports" ? "PHI @ SF · 3 picks" : domain === "mentions" ? "Datadog Q2 call · 3 picks" : "10:00–10:15 · 2 windows";
+  const disabled = ["Repricing", "Reconnecting", "Submission result unknown", "Awaiting settlement", "Early combo loss"].includes(row.scenario);
+  return <div className="slipScenarioSharedCard">
+    <header><strong>{domainLabel} slip</strong><span>{row[domain]}</span></header>
+    <div className="slipScenarioSharedCard__selection"><span>{selection}</span><strong>5.8x</strong></div>
+    <div className="slipScenarioSharedCard__message" role="status"><strong>{row.scenario}</strong><span>{row.behavior}</span></div>
+    <button type="button" disabled={disabled}>{sharedScenarioAction(row.scenario)}</button>
+  </div>;
+}
+
+function sportsScenarioConfig(scenario: string): { state: SlipSpecimenState; picks: string } {
+  if (scenario === "Empty") return { state: "empty", picks: "0" };
+  if (scenario === "One pick") return { state: "normal", picks: "1" };
+  if (scenario === "Multiple picks" || scenario === "Grouped selections") return { state: "normal", picks: "4" };
+  if (scenario === "Maximum composition") return { state: "normal", picks: "9" };
+  if (scenario === "Mutually exclusive picks") return { state: "cannot-combine", picks: "2" };
+  if (scenario === "Logged out") return { state: "logged-out", picks: "2" };
+  if (scenario === "No stake") return { state: "zero-stake", picks: "2" };
+  if (scenario === "Price changed") return { state: "price-changed", picks: "2" };
+  if (scenario === "Repricing") return { state: "repricing", picks: "2" };
+  if (scenario === "Price unavailable") return { state: "price-unavailable", picks: "2" };
+  if (scenario === "Market unavailable") return { state: "suspended", picks: "2" };
+  if (scenario === "Submitting") return { state: "submitting", picks: "2" };
+  if (scenario === "Submitted") return { state: "success", picks: "2" };
+  return { state: "normal", picks: "3" };
+}
+
+function mentionsScenarioConfig(scenario: string): { state: MentionSlipScenarioState; count: number } {
+  if (scenario === "Empty") return { state: "empty", count: 0 };
+  if (scenario === "One pick" || scenario === "Mutually exclusive picks") return { state: "ready", count: 1 };
+  if (scenario === "Multiple picks" || scenario === "Grouped selections" || scenario === "Cross-group combo" || scenario === "Remove a pick") return { state: "ready", count: 3 };
+  if (scenario === "All available selected" || scenario === "Maximum composition") return { state: "ready", count: Number.MAX_SAFE_INTEGER };
+  if (scenario === "Logged out") return { state: "logged-out", count: 2 };
+  if (scenario === "No stake") return { state: "zero-stake", count: 2 };
+  if (scenario === "Price changed") return { state: "price-changed", count: 2 };
+  if (scenario === "Price unavailable") return { state: "unavailable", count: 2 };
+  if (scenario === "Market unavailable") return { state: "suspended", count: 2 };
+  if (scenario === "Submitting") return { state: "submitting", count: 2 };
+  if (scenario === "Submitted") return { state: "success", count: 2 };
+  return { state: "ready", count: 2 };
+}
+
+function cryptoScenarioConfig(scenario: string): { state: CryptoSlipDocState; windows: number; singleAsset: boolean } {
+  if (scenario === "Empty") return { state: "empty", windows: 0, singleAsset: false };
+  if (scenario === "One pick" || scenario === "Mutually exclusive picks") return { state: "ready", windows: 1, singleAsset: true };
+  if (scenario === "Partial timed-window combo") return { state: "partial", windows: 1, singleAsset: false };
+  if (scenario === "All available selected" || scenario === "Maximum composition" || scenario === "Cross-group combo") return { state: "ready", windows: 3, singleAsset: false };
+  if (scenario === "No stake") return { state: "no-stake", windows: 2, singleAsset: false };
+  if (scenario === "Submitting") return { state: "submitting", windows: 2, singleAsset: false };
+  if (scenario === "Submitted") return { state: "submitted", windows: 2, singleAsset: false };
+  if (scenario === "Awaiting settlement") return { state: "settling", windows: 2, singleAsset: false };
+  if (scenario === "Early combo loss") return { state: "lost", windows: 2, singleAsset: false };
+  return { state: "ready", windows: scenario === "Multiple picks" || scenario === "Grouped selections" || scenario === "Remove a pick" ? 2 : 1, singleAsset: false };
+}
+
+function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain; game: Game }) {
+  const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
+  const mobilePreview = row.scenario === "Mobile collapsed / expanded";
+  let renderer: ReactNode;
+  if (scenarioUsesSharedExample(row, domain)) {
+    renderer = <SharedSlipScenarioExample row={row} domain={domain} />;
+  } else if (domain === "sports") {
+    const config = sportsScenarioConfig(row.scenario);
+    renderer = <SportsSlipVariantsSpecimen game={game} reviewState={config.state} reviewPicks={config.picks} mobilePreview={mobilePreview} focused />;
+  } else if (domain === "mentions") {
+    const config = mentionsScenarioConfig(row.scenario);
+    renderer = <MentionsSlipScenarioSpecimen initialState={config.state} initialCount={config.count} mobilePreview={mobilePreview} focused />;
+  } else {
+    const config = cryptoScenarioConfig(row.scenario);
+    renderer = <CryptoSlipScenarioSpecimen initialState={config.state} initialWindowCount={config.windows} singleAsset={config.singleAsset} mobilePreview={mobilePreview} focused />;
+  }
+  return <article className="slipScenarioExampleCard">
+    <header><div><span>{domainLabel}</span><strong>{row.scenario}</strong></div><small>{row[domain]}</small></header>
+    <div className="slipScenarioExampleCard__renderer">{renderer}</div>
+  </article>;
+}
+
+function SlipScenarioExamples({ row, game, onClose, id }: { row: SlipScenarioAuditRow; game: Game; onClose: () => void; id: string }) {
+  const domains = (Object.keys(SLIP_SCENARIO_DOMAIN_LABELS) as SlipScenarioDomain[]).filter((domain) => row[domain] !== "N/A");
+  return <section className="slipScenarioExamples" id={id} aria-label={`${row.scenario} examples`}>
+    <header><div><span>{row.category}</span><h3>{row.scenario} examples</h3><p>{row.behavior}</p></div><button type="button" onClick={onClose} aria-label={`Close ${row.scenario} examples`}><LibraryIcon name="X" /></button></header>
+    <div className="slipScenarioExamples__grid">{domains.map((domain) => <SlipScenarioDomainExample key={domain} row={row} domain={domain} game={game} />)}</div>
+  </section>;
+}
+
 function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const game = GAMES.find((item) => item.id === "kc-buf") ?? GAMES[0];
+  const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
   return (
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete sports, Mentions, and crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
-      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>“All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
-        <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => <tr key={`${row.category}-${row.scenario}`}><td>{row.category}</td><th scope="row">{row.scenario}</th><td>{row.sports}</td><td>{row.mentions}</td><td>{row.crypto}</td><td>{row.behavior}</td></tr>)}</tbody></table></div>
+      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
+        <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
+          const rowKey = `${row.category}-${row.scenario}`;
+          const examplesId = `slip-scenario-${rowKey.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+          const expanded = selectedScenario === rowKey;
+          return <Fragment key={rowKey}>
+            <tr className={expanded ? "slipScenarioTable__row slipScenarioTable__row--expanded" : "slipScenarioTable__row"} onClick={() => setSelectedScenario(expanded ? null : rowKey)}>
+              <td>{row.category}</td><th scope="row"><button type="button" aria-expanded={expanded} aria-controls={examplesId} onClick={(event) => { event.stopPropagation(); setSelectedScenario(expanded ? null : rowKey); }}><span>{row.scenario}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button></th><td>{row.sports}</td><td>{row.mentions}</td><td>{row.crypto}</td><td>{row.behavior}</td>
+            </tr>
+            {expanded && <tr className="slipScenarioTable__examples"><td colSpan={6}><SlipScenarioExamples row={row} game={game} onClose={() => setSelectedScenario(null)} id={examplesId} /></td></tr>}
+          </Fragment>;
+        })}</tbody></table></div>
       </section>
       <section className="slipScenarioSection" id="sports-slips"><div className="slipScenarioSection__head"><span>02</span><div><h2>Sports slip</h2><p>Review 0–9 picks, pricing and availability states, account and stake gates, submission, desktop containers, and the mobile launcher/bottom sheet.</p></div></div><SportsSlipVariantsSpecimen game={game} /></section>
       <section className="slipScenarioSection" id="mentions-slips"><div className="slipScenarioSection__head"><span>03</span><div><h2>Mentions slip</h2><p>Review empty, single, multiple, and all-available selections across the shared lifecycle. “Temporarily unavailable” is an operational slip state—not an earnings-call lifecycle.</p></div></div><MentionsSlipScenarioSpecimen /></section>

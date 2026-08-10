@@ -2,6 +2,8 @@
 
 This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
+Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers and the canonical Crypto scenario renderer, while shared recovery and eligibility contracts use the same state card across domains.
+
 ## One system, three composition models
 
 | Contract | Sports | Mentions | Crypto |

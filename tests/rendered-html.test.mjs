@@ -1779,6 +1779,14 @@ test("the shared slip audit covers composition, recovery, submission, and respon
   const reviewPage = sliceBetween(page, "function SharedSlipScenarioDocumentation", "// See TradeTicket above");
 
   assert.doesNotMatch(reviewPage, /slipAuditSummary/);
+  assert.match(page, /function SlipScenarioExamples/);
+  assert.match(page, /function SlipScenarioDomainExample/);
+  assert.match(page, /row\[domain\] !== "N\/A"/);
+  assert.match(reviewPage, /aria-expanded=\{expanded\}/);
+  assert.match(reviewPage, /<SlipScenarioExamples row=\{row\} game=\{game\}/);
+  assert.match(page, /SportsSlipVariantsSpecimen game=\{game\}[^>]*focused/);
+  assert.match(page, /MentionsSlipScenarioSpecimen initialState=\{config\.state\}[^>]*focused/);
+  assert.match(page, /CryptoSlipScenarioSpecimen initialState=\{config\.state\}[^>]*focused/);
 
   for (const scenario of [
     "Empty",
