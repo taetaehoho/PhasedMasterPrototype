@@ -276,7 +276,8 @@ test("scheduled Mention event pages keep call-specific chat alongside the action
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
   const messages = sliceBetween(page, "function mentionChatMessagesFor", "function EventChat");
 
-  assert.match(detail, /const isScheduledMention = market\.category === "Mention"/);
+  assert.match(detail, /const isMentionMarket = market\.category === "Mention"/);
+  assert.match(detail, /const isScheduledMention = isMentionMarket/);
   assert.match(detail, /isScheduledMention && <div className="mentionEventChatPre"><EventChat/);
   assert.match(messages, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined/);
   assert.match(messages, /Building my picks before the call starts\./);
@@ -3331,4 +3332,23 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
   assert.match(handler, /scrollIntoView\(\{[^}]*behavior:[^}]*\?\s*"auto"\s*:\s*"smooth"/);
   assert.match(handler, /document\.getElementById\(`entries-domain-tab-\$\{row\.domainKey\}`\)\?\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
+});
+
+test("mobile Mention activity uses the same entry renderer before and during the call", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
+  const rail = sliceTopLevelFunction(page, "MentionEventRail");
+  const outcomesIndex = detail.indexOf('id="market-outcomes"');
+  const activityIndex = detail.indexOf('className="mentionEventActivityMobile"');
+  const infoIndex = detail.indexOf("<MarketInfoPanel");
+
+  assert.ok(outcomesIndex >= 0 && activityIndex > outcomesIndex, "Mention mobile activity must follow the outcomes");
+  assert.ok(infoIndex > activityIndex, "Mention mobile entries and chat must precede rules and context");
+  assert.match(detail, /\{isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail[^>]*presentation="mobile-flow"/);
+  assert.equal((detail.match(/className="mentionEventActivityMobile"/g) ?? []).length, 1);
+  assert.match(rail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} \/>/);
+  assert.match(rail, /hideHeading=\{!mobileFlow\}/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventChatPre \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.mentionEventActivityMobile \.mentionEntriesPanel \{ gap: 12px; \}/);
 });

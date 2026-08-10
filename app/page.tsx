@@ -8582,7 +8582,8 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     .filter((item) => item.category === market.category && item.id !== market.id && marketAvailable(item, demoPhase))
     .sort((a, b) => (a.closesAt ? Date.parse(a.closesAt) : Infinity) - (b.closesAt ? Date.parse(b.closesAt) : Infinity))
     .slice(0, 3);
-  const isScheduledMention = market.category === "Mention" && (market.lifecycle === "scheduled" || market.lifecycle === undefined);
+  const isMentionMarket = market.category === "Mention";
+  const isScheduledMention = isMentionMarket && (market.lifecycle === "scheduled" || market.lifecycle === undefined);
   const showMentionActivity = market.category === "Mention" && (market.lifecycle === "live" || market.lifecycle === "closed" || market.lifecycle === "resolved");
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
@@ -8624,15 +8625,16 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           </div>
         </section>
 
+        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
+
         <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
 
-        {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} /></div>}
+        {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>}
         {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
-        {showMentionActivity && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} /></div>}
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showMentionActivity || showMarketActivity ? "Entries and chat" : isResolvedMarket ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} />
+          ? <MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} presentation="rail" />
           : isResolvedMarket
             ? <MarketEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} />
           : <>
@@ -8684,8 +8686,11 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
   );
 }
 
-function MentionEventRail({ market, entries, authState, onAuth }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void }) {
-  return <>{entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading /></>;
+type MentionEventRailPresentation = "rail" | "mobile-flow";
+
+function MentionEventRail({ market, entries, authState, onAuth, presentation = "rail" }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation }) {
+  const mobileFlow = presentation === "mobile-flow";
+  return <>{entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
 }
 
 function MentionEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {

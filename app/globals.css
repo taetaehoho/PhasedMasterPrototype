@@ -7878,6 +7878,9 @@ h1, h2, h3, p { margin: 0; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   .mentionEventActivityMobile { display: flex; flex-direction: column; gap: 24px; }
+  /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
+     the desktop pre-call copy out of layout and the accessibility tree. */
+  .mentionEventChatPre { display: none; }
   .sportsDetailLayout { display: block; }
   .sportsLiveEntryMobile { display: block; }
   .sportsLiveEntryMobile .sportsLiveEntry { min-height: 0; }
@@ -11663,10 +11666,11 @@ h1, h2, h3, p { margin: 0; }
   .entryCard__head { align-items: flex-start; }
   .entryCard__ident,
   .entryCard__head > .entryCard__copy { align-self: center; }
-  /* The mobile Entries tab and event rail already establish this content as
-     the user's entries. Repeating "My entries" inside the card spends a full
-     row without adding context; the section keeps its aria-label. */
-  .entriesPanel__head { display: none; }
+  /* Sports already names the region with its My entries tab. Mentions and
+     Culture live in normal page flow, so their local section heading remains
+     visible and prevents the cards reading as part of related markets. */
+  .sportsLiveEntryMobile .entriesPanel__head { display: none; }
+  .mentionEventActivityMobile .mentionEntriesPanel { gap: 12px; }
   /* Each mobile entry is an independent scan unit. Remove the desktop panel
      surface and scroll-edge feather, then let every single or combo own its
      inset, fill, and radius. */
