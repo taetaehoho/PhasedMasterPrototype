@@ -113,7 +113,8 @@
   gap: 10px;
 }
 .winRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
 }
@@ -211,12 +212,14 @@
   color: var(--color-text-secondary);
   font-feature-settings: "lnum" 1, "tnum" 1;
 }
-/* All legs on one row — chips stay compact instead of wrapping. */
+/* Preserve a dedicated lane for the window range. At the panel's narrowest
+   supported width, asset chips wrap within their own lane instead of colliding
+   with the non-wrapping timestamp. */
 .chips {
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   min-width: 0;
 }
 /* Post-submission picks are neutral (action/tertiary/bg + text/secondary) — the

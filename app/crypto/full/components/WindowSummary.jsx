@@ -33,6 +33,7 @@ export default function WindowSummary({
   open = false,
   onOpen,
   onClose,
+  disabled = false,
 }) {
   const picked = ASSETS.filter((a) => selections[a.id]);
   const [dragX, setDragX] = useState(null); // px during an active drag, else null
@@ -65,12 +66,14 @@ export default function WindowSummary({
   };
   // Tap the card body: reveal the trash if closed, cancel if already open.
   const onCardClick = () => {
+    if (disabled) return;
     if (drag.current.moved) return; // ignore a click synthesized from a swipe
     if (open) onClose?.();
     else onOpen?.();
   };
 
   const onTouchStart = (e) => {
+    if (disabled) return;
     setHintCancelled(true); // the user is interacting — stop the education peek
     const base = open ? -REVEAL : 0;
     drag.current = {
@@ -120,11 +123,11 @@ export default function WindowSummary({
     <div
       className={`${styles.card} ${hintOn ? styles.hintCard : ""}`}
       style={onRemove ? cardStyle : undefined}
-      role={onRemove ? "button" : undefined}
-      onClick={onRemove ? onCardClick : undefined}
-      onTouchStart={onRemove ? onTouchStart : undefined}
-      onTouchMove={onRemove ? onTouchMove : undefined}
-      onTouchEnd={onRemove ? onTouchEnd : undefined}
+      role={onRemove && !disabled ? "button" : undefined}
+      onClick={onRemove && !disabled ? onCardClick : undefined}
+      onTouchStart={onRemove && !disabled ? onTouchStart : undefined}
+      onTouchMove={onRemove && !disabled ? onTouchMove : undefined}
+      onTouchEnd={onRemove && !disabled ? onTouchEnd : undefined}
     >
       {/* chips left, time range right (Figma 4331:47601) */}
       <div className={styles.chips}>
@@ -155,7 +158,7 @@ export default function WindowSummary({
     </div>
   );
 
-  if (!onRemove) return card;
+  if (!onRemove || disabled) return card;
 
   return (
     <div

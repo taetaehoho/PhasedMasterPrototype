@@ -35,7 +35,7 @@ test("the Universal Foundations slip review carries all sixteen wallet funding f
   ]);
   assert.match(page, /id="slip-funding"/);
   assert.match(page, /<h2>Wallet funding and bonus credits<\/h2>/);
-  assert.match(page, /<WalletFundingScenarioSpecimen \/>/);
+  assert.match(page, /<WalletFundingScenarioSpecimen game=\{game\} \/>/);
 });
 
 test("funding matrix rows open the real interactive wallet specimen for every domain", async () => {
@@ -62,40 +62,32 @@ test("funding matrix rows open the real interactive wallet specimen for every do
   }
 
   assert.match(domainExample, /const walletScenario = WALLET_AUDIT_SCENARIOS\[row\.scenario\]/);
-  assert.match(domainExample, /<WalletFundingScenarioSpecimen initialScenario=\{walletScenario\} compact domain=\{domain\} \/>/);
+  assert.match(domainExample, /<WalletFundingScenarioSpecimen game=\{game\} initialScenario=\{walletScenario\} compact domain=\{domain\} \/>/);
 });
 
-test("bonus-credit selection changes allocation, payout, remediation, and receipt data", async () => {
+test("wallet funding reviews use real domain slips instead of a documentation facsimile", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const specimen = sliceBetween(page, "function WalletFundingSlip", "function WalletFundingScenarioSpecimen");
+  const specimen = sliceBetween(page, "function WalletFundingScenarioSpecimen", "const SLIP_SCENARIO_AUDIT_BASE");
 
-  assert.match(specimen, /const creditCapacity = useCredits \? Math\.min\(credits, creditCap\) : 0/);
-  assert.match(specimen, /const creditReturn = creditUsed \* Math\.max\(0, multiplier - 1\)/);
-  assert.match(specimen, /const cashReturn = cashUsed \* multiplier/);
-  assert.match(specimen, /const displayMultiplier = stake > 0 \? payout \/ stake/);
-  assert.match(specimen, /setUseCredits\(\(value\) => !value\)/);
-  assert.match(specimen, /Deposit funds · \$\$\{shortfall\.toFixed\(2\)\} short/);
-  assert.match(specimen, /Add more selections to use credits/);
-  assert.match(specimen, /If you win, your credit profit pays out as withdrawable USDC/);
-  assert.match(specimen, /<dt>Funding<\/dt><dd>\{fundingLabel\}<\/dd>/);
-  assert.match(specimen, /setSubmission\("submitting"\)/);
-  assert.match(specimen, /setSubmission\("submitted"\)/);
+  assert.match(specimen, /<SportsSlipVariantsSpecimen/);
+  assert.match(specimen, /<MentionsSlipScenarioSpecimen/);
+  assert.match(specimen, /<CultureSlipScenarioSpecimen/);
+  assert.match(specimen, /<CryptoSlipScenarioSpecimen/);
+  assert.doesNotMatch(page, /function WalletFundingSlip/);
+  assert.doesNotMatch(page, /walletFundingCard/);
+  assert.doesNotMatch(page, /slipScenarioSharedCard/);
 });
 
-test("the bonus-credit row follows the wallet source treatment", async () => {
+test("funding inputs are passed into the shipping Sports and Crypto shells", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const specimen = sliceBetween(page, "function WalletFundingSlip", "function WalletFundingScenarioSpecimen");
+  const betSlip = await readFile(new URL("../app/crypto/full/components/BetSlip.jsx", import.meta.url), "utf8");
+  const sportsSlip = sliceBetween(page, "function Slip({", "// Spinner dwell before the confirmation");
 
-  assert.match(specimen, /className="walletFundingCard__bonusTrigger"/);
-  assert.match(specimen, /className="walletFundingCard__coinIcon" aria-hidden="true"/);
-  assert.match(specimen, /<LibraryIcon name="Info" className="walletFundingCard__infoIcon" \/>/);
-  assert.doesNotMatch(specimen, /className="walletFundingCard__info"[^>]*>i<\/button>/);
-  assert.match(styles, /\.walletFundingCard__coinIcon \{ width: 12px; height: 12px;[^}]*background: var\(--color-icon-secondary\);/);
-  assert.match(styles, /\.walletFundingCard__infoIcon \{ display: none; width: 15px; height: 15px;/);
-  assert.match(styles, /@media \(max-width: 768px\)[\s\S]*\.walletFundingCard__infoIcon \{ display: inline-block; \}/);
-  assert.match(styles, /\.walletFundingCard__bonusCopy > small \{[^}]*display: inline-flex;[^}]*gap: 4px;/);
-  assert.match(styles, /\.walletFundingCard__bonus > \.slipSwitch \.slipSwitch__knob \{ top: 2px; left: 2px; width: 20px; height: 20px; \}/);
+  assert.match(sportsSlip, /funding\?\.bonusAvailable/);
+  assert.match(sportsSlip, /funding\?\.initialUseBonus/);
+  assert.match(betSlip, /bonusAvailable = BONUS_AVAILABLE/);
+  assert.match(betSlip, /bonusAvailable > 0/);
+  assert.match(betSlip, /reviewNotice/);
 });
 
 test("the written slip contract records legacy parity and the mixed-funding policy boundary", async () => {

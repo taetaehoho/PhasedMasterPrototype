@@ -2,7 +2,9 @@
 
 This is the canonical product contract for Longshot slips across Sports, Mentions, Culture, and Crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. Its review controls use the same labelled hierarchy in every domain: **Domain** and **Leg count** share the first row, then **Scenario state** wraps into a balanced grid above the desktop/mobile specimens. It does not render those domains as four separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports, Mentions, and Culture slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
+The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. Its review controls use the same labelled hierarchy in every domain: **Domain** and **Leg count** share the first row, then **Scenario state** wraps into a balanced grid above the desktop/mobile specimens. It does not render those domains as four separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`.
+
+Every rendered slip on this page is a shipping component. Sports uses `Slip`; Mentions and Culture use `MarketSlip`; Crypto uses `BetSlip`, `MobileSlipBar`, and `ParlaySheet`. Documentation controls may configure those components, and shared recovery or eligibility content may enter through their supported notice/action inputs, but the documentation must never recreate the header, selections, multiplier, stake controls, bonus row, submit action, receipt, launcher, or sheet as a lookalike card.
 
 ## Rendered documentation workspace
 
@@ -35,9 +37,8 @@ The visible section order is fixed so demos and controls remain ahead of referen
 | 03 | `#slip-recovery` | Connection and submission recovery |
 | 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
 | 05 | `#slip-funding` | Wallet funding and bonus credits |
-| 06 | `#slip-accessibility` | Accessibility verification |
-| 07 | `#slip-messaging` | Warnings and domain language |
-| 08 | `#slip-coverage` | Coverage matrix |
+| 06 | `#slip-messaging` | Warnings and domain language |
+| 07 | `#slip-coverage` | Coverage matrix |
 
 The navigation follows this same order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
 
@@ -181,7 +182,7 @@ These gates are blocking submission states, not selection-removal states. Their 
 
 ## Wallet funding and bonus-credit parity
 
-The rendered **Wallet funding and bonus credits** section is the parity surface for the earlier wallet slip. It is not a second slip design. It reuses the shared slip hierarchy and lets reviewers select each funding fixture independently.
+The rendered **Wallet funding and bonus credits** section is the parity surface for the earlier wallet slip. It is not a second slip design. The fixture selector sits outside the shipping slip and drives the real Sports, Mentions, Culture, or Crypto shell. There is no documentation-only `WalletFundingSlip` or wallet card facsimile.
 
 The earlier prototype used a `$50` credit cap per entry, a three-pick minimum when credits are enabled, a `$1` minimum wager, and a `$999,999.99` payout cap. Those numbers are review inputs, not hard-coded universal product policy. If policy supplies different values, the same visibility, calculation, blocking, recovery, and disclosure behaviors still apply.
 
@@ -204,7 +205,7 @@ The earlier prototype used a `$50` credit cap per entry, a three-pick minimum wh
 | Submitting | Lock selection, stake, funding, and clear actions; show in-button progress and prevent duplicate submission. |
 | Submitted | Replace editing with an immutable receipt containing wager, multiplier, potential return, and **Funding**, plus the approved share and done actions. |
 
-Bonus credits are markets-only, cannot be withdrawn as stake, and do not return their principal. The explanatory copy is: **If you win, your credit profit pays out as withdrawable USDC.** The bonus row follows the wallet source: a 12px coin icon, regular 14px label, inline bullet and balance, and a 40×24 switch. Desktop hides the information glyph and uses the label as the information trigger; mobile shows the bare 15px glyph without a surrounding circle and uses an informational bottom sheet so the primary slip sheet remains understandable.
+Bonus credits are markets-only, cannot be withdrawn as stake, and do not return their principal. The explanatory copy is: **If you win, your credit profit pays out as withdrawable USDC.** The documentation inherits the bonus row, iconography, switch, responsive behavior, and information treatment from each shipping slip. It does not restyle or redraw that row locally.
 
 The old source contained contradictory prose saying cash and credits never mix, but its state engine and explicit **Credits + cash** preset implemented mixed funding. This contract follows the implemented behavior and labels it **Policy** in the matrix. If mixed funding is later disallowed, update the rendered fixture, payout math, and this contract together rather than leaving conflicting documentation.
 

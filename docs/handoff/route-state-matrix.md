@@ -64,22 +64,24 @@ No footer label may appear before its corresponding route or filtered destinatio
 
 ## Sports event state matrix
 
-On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Info, Chat**
-while new picks are available, and **My entries, Info, Chat** when an authenticated customer has a submitted
-entry after the game starts or markets close. An authenticated no-entry state omits the My entries tab instead
-of opening an empty panel; the logged-out post-start recovery may still expose its sign-in surface. The
-Markets/props column describes Markets, and the Slip/entry rail column describes the desktop rail or mobile
-My entries content when present. Game markets and player props share Markets. Desktop renders the same sections
-as a single scroll with the slip or event activity in its own column.
+On mobile the sections below are tabbed rather than stacked on one scroll. **Markets** is present whenever the
+state's eligible inventory is visible, including supported live and temporarily paused NHL/NBA states; **My
+entries** is added independently when an authenticated customer has submitted activity. A live page may therefore
+expose **Markets, My entries, Info, Chat** together. Closed states omit Markets when no read-only inventory is part
+of the scenario, and an authenticated no-entry state omits My entries instead of opening an empty panel. The
+logged-out post-start recovery may still expose its sign-in surface. The Markets/props column describes Markets,
+and the Slip/entry rail column describes the desktop rail or mobile My entries content when present. Game markets
+and player props share Markets. Desktop renders the same sections as a single scroll with the slip or event activity
+in its own column.
 
 | Auth | Game | Entry | Header | Markets/props | Slip/entry rail |
 | --- | --- | --- | --- | --- | --- |
 | Logged out | Pregame | None | Scheduled matchup | Browsable/selectable until auth gate | Sign-up/login submission gate |
 | Logged in | Pregame | None | Scheduled matchup | Selectable | Empty or populated slip |
 | Logged in | Pregame | Placed | Scheduled matchup | Still browsable | Placed-entry confirmation/state |
-| Logged out | Live | None | Live inline score and clock | Pregame markets closed/suspended | Login/create-account rail |
-| Logged in | Live | None | Live inline score and clock | Closed/suspended as applicable | My entries panel/tab omitted; useful chat/event content remains |
-| Logged in | Live | Placed | Live inline score and clock | Closed/suspended as applicable | Live pick progress |
+| Logged out | Live | None | Live inline score and clock | Eligible live inventory visible; submission reaches the auth gate | Login/create-account rail |
+| Logged in | Live | None | Live inline score and clock | Eligible live inventory actionable, paused, or disabled according to the state fixture | My entries panel/tab omitted; Markets and useful chat/event content remain |
+| Logged in | Live | Placed | Live inline score and clock | Eligible live inventory remains independently available | Live pick progress; Markets and My entries may coexist |
 | Logged out | Final | None | Final inline score | Settled/read-only | Login/create-account rail |
 | Logged in | Final | None | Final inline score | Settled/read-only | My entries panel/tab omitted; useful chat/event content remains |
 | Logged in | Final | Placed | Final inline score | Settled/read-only | Resolved values and payout |
@@ -131,7 +133,7 @@ The complete submitted-entry review route is `?phase=0&section=entries` under Un
 | --- | --- | --- | --- |
 | Shared shell | `entriesDomain=sports|mentions|crypto|culture` (`sports` default); `entriesViewport=both|desktop|mobile` (`both` default) | — | — |
 | Sports | `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo`; `entriesSportsLegs=1|2|3|4|5|6|7|8|9` | `entriesSportsState=live|won|lost|void|partial` | `entriesSportsCount=none|<positive integer>` |
-| Mentions | `entriesMentionsSide=yes|no`; `entriesMentionsLegs=1|2|3|4|5|6|7|8|9` | `entriesMentionsState=live|pending|won|lost` | `entriesMentionsCount=none|<positive integer>` |
+| Mentions | `entriesMentionsSide=yes|no`; `entriesMentionsLegs=1|2|3|4|5|6|7|8|9` | `entriesMentionsState=upcoming|live|pending|won|lost` | `entriesMentionsCount=none|<positive integer>` |
 | Crypto | `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` | `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` | `entriesCryptoCount=none|<positive integer>` |
 | Culture | `entriesCultureType=binary|multi-outcome` | `entriesCultureState=active|won|lost` | `entriesCultureCount=none|<positive integer>` |
 

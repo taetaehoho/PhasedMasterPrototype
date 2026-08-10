@@ -16,6 +16,10 @@ The Components specimen demonstrates desktop, mobile, expanded, and collapsed pr
 
 On mobile, team marks and scores occupy fixed side lanes, the status and clock own the center lane, and league context gets a dedicated centered row below it. Nothing may overlap a score. Expanded-only facts are deliberately removed from the compact header.
 
+Every named state owns a coherent fixture snapshot. A period break uses a score plausible for that completed period rather than reusing a fourth-quarter score; NHL and NBA overtime use overtime-specific scores and clocks; Final OT/2OT/SO fixtures remain distinct from regulation finals. Frozen screenshot fixtures and running simulations derive from that same snapshot so the scoreboard, probability history, live markets, and entry evidence cannot disagree.
+
+Event chat is league- and matchup-aware on both desktop and mobile. NFL language such as kickoff, football players, football spreads, and football totals may appear only for NFL games. NHL and NBA event pages use their own teams, players, market vocabulary, and game situations; Mention and general-market chat remain separate fixtures.
+
 ## NHL states
 
 | State | Scoreboard | Context row | Market and slip | Portfolio |
@@ -36,6 +40,8 @@ On mobile, team marks and scores occupy fixed side lanes, the status and clock o
 | Stat correction | Corrected final anatomy | Explanation in entry detail | No new action | Recalculate affected entries with explanation |
 
 NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data. The season-type control changes overtime and shootout behavior: regular season permits 3-on-3 and shootout; playoffs permit full-strength continuous overtime and 2OT+.
+
+NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 
 Required NHL controls: lifecycle/period, manpower, power-play team, penalty clock, empty-net team, season type, viewport, and expanded/collapsed presentation.
 
@@ -72,12 +78,14 @@ Required NBA controls: lifecycle/quarter, game clock, shot clock, possession tea
 
 The event lifecycle is not decorative. The same state drives all dependent surfaces:
 
-- **Markets:** availability, disabled reason, closing, and settlement labels.
+- **Markets:** availability, disabled reason, closing, and settlement labels. The mobile **Markets** tab remains present whenever the state exposes eligible live or paused markets, and it may coexist with **My entries**. Pregame-only selections never reopen merely to populate that tab. Intermission, quarter breaks, halftime, shootout, suspension, and terminal states follow the availability rule stated in the NHL/NBA matrices above.
 - **Slip:** unavailable selections, repricing, submission blocking, carry-over, void, and refund copy.
 - **Portfolio:** scheduled, Active, settlement-pending, settled, recalculated, void, and refunded outcomes with explanations.
 - **Mobile:** a slip or Portfolio detail opens as a bottom sheet; the collapsed scoreboard remains visible above the section tabs when appropriate.
 
 Components and In context must use the same fixtures and helpers for scores, clock, league context, probability history, market availability, and entry outcomes. A state is not accepted when it appears only as a Components control without producing the corresponding event, slip, and Portfolio behavior.
+
+Canceled and No-contest settlement is collection-wide. Every affected event-page entry—including earlier and seeded fixtures as well as the newest submission—must be Void with the original stake returned. A mixed list containing a newly voided card beside a seeded Win is a failing state.
 
 ## Accessibility and QA
 

@@ -64,12 +64,12 @@ export default function ParlaySheet({
   placedAtMin,
   onSubmit,
   embedded = false,
-  reviewNotice = null,
+  reviewNotice = /** @type {import("react").ReactNode} */ (null),
   reviewActionLabel = null,
   reviewActionDisabled = false,
   reviewBusy = false,
   reviewLocked = false,
-  reviewEntry = null,
+  reviewEntry = /** @type {any} */ (null),
   bonusAvailable = BONUS_AVAILABLE,
 }) {
   const { phase, entry, submit, reset } = useSubmitFlow(onSubmit);

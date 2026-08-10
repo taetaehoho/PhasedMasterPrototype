@@ -4739,6 +4739,9 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .entryCard__copy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__copy small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.mentionEntrySingleResult { display: inline-flex; align-items: center; gap: 6px; }
+.mentionEntrySingleResult .entryCard__mark { flex: none; }
+.entryCard__copy .mentionEntrySingleResult--warning { color: var(--color-warning-content); }
 .entryCard__stats { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .entryCard__statLine { display: inline-flex; align-items: center; gap: 8px; }
 .entryCard__statLine strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; }
@@ -4747,12 +4750,14 @@ h1, h2, h3, p { margin: 0; }
    neutral" rule here - it was never what the design specified for a win. */
 .entryCard__pill { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; font-weight: 600; }
 .entryCard__pill--win { background: var(--color-brand-base); }
+.entryCard__pill--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
 .entryCard__payout { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
 .entryCard__payout b { color: var(--color-text-secondary); font-weight: 400; }
 /* The figure a win actually returned is the one number worth colouring. */
 .entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
 .entryCard__legs { display: flex; flex-direction: column; }
+.entryCard__head + .entryCard__legs { margin-top: 12px; }
 /* 6px between the mark and the copy, not 10: the mark is a circle, so its own
    curve adds space the square-sided text does not, and at 10 the two read as
    separate rather than as a marked line. Same figure as the row gap. */
@@ -4768,6 +4773,7 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__leg--unmarked { grid-template-columns: minmax(0, 1fr) auto; }
 .entryCard__leg > .liveStatusDot { justify-self: center; }
 .entryCard__mark { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
+.entryCard__mark--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
 /* A correct leg is the Icon Library CheckCircle at 16px in accent. The ring is
    part of the glyph so it needs no disc behind it - and background IS the paint
    for a masked icon, so it carries the accent rather than being cleared. */
@@ -4775,8 +4781,10 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }
 .entryCard__legCopy small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legResult { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-align: right; white-space: nowrap; }
+.entryCard__legResult--warning { color: var(--color-warning-content); }
 
 /* Leg progress rail, shared with the Portfolio prototype's .pm-progress: a
    hairline track, a pill marker carrying the live value, and the gap still to
@@ -5243,21 +5251,11 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioFocusedRenderer.phaseActualComponent { padding: 0; background: transparent; }
 .slipScenarioFocusedRenderer .slip,
 .slipScenarioFocusedRenderer .marketSlip,
-.slipScenarioFocusedRenderer .cryptoSlipDoc { width: 100%; max-width: none; }
+.slipScenarioFocusedRenderer > aside { width: 100%; max-width: none; }
 .slipScenarioFocusedRenderer.slipScenarioMobileStage { min-height: 560px; }
-.slipScenarioSharedCard { min-height: 310px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-.slipScenarioSharedCard > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.slipScenarioSharedCard > header span { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
-.slipScenarioSharedCard__selection { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-block: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 14px; }
-.slipScenarioSharedCard__selection strong { color: var(--color-text-primary); }
-.slipScenarioSharedCard__message { padding: 14px; display: grid; gap: 5px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.slipScenarioSharedCard__message span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.slipScenarioSharedCard > button { min-height: 44px; margin-top: auto; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
-.slipScenarioSharedCard > button:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .slipScenarioVariants { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 390px); gap: 32px; align-items: start; }
 .slipScenarioVariants > section { min-width: 0; }
-.slipScenarioVariants h3,
-.slipMentionLanguage h3 { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.slipScenarioVariants h3 { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; font-weight: 600; line-height: 20px; }
 .slipScenarioMobileStage { position: relative; min-height: 640px; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-24); background: var(--color-surface-canvas); }
 .slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet { position: absolute; inset: auto 0 0; max-height: 620px; padding-top: 18px; overflow: hidden; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); }
 .slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
@@ -5301,81 +5299,15 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 700;
 }
 .cryptoSlipSpecimen__count button[aria-pressed="true"] { border-color: var(--color-text-primary); background: var(--color-text-primary); color: var(--color-surface-canvas); }
-.cryptoSlipDoc {
-  min-height: 0;
-  padding: 20px 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  border-radius: var(--radius-24);
-  background: var(--color-surface-base);
-}
-.cryptoSlipDoc > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cryptoSlipDoc > header strong { font-size: 16px; line-height: 20px; }
-.cryptoSlipDoc > header button { border: 0; background: transparent; color: var(--color-text-secondary); font-size: 12px; }
-.cryptoSlipDoc__scrollArea { flex: 0 1 auto; min-height: 0; margin-right: -8px; padding: 0 8px 20px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; border-bottom: 1px solid var(--color-divider-default); }
-.cryptoSlipDoc__empty { min-height: 120px; padding: 24px 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; text-align: center; color: var(--color-text-secondary); }
-.cryptoSlipDoc__empty strong { color: var(--color-text-primary); font-size: 16px; }
-.cryptoSlipDoc__empty span { max-width: 240px; font-size: 14px; line-height: 20px; }
-.cryptoSlipDoc__windows { display: flex; flex-direction: column; gap: 16px; }
-.cryptoSlipSourceGroup { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.cryptoSlipDoc__addWindow { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--color-divider-default); border-radius: var(--radius-12); background: transparent; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.cryptoSlipDoc__addWindow img { width: 16px; height: 16px; }
-.cryptoSlipDoc__warning,
-.cryptoSlipDoc__notice { padding: 12px; display: grid; gap: 2px; border-radius: var(--radius-12); background: var(--color-warning-bg); color: var(--color-warning-content); }
-.cryptoSlipDoc__notice { background: var(--color-surface-raised); color: var(--color-text-primary); }
-.cryptoSlipDoc__notice--lost { background: color-mix(in srgb, var(--color-error-content) 14%, var(--color-surface-raised)); }
-.cryptoSlipDoc__warning strong,
-.cryptoSlipDoc__notice strong { font-size: 14px; }
-.cryptoSlipDoc__warning span,
-.cryptoSlipDoc__notice span { font-size: 12px; line-height: 18px; }
-.cryptoSlipDoc > footer { display: flex; flex-direction: column; gap: 16px; }
-.cryptoSlipDoc__totals { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.cryptoSlipDoc__totals > strong,
-.cryptoSlipDoc__totals > span > strong { font-size: 16px; line-height: 20px; }
-.cryptoSlipDoc__totals > span { display: flex; align-items: center; gap: 4px; }
-.cryptoSlipDoc__totals img { width: 16px; height: 16px; }
-.cryptoSlipDoc__stake { display: flex; align-items: stretch; gap: 12px; }
-.cryptoSlipDoc__stake > div { min-width: 0; flex: 1 1 auto; display: flex; gap: 8px; }
-.cryptoSlipDoc__stake button { min-width: 0; min-height: 48px; flex: 1 1 0; padding: 0 8px; border: 0; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
-.cryptoSlipDoc__stake label { width: 124px; height: 48px; flex: none; padding: 0 16px; display: flex; align-items: center; gap: 2px; border: 1px solid var(--color-divider-default); border-radius: var(--radius-12); }
-.cryptoSlipDoc__stake label > span { color: var(--color-text-primary); font-size: 16px; }
-.cryptoSlipDoc__stake input { min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 16px; }
-.cryptoSlipDoc__bonus { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cryptoSlipDoc__bonus > span { display: flex; align-items: center; gap: 4px; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
-.cryptoSlipDoc__bonus img { width: 16px; height: 16px; }
-.cryptoSlipDoc__bonus > button { position: relative; width: 40px; height: 24px; flex: none; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-surface-inset); }
-.cryptoSlipDoc__bonus > button[aria-checked="true"] { background: var(--color-action-primary-bg); }
-.cryptoSlipDoc__bonus i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
-.cryptoSlipDoc__bonus > button[aria-checked="true"] i { transform: translateX(16px); }
-.cryptoSlipDoc__submitGroup { display: grid; gap: 8px; }
-.cryptoSlipDoc__submitGroup > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
-.cryptoSlipDoc__submit { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 16px; font-weight: 600; }
-.cryptoSlipDoc__submit:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
-.cryptoSlipDoc__receipt { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cryptoSlipDoc__receipt button { min-height: 40px; padding: 0 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: transparent; color: var(--color-text-primary); font-weight: 600; }
 .cryptoSlipMobileStage { min-height: 680px; }
-.cryptoSlipDoc__sheet { position: absolute; inset: auto 0 0; z-index: 1; max-height: 620px; padding-top: 12px; overflow-y: auto; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); }
-.cryptoSlipDoc__sheet > .sheetHandle { display: block; margin: 0 auto; }
-.cryptoSlipDoc--mobile { min-height: 580px; padding-top: 20px; border-radius: 0; }
-.cryptoSlipDoc--mobile .cryptoSlipDoc__windows { gap: 12px; }
-.cryptoSlipDoc--mobile .cryptoSlipDoc__stake button,
-.cryptoSlipDoc--mobile .cryptoSlipDoc__stake label { min-height: 52px; height: 52px; }
-.cryptoSlipDoc--mobile .cryptoSlipDoc__stake label { width: 110px; }
-.cryptoSlipDoc--mobile .cryptoSlipDoc__submit { min-height: 52px; }
-.cryptoSlipLauncher { position: absolute; inset: auto 12px 22px; z-index: 2; min-height: 60px; padding: 12px 20px 12px 16px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; align-items: center; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: rgba(22, 24, 28, .9); color: var(--color-text-primary); text-align: left; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .62), 0 2px 8px rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-.cryptoSlipLauncher > span:first-child { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-family: var(--font-brand); font-size: 16px; font-weight: 500; }
-.cryptoSlipLauncher > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.cryptoSlipLauncher strong { font-size: 14px; line-height: 20px; }
-.cryptoSlipLauncher small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.cryptoSlipLauncher > img { width: 16px; height: 16px; transform: rotate(180deg); }
-.slipMentionLanguage { padding: 24px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
-.slipMentionLanguage dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-.slipMentionLanguage dl > div { min-width: 0; padding: 0 20px; border-right: 1px solid var(--color-border-default); }
-.slipMentionLanguage dl > div:first-child { padding-left: 0; }
-.slipMentionLanguage dl > div:last-child { padding-right: 0; border-right: 0; }
-.slipMentionLanguage dt { color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; }
-.slipMentionLanguage dd { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.cryptoSlipSpecimen--shipping > aside,
+.slipScenarioVariants > section > aside,
+.walletFundingSpecimen__shippingSlip aside {
+  position: relative;
+  top: auto;
+  width: 100%;
+  max-width: none;
+}
 .slipScenarioFooter { padding-top: 24px; border-top: 1px solid var(--color-border-default); color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
 
 /* Shared Portfolio documentation. The cards and detail surfaces remain live
@@ -5650,6 +5582,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioPair--desktop { grid-template-columns: minmax(300px, 360px); }
 .entriesScenarioPair--mobile { grid-template-columns: minmax(320px, 390px); }
+.entriesScenarioPair--wide-desktop { grid-template-columns: minmax(420px, 480px) minmax(320px, 390px); }
+.entriesScenarioPair--desktop.entriesScenarioPair--wide-desktop { grid-template-columns: minmax(420px, 480px); }
 .entriesScenarioPane {
   min-width: 0;
   overflow: hidden;
@@ -5692,6 +5626,10 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioSurface--desktop > .entriesPanel { width: 100%; }
 .entriesScenarioSurface--desktop > .entriesPanel .entriesPanel__list { max-height: 440px; }
 
+@media (max-width: 1040px) {
+  .entriesScenarioPair--wide-desktop { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* A 390px documentation column does not trigger viewport media queries when
    the browser itself is wide. Restate the production phone treatment inside
    that bounded stage so desktop and mobile can be compared side by side. */
@@ -5715,6 +5653,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioSurface--mobile > .entriesPanel .entryCard__head { align-items: flex-start; }
 .entriesScenarioSurface--mobile > .entriesPanel .entryCard__ident { align-self: center; gap: 8px; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__copy { align-self: center; }
 .entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg {
   grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: start;
@@ -5840,135 +5779,9 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingSpecimen__controls aside { padding-top: 16px; border-top: 1px solid var(--color-border-default); }
 .walletFundingSpecimen__controls aside strong { font-size: 14px; }
 .walletFundingSpecimen__controls aside p { margin: 5px 0 0; }
-.walletFundingCard {
-  width: 100%;
-  max-width: 520px;
-  min-width: 0;
-  padding: 24px;
-  display: grid;
-  gap: 16px;
-  border-radius: var(--radius-24);
-  background: var(--color-surface-base);
-  color: var(--color-text-primary);
-}
-.walletFundingCard--compact { max-width: none; padding: 16px; gap: 13px; border-radius: var(--radius-16); }
-.walletFundingCard--busy > :not(.walletFundingCard__primary) { pointer-events: none; opacity: .48; }
-.walletFundingCard__head { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.walletFundingCard__head > strong { font-size: 18px; line-height: 24px; }
-.walletFundingCard__head > button { min-height: 36px; padding: 0 4px; background: transparent; color: var(--color-text-secondary); font-size: 14px; cursor: pointer; }
-.walletFundingCard__selection { min-width: 0; padding: 2px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; border-bottom: 1px solid var(--color-border-default); }
-.walletFundingCard__selection > span { min-width: 0; display: grid; gap: 3px; }
-.walletFundingCard__selection > span strong { overflow: hidden; font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
-.walletFundingCard__selection small,
-.walletFundingCard__more small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.walletFundingCard__selection > strong { font-size: 14px; }
-.walletFundingCard__more { margin-top: -10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-text-secondary); font-size: 12px; }
-.walletFundingCard__add,
-.walletFundingCard__pickNudge {
-  min-height: 56px;
-  padding: 0 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px dashed var(--color-border-default);
-  border-radius: var(--radius-12);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  cursor: pointer;
-}
-.walletFundingCard__add .libraryIcon,
-.walletFundingCard__pickNudge .libraryIcon { width: 17px; height: 17px; }
-.walletFundingCard__pickNudge { min-height: 44px; background: var(--color-surface-raised); }
-.walletFundingCard__totals { padding-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--color-border-default); }
-.walletFundingCard__totals > strong { font-size: 18px; }
-.walletFundingCard__totals > span { font-size: 14px; text-align: right; }
-.walletFundingCard__stake { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; }
-.walletFundingCard__stake > div { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.walletFundingCard__stake button { min-width: 0; min-height: 46px; padding: 0 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
-.walletFundingCard__stake label { min-width: 0; min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 4px; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); color: var(--color-text-secondary); }
-.walletFundingCard__stake input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; }
-.walletFundingCard__bonus { position: relative; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.walletFundingCard__bonusCopy { min-width: 0; display: flex; align-items: center; gap: 6px; }
-.walletFundingCard__bonusTrigger { min-width: 0; padding: 0; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 400; white-space: nowrap; cursor: pointer; }
-.walletFundingCard__coinIcon { width: 12px; height: 12px; flex: none; background: var(--color-icon-secondary); -webkit-mask: url("/assets/icons/CoinsBonus.svg") center / 11.25px 8.25px no-repeat; mask: url("/assets/icons/CoinsBonus.svg") center / 11.25px 8.25px no-repeat; }
-.walletFundingCard__infoIcon { display: none; width: 15px; height: 15px; color: var(--color-icon-secondary); }
-.walletFundingCard__bonusCopy > small { min-width: 0; display: inline-flex; align-items: baseline; gap: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 400; white-space: nowrap; }
-.walletFundingCard__bonus > .slipSwitch .slipSwitch__knob { top: 2px; left: 2px; width: 20px; height: 20px; }
-.walletFundingCard__bonus > .slipSwitch--on .slipSwitch__knob { transform: translateX(16px); }
-.walletFundingCard__creditInfo {
-  position: absolute;
-  left: 0;
-  right: 48px;
-  top: calc(100% + 8px);
-  z-index: 2;
-  padding: 12px;
-  display: grid;
-  gap: 4px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-12);
-  background: var(--color-surface-raised);
-  box-shadow: 0 12px 32px rgb(0 0 0 / .28);
-}
-.walletFundingCard__creditInfo strong { font-size: 12px; }
-.walletFundingCard__creditInfo span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.walletFundingCard__funding { padding: 12px; display: grid; gap: 8px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.walletFundingCard__funding > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-.walletFundingCard__funding > div span { color: var(--color-text-secondary); }
-.walletFundingCard__funding > small { padding-top: 8px; border-top: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.walletFundingCard__notice { padding: 12px; display: grid; gap: 3px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.walletFundingCard__notice[data-tone="warning"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
-.walletFundingCard__notice[data-tone="error"] { background: color-mix(in srgb, var(--color-error-content) 12%, var(--color-surface-raised)); color: var(--color-error-content); }
-.walletFundingCard__notice strong { font-size: 14px; }
-.walletFundingCard__notice span { font-size: 12px; line-height: 17px; }
-.walletFundingCard__primary,
-.walletFundingReceipt__done {
-  min-height: 52px;
-  padding: 0 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-action-primary-bg);
-  color: var(--color-action-primary-text);
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.walletFundingCard__primary:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: default; }
-.walletFundingCard__primary--loading { pointer-events: none; }
-.walletFundingReceipt > header { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; }
-.walletFundingReceipt__mark { width: 40px; height: 40px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-.walletFundingReceipt__mark .libraryIcon { width: 20px; height: 20px; }
-.walletFundingReceipt > header > div { display: grid; gap: 2px; }
-.walletFundingReceipt > header strong { font-size: 18px; }
-.walletFundingReceipt > header small { color: var(--color-text-secondary); font-size: 12px; }
-.walletFundingReceipt dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); }
-.walletFundingReceipt dl > div { min-width: 0; padding: 12px; display: grid; gap: 3px; border-right: 1px solid var(--color-border-default); border-bottom: 1px solid var(--color-border-default); }
-.walletFundingReceipt dl > div:nth-child(2n) { border-right: 0; }
-.walletFundingReceipt dl > div:nth-last-child(-n + 2) { border-bottom: 0; }
-.walletFundingReceipt dt { color: var(--color-text-secondary); font-size: 12px; }
-.walletFundingReceipt dd { margin: 0; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.walletFundingReceipt__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.walletFundingReceipt__actions button { min-height: 40px; padding: 0 8px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (max-width: 900px) {
   .walletFundingSpecimen { grid-template-columns: minmax(0, 520px); }
 }
-@media (max-width: 768px) {
-  .walletFundingCard__bonusTrigger { min-height: 44px; }
-  .walletFundingCard__infoIcon { display: inline-block; }
-}
-.slipAccessibilityMatrix { max-width: 100%; overflow: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
-.slipAccessibilityMatrix table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
-.slipAccessibilityMatrix th,
-.slipAccessibilityMatrix td { padding: 14px 16px; border-bottom: 1px solid var(--color-border-default); font-size: 14px; line-height: 20px; vertical-align: top; }
-.slipAccessibilityMatrix thead th { background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 12px; }
-.slipAccessibilityMatrix tbody th { font-weight: 600; }
-.slipAccessibilityMatrix tbody td { color: var(--color-text-secondary); }
-.slipAccessibilityMatrix tbody tr:last-child > * { border-bottom: 0; }
-
 @media (max-width: 900px) {
   .slipScenarioPage { gap: 48px; }
   #slip-scenarios { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -5985,10 +5798,6 @@ h1, h2, h3, p { margin: 0; }
   .slipAuditSummary > div { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .slipAuditSummary > div:last-child { border-bottom: 0; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
-  .slipMentionLanguage dl { grid-template-columns: minmax(0, 1fr); }
-  .slipMentionLanguage dl > div { padding: 16px 0; border-right: 0; border-bottom: 1px solid var(--color-border-default); }
-  .slipMentionLanguage dl > div:first-child { padding-top: 0; }
-  .slipMentionLanguage dl > div:last-child { padding-bottom: 0; border-bottom: 0; }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
   .portfolioBehaviorGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioBehaviorGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
@@ -6062,12 +5871,6 @@ h1, h2, h3, p { margin: 0; }
   .crossVerticalSpecimen__attempt { padding: 16px; border-radius: var(--radius-16); }
 }
 
-@media (max-width: 480px) {
-  .walletFundingCard { padding: 18px; border-radius: var(--radius-20); }
-  .walletFundingCard--compact { padding: 14px; }
-  .walletFundingCard__stake { grid-template-columns: minmax(0, 1fr); }
-  .walletFundingReceipt__actions { grid-template-columns: minmax(0, 1fr); }
-}
 .phaseSpecimen__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .phaseSpecimen > .phaseSpecimen__grid + .phaseSpecimen__grid,
 .phaseSpecimen > .phaseSpecimen__grid + .phaseSpecimen__stack,
@@ -7094,6 +6897,9 @@ h1, h2, h3, p { margin: 0; }
 /* The section itself is the card so the alt-lines toggle and disclosure live
    inside the same container as the market table. */
 .majorMarkets { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); padding-bottom: 4px; }
+.sportsMarketNotice { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.sportsMarketNotice strong { color: var(--color-text-primary); font-size: 14px; }
+.sportsMarketNotice--paused { border-color: var(--color-warning-border, var(--color-border-default)); }
 .majorMarkets .marketTableWrap { margin-top: 0; border-radius: 0; background: transparent; }
 .majorMarkets .marketTable { padding: 20px; }
 .altLinesToggle { width: calc(100% - 44px); min-height: 44px; margin: -8px 22px 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-12); background: transparent; color: var(--color-text-secondary); font-size: 14px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
@@ -8051,6 +7857,9 @@ h1, h2, h3, p { margin: 0; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   .mentionEventActivityMobile { display: flex; flex-direction: column; gap: 24px; }
+  /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
+     the desktop pre-call copy out of layout and the accessibility tree. */
+  .mentionEventChatPre { display: none; }
   .sportsDetailLayout { display: block; }
   .sportsLiveEntryMobile { display: block; }
   .sportsLiveEntryMobile .sportsLiveEntry { min-height: 0; }
@@ -11834,11 +11643,13 @@ h1, h2, h3, p { margin: 0; }
      label against its multiplier and payout pair. Two-line labels retain the
      same height as the stats and therefore do not shift. */
   .entryCard__head { align-items: flex-start; }
-  .entryCard__ident { align-self: center; }
-  /* The mobile Entries tab and event rail already establish this content as
-     the user's entries. Repeating "My entries" inside the card spends a full
-     row without adding context; the section keeps its aria-label. */
-  .entriesPanel__head { display: none; }
+  .entryCard__ident,
+  .entryCard__head > .entryCard__copy { align-self: center; }
+  /* Sports already names the region with its My entries tab. Mentions and
+     Culture live in normal page flow, so their local section heading remains
+     visible and prevents the cards reading as part of related markets. */
+  .sportsLiveEntryMobile .entriesPanel__head { display: none; }
+  .mentionEventActivityMobile .mentionEntriesPanel { gap: 12px; }
   /* Each mobile entry is an independent scan unit. Remove the desktop panel
      surface and scroll-edge feather, then let every single or combo own its
      inset, fill, and radius. */

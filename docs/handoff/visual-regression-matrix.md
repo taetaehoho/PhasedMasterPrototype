@@ -51,7 +51,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Default `entriesViewport=both` comparison proving the desktop rail and domain-appropriate mobile tab/activity surface use identical entry data.
 - Sports moneyline, spread/puck line, total Over, total Under, game prop, player prop, and combo across Live, Won, Lost, Void, and Recalculated as applicable.
 - Sports combo all-hit, mixed hit/pending, one-miss, one-void/recalculated, and all-void/refunded evidence; one and multiple entries.
-- Mentions single Yes, single No, and combo across Live, Pending, Won, and Lost. In both the desktop rail and mobile activity flow, the standard Pending combo shows the same clear Mentioned/Not mentioned facts plus only one Under review phrase in the same order. The exceptional call-wide Pending certification fallback remains contract and automated-regression coverage rather than a Phase 0 visual baseline until it has its own evidence-scope control.
+- Mentions single Yes, single No, and combo across Upcoming, Live, Pending, Won, and Lost. Upcoming preserves every submitted side without transcript evidence in both the desktop rail and mobile activity flow. The standard Pending combo shows the same clear Mentioned/Not mentioned facts plus only one Under review phrase in the same order. The exceptional call-wide Pending certification fallback remains contract and automated-regression coverage rather than a Phase 0 visual baseline until it has its own evidence-scope control.
 - Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
 - Consolidated `#entries-scenarios` workspace with Sports, Mentions, Crypto, and Culture selected in turn; each capture shows four tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
@@ -86,6 +86,11 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
 - Mentions scheduled/live/closed/resolved header, embedded transcript audio, and listening/mentioned outcomes.
+- At 390px, capture NHL Live, Power play, Intermission, OT, Playoff 2OT, Shootout, Canceled, and No contest. Eligible states retain the Markets tab beside My entries; paused/closed states use their documented availability. Canceled and No contest with Multiple entries show only Void cards, returned stakes, and voided picks.
+- At 390px, capture an NHL `1+ point` entry through its initial frozen frame and one deterministic update. The value stays on a hockey scale, advances by one, and does not inherit the NBA `21 points` fixture. Pregame alternate lines show Puck line/goals terminology throughout.
+- At 390px, capture NBA Live, Low shot clock, Both in bonus, End 1st, End 3rd, Halftime, OT, 2OT, Final OT, and Final 2OT. Period-break and overtime screenshots use distinct, state-coherent scores and clocks; eligible live states retain Markets.
+- Capture the Chat section for one NFL, NHL, and NBA event at 390px. Each feed names only its own league or matchup context; NHL and NBA baselines reject NFL-only player, kickoff, spread, and total copy.
+- Capture the actual Mention detail flow—not the Phase 0 component documentation—at 390px for Scheduled/Placed, Live/Placed, Closed/Multiple, Resolved/Multiple, and Live/No entry. The order is outcomes, visible My entries when present, visible Chat, rules/context, then More mention markets. No-entry omits only My entries, and inactive desktop/mobile duplicates are absent from the accessibility tree.
 
 ## Diff policy
 
