@@ -1195,6 +1195,15 @@ test("Phase 3 component review shares one accessible, URL-backed earnings lifecy
   assert.match(tabs, /role="tab" aria-selected=\{value\.key === item\.key\} aria-controls=\{panelIdFor\(item\)\} tabIndex=\{value\.key === item\.key \? 0 : -1\}/);
 });
 
+test("Phase 3 Earnings detail header composes transcript audio only for the shared live lifecycle", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const header = sliceBetween(page, "function PhaseMarketHeaderSpecimen", "function PhaseMentionLiveAudioSpecimen");
+
+  assert.match(header, /const state = lifecycle\?\.marketLifecycle \?\? localState;/, "the detail-header specimen must consume the shared lifecycle mapping");
+  assert.match(header, /section === "mentions" && state === "live" && <MentionLiveAudio \/>/, "only the mapped live lifecycle may compose transcript audio beneath the Mention header");
+  assert.equal((header.match(/<MentionLiveAudio \/>/g) ?? []).length, 1, "pre-call, settlement-pending, and resolved must not gain separate audio branches");
+});
+
 test("Phase 3 component lifecycle declares applicability instead of showing stale specimens", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");

@@ -11578,9 +11578,10 @@ function PhaseMarketHeaderSpecimen({ section, lifecycle }: { section: "mentions"
   const [localState, setLocalState] = useState<MarketLifecycle>("scheduled");
   const state = lifecycle?.marketLifecycle ?? localState;
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
-  return <div className="phaseActualComponent phaseActualComponent--market-main">
+  return <div className={`phaseActualComponent phaseActualComponent--market-main${section === "mentions" ? " detailMain" : ""}`}>
     {!lifecycle && <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item}</button>)}</div>}
     <MarketDetailHeader market={market} demoPhase={SECTION_LAUNCH_PHASE[section]} />
+    {section === "mentions" && state === "live" && <MentionLiveAudio />}
   </div>;
 }
 
