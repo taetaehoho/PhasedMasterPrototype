@@ -2414,6 +2414,20 @@ h1, h2, h3, p { margin: 0; }
 @media (min-width: 1100px) {
   .desktopNav--earlyFlat { gap: clamp(14px, 1.4vw, 24px); }
   .desktopNav.desktopNav--earlyFlat > .navLink { display: block; }
+  .desktopNav--earlyFlat .navLink--marketGroupStart,
+  .desktopNav--earlyFlat .navLink--marketGroupEnd { position: relative; }
+  .desktopNav--earlyFlat .navLink--marketGroupStart::before,
+  .desktopNav--earlyFlat .navLink--marketGroupEnd::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 1px;
+    height: 20px;
+    background: var(--color-border-subtle);
+    transform: translateY(-50%);
+  }
+  .desktopNav--earlyFlat .navLink--marketGroupStart::before { left: calc(clamp(14px, 1.4vw, 24px) / -2); }
+  .desktopNav--earlyFlat .navLink--marketGroupEnd::after { right: calc(clamp(14px, 1.4vw, 24px) / -2); }
 }
 @media (min-width: 1100px) { .marketNavigation--desktopInline { display: none; } }
 @media (max-width: 1099px) { .navSubLinks { display: none; } }
