@@ -4551,7 +4551,7 @@ function GameCard({
   );
 }
 
-function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction"; ariaLabel: string; inspectorLabel?: string }) {
+function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction" | "collectionContractAction"; ariaLabel: string; inspectorLabel?: string }) {
   return (
     <button
       type="button"
@@ -7233,18 +7233,30 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
   );
 }
 
-function CollectionMarketCard({ market, onOpen }: { market: DetailMarket; onOpen: () => void }) {
+function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
+  const firstContract = market.contracts[0];
+  const previewContracts = market.contracts.slice(0, 3);
+  const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
-    <button className="collectionCard" onClick={onOpen}>
-      <div className="collectionCard__head"><DetailIdentity market={market} /><span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span></div>
-      <h3>{market.title}</h3>
-      <p>{market.description}</p>
-      {market.closes && <small className="collectionCard__date">{market.closes}</small>}
-      <div className="collectionContractPreview">
-        {market.contracts.length === 1 ? <><span><small>Yes</small><strong>{formatMultiplier(market.contracts[0].yes)}</strong></span><span><small>No</small><strong>{formatMultiplier(market.contracts[0].no)}</strong></span></> : market.contracts.slice(0, 3).map((contract) => <span key={contract.id}><small>{contract.label}</small><strong>{formatMultiplier(contract.yes)}</strong></span>)}
+    <article className="collectionCard">
+      <button type="button" className="collectionCard__open" onClick={onOpen} aria-label={`View ${market.title}`}>
+        <span className="collectionCard__head"><DetailIdentity market={market} /><span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span></span>
+        <span className="collectionCard__copy">
+          <strong>{market.title}</strong>
+          <span>{market.description}</span>
+          {market.closes && <small className="collectionCard__date">{market.closes}</small>}
+        </span>
+      </button>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ""}`} aria-label={`${market.title} outcomes`}>
+        {market.contracts.length === 1 ? <>
+          <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
+          <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
+        </> : previewContracts.map((contract) => (
+          <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
+        ))}
       </div>
-      {market.contracts.length > 3 ? <div className="collectionCard__foot"><span>+{market.contracts.length - 3} more</span></div> : null}
-    </button>
+      {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
+    </article>
   );
 }
 
@@ -7258,7 +7270,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
         description={isMentions ? "Predict the words and phrases that get said." : "Culture, weather, awards, and more."}
       />
       <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "Misc"} market collection`}>
-        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} />)}
+        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
   );
@@ -12384,7 +12396,9 @@ function phaseMarketFor(section: "mentions" | "more", variant: "single" | "multi
 
 function PhaseMarketCardSpecimen({ section, variant }: { section: "mentions" | "more"; variant: "single" | "multi" }) {
   const market = phaseMarketFor(section, variant);
-  return <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} onOpen={() => {}} />}</div>;
+  const [selections, setSelections] = useState<TradeSelection[]>([]);
+  const chooseCultureOutcome = (contractId: string, side: TradeSide) => setSelections((current) => nextTradeSelections(current, { marketId: market.id, contractId, side }));
+  return <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} selections={selections} onOpen={() => {}} onPick={chooseCultureOutcome} />}</div>;
 }
 
 function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {

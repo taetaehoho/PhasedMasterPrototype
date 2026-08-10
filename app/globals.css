@@ -3691,6 +3691,7 @@ h1, h2, h3, p { margin: 0; }
 .mentionCollectionCard__more:hover { color: var(--color-text-primary); }
 
 .collectionCard {
+  position: relative;
   min-width: 0;
   min-height: 360px;
   padding: 24px;
@@ -3700,21 +3701,61 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
   color: var(--color-text-primary);
   text-align: left;
-  cursor: pointer;
   transition: background var(--motion-micro) var(--ease-standard);
 }
 
 .collectionCard:hover { background: var(--color-surface-raised); }
+.collectionCard__open {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.collectionCard__open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.collectionCard__open:focus-visible { outline: none; }
+.collectionCard__open:focus-visible::after { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .collectionCard__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .collectionCard__head small { color: var(--color-text-tertiary); font-size: 10px; font-weight: 400; }
-.collectionCard h3 { margin-top: 24px; font-family: var(--font-brand); font-size: 22px; font-weight: 400; line-height: 29px; }
-.collectionCard > p { margin-top: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
+.collectionCard__copy { margin-top: 24px; display: flex; flex-direction: column; }
+.collectionCard__copy > strong { font-family: var(--font-brand); font-size: 22px; font-weight: 400; line-height: 29px; }
+.collectionCard__copy > span { margin-top: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .collectionCard__date { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.collectionContractPreview { margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
-.collectionContractPreview > span { min-height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
-.collectionContractPreview small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 12px; }
-.collectionContractPreview strong { flex: none; font-size: 12px; }
-.collectionCard__foot { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-text-tertiary); font-size: 12px; }
+.collectionContractActions { position: relative; z-index: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
+.collectionContractActions--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.collectionContractAction {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: var(--radius-pill);
+}
+.collectionContractAction > span:not(.srOnly) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 400; }
+.collectionContractAction > strong { flex: none; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 600; }
+.collectionContractAction.outcomeSelector--selected > span:not(.srOnly),
+.collectionContractAction.outcomeSelector--selected > strong { color: var(--color-text-inverse); }
+.collectionCard__more {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 16px 0 0;
+  border: 0;
+  align-self: flex-start;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color var(--motion-micro) var(--ease-standard);
+}
+.collectionCard__more:hover { color: var(--color-text-primary); }
+.collectionCard__more:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 
 .sectionArrowLink > span:last-child,
 .breadthFeature__head button > span:last-child,
@@ -6420,7 +6461,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--market-card-mentions { min-height: 292px; }
 .phaseActualComponent--market-card-more { min-height: 360px; }
-.phaseActualComponent--market-card > button { width: 100%; height: 100%; }
+.phaseActualComponent--market-card > .mentionCollectionCard,
+.phaseActualComponent--market-card > .collectionCard { width: 100%; height: 100%; }
 .phaseActualComponent--market-main { width: 100%; max-width: 848px; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
