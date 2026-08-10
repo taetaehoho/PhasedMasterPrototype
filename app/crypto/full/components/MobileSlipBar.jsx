@@ -10,10 +10,10 @@ import assetUrl from "../utils/assetUrl.js";
  *
  *   multiplier, legCount, stake, hasLegs, onOpen()
  */
-export default function MobileSlipBar({ multiplier, windowCount, stake, hasLegs, onOpen }) {
+export default function MobileSlipBar({ multiplier, windowCount, stake, hasLegs, onOpen, embedded = false }) {
   const payout = stake * multiplier;
   return (
-    <button type="button" className={styles.bar} onClick={onOpen} aria-label="Open slip">
+    <button type="button" className={`${styles.bar} ${embedded ? styles.embedded : ""}`} onClick={onOpen} aria-label="Open slip">
       <div className={styles.left}>
         <span className={styles.count}>{windowCount}</span>
         <div className={styles.copy}>

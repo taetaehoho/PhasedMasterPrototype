@@ -39,12 +39,13 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Earnings-call Mentions entries
 
-- Scheduled, live, closed, won, lost, and void.
+- Scheduled, live, closed, won, lost, one selection voided, and full entry void.
 - Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Won and lost entries keep `Mentioned` / `Not mentioned` as phrase facts; the entry result follows from whether every submitted Yes/No prediction matches those facts.
-- A void does not infer phrase facts. Every prediction is marked `Voided`, the source invalidation is explained, and the submitted amount is returned.
+- A one-selection void removes only the prediction that cannot be certified. The other seven predictions retain their factual `Mentioned` / `Not mentioned` results, and the entry multiplier and payout are recalculated.
+- A full entry void does not infer phrase facts. Every prediction is marked `Voided`, the source-wide invalidation is explained, and the submitted amount is returned.
 - Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
-- Won and lost entries show phrase facts plus the final combined result; void entries show the returned amount instead of a payout.
+- Won and lost entries show phrase facts plus the final combined result. A partial void shows the recalculated payout; a full entry void shows the returned amount instead of a payout.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.
 
 ### Crypto entries
@@ -58,11 +59,12 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Culture entries
 
-- Four fixtures in the shipping Portfolio document prove both Culture shapes: binary Open and Resolved, plus independently resolving multi-outcome Open and Resolved.
+- Four fixtures in the shipping Portfolio document prove both Culture shapes: binary Active and Resolved, plus independently resolving multi-outcome Active and Resolved.
+- The Portfolio tab supplies the active entry state. Active Culture cards and detail identities name the domain without repeating `Active`; documentation controls may still use `Active` to identify the selected fixture.
 - The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its resolved card and detail may show the factual confirmation/settlement date after the outcome exists.
 - The awards entry preserves every selected film and its Yes/No side. Multiple selections are valid because each film resolves independently.
-- Open Culture details report selected Yes/No predictions without earnings-call listening language. Resolved details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
-- Culture review uses Open → Resolved for these fixtures in Phase 11 and every later cumulative phase. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
+- Active Culture details report selected Yes/No predictions without earnings-call listening language. Resolved details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
+- Culture Portfolio review uses Active → Resolved for these fixtures in Phase 11 and every later cumulative phase. The underlying Culture market may still be Open; Portfolio labels the submitted entry as Active. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
 
 ### Contest entries
 
@@ -101,8 +103,9 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Desktop, responsive, and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
+- `Lost` is entry state, not a metric. Resolved-loss cards place it in the subtitle or status treatment and never reserve a `Result / Lost` column; value columns remain for meaningful pick, money, score, or progress data.
 - Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
-- Crypto lifecycles use Active → Settling → Won/Lost/Voided. The current Culture fixtures use Open → Resolved and reuse the Portfolio shell without reusing Mention-specific factual language.
+- Crypto lifecycles use Active → Settling → Won/Lost/Voided. The current Culture Portfolio fixtures use Active → Resolved and reuse the Portfolio shell without reusing Mention-specific factual language.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
 ## Review controls and URL contract
@@ -113,7 +116,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
-- `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
+- `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Active or Resolved state.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
 - Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 
@@ -131,7 +134,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Cards and details share one data source within each scenario. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
-- Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
+- Culture demonstrates all four shipping fixtures: binary Active/Resolved and multi-outcome Active/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
 - Contest documentation covers both one-entry and multiple-entry behavior.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.

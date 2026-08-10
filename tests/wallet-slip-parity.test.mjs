@@ -82,6 +82,22 @@ test("bonus-credit selection changes allocation, payout, remediation, and receip
   assert.match(specimen, /setSubmission\("submitted"\)/);
 });
 
+test("the bonus-credit row follows the wallet source treatment", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const specimen = sliceBetween(page, "function WalletFundingSlip", "function WalletFundingScenarioSpecimen");
+
+  assert.match(specimen, /className="walletFundingCard__bonusTrigger"/);
+  assert.match(specimen, /className="walletFundingCard__coinIcon" aria-hidden="true"/);
+  assert.match(specimen, /<LibraryIcon name="Info" className="walletFundingCard__infoIcon" \/>/);
+  assert.doesNotMatch(specimen, /className="walletFundingCard__info"[^>]*>i<\/button>/);
+  assert.match(styles, /\.walletFundingCard__coinIcon \{ width: 12px; height: 12px;[^}]*background: var\(--color-icon-secondary\);/);
+  assert.match(styles, /\.walletFundingCard__infoIcon \{ display: none; width: 15px; height: 15px;/);
+  assert.match(styles, /@media \(max-width: 768px\)[\s\S]*\.walletFundingCard__infoIcon \{ display: inline-block; \}/);
+  assert.match(styles, /\.walletFundingCard__bonusCopy > small \{[^}]*display: inline-flex;[^}]*gap: 4px;/);
+  assert.match(styles, /\.walletFundingCard__bonus > \.slipSwitch \.slipSwitch__knob \{ top: 2px; left: 2px; width: 20px; height: 20px; \}/);
+});
+
 test("the written slip contract records legacy parity and the mixed-funding policy boundary", async () => {
   const docs = await readFile(new URL("../docs/handoff/slip-scenarios.md", import.meta.url), "utf8");
 

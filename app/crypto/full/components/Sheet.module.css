@@ -36,6 +36,15 @@
   visibility: visible;
 }
 
+/* Documentation can place the shipping sheet inside a bounded phone stage.
+   This changes only its positioning context; its grab handle, body, spacing,
+   controls, and interaction states remain the production component. */
+.sheetEmbedded {
+  position: absolute;
+  z-index: 2;
+  max-height: 100%;
+}
+
 .grab {
   flex: none;
   height: 24px;

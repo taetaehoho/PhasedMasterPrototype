@@ -66,7 +66,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
 - Mentions: Scheduled, Live, Closed, and Resolved.
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
-- Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
+- Culture binary Active and Resolved plus multi-outcome Active and Resolved; capture an active fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
 

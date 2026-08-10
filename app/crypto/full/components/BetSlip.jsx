@@ -40,11 +40,18 @@ export default function BetSlip({
   placedAtMin,
   onSubmit,
   onNudgeChart,
+  reviewNotice = null,
+  reviewActionLabel = null,
+  reviewActionDisabled = false,
+  reviewBusy = false,
+  reviewLocked = false,
+  reviewEntry = null,
+  bonusAvailable = BONUS_AVAILABLE,
 }) {
   const { phase, entry, submit, reset } = useSubmitFlow(onSubmit);
   const { windowIds, multiplier, payout, hasLegs } = computeSlip(legs, stake);
   const canSubmit = hasLegs && stake > 0;
-  const submitting = phase === "submitting";
+  const submitting = phase === "submitting" || reviewBusy;
 
   const handleSubmit = () => {
     if (!canSubmit) return;
@@ -55,10 +62,11 @@ export default function BetSlip({
     onClearAll();
   };
 
-  if (phase === "done" && entry) {
+  const confirmationEntry = reviewEntry || (phase === "done" ? entry : null);
+  if (confirmationEntry) {
     return (
       <aside className={styles.slip}>
-        <EntryConfirmation entry={entry} onDone={handleDone} />
+        <EntryConfirmation entry={confirmationEntry} onDone={handleDone} />
       </aside>
     );
   }
@@ -89,6 +97,7 @@ export default function BetSlip({
                 assetIds={assetIds}
                 onToggle={(assetId, dir) => onToggle(Number(wid), assetId, dir)}
                 onRemove={() => onClearWindow(Number(wid))}
+                disabled={reviewLocked}
               />
             ))}
           </div>
@@ -104,11 +113,14 @@ export default function BetSlip({
               if (windowIds.length === 0 && onNudgeChart) onNudgeChart();
               onAddWindow();
             }}
+            disabled={reviewLocked}
           >
             <img className={styles.addLegsIcon} src={assetUrl(iconPlus)} alt="" />
             <span>{windowIds.length === 0 ? "Add a window" : "Add more selections"}</span>
           </button>
         )}
+
+        {reviewNotice}
       </div>
 
       <div className={styles.footer}>
@@ -130,6 +142,7 @@ export default function BetSlip({
                 type="button"
                 className={styles.quickAdd}
                 onClick={() => onAddStake(amt)}
+                disabled={reviewLocked}
               >
                 +${amt}
               </button>
@@ -147,14 +160,15 @@ export default function BetSlip({
                 onStakeChange(Number.isNaN(v) ? 0 : v);
               }}
               aria-label="Stake amount"
+              disabled={reviewLocked}
             />
           </div>
         </div>
 
-        <div className={styles.bonusRow}>
+        {bonusAvailable > 0 && <div className={styles.bonusRow}>
           <div className={styles.bonusLabel}>
             <img className={styles.coinsIcon} src={assetUrl(iconCoins)} alt="" />
-            <p className={styles.bonusText}>Use bonus credits • ${BONUS_AVAILABLE} available</p>
+            <p className={styles.bonusText}>Use bonus credits • ${bonusAvailable} available</p>
           </div>
           <button
             type="button"
@@ -162,27 +176,28 @@ export default function BetSlip({
             aria-checked={useBonus}
             className={`${styles.switch} ${useBonus ? styles.switchOn : ""}`}
             onClick={onToggleBonus}
+            disabled={reviewLocked}
           >
             <span className={styles.switchKnob} />
           </button>
-        </div>
+        </div>}
 
         <div className={styles.submitGroup}>
           <button
             type="button"
-            className={`${styles.submit} ${!canSubmit ? styles.submitDisabled : ""} ${
+            className={`${styles.submit} ${!canSubmit || reviewActionDisabled ? styles.submitDisabled : ""} ${
               submitting ? styles.submitLoading : ""
             }`}
-            disabled={!canSubmit || submitting}
+            disabled={!canSubmit || submitting || reviewActionDisabled}
             onClick={handleSubmit}
           >
             {submitting ? (
               <>
                 <span className={styles.spinner} aria-hidden="true" />
-                Submitting
+                {reviewActionLabel || "Submitting"}
               </>
             ) : (
-              "Place entry"
+              reviewActionLabel || "Place entry"
             )}
           </button>
         </div>

@@ -5492,7 +5492,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioControls {
   padding: 16px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-16);
@@ -5579,6 +5579,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: 17px;
 }
 .entriesCountControl { grid-template-rows: auto auto auto 1fr; }
+.entriesLegCountControl { grid-template-rows: auto auto 1fr; }
 .entriesCountControl__head { min-height: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .entriesCountControl__head label { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
 .entriesCountControl__head output { color: var(--color-text-primary); font-size: 12px; font-weight: 700; line-height: 16px; }
@@ -5792,23 +5793,14 @@ h1, h2, h3, p { margin: 0; }
 .crossVerticalSpecimen__current > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .crossVerticalSpecimen__current > header span { color: var(--color-text-tertiary); font-size: 12px; }
 .crossVerticalSpecimen__current .slipScenarioFocusedRenderer { width: 100%; max-width: none; }
-.crossVerticalSpecimen__attempt,
-.slipEligibilityCard { min-width: 0; padding: 20px; display: grid; gap: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
+.crossVerticalSpecimen__attempt { min-width: 0; padding: 20px; display: grid; gap: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .crossVerticalSpecimen__attempt > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .crossVerticalSpecimen__attempt header span { color: var(--color-text-tertiary); font-size: 12px; }
 .crossVerticalSpecimen__attempt > div { padding: 14px 0; display: grid; gap: 4px; border-block: 1px solid var(--color-border-default); }
 .crossVerticalSpecimen__attempt small { color: var(--color-text-secondary); font-size: 12px; }
 .crossVerticalSpecimen__resolution { min-width: 0; display: grid; gap: 12px; }
 .crossVerticalSpecimen__resolution .slipProviderState { width: 100%; margin: 0; }
-.crossVerticalSpecimen__resolution > button,
-.slipEligibilityCard button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
-.slipEligibilityCard { max-width: 560px; }
-.slipEligibilityCard__eyebrow { color: var(--color-warning-content); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.slipEligibilityCard > strong { font-size: 20px; }
-.slipEligibilityCard > p { margin: -8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.slipEligibilityCard > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.slipEligibilityCard > div > span { padding: 14px; display: grid; gap: 3px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.slipEligibilityCard small { color: var(--color-text-secondary); font-size: 12px; }
+.crossVerticalSpecimen__resolution > button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
 
 /* Wallet funding parity. The surrounding specimen owns review controls; the
    card itself keeps the production slip hierarchy so every legacy wallet state
@@ -5898,14 +5890,16 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingCard__stake label { min-width: 0; min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 4px; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); color: var(--color-text-secondary); }
 .walletFundingCard__stake input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; }
 .walletFundingCard__bonus { position: relative; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.walletFundingCard__bonus > span { min-width: 0; display: flex; align-items: center; gap: 9px; }
-.walletFundingCard__bonus img { width: 18px; height: 18px; flex: none; }
-.walletFundingCard__bonus > span > span { min-width: 0; display: grid; gap: 1px; font-size: 14px; font-weight: 600; }
-.walletFundingCard__bonus small { color: var(--color-text-secondary); font-size: 12px; font-weight: 500; }
-.walletFundingCard__info { width: 24px; height: 24px; flex: none; padding: 0; border: 1px solid var(--color-border-default); border-radius: 50%; background: transparent; color: var(--color-text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
+.walletFundingCard__bonusCopy { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.walletFundingCard__bonusTrigger { min-width: 0; padding: 0; display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 400; white-space: nowrap; cursor: pointer; }
+.walletFundingCard__coinIcon { width: 12px; height: 12px; flex: none; background: var(--color-icon-secondary); -webkit-mask: url("/assets/icons/CoinsBonus.svg") center / 11.25px 8.25px no-repeat; mask: url("/assets/icons/CoinsBonus.svg") center / 11.25px 8.25px no-repeat; }
+.walletFundingCard__infoIcon { display: none; width: 15px; height: 15px; color: var(--color-icon-secondary); }
+.walletFundingCard__bonusCopy > small { min-width: 0; display: inline-flex; align-items: baseline; gap: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.walletFundingCard__bonus > .slipSwitch .slipSwitch__knob { top: 2px; left: 2px; width: 20px; height: 20px; }
+.walletFundingCard__bonus > .slipSwitch--on .slipSwitch__knob { transform: translateX(16px); }
 .walletFundingCard__creditInfo {
   position: absolute;
-  left: 26px;
+  left: 0;
   right: 48px;
   top: calc(100% + 8px);
   z-index: 2;
@@ -5961,6 +5955,10 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingReceipt__actions button { min-height: 40px; padding: 0 8px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (max-width: 900px) {
   .walletFundingSpecimen { grid-template-columns: minmax(0, 520px); }
+}
+@media (max-width: 768px) {
+  .walletFundingCard__bonusTrigger { min-height: 44px; }
+  .walletFundingCard__infoIcon { display: inline-block; }
 }
 .slipAccessibilityMatrix { max-width: 100%; overflow: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipAccessibilityMatrix table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
@@ -6061,9 +6059,7 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
   .entriesScenarioPane > header { min-height: 0; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .crossVerticalSpecimen__attempt,
-  .slipEligibilityCard { padding: 16px; border-radius: var(--radius-16); }
-  .slipEligibilityCard > div { grid-template-columns: minmax(0, 1fr); }
+  .crossVerticalSpecimen__attempt { padding: 16px; border-radius: var(--radius-16); }
 }
 
 @media (max-width: 480px) {

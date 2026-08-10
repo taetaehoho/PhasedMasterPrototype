@@ -599,6 +599,7 @@ svg.wide{overflow:hidden}
 .fid .fs{font:400 14px/20px Inter;color:var(--text-tertiary-feed)}
 .fmeta{display:flex;gap:32px;align-items:center}
 .fmoney{display:contents}
+.fcard .fmoney .metric .mk{white-space:nowrap}
 /* Streaks card / ready (node 4002:1487) */
 .streaks-ready{display:flex;align-items:center;justify-content:space-between;padding:20px}
 .sr-left{display:contents}   /* desktop: identity/pickrow/actions space evenly across the card */
@@ -2154,7 +2155,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
-          <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Culture • Open</div></div>
+          <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Culture</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -2251,7 +2252,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-          <div><div class="ft">Ulta earnings-call terms</div><div class="fs">Closed • Settlement pending</div></div>
+          <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Closed • Settlement pending</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -2484,16 +2485,36 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="ulta-lost" data-min-phase="3" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-        <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Settled</div></div>
+        <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Lost</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
           <div class="metric"><span class="mk">Picks</span><span class="mv">7 / 8</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Result</span><span class="mv">Lost</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('ulta-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentation-only partial void. One prediction cannot be certified,
+         so it is removed while the remaining seven predictions recalculate. -->
+    <div class="card rrow" data-cat="market" data-panel="ulta-partial-void" data-min-phase="3" data-doc-only>
+      <div class="fid">
+        <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
+        <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Recalculated</div></div>
+        <span class="tag void">1 pick voided</span>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Picks</span><span class="mv">7 / 7</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$14.20</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Ulta earnings-call terms • recalculated win')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('ulta-partial-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
     </div>
@@ -2632,7 +2653,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <div class="card rrow" data-cat="market" data-panel="phi-stat-correction" data-min-phase="4">
-      <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">Jalen Hurts 225+ passing yards</div><div class="fs">Stat corrected • Recalculated</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Official</span><span class="mv">224 yds</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Result</span><span class="mv">Lost</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-stat-correction')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
+      <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">Jalen Hurts 225+ passing yards</div><div class="fs">Stat corrected • Recalculated to Lost</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Official</span><span class="mv">224 yds</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-stat-correction')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
     </div>
     <div class="card rrow" data-cat="market" data-panel="phi-ml-no-contest" data-min-phase="4">
       <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">No contest • Refunded</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Returned</span><span class="mv">$25</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-no-contest')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
@@ -3920,13 +3941,13 @@ const TPL = {
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'No new flagship AI model before October', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'culture-bieber-active':{ kind:'active', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Open',null,1), shareLabel:'Justin Bieber baby market',
+  'culture-bieber-active':{ kind:'active', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Culture',null,1), shareLabel:'Justin Bieber baby market',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['$17.40','Potential payout']],
     showPendingRows:true,
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'Next child is a boy • Yes', result:'Awaiting official confirmation'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'culture-awards-active':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Open • Mar 8, 7pm',null,1), shareLabel:'Awards market',
+  'culture-awards-active':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Culture • Mar 8, 7pm',null,1), shareLabel:'Awards market',
     metrics:[['3','Picks'],['7.3x','Multiplier'],['$10','Amount'],['$72.98','Potential payout']],
     showPendingRows:true,
     listHead:['Your picks','Status'], listType:'mentions',
@@ -4090,7 +4111,7 @@ const TPL = {
     ],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
-  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Closed • settlement pending',null,1), shareLabel:'Ulta earnings mentions',
+  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','May 30 • Closed • Settlement pending',null,1), shareLabel:'Ulta earnings mentions',
     metrics:[['8 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
     listHead:['Your predictions','Result'], listType:'mentions',
     rows:[
@@ -4136,6 +4157,22 @@ const TPL = {
     ],
     note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call transcript. That prediction missed, so the combined entry lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+
+  'ulta-partial-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won • recalculated','won',1), shareLabel:'Ulta earnings mentions',
+    metrics:[['7 / 7','Picks'],['1.42x','Multiplier'],['$10','Amount'],['$14.20','Won','won']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Mentioned'},
+      {state:'done', label:'Space NK • Yes', result:'Mentioned'},
+      {state:'done', label:'Rare Beauty • Yes', result:'Mentioned'},
+      {state:'done', label:'Target • Yes', result:'Mentioned'},
+      {state:'done', label:'Loyalty members • Yes', result:'Mentioned'},
+      {state:'done', label:'E.l.f. • No', result:'Not mentioned'},
+      {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
+      {state:'void', label:'New store formats • No', result:'Voided • not certifiable'}
+    ],
+    note:{after:7, cls:'muted', text:'New store formats could not be certified from the official call source. That prediction was voided, and the remaining seven recalculated the entry from 1.57x to 1.42x.'},
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'ulta-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1), shareLabel:'Ulta earnings mentions',
     metrics:[['8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$10','Returned']],

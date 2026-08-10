@@ -160,7 +160,7 @@ from the lobby.
 - Treat Culture timing as optional. Omit an unknown event date from discovery, detail, chat, Search, and active entries; retain a factual resolution date once the event is confirmed. Do not turn a proxy market deadline into a claimed event schedule.
 - Extend the shared slip and event-entry data with Novel/Culture outcomes without forking their renderers. A submitted Culture selection persists into **My entries** on the same detail page, and the Open/Resolved review lifecycle remains available in every cumulative phase at or after Phase 11.
 - Multi-outcome Culture markets say **Choose one or more.** and preserve each selected Yes/No side. Outcome rows resolve to factual `Resolved Yes` / `Resolved No`; only the enclosing entry settles as `Won` / `Lost`.
-- Add four shipping Portfolio fixtures—binary Open/Resolved and multi-outcome Open/Resolved—plus a settled Culture winner in the shared Recent Winners module.
+- Add four shipping Portfolio fixtures—binary Active/Resolved and multi-outcome Active/Resolved—plus a settled Culture winner in the shared Recent Winners module.
 - `11.a Components`: only the net-new binary and multi-outcome Novel/Culture collection cards. Outcome selectors, detail, related markets, slip, and Portfolio are unchanged Phase 3 foundations and are therefore demonstrated with culture fixtures in context rather than re-cataloged.
 - `11.b In context`: Novel/Culture discovery, detail, slip, and Portfolio slice.
 

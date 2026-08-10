@@ -9,13 +9,13 @@ import styles from "./Sheet.module.css";
  *
  *   open, onClose, children, ariaLabel
  */
-export default function Sheet({ open, onClose, children, ariaLabel }) {
+export default function Sheet({ open, onClose, children, ariaLabel, embedded = false }) {
   const sheetRef = useRef(null);
   const drag = useRef({ startY: 0, cur: 0, active: false });
 
   // Body scroll-lock + Escape while open.
   useEffect(() => {
-    if (!open) return;
+    if (!open || embedded) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -24,7 +24,7 @@ export default function Sheet({ open, onClose, children, ariaLabel }) {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+  }, [open, onClose, embedded]);
 
   const onTouchStart = (e) => {
     drag.current = { startY: e.touches[0].clientY, cur: 0, active: true };
@@ -49,16 +49,16 @@ export default function Sheet({ open, onClose, children, ariaLabel }) {
 
   return (
     <>
-      <div
+      {!embedded && <div
         className={`${styles.scrim} ${open ? styles.scrimOpen : ""}`}
         onClick={onClose}
         aria-hidden="true"
-      />
+      />}
       <div
         ref={sheetRef}
-        className={`${styles.sheet} ${open ? styles.sheetOpen : ""}`}
+        className={`${styles.sheet} ${open ? styles.sheetOpen : ""} ${embedded ? styles.sheetEmbedded : ""}`}
         role="dialog"
-        aria-modal="true"
+        aria-modal={embedded ? undefined : "true"}
         aria-label={ariaLabel}
         aria-hidden={open ? "false" : "true"}
       >

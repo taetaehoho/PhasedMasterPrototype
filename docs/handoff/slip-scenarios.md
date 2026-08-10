@@ -166,7 +166,7 @@ The client must distinguish a known failure from an unknown result. A known fail
 
 ## Eligibility and account restrictions
 
-Eligibility failures preserve selections and stake so the customer can repair the issue without rebuilding the slip.
+Eligibility failures render inside the shipping slip and preserve selections and stake so the customer can repair the issue without rebuilding it. The real selection rows, multiplier and payout, quick wager buttons, stake field, bonus control, and footer action remain visible. Only controls that the active gate makes unsafe are locked.
 
 | Gate | Required behavior |
 | --- | --- |
@@ -204,7 +204,7 @@ The earlier prototype used a `$50` credit cap per entry, a three-pick minimum wh
 | Submitting | Lock selection, stake, funding, and clear actions; show in-button progress and prevent duplicate submission. |
 | Submitted | Replace editing with an immutable receipt containing wager, multiplier, potential return, and **Funding**, plus the approved share and done actions. |
 
-Bonus credits are markets-only, cannot be withdrawn as stake, and do not return their principal. The explanatory copy is: **If you win, your credit profit pays out as withdrawable USDC.** Desktop may use an adjacent information popover; mobile uses an informational bottom sheet so the primary slip sheet remains understandable.
+Bonus credits are markets-only, cannot be withdrawn as stake, and do not return their principal. The explanatory copy is: **If you win, your credit profit pays out as withdrawable USDC.** The bonus row follows the wallet source: a 12px coin icon, regular 14px label, inline bullet and balance, and a 40×24 switch. Desktop hides the information glyph and uses the label as the information trigger; mobile shows the bare 15px glyph without a surrounding circle and uses an informational bottom sheet so the primary slip sheet remains understandable.
 
 The old source contained contradictory prose saying cash and credits never mix, but its state engine and explicit **Credits + cash** preset implemented mixed funding. This contract follows the implemented behavior and labels it **Policy** in the matrix. If mixed funding is later disallowed, update the rendered fixture, payout math, and this contract together rather than leaving conflicting documentation.
 

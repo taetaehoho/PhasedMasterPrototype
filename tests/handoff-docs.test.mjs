@@ -378,12 +378,12 @@ test("Portfolio handoff documents shipping Culture fixtures with general-market 
   assert.match(docs.portfolio, /shipping Portfolio (?:document|renderer)/i);
   assert.match(culture, /binary/i);
   assert.match(culture, /multi-outcome/i);
-  assert.match(culture, /open/i);
+  assert.match(culture, /active/i);
   assert.match(culture, /resolved/i);
   assert.match(culture, /Yes\/No/i);
   assert.match(culture, /official (?:result|outcome)|market-specific fact/i);
   assert.doesNotMatch(culture, /Mention-derived|Culture (?:entries|details)[^\n]*(?:use|show)[^\n]*(?:listening|mentioned|transcript|phrases?)/i);
   assert.match(docs.portfolio, /timing[^\n]{0,80}(?:unknown|no reliable)|no reliable (?:future )?event date|unknowable date/i);
   assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
-  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Open\/Resolved[^\n]+multi-outcome Open\/Resolved[^\n]+shipping fixtures/i);
+  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Active\/Resolved[^\n]+multi-outcome Active\/Resolved[^\n]+shipping fixtures/i);
 });

@@ -155,7 +155,9 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.match(header, /metadata && <p className="detailDeadline">\{metadata\}<\/p>/);
   assert.match(related, /market\.closes && <small>\{market\.closes\}<\/small>/);
   assert.match(chat, /market\.closes \? `Still open through \$\{market\.closes\}\.` : "No exact event date is known yet\./);
-  assert.match(activeCard, /Culture • Open/);
+  assert.match(activeCard, /<div class="fs">Culture<\/div>/);
+  assert.doesNotMatch(activeCard, /Culture • (?:Open|Active)/);
+  assert.match(activePanel, /'Will Justin Bieber’s next child be a boy\?',\s*'Culture'/);
   assert.doesNotMatch(activeCard, /Dec 31|11:59|Scheduled|Resolves/);
   assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
 });
@@ -2327,11 +2329,13 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(page, /crossVerticalSpecimen__slip/);
   assert.doesNotMatch(page, /crossVerticalSpecimen__warning/);
   assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
-  assert.match(page, /function SlipRecoverySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" recovery=\{recovery\} focused \/>/);
-  assert.match(page, /recovery\?: SlipRecoveryPresentation/);
-  assert.match(page, /recovery[\s\S]*?<SlipProviderNotice tone=\{recovery\.tone\} title=\{recovery\.title\} body=\{recovery\.body\} \/>/);
+  assert.match(page, /function SlipRecoverySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" interruption=\{recovery\} focused \/>/);
+  assert.match(page, /interruption\?: SlipInterruptionPresentation/);
+  assert.match(page, /interruption[\s\S]*?<SlipProviderNotice tone=\{interruption\.tone\} title=\{interruption\.title\} body=\{interruption\.body\} \/>/);
   assert.doesNotMatch(page, /slipRecoveryCard/);
-  assert.match(page, /<SlipEligibilitySpecimen \/>/);
+  assert.match(page, /<SlipEligibilitySpecimen game=\{game\} \/>/);
+  assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} focused \/>/);
+  assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.match(page, /<SlipAccessibilityMatrix \/>/);
 });
 
@@ -2430,16 +2434,17 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "Mentions · Closed, settlement pending",
     "Mentions · Won",
     "Mentions · Lost",
-    "Mentions · Void",
+    "Mentions · One selection voided",
+    "Mentions · Full entry void",
     "Contest · Scheduled · 1 entry",
     "Contest · Scheduled · Multiple entries",
     "Contest · Live · 1 entry",
     "Contest · Live · Multiple entries",
     "Contest · Resolved · 1 entry",
     "Contest · Resolved · Multiple entries",
-    "Culture · Binary · Open",
+    "Culture · Binary · Active",
     "Culture · Binary · Resolved",
-    "Culture · Multi-outcome · Open",
+    "Culture · Multi-outcome · Active",
     "Culture · Multi-outcome · Resolved",
   ]) assert.match(audit, new RegExp(`label: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
 
@@ -2455,13 +2460,15 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', 'data-panel="ulta-closed"');
+  const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', '<!-- NBA Daily Mention Contest');
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
   assert.match(portfolio, /data-panel="ulta-closed"[^>]*data-doc-only/);
   assert.match(portfolio, /'ulta-live':\{ kind:'active'/);
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
-  assert.match(portfolio, /Closed • settlement pending/);
+  assert.match(closedCard, /May 30 • Closed • Settlement pending/);
+  assert.match(portfolio, /'Ulta earnings-call terms','May 30 • Closed • Settlement pending'/);
   assert.match(portfolio, /transcript is certified/);
   assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);
   assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
@@ -2517,18 +2524,35 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const states = sliceBetween(page, "const EARNINGS_PORTFOLIO_STATES", "function EarningsPortfolioStateTabs");
-  const lost = sliceBetween(portfolio, "'ulta-lost':", "'ulta-void':");
+  const lost = sliceBetween(portfolio, "'ulta-lost':", "'ulta-partial-void':");
+  const partialVoid = sliceBetween(portfolio, "'ulta-partial-void':", "'ulta-void':");
   const voided = sliceBetween(portfolio, "'ulta-void':", "'culture-bieber-won':");
+  const lostCard = sliceBetween(portfolio, 'data-panel="ulta-lost"', 'data-panel="ulta-partial-void"');
 
   for (const label of ["Won", "Lost", "Void"]) assert.match(states, new RegExp(`label: "${label}"`));
   assert.match(lost, /Target • Yes', result:'Not mentioned'/);
   assert.match(lost, /state:'miss'/);
   assert.match(lost, /combined entry lost/);
+  assert.match(lostCard, /May 30 • Lost/);
+  assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
+  assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
+  assert.equal((partialVoid.match(/state:'done'/g) ?? []).length, 7);
+  assert.match(partialVoid, /Voided • not certifiable/);
+  assert.match(partialVoid, /remaining seven recalculated the entry from 1\.57x to 1\.42x/);
+  assert.match(partialVoid, /\['\$14\.20','Won','won'\]/);
   assert.equal((voided.match(/state:'void'/g) ?? []).length, 8);
   assert.equal((voided.match(/result:'Voided'/g) ?? []).length, 8);
   assert.doesNotMatch(voided, /result:'(?:Mentioned|Not mentioned)'/);
   assert.match(voided, /\['\$10','Returned'\]/);
   assert.match(voided, /no phrase result was declared/);
+});
+
+test("resolved loss cards keep Lost out of a dedicated metric column", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const statCorrectionCard = sliceBetween(portfolio, 'data-panel="phi-stat-correction"', 'data-panel="phi-ml-no-contest"');
+
+  assert.match(statCorrectionCard, /Stat corrected • Recalculated to Lost/);
+  assert.doesNotMatch(portfolio, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
 });
 
 test("portfolio fixtures include an ordinary settled sports single loss", async () => {
@@ -2792,7 +2816,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
 
   for (const queryParameter of [
     "entriesDomain",
-    "entriesSportsType", "entriesSportsState", "entriesSportsCount",
+    "entriesSportsType", "entriesSportsLegs", "entriesSportsState", "entriesSportsCount",
     "entriesMentionsSide", "entriesMentionsLegs", "entriesMentionsState", "entriesMentionsCount",
     "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount",
     "entriesCultureType", "entriesCultureState", "entriesCultureCount",
@@ -2821,6 +2845,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   ]) assert.match(page, pattern);
 
   assert.match(page, /const ENTRIES_MENTIONS_SIDES:[\s\S]*?key: "yes"[\s\S]*?key: "no"/);
+  assert.match(page, /const ENTRIES_SPORTS_LEG_COUNTS[\s\S]*?Array\.from\(\{ length: 9 \}/);
   assert.match(page, /const ENTRIES_MENTIONS_LEG_COUNTS[\s\S]*?Array\.from\(\{ length: 9 \}/);
 
   for (const key of ["binary", "multi-outcome"]) {
@@ -2851,6 +2876,16 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(css, /\.entriesCountControl__stepper \{[^}]*min-height:\s*44px/);
   assert.match(css, /\.entriesCountControl__stepper input\[type="number"\]/);
   assert.match(css, /\.entriesCountControl__stepper:focus-within/);
+
+  const sportsLegCount = sliceTopLevelFunction(page, "SportsEntryLegCountControl");
+  assert.match(sportsLegCount, /<label htmlFor=\{id\}>Leg count<\/label>/);
+  assert.match(sportsLegCount, /type="range"/);
+  assert.match(sportsLegCount, /min="1"/);
+  assert.match(sportsLegCount, /max="9"/);
+  assert.match(sportsLegCount, /9 maximum/);
+  assert.match(documentation, /<SportsEntryLegCountControl\b/);
+  assert.match(documentation, /legCount=\{entriesSportsLegNumber\(shownSportsLegCount\.key\)\}/);
+  assert.match(page, /uniqueSelections\.slice\(0, normalizedLegCount\)/);
 
   const resultToggle = sliceTopLevelFunction(page, "EntriesScenarioToggle");
   assert.match(resultToggle, /role="group"/);
@@ -3106,10 +3141,10 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const handler = sliceBetween(documentation, "const openEntriesCoverageScenario", "return <main");
 
-  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsSide", "setMentionsLegCount", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState", "setCultureType", "setCultureCount"]) {
+  for (const setter of ["setDomain", "setSportsType", "setSportsLegCount", "setSportsCount", "setSportsState", "setMentionsSide", "setMentionsLegCount", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState", "setCultureType", "setCultureCount"]) {
     assert.match(handler, new RegExp(`\\b${setter}\\b`), `${setter} must be updated by matrix navigation`);
   }
-  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsSide", "entriesMentionsLegs", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount", "entriesCultureType", "entriesCultureCount"]) {
+  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsLegs", "entriesSportsState", "entriesSportsCount", "entriesMentionsSide", "entriesMentionsLegs", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount", "entriesCultureType", "entriesCultureCount"]) {
     assert.match(handler, new RegExp(`"${parameter}"`), `${parameter} must be preserved in the navigated URL`);
   }
   assert.match(handler, /row\.domainKey/);
@@ -3119,6 +3154,8 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   assert.match(handler, /searchParams\.set\([^,]+,\s*row\.type\)/);
   assert.match(handler, /row\.type === "single-no" \? "no" : "yes"/);
   assert.match(handler, /row\.type === "combo" \? "3" : "1"/);
+  assert.match(handler, /setSportsLegCount\(ENTRIES_SPORTS_LEG_COUNTS\.find\(\(item\) => item\.key === \(row\.type === "combo" \? "3" : "1"\)\)/);
+  assert.match(handler, /searchParams\.set\("entriesSportsLegs", row\.type === "combo" \? "3" : "1"\)/);
   for (const [count, setter, parameter] of [
     ["sportsCount", "setSportsCount", "entriesSportsCount"],
     ["mentionsCount", "setMentionsCount", "entriesMentionsCount"],
