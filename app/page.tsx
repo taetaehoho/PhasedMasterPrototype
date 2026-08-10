@@ -7280,7 +7280,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
       <LobbyIntro
         id={`${section}-markets-title`}
         title={isMentions ? "Mentions" : "Culture markets"}
-        description={isMentions ? "Predict the words and phrases that get said." : "Culture, weather, awards, and more."}
+        description={isMentions ? "Predict the words and phrases that get said." : "Entertainment, technology, weather, awards, and more."}
       />
       <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
         {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
