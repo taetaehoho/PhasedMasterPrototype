@@ -11580,6 +11580,183 @@ function SlipEligibilitySpecimen() {
   </div>;
 }
 
+type WalletFundingScenario =
+  | "no-funds"
+  | "no-picks"
+  | "no-credits"
+  | "credits-available"
+  | "credits-off"
+  | "credit-funded"
+  | "mixed-funded"
+  | "insufficient-picks"
+  | "credits-expiring"
+  | "cash-funded"
+  | "below-minimum"
+  | "payout-cap"
+  | "no-quote"
+  | "cash-shortfall"
+  | "submitting"
+  | "submitted";
+
+type WalletFundingFixture = {
+  label: string;
+  note: string;
+  cash: number;
+  credits: number;
+  legs: number;
+  stake: number;
+  useCredits: boolean;
+  creditCap?: number;
+  expiring?: boolean;
+  noQuote?: boolean;
+  stage?: "editing" | "submitting" | "submitted";
+};
+
+const WALLET_FUNDING_FIXTURES: Record<WalletFundingScenario, WalletFundingFixture> = {
+  "no-funds": { label: "No funds", note: "No cash or credits. The funding action replaces submission and the credit control stays hidden.", cash: 0, credits: 0, legs: 3, stake: 0, useCredits: false },
+  "no-picks": { label: "No picks", note: "The slip is empty. Funding controls wait until the first selection is added.", cash: 48.08, credits: 23, legs: 0, stake: 0, useCredits: true },
+  "no-credits": { label: "No bonus credits", note: "Cash is available, but a zero credit balance removes the bonus control entirely.", cash: 48.08, credits: 0, legs: 3, stake: 0, useCredits: false },
+  "credits-available": { label: "Credits available · no stake", note: "Credits are selected and available; entering a stake reveals the profit-only payout treatment.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: true },
+  "credits-off": { label: "Bonus credits toggled off", note: "Credits remain visible, but cash funds the entry and the normal payout calculation returns.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: false },
+  "credit-funded": { label: "Credit-funded entry", note: "The entire $23 stake uses credits and the receipt preserves that funding source.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true },
+  "mixed-funded": { label: "Credits + cash", note: "Credits fund first up to the $50 fixture cap; cash covers the remaining $25 and both portions are disclosed.", cash: 48.08, credits: 100, legs: 3, stake: 75, useCredits: true, creditCap: 50 },
+  "insufficient-picks": { label: "Not enough picks for credits", note: "Credits require three picks in this fixture. The blocked-looking action remains a working nudge back to selection.", cash: 48.08, credits: 100, legs: 1, stake: 25, useCredits: true },
+  "credits-expiring": { label: "Credits expiring", note: "Expiry changes the supporting message, not the validity of an otherwise cash-funded entry.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: false, expiring: true },
+  "cash-funded": { label: "Cash-funded entry", note: "Credits are available but off. Cash uses the ordinary multiplier and submit language.", cash: 48.08, credits: 23, legs: 3, stake: 40, useCredits: false },
+  "below-minimum": { label: "Below minimum wager", note: "Keep the entered amount visible, explain the $1 minimum beside it, and disable submission.", cash: 48.08, credits: 23, legs: 3, stake: 0.5, useCredits: false },
+  "payout-cap": { label: "Payout exceeds maximum", note: "Do not clamp or erase the stake. Explain the $999,999.99 payout cap and keep submission disabled.", cash: 300000, credits: 0, legs: 3, stake: 250000, useCredits: false },
+  "no-quote": { label: "No quote", note: "Preserve picks and stake while the quote retries; a recovered quote restores the same configured entry.", cash: 48.08, credits: 23, legs: 3, stake: 10, useCredits: false, noQuote: true },
+  "cash-shortfall": { label: "Insufficient cash top-up", note: "Credits apply first, then the exact remaining cash shortfall becomes the funding action.", cash: 20, credits: 23, legs: 3, stake: 60, useCredits: true },
+  "submitting": { label: "Submitting", note: "Funding, stake, and picks lock while the request is in flight so a second entry cannot be created.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true, stage: "submitting" },
+  "submitted": { label: "Submitted receipt", note: "The receipt persists the funding source alongside wager, multiplier, and potential return.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true, stage: "submitted" },
+};
+
+const WALLET_FUNDING_SCENARIO_ORDER = Object.keys(WALLET_FUNDING_FIXTURES) as WalletFundingScenario[];
+
+const WALLET_AUDIT_SCENARIOS: Partial<Record<string, WalletFundingScenario>> = {
+  "No funds": "no-funds",
+  "Insufficient balance": "cash-shortfall",
+  "No bonus credits": "no-credits",
+  "Bonus credits available": "credits-available",
+  "Bonus credits off": "credits-off",
+  "Credit-funded entry": "credit-funded",
+  "Credits + cash": "mixed-funded",
+  "Credit pick minimum": "insufficient-picks",
+  "Credits expiring": "credits-expiring",
+  "Cash-funded entry": "cash-funded",
+  "Minimum wager": "below-minimum",
+  "Payout exceeds maximum": "payout-cap",
+  "No quote": "no-quote",
+};
+
+const WALLET_FUNDING_DOMAIN_COPY = {
+  sports: { selection: "KC @ BUF · Chiefs", detail: "Game winner" },
+  mentions: { selection: "Datadog Q2 call · AI · Yes", detail: "Mention prediction" },
+  crypto: { selection: "10:00–10:05 · BTC Up", detail: "Price window" },
+} as const;
+
+function WalletFundingSlip({ fixture, domain = "sports", compact = false }: { fixture: WalletFundingFixture; domain?: keyof typeof WALLET_FUNDING_DOMAIN_COPY; compact?: boolean }) {
+  const [cash, setCash] = useState(fixture.cash);
+  const [credits] = useState(fixture.credits);
+  const [legs, setLegs] = useState(fixture.legs);
+  const [stake, setStake] = useState(fixture.stake);
+  const [useCredits, setUseCredits] = useState(fixture.useCredits && fixture.credits > 0);
+  const [quoteUnavailable, setQuoteUnavailable] = useState(Boolean(fixture.noQuote));
+  const [submission, setSubmission] = useState<"editing" | "submitting" | "submitted">(fixture.stage ?? "editing");
+  const [showCreditInfo, setShowCreditInfo] = useState(false);
+  const submitTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (submitTimer.current !== null) window.clearTimeout(submitTimer.current);
+  }, []);
+
+  const creditCap = fixture.creditCap ?? 50;
+  const multiplier = legs <= 0 ? 0 : legs === 1 ? 1.67 : legs === 2 ? 2.78 : legs === 3 ? 5.06 : 7.35;
+  const creditCapacity = useCredits ? Math.min(credits, creditCap) : 0;
+  const creditUsed = Math.min(stake, creditCapacity);
+  const cashUsed = Math.max(0, stake - creditUsed);
+  const shortfall = Math.max(0, cashUsed - cash);
+  const creditReturn = creditUsed * Math.max(0, multiplier - 1);
+  const cashReturn = cashUsed * multiplier;
+  const payout = creditReturn + cashReturn;
+  const displayMultiplier = stake > 0 ? payout / stake : useCredits && credits > 0 ? Math.max(0, multiplier - 1) : multiplier;
+  const noFunds = cash <= 0 && credits <= 0;
+  const noPicks = legs <= 0;
+  const insufficientPicks = useCredits && credits > 0 && stake > 0 && legs < 3;
+  const belowMinimum = stake > 0 && stake < 1;
+  const exceedsPayoutCap = payout > 999999.99;
+  const valid = !noFunds && !noPicks && stake >= 1 && !insufficientPicks && !belowMinimum && !exceedsPayoutCap && !quoteUnavailable && shortfall <= 0;
+  const fundingLabel = creditUsed > 0 && cashUsed > 0 ? "Bonus credits + cash" : creditUsed > 0 ? "Bonus credits" : "Cash";
+  const copy = WALLET_FUNDING_DOMAIN_COPY[domain];
+
+  if (submission === "submitted") {
+    return <article className={`walletFundingCard walletFundingReceipt${compact ? " walletFundingCard--compact" : ""}`}>
+      <header><span className="walletFundingReceipt__mark"><LibraryIcon name="Check" /></span><div><strong>Submitted</strong><small>{domain === "crypto" ? `${legs} legs` : `${legs} picks`} · {fundingLabel}</small></div></header>
+      <dl><div><dt>Wager</dt><dd>${stake.toFixed(2)}</dd></div><div><dt>Multiplier</dt><dd>{useCredits ? "≈" : ""}{displayMultiplier.toFixed(2)}x</dd></div><div><dt>To win</dt><dd>${payout.toFixed(2)}</dd></div><div><dt>Funding</dt><dd>{fundingLabel}</dd></div></dl>
+      <div className="walletFundingReceipt__actions"><button type="button">Download</button><button type="button">Copy image</button><button type="button">Post on X</button></div>
+      <button type="button" className="walletFundingReceipt__done" onClick={() => { setSubmission("editing"); setStake(0); }}>Done</button>
+    </article>;
+  }
+
+  const primaryLabel = submission === "submitting"
+    ? "Submitting"
+    : noFunds
+      ? "Add funds to make an entry"
+      : noPicks
+        ? "Add a selection"
+        : insufficientPicks
+          ? "Add more selections to use credits"
+          : quoteUnavailable
+            ? "Try quote again"
+            : shortfall > 0
+              ? `Deposit funds · $${shortfall.toFixed(2)} short`
+              : creditUsed > 0 && cashUsed <= 0
+                ? "Submit using bonus credits"
+                : "Submit entry";
+  const primaryDisabled = submission === "submitting" || (!valid && !noFunds && !noPicks && !insufficientPicks && !quoteUnavailable && shortfall <= 0);
+
+  const handlePrimary = () => {
+    if (noFunds) { setCash(48.08); return; }
+    if (noPicks) { setLegs(1); return; }
+    if (insufficientPicks) { setLegs(3); return; }
+    if (quoteUnavailable) { setQuoteUnavailable(false); return; }
+    if (shortfall > 0) { setCash((value) => value + shortfall); return; }
+    if (!valid) return;
+    setSubmission("submitting");
+    submitTimer.current = window.setTimeout(() => {
+      submitTimer.current = null;
+      setSubmission("submitted");
+    }, 1200);
+  };
+
+  return <article className={`walletFundingCard${compact ? " walletFundingCard--compact" : ""}${submission === "submitting" ? " walletFundingCard--busy" : ""}`}>
+    <header className="walletFundingCard__head"><strong>{domain === "crypto" ? `${legs} ${legs === 1 ? "leg" : "legs"}` : `${legs} ${legs === 1 ? "pick" : "picks"}`}</strong>{legs > 1 ? <button type="button" onClick={() => { setLegs(0); setStake(0); }}>Clear all</button> : null}</header>
+    {noPicks ? <button type="button" className="walletFundingCard__add" onClick={() => setLegs(1)}><LibraryIcon name="Plus" />Add a selection</button> : <>
+      <div className="walletFundingCard__selection"><span><strong>{copy.selection}</strong><small>{copy.detail}</small></span><strong>{multiplier.toFixed(2)}x</strong></div>
+      {legs > 1 ? <div className="walletFundingCard__more"><span>+{legs - 1} more {domain === "crypto" ? "legs" : "picks"}</span><small>Same configured entry</small></div> : null}
+    </>}
+    {insufficientPicks ? <button type="button" className="walletFundingCard__pickNudge" onClick={() => setLegs(3)}><LibraryIcon name="Plus" />Add {3 - legs} {3 - legs === 1 ? "selection" : "selections"} to use bonus credits</button> : null}
+    {!noPicks ? <div className="walletFundingCard__totals"><strong>{useCredits && credits > 0 ? "≈" : ""}{displayMultiplier.toFixed(2)}x</strong><span>${stake.toFixed(2)} pays <strong>~${payout.toFixed(2)}</strong></span></div> : null}
+    {!noPicks ? <div className="walletFundingCard__stake"><div>{[5, 10, 15].map((amount) => <button key={amount} type="button" onClick={() => setStake((value) => Number((value + amount).toFixed(2)))}>+${amount}</button>)}</div><label><span>$</span><input aria-label="Stake amount" inputMode="decimal" value={stake || ""} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/[^\d.]/g, "")) || 0))} /></label></div> : null}
+    {credits > 0 && !noPicks ? <div className="walletFundingCard__bonus"><span><img src="/assets/icons/CoinsBonus.svg" alt="" /><span>Use bonus credits<small>${credits.toFixed(0)} {fixture.expiring ? "expiring soon" : "available"}</small></span><button type="button" className="walletFundingCard__info" aria-expanded={showCreditInfo} onClick={() => setShowCreditInfo((value) => !value)} aria-label="About bonus credits">i</button></span><button type="button" role="switch" aria-label="Use bonus credits" aria-checked={useCredits} className={useCredits ? "slipSwitch slipSwitch--on" : "slipSwitch"} onClick={() => setUseCredits((value) => !value)}><span className="slipSwitch__knob" /></button>{showCreditInfo ? <div className="walletFundingCard__creditInfo" role="status"><strong>Markets-only bonus credits</strong><span>If you win, credit profit pays out as withdrawable USDC. Fixture expiry: June 28 at 11:28pm EST.</span></div> : null}</div> : null}
+    {creditUsed > 0 && !noPicks ? <div className="walletFundingCard__funding"><div><span>Bonus credits</span><strong>${creditUsed.toFixed(2)}</strong></div>{cashUsed > 0 ? <div><span>Cash</span><strong>${cashUsed.toFixed(2)}</strong></div> : null}<small>If you win, your credit profit pays out as withdrawable USDC.</small></div> : null}
+    {fixture.expiring ? <div className="walletFundingCard__notice" data-tone="warning"><strong>Bonus credits expire soon</strong><span>Expiry is informational and does not change this cash calculation.</span></div> : null}
+    {belowMinimum ? <div className="walletFundingCard__notice" data-tone="error"><strong>Minimum wager is $1</strong><span>Keep the entered amount available for correction.</span></div> : null}
+    {exceedsPayoutCap ? <div className="walletFundingCard__notice" data-tone="error"><strong>Exceeds maximum payout of $999,999.99</strong><span>Reduce the stake; the prototype does not silently clamp it.</span></div> : null}
+    {quoteUnavailable ? <div className="walletFundingCard__notice" data-tone="warning"><strong>No quote available</strong><span>Try again in a few seconds. Picks, funding, and stake stay unchanged.</span></div> : null}
+    {shortfall > 0 ? <div className="walletFundingCard__notice" data-tone="error"><strong>${shortfall.toFixed(2)} more cash required</strong><span>Credits have already been applied up to the available balance and fixture cap.</span></div> : null}
+    {!noPicks ? <button type="button" className={`walletFundingCard__primary${submission === "submitting" ? " walletFundingCard__primary--loading" : ""}`} disabled={primaryDisabled} aria-busy={submission === "submitting"} onClick={handlePrimary}>{submission === "submitting" ? <><span className="buttonSpinner" aria-hidden="true" />Submitting</> : primaryLabel}</button> : null}
+  </article>;
+}
+
+function WalletFundingScenarioSpecimen({ initialScenario = "credits-available", compact = false, domain = "sports" }: { initialScenario?: WalletFundingScenario; compact?: boolean; domain?: keyof typeof WALLET_FUNDING_DOMAIN_COPY }) {
+  const [scenario, setScenario] = useState<WalletFundingScenario>(initialScenario);
+  const fixture = WALLET_FUNDING_FIXTURES[scenario];
+  return <div className={`walletFundingSpecimen${compact ? " walletFundingSpecimen--compact" : ""}`}>
+    {!compact ? <div className="walletFundingSpecimen__controls"><label><span>Funding scenario</span><select value={scenario} onChange={(event) => setScenario(event.target.value as WalletFundingScenario)}>{WALLET_FUNDING_SCENARIO_ORDER.map((item) => <option value={item} key={item}>{WALLET_FUNDING_FIXTURES[item].label}</option>)}</select><small>{fixture.note}</small></label><aside><strong>Fixture policy</strong><p>The earlier wallet review used a $50 credit cap, three-pick credit minimum, $1 minimum wager, and $999,999.99 payout cap. These values are adjustable product policy; the visible behavior is the shared contract.</p></aside></div> : null}
+    <WalletFundingSlip key={`${scenario}-${domain}`} fixture={fixture} domain={domain} compact={compact} />
+  </div>;
+}
+
 const SLIP_ACCESSIBILITY_AUDIT = [
   { surface: "Live entry progress", announcement: "Announce meaningful state changes once; do not announce every simulated tick.", keyboard: "No focus movement for passive updates.", motion: "No pulsing marker in settled states; throttle live motion." },
   { surface: "Live transcript", announcement: "Announce appended transcript segments after a complete phrase, not word by word.", keyboard: "Playback and transcript controls retain logical order.", motion: "Reduced motion removes auto-scrolling and animated emphasis." },
@@ -11608,11 +11785,21 @@ const SLIP_SCENARIO_AUDIT = [
   { category: "Eligibility", scenario: "Insufficient balance", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep picks and stake visible, disable submission, and provide the deposit path." },
   { category: "Eligibility", scenario: "Location / identity restriction", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the slip while verification completes; clearly distinguish blocked from submitted." },
   { category: "Eligibility", scenario: "Responsible-play limit", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Block further stake and link to limits without using urgency or loss-chasing language." },
+  { category: "Funding", scenario: "No funds", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Hide the bonus-credit control when both balances are zero and replace submission with the approved add-funds path." },
   { category: "Stake", scenario: "No stake", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep the slip editable and disable submission until an amount is entered." },
-  { category: "Stake", scenario: "Minimum / maximum stake", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "State the permitted amount beside the field; never silently clamp the user-entered value." },
-  { category: "Stake", scenario: "Bonus credits", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show availability and selection without changing the underlying stake or payout hierarchy." },
+  { category: "Stake", scenario: "Minimum wager", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep a sub-minimum amount visible, identify the $1 fixture minimum beside the field, and disable submission without silently correcting it." },
+  { category: "Stake", scenario: "Payout exceeds maximum", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the entered stake, state the $999,999.99 fixture payout cap, and require the user to reduce the amount." },
+  { category: "Funding", scenario: "No bonus credits", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "When the credit balance is zero, remove the bonus-credit row and keep the ordinary cash flow intact." },
+  { category: "Funding", scenario: "Bonus credits available", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show the available balance, funding switch, and profit-only payout explanation before submission." },
+  { category: "Funding", scenario: "Bonus credits off", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep credits visible but restore an otherwise valid cash calculation when the switch is off." },
+  { category: "Funding", scenario: "Credit-funded entry", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Use credits for the full eligible stake, calculate only the credit profit as return, and persist the funding source into confirmation." },
+  { category: "Funding", scenario: "Credits + cash", sports: "Policy", mentions: "Policy", crypto: "Policy", behavior: "When mixed funding is permitted, apply credits first, disclose both allocations, and calculate each portion with its own return rule." },
+  { category: "Funding", scenario: "Credit pick minimum", sports: "Policy", mentions: "Policy", crypto: "Policy", behavior: "When credits require more picks than cash, block credit submission but keep the add-selection nudge actionable." },
+  { category: "Funding", scenario: "Credits expiring", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show the expiry warning and exact date in supporting information without invalidating an otherwise eligible entry." },
+  { category: "Funding", scenario: "Cash-funded entry", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Use the standard multiplier and payout calculation, ordinary submit copy, and a cash funding label in confirmation." },
   { category: "Pricing", scenario: "Price changed", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Call out the new price and require explicit acceptance before submission." },
   { category: "Pricing", scenario: "Repricing", sports: "Yes", mentions: "Yes", crypto: "Closing feed", behavior: "Show checking-price feedback in the expanded slip and collapsed launcher; never present a stale payout as final." },
+  { category: "Pricing", scenario: "No quote", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve picks, funding, and stake while requesting a fresh quote; a recovered quote restores the same configured entry." },
   { category: "Availability", scenario: "Price unavailable", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Disable submission and offer a retry-oriented explanation." },
   { category: "Availability", scenario: "Market unavailable", sports: "Market suspended", mentions: "Temporarily unavailable", crypto: "Window unavailable", behavior: "Keep the selection visible, block submission, and use domain-appropriate language rather than mislabeling event lifecycle." },
   { category: "Recovery", scenario: "Stale / disconnected data", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve picks and stake, label stale values, and block submission until current availability and prices return." },
@@ -11642,8 +11829,6 @@ const SHARED_SCENARIO_EXAMPLES = new Set<string>([
   "Insufficient balance",
   "Location / identity restriction",
   "Responsible-play limit",
-  "Minimum / maximum stake",
-  "Bonus credits",
   "Stale / disconnected data",
   "Reconnecting",
   "Submission result unknown",
@@ -11663,8 +11848,6 @@ function sharedScenarioAction(scenario: string) {
   if (scenario === "Insufficient balance") return "Add funds";
   if (scenario === "Location / identity restriction") return "Verify eligibility";
   if (scenario === "Responsible-play limit") return "View limits";
-  if (scenario === "Minimum / maximum stake") return "Adjust stake";
-  if (scenario === "Bonus credits") return "Use cash balance";
   if (scenario === "Price changed") return "Accept new price";
   if (scenario === "Price unavailable" || scenario === "Market unavailable") return "View alternatives";
   if (scenario === "Stale / disconnected data") return "Refresh prices";
@@ -11733,8 +11916,11 @@ function cryptoScenarioConfig(scenario: string): { state: CryptoSlipDocState; wi
 function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain; game: Game }) {
   const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
   const mobilePreview = row.scenario === "Mobile collapsed / expanded";
+  const walletScenario = WALLET_AUDIT_SCENARIOS[row.scenario];
   let renderer: ReactNode;
-  if (scenarioUsesSharedExample(row, domain)) {
+  if (walletScenario) {
+    renderer = <WalletFundingScenarioSpecimen initialScenario={walletScenario} compact domain={domain} />;
+  } else if (scenarioUsesSharedExample(row, domain)) {
     renderer = <SharedSlipScenarioExample row={row} domain={domain} />;
   } else if (domain === "sports") {
     const config = sportsScenarioConfig(row.scenario);
@@ -11766,7 +11952,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   return (
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete sports, Mentions, and crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
-      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
+      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-funding">Funding</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
       <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
         <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
           const rowKey = `${row.category}-${row.scenario}`;
@@ -11786,8 +11972,9 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>05</span><div><h2>Cross-vertical composition</h2><p>Sports, Mentions, and Crypto retain separate slips. An incompatible attempt never destroys or silently mutates the existing slip.</p></div></div><CrossVerticalSlipSpecimen /></section>
       <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>06</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen /></section>
       <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>07</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen /></section>
-      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>08</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
-      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>09</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
+      <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>08</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>09</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
+      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>10</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
       <footer className="slipScenarioFooter">Reviewing from phase {phase}. The shell is shared; sports, Mentions, and crypto composition and settlement rules remain owned by their source domains.</footer>
     </main>
   );

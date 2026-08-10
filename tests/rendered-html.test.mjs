@@ -1866,10 +1866,21 @@ test("the shared slip audit covers composition, recovery, submission, and respon
     "Partial timed-window combo",
     "Maximum composition",
     "Logged out",
+    "No funds",
     "No stake",
-    "Bonus credits",
+    "Minimum wager",
+    "Payout exceeds maximum",
+    "No bonus credits",
+    "Bonus credits available",
+    "Bonus credits off",
+    "Credit-funded entry",
+    "Credits + cash",
+    "Credit pick minimum",
+    "Credits expiring",
+    "Cash-funded entry",
     "Price changed",
     "Repricing",
+    "No quote",
     "Price unavailable",
     "Market unavailable",
     "Submitting",
@@ -1884,11 +1895,10 @@ test("the shared slip audit covers composition, recovery, submission, and respon
     "Insufficient balance",
     "Location / identity restriction",
     "Responsible-play limit",
-    "Minimum / maximum stake",
     "Stale / disconnected data",
     "Reconnecting",
     "Submission result unknown",
-  ]) assert.match(audit, new RegExp(`scenario: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
+  ]) assert.match(audit, new RegExp(`scenario: "${scenario.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
 });
 
 test("the master slip surface documents crypto timed-window composition and settlement", async () => {

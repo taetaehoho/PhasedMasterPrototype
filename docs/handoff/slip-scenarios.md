@@ -4,6 +4,8 @@ This is the canonical product contract for Longshot slips across sports, Mention
 
 Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
 
+Funding rows reuse one interactive wallet specimen across Sports, Mentions, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
+
 Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
 
 ## One system, three composition models
@@ -124,6 +126,35 @@ Eligibility failures preserve selections and stake so the customer can repair th
 
 These gates are blocking submission states, not selection-removal states. Their notices sit above the primary action, receive focus only when necessary, and use plain customer language.
 
+## Wallet funding and bonus-credit parity
+
+The rendered **Wallet funding and bonus credits** section is the parity surface for the earlier wallet slip. It is not a second slip design. It reuses the shared slip hierarchy and lets reviewers select each funding fixture independently.
+
+The earlier prototype used a `$50` credit cap per entry, a three-pick minimum when credits are enabled, a `$1` minimum wager, and a `$999,999.99` payout cap. Those numbers are review inputs, not hard-coded universal product policy. If policy supplies different values, the same visibility, calculation, blocking, recovery, and disclosure behaviors still apply.
+
+| Earlier wallet state | Required rendered behavior |
+| --- | --- |
+| No funds | With zero cash and zero credits, hide the bonus row and replace submission with **Add funds to make an entry**. |
+| No picks | Show an empty slip and one **Add a selection** path. Funding controls wait until a pick exists. |
+| No bonus credits | Keep the cash flow intact and omit the bonus row when the credit balance is zero. |
+| Credits available, no stake | Show the credit balance and selected switch. Keep submit disabled until a stake is entered. |
+| Bonus credits off | Keep the balance visible, calculate the entry as cash, and restore the ordinary submit language. |
+| Credit-funded entry | Apply credits to the full eligible stake, calculate the credit portion as profit-only (`stake × (multiplier − 1)`), and label the funding source in confirmation. |
+| Credits + cash | When mixed funding is permitted, apply credits first up to the lower of balance or cap, fund the remainder with cash, and disclose both allocations. The cash portion returns `stake × multiplier`. |
+| Not enough picks for credits | State how many picks are missing. The blocked-looking add-selection nudge remains actionable and returns to selection instead of becoming a dead disabled control. |
+| Credits expiring | Change the supporting label to **expiring soon**, expose the exact date in credit information, and treat expiry as a warning rather than an automatic block. |
+| Cash-funded entry | Use the ordinary multiplier and payout hierarchy and persist **Cash** as the receipt funding source. |
+| Below minimum wager | Preserve the entered amount, show **Minimum wager is $1** beside it, and disable submit. |
+| Payout exceeds maximum | Preserve stake and picks, show **Exceeds maximum payout of $999,999.99**, and require the customer to reduce the amount. Never silently clamp it. |
+| No quote | Preserve picks, stake, and funding while a fresh quote is requested. Do not clear or recreate the slip when the quote recovers. |
+| Insufficient cash top-up | Apply eligible credits first, show the exact remaining cash shortfall, and route to the approved deposit flow without changing the stake. |
+| Submitting | Lock selection, stake, funding, and clear actions; show in-button progress and prevent duplicate submission. |
+| Submitted | Replace editing with an immutable receipt containing wager, multiplier, potential return, and **Funding**, plus the approved share and done actions. |
+
+Bonus credits are markets-only, cannot be withdrawn as stake, and do not return their principal. The explanatory copy is: **If you win, your credit profit pays out as withdrawable USDC.** Desktop may use an adjacent information popover; mobile uses an informational bottom sheet so the primary slip sheet remains understandable.
+
+The old source contained contradictory prose saying cash and credits never mix, but its state engine and explicit **Credits + cash** preset implemented mixed funding. This contract follows the implemented behavior and labels it **Policy** in the matrix. If mixed funding is later disallowed, update the rendered fixture, payout math, and this contract together rather than leaving conflicting documentation.
+
 ## Responsive behavior
 
 ### Desktop
@@ -164,5 +195,7 @@ These gates are blocking submission states, not selection-removal states. Their 
 - Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
 - Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.
 - Balance, stake, bonus-credit, location/KYC, and responsible-play gates are independently reviewable with a repair path.
+- All sixteen earlier wallet funding states are selectable, and funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
+- A zero credit balance removes the bonus control; toggling available credits off restores cash behavior; mixed funding discloses the credit and cash portions when policy permits it.
 - Keyboard, screen-reader, focus-return, live-announcement, and reduced-motion behavior are verified against [Accessibility verification](./accessibility-verification.md).
 - The rendered scenario matrix and this written contract are updated together whenever a new slip state is added.
