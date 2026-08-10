@@ -1573,7 +1573,7 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
-test("Phases 1 through 5 use the exact flat desktop navigation and gate future destinations", async () => {
+test("Phases 1 through 5 use the flat desktop navigation and gate future destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
@@ -1583,9 +1583,10 @@ test("Phases 1 through 5 use the exact flat desktop navigation and gate future d
   assert.deepEqual(
     [...earlyItems[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
     ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"],
-    "the signed-in Phase 1–5 header must preserve the approved one-line order",
+    "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
+  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) => item !== "Home" \|\| demoPhase >= 5\)/, "Home must be absent from the early nav until its Phase 5 launch");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
@@ -1597,7 +1598,7 @@ test("Phases 1 through 5 use the exact flat desktop navigation and gate future d
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
-  assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "all seven early links must remain visible at narrower desktop widths");
+  assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
 });
 
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
