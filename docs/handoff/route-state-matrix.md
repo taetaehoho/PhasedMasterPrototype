@@ -131,7 +131,7 @@ The complete submitted-entry review route is `?phase=0&section=entries` under Un
 | --- | --- | --- | --- |
 | Shared shell | `entriesDomain=sports|mentions|crypto|culture` (`sports` default); `entriesViewport=both|desktop|mobile` (`both` default) | — | — |
 | Sports | `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` | `entriesSportsState=live|won|lost|void|partial` | `entriesSportsCount=none|1|2|3|4|5|6|7|8|9` |
-| Mentions | `entriesMentionsType=single-yes|single-no|combo` | `entriesMentionsState=live|pending|won|lost` | `entriesMentionsCount=none|1|2|3|4|5|6|7|8|9` |
+| Mentions | `entriesMentionsSide=yes|no`; `entriesMentionsLegs=1|2|3|4|5|6` | `entriesMentionsState=live|pending|won|lost` | `entriesMentionsCount=none|1|2|3|4|5|6|7|8|9` |
 | Crypto | `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` | `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` | `entriesCryptoCount=none|1|2|3|4|5|6|7|8|9` |
 | Culture | `entriesCultureType=binary|multi-outcome` | `entriesCultureState=active|won|lost` | `entriesCultureCount=none|1|2|3|4|5|6|7|8|9` |
 

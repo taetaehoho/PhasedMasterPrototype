@@ -2261,9 +2261,9 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       name: "Portfolio",
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
-        ["portfolio-scenarios", "01"],
-        ["portfolio-behavior", "02"],
-        ["portfolio-coverage", "03"],
+        ["portfolio-scenarios", null],
+        ["portfolio-behavior", "01"],
+        ["portfolio-coverage", "02"],
       ],
     },
   ];
@@ -2331,6 +2331,8 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
   assert.match(documentation, /<PortfolioAuditSelect label=\{activeDomain\.label\} options=\{activeDomain\.options\} value=\{activeDomain\.value\} onChange=\{activeDomain\.onChange\} \/>/);
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
+  assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
+  assert.doesNotMatch(documentation, /<section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head">/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
   assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
   assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioLifecycleAuditSpecimen option=\{option\}/);
@@ -2772,7 +2774,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   for (const queryParameter of [
     "entriesDomain",
     "entriesSportsType", "entriesSportsState", "entriesSportsCount",
-    "entriesMentionsType", "entriesMentionsState", "entriesMentionsCount",
+    "entriesMentionsSide", "entriesMentionsLegs", "entriesMentionsState", "entriesMentionsCount",
     "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount",
     "entriesCultureType", "entriesCultureState", "entriesCultureCount",
   ]) assert.match(documentation, new RegExp(`"${queryParameter}"`));
@@ -2799,13 +2801,8 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
     /(?:All 3|All three|Three assets?|BTC \+ ETH \+ SOL)[^\n]{0,80}multiple windows/i,
   ]) assert.match(page, pattern);
 
-  for (const key of ["single-yes", "single-no", "combo"]) {
-    assert.match(page, new RegExp(`["']${key}["']`), `missing Mentions entries market key: ${key}`);
-  }
-
-  for (const pattern of [/Single[^\n]{0,40}Yes/i, /Single[^\n]{0,40}No/i, /Multi-term combo/i]) {
-    assert.match(page, pattern);
-  }
+  assert.match(page, /const ENTRIES_MENTIONS_SIDES:[\s\S]*?key: "yes"[\s\S]*?key: "no"/);
+  assert.match(page, /const ENTRIES_MENTIONS_LEG_COUNTS[\s\S]*?Array\.from\(\{ length: 6 \}/);
 
   for (const key of ["binary", "multi-outcome"]) {
     assert.match(page, new RegExp(`key: ["']${key}["']`), `missing Culture entries market key: ${key}`);
@@ -2849,6 +2846,19 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"[\s\S]{0,100}repeat\(3,/);
   assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);
   assert.match(css, /\.entriesScenarioToggle button:focus-visible/);
+
+  const mentionsComposition = sliceTopLevelFunction(page, "MentionsEntryCompositionControl");
+  assert.match(mentionsComposition, /<label htmlFor=\{id\}>Leg count<\/label>/);
+  assert.match(mentionsComposition, /type="range"/);
+  assert.match(mentionsComposition, /min="1"/);
+  assert.match(mentionsComposition, /max="6"/);
+  assert.match(mentionsComposition, /Prediction side/);
+  assert.match(mentionsComposition, /ENTRIES_MENTIONS_SIDES\.map/);
+  assert.match(mentionsComposition, /single \? [\s\S]*entriesMentionCompositionControl__side[\s\S]*: [\s\S]*entriesMentionCompositionControl__mixed/);
+  assert.match(documentation, /<MentionsEntryCompositionControl\b/);
+  assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="Mention type"/);
+  assert.match(css, /\.entriesScenarioToggle\[data-option-count="2"\]/);
+  assert.match(css, /\.entriesMentionCompositionControl \.entriesCountControl__ticks[^{]*\{[^}]*repeat\(6,/);
 });
 
 test("My entries documentation explains won and lost entries through pick-level results", async () => {
@@ -2974,7 +2984,7 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   assert.match(panelTag, /aria-labelledby=\{`entries-domain-tab-\$\{domain\.key\}`\}/);
 
   assert.match(controls, /domain\.key === "sports"[\s\S]*ENTRIES_SPORTS_TYPES/);
-  assert.match(controls, /domain\.key === "mentions"[\s\S]*ENTRIES_MENTIONS_TYPES/);
+  assert.match(controls, /domain\.key === "mentions"[\s\S]*<MentionsEntryCompositionControl/);
   assert.match(controls, /domain\.key === "crypto"[\s\S]*ENTRIES_CRYPTO_TYPES/);
   assert.match(controls, /ENTRIES_CULTURE_TYPES/);
   assert.match(panel, /domain\.key === "sports"[\s\S]*<SportsEntriesScenarioSpecimen/);
@@ -3056,10 +3066,10 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const handler = sliceBetween(documentation, "const openEntriesCoverageScenario", "return <main");
 
-  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState", "setCultureType", "setCultureCount"]) {
+  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsSide", "setMentionsLegCount", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState", "setCultureType", "setCultureCount"]) {
     assert.match(handler, new RegExp(`\\b${setter}\\b`), `${setter} must be updated by matrix navigation`);
   }
-  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount", "entriesCultureType", "entriesCultureCount"]) {
+  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsSide", "entriesMentionsLegs", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount", "entriesCultureType", "entriesCultureCount"]) {
     assert.match(handler, new RegExp(`"${parameter}"`), `${parameter} must be preserved in the navigated URL`);
   }
   assert.match(handler, /row\.domainKey/);
@@ -3067,6 +3077,8 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   assert.match(handler, /setDomain\([^)]*\)/);
   assert.match(handler, /searchParams\.set\("entriesDomain", row\.domainKey\)/);
   assert.match(handler, /searchParams\.set\([^,]+,\s*row\.type\)/);
+  assert.match(handler, /row\.type === "single-no" \? "no" : "yes"/);
+  assert.match(handler, /row\.type === "combo" \? "3" : "1"/);
   for (const [count, setter, parameter] of [
     ["sportsCount", "setSportsCount", "entriesSportsCount"],
     ["mentionsCount", "setMentionsCount", "entriesMentionsCount"],

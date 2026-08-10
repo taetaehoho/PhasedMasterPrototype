@@ -314,6 +314,8 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests/);
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
+  assert.match(docs.portfolio, /scenario workspace begins directly with its domain tabs and active controls/i);
+  assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /actual 768px CSS width/i);

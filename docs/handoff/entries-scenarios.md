@@ -70,13 +70,13 @@ The index exposes one row for every selectable market/composition variant. Do no
 | Domain | Individually selectable rows | Destination |
 | --- | --- | --- |
 | Sports | Moneyline/Winner; Spread/Puck line; Game total · Over; Game total · Under; Game prop; Player prop; Multi-pick combo | `entriesDomain=sports#entries-scenarios` |
-| Mentions | Single term · Yes; Single term · No; Multi-term combo | `entriesDomain=mentions#entries-scenarios` |
+| Mentions | Prediction side: Yes/No; leg count: 1–6, with 2+ derived as a multi-term combo | `entriesDomain=mentions#entries-scenarios` |
 | Crypto | Single asset · 1 window; Single asset · Multiple windows; BTC + ETH + SOL · 1 window; BTC + ETH + SOL · Multiple windows | `entriesDomain=crypto#entries-scenarios` |
 | Culture | Binary market; Multi-outcome market | `entriesDomain=culture#entries-scenarios` |
 
 Activating a row must perform one coordinated navigation:
 
-1. Select the row's domain through `entriesDomain=sports|mentions|crypto|culture`, then change only that domain's type/composition control to the row's exact variant. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
+1. Select the row's domain through `entriesDomain=sports|mentions|crypto|culture`, then change only that domain's composition controls to the row's exact variant. For Mentions, this means prediction side plus leg count rather than a type dropdown. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
 2. If that domain's count is `none`, promote it to `1` so navigation opens a visible specimen rather than an omitted-state explanation. Otherwise preserve its exact `1`–`9` value.
 3. Normalize an invalid preserved result after the type changes: Sports `partial` becomes `void` outside `combo`; Crypto `early-loss` becomes `lost` for `single-single` and `multi-single`. All other valid results remain unchanged.
 4. Write `entriesDomain`, the resulting normalized `entriesSports*`, `entriesMentions*`, `entriesCrypto*`, or `entriesCulture*` values, and `#entries-scenarios` to the URL. Preserve `phase=0`, `section=entries`, `entriesViewport`, and every unrelated domain's query values.
@@ -134,11 +134,11 @@ Mention selection language and phrase-result language are intentionally differen
 - The transcript fact is **Mentioned** or **Not mentioned**.
 - The entry result derived from that comparison is **Won** or **Lost**.
 
-| Composition control | Required fixtures | Live/closed treatment | Resolved treatment |
+| Derived composition | Required fixtures | Live/closed treatment | Resolved treatment |
 | --- | --- | --- | --- |
-| Single term · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs; an unresolved phrase carries no redundant status label. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
-| Single term · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed: `Under review`. | Not mentioned → Won; Mentioned → Lost. |
-| Multi-term combo | Two or more phrases with a deterministic Yes/No mix | Each phrase independently shows `Mentioned`, no label while unresolved, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
+| 1 leg · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs; an unresolved phrase carries no redundant status label. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
+| 1 leg · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed: `Under review`. | Not mentioned → Won; Mentioned → Lost. |
+| 2–6 legs · multi-term combo | Multiple phrases, each retaining its submitted Yes/No side | Each phrase independently shows `Mentioned`, no label while unresolved, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
 
 A single-term card states the phrase and selected Yes/No side once in its header. It does not repeat them in a one-leg row; `Under review`, `Mentioned`, or `Not mentioned` appears as supporting header copy when applicable. Multi-term combos retain one row per phrase.
 
@@ -254,7 +254,8 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` selects the sports market shape.
 - `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
 - `entriesSportsCount=none|1|2|3|4|5|6|7|8|9` selects omitted behavior or the exact number of Sports entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
-- `entriesMentionsType=single-yes|single-no|combo` selects the Mention composition.
+- `entriesMentionsSide=yes|no` selects the prediction side for a one-leg Mention entry.
+- `entriesMentionsLegs=1|2|3|4|5|6` selects phrases per entry. One leg is a single-term entry; two or more legs derive a multi-term combo automatically, with each phrase retaining its own submitted side.
 - `entriesMentionsState=live|pending|won|lost` selects Live, Closed/Under review, Won, or Lost behavior.
 - `entriesMentionsCount=none|1|2|3|4|5|6|7|8|9` selects omitted behavior or the exact number of Mention entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
 - `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` selects asset count first and window count second.

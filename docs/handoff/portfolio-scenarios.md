@@ -6,7 +6,7 @@ The audit identifies renderer provenance per family. Sports, Mentions, Culture, 
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
-The numbered page order is deliberately short and stable: **01 Portfolio scenarios**, **02 Responsive behavior contract**, and **03 Coverage matrix**. The demonstrations and their controls therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
+The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The remaining numbered reference sections are **01 Responsive behavior contract** and **02 Coverage matrix**. The demonstrations therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
 
 ## Tabbed scenario workspace
 
