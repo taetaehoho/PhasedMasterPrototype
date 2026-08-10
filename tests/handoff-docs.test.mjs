@@ -113,7 +113,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
-  for (const term of ["Sports", "Mentions", "Crypto", "cross-vertical", "idempotency", "session expired", "responsible-play", "desktop", "mobile"]) {
+  for (const term of ["Sports", "Mentions", "Crypto", "separate slips", "idempotency", "session expired", "responsible-play", "desktop", "mobile"]) {
     assert.match(docs.slips, new RegExp(term, "i"));
   }
 
@@ -203,6 +203,29 @@ test("My entries handoff distinguishes phrase ambiguity from call-wide certifica
   assert.match(docs.entries, /every phrase says `Pending certification`/i);
   assert.match(docs.entries, /Do not label every phrase `Under review`/i);
   assert.match(docs.entries, /exactly one phrase `Under review`/i);
+  assert.match(docs.entries, /2–9 legs · multi-term combo/i);
+
+  for (const parameter of ["entriesSportsCount", "entriesMentionsCount", "entriesCryptoCount", "entriesCultureCount"]) {
+    assert.match(docs.entries, new RegExp(`${parameter}=none\\|<positive integer>`));
+    assert.doesNotMatch(docs.entries, new RegExp(`${parameter}=none\\|1\\|2\\|3\\|4\\|5\\|6\\|7\\|8\\|9`));
+  }
+
+  for (const [name, source] of [
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["component manifest", docs.manifest],
+    ["feature requirements", docs.features],
+    ["shared-components contract", docs.sharedComponents],
+    ["route matrix", docs.routes],
+    ["acceptance checklist", docs.acceptance],
+    ["accessibility verification", docs.accessibility],
+    ["visual-regression matrix", docs.visualRegression],
+  ]) {
+    assert.match(source, /Mentioned/i, `${name} must retain known Mention facts`);
+    assert.match(source, /Not mentioned/i, `${name} must retain known non-Mention facts`);
+    assert.match(source, /Under review/i, `${name} must distinguish phrase ambiguity`);
+    assert.match(source, /Pending certification/i, `${name} must distinguish call-wide unavailable evidence`);
+  }
 });
 
 test("My entries handoff defines the responsive product contract and canonical review route", () => {
@@ -223,6 +246,9 @@ test("My entries handoff defines the responsive product contract and canonical r
     ["shared-components contract", docs.sharedComponents],
     ["Phase 0 coverage", docs.coverage],
     ["acceptance checklist", docs.acceptance],
+    ["accessibility verification", docs.accessibility],
+    ["scope and sequencing", docs.scope],
+    ["component state manifest", docs.manifest],
     ["visual-regression matrix", docs.visualRegression],
   ]) {
     assert.match(source, /entries-scenarios\.md/, `${name} must link the canonical My entries handoff`);

@@ -35,6 +35,16 @@ Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each i
 - Swipe-to-delete has an equivalent operable button and accessible confirmation; the gesture is never the only removal mechanism.
 - Validation notices are adjacent to their cause in reading order and point to a concrete repair action.
 
+## My entries status hierarchy
+
+The complete visual and state contract is maintained in [My entries sidepanel scenario contract](./entries-scenarios.md). Accessibility verification must preserve the same hierarchy in the desktop rail and the mobile tab/activity flow:
+
+- The entry summary announces `Pending` once at entry level. Phrase rows announce their own evidence separately as `Mentioned`, `Not mentioned`, or `Under review`; a call-wide evidence outage announces `Pending certification` on the affected phrase rows without turning that phrase label into the entry result.
+- The standard Pending Mention fixture contains exactly one `Under review` phrase and keeps known phrase facts in reading order. The entry is not announced as Won or Lost before settlement.
+- Live Mention entries do not repeat `Live` or `In play` on every row. Confirmed live phrase evidence remains available in the call outcome stream.
+- The Sports, Mentions, Crypto, and Culture domain selector follows the tab pattern with roving focus and one labelled tabpanel. Result choices are pressed-state buttons, not tabs; each exposes its full accessible name and `aria-pressed` state.
+- My entries content is ordinary page content. It never inherits the Portfolio sheet's dialog role, focus trap, scrim, handle, dismissal action, or focus-return behavior.
+
 ## Reduced motion
 
 With `prefers-reduced-motion: reduce`:

@@ -1419,8 +1419,6 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
-  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
-  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2267,7 +2265,8 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
         ["portfolio-scenarios", null],
-        ["portfolio-coverage", "01"],
+        ["portfolio-behavior", "01"],
+        ["portfolio-coverage", "02"],
       ],
     },
   ];
@@ -2290,10 +2289,6 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
     assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
     assert.match(documentation.slice(coverageStart, endBoundary), /<\/section>\s*$/, `${contract.name} coverage matrix must remain the final section`);
-    if (contract.name === "Portfolio") {
-      assert.doesNotMatch(documentation, /portfolio-behavior|portfolioBehaviorGrid|Responsive behavior contract/, "the redundant responsive-behavior summary must stay removed");
-      assert.doesNotMatch(documentation, /slipAuditSummary/, "the redundant Portfolio category counts must stay removed");
-    }
   }
 });
 
@@ -2322,7 +2317,15 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(documentation, /<div className="scenarioDomainIntro"><strong>\{item\.label\} slip<\/strong>/);
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
   assert.match(page, /<SportsSlipWarningsSpecimen \/>/);
-  assert.match(page, /<CrossVerticalSlipSpecimen \/>/);
+  assert.match(page, /<CrossVerticalSlipSpecimen game=\{game\} \/>/);
+  assert.match(page, /id: "separate-slips"[\s\S]*?title: "These picks need separate slips"[\s\S]*?body: "Start a separate slip to keep your current picks\."/);
+  assert.match(page, /<SlipProviderNotice tone="warning" title="These picks need separate slips" body=\{`\$\{data\.current\} and \$\{data\.attempted\} picks can’t be combined\.`\} \/>/);
+  assert.match(page, /data\.current === "Sports"[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="2" focused \/>/);
+  assert.match(page, /data\.current === "Mentions"[\s\S]*?<MentionsSlipScenarioSpecimen initialState="ready" initialCount=\{2\} focused \/>/);
+  assert.match(page, /data\.current === "Culture"[\s\S]*?<CultureSlipScenarioSpecimen initialState="ready" initialCount=\{1\} focused \/>/);
+  assert.match(page, /<CryptoSlipScenarioSpecimen initialState="ready" initialWindowCount=\{1\} focused \/>/);
+  assert.doesNotMatch(page, /crossVerticalSpecimen__slip/);
+  assert.doesNotMatch(page, /crossVerticalSpecimen__warning/);
   assert.match(page, /<SlipRecoverySpecimen \/>/);
   assert.match(page, /<SlipEligibilitySpecimen \/>/);
   assert.match(page, /<SlipAccessibilityMatrix \/>/);
@@ -2377,7 +2380,6 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
   assert.match(pair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
-  assert.doesNotMatch(pair, /Scan and compare/, "the Portfolio card heading is self-explanatory without a helper tagline");
   assert.match(pair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
@@ -2630,7 +2632,8 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.match(handoff, /## Mentions rules/);
   assert.match(handoff, /## Culture rules/);
   assert.match(handoff, /## Crypto rules/);
-  assert.match(handoff, /## Cross-vertical composition policy/);
+  assert.match(handoff, /## Separate slips by market/);
+  assert.match(handoff, /These picks need separate slips/);
   assert.match(handoff, /## Recovery and submission certainty/);
   assert.match(handoff, /## Eligibility and account restrictions/);
   assert.match(handoff, /partial two-of-three windows are invalid/);
@@ -2757,7 +2760,6 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(pair, /Desktop event rail/i);
   assert.match(pair, /Mobile My entries tab/i);
   assert.match(documentation, /entriesViewport/);
-  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
@@ -2911,15 +2913,21 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
   const pendingResult = sliceTopLevelFunction(page, "pendingMentionPhraseResult");
   const fixture = sliceTopLevelFunction(page, "mentionEntryForDocumentation");
+  const inContextFixture = sliceTopLevelFunction(page, "demoMentionEntries");
+  const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
   assert.match(card, /state === "pending" \? "Pending" : null/);
   assert.match(card, /\{status && <span className=/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, legs\[0\]\.contract\) : null/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null/);
   assert.match(card, /\{result && <span className="entryCard__legResult">/);
-  assert.match(pendingResult, /entry\.mentionPhraseResults\?\.\[contract\.id\] \?\? "Pending certification"/);
+  assert.match(pendingResult, /if \(!entry\.mentionPhraseResults\) return "Pending certification"/);
+  assert.match(pendingResult, /entry\.mentionPhraseResults\[contract\.id\] \?\? "Under review"/);
   assert.match(fixture, /index === selections\.length - 1 \? "Under review" : contract \? mentionPhraseFact\(contract\) : "Pending certification"/);
   assert.match(fixture, /index < selectedContracts\.length - 1 \? result : liveSide/);
+  assert.match(inContextFixture, /index === selectedContracts\.length - 1 \? "Under review" : mentionPhraseFact\(contract\)/);
+  assert.doesNotMatch(coverage, /Pending\/Under review/);
+  assert.match(coverage, /results: "Live · Pending · Won · Lost"/);
   assert.doesNotMatch(card, /state === "pending" \? "Under review"/);
   assert.doesNotMatch(card, /"In play"/);
 });

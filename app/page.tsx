@@ -791,13 +791,20 @@ type MarketEntry = {
 function demoMentionEntries(market: DetailMarket, state: SportsDemoEntryState): MarketEntry[] {
   if (state === "none") return [];
   const [first, second, third] = market.contracts;
-  const entry = (id: string, contracts: BinaryContract[], stake: number): MarketEntry => ({
-    id: `${market.id}-demo-${id}`,
-    marketId: market.id,
-    category: "Mention",
-    selections: contracts.filter(Boolean).map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide })),
-    stake,
-  });
+  const entry = (id: string, contracts: BinaryContract[], stake: number): MarketEntry => {
+    const selectedContracts = contracts.filter(Boolean);
+    return {
+      id: `${market.id}-demo-${id}`,
+      marketId: market.id,
+      category: "Mention",
+      selections: selectedContracts.map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide })),
+      stake,
+      mentionPhraseResults: Object.fromEntries(selectedContracts.map((contract, index) => [
+        contract.id,
+        index === selectedContracts.length - 1 ? "Under review" : mentionPhraseFact(contract),
+      ])),
+    };
+  };
   if (state === "placed") return [entry("single", [first], 25)];
   return [entry("single", [first], 25), entry("combo", [second, third], 10)];
 }
@@ -8329,7 +8336,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -8687,7 +8694,8 @@ function mentionPhraseFact(contract: BinaryContract): MentionPhraseResult {
 }
 
 function pendingMentionPhraseResult(entry: MarketEntry, contract: BinaryContract): MentionPhraseResult {
-  return entry.mentionPhraseResults?.[contract.id] ?? "Pending certification";
+  if (!entry.mentionPhraseResults) return "Pending certification";
+  return entry.mentionPhraseResults[contract.id] ?? "Under review";
 }
 
 function marketSettledSide(contract: BinaryContract): TradeSide {
@@ -10829,6 +10837,7 @@ function SportsSlipSpecimen({ game, providerStates = false, variant = "panel" }:
 const SLIP_NOTICE_SPECIMENS: Array<{ id: string; tone: SlipNoticeTone; title: string; body: string; trigger: string }> = [
   { id: "one-game", tone: "warning", title: "One game per combo", body: "Remove picks until they’re all from the same game.", trigger: "Picks span more than one fixture. The count is left out: the leg list already groups by game." },
   { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Picks in the same market conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
+  { id: "separate-slips", tone: "warning", title: "These picks need separate slips", body: "Start a separate slip to keep your current picks.", trigger: "The incoming pick belongs to a different market domain. Preserve the current draft and offer the incoming pick in a separate slip." },
   { id: "price-unavailable", tone: "warning", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly.", trigger: "The provider returned no price for the combo." },
   { id: "suspended", tone: "warning", title: "Market suspended", body: "There’s a pick in this slip you can’t submit while its market is suspended.", trigger: "One pick's market is suspended. The copy neither promises nor rules out a reopen." },
   { id: "price-changed", tone: "warning", title: "Your price changed", body: "Accept the new multiplier to submit.", trigger: "The multiplier moved before submission. A warning like the rest: the primary button reads Accept new price and will not submit until it is pressed. Accepting clears the message entirely - the button and the payout row carry the result." },
@@ -11310,8 +11319,8 @@ const ENTRIES_COVERAGE_MATRIX = [
   { domain: "Sports", domainKey: "sports", market: "Game prop", type: "game-prop", target: "entries-scenarios", evidence: "Event metric when measurable", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
   { domain: "Sports", domainKey: "sports", market: "Player prop", type: "player-prop", target: "entries-scenarios", evidence: "Player-stat progress rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
   { domain: "Sports", domainKey: "sports", market: "Multi-pick combo", type: "combo", target: "entries-scenarios", evidence: "Per-pick marks and rails", results: "All hit · Mixed hit/miss · Partial/full void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Mentions", domainKey: "mentions", market: "Single term · Yes", type: "single-yes", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Pending/Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
-  { domain: "Mentions", domainKey: "mentions", market: "Single term · No", type: "single-no", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Pending/Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", domainKey: "mentions", market: "Single term · Yes", type: "single-yes", target: "entries-scenarios", evidence: "Mentioned / Not mentioned / Under review", results: "Live · Pending · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", domainKey: "mentions", market: "Single term · No", type: "single-no", target: "entries-scenarios", evidence: "Mentioned / Not mentioned / Under review", results: "Live · Pending · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
   { domain: "Mentions", domainKey: "mentions", market: "Multi-term combo", type: "combo", target: "entries-scenarios", evidence: "Known facts plus phrase-specific review", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
   { domain: "Crypto", domainKey: "crypto", market: "Single asset · 1 window", type: "single-single", target: "entries-scenarios", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
   { domain: "Crypto", domainKey: "crypto", market: "Single asset · Multiple windows", type: "single-multiple", target: "entries-scenarios", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
@@ -12385,11 +12394,11 @@ function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAudi
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
   </div>;
 }
@@ -12437,7 +12446,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   }[domain.key];
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
-    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
+    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
@@ -12447,7 +12456,8 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
         <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} />
       </div>
     </section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>01</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>The 1200px product viewport keeps concise cards and a 480px right sidepanel. Detail preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Responsive · 768px</strong><p>The real 768px product viewport exercises card, metric, and control reflow while detail remains a 480px right sidepanel. It does not add the phone-only handle, safe-area sheet, or hidden neighbour controls.</p></article><article><strong>Mobile · 390px</strong><p>Cards stack at full width. Detail opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipAuditSummary slipAuditSummary--five"><div><strong>{PORTFOLIO_AUDIT_SPORTS.length}</strong><span>sports</span></div><div><strong>{PORTFOLIO_AUDIT_MENTIONS.length}</strong><span>Mentions</span></div><div><strong>{PORTFOLIO_AUDIT_CRYPTO.length}</strong><span>Crypto</span></div><div><strong>{PORTFOLIO_AUDIT_CULTURE.length}</strong><span>Culture</span></div><div><strong>{PORTFOLIO_AUDIT_CONTESTS.length}</strong><span>contests</span></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
@@ -12576,23 +12586,38 @@ function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount
 type CrossVerticalScenario = "sports-mentions" | "mentions-crypto" | "culture-sports" | "crypto-sports";
 
 const CROSS_VERTICAL_SCENARIOS = {
-  "sports-mentions": { current: "Sports", attempted: "Mentions", picks: ["PHI moneyline", "J. Hurts over 39.5 rushing yds"], attemptedPick: "AI · Yes" },
-  "mentions-crypto": { current: "Mentions", attempted: "Crypto", picks: ["AI · Yes", "Cloud · No"], attemptedPick: "BTC Up · 10:00–10:05" },
-  "culture-sports": { current: "Culture", attempted: "Sports", picks: ["Bieber baby gender · Yes"], attemptedPick: "Chiefs moneyline" },
-  "crypto-sports": { current: "Crypto", attempted: "Sports", picks: ["BTC Up · 10:00–10:05", "ETH Down · 10:00–10:05"], attemptedPick: "49ers moneyline" },
+  "sports-mentions": { current: "Sports", attempted: "Mentions", attemptedPick: "AI · Yes" },
+  "mentions-crypto": { current: "Mentions", attempted: "Crypto", attemptedPick: "BTC Up · 10:00–10:05" },
+  "culture-sports": { current: "Culture", attempted: "Sports", attemptedPick: "Chiefs moneyline" },
+  "crypto-sports": { current: "Crypto", attempted: "Sports", attemptedPick: "49ers moneyline" },
 } as const;
 
-function CrossVerticalSlipSpecimen() {
+function CrossVerticalSlipSpecimen({ game }: { game: Game }) {
   const [scenario, setScenario] = useState<CrossVerticalScenario>("sports-mentions");
   const data = CROSS_VERTICAL_SCENARIOS[scenario];
+  const currentSlip = data.current === "Sports"
+    ? <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="2" focused />
+    : data.current === "Mentions"
+      ? <MentionsSlipScenarioSpecimen initialState="ready" initialCount={2} focused />
+      : data.current === "Culture"
+        ? <CultureSlipScenarioSpecimen initialState="ready" initialCount={1} focused />
+        : <CryptoSlipScenarioSpecimen initialState="ready" initialWindowCount={1} focused />;
   return <div className="crossVerticalSpecimen">
     <div className="phaseStateTabs" role="tablist" aria-label="Cross-vertical attempt">
       {(Object.keys(CROSS_VERTICAL_SCENARIOS) as CrossVerticalScenario[]).map((key) => <button key={key} type="button" role="tab" aria-selected={scenario === key} onClick={() => setScenario(key)}>{key.replace("-", " + ")}</button>)}
     </div>
     <div className="crossVerticalSpecimen__stage">
-      <article className="crossVerticalSpecimen__slip"><header><strong>{data.current} slip</strong><span>{data.picks.length} picks preserved</span></header>{data.picks.map((pick) => <div key={pick}>{pick}</div>)}</article>
-      <div className="crossVerticalSpecimen__attempt"><span>Attempted selection</span><strong>{data.attemptedPick}</strong><small>{data.attempted}</small></div>
-      <div className="crossVerticalSpecimen__warning" role="alert"><strong>Start a separate {data.attempted} slip</strong><span>{data.attempted} picks cannot be combined with {data.current} picks. Your current slip has not changed.</span><button type="button">Start separate slip</button></div>
+      <section className="crossVerticalSpecimen__current">
+        <header><strong>Current {data.current} slip</strong><span>Preserved</span></header>
+        {currentSlip}
+      </section>
+      <section className="crossVerticalSpecimen__decision">
+        <div className="crossVerticalSpecimen__attempt"><span>Attempted selection</span><strong>{data.attemptedPick}</strong><small>{data.attempted}</small></div>
+        <div className="crossVerticalSpecimen__resolution">
+          <SlipProviderNotice tone="warning" title="These picks need separate slips" body={`${data.current} and ${data.attempted} picks can’t be combined.`} />
+          <button type="button">Start {data.attempted} slip</button>
+        </div>
+      </section>
     </div>
   </div>;
 }
@@ -13065,7 +13090,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
           </div>)}
         </div>
       </section>
-      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Cross-vertical composition</h2><p>Sports, Mentions, Culture, and Crypto retain separate slips. An incompatible attempt never destroys or silently mutates the existing slip.</p></div></div><CrossVerticalSlipSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Separate slips by market</h2><p>When a pick belongs in another market, keep the current slip and start a separate one.</p></div></div><CrossVerticalSlipSpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>03</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen /></section>
       <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>04</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen /></section>
       <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>05</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen /></section>

@@ -31,7 +31,7 @@ The visible section order is fixed so demos and controls remain ahead of referen
 | Number | Anchor | Section |
 | --- | --- | --- |
 | 01 | `#slip-scenarios` | Tabbed Sports, Mentions, Culture, and Crypto slip specimens |
-| 02 | `#slip-composition` | Cross-vertical composition |
+| 02 | `#slip-composition` | Separate slips by market |
 | 03 | `#slip-recovery` | Connection and submission recovery |
 | 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
 | 05 | `#slip-funding` | Wallet funding and bonus credits |
@@ -134,17 +134,21 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
 - After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
 
-## Cross-vertical composition policy
+## Separate slips by market
 
 Sports, Mentions, Culture, and Crypto use one slip system, but they do not coexist in one submitted entry. The active vertical owns the current draft.
 
 - Attempting to add an NFL, NBA, or NHL pick to a Mentions, Culture, or Crypto draft does not mutate the existing selections.
 - Attempting to add a Mention, Culture, or Crypto prediction to a Sports draft follows the same rule.
-- Show the current draft summary, identify the incoming vertical, and offer **Start separate slip**. The secondary action returns to the current draft unchanged.
+- Render the current draft with its shipping domain slip, not a summary facsimile. Keep its selection rows, multiplier and payout, stake presets and input, eligible bonus control, removal, and submit action available.
+- The incoming selection remains outside the slip because the composition check rejected it before insertion.
+- Show the current draft summary, identify the incoming market, and use the shared warning **These picks need separate slips** with the action **Start [market] slip**. The current draft stays unchanged.
 - Starting the separate slip preserves the prior draft for later recovery; it does not silently clear it or combine unrelated settlement models.
 - Analytics record the source vertical, destination vertical, existing pick count, and whether the customer started or canceled the separate slip.
 
 This is a composition boundary, not a visual fork. Counts, stake controls, bottom-sheet behavior, and submission states still use the shared slip contract.
+
+This warning is intentionally separate from **These picks can’t be combined**. Same-market conflicts require removing picks; cross-market conflicts preserve the current draft and offer a separate slip.
 
 ## Recovery and submission certainty
 

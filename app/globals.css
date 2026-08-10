@@ -5170,6 +5170,12 @@ h1, h2, h3, p { margin: 0; }
 }
 .slipScenarioSection__head h2 { margin: 0; font-family: var(--font-brand); font-size: 28px; line-height: 34px; }
 .slipScenarioSection__head p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.slipAuditSummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
+.slipAuditSummary--five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.slipAuditSummary > div { min-width: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid var(--color-border-default); }
+.slipAuditSummary > div:last-child { border-right: 0; }
+.slipAuditSummary strong { font-family: var(--font-brand); font-size: 24px; line-height: 30px; }
+.slipAuditSummary span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .slipScenarioTableWrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipScenarioTable { width: 100%; min-width: 980px; border-collapse: collapse; text-align: left; }
 .slipScenarioTable th,
@@ -5422,6 +5428,11 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditPair--mobile .portfolioSpecimenFrame { width: 390px; min-width: 390px; }
 .portfolioAuditPair--desktop .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail,
 .portfolioAuditPair--responsive .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail { width: min(480px, 100%); margin-left: auto; }
+.portfolioBehaviorGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
+.portfolioBehaviorGrid article { min-width: 0; padding: 24px; border-right: 1px solid var(--color-border-default); }
+.portfolioBehaviorGrid article:last-child { border-right: 0; }
+.portfolioBehaviorGrid strong { font-size: 16px; }
+.portfolioBehaviorGrid p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 
 /* Shared My entries documentation. The scenario shell is intentionally
    separate from the entry renderers: the cards below are the production
@@ -5775,22 +5786,22 @@ h1, h2, h3, p { margin: 0; }
 .crossVerticalSpecimen > .phaseStateTabs,
 .slipRecoverySpecimen > .phaseStateTabs,
 .slipEligibilitySpecimen > .phaseStateTabs { margin: 0; }
-.crossVerticalSpecimen__stage { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 320px); gap: 24px; align-items: start; }
-.crossVerticalSpecimen__slip,
+.crossVerticalSpecimen__stage { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 360px); gap: 24px; align-items: start; }
+.crossVerticalSpecimen__current,
+.crossVerticalSpecimen__decision { min-width: 0; display: grid; gap: 12px; align-content: start; }
+.crossVerticalSpecimen__current > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.crossVerticalSpecimen__current > header span { color: var(--color-text-tertiary); font-size: 12px; }
+.crossVerticalSpecimen__current .slipScenarioFocusedRenderer { width: 100%; max-width: none; }
 .crossVerticalSpecimen__attempt,
 .slipRecoveryCard,
 .slipEligibilityCard { min-width: 0; padding: 20px; display: grid; gap: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
-.crossVerticalSpecimen__slip > header,
 .crossVerticalSpecimen__attempt > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.crossVerticalSpecimen__slip header span,
 .crossVerticalSpecimen__attempt header span { color: var(--color-text-tertiary); font-size: 12px; }
-.crossVerticalSpecimen__slip > div,
 .crossVerticalSpecimen__attempt > div { padding: 14px 0; display: grid; gap: 4px; border-block: 1px solid var(--color-border-default); }
-.crossVerticalSpecimen__slip small,
 .crossVerticalSpecimen__attempt small { color: var(--color-text-secondary); font-size: 12px; }
-.crossVerticalSpecimen__warning { padding: 14px; display: grid; gap: 4px; border-radius: var(--radius-12); background: var(--color-warning-bg); color: var(--color-warning-content); }
-.crossVerticalSpecimen__warning span { font-size: 14px; line-height: 20px; }
-.crossVerticalSpecimen button,
+.crossVerticalSpecimen__resolution { min-width: 0; display: grid; gap: 12px; }
+.crossVerticalSpecimen__resolution .slipProviderState { width: 100%; margin: 0; }
+.crossVerticalSpecimen__resolution > button,
 .slipRecoveryCard button,
 .slipEligibilityCard button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
 .slipRecoveryCard { max-width: 560px; }
@@ -5986,12 +5997,18 @@ h1, h2, h3, p { margin: 0; }
   #slip-scenarios .cryptoSlipSpecimen > .slipScenarioControlGroup--state,
   #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
   #slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .slipAuditSummary { grid-template-columns: minmax(0, 1fr); }
+  .slipAuditSummary > div { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
+  .slipAuditSummary > div:last-child { border-bottom: 0; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
   .slipMentionLanguage dl { grid-template-columns: minmax(0, 1fr); }
   .slipMentionLanguage dl > div { padding: 16px 0; border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .slipMentionLanguage dl > div:first-child { padding-top: 0; }
   .slipMentionLanguage dl > div:last-child { padding-bottom: 0; border-bottom: 0; }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
+  .portfolioBehaviorGrid { grid-template-columns: minmax(0, 1fr); }
+  .portfolioBehaviorGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
+  .portfolioBehaviorGrid article:last-child { border-bottom: 0; }
   .entriesScenarioViewport { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .entriesScenarioControls { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioPair,
@@ -6058,7 +6075,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
   .entriesScenarioPane > header { min-height: 0; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .crossVerticalSpecimen__slip,
   .crossVerticalSpecimen__attempt,
   .slipRecoveryCard,
   .slipEligibilityCard { padding: 16px; border-radius: var(--radius-16); }

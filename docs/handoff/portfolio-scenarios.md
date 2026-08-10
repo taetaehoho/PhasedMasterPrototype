@@ -6,7 +6,7 @@ The audit identifies renderer provenance per family. Sports, Mentions, Culture, 
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
-The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The redundant responsive-behavior summary is omitted because the viewport selector and live specimens demonstrate those differences directly. The coverage matrix remains the final reference section immediately before the page footer and is numbered **01**.
+The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The remaining numbered reference sections are **01 Responsive behavior contract** and **02 Coverage matrix**. The demonstrations therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
 
 ## Tabbed scenario workspace
 
@@ -134,4 +134,4 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
 - Contest documentation covers both one-entry and multiple-entry behavior.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
-- The coverage matrix is section 01 and remains last.
+- Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.
