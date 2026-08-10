@@ -3429,7 +3429,7 @@ export default function Home() {
           : []),
         ...(demoPhase >= 4
           ? [{
-              label: "Misc markets",
+              label: "Culture markets",
               active: activePage === "Markets" && marketSection === "more",
               onSelect: () => {
                 selectMarketSection("more");
@@ -4104,7 +4104,7 @@ export default function Home() {
                       {demoPhase >= 5 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "sports"} className={marketSection === "sports" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues(demoPhase >= 9 ? availableLeagues : ["NFL"]); }}>{demoPhase >= 9 ? "Sports" : "NFL"}</button>}
                       <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "crypto"} className={marketSection === "crypto" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("crypto")}>Crypto</button>
                       {demoPhase >= 3 && mentionMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "mentions"} className={marketSection === "mentions" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("mentions")}>{mentionSectionLabel(demoPhase)}</button>}
-                      {demoPhase >= 4 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Misc</button>}
+                      {demoPhase >= 4 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Culture</button>}
                     </div>
                   </div>
                 );
@@ -4250,7 +4250,7 @@ export default function Home() {
         ) : activePage === "Settings" ? (
           <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
         ) : <>
-        {!activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Misc markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
+        {!activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
             desktop keeps the categories in one top-nav row through Phase 11. */}
         {demoPhase >= 9 && !detailMarket && !sportsDetailGame && !activeAggregateSearch && (
@@ -4286,7 +4286,7 @@ export default function Home() {
               {([
                 ["crypto", "Crypto", 1],
                 ["mentions", mentionSectionLabel(demoPhase), 3, mentionMarketsAvailable],
-                ["more", "Misc", 4],
+                ["more", "Culture", 4],
               ] as [MarketSection, string, number, boolean?][]).filter(([, , phase, available = true]) => demoPhase >= phase && available).map(([id, label]) => (
                 <div key={id} className={marketSection === id ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                   <button role="tab" aria-selected={marketSection === id} className="marketTopicButton" onClick={() => selectMarketSection(id)}>{label}</button>
@@ -7279,10 +7279,10 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
     <>
       <LobbyIntro
         id={`${section}-markets-title`}
-        title={isMentions ? "Mentions" : "Misc markets"}
+        title={isMentions ? "Mentions" : "Culture markets"}
         description={isMentions ? "Predict the words and phrases that get said." : "Culture, weather, awards, and more."}
       />
-      <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "Misc"} market collection`}>
+      <section className="collectionGrid" aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
         {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
@@ -14698,7 +14698,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, onNavigate, onMarketS
       { label: demoPhase === 5 ? "NFL" : "Sports", minPhase: 5, action: () => onMarketSection("sports") },
       { label: "Crypto", minPhase: 0, action: () => onMarketSection("crypto") },
       ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(demoPhase), minPhase: 3, action: () => onMarketSection("mentions") }] : []),
-      { label: "Misc", minPhase: 4, action: () => onMarketSection("more") },
+      { label: "Culture", minPhase: 4, action: () => onMarketSection("more") },
     ] },
     { title: "Platform", links: [
       { label: "Portfolio", minPhase: 0, action: () => onNavigate("Portfolio") },

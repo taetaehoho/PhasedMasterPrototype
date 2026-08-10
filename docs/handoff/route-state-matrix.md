@@ -56,7 +56,7 @@ The viewport query is part of every copied Components review link and must prese
 | --- | ---: |
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
-| Misc (novel, culture, weather, awards, and other markets) | 4 |
+| Culture (novel, weather, awards, and other culture markets) | 4 |
 | NFL (labelled Sports from Phase 9) | 5 |
 | Docs | Baseline/current availability |
 

@@ -159,6 +159,10 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /\.outcomeSelector > span:not\(\.srOnly\) \{[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 600;/);
+  assert.match(css, /\.outcomeSelector > strong \{[^}]*color: var\(--color-text-secondary\);[^}]*font-weight: 400;/);
+  assert.doesNotMatch(css, /\.collectionContractAction > span:not\(\.srOnly\) \{[^}]*(?:color|font-size|font-weight):/);
+  assert.doesNotMatch(css, /\.collectionContractAction > strong \{[^}]*(?:color|font-size|font-weight):/);
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
 });
@@ -1567,7 +1571,7 @@ test("the expanded Markets header separates its subcategories from primary desti
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
   assert.match(desktopNav, /\{demoPhase >= 5 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 5 and use the category label once NHL launches");
-  assert.match(desktopNav, /\{demoPhase >= 4 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Misc<\/button>\}/, "Phase 4 should add Misc to the one-line Markets group");
+  assert.match(desktopNav, /\{demoPhase >= 4 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "Phase 4 should add Culture to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
@@ -1581,12 +1585,12 @@ test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropria
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
   const footer = page.slice(page.indexOf("function LobbyFooter"));
 
-  assert.match(page, /\["more", "Misc", 4\]/, "the responsive Markets navigation should use Misc");
-  assert.match(page, /marketSection === "more" \? "Misc markets"/, "the page-level accessible heading should use Misc");
-  assert.match(collection, /title=\{isMentions \? "Mentions" : "Misc markets"\}/);
-  assert.match(collection, /isMentions \? "Mention" : "Misc"/);
+  assert.match(page, /\["more", "Culture", 4\]/, "the responsive Markets navigation should use Culture");
+  assert.match(page, /marketSection === "more" \? "Culture markets"/, "the page-level accessible heading should use Culture");
+  assert.match(collection, /title=\{isMentions \? "Mentions" : "Culture markets"\}/);
+  assert.match(collection, /isMentions \? "Mention" : "Culture"/);
   assert.match(detail, /market\.category === "More" \? "more"/, "the breadcrumb should use the natural Back to more markets label");
-  assert.match(footer, /\{ label: "Misc", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}/);
+  assert.match(footer, /\{ label: "Culture", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}/);
   assert.doesNotMatch(collection, /"More markets"/);
   assert.doesNotMatch(footer, /"Culture & more"/);
 });
