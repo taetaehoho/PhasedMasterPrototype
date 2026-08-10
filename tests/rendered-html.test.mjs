@@ -2031,7 +2031,9 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9]):00(?:am|pm)\b/i);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
+  assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9]):00\s*[–-]/);
   assert.match(portfolio, /Culture • Mar 8 • 7pm/);
+  assert.match(portfolio, /12–12:05pm/);
   assert.match(page, /compactTimeCopy\(game\.time\)/);
   assert.match(page, /shortTime\(game\.time\)/);
 });
