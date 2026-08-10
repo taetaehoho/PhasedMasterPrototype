@@ -77,7 +77,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Collapsed and expanded mobile scoreboard treatments.
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
-- Mentions scheduled/live/closed/resolved header, embedded transcript audio, and listening/mentioned outcomes.
+- Mentions Scheduled/Live/Closed header, embedded transcript audio, and listening/mentioned outcomes. Resolved remains a distinct outcome and Portfolio state, while the factual header reuses Closed.
 
 ## Diff policy
 

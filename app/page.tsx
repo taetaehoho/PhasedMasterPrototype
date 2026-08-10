@@ -120,6 +120,11 @@ const MENTION_COMPONENT_LIFECYCLES: MentionComponentLifecycleOption[] = [
   { key: "settlement-pending", label: "Settlement pending", marketLifecycle: "closed" },
   { key: "resolved", label: "Resolved", marketLifecycle: "resolved" },
 ];
+const MENTION_HEADER_LIFECYCLES: MentionComponentLifecycleOption[] = [
+  { key: "pre-call", label: "Scheduled", marketLifecycle: "scheduled" },
+  { key: "live", label: "Live", marketLifecycle: "live" },
+  { key: "settlement-pending", label: "Closed", marketLifecycle: "closed" },
+];
 const MENTION_COMPONENT_OUTCOME_VARIANTS = [
   { key: "not-mentioned", label: "Not mentioned" },
   { key: "mentioned", label: "Mentioned" },
@@ -11542,7 +11547,7 @@ const SECTION_LAUNCH_PHASE: Record<"mentions" | "more", number> = { mentions: 3,
 const MARKET_HEADER_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   // An earnings call itself is never "suspended". Feed or pricing problems are
   // operational availability states and stay documented on outcomes and slips.
-  mentions: ["scheduled", "live", "closed", "resolved"],
+  mentions: ["scheduled", "live", "closed"],
   more: ["scheduled", "live", "suspended", "closed", "resolved"],
 };
 const MARKET_OUTCOME_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
@@ -12792,7 +12797,7 @@ function PhaseAnalyticsCard({ recommendation }: { recommendation: PhaseAnalytics
 
 const MENTION_COMPONENT_APPLICABILITY: Record<string, MentionComponentLifecycleKey[]> = {
   "Earnings market card": ["pre-call"],
-  "Earnings detail header": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Earnings detail header": ["pre-call", "live", "settlement-pending"],
   "Embedded live transcript audio": ["live"],
   "Earnings odds chart": ["pre-call"],
   "Earnings outcome row": ["pre-call", "live", "settlement-pending", "resolved"],
@@ -13097,6 +13102,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const normalizedComponentLabel = componentLabel.toLowerCase();
   const mentionComponentApplicability = MENTION_COMPONENT_APPLICABILITY[componentLabel];
   const isMentionsLifecycleReview = phase === 3 && Boolean(mentionComponentApplicability);
+  const mentionLifecycleOptionsForReview = componentLabel === "Earnings detail header" ? MENTION_HEADER_LIFECYCLES : MENTION_COMPONENT_LIFECYCLES;
+  const mentionLifecycleValueForReview = mentionLifecycleOptionsForReview.find((item) => item.key === mentionsLifecycleReview.key) ?? mentionLifecycleOptionsForReview.at(-1)!;
+  const selectMentionLifecycleForReview = (next: MentionComponentLifecycleOption) => {
+    setMentionsLifecycleReview(MENTION_COMPONENT_LIFECYCLES.find((item) => item.key === next.key) ?? next);
+  };
   const isMentionOutcomeVariantReview = normalizedComponentLabel === "earnings outcome row" && (mentionsLifecycleReview.key === "live" || mentionsLifecycleReview.key === "resolved");
   const isWinnerCardReview = phase === 6 && ["combo winner card", "single winner card", "winner detail modal"].includes(normalizedComponentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
@@ -13129,6 +13139,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const phaseThreeStateForReview = phaseThreeStateOptions.some((state) => state.key === phaseThreeReviewState)
     ? phaseThreeReviewState
     : phaseThreeStateOptions[0]?.key;
+
+  useEffect(() => {
+    if (phase === 3 && componentLabel === "Earnings detail header" && mentionsLifecycleReview.key === "resolved") {
+      setMentionsLifecycleReview(MENTION_COMPONENT_LIFECYCLES[2]);
+    }
+  }, [phase, componentLabel, mentionsLifecycleReview.key]);
 
   useEffect(() => {
     if (embedded || typeof window === "undefined") return;
@@ -13209,9 +13225,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <span>Lifecycle</span>
                 <ScenarioDomainTabs
                   ariaLabel="Earnings component lifecycle"
-                  options={MENTION_COMPONENT_LIFECYCLES}
-                  value={mentionsLifecycleReview}
-                  onChange={setMentionsLifecycleReview}
+                  options={mentionLifecycleOptionsForReview}
+                  value={mentionLifecycleValueForReview}
+                  onChange={selectMentionLifecycleForReview}
                   tabIdPrefix="earnings-component-lifecycle"
                   panelId={`phase-${phase}-component-panel`}
                   className="phaseComponentLifecycleTabs"

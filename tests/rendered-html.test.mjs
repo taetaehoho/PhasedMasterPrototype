@@ -1188,11 +1188,38 @@ test("Phase 3 component review shares one accessible, URL-backed earnings lifecy
   // Reuse the shared tab contract so the lifecycle is named, associated with
   // the specimen panel, roving-focus keyboard operable, and not just a row of
   // visually selected buttons.
-  assert.match(specimen, /<ScenarioDomainTabs[\s\S]*?ariaLabel="Earnings component lifecycle"[\s\S]*?options=\{MENTION_COMPONENT_LIFECYCLES\}[\s\S]*?value=\{mentionsLifecycleReview\}/);
+  assert.match(specimen, /<ScenarioDomainTabs[\s\S]*?ariaLabel="Earnings component lifecycle"[\s\S]*?options=\{mentionLifecycleOptionsForReview\}[\s\S]*?value=\{mentionLifecycleValueForReview\}/);
   const tabs = sliceBetween(page, "function ScenarioDomainTabs", "type ScenarioDomainOption");
   for (const key of ["ArrowRight", "ArrowLeft", "Home", "End"]) assert.match(tabs, new RegExp(`event\\.key === "${key}"`));
   assert.match(tabs, /role="tablist" aria-label=\{ariaLabel\}/);
   assert.match(tabs, /role="tab" aria-selected=\{value\.key === item\.key\} aria-controls=\{panelIdFor\(item\)\} tabIndex=\{value\.key === item\.key \? 0 : -1\}/);
+});
+
+test("Phase 3 Earnings detail header documents only Scheduled, Live, and Closed", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const lifecycleSets = sliceBetween(page, "const MENTION_COMPONENT_LIFECYCLES", "const MENTION_COMPONENT_OUTCOME_VARIANTS");
+  const headerLifecycles = sliceBetween(lifecycleSets, "const MENTION_HEADER_LIFECYCLES", "];", true);
+  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
+  const applicability = sliceBetween(page, "const MENTION_COMPONENT_APPLICABILITY", "function PhaseComponentSpecimen");
+
+  assert.match(headerLifecycles, /key: "pre-call", label: "Scheduled", marketLifecycle: "scheduled"/);
+  assert.match(headerLifecycles, /key: "live", label: "Live", marketLifecycle: "live"/);
+  assert.match(headerLifecycles, /key: "settlement-pending", label: "Closed", marketLifecycle: "closed"/);
+  assert.doesNotMatch(headerLifecycles, /resolved|Resolved/, "the header must not offer a visually duplicate resolved state");
+  assert.equal((headerLifecycles.match(/marketLifecycle:/g) ?? []).length, 3, "the header must expose exactly three lifecycle choices");
+
+  assert.match(specimen, /const mentionLifecycleOptionsForReview = componentLabel === "Earnings detail header" \? MENTION_HEADER_LIFECYCLES : MENTION_COMPONENT_LIFECYCLES;/);
+  assert.match(specimen, /const mentionLifecycleValueForReview = mentionLifecycleOptionsForReview\.find\(\(item\) => item\.key === mentionsLifecycleReview\.key\) \?\? mentionLifecycleOptionsForReview\.at\(-1\)!;/);
+  assert.match(specimen, /componentLabel === "Earnings detail header" && mentionsLifecycleReview\.key === "resolved"[\s\S]*?setMentionsLifecycleReview\(MENTION_COMPONENT_LIFECYCLES\[2\]\)/, "a stale or copied resolved header URL must normalize to the shared pending key that the header labels Closed");
+  assert.match(applicability, /"Earnings detail header": \["pre-call", "live", "settlement-pending"\]/);
+
+  for (const label of ["Earnings outcome row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
+    assert.match(
+      applicability,
+      new RegExp(`"${label}": \\["pre-call", "live", "settlement-pending", "resolved"\\]`),
+      `${label} must retain the distinct resolved lifecycle`,
+    );
+  }
 });
 
 test("Phase 3 Earnings detail header composes transcript audio only for the shared live lifecycle", async () => {
@@ -1201,7 +1228,7 @@ test("Phase 3 Earnings detail header composes transcript audio only for the shar
 
   assert.match(header, /const state = lifecycle\?\.marketLifecycle \?\? localState;/, "the detail-header specimen must consume the shared lifecycle mapping");
   assert.match(header, /section === "mentions" && state === "live" && <MentionLiveAudio \/>/, "only the mapped live lifecycle may compose transcript audio beneath the Mention header");
-  assert.equal((header.match(/<MentionLiveAudio \/>/g) ?? []).length, 1, "pre-call, settlement-pending, and resolved must not gain separate audio branches");
+  assert.equal((header.match(/<MentionLiveAudio \/>/g) ?? []).length, 1, "Scheduled and Closed must not gain separate audio branches");
 });
 
 test("Phase 3 component lifecycle declares applicability instead of showing stale specimens", async () => {
@@ -1211,12 +1238,14 @@ test("Phase 3 component lifecycle declares applicability instead of showing stal
   // Every Phase 3 component is deliberately assigned to its real lifecycle.
   // These focused assertions preserve the important boundaries: discovery,
   // charts and drafting stop before the call; audio exists only while live;
-  // header/outcome/rules/related and Portfolio span the full progression.
+  // outcome/rules/related and Portfolio span the full progression. The header
+  // stops at Closed because its Closed and Resolved anatomy is identical.
   const applicability = sliceBetween(page, "const MENTION_COMPONENT_APPLICABILITY", "function PhaseComponentSpecimen");
   const allStates = /\["pre-call", "live", "settlement-pending", "resolved"\]/;
-  for (const label of ["Earnings detail header", "Earnings outcome row", "Rules panel", "Related market row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
+  for (const label of ["Earnings outcome row", "Rules panel", "Related market row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
     assert.match(applicability, new RegExp(`"${label}": ${allStates.source}`), `${label} must follow the whole lifecycle`);
   }
+  assert.match(applicability, /"Earnings detail header": \["pre-call", "live", "settlement-pending"\]/, "the header must stop at Closed instead of duplicating Resolved");
   for (const [label, states] of [
     ["Earnings market card", '["pre-call"]'],
     ["Embedded live transcript audio", '["live"]'],
@@ -1288,8 +1317,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(phaseThree, /<PhaseMentionLiveAudioSpecimen\b/);
   assert.match(phaseThree, /Earnings Portfolio card/);
   assert.match(phaseThree, /Earnings Portfolio detail/);
-  const mentionHeaderLifecycles = sliceBetween(page, 'mentions: ["scheduled", "live", "closed", "resolved"]', 'more: [');
-  assert.doesNotMatch(mentionHeaderLifecycles, /suspended/, "an earnings-call header must not expose Suspended as a lifecycle");
+  assert.match(page, /const MARKET_HEADER_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed"\],[\s\S]*?more: \[/, "an earnings-call header must expose exactly Scheduled, Live, and Closed");
   assert.match(page, /const MARKET_OUTCOME_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed", "resolved"\]/, "an earnings outcome row must use the same real call lifecycle");
   assert.match(page, /MARKET_HEADER_LIFECYCLES\[section\]\.map/, "the header specimen must use its category-specific lifecycle set");
   for (const id of ["earnings-conoco-buyback", "earnings-parker-tariff"]) {

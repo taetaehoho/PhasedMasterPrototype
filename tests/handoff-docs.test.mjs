@@ -90,7 +90,7 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 11 — Novel and culture[\s\S]*In Context deliberately reuses Phase 3 detail/);
-  assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
+  assert.match(docs.coverage, /Header specimen: Scheduled → Live → Closed; Resolved reuses the identical Closed header/);
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
 });
 
