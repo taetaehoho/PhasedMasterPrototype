@@ -8406,7 +8406,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
             </SlipLegSwipe>
           ))}
         </div>
-        {canAddMore && <button className="emptySlipAdd tradeTicket__addMore" type="button" onClick={() => document.getElementById("market-outcomes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}><LibraryIcon name="Plus" />Add more selections</button>}
+        {canAddMore && legs.length === 1 && <button className="emptySlipAdd tradeTicket__addMore" type="button" onClick={() => document.getElementById("market-outcomes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}><LibraryIcon name="Plus" />Add more selections</button>}
         {/* Same three messages as the sports slip, so they go through the same
             renderer: the two that block submission are warnings here too. */}
         {state === "price-changed" && <SlipProviderNotice tone="warning" title="Your price changed" body="Accept the new price to submit." />}
@@ -11505,9 +11505,9 @@ function SlipAccessibilityMatrix() {
 
 const SLIP_SCENARIO_AUDIT = [
   { category: "Composition", scenario: "Empty", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show an empty prompt; do not render stake or payout totals." },
-  { category: "Composition", scenario: "One pick", sports: "Yes", mentions: "Yes", crypto: "1 asset", behavior: "Use a singular count, omit Clear all, and do not add a divider below the only selection." },
-  { category: "Composition", scenario: "Multiple picks", sports: "2–9", mentions: "2–all", crypto: "1–3 windows", behavior: "Show a plural count, Clear all, removal, combined multiplier, and a scrollable selection region when needed." },
-  { category: "Composition", scenario: "All available selected", sports: "N/A", mentions: "Yes", crypto: "3 windows max", behavior: "Hide Add more selections when nothing else can be added in the current context." },
+  { category: "Composition", scenario: "One pick", sports: "Yes", mentions: "Yes", crypto: "1 asset", behavior: "Use a singular count, omit Clear all, do not add a divider below the only selection, and allow Add more selections as a nudge when another pick is available." },
+  { category: "Composition", scenario: "Multiple picks", sports: "2–9", mentions: "2–all", crypto: "1–3 windows", behavior: "Show a plural count, Clear all, removal, combined multiplier, and a scrollable selection region when needed. Omit the Add more nudge once the slip has multiple picks." },
+  { category: "Composition", scenario: "All available selected", sports: "N/A", mentions: "Yes", crypto: "3 windows max", behavior: "Keep the Add more nudge absent when the current context has no remaining selections." },
   { category: "Composition", scenario: "Grouped selections", sports: "By matchup", mentions: "By earnings call", crypto: "By timed window", behavior: "Preserve the domain grouping in the editable slip, receipt, and entry snapshot." },
   { category: "Rules", scenario: "Cross-group combo", sports: "One matchup", mentions: "One call", crypto: "Across windows", behavior: "Sports and Mentions stay inside their source event. Crypto intentionally combines supported timed windows." },
   { category: "Rules", scenario: "Mutually exclusive picks", sports: "Cannot combine", mentions: "Replace side", crypto: "Replace direction", behavior: "Use a conflict only when both picks cannot coexist; otherwise replace the prior Yes/No or Up/Down selection." },

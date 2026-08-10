@@ -160,7 +160,7 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 - Mention collection and related-market cards identify the tracked event as `Company earnings call` (for example, `ConocoPhillips earnings call`). The full prediction question belongs only on the detail page; individual words and phrases are the selectable outcomes.
 - The card subhead carries only what the title does not: the quarter and the scheduled time (`Q2 2026 • Aug 11 • 7:30am`), never the full topic string, which repeats the company and `earnings call` verbatim. Events with no quarter show the time alone.
 - The whole Mention card opens the market, not just its identity and copy. The term chips keep their own targets and sit above the card's hit area; everything else — including the band between the subhead and the chips, and the card's padding — opens the event page. Do not leave that band bound to the container element, which is what made a card look clickable and do nothing.
-- In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. Hide **Add more selections** when every outcome on the current page is already selected, and omit the selection-list hairline when there is only one pick.
+- In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. **Add more selections** is a one-pick nudge only: hide it as soon as the slip has multiple picks, and also when every outcome on the current page is already selected. Omit the selection-list hairline when there is only one pick.
 
 ## Search
 

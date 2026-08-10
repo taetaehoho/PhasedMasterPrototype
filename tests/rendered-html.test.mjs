@@ -43,6 +43,13 @@ test("Mention slip specimen uses a phrase outcome, not a count threshold", async
   assert.match(css, /\.phaseActualComponent--trade-ticket \.slip \{ min-height: 0; \}/);
 });
 
+test("Mention slips use Add more selections only as a one-pick nudge", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const ticket = sliceBetween(page, "function MarketSlip", "function propCategoryFor");
+
+  assert.match(ticket, /canAddMore && legs\.length === 1 && <button className="emptySlipAdd tradeTicket__addMore"/);
+});
+
 test("slip secondary pick values use the shared readable 14px row type", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
@@ -1948,6 +1955,8 @@ test("the master slip matrix wraps at the 768px review viewport", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const responsiveMatrix = sliceBetween(css, "/* At the 768px documentation viewport", "@media (max-width: 600px)");
 
+  assert.match(css, /\.slipScenarioPage \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(css, /\.slipScenarioSection \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
   assert.match(responsiveMatrix, /@media \(min-width: 601px\) and \(max-width: 900px\)/);
   assert.match(responsiveMatrix, /\.slipScenarioTableWrap \{[\s\S]*?width: 100%;[\s\S]*?min-width: 0;[\s\S]*?overflow-x: clip;/);
   assert.match(responsiveMatrix, /\.slipScenarioTable \{[\s\S]*?min-width: 0;[\s\S]*?table-layout: fixed;/);

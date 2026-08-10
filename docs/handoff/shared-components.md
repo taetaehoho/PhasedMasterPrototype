@@ -289,7 +289,7 @@ The shared review section is the parity checklist for sports, Mentions, and cryp
 | Desktop presentation | Event-page embedded panel; lobby floating drawer and minimized launcher | Same state contract and selection data; only the shell changes. |
 | Mobile presentation | Compact launcher; expanded bottom sheet | Launcher count and price lifecycle stay synchronized. Expanded content is always a bottom sheet, never an inline documentation card. |
 
-Mention-specific content rules are part of the same contract: a pick is `Term • Yes/No`, supporting values use 14px type, a one-pick list has no trailing hairline, and **Add more selections** is absent when every outcome on the page is already selected.
+Mention-specific content rules are part of the same contract: a pick is `Term • Yes/No`, supporting values use 14px type, and a one-pick list has no trailing hairline. **Add more selections** is only a one-pick nudge when another outcome is available; it is absent from every multiple-pick slip and whenever every outcome on the page is already selected.
 
 Crypto-specific rules are also part of the contract: selections group beneath timed-window headers, Up/Down replaces Yes/No, partial two-of-three asset groups are invalid, and the mobile launcher counts windows while expanded totals disclose the complete leg count.
 

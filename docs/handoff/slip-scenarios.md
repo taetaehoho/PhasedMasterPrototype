@@ -66,7 +66,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - A selection predicts whether a specific word or phrase will be mentioned, not how many times it will be repeated unless the market explicitly says so.
 - The row reads `Phrase · Yes` or `Phrase · No` on one line when space allows.
 - Selecting the opposite side replaces the existing side for that phrase.
-- When every available phrase on the page has been selected, hide “Add more selections.”
+- Show “Add more selections” only as a one-pick nudge when another phrase is available. Hide it as soon as the slip has multiple picks, and whenever every available phrase on the page has been selected.
 - A single selected row has no divider beneath it unless more content follows.
 - Mobile expanded slips are bottom sheets and support swipe-to-delete.
 - Market context is not part of the Mentions slip.

@@ -5064,7 +5064,7 @@ h1, h2, h3, p { margin: 0; }
 /* Shared slip documentation. This page is intentionally independent of the
    sports, mentions, and crypto component catalogues: it documents the common
    shell, then renders each domain implementation and language exceptions. */
-.slipScenarioPage { display: grid; gap: 64px; }
+.slipScenarioPage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; }
 .slipScenarioPage > header { margin-bottom: -24px; }
 .slipScenarioNav {
   position: sticky;
@@ -5094,7 +5094,7 @@ h1, h2, h3, p { margin: 0; }
   white-space: nowrap;
 }
 .slipScenarioNav a:hover { background: var(--color-surface-raised); color: var(--color-text-primary); }
-.slipScenarioSection { min-width: 0; display: grid; gap: 24px; scroll-margin-top: 76px; }
+.slipScenarioSection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 76px; }
 .slipScenarioSection__head { max-width: 800px; display: flex; align-items: flex-start; gap: 16px; }
 .slipScenarioSection__head > span {
   width: 32px;
