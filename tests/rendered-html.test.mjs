@@ -1945,10 +1945,26 @@ test("mobile slip scenarios are demonstrated as a launcher and bottom sheet", as
   const mentions = sliceBetween(page, "function MentionsSlipScenarioSpecimen", "const SLIP_SCENARIO_AUDIT");
 
   assert.match(mentions, /mobileSlipBar/);
+  assert.match(mentions, /const renderMobileLauncher/);
   assert.match(mentions, /phaseMentionSlipSpecimen__sheet mobileSheet/);
   assert.match(mentions, /scenarioState === "submitting"/);
   assert.match(styles, /\.slipScenarioMobileStage/);
+  assert.match(styles, /\.slipScenarioMobileStage \.mobileSlipBar \{[\s\S]*?display: grid;/);
+  assert.match(styles, /\.slipScenarioMobileStage \.mobileSlipCount/);
   assert.match(styles, /\.slipScenarioMobileStage \.phaseMentionSlipSpecimen__sheet/);
+});
+
+test("Mentions expose repricing in both expanded and collapsed slip states", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const ticket = sliceBetween(page, "function MarketSlip", "function propCategoryFor");
+  const mentions = sliceBetween(page, "const MENTION_SLIP_SCENARIO_STATES", "type PortfolioAuditOption");
+
+  assert.match(page, /type TradeTicketState = [^;]*"repricing"/);
+  assert.match(ticket, /const isRepricing = authState === "logged-in" && state === "repricing"/);
+  assert.match(ticket, /isRepricing \? "Checking price…"/);
+  assert.match(mentions, /\{ id: "repricing", label: "Repricing" \}/);
+  assert.match(mentions, /scenarioState === "repricing"[\s\S]*?Checking price/);
+  assert.match(page, /if \(scenario === "Repricing"\) return \{ state: "repricing", count: 2 \}/);
 });
 
 test("the master slip matrix wraps at the 768px review viewport", async () => {
