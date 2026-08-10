@@ -2422,8 +2422,9 @@ h1, h2, h3, p { margin: 0; }
     position: absolute;
     top: 50%;
     width: 1px;
-    height: 20px;
-    background: var(--color-border-subtle);
+    height: 24px;
+    background: var(--color-border-default);
+    opacity: .7;
     transform: translateY(-50%);
   }
   .desktopNav--earlyFlat .navLink--marketGroupStart::before { left: calc(clamp(14px, 1.4vw, 24px) / -2); }
