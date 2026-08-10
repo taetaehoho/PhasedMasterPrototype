@@ -55,8 +55,8 @@ speeches, broadcasts, press conferences — moves to Phase 4, and the earnings-c
 from the lobby.
 
 - Add multi-term earnings-call cards for scheduled company calls: each term or phrase resolves
-  Yes or No for the call. Standalone single-term and count-threshold ("said N or more times")
-  cards do not belong to this phase; they arrive with the wider Mention taxonomy in Phase 4.
+  Yes or No for the call. Standalone single-term cards arrive with the wider Mention taxonomy in
+  Phase 4. Count-threshold ("said N or more times") markets are not supported.
 - Company identity is the ticker chip, not photography: on an earnings surface the company is the
   subject, and a grid of tickers reads as a calendar where a grid of stock photos does not.
 - No earnings-call schedule block, and no schedule demo control. Superseded 2026-08-06; the

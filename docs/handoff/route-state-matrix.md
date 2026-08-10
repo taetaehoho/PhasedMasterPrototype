@@ -226,8 +226,8 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | 0 | Universal foundations | Tokens, shell, hover/focus/pressed/selected/disabled/error/reduced motion, plus dedicated shared Slip, My entries, and Portfolio scenario sections; no customer product route |
 | 1 | Contest lobby UI refresh (denser UI) — Contests | Open/Live/Settled; logged in/out; Streak progress/reward interactions; compact guest Crypto prediction; canonical contest badges and settled winners; Demo Controls selector for featured-card sets |
 | 2 | Referral invite count sidepanel card — Account panel | Invite count positive/zero/missing while panel is open; address-copy regression |
-| 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count thresholds (“said 5 or more times”) are Phase 4, not here |
-| 4 | Novel and culture markets — detail | Markets/Portfolio switch; wider Mention counts, outcomes, related markets, slip, and Portfolio states; the Culture winner fixture is prepared here and first appears in Phase 7 |
+| 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count-threshold Mention markets are unsupported |
+| 4 | Novel and culture markets — detail | Markets/Portfolio switch; wider single-phrase Mention outcomes, related markets, slip, and Portfolio states; the Culture winner fixture is prepared here and first appears in Phase 7 |
 | 5 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
 | 6 | Home Lobby — Home | Logged in/out Home; Home becomes default and includes launched Culture content |
 | 7 | Recent winners section — Markets and Home | Shared Sports, Mentions, Crypto, and Culture winner examples; component indices 1–4 use `winnerCategory=sports|mentions|crypto|culture`; modal keeps top totals and detailed settled Sports legs |

@@ -67,7 +67,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
   ]);
 });
 
-test("Mention slip specimen uses a phrase outcome, not a count threshold", async () => {
+test("Mention fixtures use phrase outcomes and exclude count-threshold markets", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseSlipSpecimen", "function PhaseSearchRowsSpecimen");
@@ -75,6 +75,9 @@ test("Mention slip specimen uses a phrase outcome, not a count threshold", async
   assert.match(specimen, /id === "earnings-datadog-terms"/);
   assert.match(specimen, /contract\.id === "ddog-bits"/);
   assert.doesNotMatch(specimen, /earnings-conoco-buyback/);
+  assert.doesNotMatch(page, /mention-fed-inflation|fed-inflation-10|\d+ or more (?:times|mentions)/);
+  assert.match(page, /id: "cop-buyback", label: "Buyback"/);
+  assert.match(page, /id: "ph-tariff", label: "Tariff"/);
   assert.match(css, /\.phaseActualComponent--trade-ticket \.slip \{ min-height: 0; \}/);
 });
 
@@ -1471,7 +1474,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /closes: "Aug 12 • /);
 
   // Launch is one coherent shape: a company call with several word/phrase
-  // outcomes. Count thresholds and standalone cards wait for Phase 4.
+  // outcomes. Standalone cards wait for Phase 4; count thresholds are unsupported.
   assert.match(page, /id: "earnings-datadog-terms"/);
   assert.doesNotMatch(phaseThree, /Single-term mention card|Binary odds chart|variant="single"/);
   assert.match(phaseThree, /Earnings market card/);
@@ -1500,8 +1503,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
 
   // The wider mention category is deferred, and the gate is honoured everywhere
   // a market can be reached - related markets was the site filtering on category alone.
-  const fedMarket = sliceBetween(page, 'id: "mention-fed-inflation",\n    category: "Mention"', "resolutionSource");
-  assert.match(fedMarket, /minPhase: 4/);
+  assert.doesNotMatch(page, /mention-fed-inflation|fed-inflation-10/, "unsupported count-threshold inventory must not exist in discovery, Search, or detail fixtures");
   const mayorMarket = sliceBetween(page, 'id: "mention-mayor-transit"', "resolutionSource");
   assert.match(mayorMarket, /minPhase: 4/);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");

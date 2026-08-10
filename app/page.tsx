@@ -951,7 +951,6 @@ const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
   { id: "search-passing-yards", kind: "Market", title: "Passing yards", meta: "Buffalo at Kansas City • Player props", keywords: "passing yards pass patrick mahomes josh allen 275.5 nfl stat stats discrete value player prop", destination: "sports-kc-buf" },
   { id: "search-btc", kind: "Market", title: "What price will Bitcoin hit in June?", meta: "Crypto • Five price targets", keywords: "bitcoin btc crypto price june", destination: "crypto-btc-targets" },
   { id: "search-btc-price", kind: "Market", title: "BTC price", meta: "What price will Bitcoin hit in June? • Crypto", keywords: "bitcoin btc price 60000 65000 70000 75000 80000 stat stats discrete value target", destination: "crypto-btc-targets" },
-  { id: "search-inflation", kind: "Market", title: "Will “inflation” be said 10 or more times?", meta: "Mentions • Fed press conference", keywords: "inflation fed mention press conference", destination: "mention-fed-inflation" },
   { id: "search-ai-mentions", kind: "Market", title: "Nebius earnings-call mentions", meta: "Nebius Q2 2026 • Aug 12 • 8am", keywords: "nebius cash gigawatt meta nvidia mentioned mentions earnings call stat stats discrete value", destination: "mention-earnings-words" },
   { id: "search-bieber-baby", kind: "Market", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture • Resolves on confirmed birth", keywords: "culture justin hailey bieber baby child boy birth yes no", destination: "more-bieber-baby" },
   { id: "search-awards-winners", kind: "Market", title: "Which films will win an award?", meta: "Culture • Film • Eight outcomes", keywords: "culture film films movie movies award awards winners north star afterlight", destination: "more-awards-winners" },
@@ -1108,7 +1107,6 @@ const CRYPTO_ASSETS = [
 
 const MIXED_MARKETS: MixedMarket[] = [
   { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20 PM CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
-  { id: "mention-fed-inflation", category: "Mention", topic: "Politics", title: "Will “inflation” be said 10 or more times?", meta: "Fed press conference", left: { label: "Yes", odds: "1.86x" }, right: { label: "No", odds: "1.92x" }, image: "/assets/markets/mention-fed-unsplash.jpg", imageAlt: "Microphone ready for a press conference", selectionChips: ["10 or more mentions"] },
   { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "Resolves on confirmed birth", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
@@ -1167,23 +1165,6 @@ const DETAIL_MARKETS: DetailMarket[] = [
     contracts: [{ id: "sol-200", label: "Solana above $200", chance: 42, yes: 2.38, no: 1.72, volume: "$940K" }],
     rules: ["Resolves Yes if an approved SOL/USD spot source records a trade above $200 before the deadline."],
     context: "The threshold sits above the current monthly high.",
-    resolutionSource: "Longshot",
-  },
-  {
-    id: "mention-fed-inflation",
-    category: "Mention",
-    topic: "Fed press conference",
-    tag: "Politics",
-    title: "Will “inflation” be mentioned 10 or more times?",
-    description: "Every qualifying mention in the official press conference counts.",
-    closes: "Sep 17 • 1:00 PM CT",
-    closesAt: "2026-09-17T13:00:00-05:00",
-    volume: "$420K volume",
-    image: { src: "/assets/markets/mention-fed-unsplash.jpg", alt: "Microphone ready for a press conference" },
-    contracts: [{ id: "fed-inflation-10", label: "10 or more mentions", chance: 54, yes: 1.86, no: 1.92, volume: "$420K" }],
-    minPhase: 4,
-    rules: ["Count spoken uses of “inflation” by the Fed chair during the official press conference.", "Prepared remarks and the question-and-answer period both qualify.", "Third-party introductions and rebroadcast commentary do not qualify."],
-    context: "The word was used 12 times in the previous scheduled press conference.",
     resolutionSource: "Longshot",
   },
   {
@@ -1268,7 +1249,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Mention",
     topic: "ConocoPhillips Q2 2026 earnings call",
     tag: "Energy",
-    title: "Will “buyback” be said 5 or more times on the ConocoPhillips call?",
+    title: "Will ConocoPhillips say “buyback” during its Q2 2026 earnings call?",
     description: "Investors expect a capital-return update alongside production and cash-flow commentary. ConocoPhillips is viewed as disciplined; the call will show whether management reinforces that stance.",
     closes: "Aug 11 • 7am",
     callDate: "Aug 11, 2026",
@@ -1276,9 +1257,9 @@ const DETAIL_MARKETS: DetailMarket[] = [
     closesAt: "2026-08-11T07:00:00-04:00",
     volume: "$54K volume",
     identity: { symbol: "COP", name: "ConocoPhillips", color: "#ff8a5c", logo: "https://logo.clearbit.com/conocophillips.com" },
-    contracts: [{ id: "cop-buyback-5", label: "5 or more mentions", chance: 63, yes: 1.59, no: 2.70, volume: "$54K" }],
-    rules: ["Count spoken uses of “buyback” by a ConocoPhillips representative during the Q2 2026 earnings call.", "Prepared remarks and the question-and-answer period both qualify.", "Analyst and operator usage does not count toward the total."],
-    context: "The term was used seven times on the previous quarterly call.",
+    contracts: [{ id: "cop-buyback", label: "Buyback", chance: 63, yes: 1.59, no: 2.70, volume: "$54K" }],
+    rules: ["Resolves Yes if a ConocoPhillips representative says “buyback” during the Q2 2026 earnings call.", "Prepared remarks and the question-and-answer period both qualify.", "Analyst and operator usage does not qualify."],
+    context: "The term appeared on the previous quarterly call.",
     resolutionSource: "ConocoPhillips investor relations",
   },
   {
@@ -1287,7 +1268,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     category: "Mention",
     topic: "Parker-Hannifin Q2 2026 earnings call",
     tag: "Industrials",
-    title: "Will “tariff” be said 3 or more times on the Parker-Hannifin call?",
+    title: "Will Parker-Hannifin say “tariff” during its Q2 2026 earnings call?",
     description: "Investors will listen for tariff exposure, pricing, and industrial-demand commentary. Sentiment is steady, but the call may clarify how trade friction affects margins and guidance.",
     closes: "Aug 11 • 8:30am",
     callDate: "Aug 11, 2026",
@@ -1295,9 +1276,9 @@ const DETAIL_MARKETS: DetailMarket[] = [
     closesAt: "2026-08-11T08:30:00-04:00",
     volume: "$29K volume",
     identity: { symbol: "PH", name: "Parker-Hannifin", color: "#7ec8ff", logo: "https://logo.clearbit.com/parker.com" },
-    contracts: [{ id: "ph-tariff-3", label: "3 or more mentions", chance: 49, yes: 2.04, no: 1.96, volume: "$29K" }],
-    rules: ["Count spoken uses of “tariff” by a Parker-Hannifin representative during the Q2 2026 earnings call.", "Prepared remarks and the question-and-answer period both qualify.", "Analyst and operator usage does not count toward the total."],
-    context: "The term was used twice on the previous quarterly call.",
+    contracts: [{ id: "ph-tariff", label: "Tariff", chance: 49, yes: 2.04, no: 1.96, volume: "$29K" }],
+    rules: ["Resolves Yes if a Parker-Hannifin representative says “tariff” during the Q2 2026 earnings call.", "Prepared remarks and the question-and-answer period both qualify.", "Analyst and operator usage does not qualify."],
+    context: "The term appeared on the previous quarterly call.",
     resolutionSource: "Parker-Hannifin investor relations",
   },
   {
@@ -7093,8 +7074,9 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpe
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 5 : league === "NHL" ? demoPhase >= 9 : demoPhase >= 11);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
-  // multi-term earnings calls only; standalone and count-threshold markets do
-  // not enter discovery until their Phase 4 expansion.
+  // multi-term earnings calls only; standalone phrase markets do not enter
+  // discovery until their Phase 4 expansion. Count-threshold Mentions are not
+  // part of the supported market taxonomy.
   const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
   const railMentionMarkets = availableMentionMarkets.slice(0, 2);
   const overflowMentionMarkets = availableMentionMarkets.slice(2);
@@ -12426,8 +12408,8 @@ function PhasePortfolioFollowSpecimen() {
 
 /* A specimen catalogues the section as it launches, so availability resolves
    against the section's launch phase rather than the phase being reviewed.
-   Phase 3 is the multi-term earnings-call shape; standalone and count-threshold
-   mention markets stay behind the wider Phase 4 taxonomy. */
+   Phase 3 is the multi-term earnings-call shape; standalone phrase markets
+   stay behind the wider Phase 4 taxonomy. Count thresholds are unsupported. */
 const SECTION_LAUNCH_PHASE: Record<"mentions" | "more", number> = { mentions: 3, more: 4 };
 const MARKET_HEADER_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   // An earnings call itself is never "suspended". Feed or pricing problems are
@@ -12510,8 +12492,8 @@ function PhaseRelatedMarketSpecimen({ section }: { section: "mentions" | "more" 
 }
 
 function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
-  // Mention slips answer whether a specific term was said. Keep this specimen
-  // on a phrase outcome, rather than borrowing a count-threshold market.
+  // Mention slips answer whether a specific term was said. Count-threshold
+  // markets are not part of the supported Mentions taxonomy.
   const market = section === "mentions"
     ? DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? phaseMarketFor(section, "multi")
     : phaseMarketFor(section, "single");
@@ -14103,7 +14085,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 3 ? <>
-    {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone and count-threshold Mention cards arrive with the wider taxonomy in Phase 4.")}
+    {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}
     {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
     {actualCard("Embedded live audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
     {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line history and term legend for one earnings call.")}
