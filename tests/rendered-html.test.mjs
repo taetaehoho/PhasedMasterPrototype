@@ -2020,6 +2020,7 @@ test("sports portfolio timing uses the time without a redundant Starts prefix", 
 test("customer-facing wall-clock copy uses compact lowercase meridiem", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const cryptoMarkets = await readFile(new URL("../app/crypto/data/markets.js", import.meta.url), "utf8");
   const gameSource = sliceBetween(page, "const GAMES: Game[]", "type AvailabilityStatus");
   const customerCopy = page.replace(gameSource, "");
 
@@ -2032,6 +2033,7 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9]):00(?:am|pm)\b/i);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9]):00\s*[–-]/);
+  assert.doesNotMatch(portfolio + cryptoMarkets, /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{1,2}(?::\d{2})?(?:am|pm)\b/);
   assert.match(portfolio, /Culture • Mar 8 • 7pm/);
   assert.match(portfolio, /12–12:05pm/);
   assert.match(page, /compactTimeCopy\(game\.time\)/);

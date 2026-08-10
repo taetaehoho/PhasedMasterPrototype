@@ -127,7 +127,7 @@ export const MARKETS = [
     state: "open",
     options: [opt("Iran"), opt("Democracy"), opt("Tariff"), opt("Trade")],
     extraCount: 9,
-    locksIn: "Apr 5, 4pm",
+    locksIn: "Apr 5 • 4pm",
   },
   {
     id: "nba-finals",
