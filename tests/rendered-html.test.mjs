@@ -3024,7 +3024,7 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   assert.match(card, /\{status && <span className=/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, legs\[0\]\.contract\) : null/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null/);
-  assert.match(card, /\{result && <span className="entryCard__legResult">/);
+  assert.match(card, /\{result && <span className="entryCard__legResult"/);
   assert.match(pendingResult, /if \(!entry\.mentionPhraseResults\) return "Pending certification"/);
   assert.match(pendingResult, /entry\.mentionPhraseResults\[contract\.id\] \?\? "Under review"/);
   assert.match(fixture, /index === selections\.length - 1 \? "Under review" : contract \? mentionPhraseFact\(contract\) : "Pending certification"/);
@@ -3041,7 +3041,7 @@ test("single Mention entry cards fold their result into the header without repea
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
 
   assert.match(card, /const singleResult = legs\.length === 1/);
-  assert.match(card, /\{singleResult && <small>\{singleResult\}<\/small>\}/);
+  assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
 });
 
@@ -3052,6 +3052,20 @@ test("multi-term Mention entry rows keep the selected side on the phrase line", 
 
   assert.match(card, /<strong>\{contract\.label\}<span className="entryCard__legChoice"> • \{selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/strong>/);
   assert.match(css, /\.entryCard__legChoice \{ color: var\(--color-text-secondary\); font-weight: 400; \}/);
+});
+
+test("resolved Mention entries show the supplied hit and miss icons on desktop and mobile", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const mark = sliceTopLevelFunction(page, "MentionEntryResultMark");
+  const card = sliceTopLevelFunction(page, "MentionEntryCard");
+
+  assert.match(mark, /correct \? "\/portfolio\/assets\/figma\/hit\.svg" : "\/portfolio\/assets\/figma\/miss\.svg"/);
+  assert.match(mark, /alt=\{correct \? "Hit" : "Miss"\}/);
+  assert.match(card, /const predictionMatched = settled \? selection\.side === mentionSettledSide\(contract\) : null/);
+  assert.match(card, /predictionMatched !== null && <MentionEntryResultMark correct=\{predictionMatched\}/);
+  assert.match(css, /\.entryCard__resultIcon \{ width: 16px; height: 16px;/);
+  assert.match(css, /\.entriesScenarioSurface--mobile > \.entriesPanel \.entryCard__resultIcon \{ grid-row: 1; align-self: center; \}/);
 });
 
 test("mobile entry results center beside two-line legs", async () => {

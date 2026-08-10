@@ -8702,6 +8702,10 @@ function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
 
+function MentionEntryResultMark({ correct }: { correct: boolean }) {
+  return <img className="entryCard__resultIcon" src={correct ? "/portfolio/assets/figma/hit.svg" : "/portfolio/assets/figma/miss.svg"} alt={correct ? "Hit" : "Miss"} />;
+}
+
 function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entry: MarketEntry; state: "live" | "pending" | "resolved" }) {
   const legs = entry.selections.flatMap((selection) => {
     const contract = market.contracts.find((item) => item.id === selection.contractId);
@@ -8713,15 +8717,17 @@ function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entr
   const payout = settled ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
   const status = settled ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : null;
   const singleResult = legs.length === 1 ? settled ? mentionPhraseFact(legs[0].contract) : state === "pending" ? pendingMentionPhraseResult(entry, legs[0].contract) : null : null;
+  const singlePredictionMatched = legs.length === 1 && settled ? legs[0].selection.side === mentionSettledSide(legs[0].contract) : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length}-pick combo`}</strong>{singleResult && <small>{singleResult}</small>}</span>
+        <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length}-pick combo`}</strong>{singleResult && <small className="mentionEntrySingleResult" aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Hit" : "Miss"}: ${singleResult}`}>{singlePredictionMatched !== null && <MentionEntryResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = settled ? mentionPhraseFact(contract) : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null;
-        return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className="entryCard__legResult">{result}</span>}</div>;
+        const predictionMatched = settled ? selection.side === mentionSettledSide(contract) : null;
+        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <MentionEntryResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className="entryCard__legResult" aria-label={predictionMatched === null ? result : `${predictionMatched ? "Hit" : "Miss"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
   );
