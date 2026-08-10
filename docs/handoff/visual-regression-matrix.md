@@ -65,7 +65,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded. Capture **Picks in entry** at the 2- and 9-pick Combo endpoints, confirm Single and Operations remain fixed at one without the control, and verify card/detail pick identity and count match.
 - Mentions: Scheduled, Live, Closed, and Resolved. Capture **Picks in entry** at the 1- and 9-pick endpoints in at least one nonterminal and one terminal lifecycle, with singular/plural copy and matching card/detail fixtures.
-- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
+- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided. Supported shipping Active/terminal captures must include the live and settled graphs; labelled local lifecycle fallbacks remain separate baselines.
 - Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
@@ -86,7 +86,8 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Collapsed and expanded mobile scoreboard treatments.
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
-- Mentions scheduled/live/closed/resolved header, embedded transcript audio, and listening/mentioned outcomes.
+- Mentions header visual moments Pre-call/Live/Post-call; full scheduled/live/closed/resolved outcome lifecycle; embedded live audio; and listening/mentioned outcomes.
+- Phase 3 Components lifecycle baselines at 768px and 390px remain blocked because header/outcome/slip controls are hidden in the frame and not mirrored in the outer toolbar; Earnings Portfolio state is URL-backed but its selector is likewise hidden. Do not establish lifecycle baselines from implicit defaults.
 
 ## Diff policy
 

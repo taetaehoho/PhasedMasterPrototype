@@ -2,7 +2,7 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated; that exception must not be described as a shipping Portfolio card. Each scenario is reviewed at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet.
+The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto Active and available terminal examples reuse the shipping BTC and multi-window Portfolio fixtures, including their live and settled price graphs. Settling, Voided, and terminal combinations not present in the shipping document remain explicitly labelled local lifecycle audits; they must not be described as shipping Portfolio cards. Each scenario is reviewed at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet.
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the grouped scenario controls, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
@@ -45,10 +45,10 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 - **Picks in entry** varies every Scheduled, Live, Closed, Won, Lost, and Void fixture from one through nine submitted predictions. One pick uses singular language; two through nine preserve the multi-selection anatomy.
 - Scheduled, live, closed, won, lost, and void.
-- Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
+- Live entries show mentioned and listening outcomes against the current call evidence. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Won and lost entries keep `Mentioned` / `Not mentioned` as phrase facts; the entry result follows from whether every submitted Yes/No prediction matches those facts.
 - A void does not infer phrase facts. Every prediction is marked `Voided`, the source invalidation is explained, and the submitted amount is returned.
-- Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
+- Closed means the call ended but result certification or settlement is pending; it remains Active and does not show Won/Lost.
 - Won and lost entries show phrase facts plus the final combined result; void entries show the returned amount instead of a payout.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.
 
@@ -56,6 +56,8 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 - Single-window and multi-window entries are independently demonstrated.
 - Both shapes cover Active, Settling, Won, Lost, and Voided lifecycles.
+- Single-window Active, Won, and Lost plus multi-window Active and Won use the shipping Portfolio card/detail fixtures. Their live and settled price graphs are part of the proof, not documentation-only redraws.
+- Settling, Voided, multi-window Lost, and other unsupported terminal combinations use the labelled local lifecycle renderer until equivalent shipping fixtures exist.
 - Active cards identify the open window and current directions without implying an outcome. Settling keeps the entry Active and explains that close prices are being verified.
 - Multi-window details group legs beneath their original window headers and preserve each window's close time, asset directions, and partial resolution.
 - Won and Lost cards show the terminal multiplier and return consistently with their detail. Voided entries show the returned stake and provider explanation rather than a zero win.
@@ -138,10 +140,10 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Desktop and responsive details are sidepanels; mobile details are bottom sheets.
 - The viewport selector is a labelled three-selection pressed-button group with **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Its selected state is exposed programmatically, and each native button supports keyboard activation and visible focus.
 - Desktop, responsive, and mobile stages render at true 1200px, 768px, and 390px product widths respectively. Responsive must exercise the 768px reflow without activating any phone-only bottom-sheet treatment.
-- Cards and details share one data source within each scenario, including the selected pick count and resulting selection list. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
+- Cards and details share one data source within each scenario, including the selected pick count and resulting selection list. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer. Crypto uses shipping BTC/multi-window fixtures for supported Active and terminal cases and labels every remaining local lifecycle audit; local cases are not counted as shipping fixtures.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
 - Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
 - Contest documentation covers both one-entry and multiple-entry behavior.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
-- Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.
+- Coverage matrix is the sole numbered reference section (`01`) and remains last.

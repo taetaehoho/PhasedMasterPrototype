@@ -1697,7 +1697,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- BTC • 5 minute window • 8 legs (node 4002:1512) • live crypto rank 1 -->
-    <div class="card fcard" data-cat="market" data-priority="1">
+    <div class="card fcard" data-cat="market" data-priority="1" data-panel="btc">
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" src="assets/figma/topic-bitcoin.svg" alt="" />
@@ -3176,7 +3176,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 12. BTC • 5 minute window • won 8/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-panel="won">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -3196,7 +3196,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 13. BTC • 5 minute window • lost 6/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-panel="lost">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -4128,7 +4128,7 @@ const TPL = {
       {state:'pending', label:'Same-store sales • Yes', result:'Pending'},
       {state:'pending', label:'New store formats • No', result:'Pending'}
     ],
-    note:{after:7, cls:'muted', text:'The call has ended. Results remain active while the transcript is certified.'},
+    note:{after:7, cls:'muted', text:'The call has ended. Results remain active while the official call record is certified.'},
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
   'ulta-won':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won','won',1), shareLabel:'Ulta earnings mentions',
@@ -4159,7 +4159,7 @@ const TPL = {
       {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
       {state:'done', label:'New store formats • No', result:'Not mentioned'}
     ],
-    note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call transcript. That prediction missed, so the combined entry lost.'},
+    note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call record. That prediction missed, so the combined entry lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
   'ulta-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1), shareLabel:'Ulta earnings mentions',

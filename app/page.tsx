@@ -1201,7 +1201,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "earn-vera-rubin", label: "Vera Rubin", chance: 71, yes: 1.39, no: 2.50, volume: "$5K" },
       { id: "earn-clickhouse", label: "ClickHouse / Click House", chance: 66, yes: 1.52, no: 2.86, volume: "$5K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Nebius Group N.V. representative, including the operator, during the next Nebius Group N.V. earnings call, including the Q&A.", "The official call video is the primary resolution source; an approved transcript is used if the video cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Nebius Group N.V. representative, including the operator, during the next Nebius Group N.V. earnings call, including the Q&A.", "The official call video is the primary resolution source; an approved written record is used if the video cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Nebius has scheduled its Q2 2026 earnings call for Aug 12 at 8:00 AM ET.",
     resolutionSource: "Nebius investor relations",
   },
@@ -1226,7 +1226,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "ddog-kubernetes", label: "Kubernetes", chance: 68, yes: 1.47, no: 3.13, volume: "$7K" },
       { id: "ddog-margin", label: "Gross margin", chance: 61, yes: 1.64, no: 2.56, volume: "$7K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Datadog representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved transcript is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Datadog representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved written record is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Datadog named observability and AI products on every call in the last four quarters.",
     resolutionSource: "Datadog investor relations",
   },
@@ -1250,7 +1250,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "ceg-pjm", label: "PJM", chance: 66, yes: 1.52, no: 2.94, volume: "$6K" },
       { id: "ceg-capacity", label: "Capacity auction", chance: 58, yes: 1.72, no: 2.38, volume: "$5K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Constellation Energy representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved transcript is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Constellation Energy representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved written record is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Data-center demand led the prepared remarks on the previous two calls.",
     resolutionSource: "Constellation Energy investor relations",
   },
@@ -8500,7 +8500,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className="marketResolution marketResolution--pending">Reviewing transcript</span>
+        <span className="marketResolution marketResolution--pending">Reviewing results</span>
       </article>
     );
   }
@@ -8591,9 +8591,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showMarketChat = market.category !== "Mention";
   const showMarketActivity = market.category !== "Mention" && entries.length > 0;
   const outcomeHelper = isClosedMention
-    ? "Results are being verified against the final transcript."
+    ? "Results are being verified against the official call record."
     : isResolvedMention
-      ? "Confirmed against the final call transcript."
+      ? "Confirmed against the official call record."
       : isResolvedMarket
         ? "Final result confirmed against the declared resolution source."
       : market.category === "Mention"
@@ -9697,16 +9697,16 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   }
   if (market.lifecycle === "closed") {
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for transcript verification.` },
-      { handle: "linewatcher", when: "now", body: `${firstTerm} and ${secondTerm} are being checked against the final transcript.` },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for result verification.` },
+      { handle: "linewatcher", when: "now", body: `${firstTerm} and ${secondTerm} are being checked against the official call record.` },
       { handle: "bobcombos", when: "now", body: "A few phrases are still under review." },
       { handle: "combopapi", when: "now", body: "Entries remain active until the results are confirmed." },
     ];
   }
   if (market.lifecycle === "resolved") {
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call is complete. The final transcript is posted.` },
-      { handle: "linewatcher", when: "now", body: "Mention results have been confirmed against the transcript." },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call is complete. The official call record is posted.` },
+      { handle: "linewatcher", when: "now", body: "Mention results have been confirmed against the official call record." },
       { handle: "bobcombos", when: "now", body: "Entry results and payouts are now final." },
       { handle: "combopapi", when: "now", body: "The resolved page now reflects confirmed call facts." },
     ];
@@ -9715,7 +9715,7 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.` },
     { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.` },
     { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes." },
-    { handle: "combopapi", when: "1m", body: "Transcript is going to matter for the close calls." },
+    { handle: "combopapi", when: "1m", body: "The official call record will matter for the close calls." },
   ];
 }
 
@@ -11360,8 +11360,8 @@ function entriesMentionLegNumber(value: string) {
 }
 
 const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
-  { key: "upcoming", label: "Upcoming · call not started", controlLabel: "Upcoming", note: "The entry was submitted before the call. Picks are locked and no transcript results exist yet." },
-  { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
+  { key: "upcoming", label: "Upcoming · call not started", controlLabel: "Upcoming", note: "The entry was submitted before the call. Picks are locked and no call results exist yet." },
+  { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the call supplies evidence." },
   { key: "pending", label: "Closed · results pending", controlLabel: "Pending", note: "The call ended. Clear phrase facts remain visible; one ambiguous phrase is Under review, so the entry stays Pending." },
   { key: "won", label: "Won · prediction matched", controlLabel: "Won", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one Yes/No prediction differs from the phrase's factual result." },
@@ -12199,8 +12199,16 @@ const SECTION_LAUNCH_PHASE: Record<"mentions" | "more", number> = { mentions: 3,
 const MARKET_HEADER_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   // An earnings call itself is never "suspended". Feed or pricing problems are
   // operational availability states and stay documented on outcomes and slips.
-  mentions: ["scheduled", "live", "closed", "resolved"],
+  // Closed and resolved have the same detail-header anatomy. Keep the component
+  // review focused on the three visual moments while the in-context lifecycle
+  // and outcome-row demos retain the distinct settlement-pending state.
+  mentions: ["scheduled", "live", "resolved"],
   more: ["scheduled", "live", "suspended", "closed", "resolved"],
+};
+const MARKET_HEADER_LIFECYCLE_LABELS: Partial<Record<MarketLifecycle, string>> = {
+  scheduled: "Pre-call",
+  live: "Live",
+  resolved: "Post-call",
 };
 const MARKET_OUTCOME_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   mentions: ["scheduled", "live", "closed", "resolved"],
@@ -12223,7 +12231,7 @@ function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }
   const [state, setState] = useState<MarketLifecycle>("scheduled");
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
   return <div className="phaseActualComponent phaseActualComponent--market-main">
-    <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{section === "mentions" ? MARKET_HEADER_LIFECYCLE_LABELS[item] ?? item : item}</button>)}</div>
     <MarketDetailHeader market={market} demoPhase={SECTION_LAUNCH_PHASE[section]} />
   </div>;
 }
@@ -12495,25 +12503,35 @@ const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
   { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Resolved", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
 ];
 
+const CRYPTO_SHIPPING_SPECIMENS: Partial<Record<`${"single-window" | "multi-window"}-${"active" | "settling" | "won" | "lost" | "voided"}`, string>> = {
+  "single-window-active": "btc",
+  "single-window-won": "won",
+  "single-window-lost": "lost",
+  "multi-window-active": "multi-parlay",
+  "multi-window-won": "multi-parlay-won",
+};
 const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi-window"] as const).flatMap((composition) =>
-  (["active", "settling", "won", "lost", "voided"] as const).map((lifecycle) => ({
-    key: `crypto-${composition}-${lifecycle}`,
-    specimen: `crypto-${composition}-${lifecycle}`,
-    label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
-    groupKey: composition,
-    groupLabel: composition === "single-window" ? "Single window" : "Multiple windows",
-    choiceLabel: `${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
-    note: lifecycle === "active"
-      ? "Preserve each asset direction and timed-window boundary while the position is active."
-      : lifecycle === "settling"
-        ? "Freeze submitted directions while the reference prices are verified; do not imply a win or loss yet."
-        : lifecycle === "voided"
-          ? "Name the unavailable price window and return the affected stake without styling the entry as lost."
-          : `Show the official closing-price outcome for every ${composition === "single-window" ? "asset" : "window"} and the final ${lifecycle} result.`,
-    auditKind: "crypto" as const,
-    lifecycle,
-    composition,
-  })),
+  (["active", "settling", "won", "lost", "voided"] as const).map((lifecycle) => {
+    const shippingSpecimen = CRYPTO_SHIPPING_SPECIMENS[`${composition}-${lifecycle}`];
+    return {
+      key: `crypto-${composition}-${lifecycle}`,
+      specimen: shippingSpecimen ?? `crypto-${composition}-${lifecycle}`,
+      label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
+      groupKey: composition,
+      groupLabel: composition === "single-window" ? "Single window" : "Multiple windows",
+      choiceLabel: `${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
+      note: lifecycle === "active"
+        ? "Preserve each asset direction and timed-window boundary while the position is active."
+        : lifecycle === "settling"
+          ? "Freeze submitted directions while the reference prices are verified; do not imply a win or loss yet."
+          : lifecycle === "voided"
+            ? "Name the unavailable price window and return the affected stake without styling the entry as lost."
+            : `Show the official closing-price outcome for every ${composition === "single-window" ? "asset" : "window"} and the final ${lifecycle} result.`,
+      auditKind: shippingSpecimen ? undefined : "crypto" as const,
+      lifecycle,
+      composition,
+    };
+  }),
 );
 
 const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
@@ -12674,7 +12692,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
-        <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
         {domain.key === "sports"
           ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
           : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}

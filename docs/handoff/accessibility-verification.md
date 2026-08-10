@@ -8,11 +8,12 @@ The requirements in this document are the release contract; they are not, by the
 
 - The mobile slip bottom sheet must establish initial focus, trap focus while open, close with Escape, and return focus to its launcher.
 - Mention outcome controls, including the compact outcome option and “more” control, must provide a minimum 44 × 44px touch target.
+- Phase 3 Components cannot complete responsive keyboard/touch verification until header, outcome, slip, and Earnings Portfolio state controls are reachable outside the 768px and 390px frames. The first three are desktop-local; Portfolio state is URL-backed but its selector is hidden in framed review.
 - These are release exceptions, not accepted alternative behaviors. The intended keyboard, screen-reader, touch, and reduced-motion behavior below remains the source of truth.
 
 ## Verification viewports and inputs
 
-Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each interactive specimen is verified with keyboard, pointer, and touch-equivalent input. Mobile bottom sheets and horizontally scrolling controls must remain usable at 200% browser zoom and with enlarged platform text.
+Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each reachable interactive specimen is verified with keyboard, pointer, and touch-equivalent input; the Phase 3 control-reachability exception above blocks approval rather than silently inheriting the default state. Mobile bottom sheets and horizontally scrolling controls must remain usable at 200% browser zoom and with enlarged platform text.
 
 ## Live information and announcements
 

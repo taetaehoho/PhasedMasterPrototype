@@ -101,7 +101,7 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(sharedSelector, /LibraryIcon name="LockSimple"/);
   assert.match(propSelector, /<OutcomeSelectorButton/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "closed"/);
-  assert.match(mentionSelector, /Reviewing transcript/);
+  assert.match(mentionSelector, /Reviewing results/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
   assert.match(mentionSelector, /const factualResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/);
   assert.match(mentionSelector, /aria-label=\{`\$\{contract\.label\}: \$\{factualResult\}`\}/);
@@ -1307,6 +1307,9 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   const ticketSpecimen = sliceBetween(page, "function PhaseSlipSpecimen", "function PhaseSearchRowsSpecimen");
   assert.match(headerSpecimen, /MARKET_HEADER_LIFECYCLES\[section\]\.map/, "Market headers must use their category-specific lifecycle set");
   assert.match(outcomeSpecimen, /MARKET_OUTCOME_LIFECYCLES\[section\]\.map/, "Market outcomes must use their category-specific lifecycle set");
+  assert.match(marketLifecycleSets, /mentions: \["scheduled", "live", "resolved"\]/, "the earnings header should expose the three distinct visual moments only");
+  assert.match(marketLifecycleSets, /const MARKET_HEADER_LIFECYCLE_LABELS:[\s\S]*?scheduled: "Pre-call"[\s\S]*?live: "Live"[\s\S]*?resolved: "Post-call"/, "the header's visual lifecycle labels should be explicit");
+  assert.match(marketLifecycleSets, /const MARKET_OUTCOME_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed", "resolved"\]/, "the outcome row must retain the complete product lifecycle");
   for (const state of ["scheduled", "live", "closed", "resolved"]) {
     assert.match(marketLifecycleSets, new RegExp(`"${state}"`), `Market components must expose ${state}`);
   }
@@ -1374,8 +1377,10 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(phaseThree, /<PhaseMentionLiveAudioSpecimen\b/);
   assert.match(phaseThree, /Earnings Portfolio card/);
   assert.match(phaseThree, /Earnings Portfolio detail/);
-  const mentionHeaderLifecycles = sliceBetween(page, 'mentions: ["scheduled", "live", "closed", "resolved"]', 'more: [');
+  const mentionHeaderLifecycles = sliceBetween(page, 'mentions: ["scheduled", "live", "resolved"]', 'more: [');
   assert.doesNotMatch(mentionHeaderLifecycles, /suspended/, "an earnings-call header must not expose Suspended as a lifecycle");
+  assert.doesNotMatch(mentionHeaderLifecycles, /closed/, "Closed and Resolved share one completed header anatomy and should not be duplicate header controls");
+  assert.match(page, /scheduled: "Pre-call"[\s\S]*?live: "Live"[\s\S]*?resolved: "Post-call"/, "the header specimen must label its three visual review moments clearly");
   assert.match(page, /const MARKET_OUTCOME_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed", "resolved"\]/, "an earnings outcome row must use the same real call lifecycle");
   assert.match(page, /MARKET_HEADER_LIFECYCLES\[section\]\.map/, "the header specimen must use its category-specific lifecycle set");
   for (const id of ["earnings-conoco-buyback", "earnings-parker-tariff"]) {
@@ -1400,8 +1405,8 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
   assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
-  assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use transcript audio while closed and resolved calls omit the probability chart");
-  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}Reviewing transcript/, "closed Mention rows must communicate transcript review without retaining offers");
+  assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use embedded audio while closed and resolved calls omit the probability chart");
+  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}Reviewing results/, "closed Mention rows must communicate result review without retaining offers");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
   assert.match(page, /function mentionPhraseFact\(contract: BinaryContract\): MentionPhraseResult \{[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/, "entry legs must report the phrase result separately from the entry win/loss");
 
@@ -2372,6 +2377,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
   assert.doesNotMatch(`${documentation}${pair}`, /portfolio-behavior|slipAuditSummary|Scan and compare/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
+  assert.doesNotMatch(documentation, /scenarioDomainIntro/, "Portfolio should begin with domain tabs and controls without a repeated domain intro");
   assert.doesNotMatch(documentation, /<section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head">/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
   assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
@@ -2386,6 +2392,13 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(pair, /<PortfolioSpecimenFrame specimen=\{`panel:\$\{option\.specimen\}`\}/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
+  for (const mapping of [
+    '"single-window-active": "btc"',
+    '"single-window-won": "won"',
+    '"single-window-lost": "lost"',
+    '"multi-window-active": "multi-parlay"',
+    '"multi-window-won": "multi-parlay-won"',
+  ]) assert.match(page, new RegExp(mapping.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `Crypto Portfolio should reuse shipping fixture ${mapping}`);
 });
 
 test("Portfolio review exposes exact desktop, responsive, and mobile product viewports", async () => {
@@ -2417,6 +2430,11 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.match(css, /\.portfolioAuditPair--mobile \.portfolioSpecimenFrame \{ width: 390px; min-width: 390px; \}/);
   assert.match(portfolio, /viewport'\)==='responsive'\)document\.documentElement\.classList\.add\('responsive-preview','sidepanel-preview'\)/);
   assert.match(portfolio, /html\.sidepanel-preview\.specimen-panel \.panel\{width:480px;max-width:92vw;margin-left:auto\}/);
+  for (const specimen of ["btc", "won", "lost", "multi-parlay", "multi-parlay-won"]) {
+    assert.match(portfolio, new RegExp(`data-panel="${specimen}"`), `shipping Crypto Portfolio card ${specimen} must be frame-addressable`);
+  }
+  assert.match(portfolio, /'multi-parlay':\{[\s\S]{0,260}chart:\{ multi:true \}/, "active multi-window Crypto detail must retain its live graph");
+  assert.match(portfolio, /'multi-parlay-won':\{[\s\S]{0,300}chart:\{ multi:true, settled:true \}/, "settled multi-window Crypto detail must retain its resulted graph");
 });
 
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
@@ -2562,7 +2580,7 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /'ulta-live':\{ kind:'active'/);
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
   assert.match(portfolio, /Closed • settlement pending/);
-  assert.match(portfolio, /transcript is certified/);
+  assert.match(portfolio, /official call record is certified/);
   assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);
   assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
   assert.match(liveCard, /<span class="mk">Potential payout<\/span><span class="mv">\$15\.70<\/span>/);
@@ -3084,7 +3102,7 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   assert.doesNotMatch(card, /"In play"/);
 });
 
-test("Mention entries expose a scheduled pre-call state before transcript evidence exists", async () => {
+test("Mention entries expose a scheduled pre-call state before call evidence exists", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const states = sliceBetween(page, "const ENTRIES_MENTIONS_STATES", "const ENTRIES_CRYPTO_TYPES");
   const panel = sliceTopLevelFunction(page, "MentionEntriesPanel");
@@ -3093,7 +3111,7 @@ test("Mention entries expose a scheduled pre-call state before transcript eviden
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
 
   assert.match(states, /key: "upcoming"[\s\S]{0,100}controlLabel: "Upcoming"/);
-  assert.match(states, /no transcript results exist yet/);
+  assert.match(states, /no call results exist yet/);
   assert.match(panel, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined \? "upcoming" : "live"/);
   assert.match(card, /state: "upcoming" \| "live" \| "pending" \| "resolved"/);
   assert.match(card, /state === "upcoming" \? "Upcoming" : null/);
