@@ -299,8 +299,8 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 4[\s\S]*?lifecycle: moreLifecycle/);
   assert.match(controls, /phase >= 4 && showMoreMarketState/);
   assert.match(controls, /state === "scheduled" \? "Open" : "Resolved"/);
-  assert.match(header, /const marketStatusLabel = lifecycle === "scheduled" \? "Open"/);
-  assert.match(header, /market\.category !== "Mention" && market\.lifecycle && !isResolvedMarket[\s\S]*?\{marketStatusLabel\}/, "the explicit Open label should persist in every cumulative phase after Culture launches");
+  assert.match(header, /const showMarketLifecycleTag = market\.category !== "Mention" && lifecycle !== "scheduled" && !isResolvedMarket/);
+  assert.doesNotMatch(header, /lifecycle === "scheduled" \? "Open"/, "the default Open state should not be repeated as a header tag");
   assert.match(lifecycleHandler, /if \(state === "scheduled"\) return/);
   assert.match(lifecycleHandler, /clearTradeTicket\(\)/);
   assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
@@ -312,7 +312,7 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"/);
   assert.match(rows, /"Resolved Yes" : "Resolved No"/);
   assert.match(page, /displayedMarketAcceptsTrades/);
-  assert.match(requirements, /open event carries an explicit `Open` label/);
+  assert.match(requirements, /open event does not carry a redundant lifecycle chip/i);
 });
 
 test("Mention lifecycle removes an actionable draft slip after Scheduled", async () => {

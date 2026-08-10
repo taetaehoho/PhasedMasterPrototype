@@ -8356,10 +8356,11 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
 
 function MarketDetailHeader({ market, demoPhase: _demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; demoPhase?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
-  const marketStatusLabel = lifecycle === "scheduled" ? "Open" : lifecycle[0].toUpperCase() + lifecycle.slice(1);
+  const marketStatusLabel = lifecycle[0].toUpperCase() + lifecycle.slice(1);
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
   const isCompletedMention = market.category === "Mention" && (lifecycle === "closed" || lifecycle === "resolved");
   const isResolvedMarket = market.category !== "Mention" && lifecycle === "resolved";
+  const showMarketLifecycleTag = market.category !== "Mention" && lifecycle !== "scheduled" && !isResolvedMarket;
   // Nothing between the title and the Live audio panel while a Mention call is
   // running: the status line duplicates the panel's own live mark, and the
   // description is pre-call framing ("expect updates on…") that has expired
@@ -8373,7 +8374,7 @@ function MarketDetailHeader({ market, demoPhase: _demoPhase = FINAL_DEMO_PHASE }
       : "Resolved"
     : market.closes;
   const metadata = market.category === "Mention" ? mentionMetadata : marketMetadata;
-  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{metadata && <p className="detailDeadline">{metadata}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{market.category !== "Mention" && market.lifecycle && !isResolvedMarket && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
+  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{metadata && <p className="detailDeadline">{metadata}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
 }
 
 // Speech is not a sine wave. Each bar gets its own duration and offset, chosen
