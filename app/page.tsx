@@ -4112,7 +4112,7 @@ export default function Home() {
                     return (
                       <button
                         key={item}
-                        className={active ? "navLink navLink--active" : "navLink"}
+                        className={`navLink${active ? " navLink--active" : ""}${item === "Crypto" ? " navLink--marketGroupStart" : ""}${item === "Culture" ? " navLink--marketGroupEnd" : ""}`}
                         disabled={!earlyPhaseNavItemAvailable(item)}
                         onClick={() => navigateEarlyPhaseNavItem(item)}
                       >
