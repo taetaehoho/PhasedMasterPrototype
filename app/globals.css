@@ -5604,6 +5604,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioPair--desktop { grid-template-columns: minmax(300px, 360px); }
 .entriesScenarioPair--mobile { grid-template-columns: minmax(320px, 390px); }
+.entriesScenarioPair--wide-desktop { grid-template-columns: minmax(420px, 480px) minmax(320px, 390px); }
+.entriesScenarioPair--desktop.entriesScenarioPair--wide-desktop { grid-template-columns: minmax(420px, 480px); }
 .entriesScenarioPane {
   min-width: 0;
   overflow: hidden;
@@ -5645,6 +5647,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioSurface--desktop > .entriesPanel { width: 100%; }
 .entriesScenarioSurface--desktop > .entriesPanel .entriesPanel__list { max-height: 440px; }
+
+@media (max-width: 1040px) {
+  .entriesScenarioPair--wide-desktop { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* A 390px documentation column does not trigger viewport media queries when
    the browser itself is wide. Restate the production phone treatment inside

@@ -11503,8 +11503,8 @@ function EntriesScenarioOmitted({ domain, mobile }: { domain: EntriesDomainKey; 
   return <div className="entriesScenarioOmitted"><span>{copy[0]}</span><strong>No submitted entries</strong><p>{copy[1]}</p></div>;
 }
 
-function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mobileLabel = "Mobile My entries tab", renderDesktop, renderMobile }: { viewport: string; desktopLabel?: string; mobileLabel?: string; renderDesktop: () => ReactNode; renderMobile: () => ReactNode }) {
-  return <div className={`entriesScenarioPair entriesScenarioPair--${viewport}`}>
+function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mobileLabel = "Mobile My entries tab", wideDesktop = false, renderDesktop, renderMobile }: { viewport: string; desktopLabel?: string; mobileLabel?: string; wideDesktop?: boolean; renderDesktop: () => ReactNode; renderMobile: () => ReactNode }) {
+  return <div className={`entriesScenarioPair entriesScenarioPair--${viewport}${wideDesktop ? " entriesScenarioPair--wide-desktop" : ""}`}>
     {(viewport === "both" || viewport === "desktop") && <article className="entriesScenarioPane entriesScenarioPane--desktop"><header><span>{desktopLabel}</span><strong>Production rail treatment</strong></header><div className="entriesScenarioPane__frame entriesScenarioSurface entriesScenarioSurface--desktop">{renderDesktop()}</div></article>}
     {(viewport === "both" || viewport === "mobile") && <article className="entriesScenarioPane entriesScenarioPane--mobile"><header><span>{mobileLabel}</span><strong>390px product treatment</strong></header><div className="entriesScenarioPane__frame entriesScenarioSurface entriesScenarioSurface--mobile">{renderMobile()}</div></article>}
   </div>;
@@ -11798,7 +11798,7 @@ function SharedEntriesScenarioDocumentation() {
         </> : domain.key === "mentions" ? <>
           <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile />} />
         </> : domain.key === "crypto" ? <>
-          <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} />
+          <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" wideDesktop renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} />
         </> : <>
           <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop event rail" mobileLabel="Mobile event flow" renderDesktop={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile={false} />} renderMobile={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile />} />
         </>}

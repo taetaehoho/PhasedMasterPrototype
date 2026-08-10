@@ -2872,6 +2872,22 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
+test("Crypto entry documentation preserves the desktop panel width and a collision-free window row", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentationCss = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const liveEntryCss = await readFile(new URL("../app/crypto/full/components/LiveEntryCard.module.css", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
+  const pair = sliceTopLevelFunction(page, "EntriesScenarioPair");
+
+  assert.match(pair, /wideDesktop\s*=\s*false/);
+  assert.match(pair, /entriesScenarioPair--wide-desktop/);
+  assert.match(documentation, /domain\.key === "crypto"[\s\S]*?<EntriesScenarioPair\b[^>]*\bwideDesktop\b/);
+  assert.match(documentationCss, /\.entriesScenarioPair--wide-desktop\s*\{[^}]*grid-template-columns:\s*minmax\(420px,\s*480px\)/s);
+  assert.match(liveEntryCss, /\.winRow\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*auto\s+minmax\(0,\s*1fr\)\s+auto;/s);
+  assert.match(liveEntryCss, /\.chips\s*\{[^}]*flex-wrap:\s*wrap;/s);
+  assert.match(liveEntryCss, /\.winLabel\s*\{[^}]*white-space:\s*nowrap;/s);
+});
+
 test("live Crypto entry dots center against their window labels", async () => {
   const card = await readFile(new URL("../app/crypto/full/components/LiveEntryCard.jsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/crypto/full/components/LiveEntryCard.module.css", import.meta.url), "utf8");
