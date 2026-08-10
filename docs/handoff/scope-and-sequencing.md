@@ -213,8 +213,8 @@ from the lobby.
 
 ## Shell and cumulative-phase rules
 
-- In signed-in product context for Phases 1–5, the desktop header is one flat row in the exact order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is present but disabled through Phase 4, so Contests remains the default; Home becomes enabled and the default in Phase 5.
-- Mentions and Culture are likewise visible but disabled before Phases 3 and 4. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11.
+- In signed-in product context for Phases 1–5, the desktop header is one flat row. Phases 1–4 use `Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; Phase 5 prepends Home to produce `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
+- Mentions and Culture remain visible but disabled before Phases 3 and 4. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11.
 - Search is absent before Phase 12. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
 - Footer destinations are capability-gated and named for what has launched: Crypto is baseline; Mentions appears at Phase 3 under that name and keeps it as later mention types arrive; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 9.

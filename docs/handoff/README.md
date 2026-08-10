@@ -34,7 +34,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 
 ## Baseline assumptions
 
-- Contests is the current default landing page. Home content and routing do not exist in the baseline product and launch with Home Lobby in Phase 5; the fixed Phase 1–5 desktop shell may show the Home label earlier only as a disabled destination.
+- Contests is the current default landing page. Home content, routing, and navigation do not exist in the baseline product and launch together with Home Lobby in Phase 5.
 - The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
@@ -68,6 +68,6 @@ Every implementation ticket or feature section must contain:
 
 Use [Acceptance and handoff checklist](./acceptance-and-handoff.md) as the release gate for every phase. A feature is not complete when only its default visual state is implemented.
 
-Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. The sole navigation exception is the signed-in desktop shell in product-context Phases 1–5: it always shows `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, with Home, Mentions, and Culture disabled until their route launches. Phase 6 introduces the Markets parent and inline hierarchy with NFL. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
+Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. The sole navigation exception is the signed-in desktop shell in product-context Phases 1–5: Mentions and Culture may remain visible but disabled until their routes launch. Home is absent through Phase 4; Phase 5 prepends it to form `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 introduces the Markets parent and inline hierarchy with NFL. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
 
 Phase 0 is limited to universal foundations and its dedicated shared Slip, My entries, and Portfolio audits. Product components are otherwise documented and demonstrated only in their owning phase as `n.a Components`, followed by `n.b In context`. Footer links, demo fixtures, controls, and the enabled state of early-shell destinations must follow the same no-future-leakage rule.

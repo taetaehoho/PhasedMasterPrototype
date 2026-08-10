@@ -160,6 +160,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /selected=\{isSelected\(/);
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
+  assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
@@ -169,6 +170,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(css, /\.collectionContractAction > strong \{[^}]*(?:color|font-size|font-weight):/);
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
+  assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
 });
 
 test("single generic outcome sections omit redundant helper copy", async () => {
@@ -1573,7 +1575,7 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
-test("Phases 1 through 5 use the exact flat desktop navigation and gate future destinations", async () => {
+test("Phases 1 through 5 use the flat desktop navigation and gate future destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
@@ -1583,9 +1585,10 @@ test("Phases 1 through 5 use the exact flat desktop navigation and gate future d
   assert.deepEqual(
     [...earlyItems[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
     ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"],
-    "the signed-in Phase 1–5 header must preserve the approved one-line order",
+    "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
+  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) => item !== "Home" \|\| demoPhase >= 5\)/, "Home must be absent from the early nav until its Phase 5 launch");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
@@ -1597,7 +1600,7 @@ test("Phases 1 through 5 use the exact flat desktop navigation and gate future d
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
-  assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "all seven early links must remain visible at narrower desktop widths");
+  assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
 });
 
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {

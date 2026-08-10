@@ -7,8 +7,8 @@
 - Keep Contests as the default landing page until Home Lobby launches in Phase 5.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- In signed-in product context for Phases 1–5, keep one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
-- Keep Home visible but disabled before Phase 5. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 5, enable Home and make it the default route.
+- In signed-in product context for Phases 1–5, keep one flat desktop row. Phases 1–4 use `Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home absent before Phase 5. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 5, introduce Home and make it the default route.
 - At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
@@ -270,7 +270,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 **Change type:** net-new route at Phase 5.
 
-- Home appears first in the Phase 1–5 flat desktop shell but stays disabled before Phase 5. Its route, modules, and default-route behavior remain unavailable until Phase 5.
+- Home is absent from the Phase 1–4 flat desktop shell. Phase 5 introduces it as the first label together with its route, modules, and default-route behavior.
 - Core launch modules include Contests, Crypto, Mentions, Culture, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions. NFL and all sports-dependent modules remain absent at launch.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.
