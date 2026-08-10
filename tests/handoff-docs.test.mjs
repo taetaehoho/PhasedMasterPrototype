@@ -225,7 +225,7 @@ test("My entries handoff defines the coverage matrix as an accessible scenario i
   assert.match(docs.entries, /Market-type coverage[\s\S]{0,200}interactive index/i);
   assert.match(docs.entries, /Every row is a direct route/i);
   assert.match(docs.entries, /entriesDomain=sports\|mentions\|crypto\|culture/);
-  assert.match(docs.entries, /Change only (?:the selected|that) domain's type\/composition control/i);
+  assert.match(docs.entries, /Change only (?:the selected|that) domain's (?:type\/composition control|composition controls)/i);
   assert.match(docs.entries, /Write `entriesDomain`[\s\S]{0,200}#entries-scenarios[\s\S]{0,80}URL/i);
   assert.match(docs.entries, /scroll[\s\S]{0,120}#entries-scenarios[\s\S]{0,160}(?:selected|matching) domain tab/i);
   assert.match(docs.entries, /Over(?: and |\/)Under[\s\S]{0,160}separate rows/i);

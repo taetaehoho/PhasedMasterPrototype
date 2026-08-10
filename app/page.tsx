@@ -8323,7 +8323,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -11607,7 +11607,7 @@ function SharedEntriesScenarioDocumentation() {
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1><p>The canonical event-page tracking contract for Sports, Mentions, Crypto, and Culture. Market composition, result, submitted-entry count, and responsive surface can be reviewed independently, using the same renderers that ship in context.</p></header>
     <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-scenarios">Entry scenarios</a><a href="#entries-coverage">Coverage</a></nav>
-    <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div><small>{viewport.note}</small></div>
+    <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
       <div className="entriesScenarioControls">
         <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
@@ -12334,11 +12334,11 @@ function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAudi
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
   </div>;
 }

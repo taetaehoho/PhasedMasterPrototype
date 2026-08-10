@@ -5440,12 +5440,8 @@ h1, h2, h3, p { margin: 0; }
    review controls and stable desktop/mobile stages. */
 .entriesScenarioViewport {
   display: grid;
-  grid-template-columns: auto auto minmax(180px, 1fr);
-}
-.entriesScenarioViewport > small {
-  color: var(--color-text-tertiary);
-  font-size: 12px;
-  line-height: 18px;
+  grid-template-columns: auto auto;
+  justify-content: start;
 }
 .scenarioDomainTabs {
   width: 100%;

@@ -1419,6 +1419,8 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
+  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2366,6 +2368,7 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
   assert.match(pair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
+  assert.doesNotMatch(pair, /Scan and compare/, "the Portfolio card heading is self-explanatory without a helper tagline");
   assert.match(pair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
@@ -2748,6 +2751,7 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
+  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
