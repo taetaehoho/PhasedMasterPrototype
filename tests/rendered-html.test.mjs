@@ -1419,6 +1419,8 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
+  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2265,8 +2267,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
         ["portfolio-scenarios", null],
-        ["portfolio-behavior", "01"],
-        ["portfolio-coverage", "02"],
+        ["portfolio-coverage", "01"],
       ],
     },
   ];
@@ -2289,6 +2290,10 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
     assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
     assert.match(documentation.slice(coverageStart, endBoundary), /<\/section>\s*$/, `${contract.name} coverage matrix must remain the final section`);
+    if (contract.name === "Portfolio") {
+      assert.doesNotMatch(documentation, /portfolio-behavior|portfolioBehaviorGrid|Responsive behavior contract/, "the redundant responsive-behavior summary must stay removed");
+      assert.doesNotMatch(documentation, /slipAuditSummary/, "the redundant Portfolio category counts must stay removed");
+    }
   }
 });
 
@@ -2372,6 +2377,7 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
   assert.match(pair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
+  assert.doesNotMatch(pair, /Scan and compare/, "the Portfolio card heading is self-explanatory without a helper tagline");
   assert.match(pair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
@@ -2751,6 +2757,7 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(pair, /Desktop event rail/i);
   assert.match(pair, /Mobile My entries tab/i);
   assert.match(documentation, /entriesViewport/);
+  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
