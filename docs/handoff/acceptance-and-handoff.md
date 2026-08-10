@@ -103,8 +103,8 @@ broadcasts move to Phase 4.
 
 ### Home Lobby — Phase 5
 
-- Home is the first label in the Phase 1–5 flat desktop header, but it is disabled through Phase 4 and exposes no route or content. In Phase 5 it becomes both a working destination and the default route.
-- The signed-in Phase 1–5 header uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
+- Home is absent from the Phase 1–4 flat desktop header and exposes no route or content. Phase 5 introduces it as both the first working destination and the default route.
+- The signed-in Phase 1–4 header uses `Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; Phase 5 uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
 - Home works logged in and logged out without fabricating personal activity.
 - Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
 - The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.
