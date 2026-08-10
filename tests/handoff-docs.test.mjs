@@ -97,6 +97,20 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
 });
 
+test("canonical handoff documents enforce compact wall-clock formatting", () => {
+  for (const document of [docs.features, docs.acceptance]) {
+    assert.match(document, /lowercase compact meridiem/);
+    assert.match(document, /`7pm`/);
+    assert.match(document, /`11:59pm`/);
+    assert.match(document, /`10–10:05am`/);
+    assert.match(document, /`7pm CT`/);
+    assert.match(document, /Game clocks, countdowns, durations, and machine timestamps are exempt/);
+  }
+  assert.match(docs.scope, /Aug 12 at\s+8am ET/);
+  assert.match(docs.scope, /Sunday 12pm, 3:05pm, 3:25pm, and 7:20pm/);
+  assert.doesNotMatch(docs.scope, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
+});
+
 test("Culture discovery reuses the universal outcome selector contract", () => {
   assert.match(docs.sharedComponents, /Culture collection\/detail outcomes render through the same `OutcomeSelectorButton` foundation/);
   assert.match(docs.features, /direct Yes quick pick/);

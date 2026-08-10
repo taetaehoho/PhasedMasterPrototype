@@ -653,19 +653,27 @@ function shortDay(day: string) {
   return day.replace(/^(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day/, (match) => match.slice(0, 3));
 }
 
-// "12:00 PM CT" → "12pm"; "3:25 PM CT" → "3:25pm". Drops a zero minute and the
-// zone for compact labels. The event header keeps the full string, where the
-// timezone is worth the space.
+// Customer-facing times use compact lowercase meridiem: 7pm, 7:05pm, 12am.
+// A timezone suffix stays available for exact deadline/detail copy; compact
+// cards call shortTime(), which intentionally removes it.
+function compactTimeCopy(value: string) {
+  return value
+    .replace(/\b(\d{1,2}):00(?=\s*[–-]\s*\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b)/gi, "$1")
+    .replace(/\b(\d{1,2}):(\d{2})\s*(AM|PM)\b/gi, (_match, hour: string, minutes: string, period: string) =>
+      `${hour}${minutes === "00" ? "" : `:${minutes}`}${period.toLowerCase()}`,
+    )
+    .replace(/\b(\d{1,2})\s+(AM|PM)\b/gi, (_match, hour: string, period: string) =>
+      `${hour}${period.toLowerCase()}`,
+    );
+}
+
 function shortTime(time: string) {
-  const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-  if (!match) return time;
-  const [, hour, minutes, period] = match;
-  return `${hour}${minutes === "00" ? "" : `:${minutes}`}${period.toLowerCase()}`;
+  return compactTimeCopy(time).replace(/\s+(?:CT|ET|MT|PT)\b$/i, "");
 }
 
 function gameScheduleLabel(day: string, time: string) {
-  // shortTime already drops a :00, which the local lowercasing this used to do
-  // did not - kickoffs on the hour read "12:00pm" here and "12pm" everywhere else.
+  // Keep the schedule label on the same compact clock contract as every other
+  // sports surface, including whole-hour kickoffs.
   const displayTime = shortTime(time);
   return isSameDayEvent(day) ? displayTime : `${shortDay(day)} • ${displayTime}`;
 }
@@ -846,8 +854,8 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
     kind: "Market",
     title: `${game.away.city} at ${game.home.city}`,
     meta: recommended
-      ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${game.time}`
-      : `${game.league} • ${shortDay(game.day)}, ${game.time}`,
+      ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
+      : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     keywords: recommended
       ? "recommended alternative game"
       : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`,
@@ -943,10 +951,10 @@ type MixedMarket = {
 };
 
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
-  { id: "search-buf-kc", kind: "Market", title: "Buffalo at Kansas City", meta: "NFL • Sunday, 7:20 PM CT", keywords: "bills chiefs buffalo kansas city nfl matchup game event", destination: "sports-kc-buf" },
-  { id: "search-sf-phi", kind: "Market", title: "San Francisco at Philadelphia", meta: "NFL • Sunday, 3:25 PM CT", keywords: "49ers eagles san francisco philadelphia nfl matchup game event", destination: "sports-sf-phi" },
-  { id: "search-okc-bos", kind: "Market", title: "Oklahoma City at Boston", meta: "NBA • Sunday, 7:30 PM CT", keywords: "thunder celtics oklahoma city boston nba matchup game event", destination: "sports-okc-bos" },
-  { id: "search-edm-col", kind: "Market", title: "Edmonton at Colorado", meta: "NHL • Saturday, 8:00 PM CT", keywords: "oilers avalanche edmonton colorado nhl hockey matchup game event", destination: "sports-edm-col" },
+  { id: "search-buf-kc", kind: "Market", title: "Buffalo at Kansas City", meta: "NFL • Sunday, 7:20pm CT", keywords: "bills chiefs buffalo kansas city nfl matchup game event", destination: "sports-kc-buf" },
+  { id: "search-sf-phi", kind: "Market", title: "San Francisco at Philadelphia", meta: "NFL • Sunday, 3:25pm CT", keywords: "49ers eagles san francisco philadelphia nfl matchup game event", destination: "sports-sf-phi" },
+  { id: "search-okc-bos", kind: "Market", title: "Oklahoma City at Boston", meta: "NBA • Sunday, 7:30pm CT", keywords: "thunder celtics oklahoma city boston nba matchup game event", destination: "sports-okc-bos" },
+  { id: "search-edm-col", kind: "Market", title: "Edmonton at Colorado", meta: "NHL • Saturday, 8pm CT", keywords: "oilers avalanche edmonton colorado nhl hockey matchup game event", destination: "sports-edm-col" },
   { id: "search-rushing-yards", kind: "Market", title: "Rushing yards", meta: "Buffalo at Kansas City • Player props", keywords: "rushing yards rush josh allen james cook 49.5 64.5 nfl stat stats discrete value player prop", destination: "sports-kc-buf" },
   { id: "search-passing-yards", kind: "Market", title: "Passing yards", meta: "Buffalo at Kansas City • Player props", keywords: "passing yards pass patrick mahomes josh allen 275.5 nfl stat stats discrete value player prop", destination: "sports-kc-buf" },
   { id: "search-btc", kind: "Market", title: "What price will Bitcoin hit in June?", meta: "Crypto • Five price targets", keywords: "bitcoin btc crypto price june", destination: "crypto-btc-targets" },
@@ -1106,7 +1114,7 @@ const CRYPTO_ASSETS = [
 ];
 
 const MIXED_MARKETS: MixedMarket[] = [
-  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20 PM CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
+  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
   { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Five price targets", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "Resolves on confirmed birth", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/baby-clothes-unsplash.jpg", imageAlt: "Baby clothes and shoes arranged on a blanket" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
@@ -1121,7 +1129,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Bitcoin",
     title: "What price will Bitcoin hit in June?",
     description: "Five price targets. Which ones will Bitcoin reach before June ends?",
-    closes: "Jun 30 • 11:59 PM CT",
+    closes: "Jun 30 • 11:59pm CT",
     volume: "$8.4M volume",
     identity: { symbol: "BTC", name: "Bitcoin", color: "#ffac00" },
     contracts: [
@@ -1145,7 +1153,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Ethereum",
     title: "Will Ethereum close above $4,000 on Friday?",
     description: "Friday’s closing price decides it.",
-    closes: "Friday • 3:00 PM CT",
+    closes: "Friday • 3pm CT",
     volume: "$1.8M volume",
     identity: { symbol: "ETH", name: "Ethereum", color: "#00c5ff" },
     contracts: [{ id: "eth-4000", label: "Ethereum above $4,000", chance: 57, yes: 1.75, no: 2.33, volume: "$1.8M" }],
@@ -1159,7 +1167,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Solana",
     title: "Will Solana trade above $200 this month?",
     description: "One month for Solana to clear $200.",
-    closes: "Jul 31 • 11:59 PM CT",
+    closes: "Jul 31 • 11:59pm CT",
     volume: "$940K volume",
     identity: { symbol: "SOL", name: "Solana", color: "#c248ff" },
     contracts: [{ id: "sol-200", label: "Solana above $200", chance: 42, yes: 2.38, no: 1.72, volume: "$940K" }],
@@ -1191,7 +1199,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "earn-clickhouse", label: "ClickHouse / Click House", chance: 66, yes: 1.52, no: 2.86, volume: "$5K" },
     ],
     rules: ["Each term resolves Yes if it is said by a Nebius Group N.V. representative, including the operator, during the next Nebius Group N.V. earnings call, including the Q&A.", "The official call video is the primary resolution source; an approved written record is used if the video cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
-    context: "Nebius has scheduled its Q2 2026 earnings call for Aug 12 at 8:00 AM ET.",
+    context: "Nebius has scheduled its Q2 2026 earnings call for Aug 12 at 8am ET.",
     resolutionSource: "Nebius investor relations",
   },
   {
@@ -1288,7 +1296,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     tag: "Politics",
     title: "Will Chicago Mayor Brandon Johnson mention public transit in his policy address?",
     description: "Track whether Mayor Johnson discusses public transit during Chicago’s scheduled city policy address.",
-    closes: "Aug 12 • 10:00 AM CT",
+    closes: "Aug 12 • 10am CT",
     closesAt: "2026-08-12T10:00:00-05:00",
     volume: "$86K volume",
     image: { src: "/assets/markets/mention-transit-unsplash.jpg", alt: "City bus traveling through downtown" },
@@ -1320,7 +1328,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     tag: "Technology",
     title: "Will a new flagship AI model launch before October?",
     description: "A product release decides it, not a preview or research announcement.",
-    closes: "Sep 30 • 11:59 PM CT",
+    closes: "Sep 30 • 11:59pm CT",
     resolvedDate: "Sep 18, 2026",
     volume: "$1.1M volume",
     image: { src: "/assets/markets/mention-tech-unsplash.jpg", alt: "Technology team collaborating around computers" },
@@ -1336,7 +1344,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     tag: "Film",
     title: "Which films will win an award?",
     description: "Eight films are chasing at least one win on ceremony night.",
-    closes: "Mar 8 • 7:00 PM CT",
+    closes: "Mar 8 • 7pm CT",
     resolvedDate: "Mar 8, 2027",
     volume: "$2.2M volume",
     image: { src: "/assets/markets/cinema-unsplash.jpg", alt: "Empty cinema with rows of red seats" },
@@ -1352,7 +1360,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     tag: "Weather",
     title: "Will Chicago set a new September heat record?",
     description: "Chicago’s September record is 101°F. Will this year beat it?",
-    closes: "Sep 30 • 11:59 PM CT",
+    closes: "Sep 30 • 11:59pm CT",
     resolvedDate: "Sep 30, 2026",
     volume: "$164K volume",
     image: { src: "/assets/markets/chicago-sun-unsplash.jpg", alt: "Chicago skyline in warm morning light" },
@@ -2088,9 +2096,9 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-btc", "NFL", "BTC • 10:00–10:05 AM window", "Up", "Bitcoin price up", 1.9),
-  s("mkt-eth-up", "market-eth", "NFL", "ETH • 10:00–10:05 AM window", "Up", "Ethereum price up", 1.85),
-  s("mkt-sol-down", "market-sol", "NFL", "SOL • 10:00–10:05 AM window", "Down", "Solana price down", 2.14),
+  s("mkt-btc-up", "market-btc", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9),
+  s("mkt-eth-up", "market-eth", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85),
+  s("mkt-sol-down", "market-sol", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
@@ -4838,7 +4846,7 @@ function SearchMatchupHeader({ game, prefix, onOpenGame }: { game: Game; prefix?
     <header className="aggregateSearchGameHeader">
       <div>
         <MatchupVisual game={game} />
-        <span><strong>{prefix}{game.away.city} at {game.home.city}</strong><small>{game.league} • {shortDay(game.day)} • {game.time} • <CoverageMeta coverage={game.coverage} /></small></span>
+        <span><strong>{prefix}{game.away.city} at {game.home.city}</strong><small>{game.league} • {shortDay(game.day)} • {compactTimeCopy(game.time)} • <CoverageMeta coverage={game.coverage} /></small></span>
       </div>
       <button type="button" onClick={() => onOpenGame(game)}>View matchup <LibraryIcon name="ArrowRight" /></button>
     </header>
@@ -5925,7 +5933,7 @@ function PickBackUpPositionCard({ state = "live", onOpen }: { state?: PickBackUp
   return (
     <button type="button" className={`pickupCard pickupCard--position pickupCard--position-${state}`} onClick={onOpen}>
       <span className="pickupCard__top"><img className="pickupAsset" src="/assets/icons/bitcoin.svg" alt="Bitcoin" /></span>
-      <span className="pickupCard__copy"><strong>BTC price up</strong><small>10:00–10:05 AM window</small></span>
+      <span className="pickupCard__copy"><strong>BTC price up</strong><small>10–10:05am window</small></span>
       <span className="positionSummary">
         <span className="positionPrediction">Your prediction<b><LibraryIcon name="ArrowUp" /> Up</b></span>
         <span className="positionPrice"><span className="positionPrice__from">$67,903</span><i aria-hidden="true">→</i><strong>{finalPrice}</strong><em className="positionPrice__delta">{delta}</em></span>
@@ -5940,7 +5948,7 @@ function PickBackUpSportsCard({ matchup, selected, onSelect, onOpen }: { matchup
   return (
     <article className="pickupCard pickupCard--recent" role="link" tabIndex={0} onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onOpen(); }} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onOpen(); } }}>
       <span className="pickupCard__top"><MatchupVisual game={matchup} /></span>
-      <span className="pickupCard__copy"><strong>Buffalo at Kansas City</strong><small className="pickupCard__meta">Sunday • 7:20 PM CT<span className="pickupWeather"><span className="pickupWeather__icon" aria-hidden="true" />72°F</span></small><small>NBC</small></span>
+      <span className="pickupCard__copy"><strong>Buffalo at Kansas City</strong><small className="pickupCard__meta">Sunday • 7:20pm CT<span className="pickupWeather"><span className="pickupWeather__icon" aria-hidden="true" />72°F</span></small><small>NBC</small></span>
       <MatchupOddsSparkline game={matchup} />
       <span className="pickupRecentPrices">
         {matchupWinners.map((selection) => <button key={selection.id} type="button" aria-pressed={selected.some((item) => item.id === selection.id)} onClick={(event) => { event.stopPropagation(); onSelect(selection); }}><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></button>)}
@@ -7048,7 +7056,7 @@ function HomeMatchupCard({ game, onOpenGame, onSelect, selected = [] }: { game: 
     <article className="homeMatchupCard" role="link" tabIndex={0} onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onOpenGame(game.id); }} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onOpenGame(game.id); } }}>
       <div className="homeMatchupCard__teams">
         <div><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record}</small></span></div>
-        <div className="homeMatchupCard__time"><strong>{game.time.replace(" CT", "")}</strong><small>{shortDay(game.day)}</small><em><CoverageMeta coverage={game.coverage} /></em></div>
+        <div className="homeMatchupCard__time"><strong>{shortTime(game.time)}</strong><small>{shortDay(game.day)}</small><em><CoverageMeta coverage={game.coverage} /></em></div>
         <div><span><strong>{game.away.city}</strong><small>{game.away.record}</small></span><TeamChip team={game.away} size="md" /></div>
       </div>
       <div className="homeMatchupCard__actions">
@@ -8210,7 +8218,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
 
         const start = Date.UTC(2026, 5, 28, 2);
         const timestamp = new Date(start + (pointIndex / (series[0].history.length - 1)) * 30 * 24 * 60 * 60 * 1000);
-        const dateLabel = timestamp.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase() + ", 2 AM";
+        const dateLabel = timestamp.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).toUpperCase() + ", 2am";
         context.font = "600 12px Inter, sans-serif";
         const dateWidth = context.measureText(dateLabel).width;
         const dateX = hoverX + dateWidth + 14 > bounds.width ? hoverX - dateWidth - 8 : hoverX + 8;
@@ -11864,9 +11872,13 @@ function cryptoWindowsForDocumentation(type: string, offset = 0): CryptoDocument
       const hour24 = Math.floor(minutes / 60) % 24;
       const minute = minutes % 60;
       const hour = hour24 % 12 || 12;
-      return `${hour}:${String(minute).padStart(2, "0")}${hour24 >= 12 ? "pm" : "am"}`;
+      return { label: `${hour}${minute === 0 ? "" : `:${String(minute).padStart(2, "0")}`}`, period: hour24 >= 12 ? "pm" : "am" };
     };
-    return `${clock(startMin)}–${clock(startMin + 5)}`;
+    const startClock = clock(startMin);
+    const endClock = clock(startMin + 5);
+    return startClock.period === endClock.period
+      ? `${startClock.label}–${endClock.label}${endClock.period}`
+      : `${startClock.label}${startClock.period}–${endClock.label}${endClock.period}`;
   };
   const windows: CryptoDocumentationWindow[] = [{ startMin: start, label: timeLabel(start), picks: { ...picks } }];
   if (multipleWindows) windows.push({ startMin: start + 5, label: timeLabel(start + 5), picks: multiAsset ? { btc: "down", eth: "up", sol: "down" } : { btc: "down" } });
@@ -12862,10 +12874,10 @@ function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: P
   const lifecycle = option.lifecycle ?? "active";
   const resolved = lifecycle === "won" || lifecycle === "lost" || lifecycle === "voided";
   const status = lifecycle === "active" ? "Active" : lifecycle === "settling" ? "Settling" : lifecycle === "voided" ? "Voided" : lifecycle === "won" ? "Won" : "Lost";
-  const title = option.composition === "multi-window" ? "BTC + ETH · 3 windows" : "BTC · 10:00–10:05";
+  const title = option.composition === "multi-window" ? "BTC + ETH · 3 windows" : "BTC · 10–10:05am";
   const rows = option.composition === "multi-window"
-    ? ["10:00–10:05 · BTC Up", "10:05–10:10 · ETH Down", "10:10–10:15 · BTC Up"]
-    : ["BTC Up · 10:00–10:05"];
+    ? ["10–10:05am · BTC Up", "10:05–10:10am · ETH Down", "10:10–10:15am · BTC Up"]
+    : ["BTC Up · 10–10:05am"];
   const message = lifecycle === "settling" ? "Reference prices are being verified. Submitted terms are locked." : lifecycle === "voided" ? "Reference price unavailable. Affected stake returned." : lifecycle === "lost" ? "Official results confirmed this entry lost." : lifecycle === "won" ? "Official results confirmed this entry won." : "Timed windows are still active.";
   return <div className={`portfolioLifecycleAudit${detail ? " portfolioLifecycleAudit--detail" : ""}${mobile && detail ? " portfolioLifecycleAudit--sheet" : ""}`}>
     {mobile && detail ? <span className="sheetHandle" aria-hidden="true" /> : null}
@@ -13054,7 +13066,7 @@ const CROSS_VERTICAL_SCENARIOS = {
     current: "Mentions",
     attempted: "Crypto",
     currentPick: { label: "AI · Yes", multiplier: 1.04 },
-    attemptedPick: { label: "BTC Up · 10:00–10:05", multiplier: 1.5 },
+    attemptedPick: { label: "BTC Up · 10–10:05am", multiplier: 1.5 },
   },
   "culture-sports": {
     current: "Culture",
@@ -13065,7 +13077,7 @@ const CROSS_VERTICAL_SCENARIOS = {
   "crypto-sports": {
     current: "Crypto",
     attempted: "Sports",
-    currentPick: { label: "BTC Up · 10:00–10:05", multiplier: 1.5 },
+    currentPick: { label: "BTC Up · 10–10:05am", multiplier: 1.5 },
     attemptedPick: { label: "49ers to win", multiplier: 1.83 },
   },
 } as const;
@@ -13269,7 +13281,7 @@ const WALLET_FUNDING_DOMAIN_COPY = {
   sports: { selection: "KC @ BUF · Chiefs", detail: "Game winner" },
   mentions: { selection: "Datadog Q2 call · AI · Yes", detail: "Mention prediction" },
   culture: { selection: "Bieber baby gender · Yes", detail: "Culture market" },
-  crypto: { selection: "10:00–10:05 · BTC Up", detail: "Price window" },
+  crypto: { selection: "10–10:05am · BTC Up", detail: "Price window" },
 } as const;
 
 function walletFundingInterruption(scenario: WalletFundingScenario, fixture: WalletFundingFixture): SlipInterruptionPresentation | undefined {

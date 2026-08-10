@@ -210,7 +210,7 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.match(detailType, /closes\?: string/);
   assert.doesNotMatch(bieber, /\bcloses:/);
   assert.match(bieber, /resolvedDate: "Dec 14, 2026"/);
-  assert.doesNotMatch(bieber, /Dec 31|11:59 PM CT/);
+  assert.doesNotMatch(bieber, /Dec 31|11:59/i);
   assert.match(collectionCard, /market\.closes && <small className="collectionCard__date">\{market\.closes\}<\/small>/);
   assert.match(header, /const metadata = market\.category === "Mention" \? mentionMetadata : marketMetadata/);
   assert.match(header, /metadata && <p className="detailDeadline">\{metadata\}<\/p>/);
@@ -1472,9 +1472,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
     assert.match(page, new RegExp(`identity: \\{ symbol: "${ticker}"`), `${ticker} earnings market missing`);
   }
   assert.match(page, /What will Nebius say during its Q2 2026 earnings call\?/);
-  // The date is the Phase 3 anchor; the time format is copy and free to change
-  // (it has already gone from "8:00 AM ET" to "8am").
-  assert.match(page, /closes: "Aug 12 • /);
+  assert.match(page, /closes: "Aug 12 • 8am"/);
 
   // Launch is one coherent shape: a company call with several word/phrase
   // outcomes. Standalone cards wait for Phase 4; count thresholds are unsupported.
@@ -2015,7 +2013,27 @@ test("sports portfolio timing uses the time without a redundant Starts prefix", 
 
   assert.match(sportsTiming, /'SF @ PHI • 3:25pm'/);
   assert.match(sportsTiming, /'BOS @ OKC • 7:30pm'/);
+  assert.match(portfolio, /TOR @ NYR • 6pm/);
   assert.doesNotMatch(sportsTiming, /Starts \d/);
+});
+
+test("customer-facing wall-clock copy uses compact lowercase meridiem", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const gameSource = sliceBetween(page, "const GAMES: Game[]", "type AvailabilityStatus");
+  const customerCopy = page.replace(gameSource, "");
+
+  assert.match(page, /closes: "Sep 30 • 11:59pm CT"/);
+  assert.match(page, /closes: "Mar 8 • 7pm CT"/);
+  assert.match(page, /meta: "NFL • Sunday, 7:20pm CT"/);
+  assert.match(page, /10–10:05am window/);
+  assert.match(page, /, 2am"/);
+  assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
+  assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9]):00(?:am|pm)\b/i);
+  assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
+  assert.match(portfolio, /Culture • Mar 8 • 7pm/);
+  assert.match(page, /compactTimeCopy\(game\.time\)/);
+  assert.match(page, /shortTime\(game\.time\)/);
 });
 
 test("sport-specific market copy stays inside the correct league taxonomy", async () => {
