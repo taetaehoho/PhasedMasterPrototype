@@ -69,7 +69,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its resolved card and detail may show the factual confirmation/settlement date after the outcome exists.
 - The awards entry preserves every selected film and its Yes/No side. Multiple selections are valid because each film resolves independently.
 - Open Culture details report selected Yes/No predictions without earnings-call listening language. Resolved details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
-- Culture review uses Open → Resolved for these fixtures in Phase 11 and every later cumulative phase. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
+- Culture review uses Open → Resolved for these fixtures in Phase 4 and every later cumulative phase. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
 
 ### Contest entries
 

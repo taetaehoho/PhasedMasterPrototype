@@ -40,6 +40,33 @@ function sliceTopLevelFunction(source, name) {
   return source.slice(startIndex, nextFunctionIndex > startIndex ? nextFunctionIndex : source.length);
 }
 
+test("demo phase catalog preserves the canonical cumulative order", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const catalog = sliceBetween(page, "const DEMO_PHASES", "function readComponentReviewLocation");
+  const actual = [...catalog.matchAll(/\{ id: (\d+), name: "([^"]+)"/g)]
+    .map(([, id, name]) => [Number(id), name]);
+
+  assert.deepEqual(actual, [
+    [0, "Universal foundations"],
+    [1, "Contest lobby UI refresh (denser UI)"],
+    [2, "Referral invite count sidepanel card"],
+    [3, "Earnings mentions"],
+    [4, "Novel and culture markets"],
+    [5, "NFL market launch • Sep 9"],
+    [6, "Home Lobby"],
+    [7, "Market lobby + Recent winners section"],
+    [8, "Settings UI refresh (Can pick up whenever)"],
+    [9, "NHL market launch • Sep 29"],
+    [10, "Following profiles and community picks (social)"],
+    [11, "NBA market launch • Oct 20 projected"],
+    [12, "Search foundation"],
+    [13, "Advanced search"],
+    [14, "Popular players"],
+    [15, "Pick Back Up (Personalized home section)"],
+    [16, "Final"],
+  ]);
+});
+
 test("Mention slip specimen uses a phrase outcome, not a count threshold", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -225,7 +252,7 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
 });
 
-test("Phase 11 Novel and Culture markets expose a complete resolved event state", async () => {
+test("Phase 4 Novel and Culture markets expose a complete resolved event state", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
@@ -235,8 +262,8 @@ test("Phase 11 Novel and Culture markets expose a complete resolved event state"
   const lifecycleHandler = sliceBetween(page, "const selectMoreDemoMarketState", "const removeTradeSelection");
 
   assert.match(page, /useState<MoreDemoMarketState>\("scheduled"\)/);
-  assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 11[\s\S]*?lifecycle: moreLifecycle/);
-  assert.match(controls, /phase >= 11 && showMoreMarketState/);
+  assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 4[\s\S]*?lifecycle: moreLifecycle/);
+  assert.match(controls, /phase >= 4 && showMoreMarketState/);
   assert.match(controls, /state === "scheduled" \? "Open" : "Resolved"/);
   assert.match(header, /const marketStatusLabel = lifecycle === "scheduled" \? "Open"/);
   assert.match(header, /market\.category !== "Mention" && market\.lifecycle && !isResolvedMarket[\s\S]*?\{marketStatusLabel\}/, "the explicit Open label should persist in every cumulative phase after Culture launches");
@@ -320,7 +347,7 @@ test("Mention details omit Market context", async () => {
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
   const index = await readFile(new URL("../docs/handoff/component-index.md", import.meta.url), "utf8");
   const panel = sliceBetween(page, "function MarketInfoPanel", "function RelatedMarketRow");
-  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 9 ? <>");
+  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
 
   assert.match(panel, /const showMarketContext = market\.category !== "Mention"/);
   assert.match(panel, /showMarketContext && <div className="rulesTabs"/);
@@ -1024,21 +1051,21 @@ test("keeps every phase component page wired to in-context renderers", async () 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
 
-  for (const phase of [1, 2, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15]) {
+  for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15]) {
     assert.match(specimen, new RegExp(`phase === ${phase} \\?`), `Phase ${phase} must own an explicit component branch`);
   }
-  assert.match(specimen, /phase === 4 \? nflComponents/);
-  assert.match(specimen, /\[8, 10\]\.includes\(phase\) \? leagueDeltaComponents/, "NHL and NBA must use a delta-only component contract");
+  assert.match(specimen, /phase === 5 \? nflComponents/);
+  assert.match(specimen, /\[9, 11\]\.includes\(phase\) \? leagueDeltaComponents/, "NHL and NBA must use a delta-only component contract");
 
-  const phaseThree = sliceBetween(specimen, ": phase === 3 ? <>", ": phase === 9 ? <>");
-  const phaseSeven = sliceBetween(specimen, ": phase === 7 ? <>", ": phase === 3 ? <>");
+  const phaseThree = sliceBetween(specimen, ": phase === 3 ? <>", ": phase === 10 ? <>");
+  const phaseEight = sliceBetween(specimen, ": phase === 8 ? <>", ": phase === 3 ? <>");
   const phaseFourteen = sliceBetween(specimen, ": phase === 14 ? <>", ": phase === 15 ? <>");
   const phaseFifteen = sliceBetween(specimen, ": phase === 15 ? <>", ": null;");
   for (const renderer of ["PhaseMarketCardSpecimen", "PhaseMarketHeaderSpecimen", "PhaseMentionLiveAudioSpecimen", "PhaseMarketChartSpecimen", "PhaseMarketContractRowSpecimen", "PhaseMarketInfoSpecimen", "PhaseRelatedMarketSpecimen", "PhaseSlipSpecimen", "EarningsPortfolioCardsSpecimen", "EarningsPortfolioDetailSpecimen"]) {
     assert.match(phaseThree, new RegExp(`<${renderer}\\b`), `Phase 3 must render ${renderer}`);
   }
   for (const renderer of ["PhaseSettingsProfileSpecimen", "PhaseSettingsConnectedAccountSpecimen", "PhaseSettingsNotificationSpecimen", "PhaseSettingsAccountFieldSpecimen", "PhaseSettingsHandleDialogSpecimen"]) {
-    assert.match(phaseSeven, new RegExp(`<${renderer}\\b`), `Phase 7 must render ${renderer}`);
+    assert.match(phaseEight, new RegExp(`<${renderer}\\b`), `Phase 8 must render ${renderer}`);
   }
   for (const renderer of ["SportsPopularPlayersSpecimen", "SportsHotStreaksSpecimen"]) {
     assert.match(phaseFourteen, new RegExp(`<${renderer}\\b`), `Phase 14 must render ${renderer}`);
@@ -1082,16 +1109,16 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(appShell, /<GlobalSearchEmptyState\b/);
   assert.doesNotMatch(appShell, /<div className="globalSearchField"/, "The app shell must not maintain a second search-field implementation");
 
-  const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 5 ? <>");
+  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 6 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
   const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
   const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
-  assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
-  assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
-  assert.match(phaseSix, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen key=\{winnerCategoryReview\.key\} category=\{winnerCategoryReview\.key\}/);
-  assert.doesNotMatch(phaseSix, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
+  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen key=\{winnerCategoryReview\.key\} category=\{winnerCategoryReview\.key\}/);
+  assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
   assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
   assert.match(winnerSpecimens, /result: "BTC price up"/);
   assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
@@ -1101,6 +1128,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /cryptoActivityWindows\("a3"\)/);
   assert.doesNotMatch(winnerSpecimens, /Bitcoin above|crypto-btc-targets/, "Crypto winner fixtures must not be translated into price-target markets");
   assert.match(winnerSpecimens, /category === "mentions"/);
+  assert.match(winnerSpecimens, /\{ key: "culture", label: "Culture" \}/);
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
@@ -1111,10 +1139,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /aria-label="Winner market type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
   assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
-  assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
+  assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
-  assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER\]/, "The in-context row must include Sports, Mentions, and Crypto fixtures");
+  assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
+  assert.match(recentSportsWins, /\.slice\(0, mixedCategories \? 4 : 3\)/, "The mixed Recent winners row must preserve one card for each launched market family");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
@@ -1229,23 +1258,23 @@ test("component specimen hosts preserve their in-context widths", async () => {
 test("Recent-winners component tabs isolate the same discovery and winner molecules used in context", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const preview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
-  const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 5 ? <>");
+  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 6 ? <>");
 
   assert.match(preview, /featuredPrebuilt === undefined \? PREBUILTS\[league\]\?\.\[0\] : featuredPrebuilt/);
   assert.match(preview, /homeSportsGrid--no-parlay/);
   assert.match(preview, /homeSportsGrid--single-matchup/);
   assert.match(preview, /homeMatchupRail--single/);
-  assert.match(phaseSix, /<PhaseHomeMatchupSpecimen\b/);
-  assert.match(phaseSix, /<PhaseWinnerCardSpecimen\b/);
-  assert.doesNotMatch(phaseSix, /<SportsLeaguePreview\b/, "Components must not recreate the assembled league section");
+  assert.match(phaseSeven, /<PhaseHomeMatchupSpecimen\b/);
+  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen\b/);
+  assert.doesNotMatch(phaseSeven, /<SportsLeaguePreview\b/, "Components must not recreate the assembled league section");
 });
 
 test("Home component tabs isolate the shared feature molecules", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const phaseFive = sliceBetween(page, ": phase === 5 ? <>", ": phase === 7 ? <>");
+  const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 8 ? <>");
 
-  for (const renderer of ["PhaseContestFeaturedSpecimen", "HomeDepositOffer", "HomeReferralBanner", "PhaseHomeLeaderboardSpecimen"]) assert.match(phaseFive, new RegExp(`<${renderer}\\b`));
-  assert.doesNotMatch(phaseFive, /<HomeOverview\b/, "The component page must not show the assembled Home page");
+  for (const renderer of ["PhaseContestFeaturedSpecimen", "HomeDepositOffer", "HomeReferralBanner", "PhaseHomeLeaderboardSpecimen"]) assert.match(phaseSix, new RegExp(`<${renderer}\\b`));
+  assert.doesNotMatch(phaseSix, /<HomeOverview\b/, "The component page must not show the assembled Home page");
 });
 
 test("Home leaderboard preserves both contest conditions in one responsive tabbed module", async () => {
@@ -1263,15 +1292,15 @@ test("Home leaderboard preserves both contest conditions in one responsive tabbe
 test("Settings components are catalogued individually and assembled by the page", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const settingsPage = sliceBetween(page, "function SettingsPage", "// Account side panel");
-  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 3 ? <>");
+  const phaseEight = sliceBetween(page, ": phase === 8 ? <>", ": phase === 3 ? <>");
   const sharedSettingsComponents = ["SettingsProfileCard", "SettingsNotificationRow", "SettingsAnonymousModeRow", "SettingsAccountField"];
 
   for (const component of sharedSettingsComponents) {
     assert.match(settingsPage, new RegExp(`<${component}\\b`), `SettingsPage must assemble ${component}`);
   }
-  assert.doesNotMatch(phaseSeven, /<SettingsPage\b/, "The Settings component page must not recreate the full destination");
+  assert.doesNotMatch(phaseEight, /<SettingsPage\b/, "The Settings component page must not recreate the full destination");
   for (const label of ["Profile editor", "Connected account row", "Notification preference row", "Read-only account field", "Copyable account field", "Change-handle dialog"]) {
-    assert.match(phaseSeven, new RegExp(label));
+    assert.match(phaseEight, new RegExp(label));
   }
 
   const profileSpecimen = sliceBetween(page, "function PhaseSettingsProfileSpecimen", "function PhaseSettingsConnectedAccountSpecimen");
@@ -1284,12 +1313,12 @@ test("Settings components are catalogued individually and assembled by the page"
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 9 ? <>");
-  const phaseEleven = sliceBetween(page, ": phase === 11 ? <>", ": phase === 12 ? <>");
+  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
+  const phaseFour = sliceBetween(page, ": phase === 4 ? <>", ": phase === 12 ? <>");
   const collection = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");
 
-  for (const branch of [phaseThree, phaseEleven]) {
+  for (const branch of [phaseThree, phaseFour]) {
     assert.doesNotMatch(branch, /<MarketCollectionLobby\b|<GenericMarketDetail\b/, "Component phases must not render full market destinations");
     for (const component of branch === phaseThree ? ["PhaseMarketCardSpecimen", "PhaseMarketHeaderSpecimen", "PhaseMarketChartSpecimen", "PhaseMarketContractRowSpecimen", "PhaseMarketInfoSpecimen", "PhaseRelatedMarketSpecimen", "PhaseSlipSpecimen"] : ["PhaseMarketCardSpecimen"]) {
       assert.match(branch, new RegExp(`<${component}\\b`));
@@ -1337,8 +1366,9 @@ test("the component index matches the built specimen lists", async () => {
   const codeCards = {
     1: cardTitles(sliceBetween(page, "phase === 1 ? <>", "</>")),
     2: cardTitles(sliceBetween(page, "phase === 2 ? <>", "</>")),
-    3: cardTitles(sliceBetween(page, ": phase === 3 ? <>", ": phase === 9 ? <>")),
-    4: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
+    3: cardTitles(sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>")),
+    4: cardTitles(sliceBetween(page, ": phase === 4 ? <>", ": phase === 12 ? <>")),
+    5: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
   };
 
   for (const [phase, cards] of Object.entries(codeCards)) {
@@ -1346,9 +1376,9 @@ test("the component index matches the built specimen lists", async () => {
     assert.deepEqual(rows, cards, `Phase ${phase} component-index rows must match the cards the Components tab renders`);
   }
 
-  // Every specimen wrapper the index names for phases 0-4 has to be real.
-  const cited = [...index.matchAll(/^\| [0-4] \| [^|]+\| `([A-Za-z]+)`/gm)].map((match) => match[1]);
-  assert.ok(cited.length > 10, "expected the index to cite specimen symbols for phases 0-4");
+  // Every specimen wrapper the index names for phases 0-5 has to be real.
+  const cited = [...index.matchAll(/^\| [0-5] \| [^|]+\| `([A-Za-z]+)`/gm)].map((match) => match[1]);
+  assert.ok(cited.length > 10, "expected the index to cite specimen symbols for phases 0-5");
   for (const symbol of new Set(cited)) {
     assert.match(page, new RegExp(`function ${symbol}\\b|const ${symbol}\\b`), `${symbol} is cited by component-index.md but does not exist`);
   }
@@ -1357,7 +1387,7 @@ test("the component index matches the built specimen lists", async () => {
 test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle only", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 9 ? <>");
+  const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
 
   // A slate, not a single call: the lobby is a heading above one card without it.
   for (const ticker of ["NBIS", "DDOG", "CEG", "COP", "PH"]) {
@@ -1369,7 +1399,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /closes: "Aug 12 • /);
 
   // Launch is one coherent shape: a company call with several word/phrase
-  // outcomes. Count thresholds and standalone cards wait for Phase 11.
+  // outcomes. Count thresholds and standalone cards wait for Phase 4.
   assert.match(page, /id: "earnings-datadog-terms"/);
   assert.doesNotMatch(phaseThree, /Single-term mention card|Binary odds chart|variant="single"/);
   assert.match(phaseThree, /Earnings market card/);
@@ -1385,7 +1415,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /MARKET_HEADER_LIFECYCLES\[section\]\.map/, "the header specimen must use its category-specific lifecycle set");
   for (const id of ["earnings-conoco-buyback", "earnings-parker-tariff"]) {
     const market = sliceBetween(page, `id: "${id}"`, "resolutionSource");
-    assert.match(market, /minPhase: 11/, `${id} must wait for the wider Mention taxonomy`);
+    assert.match(market, /minPhase: 4/, `${id} must wait for the wider Mention taxonomy`);
   }
   assert.match(portfolio, /data-panel="ulta"[^>]*data-min-phase="3"/);
   assert.match(portfolio, /data-panel="ulta-won"[^>]*data-min-phase="3"/);
@@ -1394,14 +1424,14 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(portfolio, /'ulta-won':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-lost':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-void':\{ kind:'resolved'/);
-  assert.match(page, /\[3, 4, 7, 8, 10, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
+  assert.match(page, /\[3, 4, 5, 8, 9, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
 
   // The wider mention category is deferred, and the gate is honoured everywhere
   // a market can be reached - related markets was the site filtering on category alone.
   const fedMarket = sliceBetween(page, 'id: "mention-fed-inflation",\n    category: "Mention"', "resolutionSource");
-  assert.match(fedMarket, /minPhase: 11/);
+  assert.match(fedMarket, /minPhase: 4/);
   const mayorMarket = sliceBetween(page, 'id: "mention-mayor-transit"', "resolutionSource");
-  assert.match(mayorMarket, /minPhase: 11/);
+  assert.match(mayorMarket, /minPhase: 4/);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
   assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
@@ -1435,7 +1465,7 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
 });
 
-test("Phase 5 uses documented earnings Mention cards beside the chart and places overflow below winners", async () => {
+test("Phase 6 uses documented earnings Mention cards beside the chart and places overflow below winners", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
@@ -1472,8 +1502,8 @@ test("the expanded Markets header separates its subcategories from primary desti
   assert.match(page, /const usesInlineMarketNav = demoPhase >= 3 && demoPhase <= 11;/, "the one-line Markets nav should remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
-  assert.match(desktopNav, />\{demoPhase >= 8 \? "Sports" : "NFL"\}<\/button>/, "the multi-league phases should use the Sports category label");
-  assert.match(desktopNav, /\{demoPhase >= 11 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Misc<\/button>\}/, "Phase 11 should keep Misc in the one-line Markets group");
+  assert.match(desktopNav, /\{demoPhase >= 5 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 5 and use the category label once NHL launches");
+  assert.match(desktopNav, /\{demoPhase >= 4 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Misc<\/button>\}/, "Phase 4 should add Misc to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
@@ -1481,33 +1511,33 @@ test("the expanded Markets header separates its subcategories from primary desti
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");
 });
 
-test("Phase 11 labels the miscellaneous lobby and its return breadcrumb appropriately", async () => {
+test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropriately", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const collection = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
   const footer = page.slice(page.indexOf("function LobbyFooter"));
 
-  assert.match(page, /\["more", "Misc", 11\]/, "the responsive Markets navigation should use Misc");
+  assert.match(page, /\["more", "Misc", 4\]/, "the responsive Markets navigation should use Misc");
   assert.match(page, /marketSection === "more" \? "Misc markets"/, "the page-level accessible heading should use Misc");
   assert.match(collection, /title=\{isMentions \? "Mentions" : "Misc markets"\}/);
   assert.match(collection, /isMentions \? "Mention" : "Misc"/);
   assert.match(detail, /market\.category === "More" \? "more"/, "the breadcrumb should use the natural Back to more markets label");
-  assert.match(footer, /\{ label: "Misc", minPhase: 11, action: \(\) => onMarketSection\("more"\) \}/);
+  assert.match(footer, /\{ label: "Misc", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}/);
   assert.doesNotMatch(collection, /"More markets"/);
   assert.doesNotMatch(footer, /"Culture & more"/);
 });
 
-test("portfolio visitor profiles and Phase 9 share the same follow control", async () => {
+test("portfolio visitor profiles and Phase 10 share the same follow control", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
-  const phaseNine = sliceBetween(page, ": phase === 9 ? <>", ": phase === 11 ? <>");
+  const phaseTen = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "const REACTION_EMOJI");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
-  assert.match(phaseNine, /<PhasePortfolioFollowSpecimen\b/);
-  assert.doesNotMatch(phaseNine, /<RecentWinners\b|<PhaseRecentWinnersSpecimen\b/, "The Social component page must not recreate the Recent winners section");
+  assert.match(phaseTen, /<PhasePortfolioFollowSpecimen\b/);
+  assert.doesNotMatch(phaseTen, /<RecentWinners\b|<PhaseRecentWinnersSpecimen\b/, "The Social component page must not recreate the Recent winners section");
   assert.match(profileBar, /<FollowButton\b/);
-  assert.match(phaseNine, /Portfolio profile follow control/);
+  assert.match(phaseTen, /Portfolio profile follow control/);
 });
 
 test("Community components use shared cards and expose disclosure, copied, reaction, and empty states", async () => {
@@ -1517,7 +1547,7 @@ test("Community components use shared cards and expose disclosure, copied, react
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
   const followButton = sliceBetween(page, "function FollowButton", "function PortfolioProfileFollowBar");
   const specimens = sliceBetween(page, "function PhaseCommunityPickCardSpecimen", "function PhasePortfolioFollowSpecimen");
-  const phaseNine = sliceBetween(page, ": phase === 9 ? <>", ": phase === 11 ? <>");
+  const phaseTen = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
 
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /<CommunityFeedEmpty\b/);
@@ -1550,8 +1580,8 @@ test("Community components use shared cards and expose disclosure, copied, react
   }
   assert.match(specimens, /const \[following, setFollowing\] = useState\(false\);/);
   assert.match(specimens, /<CommunityPickCard[^>]*following=\{following\}[^>]*onToggleFollow=\{\(\) => setFollowing/);
-  assert.match(phaseNine, /<PhaseCommunityEmptySpecimen\b/);
-  assert.doesNotMatch(phaseNine, /<PhaseCommunityPicksSpecimen\b|<TailFadeFeed\b/, "The component page must not recreate the full feed");
+  assert.match(phaseTen, /<PhaseCommunityEmptySpecimen\b/);
+  assert.doesNotMatch(phaseTen, /<PhaseCommunityPicksSpecimen\b|<TailFadeFeed\b/, "The component page must not recreate the full feed");
 });
 
 test("phase 1 exposes Featured contest card variants through one shared specimen", async () => {
@@ -1629,13 +1659,13 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(slip, /setStake\(next === "zero-stake" \? 0 : 10\)/);
 });
 
-test("Phase 4 portfolio documentation covers market entries, not contests", async () => {
+test("Phase 5 portfolio documentation covers market entries, not contests", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolioStates = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
-  const phaseFour = sliceBetween(page, "const nflComponents =", "const leagueName =");
+  const phaseFive = sliceBetween(page, "const nflComponents =", "const leagueName =");
 
   assert.doesNotMatch(portfolioStates, /key: "contest"/);
-  assert.doesNotMatch(phaseFour, /scheduled roster contests|multi-entry contests/);
+  assert.doesNotMatch(phaseFive, /scheduled roster contests|multi-entry contests/);
 });
 
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
@@ -1876,13 +1906,13 @@ test("sport-specific market copy stays inside the correct league taxonomy", asyn
 test("Portfolio positions unlock in the phase that introduces their market", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const expectedGates = new Map([
-    ["nba-total-single", 10],
-    ["nhl-spread-single", 8],
-    ["nvidia-ai-mention-single", 11],
-    ["ai-launch-no-single", 11],
+    ["nba-total-single", 11],
+    ["nhl-spread-single", 9],
+    ["nvidia-ai-mention-single", 4],
+    ["ai-launch-no-single", 4],
     ["ulta", 3],
     ["ulta-won", 3],
-    ["sgp-bos-okc-won", 10],
+    ["sgp-bos-okc-won", 11],
   ]);
 
   for (const [panel, phase] of expectedGates) {
@@ -2151,7 +2181,7 @@ test("portfolio profile identity opens Settings in both embedded and standalone 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
   assert.match(portfolio, /<button class="profile profile-settings-link" type="button" onclick="openSettingsPage\(\)" aria-label="Open settings">/);
-  assert.match(portfolio, /function openSettingsPage\(\)\{[\s\S]*?type:'portfolio-open-settings'[\s\S]*?window\.location\.assign\('\/\?phase=7'\)/);
+  assert.match(portfolio, /function openSettingsPage\(\)\{[\s\S]*?type:'portfolio-open-settings'[\s\S]*?window\.location\.assign\('\/\?phase=8'\)/);
   assert.match(page, /data\?\.type === "portfolio-open-settings"[\s\S]*?setActivePage\("Settings"\)/);
 });
 
@@ -2605,7 +2635,7 @@ test("shipping Portfolio includes four Culture card-and-panel fixtures with neut
   const cultureFixtures = [activeBinaryCard, activeAwardsCard, resolvedBinaryCard, resolvedAwardsCard, activeBinaryPanel, activeAwardsPanel, resolvedBinaryPanel, resolvedAwardsPanel].join("\n");
 
   for (const panel of ["culture-bieber-active", "culture-awards-active", "culture-bieber-won", "culture-awards-won"]) {
-    assert.match(portfolio, new RegExp(`data-panel="${panel}"[^>]*data-min-phase="11"`), `${panel} must ship in the Phase 11 Portfolio feed`);
+    assert.match(portfolio, new RegExp(`data-panel="${panel}"[^>]*data-min-phase="4"`), `${panel} must ship in the Phase 4 Portfolio feed`);
     assert.match(portfolio, new RegExp(`'${panel}':\\{ kind:'(?:active|resolved)'`), `${panel} must have a shipping Portfolio detail panel`);
   }
   assert.match(activeBinaryPanel, /Awaiting official confirmation/);

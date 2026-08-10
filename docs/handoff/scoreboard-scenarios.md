@@ -1,6 +1,6 @@
 # NHL and NBA scoreboard scenario contract
 
-This is the canonical acceptance contract for the NHL and NBA scoreboard extensions. Phase 8 and Phase 10 reuse one sports scoreboard foundation, but they do not reuse football-only possession art, down-and-distance copy, field position, or timeout bars.
+This is the canonical acceptance contract for the NHL and NBA scoreboard extensions. Phase 9 and Phase 11 reuse one sports scoreboard foundation, but they do not reuse football-only possession art, down-and-distance copy, field position, or timeout bars.
 
 ## Shared anatomy
 

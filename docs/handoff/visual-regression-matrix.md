@@ -71,14 +71,14 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
 - Restore canonical `portfolioSportsPicks` and `portfolioMentionsPicks` links at their range endpoints, restore one legacy `comboSize` Sports link, and reject/normalize zero or out-of-range values without ever rendering a zero-pick Portfolio entry.
 
-### Recent Winners — Phase 6
+### Recent Winners — Phase 7
 
-- Capture component 1 Combo winner card, component 2 Single winner card, and component 3 Winner detail modal at `winnerCategory=sports|mentions|crypto`. The category control is a subfilter row; no category may appear as a fifth or later component tab.
+- Capture component 1 Combo winner card, component 2 Single winner card, and component 3 Winner detail modal at `winnerCategory=sports|mentions|crypto|culture`. The category control is a subfilter row; no category may appear as a fifth or later component tab.
 - Crypto card and modal captures retain each asset, Up/Down direction, and time range. Reject generic price-target copy or the full trade-window panel nested inside a winner card.
 - The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
 - Desktop 1440px, responsive 768px, and mobile 390px captures show the Sports identity/market/selected-line/result anatomy. The nine-leg list scrolls inside the modal, every leg is reachable, and the page behind the scrim does not scroll.
 - Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
-- All-Markets and Home in-context captures contain a representative Sports, Mentions, and Crypto mix, while a league-specific lobby remains scoped to its launched league.
+- All-Markets and Home in-context captures contain a representative Sports, Mentions, Crypto, and Culture mix, while a league-specific lobby remains scoped to its launched league.
 
 ### Scoreboards and live surfaces
 

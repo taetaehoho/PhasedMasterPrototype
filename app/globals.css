@@ -10438,6 +10438,9 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+.winnersGrid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 .winnerCard {
   min-width: 0;
   padding: 16px;
@@ -10718,6 +10721,10 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .portfolioFrame--withBar { height: auto; flex: 1; }
+
+@media (max-width: 1200px) {
+  .winnersGrid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 720px) {
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }

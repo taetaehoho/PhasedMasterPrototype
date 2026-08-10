@@ -34,7 +34,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 
 ## Baseline assumptions
 
-- Contests is the current default landing page. Home does not exist in the baseline product and launches as Home Lobby in Phase 5.
+- Contests is the current default landing page. Home does not exist in the baseline product and launches as Home Lobby in Phase 6.
 - The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
@@ -42,9 +42,9 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
 - Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live audio, and Portfolio lifecycle support.
-- NFL launches in Phase 4 as a complete Markets vertical slice: visible top-level NFL discovery, NFL event routes, NFL slip support, and NFL Portfolio lifecycle support. The parent Sports filter appears with NHL in Phase 8, when the hierarchy has more than one supported league; NBA follows in Phase 10 using the same complete-slice contract. The wider mention category, plus novel and culture markets, launch in Phase 11.
+- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. NFL follows in Phase 5 as a complete Markets vertical slice: visible top-level NFL discovery, NFL event routes, NFL slip support, and NFL Portfolio lifecycle support. The parent Sports filter appears with NHL in Phase 9, when the hierarchy has more than one supported league; NBA follows in Phase 11 using the same complete-slice contract.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
-- Settings is shown at Phase 7 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
+- Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
 - Phase 14 introduces two companion player-prop sections on Home and the Markets lobby: Popular players contains the six highest-action open lines, and On a hot streak contains qualifying 4-of-last-5 form. Pick Back Up is the personalized Home section that follows in Phase 15.
 
 ## Required feature-spec format
