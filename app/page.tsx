@@ -8336,7 +8336,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -12320,12 +12320,12 @@ const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
   { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL spread · Push", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
   { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL puck line · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NHL · Pregame", note: "Uses the shared entry contract with hockey-specific puck-line, score, and status context." },
 
-  { key: "nfl-total-pregame", specimen: "sf-total-under", label: "NFL total · Pregame", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Pregame", note: "The scheduled total keeps its Over/Under side, line, matchup, and potential payout visible." },
-  { key: "nfl-total-live", specimen: "kc-total-single", label: "NFL total · Live", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Live", note: "A live total may show numeric score progress while the final Over/Under result remains unsettled." },
-  { key: "nfl-total-won", specimen: "min-total-won", label: "NFL total · Won", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Won", note: "The settled total pairs the official final score with the winning Over selection and return." },
-  { key: "nba-single", specimen: "nba-total-single", label: "NBA total · Pregame", groupKey: "total", groupLabel: "Total", choiceLabel: "NBA · Pregame", note: "Uses the shared entry contract with basketball scoring and period context." },
+  { key: "nfl-total-pregame", specimen: "sf-total-under", label: "NFL total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Pregame", note: "The scheduled total keeps its Over/Under side, line, matchup, and potential payout visible." },
+  { key: "nfl-total-live", specimen: "kc-total-single", label: "NFL total · Live", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Live", note: "A live total may show numeric score progress while the final Over/Under result remains unsettled." },
+  { key: "nfl-total-won", specimen: "min-total-won", label: "NFL total · Won", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Won", note: "The settled total pairs the official final score with the winning Over selection and return." },
+  { key: "nba-single", specimen: "nba-total-single", label: "NBA total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NBA · Pregame", note: "Uses the shared entry contract with basketball scoring and period context." },
 
-  { key: "nfl-game-prop-pregame", specimen: "first-half-total-pre", label: "NFL game prop · Pregame", groupKey: "game-prop", groupLabel: "Game props", choiceLabel: "First-half total", note: "An event-level prop stays distinct from the full-game total and settles from first-half scoring evidence." },
+  { key: "nfl-game-prop-pregame", specimen: "first-half-total-pre", label: "NFL game prop · Pregame", groupKey: "game-prop", groupLabel: "Game props", choiceLabel: "First-half total · Pregame", note: "An event-level prop stays distinct from the full-game total and settles from first-half scoring evidence." },
 
   { key: "nfl-prop-pregame", specimen: "phi-atd-pre", label: "NFL player prop · Pregame", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Pregame", note: "A scheduled anytime-touchdown selection shows the player, matchup, and potential payout without a progress treatment." },
   { key: "nfl-prop-live-atd", specimen: "kelce-atd-single", label: "NFL player prop · Live touchdown", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Live", note: "The touchdown prop stays live until the player scores or the market can no longer win." },
@@ -12408,8 +12408,8 @@ const PORTFOLIO_SCENARIO_AUDIT = [
   { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", responsive: "Reflowed card → sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
 ] as const;
 
-function PortfolioAuditButtonGroup({ label, options, value, onChange }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void }) {
-  return <fieldset className="portfolioAuditPicker__group"><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
+function PortfolioAuditButtonGroup({ label, options, value, onChange, descriptionId }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void; descriptionId?: string }) {
+  return <fieldset className="portfolioAuditPicker__group" aria-describedby={descriptionId}><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
 }
 
 function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value, onChange }: { label: string; groupLegend: string; choiceLegend: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
@@ -12422,16 +12422,22 @@ function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value
     return result;
   }, []);
   const activeGroup = groups.find((group) => group.key === (value.groupKey ?? "all")) ?? groups[0];
-  return <div className="portfolioAuditPicker" aria-label={label} aria-describedby={noteId}>
+  return <div className="portfolioAuditPicker" role="group" aria-label={label}>
     <span className="portfolioAuditPicker__label">{label}</span>
     {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
-    <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} />
+    <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId={noteId} />
     <p className="portfolioAuditPicker__note" id={noteId}>{value.note}</p>
   </div>;
 }
 
 function SportsPortfolioAuditPicker({ options, value, onChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
   const entryTypeFor = (option: PortfolioAuditOption) => option.groupKey === "combo" ? "combo" : option.groupKey === "operations" ? "operations" : "single";
+  const scenarioStageFor = (option: PortfolioAuditOption) => {
+    const text = `${option.choiceLabel ?? ""} ${option.label}`.toLowerCase();
+    return ["pregame", "live", "won", "lost", "push", "void", "pending", "resolved"].find((stage) => text.includes(stage)) ?? null;
+  };
+  const currentStage = scenarioStageFor(value);
+  const preferredOption = (candidates: PortfolioAuditOption[]) => candidates.find((option) => currentStage && scenarioStageFor(option) === currentStage) ?? candidates[0];
   const entryTypes = [
     { key: "single", label: "Single" },
     { key: "combo", label: "Combo" },
@@ -12447,11 +12453,11 @@ function SportsPortfolioAuditPicker({ options, value, onChange }: { options: Por
   }, []);
   const activeSingleGroup = singleGroups.find((group) => group.key === value.groupKey) ?? singleGroups[0];
   const activeOptions = entryType === "single" ? activeSingleGroup.options : options.filter((option) => entryTypeFor(option) === entryType);
-  return <div className="portfolioAuditPicker portfolioAuditPicker--sports" aria-label="Sports scenario" aria-describedby="portfolio-sports-scenario-note">
+  return <div className="portfolioAuditPicker portfolioAuditPicker--sports" role="group" aria-label="Sports scenario">
     <span className="portfolioAuditPicker__label">Sports scenario</span>
-    <PortfolioAuditButtonGroup label="Entry type" options={entryTypes.map((item) => ({ ...item, option: options.find((option) => entryTypeFor(option) === item.key) ?? options[0] }))} value={entryType} onChange={onChange} />
-    {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
-    <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} />
+    <PortfolioAuditButtonGroup label="Scenario family" options={entryTypes.map((item) => { const candidates = options.filter((option) => entryTypeFor(option) === item.key); return { ...item, option: preferredOption(candidates) }; })} value={entryType} onChange={onChange} />
+    {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: preferredOption(group.options) }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
+    <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId="portfolio-sports-scenario-note" />
     <p className="portfolioAuditPicker__note" id="portfolio-sports-scenario-note">{value.note}</p>
   </div>;
 }
@@ -12461,11 +12467,11 @@ function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAudi
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
   </div>;
 }
@@ -12513,7 +12519,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   }[domain.key];
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
-    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
+    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
@@ -12523,8 +12529,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
         <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} />
       </div>
     </section>
-    <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>01</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>The 1200px product viewport keeps concise cards and a 480px right sidepanel. Detail preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Responsive · 768px</strong><p>The real 768px product viewport exercises card, metric, and control reflow while detail remains a 480px right sidepanel. It does not add the phone-only handle, safe-area sheet, or hidden neighbour controls.</p></article><article><strong>Mobile · 390px</strong><p>Cards stack at full width. Detail opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipAuditSummary slipAuditSummary--five"><div><strong>{PORTFOLIO_AUDIT_SPORTS.length}</strong><span>sports</span></div><div><strong>{PORTFOLIO_AUDIT_MENTIONS.length}</strong><span>Mentions</span></div><div><strong>{PORTFOLIO_AUDIT_CRYPTO.length}</strong><span>Crypto</span></div><div><strong>{PORTFOLIO_AUDIT_CULTURE.length}</strong><span>Culture</span></div><div><strong>{PORTFOLIO_AUDIT_CONTESTS.length}</strong><span>contests</span></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
@@ -12909,7 +12914,7 @@ function WalletFundingScenarioSpecimen({ initialScenario = "credits-available", 
 
 const SLIP_ACCESSIBILITY_AUDIT = [
   { surface: "Live entry progress", announcement: "Announce meaningful state changes once; do not announce every simulated tick.", keyboard: "No focus movement for passive updates.", motion: "No pulsing marker in settled states; throttle live motion." },
-  { surface: "Live transcript", announcement: "Announce appended transcript segments after a complete phrase, not word by word.", keyboard: "Playback and transcript controls retain logical order.", motion: "Reduced motion removes auto-scrolling and animated emphasis." },
+  { surface: "Live audio", announcement: "Announce confirmed phrase updates after a complete phrase, not word by word.", keyboard: "Playback controls retain logical order.", motion: "Reduced motion removes auto-scrolling and animated emphasis." },
   { surface: "Odds or payout change", announcement: "Announce old and new values only when the user’s configured slip changes.", keyboard: "Acceptance action is reachable and clearly named.", motion: "Replace flashes with a persistent change label." },
   { surface: "Mobile bottom sheet", announcement: "Name the dialog and its pick count when opened.", keyboard: "Trap focus, support dismissal, and return focus to the launcher.", motion: "Reduced motion uses a direct appearance instead of a slide." },
   { surface: "Submission result unknown", announcement: "Announce that verification is in progress and duplicate submission is blocked.", keyboard: "Disabled submit is not the only explanation; recovery status stays readable.", motion: "Use a static progress label when reduced motion is enabled." },
@@ -13681,7 +13686,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone and count-threshold Mention cards arrive with the wider taxonomy in Phase 11.")}
     {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
-    {actualCard("Embedded live transcript audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
+    {actualCard("Embedded live audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
     {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line history and term legend for one earnings call.")}
     {actualCard("Earnings outcome row", <PhaseMarketContractRowSpecimen section="mentions" />, "The selectable Yes and No outcome row for a word or phrase on the call.")}
     {actualCard("Rules panel", <PhaseMarketInfoSpecimen section="mentions" />, "The exact-match resolution rules and company investor-relations source used on an earnings market.")}

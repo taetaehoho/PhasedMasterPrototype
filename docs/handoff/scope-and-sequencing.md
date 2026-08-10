@@ -73,7 +73,7 @@ from the lobby.
 - Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
 - Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
   surfaces only now; earnings calls are its only inventory until Phase 11.
-- `3.a Components`: multi-term earnings-call card, detail header, embedded live transcript audio,
+- `3.a Components`: multi-term earnings-call card, detail header, embedded live audio,
   scheduled term outcome selector, live observation row, closed transcript-review row, resolved
   mentioned/not-mentioned fact row, multi-outcome pre-call chart, rules, related market, slip, and
   shipping Portfolio card/detail in scheduled, live, closed/settlement-pending, and resolved states.

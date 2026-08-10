@@ -1368,7 +1368,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /id: "earnings-datadog-terms"/);
   assert.doesNotMatch(phaseThree, /Single-term mention card|Binary odds chart|variant="single"/);
   assert.match(phaseThree, /Earnings market card/);
-  assert.match(phaseThree, /Embedded live transcript audio/);
+  assert.match(phaseThree, /Embedded live audio/);
   assert.match(phaseThree, /<PhaseMentionLiveAudioSpecimen\b/);
   assert.match(phaseThree, /Earnings Portfolio card/);
   assert.match(phaseThree, /Earnings Portfolio detail/);
@@ -1419,6 +1419,8 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /<i aria-hidden="true" \/>Live<\/span>/);
+  assert.doesNotMatch(audio, /Live transcript/);
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2265,8 +2267,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
         ["portfolio-scenarios", null],
-        ["portfolio-behavior", "01"],
-        ["portfolio-coverage", "02"],
+        ["portfolio-coverage", "01"],
       ],
     },
   ];
@@ -2347,12 +2348,13 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario domains"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
   assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
   assert.match(documentation, /domain\.key === "sports" \? <SportsPortfolioAuditPicker options=\{PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} \/> : <PortfolioAuditPicker/);
-  assert.match(sportsPicker, /label="Entry type"/);
+  assert.match(sportsPicker, /label="Scenario family"/);
   assert.match(sportsPicker, /label="Selection type"/);
   assert.match(sportsPicker, /"single"[\s\S]*"combo"[\s\S]*"operations"/);
   assert.match(buttonGroup, /aria-pressed=\{item\.key === value\}/);
   assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
+  assert.doesNotMatch(`${documentation}${pair}`, /portfolio-behavior|slipAuditSummary|Scan and compare/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /<section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head">/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
@@ -2467,7 +2469,7 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
   assert.match(audit, /multiple submissions are entries within its detail/);
 });
 
-test("Portfolio Sports exposes market type, entry type, and contextual examples without a giant dropdown", async () => {
+test("Portfolio Sports exposes market type, scenario family, and contextual examples without a giant dropdown", async () => {
   const [page, css, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -2476,20 +2478,24 @@ test("Portfolio Sports exposes market type, entry type, and contextual examples 
   const sports = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "const PORTFOLIO_AUDIT_MENTIONS");
   const picker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
 
-  for (const market of ["Moneyline", "Spread / puck line", "Total", "Game props", "Player props", "Combo", "Operations"]) {
+  for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props", "Combo", "Operations"]) {
     assert.match(sports, new RegExp(`groupLabel: "${market.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`), `missing visible Portfolio Sports group: ${market}`);
   }
   for (const specimen of ["phi-ml-pre", "sf-spread-pre", "kc-spread-single", "sf-total-under", "kc-total-single", "min-total-won", "first-half-total-pre", "phi-atd-pre", "mahomes-passing-single", "cook-rush-under", "kelce-rec-under", "sgp-kc-buf"]) {
     assert.match(sports, new RegExp(`specimen: "${specimen}"`), `missing grouped Portfolio Sports specimen: ${specimen}`);
   }
-  assert.match(picker, /label="Entry type"/);
+  assert.match(picker, /label="Scenario family"/);
   assert.match(picker, /label="Selection type"/);
-  assert.match(picker, /aria-describedby="portfolio-sports-scenario-note"/);
+  assert.match(picker, /descriptionId="portfolio-sports-scenario-note"/);
+  assert.match(picker, /scenarioStageFor/);
+  assert.match(picker, /preferredOption\(group\.options\)/);
+  assert.match(sports, /choiceLabel: "First-half total · Pregame"/);
   assert.match(portfolio, /data-panel="first-half-total-pre"[^>]*data-doc-only/);
   assert.match(portfolio, /'first-half-total-pre':\{ kind:'active'/);
   assert.match(portfolio, /First-half total points · Over 24\.5/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,180}min-height: 44px;/);
-  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(144px, 1fr\)\); \}/);
+  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(144px, 220px\)\); justify-content: start; \}/);
+  assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,420}cursor: pointer;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
 

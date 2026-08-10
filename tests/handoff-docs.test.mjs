@@ -351,11 +351,13 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /scenario workspace begins directly with its domain tabs and active controls/i);
   assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
   assert.match(docs.portfolio, /visible labelled pressed-button groups, not native dropdowns/i);
-  assert.match(docs.portfolio, /Sports first separates \*\*Single\*\*, \*\*Combo\*\*, and \*\*Operations\*\*/i);
-  for (const market of ["Moneyline", "Spread / puck line", "Total", "Game props", "Player props"]) {
+  assert.match(docs.portfolio, /\*\*Scenario family\*\* group first separates \*\*Single\*\*, \*\*Combo\*\*, and \*\*Operations\*\*/i);
+  assert.match(docs.portfolio, /\*\*Scenario family\*\*/i);
+  for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props"]) {
     assert.match(docs.portfolio, new RegExp(market.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"), "i"), `Portfolio handoff is missing the grouped Sports market: ${market}`);
   }
   assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*sole source of truth/i);
+  assert.match(docs.portfolio, /preserves the current lifecycle/i);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /actual 768px CSS width/i);
