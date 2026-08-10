@@ -2,7 +2,7 @@
 
 This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers and the canonical Crypto scenario renderer, while shared recovery and eligibility contracts use the same state card across domains.
+Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
 
 Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
 
@@ -81,7 +81,8 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - The prototype supports up to three timed windows in one slip. Hitting the maximum must not obscure removal.
 - Expanded totals use the leg count; the mobile launcher leads with the window count so the grouped composition is understandable at a glance.
 - Each leg is 1.5x in the source crypto prototype. The combined multiplier is `1.5 ^ total legs`.
-- Window cards are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
+- Desktop windows are borderless editor groups: time label, remove icon, then BTC, ETH, and SOL Up/Down rows. Do not wrap a desktop window in a stroked or raised summary card.
+- Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
 - After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
 
 ## Cross-vertical composition policy

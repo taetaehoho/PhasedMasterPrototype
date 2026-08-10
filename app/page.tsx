@@ -4,6 +4,13 @@ import { Children, Fragment, createContext, isValidElement, useCallback, useCont
 import { createPortal } from "react-dom";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import CryptoMarketExperience from "./crypto/full/App.jsx";
+import CryptoWindowGroup from "./crypto/full/components/WindowGroup.jsx";
+import CryptoWindowSummary from "./crypto/full/components/WindowSummary.jsx";
+import cryptoCaretDown from "./crypto/full/assets/icons/CaretDown.svg";
+import cryptoCoinsIcon from "./crypto/full/assets/icons/CoinsBonus.svg";
+import cryptoGearIcon from "./crypto/full/assets/icons/GearSix.svg";
+import cryptoPlusIcon from "./crypto/full/assets/icons/Plus.svg";
+import cryptoAssetUrl from "./crypto/full/utils/assetUrl.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
@@ -11401,43 +11408,111 @@ function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount
   const [state, setState] = useState<CryptoSlipDocState>(initialState);
   const [windowCount, setWindowCount] = useState(initialWindowCount);
   const [mobileExpanded, setMobileExpanded] = useState(true);
-  const windows = state === "empty" ? [] : state === "partial"
+  const [removedWindowIds, setRemovedWindowIds] = useState<string[]>([]);
+  const [selectionOverrides, setSelectionOverrides] = useState<Record<string, Record<string, "up" | "down">>>({});
+  const [openMobileWindowId, setOpenMobileWindowId] = useState<string | null>(null);
+  const [stakeAmount, setStakeAmount] = useState(10);
+  const [useBonus, setUseBonus] = useState(true);
+  const baseWindows = state === "empty" ? [] : state === "partial"
     ? [{ ...CRYPTO_SLIP_WINDOWS[0], picks: CRYPTO_SLIP_WINDOWS[0].picks.slice(0, 2) }]
     : singleAsset ? [CRYPTO_SLIP_WINDOWS[1]]
     : CRYPTO_SLIP_WINDOWS.slice(0, windowCount);
-  const legCount = windows.reduce((total, window) => total + window.picks.length, 0);
+  const windows = baseWindows
+    .filter((window) => !removedWindowIds.includes(window.id))
+    .map((window) => ({
+      ...window,
+      selections: {
+        ...Object.fromEntries(window.picks.map(([asset, direction]) => [asset.toLowerCase(), direction.toLowerCase()])),
+        ...selectionOverrides[window.id],
+      } as Record<string, "up" | "down">,
+    }));
+  const legCount = windows.reduce((total, window) => total + Object.keys(window.selections).length, 0);
   const multiplier = legCount ? Math.pow(1.5, legCount) : 0;
-  const stake = state === "no-stake" ? 0 : 10;
+  const stake = state === "no-stake" ? 0 : stakeAmount;
   const payout = stake * multiplier;
   const isReceipt = state === "submitted" || state === "settling" || state === "lost";
+  const resetWindowEdits = () => {
+    setRemovedWindowIds([]);
+    setSelectionOverrides({});
+    setOpenMobileWindowId(null);
+  };
+  const removeWindow = (windowId: string) => {
+    setRemovedWindowIds((current) => current.includes(windowId) ? current : [...current, windowId]);
+    setOpenMobileWindowId((current) => current === windowId ? null : current);
+  };
+  const toggleDirection = (windowId: string, assetId: string, direction: "up" | "down") => {
+    setSelectionOverrides((current) => ({
+      ...current,
+      [windowId]: { ...current[windowId], [assetId]: direction },
+    }));
+  };
+  const addWindow = () => {
+    if (state === "empty") {
+      setState("ready");
+      setWindowCount(1);
+      resetWindowEdits();
+      return;
+    }
+    if (removedWindowIds.length) {
+      setRemovedWindowIds((current) => current.slice(0, -1));
+      return;
+    }
+    setWindowCount((current) => Math.min(3, current + 1));
+  };
+  const editStake = (value: number) => {
+    setStakeAmount(Math.max(0, value));
+    if (state === "no-stake" && value > 0) setState("ready");
+  };
 
   const slip = (mobile = false) => <div className={`cryptoSlipDoc${mobile ? " cryptoSlipDoc--mobile" : ""}`}>
-    <header><strong>{windows.length ? `${windows.length} ${windows.length === 1 ? "window" : "windows"}` : "Your prediction"}</strong>{windows.length > 1 && !isReceipt ? <button type="button">Clear all</button> : null}</header>
-    {windows.length === 0 ? <div className="cryptoSlipDoc__empty"><strong>Add an Up or Down prediction</strong><span>Choose one asset or all three assets in a timed window.</span></div> : <div className="cryptoSlipDoc__windows">
-      {windows.map((window) => <article className="cryptoWindowDoc" key={window.id}>
-        <header><strong>{window.label}</strong><span>{state === "settling" ? "Settling" : "Price window"}</span></header>
-        <div>{window.picks.map(([asset, direction]) => <span className={`cryptoDirection cryptoDirection--${direction.toLowerCase()}`} key={`${window.id}-${asset}`}>{asset} {direction === "Up" ? "▲" : "▼"}</span>)}</div>
-        {!isReceipt ? <button type="button" aria-label={`Remove ${window.label}`}>Remove</button> : null}
-      </article>)}
-    </div>}
-    {state === "partial" ? <div className="cryptoSlipDoc__warning" role="alert"><strong>Choose 1 asset or all 3</strong><span>A two-asset window cannot be submitted.</span></div> : null}
-    {state === "settling" ? <div className="cryptoSlipDoc__notice"><strong>Settling latest window</strong><span>The entry is frozen while the closing prices are verified.</span></div> : null}
-    {state === "lost" ? <div className="cryptoSlipDoc__notice cryptoSlipDoc__notice--lost"><strong>Entry lost</strong><span>One resolved direction missed. Remaining windows continue to resolve for the record.</span></div> : null}
+    <header><strong>{windows.length ? `${windows.length} ${windows.length === 1 ? "window" : "windows"}` : "Your prediction"}</strong>{windows.length > 1 && !isReceipt ? <button type="button" onClick={() => setRemovedWindowIds(windows.map((window) => window.id))}>Clear all</button> : null}</header>
+    <div className="cryptoSlipDoc__scrollArea">
+      {windows.length === 0 ? <div className="cryptoSlipDoc__empty"><strong>Add an Up or Down prediction</strong><span>Choose one asset or all three assets in a timed window.</span></div> : <div className="cryptoSlipDoc__windows">
+        {windows.map((window) => mobile ? <CryptoWindowSummary
+          key={window.id}
+          title={window.label}
+          closesLabel={state === "settling" ? "settling" : null}
+          selections={window.selections}
+          isLive={false}
+          hint={false}
+          onRemove={isReceipt ? undefined : () => removeWindow(window.id)}
+          open={!isReceipt && openMobileWindowId === window.id}
+          onOpen={() => setOpenMobileWindowId(window.id)}
+          onClose={() => setOpenMobileWindowId(null)}
+        /> : <fieldset className="cryptoSlipSourceGroup" disabled={isReceipt} key={window.id}>
+          <CryptoWindowGroup
+            title={window.label}
+            selections={window.selections}
+            assetIds={["btc", "eth", "sol"]}
+            large={false}
+            isLive={false}
+            onToggle={(assetId: string, direction: "up" | "down") => toggleDirection(window.id, assetId, direction)}
+            onRemove={isReceipt ? undefined : () => removeWindow(window.id)}
+          />
+        </fieldset>)}
+      </div>}
+      {state === "partial" ? <div className="cryptoSlipDoc__warning" role="alert"><strong>Choose 1 asset or all 3</strong><span>A two-asset window cannot be submitted.</span></div> : null}
+      {state === "settling" ? <div className="cryptoSlipDoc__notice"><strong>Settling latest window</strong><span>The entry is frozen while the closing prices are verified.</span></div> : null}
+      {state === "lost" ? <div className="cryptoSlipDoc__notice cryptoSlipDoc__notice--lost"><strong>Entry lost</strong><span>One resolved direction missed. Remaining windows continue to resolve for the record.</span></div> : null}
+      {!isReceipt && windows.length < 3 ? <button className="cryptoSlipDoc__addWindow" type="button" onClick={addWindow}><img src={cryptoAssetUrl(cryptoPlusIcon)} alt="" /><span>{windows.length ? "Add more selections" : "Add a window"}</span></button> : null}
+    </div>
     {windows.length ? <footer>
-      <div className="cryptoSlipDoc__totals"><span><small>{legCount} picks</small><strong>{multiplier.toFixed(2)}x</strong></span><span><small>{isReceipt ? "To win" : "$10 pays"}</small><strong>${payout.toFixed(2)}</strong></span></div>
-      {isReceipt ? <div className="cryptoSlipDoc__receipt"><strong>{state === "submitted" ? "Submitted" : state === "settling" ? "Entry in progress" : "Resolved"}</strong><button type="button">Share</button></div> : <><div className="cryptoSlipDoc__stake"><button type="button">+$5</button><button type="button">+$10</button><button type="button">+$15</button><span>${stake}</span></div><button className="cryptoSlipDoc__submit" type="button" disabled={state === "partial" || state === "no-stake" || state === "submitting"}>{state === "submitting" ? "Submitting…" : "Submit entry"}</button></>}
+      <div className="cryptoSlipDoc__totals"><strong>≈{multiplier.toFixed(2)}x</strong><span><strong>${stake} pays ~${payout.toFixed(2)}</strong><img src={cryptoAssetUrl(cryptoGearIcon)} alt="" /></span></div>
+      {isReceipt ? <div className="cryptoSlipDoc__receipt"><strong>{state === "submitted" ? "Submitted" : state === "settling" ? "Entry in progress" : "Resolved"}</strong><button type="button">Share</button></div> : <><div className="cryptoSlipDoc__stake"><div><button type="button" onClick={() => editStake(stake + 5)}>+$5</button><button type="button" onClick={() => editStake(stake + 10)}>+$10</button><button type="button" onClick={() => editStake(stake + 15)}>+$15</button></div><label><span>$</span><input type="text" inputMode="numeric" aria-label="Stake amount" value={stake} onChange={(event) => editStake(Number.parseInt(event.target.value.replace(/[^0-9]/g, ""), 10) || 0)} /></label></div><div className="cryptoSlipDoc__bonus"><span><img src={cryptoAssetUrl(cryptoCoinsIcon)} alt="" />Use bonus credits · $23 available</span><button type="button" role="switch" aria-checked={useBonus} onClick={() => setUseBonus((current) => !current)}><i /></button></div><div className="cryptoSlipDoc__submitGroup"><button className="cryptoSlipDoc__submit" type="button" disabled={state === "partial" || state === "no-stake" || state === "submitting"}>{state === "submitting" ? "Submitting…" : "Submit entry"}</button>{!mobile ? <small>Profit paid out as withdrawable USDC</small> : null}</div></>}
     </footer> : null}
   </div>;
 
-  if (focused && mobilePreview) return <div className="slipScenarioMobileStage cryptoSlipMobileStage slipScenarioFocusedRenderer">{mobileExpanded ? <div className="cryptoSlipDoc__sheet"><span className="sheetHandle" />{slip(true)}</div> : null}<button className="cryptoSlipLauncher" type="button" aria-expanded={mobileExpanded} onClick={() => setMobileExpanded((value) => !value)}><span>{windows.length}</span><strong>{windows.length === 1 ? "1 window" : `${windows.length} windows`}</strong><small>{legCount ? `${legCount} picks · ${multiplier.toFixed(2)}x` : "Add a prediction"}</small><b aria-hidden="true">⌃</b></button></div>;
+  const launcher = <button className="cryptoSlipLauncher" type="button" aria-expanded={mobileExpanded} onClick={() => setMobileExpanded((value) => !value)}><span>{windows.length}</span><span><strong>{windows.length ? "Windows" : "Add a selection"}</strong>{legCount ? <small>${stake} pays ~${payout.toFixed(2)}</small> : null}</span><img src={cryptoAssetUrl(cryptoCaretDown)} alt="" /></button>;
+
+  if (focused && mobilePreview) return <div className="slipScenarioMobileStage cryptoSlipMobileStage slipScenarioFocusedRenderer">{mobileExpanded ? <div className="cryptoSlipDoc__sheet"><span className="sheetHandle" />{slip(true)}</div> : null}{launcher}</div>;
   if (focused) return <div className="cryptoSlipSpecimen slipScenarioFocusedRenderer">{slip()}</div>;
 
   return <div className="cryptoSlipSpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Crypto slip state">{(["empty", "ready", "partial", "no-stake", "submitting", "submitted", "settling", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item.replace("-", " ")}</button>)}</div>
-    <div className="cryptoSlipSpecimen__count"><span>Timed windows</span>{[1, 2, 3].map((count) => <button key={count} type="button" aria-pressed={windowCount === count} onClick={() => { setWindowCount(count); if (state === "empty" || state === "partial") setState("ready"); }}>{count}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Crypto slip state">{(["empty", "ready", "partial", "no-stake", "submitting", "submitted", "settling", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => { setState(item); resetWindowEdits(); }}>{item.replace("-", " ")}</button>)}</div>
+    <div className="cryptoSlipSpecimen__count"><span>Timed windows</span>{[1, 2, 3].map((count) => <button key={count} type="button" aria-pressed={windowCount === count} onClick={() => { setWindowCount(count); resetWindowEdits(); if (state === "empty" || state === "partial") setState("ready"); }}>{count}</button>)}</div>
     <div className="slipScenarioVariants">
       <section><h3>Desktop rail</h3>{slip()}</section>
-      <section><h3>Mobile launcher + bottom sheet</h3><div className="slipScenarioMobileStage cryptoSlipMobileStage">{mobileExpanded ? <div className="cryptoSlipDoc__sheet"><span className="sheetHandle" />{slip(true)}</div> : null}<button className="cryptoSlipLauncher" type="button" aria-expanded={mobileExpanded} onClick={() => setMobileExpanded((value) => !value)}><span>{windows.length}</span><strong>{windows.length === 1 ? "1 window" : `${windows.length} windows`}</strong><small>{legCount ? `${legCount} picks · ${multiplier.toFixed(2)}x` : "Add a prediction"}</small><b aria-hidden="true">⌃</b></button></div></section>
+      <section><h3>Mobile launcher + bottom sheet</h3><div className="slipScenarioMobileStage cryptoSlipMobileStage">{mobileExpanded ? <div className="cryptoSlipDoc__sheet"><span className="sheetHandle" />{slip(true)}</div> : null}{launcher}</div></section>
     </div>
   </div>;
 }

@@ -5228,31 +5228,25 @@ h1, h2, h3, p { margin: 0; }
 }
 .cryptoSlipSpecimen__count button[aria-pressed="true"] { border-color: var(--color-text-primary); background: var(--color-text-primary); color: var(--color-surface-canvas); }
 .cryptoSlipDoc {
-  min-height: 480px;
-  padding: 24px;
+  min-height: 0;
+  padding: 20px 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
 }
 .cryptoSlipDoc > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.cryptoSlipDoc > header strong { font-size: 18px; }
-.cryptoSlipDoc > header button,
-.cryptoWindowDoc > button { border: 0; background: transparent; color: var(--color-text-secondary); font-size: 12px; }
-.cryptoSlipDoc__empty { min-height: 220px; padding: 36px 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; text-align: center; color: var(--color-text-secondary); }
+.cryptoSlipDoc > header strong { font-size: 16px; line-height: 20px; }
+.cryptoSlipDoc > header button { border: 0; background: transparent; color: var(--color-text-secondary); font-size: 12px; }
+.cryptoSlipDoc__scrollArea { flex: 0 1 auto; min-height: 0; margin-right: -8px; padding: 0 8px 20px 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; border-bottom: 1px solid var(--color-divider-default); }
+.cryptoSlipDoc__empty { min-height: 120px; padding: 24px 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; text-align: center; color: var(--color-text-secondary); }
 .cryptoSlipDoc__empty strong { color: var(--color-text-primary); font-size: 16px; }
 .cryptoSlipDoc__empty span { max-width: 240px; font-size: 14px; line-height: 20px; }
-.cryptoSlipDoc__windows { display: grid; gap: 10px; }
-.cryptoWindowDoc { position: relative; padding: 14px; display: grid; gap: 12px; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-raised); }
-.cryptoWindowDoc > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.cryptoWindowDoc > header strong { font-size: 14px; }
-.cryptoWindowDoc > header span { color: var(--color-text-tertiary); font-size: 12px; }
-.cryptoWindowDoc > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.cryptoWindowDoc > button { position: absolute; right: 12px; bottom: 12px; }
-.cryptoDirection { padding: 5px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
-.cryptoDirection--up { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.cryptoDirection--down { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+.cryptoSlipDoc__windows { display: flex; flex-direction: column; gap: 16px; }
+.cryptoSlipSourceGroup { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.cryptoSlipDoc__addWindow { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--color-divider-default); border-radius: var(--radius-12); background: transparent; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.cryptoSlipDoc__addWindow img { width: 16px; height: 16px; }
 .cryptoSlipDoc__warning,
 .cryptoSlipDoc__notice { padding: 12px; display: grid; gap: 2px; border-radius: var(--radius-12); background: var(--color-warning-bg); color: var(--color-warning-content); }
 .cryptoSlipDoc__notice { background: var(--color-surface-raised); color: var(--color-text-primary); }
@@ -5261,29 +5255,46 @@ h1, h2, h3, p { margin: 0; }
 .cryptoSlipDoc__notice strong { font-size: 14px; }
 .cryptoSlipDoc__warning span,
 .cryptoSlipDoc__notice span { font-size: 12px; line-height: 18px; }
-.cryptoSlipDoc > footer { margin-top: auto; padding-top: 16px; display: grid; gap: 14px; border-top: 1px solid var(--color-border-default); }
-.cryptoSlipDoc__totals { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.cryptoSlipDoc__totals > span { display: grid; gap: 3px; }
-.cryptoSlipDoc__totals > span:last-child { text-align: right; }
-.cryptoSlipDoc__totals small { color: var(--color-text-secondary); font-size: 12px; }
-.cryptoSlipDoc__totals strong { font-size: 18px; }
-.cryptoSlipDoc__stake { display: grid; grid-template-columns: repeat(3, 1fr) 1.25fr; gap: 8px; }
-.cryptoSlipDoc__stake button,
-.cryptoSlipDoc__stake span { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-12); background: var(--color-surface-raised); color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
-.cryptoSlipDoc__stake span { border: 1px solid var(--color-border-default); background: transparent; font-weight: 500; }
-.cryptoSlipDoc__submit { min-height: 48px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 16px; font-weight: 700; }
+.cryptoSlipDoc > footer { display: flex; flex-direction: column; gap: 16px; }
+.cryptoSlipDoc__totals { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.cryptoSlipDoc__totals > strong,
+.cryptoSlipDoc__totals > span > strong { font-size: 16px; line-height: 20px; }
+.cryptoSlipDoc__totals > span { display: flex; align-items: center; gap: 4px; }
+.cryptoSlipDoc__totals img { width: 16px; height: 16px; }
+.cryptoSlipDoc__stake { display: flex; align-items: stretch; gap: 12px; }
+.cryptoSlipDoc__stake > div { min-width: 0; flex: 1 1 auto; display: flex; gap: 8px; }
+.cryptoSlipDoc__stake button { min-width: 0; min-height: 48px; flex: 1 1 0; padding: 0 8px; border: 0; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
+.cryptoSlipDoc__stake label { width: 124px; height: 48px; flex: none; padding: 0 16px; display: flex; align-items: center; gap: 2px; border: 1px solid var(--color-divider-default); border-radius: var(--radius-12); }
+.cryptoSlipDoc__stake label > span { color: var(--color-text-primary); font-size: 16px; }
+.cryptoSlipDoc__stake input { min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 16px; }
+.cryptoSlipDoc__bonus { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cryptoSlipDoc__bonus > span { display: flex; align-items: center; gap: 4px; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.cryptoSlipDoc__bonus img { width: 16px; height: 16px; }
+.cryptoSlipDoc__bonus > button { position: relative; width: 40px; height: 24px; flex: none; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-surface-inset); }
+.cryptoSlipDoc__bonus > button[aria-checked="true"] { background: var(--color-action-primary-bg); }
+.cryptoSlipDoc__bonus i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+.cryptoSlipDoc__bonus > button[aria-checked="true"] i { transform: translateX(16px); }
+.cryptoSlipDoc__submitGroup { display: grid; gap: 8px; }
+.cryptoSlipDoc__submitGroup > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
+.cryptoSlipDoc__submit { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 15px; font-weight: 600; }
 .cryptoSlipDoc__submit:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .cryptoSlipDoc__receipt { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cryptoSlipDoc__receipt button { min-height: 40px; padding: 0 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: transparent; color: var(--color-text-primary); font-weight: 600; }
 .cryptoSlipMobileStage { min-height: 680px; }
 .cryptoSlipDoc__sheet { position: absolute; inset: auto 0 0; z-index: 1; max-height: 620px; padding-top: 12px; overflow-y: auto; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); }
 .cryptoSlipDoc__sheet > .sheetHandle { display: block; margin: 0 auto; }
-.cryptoSlipDoc--mobile { min-height: 580px; padding-top: 14px; border-radius: 0; }
-.cryptoSlipLauncher { position: absolute; inset: auto 16px 20px; z-index: 2; min-height: 84px; padding: 12px 18px; display: grid; grid-template-columns: 48px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; border: 0; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-primary); text-align: left; box-shadow: 0 12px 30px rgb(0 0 0 / .36); }
-.cryptoSlipLauncher > span { grid-row: 1 / span 2; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
-.cryptoSlipLauncher > strong { align-self: end; font-size: 14px; }
-.cryptoSlipLauncher > small { align-self: start; color: var(--color-text-secondary); font-size: 12px; }
-.cryptoSlipLauncher > b { grid-column: 3; grid-row: 1 / span 2; font-size: 16px; }
+.cryptoSlipDoc--mobile { min-height: 580px; padding-top: 20px; border-radius: 0; }
+.cryptoSlipDoc--mobile .cryptoSlipDoc__windows { gap: 12px; }
+.cryptoSlipDoc--mobile .cryptoSlipDoc__stake button,
+.cryptoSlipDoc--mobile .cryptoSlipDoc__stake label { min-height: 52px; height: 52px; }
+.cryptoSlipDoc--mobile .cryptoSlipDoc__stake label { width: 110px; }
+.cryptoSlipDoc--mobile .cryptoSlipDoc__submit { min-height: 52px; }
+.cryptoSlipLauncher { position: absolute; inset: auto 12px 22px; z-index: 2; min-height: 60px; padding: 12px 20px 12px 16px; display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; align-items: center; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: rgba(22, 24, 28, .9); color: var(--color-text-primary); text-align: left; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .62), 0 2px 8px rgba(0, 0, 0, .3); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.cryptoSlipLauncher > span:first-child { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-family: var(--font-brand); font-size: 16px; font-weight: 500; }
+.cryptoSlipLauncher > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cryptoSlipLauncher strong { font-size: 14px; line-height: 20px; }
+.cryptoSlipLauncher small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.cryptoSlipLauncher > img { width: 16px; height: 16px; transform: rotate(180deg); }
 .slipMentionLanguage { padding: 24px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipMentionLanguage dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .slipMentionLanguage dl > div { min-width: 0; padding: 0 20px; border-right: 1px solid var(--color-border-default); }
