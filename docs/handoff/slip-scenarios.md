@@ -2,7 +2,42 @@
 
 This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-The rendered review page is demo-first: Sports, Mentions, and Crypto specimens and their controls appear before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
+The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. It does not render those domains as three separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
+
+## Rendered documentation workspace
+
+The `slipDomain` query parameter selects the visible specimen in the shared workspace:
+
+| Query value | Tab | Specimen |
+| --- | --- | --- |
+| `slipDomain=sports` | Sports | `SportsSlipVariantsSpecimen` |
+| `slipDomain=mentions` | Mentions | `MentionsSlipScenarioSpecimen` |
+| `slipDomain=crypto` | Crypto | `CryptoSlipScenarioSpecimen` |
+
+Sports is the default when `slipDomain` is absent or invalid. Selecting a tab updates only `slipDomain` with history replacement; it does not scroll the page or change the section hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
+
+The domain selector uses the same accessible documentation-tab primitive as the My entries and Portfolio audits:
+
+- One tablist named **Slip scenario domains** contains exactly three tabs: **Sports**, **Mentions**, and **Crypto**.
+- The selected tab has `aria-selected="true"` and is the only tab in the ordinary keyboard sequence. Left and Right Arrow wrap between tabs; Home and End select the first and last tab. Keyboard selection moves focus without scrolling the page.
+- Every tab controls the same `slip-scenarios-panel` tabpanel, whose accessible label follows the selected tab.
+- The single tabpanel contains all three domain specimens. The inactive specimen wrappers use the native `hidden` state, so only the selected domain is exposed visually or to assistive technology.
+- Inactive specimens stay mounted. Returning to a tab therefore preserves its in-session state, including Sports state and pick count, Mentions state and pick count, and Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. Only the active domain itself is URL-backed; these internal specimen controls remain session state.
+
+The visible section order is fixed so demos and controls remain ahead of reference material:
+
+| Number | Anchor | Section |
+| --- | --- | --- |
+| 01 | `#slip-scenarios` | Tabbed Sports, Mentions, and Crypto slip specimens |
+| 02 | `#slip-composition` | Cross-vertical composition |
+| 03 | `#slip-recovery` | Connection and submission recovery |
+| 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
+| 05 | `#slip-funding` | Wallet funding and bonus credits |
+| 06 | `#slip-accessibility` | Accessibility verification |
+| 07 | `#slip-messaging` | Warnings and domain language |
+| 08 | `#slip-coverage` | Coverage matrix |
+
+The navigation follows this same order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
 
 Funding rows reuse one interactive wallet specimen across Sports, Mentions, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
 
@@ -185,6 +220,10 @@ The old source contained contradictory prose saying cash and credits never mix, 
 
 ## Acceptance checklist
 
+- The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|crypto`; it does not duplicate the three domain specimens as separate numbered sections.
+- The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
+- Only the selected specimen is visible, while all three remain mounted so their in-session controls survive domain-tab changes.
+- Sections remain ordered 01 through 08, and the coverage matrix is the final section immediately before the footer.
 - Sports, Mentions, and crypto use the shared state names and anatomy above.
 - Picks from different verticals never silently combine; the separate-slip decision preserves the current draft.
 - Every represented event, call, or timed window has a visible group header.

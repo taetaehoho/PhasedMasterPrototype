@@ -35,6 +35,8 @@ At minimum, every phase includes:
 
 ### Slip scenarios
 
+- Consolidated `#slip-scenarios` workspace with Sports, Mentions, and Crypto selected in turn; each capture shows three tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
+- Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
 - Sports, Mentions, and Crypto ready states.
 - Cross-vertical separate-slip decision.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
@@ -59,6 +61,8 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Portfolio scenarios
 
+- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
+- Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
 - Mentions: Scheduled, Live, Closed, and Resolved.
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.

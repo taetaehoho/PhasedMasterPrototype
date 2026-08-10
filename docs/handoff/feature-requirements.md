@@ -66,6 +66,7 @@
 
 The universal and domain-specific behavior is defined in [Master slip scenarios](./slip-scenarios.md). The crypto foundation is not implicit: its timed-window grouping, single-or-complete asset composition, Up/Down replacement, maximum windows, mobile launcher/bottom sheet, settlement delay, and early combo-loss behavior remain part of the documented master contract.
 
+- Consolidate Sports, Mentions, and Crypto inside one `#slip-scenarios` documentation workspace. `slipDomain=sports|mentions|crypto` controls three accessible tabs and one visible panel through the same tab primitive used by My entries and Portfolio. Keep inactive specimens mounted so their local controls survive tab changes; keep the coverage matrix at the bottom.
 - Support sports, Culture/Other, Mention, yes/no, single, and combo selections.
 - Keep one product vertical per slip. NFL/NHL/NBA selections may share the sports slip when composition rules allow, but Sports, Mentions/Culture, and Crypto never coexist in one submitted entry. Reject the attempted cross-vertical addition without discarding the existing draft and offer to start a separate slip.
 - Deliver NFL slip support with the NFL event phase, then add each later market taxonomy in its own launch phase rather than treating the slip as a separate product phase.
@@ -181,6 +182,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - The card subhead carries only what the title does not: the quarter and the scheduled time (`Q2 2026 • Aug 11 • 7:30am`), never the full topic string, which repeats the company and `earnings call` verbatim. Events with no quarter show the time alone.
 - The whole Mention card opens the market, not just its identity and copy. The term chips keep their own targets and sit above the card's hit area; everything else — including the band between the subhead and the chips, and the card's padding — opens the event page. Do not leave that band bound to the container element, which is what made a card look clickable and do nothing.
 - In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. **Add more selections** is a one-pick nudge only: hide it as soon as the slip has multiple picks, and also when every outcome on the current page is already selected. Omit the selection-list hairline when there is only one pick.
+- Novel/Culture and other non-Mention market event pages carry event-specific chat beneath the desktop slip, seeded from the market's probability, context, deadline, and declared resolution source. On mobile the slip stays in its sheet and chat remains in the page flow rather than disappearing with the desktop rail.
 
 ## Search
 
@@ -209,6 +211,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 **Change type:** extension and UI refresh of an existing Crypto-capable route.
 
 - Preserve Crypto rows and behavior.
+- Consolidate Sports, Mentions, Crypto, Culture, and Contests inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests` controls five accessible tabs and one visible panel through the shared tab primitive. Preserve the shared viewport and all per-family scenario query values across tab changes; keep the coverage matrix at the bottom.
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
 - Establish the shared row density, details, sticky summary, terminology, and active/live/resolved presentation with Mentions in Phase 3, then extend it to NFL in Phase 4 and later leagues.

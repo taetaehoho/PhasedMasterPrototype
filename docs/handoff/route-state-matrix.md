@@ -108,7 +108,7 @@ Lifecycle names are the shared market vocabulary — `scheduled`, `live`, `close
 
 ## Slip provider-state matrix
 
-The complete cross-market review route is `?phase=0&section=slips` under Universal foundations. It renders the scenario matrix and the actual market-specific slip implementations, including desktop and mobile shells.
+The complete cross-market review route is `?phase=0&section=slips` under Universal foundations. One `#slip-scenarios` workspace renders the actual market-specific slip implementations, including desktop and mobile shells. `slipDomain=sports|mentions|crypto` (`sports` by default) selects one of three tabs in the **Slip scenario domains** tablist and exactly one labelled `slip-scenarios-panel`. The inactive domain specimens remain mounted but hidden so their local composition, stake, bonus, sheet, and editing controls survive tab changes; only the domain choice is URL-backed. Pointer, touch, and Arrow/Home/End tab changes update `slipDomain` without moving page scroll. The coverage matrix is the final section at `#slip-coverage`.
 
 The section also owns four contract groups beyond market-specific renderer states: `slip-composition` proves the separate-draft rule for sports, Mentions, and Crypto; `slip-recovery` covers stale/disconnected/reconnecting/session-expired/unknown-result recovery; `slip-eligibility` covers balance, stake, bonus, location, KYC, and responsible-play gates; and `slip-accessibility` records announcements, focus, sheet, and reduced-motion behavior.
 
@@ -152,7 +152,7 @@ Entry-level status and pick-level facts remain separate. A combo needs all-hit, 
 
 ## Portfolio scenario matrix
 
-The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. It renders the shipping Portfolio card and matching detail together. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the selected fixtures in a review link.
+The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the shipping Portfolio card and matching detail together. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. The coverage matrix is the final section at `#portfolio-coverage`.
 
 | Family | Required scenarios | Desktop detail | Mobile detail |
 | --- | --- | --- | --- |

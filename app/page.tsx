@@ -1283,13 +1283,13 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Culture",
     tag: "Culture",
     title: "Will Justin Bieber’s next child be a boy?",
-    description: "A year-end call on the couple’s next birth announcement.",
+    description: "This market follows Justin and Hailey Bieber’s next publicly confirmed birth, with confirmation required from the family or a representative. It remains open through year-end unless a qualifying birth is confirmed sooner.",
     closes: "Dec 31 • 11:59 PM CT",
     volume: "$730K volume",
     image: { src: "/assets/markets/baby-clothes-unsplash.jpg", alt: "Baby clothes and shoes arranged on a blanket" },
     contracts: [{ id: "bieber-boy", label: "Next child is a boy", chance: 57, yes: 1.74, no: 2.06, volume: "$730K" }],
     rules: ["Resolves Yes if Justin and Hailey Bieber publicly confirm the birth of a boy before the deadline.", "Pregnancy announcements alone do not qualify.", "Credible reporting must be confirmed by the family or a representative."],
-    context: "The market closes at year-end unless a qualifying birth is confirmed sooner.",
+    context: "Only a confirmed birth determines the result; pregnancy announcements and unverified reports do not. The market closes at year-end unless a qualifying birth is confirmed sooner.",
     resolutionSource: "Polymarket",
   },
   {
@@ -3039,30 +3039,42 @@ function HomeComboCard({ prebuilt, selected = [], onAdd, showTopMultiplier = fal
   );
 }
 
+type SlipCountTransition = { id: number; from: number; to: number; direction: "up" | "down" };
+
 function SlipCountTicker({ count }: { count: number }) {
   const previousCount = useRef(count);
-  const [outgoingCount, setOutgoingCount] = useState<number | null>(null);
-  const [direction, setDirection] = useState<"up" | "down">("up");
-  const [isTicking, setIsTicking] = useState(false);
+  const transitionId = useRef(0);
+  // The floating launcher does not exist while the slip is empty, so its first
+  // render used to start at 1 and skip the ticker entirely. Seed that mount
+  // with a 0 -> count transition so copying the first Community pick visibly
+  // rolls the number as the launcher arrives.
+  const [transition, setTransition] = useState<SlipCountTransition | null>(() => count > 0
+    ? { id: 0, from: 0, to: count, direction: "up" }
+    : null);
 
   useEffect(() => {
     const previous = previousCount.current;
     if (previous === count) return;
 
     previousCount.current = count;
-    setOutgoingCount(previous);
-    setDirection(count > previous ? "up" : "down");
-    setIsTicking(true);
-    const timer = window.setTimeout(() => {
-      setOutgoingCount(null);
-      setIsTicking(false);
-    }, 260);
-    return () => window.clearTimeout(timer);
+    transitionId.current += 1;
+    setTransition({ id: transitionId.current, from: previous, to: count, direction: count > previous ? "up" : "down" });
   }, [count]);
 
-  return <span className={`slipCountTicker slipCountTicker--${direction}${isTicking ? " is-ticking" : ""}`} aria-live="polite" aria-atomic="true">
-    {outgoingCount !== null && <span className="slipCountTicker__outgoing" aria-hidden="true">{outgoingCount}</span>}
-    <span className="slipCountTicker__current" key={count}>{count}</span>
+  useEffect(() => {
+    if (!transition) return;
+    const activeId = transition.id;
+    const timer = window.setTimeout(() => {
+      setTransition((current) => current?.id === activeId ? null : current);
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, [transition]);
+
+  const shownCount = transition?.to ?? count;
+  const direction = transition?.direction ?? "up";
+  return <span className={`slipCountTicker slipCountTicker--${direction}${transition ? " is-ticking" : ""}`} aria-live="polite" aria-atomic="true">
+    {transition && <span className="slipCountTicker__outgoing" aria-hidden="true">{transition.from}</span>}
+    <span className="slipCountTicker__current" key={`${transition?.id ?? "settled"}-${shownCount}`}>{shownCount}</span>
   </span>;
 }
 
@@ -6326,10 +6338,10 @@ const FOLLOW_FEED: FeedEntry[] = [
 ];
 
 function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void }) {
-  return <div className="tailFadeEmpty"><strong>You&rsquo;re not following anyone yet</strong><p>Follow sharp players from recent winners or search to see their entries here.</p><button type="button" className="secondaryButton" onClick={onDiscoverPeople}>Find people to follow</button></div>;
+  return <div className="tailFadeEmpty"><strong>No community picks right now</strong><p>New entries will show up here as they&rsquo;re shared.</p><button type="button" className="secondaryButton" onClick={onDiscoverPeople}>Find people to follow</button></div>;
 }
 
-function CommunityPickCard({ entry, onOpenProfile, onSelect, selected, initialExpanded = false }: { entry: FeedEntry; onOpenProfile: (profile: Person) => void; onSelect: (selection: Selection) => void; selected: Selection[]; initialExpanded?: boolean }) {
+function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onSelect, selected, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onSelect: (selection: Selection) => void; selected: Selection[]; initialExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(initialExpanded);
   const person = personFor(entry.handle);
   const legs = entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
@@ -6343,7 +6355,10 @@ function CommunityPickCard({ entry, onOpenProfile, onSelect, selected, initialEx
     <article className="feedCard">
       <header className="feedCard__head">
         <button type="button" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
-        <SharePageMenu title={`${person.name}'s ${isParlay ? "parlay" : "pick"}`} className="feedShareMenu feedShareMenu--header" />
+        <div className="feedCard__headActions">
+          <FollowButton handle={entry.handle} following={following} onToggle={onToggleFollow} size="sm" />
+          <SharePageMenu title={`${person.name}'s ${isParlay ? "parlay" : "pick"}`} className="feedShareMenu feedShareMenu--header" />
+        </div>
       </header>
       <div className="feedEntry__legs">
         {visibleLegs.map((leg) => {
@@ -6359,20 +6374,20 @@ function CommunityPickCard({ entry, onOpenProfile, onSelect, selected, initialEx
 }
 
 function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onSelect, selected, onDiscoverPeople }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onSelect: (selection: Selection) => void; selected: Selection[]; onDiscoverPeople: () => void }) {
-  const entries = FOLLOW_FEED.filter((entry) => following.includes(entry.handle));
+  const entries = FOLLOW_FEED;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
       <div className="recentWins__head">
         <div>
           <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
-          <p>Live entries from the people you follow</p>
+          <p>Live entries from across the community</p>
         </div>
       </div>
       {entries.length === 0 ? (
         <CommunityFeedEmpty onDiscoverPeople={onDiscoverPeople} />
       ) : (
         <div className="tailFadeList">
-          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} onOpenProfile={onOpenProfile} onSelect={onSelect} selected={selected} />)}
+          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onSelect={onSelect} selected={selected} />)}
         </div>
       )}
     </section>
@@ -8291,6 +8306,16 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
   const isResolvedMention = market.category === "Mention" && market.lifecycle === "resolved";
+  const showMarketChat = market.category !== "Mention";
+  const outcomeHelper = isClosedMention
+    ? "Results are being verified against the final transcript."
+    : isResolvedMention
+      ? "Confirmed against the final call transcript."
+      : market.category === "Mention"
+        ? isLiveMention ? "Terms are marked as they are said on the call." : "Select which terms will be said."
+        : market.contracts.length > 1
+          ? "Choose one."
+          : null;
   const saidTerms = useMentionSaidTerms(market, isLiveMention);
   const [hoveredContractId, setHoveredContractId] = useState<string | null>(null);
   return (
@@ -8309,7 +8334,7 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
             : null}
 
         <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
-          <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2><p>{isClosedMention ? "Results are being verified against the final transcript." : isResolvedMention ? "Confirmed against the final call transcript." : market.category === "Mention" ? (isLiveMention ? "Terms are marked as they are said on the call." : "Select which terms will be said.") : market.contracts.length === 1 ? "Choose Yes or No." : "Choose one."}</p></div></div>
+          <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
           <div className="contractRows">
             {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} />)}
           </div>
@@ -8321,7 +8346,14 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
         {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         {showMentionActivity && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={mentionEntries} authState={authState} onAuth={onAuth} /></div>}
       </div>
-      <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : "detailTradeRail"} aria-label={showMentionActivity ? "Entries and chat" : "Slip"}>{showMentionActivity ? <MentionEventRail market={market} entries={mentionEntries} authState={authState} onAuth={onAuth} /> : <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />}</aside>
+      <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showMentionActivity ? "Entries and chat" : showMarketChat ? "Slip and chat" : "Slip"}>
+        {showMentionActivity
+          ? <MentionEventRail market={market} entries={mentionEntries} authState={authState} onAuth={onAuth} />
+          : <>
+              <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
+              {showMarketChat && <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}
+            </>}
+      </aside>
     </div>
   );
 }
@@ -9262,6 +9294,16 @@ const EVENT_CHAT_MESSAGES: EventChatMessage[] = [
   { handle: "bobcombos", when: "2m", body: "Taking the under. Both defenses are healthy for once." },
   { handle: "combopapi", when: "1m", body: "Chiefs -3 is free money in prime time" },
 ];
+
+function marketChatMessagesFor(market: DetailMarket): EventChatMessage[] {
+  const lead = market.contracts[0];
+  return [
+    { handle: "linewatcher", when: "6m", body: `${lead.label} is sitting at ${lead.chance}%. Still deciding which side to take.` },
+    { handle: "fourthandlong", when: "4m", body: market.context },
+    { handle: "bobcombos", when: "2m", body: `The listed resolution source is ${market.resolutionSource}. Reading the qualifying criteria closely.` },
+    { handle: "combopapi", when: "1m", body: `Still open through ${market.closes}.` },
+  ];
+}
 
 // The chat prototype's picker is the reference: a panel above the composer with
 // a search pill, category labels and an 11-up grid — not a six-glyph popover.
@@ -10749,11 +10791,45 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
   return [state, select] as const;
 }
 
-type EntriesDocumentationOption = {
-  key: string;
-  label: string;
-  note: string;
-};
+type ScenarioDomainTabOption = { key: string; label: string };
+
+function ScenarioDomainTabs<T extends ScenarioDomainTabOption>({ ariaLabel, options, value, onChange, tabIdPrefix, panelId, className = "" }: {
+  ariaLabel: string;
+  options: T[];
+  value: T;
+  onChange: (next: T) => void;
+  tabIdPrefix: string;
+  panelId: string | ((item: T) => string);
+  className?: string;
+}) {
+  const tabIdFor = (item: T) => `${tabIdPrefix}-tab-${item.key}`;
+  const panelIdFor = (item: T) => typeof panelId === "function" ? panelId(item) : panelId;
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = index;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % options.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + options.length) % options.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = options.length - 1;
+    else return;
+    event.preventDefault();
+    const next = options[nextIndex];
+    onChange(next);
+    if (typeof window !== "undefined") window.requestAnimationFrame(() => {
+      const nextTab = document.getElementById(tabIdFor(next));
+      nextTab?.focus({ preventScroll: true });
+      const tablist = nextTab?.parentElement;
+      if (!nextTab || !tablist) return;
+      const left = nextTab.offsetLeft;
+      const right = left + nextTab.offsetWidth;
+      if (left < tablist.scrollLeft) tablist.scrollLeft = left;
+      else if (right > tablist.scrollLeft + tablist.clientWidth) tablist.scrollLeft = right - tablist.clientWidth;
+    });
+  };
+  return <div className={`phaseStateTabs scenarioDomainTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel}>{options.map((item, index) => <button key={item.key} type="button" id={tabIdFor(item)} role="tab" aria-selected={value.key === item.key} aria-controls={panelIdFor(item)} tabIndex={value.key === item.key ? 0 : -1} onClick={() => onChange(item)} onKeyDown={(event) => onKeyDown(event, index)}>{item.label}</button>)}</div>;
+}
+
+type ScenarioDomainOption<Key extends string = string> = { key: Key; label: string; note: string };
+type EntriesDocumentationOption = ScenarioDomainOption;
 
 type EntriesDomainKey = "sports" | "mentions" | "crypto";
 type EntriesDomainOption = EntriesDocumentationOption & { key: EntriesDomainKey };
@@ -10995,18 +11071,6 @@ function SharedEntriesScenarioDocumentation({ phase }: { phase: number }) {
   const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
   const shownCryptoState = cryptoStateOptions.find((item) => item.key === cryptoState.key) ?? cryptoStateOptions.find((item) => item.key === "lost") ?? cryptoStateOptions[0];
   const shownViewport = viewport.key as "both" | "desktop" | "mobile";
-  const onEntriesDomainKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-    let nextIndex = index;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % ENTRIES_DOMAIN_OPTIONS.length;
-    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + ENTRIES_DOMAIN_OPTIONS.length) % ENTRIES_DOMAIN_OPTIONS.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = ENTRIES_DOMAIN_OPTIONS.length - 1;
-    else return;
-    event.preventDefault();
-    const nextDomain = ENTRIES_DOMAIN_OPTIONS[nextIndex];
-    setDomain(nextDomain);
-    if (typeof window !== "undefined") window.requestAnimationFrame(() => document.getElementById(`entries-domain-tab-${nextDomain.key}`)?.focus());
-  };
   const openEntriesCoverageScenario = (row: (typeof ENTRIES_COVERAGE_MATRIX)[number]) => {
     const nextDomain = ENTRIES_DOMAIN_OPTIONS.find((item) => item.key === row.domainKey);
     const route = row.domainKey === "sports"
@@ -11054,8 +11118,8 @@ function SharedEntriesScenarioDocumentation({ phase }: { phase: number }) {
     <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-scenarios">Entry scenarios</a><a href="#entries-vocabulary">Results</a><a href="#entries-behavior">Behavior</a><a href="#entries-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div><small>{viewport.note}</small></div>
     <section className="slipScenarioSection" id="entries-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Entry scenarios</h2><p>Switch domains without leaving the section. Each tab restores that domain's last selected market, result, and entry count.</p></div></div>
-      <div className="phaseStateTabs entriesScenarioDomainTabs" role="tablist" aria-label="Entry scenario domains">{ENTRIES_DOMAIN_OPTIONS.map((item, index) => <button key={item.key} type="button" id={`entries-domain-tab-${item.key}`} role="tab" aria-selected={domain.key === item.key} aria-controls="entries-scenarios-panel" tabIndex={domain.key === item.key ? 0 : -1} onClick={() => setDomain(item)} onKeyDown={(event) => onEntriesDomainKeyDown(event, index)}>{item.label}</button>)}</div>
-      <div className="entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
+      <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
+      <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
         <div className="entriesScenarioDomainIntro"><strong>{domain.label} entries</strong><p>{domain.note}</p></div>
         {domain.key === "sports" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioSelect label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></>
           : domain.key === "mentions" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioSelect label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></>
@@ -11424,13 +11488,14 @@ function PhaseSettingsHandleDialogSpecimen() {
 
 function PhaseCommunityPickCardSpecimen() {
   const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">("collapsed");
+  const [following, setFollowing] = useState(false);
   const [selected, setSelected] = useState<Selection[]>([]);
   const toggleSelection = (selection: Selection) => setSelected((current) => current.some((item) => item.id === selection.id) ? current.filter((item) => item.id !== selection.id) : [...current, selection]);
   const entry = FOLLOW_FEED.find((item) => item.id === (state === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!;
   const chooseState = (next: typeof state) => { const nextEntry = FOLLOW_FEED.find((item) => item.id === (next === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!; setState(next); setSelected(next === "copied" ? nextEntry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []); };
   return <div className="phaseActualComponent phaseActualComponent--community-card">
     <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{(["collapsed", "expanded", "copied", "no-reactions"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
-    <CommunityPickCard key={state} entry={entry} onOpenProfile={() => {}} onSelect={toggleSelection} selected={selected} initialExpanded={state === "expanded"} />
+    <CommunityPickCard key={state} entry={entry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onSelect={toggleSelection} selected={selected} initialExpanded={state === "expanded"} />
   </div>;
 }
 
@@ -11700,41 +11765,18 @@ const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
   { key: "culture-resolved", specimen: "culture-resolved", label: "Culture · Resolved", note: "The resolved entry proves Culture discovery can complete the full entry-to-Portfolio contract with per-phrase results.", auditKind: "culture", lifecycle: "won" },
 ];
 
-type PortfolioCoverageKey = "sports-single" | "sports-operations" | "sports-combo" | "mentions" | "crypto" | "culture" | "contest";
+const PORTFOLIO_SCENARIO_AUDIT = [
+  { family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props." },
+  { family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone." },
+  { family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain." },
+  { family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle." },
+  { family: "Crypto", coverage: "Single- and multi-window entries; active, settling, won, lost, voided", desktop: "Window summary card → right sidepanel", mobile: "Window summary card → bottom sheet", rule: "Every asset direction stays attached to its timed window; settling freezes terms and voids return affected stake." },
+  { family: "Culture", coverage: "Live monitoring and resolved phrase results", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions entry contract, but one explicit specimen proves discovery through resolution." },
+  { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
+] as const;
 
-type PortfolioScenarioAuditRow = {
-  key: PortfolioCoverageKey;
-  family: string;
-  coverage: string;
-  desktop: string;
-  mobile: string;
-  rule: string;
-  param: "portfolioSports" | "portfolioMentions" | "portfolioCrypto" | "portfolioCulture" | "portfolioContests";
-  target: "portfolio-sports" | "portfolio-mentions" | "portfolio-crypto" | "portfolio-culture" | "portfolio-contests";
-  controlId: string;
-  fallback: string;
-};
-
-const PORTFOLIO_SCENARIO_AUDIT: PortfolioScenarioAuditRow[] = [
-  { key: "sports-single", family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-single-pregame" },
-  { key: "sports-operations", family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-delayed" },
-  { key: "sports-combo", family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-combo-live" },
-  { key: "mentions", family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle.", param: "portfolioMentions", target: "portfolio-mentions", controlId: "portfolio-mentions-control", fallback: "mentions-scheduled" },
-  { key: "crypto", family: "Crypto", coverage: "Single- and multi-window entries; active, settling, won, lost, voided", desktop: "Window summary card → right sidepanel", mobile: "Window summary card → bottom sheet", rule: "Every asset direction stays attached to its timed window; settling freezes terms and voids return affected stake.", param: "portfolioCrypto", target: "portfolio-crypto", controlId: "portfolio-crypto-control", fallback: "crypto-single-window-active" },
-  { key: "culture", family: "Culture", coverage: "Live monitoring and resolved phrase results", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions entry contract, but one explicit specimen proves discovery through resolution.", param: "portfolioCulture", target: "portfolio-culture", controlId: "portfolio-culture-control", fallback: "culture-live" },
-  { key: "contest", family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards.", param: "portfolioContests", target: "portfolio-contests", controlId: "portfolio-contests-control", fallback: "contest-scheduled-one" },
-];
-
-const PORTFOLIO_SPORTS_OPERATION_KEYS = new Set(["nfl-delayed", "nfl-suspended", "nfl-rescheduled", "nfl-postponed", "nfl-settlement", "nfl-correction", "nfl-no-contest", "nfl-forfeit", "nfl-canceled"]);
-
-function portfolioSportsCoverageKey(scenarioKey: string): PortfolioCoverageKey {
-  if (scenarioKey.startsWith("nfl-combo-")) return "sports-combo";
-  if (PORTFOLIO_SPORTS_OPERATION_KEYS.has(scenarioKey)) return "sports-operations";
-  return "sports-single";
-}
-
-function PortfolioAuditSelect({ id, label, options, value, onChange }: { id: string; label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
-  return <label className="portfolioAuditSelect"><span>{label}</span><select id={id} value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+function PortfolioAuditSelect({ label, options, value, onChange }: { label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+  return <label className="portfolioAuditSelect"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
 }
 
 function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: "desktop" | "mobile"; phase: number }) {
@@ -11769,81 +11811,44 @@ function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: P
   </div>;
 }
 
+type PortfolioDomainKey = "sports" | "mentions" | "crypto" | "culture" | "contests";
+const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
+  { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
+  { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
+  { key: "crypto", label: "Crypto", note: "Single- and multi-window entries preserve every timed direction through active, settling, won, lost, and voided states." },
+  { key: "culture", label: "Culture", note: "Culture proves that the Mentions-derived monitoring foundation can complete a distinct live-to-resolved lifecycle." },
+  { key: "contests", label: "Contests", note: "One Portfolio object owns one or multiple submissions, with entry switching contained inside its shared detail surface." },
+];
+
 function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
+  const [domain, setDomain] = useSpecimenUrlState("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("portfolioViewport", [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile · 390px" }]);
   const [sports, setSports] = useSpecimenUrlState("portfolioSports", PORTFOLIO_AUDIT_SPORTS);
   const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", PORTFOLIO_AUDIT_MENTIONS);
   const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", PORTFOLIO_AUDIT_CRYPTO);
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
-  const [activeCoverageFamily, setActiveCoverageFamily] = useState<PortfolioCoverageKey>(() => {
-    if (typeof window === "undefined") return portfolioSportsCoverageKey(sports.key);
-    const requested = new URLSearchParams(window.location.search).get("portfolioFamily");
-    const requestedRow = PORTFOLIO_SCENARIO_AUDIT.find((row) => row.key === requested);
-    if (requestedRow) return requestedRow.key;
-    if (window.location.hash === "#portfolio-mentions") return "mentions";
-    if (window.location.hash === "#portfolio-crypto") return "crypto";
-    if (window.location.hash === "#portfolio-culture") return "culture";
-    if (window.location.hash === "#portfolio-contests") return "contest";
-    return portfolioSportsCoverageKey(sports.key);
-  });
-  const selectCoverageFamily = (key: PortfolioCoverageKey) => {
-    setActiveCoverageFamily(key);
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("portfolioFamily", key);
-    window.history.replaceState({}, "", url.toString());
-  };
-  const selectSportsScenario = (next: PortfolioAuditOption) => {
-    setSports(next);
-    selectCoverageFamily(portfolioSportsCoverageKey(next.key));
-  };
-  const openPortfolioCoverageScenario = (row: PortfolioScenarioAuditRow) => {
-    let nextScenario: PortfolioAuditOption;
-    if (row.param === "portfolioSports") {
-      nextScenario = portfolioSportsCoverageKey(sports.key) === row.key
-        ? sports
-        : PORTFOLIO_AUDIT_SPORTS.find((item) => item.key === row.fallback) ?? PORTFOLIO_AUDIT_SPORTS[0];
-      setSports(nextScenario);
-    } else if (row.param === "portfolioMentions") {
-      nextScenario = mentions;
-      setMentions(nextScenario);
-    } else if (row.param === "portfolioCrypto") {
-      nextScenario = crypto;
-      setCrypto(nextScenario);
-    } else if (row.param === "portfolioCulture") {
-      nextScenario = culture;
-      setCulture(nextScenario);
-    } else {
-      nextScenario = contests;
-      setContests(nextScenario);
-    }
-    selectCoverageFamily(row.key);
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("portfolioFamily", row.key);
-    url.searchParams.set(row.param, nextScenario.key);
-    url.hash = row.target;
-    window.history.replaceState({}, "", url.toString());
-    window.requestAnimationFrame(() => {
-      document.getElementById(row.target)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      document.getElementById(row.controlId)?.focus({ preventScroll: true });
-    });
-  };
+  const activeDomain = {
+    sports: { label: "Sports scenario", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
+    mentions: { label: "Mentions scenario", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
+    crypto: { label: "Crypto scenario", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
+    culture: { label: "Culture scenario", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
+    contests: { label: "Contest scenario", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+  }[domain.key];
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed in desktop and mobile contexts.</p></header>
-    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-sports">Sports</a><a href="#portfolio-mentions">Mentions</a><a href="#portfolio-crypto">Crypto</a><a href="#portfolio-culture">Culture</a><a href="#portfolio-contests">Contests</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
+    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="tablist" aria-label="Portfolio review viewport">{(["desktop", "mobile"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={viewport.key === key} onClick={() => setViewport({ key, label: key === "desktop" ? "Desktop" : "Mobile · 390px" })}>{key === "desktop" ? "Desktop" : "Mobile · 390px"}</button>)}</div></div>
-    <section className="slipScenarioSection" id="portfolio-sports"><div className="slipScenarioSection__head"><span>01</span><div><h2>Sports entries</h2><p>Singles and 2–9 pick combos across NFL, NBA, and NHL, including settlement and event-operation edge cases.</p></div></div><PortfolioAuditSelect id="portfolio-sports-control" label="Sports scenario" options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={selectSportsScenario} /><PortfolioAuditPair option={sports} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-mentions"><div className="slipScenarioSection__head"><span>02</span><div><h2>Mentions entries</h2><p>Phrase bundles progress from the scheduled call through live monitoring, settlement pending, and per-phrase resolution.</p></div></div><PortfolioAuditSelect id="portfolio-mentions-control" label="Mentions scenario" options={PORTFOLIO_AUDIT_MENTIONS} value={mentions} onChange={(next) => { setMentions(next); selectCoverageFamily("mentions"); }} /><PortfolioAuditPair option={mentions} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-crypto"><div className="slipScenarioSection__head"><span>03</span><div><h2>Crypto entries</h2><p>Single- and multi-window positions are covered across Active, Settling, Won, Lost, and Voided states.</p></div></div><PortfolioAuditSelect id="portfolio-crypto-control" label="Crypto scenario" options={PORTFOLIO_AUDIT_CRYPTO} value={crypto} onChange={(next) => { setCrypto(next); selectCoverageFamily("crypto"); }} /><PortfolioAuditPair option={crypto} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-culture"><div className="slipScenarioSection__head"><span>04</span><div><h2>Culture entries</h2><p>An explicit Culture specimen proves that reused Mentions foundations support live monitoring and final Portfolio resolution.</p></div></div><PortfolioAuditSelect id="portfolio-culture-control" label="Culture scenario" options={PORTFOLIO_AUDIT_CULTURE} value={culture} onChange={(next) => { setCulture(next); selectCoverageFamily("culture"); }} /><PortfolioAuditPair option={culture} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-contests"><div className="slipScenarioSection__head"><span>05</span><div><h2>Contest entries</h2><p>One Portfolio card per contest, with one or multiple submitted entries managed inside its detail surface.</p></div></div><PortfolioAuditSelect id="portfolio-contests-control" label="Contest scenario" options={PORTFOLIO_AUDIT_CONTESTS} value={contests} onChange={(next) => { setContests(next); selectCoverageFamily("contest"); }} /><PortfolioAuditPair option={contests} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>06</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Cards remain concise. Details opens a right sidepanel, preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Mobile</strong><p>Cards stack at full width. Details opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>07</span><div><h2>Coverage matrix</h2><p>Select any row to open its Portfolio demo. The chosen family, scenario, viewport, and destination remain in the URL so the review can be shared.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => {
-      const active = activeCoverageFamily === row.key;
-      return <tr key={row.key} className={active ? "slipScenarioTable__row portfolioScenarioTable__row portfolioScenarioTable__row--active" : "slipScenarioTable__row portfolioScenarioTable__row"} onClick={() => openPortfolioCoverageScenario(row)}><th scope="row"><button type="button" aria-label={`Open ${row.family} Portfolio scenarios`} aria-pressed={active} onClick={(event) => { event.stopPropagation(); openPortfolioCoverageScenario(row); }}><span>{row.family}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>;
-    })}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Portfolio scenarios</h2><p>Switch domains inside one shared review workspace. Each tab restores that domain's last selected scenario while the viewport remains shared.</p></div></div>
+      <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
+      <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
+        <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
+        <PortfolioAuditSelect label={activeDomain.label} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />
+        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key as "desktop" | "mobile"} phase={phase} />
+      </div>
+    </section>
+    <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>02</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Cards remain concise. Details opens a right sidepanel, preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Mobile</strong><p>Cards stack at full width. Details opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>03</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipAuditSummary slipAuditSummary--five"><div><strong>{PORTFOLIO_AUDIT_SPORTS.length}</strong><span>sports</span></div><div><strong>{PORTFOLIO_AUDIT_MENTIONS.length}</strong><span>Mentions</span></div><div><strong>{PORTFOLIO_AUDIT_CRYPTO.length}</strong><span>Crypto</span></div><div><strong>{PORTFOLIO_AUDIT_CULTURE.length}</strong><span>Culture</span></div><div><strong>{PORTFOLIO_AUDIT_CONTESTS.length}</strong><span>contests</span></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
@@ -12398,23 +12403,37 @@ function SlipScenarioExamples({ row, game, onClose, id }: { row: SlipScenarioAud
   </section>;
 }
 
+type SlipDomainKey = "sports" | "mentions" | "crypto";
+const SLIP_DOMAIN_OPTIONS: ScenarioDomainOption<SlipDomainKey>[] = [
+  { key: "sports", label: "Sports", note: "One shared slip renderer covers empty through nine-pick composition, pricing, availability, account gates, submission, and responsive containers." },
+  { key: "mentions", label: "Mentions", note: "The shared slip anatomy retains phrase-specific Yes/No replacement, operational availability language, and earnings-call grouping." },
+  { key: "crypto", label: "Crypto", note: "Timed windows retain one-asset or complete three-asset composition, Up/Down replacement, settlement, and window-card behavior." },
+];
+
 function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const game = GAMES.find((item) => item.id === "kc-buf") ?? GAMES[0];
+  const [domain, setDomain] = useSpecimenUrlState("slipDomain", SLIP_DOMAIN_OPTIONS);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
   return (
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete sports, Mentions, and crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
-      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-funding">Funding</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a><a href="#slip-coverage">Coverage</a></nav>
-      <section className="slipScenarioSection" id="sports-slips"><div className="slipScenarioSection__head"><span>01</span><div><h2>Sports slip</h2><p>Review 0–9 picks, pricing and availability states, account and stake gates, submission, desktop containers, and the mobile launcher/bottom sheet.</p></div></div><SportsSlipVariantsSpecimen game={game} /></section>
-      <section className="slipScenarioSection" id="mentions-slips"><div className="slipScenarioSection__head"><span>02</span><div><h2>Mentions slip</h2><p>Review empty, single, multiple, and all-available selections across the shared lifecycle. “Temporarily unavailable” is an operational slip state—not an earnings-call lifecycle.</p></div></div><MentionsSlipScenarioSpecimen /></section>
-      <section className="slipScenarioSection" id="crypto-slips"><div className="slipScenarioSection__head"><span>03</span><div><h2>Crypto slip</h2><p>Review timed price windows, single-asset and complete three-asset windows, replacement Up/Down choices, the three-window limit, settlement delay, early combo loss, and the mobile window-card gesture.</p></div></div><CryptoSlipScenarioSpecimen /></section>
-      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>04</span><div><h2>Cross-vertical composition</h2><p>Sports, Mentions, and Crypto retain separate slips. An incompatible attempt never destroys or silently mutates the existing slip.</p></div></div><CrossVerticalSlipSpecimen /></section>
-      <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>05</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen /></section>
-      <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>06</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen /></section>
-      <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>07</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen /></section>
-      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>08</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
-      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>09</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
-      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>10</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
+      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Slip scenarios</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-funding">Funding</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a><a href="#slip-coverage">Coverage</a></nav>
+      <section className="slipScenarioSection" id="slip-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Slip scenarios</h2><p>Switch domains inside one shared review workspace. Each specimen keeps its in-session controls while hidden so returning to a tab does not reset the configured slip.</p></div></div>
+        <ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" />
+        <div className="scenarioDomainPanel" id="slip-scenarios-panel" role="tabpanel" aria-labelledby={`slip-domain-tab-${domain.key}`}>
+          {SLIP_DOMAIN_OPTIONS.map((item) => <div className="scenarioDomainContent" key={item.key} hidden={domain.key !== item.key}>
+            <div className="scenarioDomainIntro"><strong>{item.label} slip</strong><p>{item.note}</p></div>
+            {item.key === "sports" ? <SportsSlipVariantsSpecimen game={game} /> : item.key === "mentions" ? <MentionsSlipScenarioSpecimen /> : <CryptoSlipScenarioSpecimen />}
+          </div>)}
+        </div>
+      </section>
+      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Cross-vertical composition</h2><p>Sports, Mentions, and Crypto retain separate slips. An incompatible attempt never destroys or silently mutates the existing slip.</p></div></div><CrossVerticalSlipSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>03</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen /></section>
+      <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>04</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen /></section>
+      <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>05</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>06</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
+      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>07</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
+      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>08</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
         <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
           const rowKey = `${row.category}-${row.scenario}`;
           const examplesId = `slip-scenario-${rowKey.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;

@@ -232,3 +232,55 @@ test("My entries handoff defines one accessible tabbed scenario workspace", () =
     assert.doesNotMatch(source, /#entries-(?:sports|mentions|crypto)\b/, `${name} must point to the consolidated #entries-scenarios workspace`);
   }
 });
+
+test("Slip handoff defines one shared tabbed scenario workspace", () => {
+  assert.match(docs.slips, /one URL-backed \*\*Slip scenarios\*\* workspace at `#slip-scenarios`/i);
+  assert.match(docs.slips, /does not render those domains as three separate documentation sections/i);
+  assert.match(docs.slips, /`slipDomain` query parameter selects the visible specimen/i);
+  assert.match(docs.slips, /slipDomain=sports/);
+  assert.match(docs.slips, /slipDomain=mentions/);
+  assert.match(docs.slips, /slipDomain=crypto/);
+  assert.match(docs.slips, /tablist named \*\*Slip scenario domains\*\* contains exactly three tabs/i);
+  assert.match(docs.slips, /same `slip-scenarios-panel` tabpanel/i);
+  assert.match(docs.slips, /inactive specimen wrappers use the native `hidden` state/i);
+  assert.match(docs.slips, /Inactive specimens stay mounted/i);
+  assert.match(docs.slips, /Left and Right Arrow wrap between tabs/i);
+  assert.match(docs.slips, /Home and End select/i);
+  assert.match(docs.slips, /does not scroll the page/i);
+  assert.match(docs.slips, /coverage matrix closes the page as the final reference section/i);
+
+  for (const [name, source] of [
+    ["canonical Slip contract", docs.slips],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#(?:sports-slips|mentions-slips|crypto-slips)\b/, `${name} must point to the consolidated #slip-scenarios workspace`);
+  }
+});
+
+test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
+  assert.match(docs.portfolio, /one URL-backed \*\*Portfolio scenarios\*\* workspace at `#portfolio-scenarios`/i);
+  assert.match(docs.portfolio, /does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections/i);
+  assert.match(docs.portfolio, /\*\*Portfolio scenario domains\*\* tablist contains exactly five tabs/i);
+  assert.match(docs.portfolio, /\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture\*\*[\s\S]{0,120}\*\*Contests\*\*/i);
+  assert.match(docs.portfolio, /Exactly one tabpanel is visible and mounted/i);
+  assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
+  assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests/);
+  assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
+  assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
+  assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
+
+  for (const [name, source] of [
+    ["canonical Portfolio contract", docs.portfolio],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#portfolio-(?:sports|mentions|crypto|culture|contests)\b/, `${name} must point to the consolidated #portfolio-scenarios workspace`);
+  }
+});

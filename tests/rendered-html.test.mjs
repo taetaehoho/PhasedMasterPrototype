@@ -112,6 +112,44 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
+test("single generic outcome sections omit redundant helper copy", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+
+  assert.doesNotMatch(detail, /Choose Yes or No\./);
+  assert.match(detail, /market\.contracts\.length > 1[\s\S]*?\? "Choose one\."[\s\S]*?: null/);
+  assert.match(detail, /outcomeHelper && <p>\{outcomeHelper\}<\/p>/);
+});
+
+test("culture event pages provide decision-useful header context", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const detailMarkets = sliceBetween(page, "const DETAIL_MARKETS", "const FEATURED_TECH_MARKET_IDS");
+  const market = sliceBetween(detailMarkets, 'id: "more-bieber-baby"', 'id: "more-ai-model-release"');
+
+  assert.match(market, /next publicly confirmed birth/);
+  assert.match(market, /confirmation required from the family or a representative/);
+  assert.match(market, /remains open through year-end unless a qualifying birth is confirmed sooner/);
+  assert.match(market, /pregnancy announcements and unverified reports do not/);
+});
+
+test("non-Mention event pages keep market-specific chat beside the slip", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+  const messages = sliceBetween(page, "function marketChatMessagesFor", "const EVENT_CHAT_EMOJI");
+
+  assert.match(detail, /const showMarketChat = market\.category !== "Mention"/);
+  assert.match(detail, /detailTradeRail--market-chat/);
+  assert.match(detail, /aria-label=\{showMentionActivity \? "Entries and chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
+  assert.match(detail, /<EventChat[\s\S]*?seedMessages=\{marketChatMessagesFor\(market\)\}/);
+  assert.match(messages, /lead\.chance/);
+  assert.match(messages, /market\.context/);
+  assert.match(messages, /market\.resolutionSource/);
+  assert.match(messages, /market\.closes/);
+  assert.match(css, /\.detailTradeRail--market-chat \{ display: flex; flex-direction: column; gap: 24px; \}/);
+  assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
+});
+
 test("Mention lifecycle removes an actionable draft slip after Scheduled", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
@@ -123,7 +161,7 @@ test("Mention lifecycle removes an actionable draft slip after Scheduled", async
   assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
   assert.match(page, /onMentionCallState=\{selectMentionDemoCallState\}/);
   assert.match(detail, /market\.lifecycle === "live" \|\| market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved"/);
-  assert.match(detail, /showMentionActivity \? <MentionEventRail/);
+  assert.match(detail, /showMentionActivity\s*\?\s*<MentionEventRail/);
   assert.match(requirements, /The actionable slip is Scheduled-only/);
 });
 
@@ -412,9 +450,12 @@ test("mobile slip launchers reveal smoothly and animate pick-count changes", asy
   assert.match(page, /<strong>\{slip\.length === 1 \? "Pick" : "Picks"\}<\/strong>/);
   assert.match(page, /<strong>\{detailTradeLegs\.length === 1 \? "Pick" : "Picks"\}<\/strong>/);
   assert.doesNotMatch(page, /formatMultiplier\(displayedSlipMultiplier, 1\)\} combo/);
-  assert.match(page, /setOutgoingCount\(previous\)[\s\S]*?setDirection\(count > previous \? "up" : "down"\)/);
+  assert.match(page, /count > 0[\s\S]*?\{ id: 0, from: 0, to: count, direction: "up" \}/);
+  assert.match(page, /setTransition\(\{ id: transitionId\.current, from: previous, to: count, direction: count > previous \? "up" : "down" \}\)/);
+  assert.match(page, /setTransition\(\(current\) => current\?\.id === activeId \? null : current\)/);
   assert.match(css, /\.mobileSlipBar \{[\s\S]*?animation: mobile-slip-bar-reveal 360ms/);
-  assert.match(css, /\.slipCountTicker\.is-ticking \.slipCountTicker__current \{ animation: slip-count-tick-in 260ms/);
+  assert.match(css, /\.slipCountTicker\.is-ticking \.slipCountTicker__current \{ animation: slip-count-tick-in 420ms/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.slipCountTicker\.is-ticking \.slipCountTicker__current/);
   assert.doesNotMatch(css, /\.mobileSlipCount:has\(\.slipCountTicker\.is-ticking\)/);
   assert.match(css, /@keyframes mobile-slip-count-reveal/);
 });
@@ -1262,18 +1303,36 @@ test("portfolio visitor profiles and Phase 9 share the same follow control", asy
 
 test("Community components use shared cards and expose disclosure, copied, reaction, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
+  const followButton = sliceBetween(page, "function FollowButton", "function PortfolioProfileFollowBar");
   const specimens = sliceBetween(page, "function PhaseCommunityPickCardSpecimen", "function PhasePortfolioFollowSpecimen");
   const phaseNine = sliceBetween(page, ": phase === 9 ? <>", ": phase === 11 ? <>");
 
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /<CommunityFeedEmpty\b/);
+  assert.match(feed, /const entries = FOLLOW_FEED;/, "Community picks should remain visible whether or not their authors are followed");
+  assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
+  assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
+  assert.match(feed, /Live entries from across the community/);
+  assert.doesNotMatch(feed, /people you follow/);
+  assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
+  assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
+  assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
+  assert.match(followButton, /aria-pressed=\{following\}/);
+  assert.match(followButton, /event\.stopPropagation\(\); onToggle\(handle\);/);
+  assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
+  assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
+  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: wrap;[^}]*\}[\s\S]{0,160}\.feedCard__headActions \{[^}]*width: 100%;[^}]*justify-content: flex-end;/);
+  assert.match(css, /@media \(max-width: 720px\) \{ \.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
   for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
     assert.match(specimens, new RegExp(`"${state}"`), `Community cards must expose ${state}`);
   }
+  assert.match(specimens, /const \[following, setFollowing\] = useState\(false\);/);
+  assert.match(specimens, /<CommunityPickCard[^>]*following=\{following\}[^>]*onToggleFollow=\{\(\) => setFollowing/);
   assert.match(phaseNine, /<PhaseCommunityEmptySpecimen\b/);
   assert.doesNotMatch(phaseNine, /<PhaseCommunityPicksSpecimen\b|<TailFadeFeed\b/, "The component page must not recreate the full feed");
 });
@@ -1913,29 +1972,23 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       name: "Slip",
       functionName: "SharedSlipScenarioDocumentation",
       sections: [
-        ["sports-slips", "01"],
-        ["mentions-slips", "02"],
-        ["crypto-slips", "03"],
-        ["slip-composition", "04"],
-        ["slip-recovery", "05"],
-        ["slip-eligibility", "06"],
-        ["slip-funding", "07"],
-        ["slip-accessibility", "08"],
-        ["slip-messaging", "09"],
-        ["slip-coverage", "10"],
+        ["slip-scenarios", "01"],
+        ["slip-composition", "02"],
+        ["slip-recovery", "03"],
+        ["slip-eligibility", "04"],
+        ["slip-funding", "05"],
+        ["slip-accessibility", "06"],
+        ["slip-messaging", "07"],
+        ["slip-coverage", "08"],
       ],
     },
     {
       name: "Portfolio",
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
-        ["portfolio-sports", "01"],
-        ["portfolio-mentions", "02"],
-        ["portfolio-crypto", "03"],
-        ["portfolio-culture", "04"],
-        ["portfolio-contests", "05"],
-        ["portfolio-behavior", "06"],
-        ["portfolio-coverage", "07"],
+        ["portfolio-scenarios", "01"],
+        ["portfolio-behavior", "02"],
+        ["portfolio-coverage", "03"],
       ],
     },
   ];
@@ -1961,15 +2014,19 @@ test("universal scenario documentation leads with demos and keeps each coverage 
 
 test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedSlipScenarioDocumentation");
 
   assert.match(page, /type DemoSection = "components" \| "context" \| "slips" \| "portfolio" \| "entries";/);
   assert.match(page, /requestedSection === "slips"/);
   assert.match(page, /requestedSection === "slips" && phase === 0/);
   assert.match(page, /b • Slip scenarios/);
   assert.match(page, /function SharedSlipScenarioDocumentation/);
-  assert.match(page, /<SportsSlipVariantsSpecimen game=\{game\}/);
-  assert.match(page, /<MentionsSlipScenarioSpecimen \/>/);
-  assert.match(page, /<CryptoSlipScenarioSpecimen \/>/);
+  assert.match(documentation, /useSpecimenUrlState\("slipDomain", SLIP_DOMAIN_OPTIONS\)/);
+  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Slip scenario domains"[^>]*options=\{SLIP_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="slip-domain"[^>]*panelId="slip-scenarios-panel"/);
+  assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(item\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== item\.key\}/);
+  assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
+  assert.match(documentation, /id="slip-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`slip-domain-tab-\$\{domain\.key\}`\}/);
+  assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
   assert.match(page, /<SportsSlipWarningsSpecimen \/>/);
   assert.match(page, /<CrossVerticalSlipSpecimen \/>/);
   assert.match(page, /<SlipRecoverySpecimen \/>/);
@@ -1979,67 +2036,24 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
   assert.match(page, /function SharedPortfolioScenarioDocumentation/);
-  assert.match(page, /<PortfolioAuditPair option=\{sports\}/);
-  assert.match(page, /<PortfolioAuditPair option=\{mentions\}/);
-  assert.match(page, /<PortfolioAuditPair option=\{contests\}/);
+  assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS\)/);
+  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario domains"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
+  assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
+  assert.match(documentation, /<PortfolioAuditSelect label=\{activeDomain\.label\} options=\{activeDomain\.options\} value=\{activeDomain\.value\} onChange=\{activeDomain\.onChange\} \/>/);
+  assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
+  assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
+  assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
   assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioLifecycleAuditSpecimen option=\{option\}/);
   assert.match(page, /const crypto = option\.auditKind === "crypto"/);
   assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
   assert.match(page, /auditKind: "culture"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
-});
-
-test("every Portfolio coverage row maps to its matching scenario demo", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const matrix = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "function PortfolioAuditSelect");
-
-  for (const [key, parameter, target, controlId, fallback] of [
-    ["sports-single", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-single-pregame"],
-    ["sports-operations", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-delayed"],
-    ["sports-combo", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-combo-live"],
-    ["mentions", "portfolioMentions", "portfolio-mentions", "portfolio-mentions-control", "mentions-scheduled"],
-    ["crypto", "portfolioCrypto", "portfolio-crypto", "portfolio-crypto-control", "crypto-single-window-active"],
-    ["culture", "portfolioCulture", "portfolio-culture", "portfolio-culture-control", "culture-live"],
-    ["contest", "portfolioContests", "portfolio-contests", "portfolio-contests-control", "contest-scheduled-one"],
-  ]) {
-    assert.match(matrix, new RegExp(`key: "${key}"[^\\n]+param: "${parameter}"[^\\n]+target: "${target}"[^\\n]+controlId: "${controlId}"[^\\n]+fallback: "${fallback}"`));
-  }
-});
-
-test("Portfolio matrix rows are keyboard-accessible navigators", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
-  const table = sliceBetween(documentation, "<tbody>{PORTFOLIO_SCENARIO_AUDIT.map", "</tbody>");
-
-  assert.match(table, /<tr[^>]*onClick=\{\(\) => openPortfolioCoverageScenario\(row\)\}/);
-  assert.match(table, /<th scope="row"><button type="button"[^>]*aria-label=\{`Open \$\{row\.family\} Portfolio scenarios`\}/);
-  assert.match(table, /aria-pressed=\{active\}/);
-  assert.doesNotMatch(table, /role="button"/, "use the native button rather than emulating one on the row");
-  assert.doesNotMatch(table, /<tr[^>]*tabIndex=/, "the row must not compete with its native keyboard control");
-});
-
-test("Portfolio coverage navigation updates URL state, scrolls, and focuses the destination control", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
-  const handler = sliceBetween(documentation, "const openPortfolioCoverageScenario", "return <main");
-
-  for (const setter of ["setSports", "setMentions", "setCrypto", "setCulture", "setContests", "selectCoverageFamily"]) {
-    assert.match(handler, new RegExp(`\\b${setter}\\b`));
-  }
-  assert.match(handler, /portfolioSportsCoverageKey\(sports\.key\) === row\.key/);
-  assert.match(handler, /item\.key === row\.fallback/);
-  assert.match(handler, /searchParams\.set\("portfolioFamily", row\.key\)/);
-  assert.match(handler, /searchParams\.set\(row\.param, nextScenario\.key\)/);
-  assert.match(handler, /url\.hash = row\.target/);
-  assert.match(handler, /window\.history\.replaceState\(\{\}, "", url\.toString\(\)\)/);
-  assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
-  assert.match(handler, /scrollIntoView\(\{ behavior: [^}]+\? "auto" : "smooth", block: "start" \}\)/);
-  assert.match(handler, /document\.getElementById\(row\.controlId\)\?\.focus\(\{ preventScroll: true \}\)/);
 });
 
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
@@ -2138,9 +2152,6 @@ test("the portfolio handoff documents the desktop and mobile behavior contract",
   assert.match(handoff, /## Contest entries/);
   assert.match(handoff, /## Desktop behavior/);
   assert.match(handoff, /## Mobile behavior/);
-  assert.match(handoff, /coverage matrix is the scenario index/i);
-  assert.match(handoff, /portfolioFamily=/);
-  assert.match(handoff, /native button.*keyboard/i);
 });
 
 test("the shared slip audit covers composition, recovery, submission, and responsive behavior", async () => {
@@ -2427,25 +2438,40 @@ test("My entries scenario fixtures are deterministic and preserve one-versus-man
   assert.match(counts, /key: "multiple", label: "Multiple entries"/);
 });
 
-test("My entries consolidates Sports, Mentions, and Crypto into one URL-backed tabpanel", async () => {
+test("shared scenario domain tabs own one accessible roving-focus pattern", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const tabs = sliceTopLevelFunction(page, "ScenarioDomainTabs");
+
+  assert.match(tabs, /role="tablist"[^>]*aria-label=\{ariaLabel\}/);
+  assert.match(tabs, /options\.map\(\(item, index\) => <button/);
+  assert.match(tabs, /id=\{tabIdFor\(item\)\}/);
+  assert.match(tabs, /role="tab"/);
+  assert.match(tabs, /aria-selected=\{value\.key === item\.key\}/);
+  assert.match(tabs, /aria-controls=\{panelIdFor\(item\)\}/);
+  assert.match(tabs, /tabIndex=\{value\.key === item\.key \? 0 : -1\}/);
+  assert.match(tabs, /onClick=\{\(\) => onChange\(item\)\}/);
+  assert.match(tabs, /onKeyDown=\{\(event\) => onKeyDown\(event, index\)\}/);
+  for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
+    assert.match(tabs, new RegExp(`[\"]${key}[\"]`), `domain tabs must handle ${key}`);
+  }
+  assert.match(tabs, /event\.preventDefault\(\)/);
+  assert.match(tabs, /onChange\(next\)/);
+  assert.match(tabs, /nextTab\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(tabs, /tablist\.scrollLeft/, "overflowing domain tabs should reveal focus without scrolling the document");
+  assert.doesNotMatch(tabs, /scrollIntoView\(/, "ordinary tab changes must not move document scroll");
+});
+
+test("My entries configures the shared tabs as one URL-backed tabpanel", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const domains = sliceBetween(page, "const ENTRIES_DOMAIN_OPTIONS", "const ENTRIES_VIEWPORT_OPTIONS");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
-  const domainTabs = sliceBetween(documentation, 'aria-label="Entry scenario domains"', "</div>");
 
   for (const [key, label] of [["sports", "Sports"], ["mentions", "Mentions"], ["crypto", "Crypto"]]) {
     assert.match(domains, new RegExp(`key: "${key}", label: "${label}"`));
   }
   assert.match(documentation, /useSpecimenUrlState\("entriesDomain", ENTRIES_DOMAIN_OPTIONS\)/);
-  assert.equal([...documentation.matchAll(/aria-label="Entry scenario domains"/g)].length, 1, "the consolidated scenario selector needs one labelled domain tablist");
-  assert.match(documentation, /role="tablist"[^>]*aria-label="Entry scenario domains"/);
-  assert.match(domainTabs, /ENTRIES_DOMAIN_OPTIONS\.map\(\(item, index\) => <button/);
-  assert.match(domainTabs, /role="tab"/);
-  assert.match(domainTabs, /id=\{`entries-domain-tab-\$\{item\.key\}`\}/);
-  assert.match(domainTabs, /aria-selected=\{domain\.key === item\.key\}/);
-  assert.match(domainTabs, /aria-controls="entries-scenarios-panel"/);
-  assert.match(domainTabs, /tabIndex=\{domain\.key === item\.key \? 0 : -1\}/);
-  assert.match(domainTabs, /onClick=\{\(\) => setDomain\(item\)\}/, "ordinary tab selection must only change the URL-backed domain state");
+  assert.equal([...documentation.matchAll(/ariaLabel="Entry scenario domains"/g)].length, 1, "the consolidated scenario selector needs one labelled shared tablist");
+  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Entry scenario domains"[^>]*options=\{ENTRIES_DOMAIN_OPTIONS\}[^>]*value=\{domain\}[^>]*onChange=\{setDomain\}[^>]*tabIdPrefix="entries-domain"[^>]*panelId="entries-scenarios-panel"/);
   assert.equal([...documentation.matchAll(/role="tabpanel"/g)].length, 1, "only the selected domain panel should be mounted");
   const panelTag = documentation.match(/<[^>]+id="entries-scenarios-panel"[^>]*>/)?.[0] ?? "";
   assert.match(panelTag, /role="tabpanel"/);
@@ -2455,21 +2481,22 @@ test("My entries consolidates Sports, Mentions, and Crypto into one URL-backed t
   assert.match(documentation, /domain\.key === "mentions"[\s\S]{0,1200}ENTRIES_MENTIONS_TYPES[\s\S]{0,1200}<MentionsEntriesScenarioSpecimen/);
   assert.match(documentation, /ENTRIES_CRYPTO_TYPES[\s\S]{0,1200}<CryptoEntriesScenarioSpecimen/);
   assert.doesNotMatch(documentation, /id="entries-(?:sports|mentions|crypto)"/, "domain tabs replace the three former scenario sections");
+  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 1, "only coverage-row navigation may scroll; ordinary shared-tab changes must not");
 });
 
 test("My entries domain tabs use roving focus and the standard keyboard pattern", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
-  const domainTabs = sliceBetween(documentation, 'aria-label="Entry scenario domains"', "</div>");
+  const documentation = sliceTopLevelFunction(page, "ScenarioDomainTabs");
+  const domainTabs = documentation;
 
   assert.match(domainTabs, /onKeyDown=\{\(event\) => \w+\(event, index\)\}/);
   for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
     assert.match(documentation, new RegExp(`["]${key}["]`), `domain tabs must handle ${key}`);
   }
   assert.match(documentation, /event\.preventDefault\(\)/);
-  assert.match(documentation, /setDomain\([^)]*\)/);
-  assert.match(documentation, /document\.getElementById\(`entries-domain-tab-\$\{[^}]+\}`\)\?\.focus\(\)/);
-  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 1, "only coverage-row navigation may scroll; tab clicks and arrow keys must not");
+  assert.match(documentation, /onChange\(next\)/);
+  assert.match(documentation, /nextTab\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 0, "ordinary shared-tab changes must not scroll the document");
 });
 
 test("every My entries coverage row maps to one distinct scenario control", async () => {

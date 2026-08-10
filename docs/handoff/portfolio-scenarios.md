@@ -4,7 +4,19 @@ The shared **Portfolio scenarios** section is the canonical review surface for P
 
 It renders the shipping Portfolio document rather than redrawn catalogue stand-ins. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
 
-The rendered page leads with the shared viewport control and the Sports, Mentions, Crypto, Culture, and Contest scenario selectors and specimens. Responsive behavior follows those demonstrations, and the coverage matrix closes the page as the final reference section.
+The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
+
+The numbered page order is deliberately short and stable: **01 Portfolio scenarios**, **02 Responsive behavior contract**, and **03 Coverage matrix**. The demonstrations and their controls therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
+
+## Tabbed scenario workspace
+
+- The **Portfolio scenario domains** tablist contains exactly five tabs: **Sports**, **Mentions**, **Crypto**, **Culture**, and **Contests**.
+- Exactly one tabpanel is visible and mounted. Its accessible name comes from the active `portfolio-domain-tab-*` tab, and its stable panel ID is `portfolio-scenarios-panel`.
+- Selecting a tab changes only `portfolioDomain`; it does not reset the shared viewport or any family's selected scenario.
+- Each inactive family retains its existing `portfolioSports`, `portfolioMentions`, `portfolioCrypto`, `portfolioCulture`, or `portfolioContests` query-backed setting. Returning to a tab restores that family's selector and matching card/detail pair.
+- Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Contests. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
+- Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs remain horizontally scrollable at narrow widths rather than squeezing their labels.
+- `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
 
 ## Scenario families
 
@@ -86,22 +98,21 @@ The rendered page leads with the shared viewport control and the Sports, Mention
 ## Review controls and URL contract
 
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
-- The coverage matrix is the scenario index. Selecting a row opens its matching demo, scrolls to the family section, and moves keyboard focus to that section's scenario control.
-- Sports single, Sports operations, and Sports combo rows keep a currently selected scenario when it already belongs to that family; otherwise they open representative pregame, delayed, and live-combo examples respectively.
-- Mentions, Crypto, Culture, and Contest rows retain the last selected scenario in their family.
-- `portfolioFamily=sports-single|sports-operations|sports-combo|mentions|crypto|culture|contest` records the active matrix row for shareable review links.
+- `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
 - `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
 - `portfolioCulture=<scenario-key>` selects the explicit Culture live or resolved fixture.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
-- Review links preserve the viewport and every family selector so a specific issue can be reopened directly.
-- Matrix navigation respects reduced-motion preferences and uses a native button in every row for keyboard activation.
+- Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 
 ## Acceptance checklist
 
 - Every family above has at least one summary card and matching detail specimen.
+- One URL-backed tabbed workspace renders exactly one active family panel; separate per-family documentation sections are not reintroduced.
+- The selected domain, shared viewport, and all five family scenario selections survive direct load and refresh.
+- The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop details are sidepanels; mobile details are bottom sheets.
@@ -110,5 +121,5 @@ The rendered page leads with the shared viewport control and the Sports, Mention
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
 - Culture demonstrates at least one live and one resolved entry using the shared Portfolio renderer.
 - Contest documentation covers both one-entry and multiple-entry behavior.
-- Every coverage-matrix row routes to its matching scenario family and leaves a shareable URL.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
+- Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.
