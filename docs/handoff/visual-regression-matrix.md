@@ -63,12 +63,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 - Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, grouped pressed-button scenario controls, and the correct card/detail pair. Sports captures must include the visible Single/Combo/Operations row plus the Moneyline, Spread/Puck line, Full-game total, Game props, and Player props selection-type row; no scenario dropdown appears.
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
-- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
-- Mentions: Scheduled, Live, Closed, and Resolved.
+- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded. Capture **Picks in entry** at the 2- and 9-pick Combo endpoints, confirm Single and Operations remain fixed at one without the control, and verify card/detail pick identity and count match.
+- Mentions: Scheduled, Live, Closed, and Resolved. Capture **Picks in entry** at the 1- and 9-pick endpoints in at least one nonterminal and one terminal lifecycle, with singular/plural copy and matching card/detail fixtures.
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
 - Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
+- Restore canonical `portfolioSportsPicks` and `portfolioMentionsPicks` links at their range endpoints, restore one legacy `comboSize` Sports link, and reject/normalize zero or out-of-range values without ever rendering a zero-pick Portfolio entry.
 
 ### Recent Winners — Phase 6
 

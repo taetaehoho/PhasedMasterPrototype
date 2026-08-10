@@ -5420,6 +5420,7 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
   cursor: pointer;
 }
+.portfolioAuditPicker__count .portfolioAuditPicker__buttons button { min-width: 44px; padding-inline: 12px; }
 .portfolioAuditPicker__buttons button[aria-pressed="true"] { border-color: var(--color-surface-strong); background: var(--color-surface-strong); }
 .portfolioAuditPicker__buttons button:hover { border-color: var(--color-text-tertiary); }
 .portfolioAuditPicker__buttons button[aria-pressed="true"]:hover { border-color: var(--color-surface-strong); }

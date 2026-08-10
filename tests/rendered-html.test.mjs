@@ -2338,6 +2338,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   const cultureAudit = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "const PORTFOLIO_SCENARIO_AUDIT");
   const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
   const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
+  const pickCount = sliceTopLevelFunction(page, "PortfolioPickCountControl");
   const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
@@ -2347,13 +2348,16 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS\)/);
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario domains"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
   assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
-  assert.match(documentation, /domain\.key === "sports" \? <SportsPortfolioAuditPicker options=\{PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} \/> : <PortfolioAuditPicker/);
+  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(sportsPicker, /label="Scenario family"/);
   assert.match(sportsPicker, /label="Selection type"/);
   assert.match(sportsPicker, /"single"[\s\S]*"combo"[\s\S]*"operations"/);
   assert.match(buttonGroup, /aria-pressed=\{item\.key === value\}/);
-  assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
-  assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
+  assert.match(pickCount, /<legend>Picks in entry<\/legend>/);
+  assert.match(pickCount, /aria-pressed=\{item\.key === value\.key\}/);
+  assert.match(pickCount, /<output className="srOnly" aria-live="polite">/);
+  assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
+  assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
   assert.doesNotMatch(`${documentation}${pair}`, /portfolio-behavior|slipAuditSummary|Scan and compare/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /<section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head">/);
@@ -2436,8 +2440,7 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "NFL operation · No contest",
     "NFL operation · Forfeit",
     "NFL operation · Canceled",
-    "NFL combo · Live · 2 picks",
-    "NFL combo · Live · 9 picks",
+    "NFL combo · Live",
     "NFL combo · Won",
     "NFL combo · Lost",
     "NFL combo · One pick voided",
@@ -2497,6 +2500,44 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(144px, 220px\)\); justify-content: start; \}/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,420}cursor: pointer;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+});
+
+test("Portfolio varies submitted pick count independently from lifecycle", async () => {
+  const [page, css, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const frame = sliceTopLevelFunction(page, "PortfolioSpecimenFrame");
+  const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
+  const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
+  const countControl = sliceTopLevelFunction(page, "PortfolioPickCountControl");
+  const sportsOptions = sliceBetween(page, "const PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS", "const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS");
+  const mentionsOptions = sliceBetween(page, "const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS", "function PortfolioAuditButtonGroup");
+
+  assert.match(documentation, /usePortfolioPickCountUrlState\("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize"\)/);
+  assert.match(documentation, /usePortfolioPickCountUrlState\("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8"\)/);
+  assert.match(sportsOptions, /= COMBO_SIZE_OPTIONS/);
+  assert.match(mentionsOptions, /length: 9/);
+  assert.match(mentionsOptions, /String\(index \+ 1\)/);
+  assert.doesNotMatch(mentionsOptions, /key: "0"/);
+  assert.match(sportsPicker, /entryType === "combo" \? <PortfolioPickCountControl domain="Sports combo"/);
+  assert.match(picker, /pickCount && pickCountOptions && onPickCountChange \? <PortfolioPickCountControl/);
+  assert.match(documentation, /domain\.key === "mentions"[\s\S]*?Number\(mentionsPickCount\.key\)[\s\S]*?sports\.groupKey === "combo"[\s\S]*?Number\(sportsPickCount\.key\)/);
+  assert.match(frame, /legCount \? `&legCount=\$\{legCount\}` : ""/);
+  assert.match(countControl, /<legend>Picks in entry<\/legend>/);
+  assert.match(countControl, /aria-live="polite"/);
+  assert.match(css, /\.portfolioAuditPicker__count \.portfolioAuditPicker__buttons button \{ min-width: 44px;/);
+  assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-void'\]/);
+  assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
+  assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
+  assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
+  assert.match(portfolio, /portfolioRowsWithRequiredState\(TPL\['sgp-kc-buf-9'\]\.rows,count,'live'\)/, "every resized live combo must retain an unresolved pick");
+  assert.match(portfolio, /key==='ulta-live'\?'live':key==='ulta-lost'\?'miss'/, "small Mention fixtures must preserve lifecycle truth");
+  assert.match(portfolio, /Gross margin • Yes/, "the 1–9 Mentions control needs a ninth authored phrase");
+  assert.match(portfolio, /_portfolioCountParams\.has\('legCount'\)[\s\S]*?_portfolioCountParams\.get\('comboSize'\)/);
+  assert.match(portfolio, /_portfolioLegCount>=2&&_portfolioLegCount<=9[\s\S]*?_portfolioLegCount>=1&&_portfolioLegCount<=9/);
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {

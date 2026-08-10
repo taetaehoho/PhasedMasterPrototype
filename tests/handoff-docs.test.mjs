@@ -356,8 +356,14 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props"]) {
     assert.match(docs.portfolio, new RegExp(market.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"), "i"), `Portfolio handoff is missing the grouped Sports market: ${market}`);
   }
-  assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*sole source of truth/i);
+  assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*source of truth/i);
   assert.match(docs.portfolio, /preserves the current lifecycle/i);
+  assert.match(docs.portfolio, /Picks in entry[\s\S]*Sports Combo exposes 2–9 picks[\s\S]*Mentions exposes 1–9 picks/i);
+  assert.match(docs.portfolio, /portfolioSportsPicks=2\|3\|4\|5\|6\|7\|8\|9/);
+  assert.match(docs.portfolio, /portfolioMentionsPicks=1\|2\|3\|4\|5\|6\|7\|8\|9/);
+  assert.match(docs.portfolio, /zero picks is never a valid state/i);
+  assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
+  assert.match(docs.routes, /portfolioSportsPicks=2\.\.9[\s\S]*portfolioMentionsPicks=1\.\.9/);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /actual 768px CSS width/i);

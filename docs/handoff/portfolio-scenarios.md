@@ -18,12 +18,14 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs remain horizontally scrollable at narrow widths rather than squeezing their labels.
 - `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
 - Scenario controls are visible labelled pressed-button groups, not native dropdowns. The **Scenario family** group first separates **Single**, **Combo**, and **Operations**. A Single then exposes **Moneyline**, **Spread / puck line**, **Full-game total**, **Game props**, and **Player props** before showing only the applicable lifecycle or example choices. Combo and Operations skip the irrelevant market row and show their own contextual choices.
-- Other families use the same button treatment at the axes they need: Crypto chooses window structure then lifecycle, Culture chooses market type then lifecycle, Contests chooses entry count then lifecycle, and Mentions chooses lifecycle directly. Buttons wrap without horizontal page overflow, retain 44px targets, and use `aria-pressed`; they are filters, not tablists.
+- Composition is a separate **Picks in entry** pressed-button group wherever it can vary. Sports Combo exposes 2–9 picks; Mentions exposes 1–9 picks for every lifecycle. Sports Single and Operations stay fixed at one pick and do not render a redundant count control. Portfolio documents submitted entries, so zero picks is never a valid state.
+- Other families use the same button treatment at the axes they need: Crypto chooses window structure then lifecycle, Culture chooses market type then lifecycle, Contests chooses entry count then lifecycle, and Mentions chooses lifecycle plus **Picks in entry**. Buttons wrap without horizontal page overflow, retain 44px targets, and use `aria-pressed`; they are filters, not tablists.
 
 ## Scenario families
 
 ### Sports single entries
 
+- Every Sports Single and Operations example represents one submitted pick. Its composition is fixed rather than presented as an adjustable control.
 - Pregame/scheduled, live, won, lost, push, and void.
 - Moneyline, spread/puck line, full-game total, event-level game prop, player prop, and combo examples. The documentation-only first-half game-prop fixture uses the production Portfolio card and panel templates while remaining out of the ordinary feed.
 - NFL is the base contract; NBA and NHL specimens verify league-specific labels and data without forking the Portfolio shell.
@@ -33,7 +35,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Sports combo entries
 
-- Live combos from two through nine picks.
+- **Picks in entry** varies the same selected combo scenario from two through nine picks. Changing the count reuses deterministic selections and updates the summary card and detail together.
 - Won and lost resolution.
 - `1 pick voided`, with the remaining multiplier and payout recalculated.
 - Fully voided/refunded combos.
@@ -41,6 +43,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Earnings-call Mentions entries
 
+- **Picks in entry** varies every Scheduled, Live, Closed, Won, Lost, and Void fixture from one through nine submitted predictions. One pick uses singular language; two through nine preserve the multi-selection anatomy.
 - Scheduled, live, closed, won, lost, and void.
 - Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Won and lost entries keep `Mentioned` / `Not mentioned` as phrase facts; the entry result follows from whether every submitted Yes/No prediction matches those facts.
@@ -100,6 +103,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 ## Cross-surface parity rules
 
 - Card and detail always agree on entry type, lifecycle, amount, multiplier, payout/refund, and affected-pick count.
+- Composition controls mutate the one shared fixture consumed by both surfaces. A selected Sports or Mentions count therefore produces exactly the same pick identities, ordering, result facts, and count in the summary card and detail; neither surface owns an independent slice.
 - Desktop, responsive, and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
@@ -112,26 +116,29 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
 - `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
 - `portfolioViewport=desktop|responsive|mobile` changes both the card and detail presentation. The selected viewport persists while domain and scenario controls change.
-- `portfolioSports=<scenario-key>` remains the sole source of truth for the selected sports example. Scenario family, selection type, and lifecycle are derived from that value, so older copied links remain valid and impossible type/scenario combinations are not introduced. When a reviewer changes selection type, the control preserves the current lifecycle when the destination type has a matching example.
+- `portfolioSports=<scenario-key>` remains the source of truth for the selected sports example. Scenario family, selection type, and lifecycle are derived from that value, so older copied links remain valid and impossible type/scenario combinations are not introduced. When a reviewer changes selection type, the control preserves the current lifecycle when the destination type has a matching example.
+- `portfolioSportsPicks=2|3|4|5|6|7|8|9` selects the composition for Sports Combo scenarios. Canonical review links write `portfolioSportsPicks`; the legacy `comboSize=2..9` parameter remains accepted when an older Sports link does not already provide the canonical parameter. Single and Operations scenarios ignore both count parameters and remain one pick.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
+- `portfolioMentionsPicks=1|2|3|4|5|6|7|8|9` selects the composition for every Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
 - `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
-- Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
+- Review links preserve the selected domain, shared viewport, every family selector, and the two applicable pick counts so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 
 ## Acceptance checklist
 
 - Every family above has at least one summary card and matching detail specimen.
 - One URL-backed tabbed workspace renders exactly one active family panel; separate per-family documentation sections are not reintroduced.
-- The selected domain, shared viewport, and all five family scenario selections survive direct load and refresh.
+- The selected domain, shared viewport, all five family scenario selections, and the Sports/Mentions pick counts survive direct load and refresh.
 - The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
 - The Portfolio scenario panel contains no scenario dropdown. Sports visibly exposes Single/Combo/Operations and every supported selection type; its contextual example buttons update the existing `portfolioSports` value and matching card/detail pair.
+- Sports Combo exposes **Picks in entry** values 2–9 and Mentions exposes 1–9 across every lifecycle. Sports Single and Operations remain one pick without a count control; no Portfolio control can create a zero-pick entry.
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop and responsive details are sidepanels; mobile details are bottom sheets.
 - The viewport selector is a labelled three-selection pressed-button group with **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Its selected state is exposed programmatically, and each native button supports keyboard activation and visible focus.
 - Desktop, responsive, and mobile stages render at true 1200px, 768px, and 390px product widths respectively. Responsive must exercise the 768px reflow without activating any phone-only bottom-sheet treatment.
-- Cards and details share one data source within each scenario. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
+- Cards and details share one data source within each scenario, including the selected pick count and resulting selection list. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
 - Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.

@@ -11084,7 +11084,7 @@ const PORTFOLIO_VIEWPORT_OPTIONS: { key: PortfolioReviewViewport; label: string 
   { key: "mobile", label: "Mobile · 390px" },
 ];
 
-function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioReviewViewport; comboSize?: number; phase?: number }) {
+function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, legCount, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioReviewViewport; comboSize?: number; legCount?: number; phase?: number }) {
   const [height, setHeight] = useState(220);
   const frameRef = useRef<HTMLIFrameElement>(null);
   // The mobile catalogue is itself rendered in an iframe. Its URL is already
@@ -11115,7 +11115,7 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
       ref={frameRef}
       className={frameViewport ? `portfolioSpecimenFrame portfolioSpecimenFrame--${frameViewport}` : "portfolioSpecimenFrame"}
       style={{ height }}
-      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}`}
+      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}${legCount ? `&legCount=${legCount}` : ""}`}
       title={label}
     />
   );
@@ -11137,6 +11137,25 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     url.searchParams.set(param, next.key);
+    window.history.replaceState({}, "", url.toString());
+  };
+  return [state, select] as const;
+}
+
+function usePortfolioPickCountUrlState<T extends { key: string }>(param: string, states: T[], defaultKey: string, legacyParam?: string) {
+  const [state, setState] = useState(() => {
+    const fallback = states.find((item) => item.key === defaultKey) ?? states[0];
+    if (typeof window === "undefined") return fallback;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get(param) ?? (legacyParam ? params.get(legacyParam) : null);
+    return states.find((item) => item.key === requested) ?? fallback;
+  });
+  const select = (next: T) => {
+    setState(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(param, next.key);
+    if (legacyParam) url.searchParams.delete(legacyParam);
     window.history.replaceState({}, "", url.toString());
   };
   return [state, select] as const;
@@ -12359,7 +12378,6 @@ type PortfolioAuditOption = {
   groupKey?: string;
   groupLabel?: string;
   choiceLabel?: string;
-  comboSize?: number;
   auditKind?: "crypto" | "culture";
   lifecycle?: "active" | "settling" | "won" | "lost" | "voided";
   composition?: "single-window" | "multi-window";
@@ -12390,8 +12408,7 @@ const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
   { key: "nfl-prop-lost", specimen: "kelce-rec-under", label: "NFL player prop · Lost", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Lost", note: "A live Under that has already crossed its line settles as lost instead of continuing to look in play." },
   { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL player prop · Void", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
 
-  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live · 2 picks", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live · 2 picks", note: "The card summarizes one combined entry; detail preserves every leg and its individual live state.", comboSize: 2 },
-  { key: "nfl-combo-nine", specimen: "sgp-kc-buf", label: "NFL combo · Live · 9 picks", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live · 9 picks", note: "Dense combos keep the card concise and make the complete, scrollable leg list available in detail.", comboSize: 9 },
+  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live", note: "The card summarizes one combined entry; detail preserves every pick and its individual live state, including dense 9-pick examples." },
   { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Won", note: "All legs resolve together and the combined return remains the primary result." },
   { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
   { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
@@ -12464,11 +12481,27 @@ const PORTFOLIO_SCENARIO_AUDIT = [
   { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", responsive: "Reflowed card → sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
 ] as const;
 
+type PortfolioPickCountOption = { key: string; label: string };
+const PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = COMBO_SIZE_OPTIONS;
+const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = Array.from(
+  { length: 9 },
+  (_, index) => ({ key: String(index + 1), label: String(index + 1) }),
+);
+
 function PortfolioAuditButtonGroup({ label, options, value, onChange, descriptionId }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void; descriptionId?: string }) {
   return <fieldset className="portfolioAuditPicker__group" aria-describedby={descriptionId}><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
 }
 
-function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value, onChange }: { label: string; groupLegend: string; choiceLegend: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+function PortfolioPickCountControl({ domain, options, value, onChange }: { domain: string; options: PortfolioPickCountOption[]; value: PortfolioPickCountOption; onChange: (next: PortfolioPickCountOption) => void }) {
+  const count = Number(value.key);
+  return <fieldset className="portfolioAuditPicker__group portfolioAuditPicker__count">
+    <legend>Picks in entry</legend>
+    <div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value.key} onClick={() => onChange(item)}>{item.label}</button>)}</div>
+    <output className="srOnly" aria-live="polite">{count}-pick {domain} entry shown</output>
+  </fieldset>;
+}
+
+function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value, onChange, pickCount, pickCountOptions, onPickCountChange }: { label: string; groupLegend: string; choiceLegend: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void; pickCount?: PortfolioPickCountOption; pickCountOptions?: PortfolioPickCountOption[]; onPickCountChange?: (next: PortfolioPickCountOption) => void }) {
   const noteId = `portfolio-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-note`;
   const groups = options.reduce<{ key: string; label: string; options: PortfolioAuditOption[] }[]>((result, option) => {
     const key = option.groupKey ?? "all";
@@ -12481,12 +12514,13 @@ function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value
   return <div className="portfolioAuditPicker" role="group" aria-label={label}>
     <span className="portfolioAuditPicker__label">{label}</span>
     {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
+    {pickCount && pickCountOptions && onPickCountChange ? <PortfolioPickCountControl domain={label.replace(" scenario", "")} options={pickCountOptions} value={pickCount} onChange={onPickCountChange} /> : null}
     <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId={noteId} />
     <p className="portfolioAuditPicker__note" id={noteId}>{value.note}</p>
   </div>;
 }
 
-function SportsPortfolioAuditPicker({ options, value, onChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPickCountChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void; pickCount: PortfolioPickCountOption; onPickCountChange: (next: PortfolioPickCountOption) => void }) {
   const entryTypeFor = (option: PortfolioAuditOption) => option.groupKey === "combo" ? "combo" : option.groupKey === "operations" ? "operations" : "single";
   const scenarioStageFor = (option: PortfolioAuditOption) => {
     const text = `${option.choiceLabel ?? ""} ${option.label}`.toLowerCase();
@@ -12513,12 +12547,13 @@ function SportsPortfolioAuditPicker({ options, value, onChange }: { options: Por
     <span className="portfolioAuditPicker__label">Sports scenario</span>
     <PortfolioAuditButtonGroup label="Scenario family" options={entryTypes.map((item) => { const candidates = options.filter((option) => entryTypeFor(option) === item.key); return { ...item, option: preferredOption(candidates) }; })} value={entryType} onChange={onChange} />
     {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: preferredOption(group.options) }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
+    {entryType === "combo" ? <PortfolioPickCountControl domain="Sports combo" options={PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}
     <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId="portfolio-sports-scenario-note" />
     <p className="portfolioAuditPicker__note" id="portfolio-sports-scenario-note">{value.note}</p>
   </div>;
 }
 
-function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number }) {
+function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number; legCount?: number }) {
   const mobile = viewport === "mobile";
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
@@ -12527,8 +12562,8 @@ function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAudi
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
+    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} legCount={legCount} /></div></article>
   </div>;
 }
 
@@ -12562,7 +12597,9 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [domain, setDomain] = useSpecimenUrlState("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("portfolioViewport", PORTFOLIO_VIEWPORT_OPTIONS);
   const [sports, setSports] = useSpecimenUrlState("portfolioSports", PORTFOLIO_AUDIT_SPORTS);
+  const [sportsPickCount, setSportsPickCount] = usePortfolioPickCountUrlState("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize");
   const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", PORTFOLIO_AUDIT_MENTIONS);
+  const [mentionsPickCount, setMentionsPickCount] = usePortfolioPickCountUrlState("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8");
   const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", PORTFOLIO_AUDIT_CRYPTO);
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
@@ -12573,6 +12610,11 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
     contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
   }[domain.key];
+  const activeLegCount = domain.key === "mentions"
+    ? Number(mentionsPickCount.key)
+    : domain.key === "sports" && sports.groupKey === "combo"
+      ? Number(sportsPickCount.key)
+      : undefined;
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
     <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
@@ -12581,8 +12623,10 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
-        {domain.key === "sports" ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} /> : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />}
-        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} />
+        {domain.key === "sports"
+          ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
+          : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}
+        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} />
       </div>
     </section>
     <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
