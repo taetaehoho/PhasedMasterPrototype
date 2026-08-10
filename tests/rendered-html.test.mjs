@@ -1623,7 +1623,7 @@ test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropria
   assert.match(page, /\["more", "Culture", 4\]/, "the responsive Markets navigation should use Culture");
   assert.match(page, /marketSection === "more" \? "Culture markets"/, "the page-level accessible heading should use Culture");
   assert.match(collection, /title=\{isMentions \? "Mentions" : "Culture markets"\}/);
-  assert.match(collection, /description=\{isMentions \? "Predict the words and phrases that get said\." : "Entertainment, technology, weather, awards, and more\."\}/);
+  assert.match(collection, /description=\{isMentions \? "Predict the words and phrases that get said\." : "Markets on what’s new, noteworthy, and making headlines\."\}/);
   assert.match(collection, /isMentions \? "Mention" : "Culture"/);
   assert.match(detail, /market\.category === "More" \? "more"/, "the breadcrumb should use the natural Back to more markets label");
   assert.match(footer, /\{ label: "Culture", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}/);
