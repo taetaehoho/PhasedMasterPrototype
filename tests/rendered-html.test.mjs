@@ -172,6 +172,8 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
+  assert.match(css, /\.collectionCard \{[\s\S]{0,120}min-height: 300px;/);
+  assert.match(css, /\.phaseActualComponent--market-card-more \{ min-height: 300px; \}/);
 });
 
 test("single generic outcome sections omit redundant helper copy", async () => {
