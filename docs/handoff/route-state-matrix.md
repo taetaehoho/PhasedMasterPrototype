@@ -171,7 +171,7 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 - The featured Contest card-set selector exists only in Demo Controls while Contests is active.
 - NFL slip state appears only while the slip is visible and expanded.
 - Mobile component review controls remain in the review bar outside the phone frame; the frame contains only the product component or its shipping bottom sheet.
-- Phase 3 exposes available-market and scheduled/live/closed/resolved call-lifecycle controls. Live, closed, and resolved review show the entry/chat rail only for submitted entries.
+- Phase 3 exposes available-market and scheduled/live/closed/resolved call-lifecycle controls. Scheduled Mention pages keep chat in the main flow beside the actionable experience; Live, Closed, and Resolved move chat into the entry rail.
 - Phase 7 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose Game (pregame / live / final), Entry (no entry / placed), and Jersey numbers (Show / Hide, defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.

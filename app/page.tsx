@@ -8252,6 +8252,7 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
     .filter((item) => item.category === market.category && item.id !== market.id && marketAvailable(item, demoPhase))
     .sort((a, b) => (a.closesAt ? Date.parse(a.closesAt) : Infinity) - (b.closesAt ? Date.parse(b.closesAt) : Infinity))
     .slice(0, 3);
+  const isScheduledMention = market.category === "Mention" && (market.lifecycle === "scheduled" || market.lifecycle === undefined);
   const showMentionActivity = market.category === "Mention" && (market.lifecycle === "live" || market.lifecycle === "closed" || market.lifecycle === "resolved");
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
@@ -8282,6 +8283,7 @@ function GenericMarketDetail({ market, selections, mentionEntries, stake, setSta
 
         <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
 
+        {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} /></div>}
         {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         {showMentionActivity && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={mentionEntries} authState={authState} onAuth={onAuth} /></div>}
       </div>
@@ -9231,6 +9233,14 @@ const EVENT_CHAT_EMOJI: Array<{ label: string; emoji: Array<[string, string]> }>
 function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   const firstTerm = market.contracts[0]?.label ?? "the first term";
   const secondTerm = market.contracts[1]?.label ?? "guidance";
+  if (market.lifecycle === "scheduled" || market.lifecycle === undefined) {
+    return [
+      { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} is scheduled for ${market.closes}. Watching for ${firstTerm.toLowerCase()}.` },
+      { handle: "linewatcher", when: "4m", body: `${secondTerm} feels most likely during prepared remarks.` },
+      { handle: "bobcombos", when: "2m", body: "The Q&A could be where the less obvious terms show up." },
+      { handle: "combopapi", when: "1m", body: "Building my picks before the call starts." },
+    ];
+  }
   if (market.lifecycle === "closed") {
     return [
       { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for transcript verification.` },
@@ -10465,7 +10475,9 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePrev
      size rail can review an incompatible combo at any available leg count. */
   const choosePickCount = (next: number) => {
     setPickCount(next);
-    setSelections(specimenState === "cannot-combine" ? cannotCombinePool.slice(0, next) : comboPool.slice(0, next));
+    const keepConflict = specimenState === "cannot-combine" && next >= 2;
+    setSelections(keepConflict ? cannotCombinePool.slice(0, next) : comboPool.slice(0, next));
+    if (specimenState === "cannot-combine" && !keepConflict) setLocalSpecimenState("normal");
     if (specimenState === "empty") setLocalSpecimenState("normal");
   };
   /* Derived, not pushed into state, because the review bar drives this from
@@ -10495,11 +10507,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePrev
   const shownMultiplier = specimenState === "price-changed"
     ? Math.max(1, Math.round(baseMultiplier * 0.94 * 100) / 100)
     : baseMultiplier;
-  const pickCountOptions = specimenState === "empty"
-    ? [SLIP_EMPTY_PICK_OPTION]
-    : specimenState === "cannot-combine"
-      ? COMBO_SIZE_OPTIONS
-      : [SLIP_ONE_PICK_OPTION, ...COMBO_SIZE_OPTIONS];
+  const pickCountOptions = SLIP_PICK_COUNT_OPTIONS;
   // A submission has already begun, so it cannot collapse back into a launcher
   // that hides the in-flight status. Every mobile submitting surface stays open
   // until that state resolves.
@@ -11167,8 +11175,15 @@ const MENTION_SLIP_SCENARIO_STATES: Array<{ id: MentionSlipScenarioState; label:
   { id: "success", label: "Submitted" },
 ];
 
+const MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS: BinaryContract[] = [
+  { id: "ddog-platform", label: "Platform", chance: 77, yes: 1.30, no: 4.35, volume: "$6K" },
+  { id: "ddog-enterprise", label: "Enterprise", chance: 72, yes: 1.39, no: 3.57, volume: "$6K" },
+  { id: "ddog-llm", label: "Large language model", chance: 58, yes: 1.72, no: 2.38, volume: "$5K" },
+];
+
 function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, focused = false, mobilePreview = false }: { initialState?: MentionSlipScenarioState; initialCount?: number; focused?: boolean; mobilePreview?: boolean } = {}) {
-  const market = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
+  const sourceMarket = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
+  const market = { ...sourceMarket, contracts: [...sourceMarket.contracts, ...MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS] };
   const allSelections = market.contracts.map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide }));
   const [scenarioState, setScenarioState] = useState<MentionSlipScenarioState>(initialState);
   const [selections, setSelections] = useState<TradeSelection[]>(initialState === "empty" ? [] : allSelections.slice(0, Math.max(1, Math.min(initialCount, allSelections.length))));
@@ -11182,7 +11197,7 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
   };
   const chooseCount = (count: number) => {
     setSelections(allSelections.slice(0, count));
-    setScenarioState(count === 0 ? "empty" : "ready");
+    setScenarioState(count === 0 ? "empty" : scenarioState === "empty" ? "ready" : scenarioState);
   };
   const remove = (contractId: string) => setSelections((current) => current.filter((selection) => selection.contractId !== contractId));
   const multiplier = selections.reduce((total, selection) => {
@@ -11200,8 +11215,11 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
       <div className="phaseStateTabs" role="tablist" aria-label="Mention slip state">
         {MENTION_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}
       </div>
-      <div className="phaseStateTabs" role="tablist" aria-label="Mention picks">
-        {[{ label: "0 · Empty", count: 0 }, { label: "1 · Single", count: 1 }, { label: "3 · Multiple", count: 3 }, { label: `${allSelections.length} · All available`, count: allSelections.length }].map((item) => <button key={item.label} type="button" role="tab" aria-selected={selections.length === item.count} onClick={() => chooseCount(item.count)}>{item.label}</button>)}
+      <div className="phaseStateControlGroup">
+        <span className="phaseStateControlGroup__label">Leg count</span>
+        <div className="phaseStateTabs" role="tablist" aria-label="Leg count">
+          {SLIP_PICK_COUNT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={selections.length === Number(item.key)} onClick={() => chooseCount(Number(item.key))}>{item.label}</button>)}
+        </div>
       </div>
       <div className="slipScenarioVariants">
         <section><h3>Desktop embedded panel</h3><div className="phaseActualComponent phaseActualComponent--trade-ticket">{renderSlip()}</div></section>

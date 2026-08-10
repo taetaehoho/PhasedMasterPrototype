@@ -112,6 +112,21 @@ test("Mention lifecycle removes an actionable draft slip after Scheduled", async
   assert.match(requirements, /The actionable slip is Scheduled-only/);
 });
 
+test("scheduled Mention event pages keep call-specific chat alongside the actionable slip", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+  const messages = sliceBetween(page, "function mentionChatMessagesFor", "function EventChat");
+
+  assert.match(detail, /const isScheduledMention = market\.category === "Mention"/);
+  assert.match(detail, /isScheduledMention && <div className="mentionEventChatPre"><EventChat/);
+  assert.match(messages, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined/);
+  assert.match(messages, /Building my picks before the call starts\./);
+  assert.match(css, /\.mentionEventChatPre \{ --sports-support-panel-height: 380px; \}/);
+  assert.match(requirements, /call-specific chat appears in the main event-page flow/);
+});
+
 test("completed Mention headers collapse to factual call date and duration", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
@@ -201,6 +216,34 @@ test("mobile Mention slip review uses the shared bottom-sheet presentation", asy
   assert.match(specimen, /<MobileSheetHandle onDismiss=\{\(\) => \{\}\} \/>/);
   assert.match(css, /\.appShell--componentReviewEmbed \.phaseActualComponent--trade-ticket \{/);
   assert.match(contracts, /mobile slip never renders as an inline card/i);
+});
+
+test("shipping mobile slips move, trap, dismiss, and restore keyboard focus", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const hook = sliceBetween(page, "const BOTTOM_SHEET_FOCUSABLE", "// Swipe-to-delete for slip legs");
+
+  assert.match(page, /const sportsSlipSheet = useBottomSheetFocus\(mobileSlipOpen/);
+  assert.match(page, /const marketSlipSheet = useBottomSheetFocus\(mobileTradeOpen/);
+  assert.match(page, /ref=\{marketSlipSheet\.ref\}[^>]*role="dialog"[^>]*onKeyDown=\{marketSlipSheet\.onKeyDown\}/);
+  assert.match(page, /className="mobileSheetClose" aria-label="Close slip"/);
+  assert.match(hook, /querySelector<HTMLElement>\(BOTTOM_SHEET_FOCUSABLE\)/, "opening must move focus into the sheet");
+  assert.match(hook, /event\.key === "Escape"/, "Escape must dismiss the sheet");
+  assert.match(hook, /event\.key !== "Tab"/, "Tab navigation must be trapped");
+  assert.match(hook, /launcher\?\.isConnected[^\n]*launcher\.focus\(\)/, "dismissal must return focus to the launcher");
+});
+
+test("compact Mention controls retain 44px touch areas through tablet widths", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const phoneTargets = sliceBetween(css, "/* Keep compact visual controls compact", ".homeMarketCard__actions button");
+  const tabletTargets = css.slice(css.indexOf("/* Tablet layouts still use the mobile sheet"));
+
+  assert.match(phoneTargets, /\.mentionCollectionCard__option::after/);
+  assert.match(phoneTargets, /\.mentionCollectionCard__more::after/);
+  assert.match(phoneTargets, /inset: -7px -4px/);
+  assert.match(phoneTargets, /inset: -12px -8px/);
+  assert.match(tabletTargets, /@media \(min-width: 721px\) and \(max-width: 900px\)/);
+  assert.match(tabletTargets, /\.mentionCollectionCard__option::after/);
+  assert.match(tabletTargets, /\.mentionCollectionCard__more::after/);
 });
 
 test("mobile sports slip review opens through the shared bottom-sheet presentation", async () => {
@@ -308,7 +351,8 @@ test("cannot-combine slip reviews support every available combo size", async () 
   assert.match(specimen, /aria-label="Leg count"/);
   assert.match(specimen, /const cannotCombinePool = \[/);
   assert.match(specimen, /next === "cannot-combine" \? cannotCombinePool\.slice\(0, nextPickCount\)/);
-  assert.match(specimen, /specimenState === "cannot-combine" \? cannotCombinePool\.slice\(0, next\)/);
+  assert.match(specimen, /const keepConflict = specimenState === "cannot-combine" && next >= 2/);
+  assert.match(specimen, /setSelections\(keepConflict \? cannotCombinePool\.slice\(0, next\) : comboPool\.slice\(0, next\)\)/);
   assert.match(specimen, /specimenState === "cannot-combine" \? cannotCombinePool\.slice\(0, reviewSizedPickCount\)/);
 });
 
@@ -379,9 +423,23 @@ test("empty slip reviews use a zero-pick control and a zero-pick floating bar", 
 
   assert.match(page, /const SLIP_EMPTY_PICK_OPTION = \{ key: "0", label: "0" \}/);
   assert.match(page, /useSpecimenUrlState\("slipPicks", SLIP_PICK_COUNT_OPTIONS\)/);
-  assert.match(specimen, /const pickCountOptions = specimenState === "empty"[\s\S]*?\? \[SLIP_EMPTY_PICK_OPTION\][\s\S]*?: specimenState === "cannot-combine"[\s\S]*?\? COMBO_SIZE_OPTIONS[\s\S]*?: \[SLIP_ONE_PICK_OPTION, \.\.\.COMBO_SIZE_OPTIONS\]/);
+  assert.match(specimen, /const pickCountOptions = SLIP_PICK_COUNT_OPTIONS/);
   assert.match(specimen, /<SlipCountTicker count=\{shownSelections\.length\} \/>/);
   assert.match(specimen, /shownSelections\.length \? \(shownSelections\.length === 1 \? "Pick" : "Picks"\) : "No picks"/);
+});
+
+test("sports and Mentions share the same zero-to-nine leg count control", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const sports = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function SportsEntryStateSpecimen");
+  const mentions = sliceBetween(page, "function MentionsSlipScenarioSpecimen", "type PortfolioAuditOption");
+
+  assert.match(page, /const SLIP_PICK_COUNT_OPTIONS = \[SLIP_EMPTY_PICK_OPTION, SLIP_ONE_PICK_OPTION, \.\.\.COMBO_SIZE_OPTIONS\]/);
+  assert.match(sports, /pickCountOptions\.map/);
+  assert.match(mentions, /SLIP_PICK_COUNT_OPTIONS\.map/);
+  assert.match(mentions, /phaseStateControlGroup__label">Leg count/);
+  assert.match(mentions, /aria-label="Leg count"/);
+  assert.match(mentions, /MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS/);
+  assert.match(page, /const MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS: BinaryContract\[\] = \[[\s\S]*?ddog-platform[\s\S]*?ddog-enterprise[\s\S]*?ddog-llm[\s\S]*?\];/);
 });
 
 test("live mobile scoreboards omit only the repeated team-name labels", async () => {
@@ -1861,8 +1919,8 @@ test("sports slip documentation includes a valid one-pick state", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
   assert.match(page, /SLIP_ONE_PICK_OPTION = \{ key: "1", label: "1" \}/);
-  assert.match(page, /\[SLIP_ONE_PICK_OPTION, \.\.\.COMBO_SIZE_OPTIONS\]/);
-  assert.match(page, /specimenState === "cannot-combine"[\s\S]*?\? COMBO_SIZE_OPTIONS/);
+  assert.match(page, /SLIP_PICK_COUNT_OPTIONS = \[SLIP_EMPTY_PICK_OPTION, SLIP_ONE_PICK_OPTION, \.\.\.COMBO_SIZE_OPTIONS\]/);
+  assert.match(page, /specimenState === "cannot-combine" && next >= 2/);
 });
 
 test("mentions use operational availability language instead of sports suspension language", async () => {
@@ -1884,4 +1942,14 @@ test("mobile slip scenarios are demonstrated as a launcher and bottom sheet", as
   assert.match(mentions, /scenarioState === "submitting"/);
   assert.match(styles, /\.slipScenarioMobileStage/);
   assert.match(styles, /\.slipScenarioMobileStage \.phaseMentionSlipSpecimen__sheet/);
+});
+
+test("the master slip matrix wraps at the 768px review viewport", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const responsiveMatrix = sliceBetween(css, "/* At the 768px documentation viewport", "@media (max-width: 600px)");
+
+  assert.match(responsiveMatrix, /@media \(min-width: 601px\) and \(max-width: 900px\)/);
+  assert.match(responsiveMatrix, /\.slipScenarioTableWrap \{[\s\S]*?width: 100%;[\s\S]*?min-width: 0;[\s\S]*?overflow-x: clip;/);
+  assert.match(responsiveMatrix, /\.slipScenarioTable \{[\s\S]*?min-width: 0;[\s\S]*?table-layout: fixed;/);
+  assert.match(responsiveMatrix, /overflow-wrap: anywhere/);
 });

@@ -4,6 +4,8 @@ This is the canonical product contract for Longshot slips across sports, Mention
 
 Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers and the canonical Crypto scenario renderer, while shared recovery and eligibility contracts use the same state card across domains.
 
+Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
+
 ## One system, three composition models
 
 | Contract | Sports | Mentions | Crypto |

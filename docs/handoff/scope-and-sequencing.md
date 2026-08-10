@@ -69,7 +69,7 @@ from the lobby.
 - The earnings header lifecycle is `Scheduled → Live → Closed → Resolved`. Do not expose
   `Suspended` as a call state; show feed or pricing interruptions as temporary unavailability
   on the affected outcomes and slip instead.
-- At live and settled states, replace the pre-live slip with submitted entries and call-specific chat. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
+- Keep call-specific chat visible in the scheduled state beneath the market detail while the actionable slip owns the rail. At live and settled states, move that chat into the rail with submitted entries and replace the pre-live slip. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
 - Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
 - Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
   surfaces only now; earnings calls are its only inventory until Phase 11.

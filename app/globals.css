@@ -4279,6 +4279,7 @@ h1, h2, h3, p { margin: 0; }
 
 .detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); }
 .detailTradeRail--activity { display: flex; flex-direction: column; gap: 16px; }
+.mentionEventChatPre { --sports-support-panel-height: 380px; }
 .mentionEventActivityMobile { display: none; }
 .tradeTicket { min-height: 500px; }
 .tradeTicket.slip--empty { min-height: 0; }
@@ -5412,6 +5413,32 @@ h1, h2, h3, p { margin: 0; }
   .portfolioBehaviorGrid article:last-child { border-bottom: 0; }
   .crossVerticalSpecimen__stage { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* At the 768px documentation viewport the six-column audit still fits when its
+   copy wraps. Remove the desktop-only floor here so the table cannot enlarge
+   the page; phones retain the intentionally scrollable full-width matrix. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .slipScenarioTableWrap {
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .slipScenarioTable {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .slipScenarioTable th,
+  .slipScenarioTable td {
+    padding: 12px 10px;
+    overflow-wrap: anywhere;
+  }
+  .slipScenarioTable th:nth-child(1) { width: 11%; }
+  .slipScenarioTable th:nth-child(2) { width: 19%; }
+  .slipScenarioTable th:nth-child(3),
+  .slipScenarioTable th:nth-child(4),
+  .slipScenarioTable th:nth-child(5) { width: 10%; }
+  .slipScenarioTable th:nth-child(6) { width: 40%; }
 }
 
 @media (max-width: 600px) {
