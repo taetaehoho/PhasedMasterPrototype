@@ -34,7 +34,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 
 ## Baseline assumptions
 
-- Contests is the current default landing page. Home does not exist in the baseline product and launches as Home Lobby in Phase 6.
+- Contests is the current default landing page. Home content and routing do not exist in the baseline product and launch with Home Lobby in Phase 6; the fixed Phase 1–6 desktop shell may show the Home label earlier only as a disabled destination.
 - The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
@@ -68,6 +68,6 @@ Every implementation ticket or feature section must contain:
 
 Use [Acceptance and handoff checklist](./acceptance-and-handoff.md) as the release gate for every phase. A feature is not complete when only its default visual state is implemented.
 
-Do not use future content to fill an earlier cumulative phase. A phase may only show routes, navigation destinations, search entities, portfolio rows, and modules that are available by that phase.
+Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. The sole navigation exception is the signed-in desktop shell in product-context Phases 1–6: it always shows `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, with Home, Mentions, and Culture disabled until their route launches. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
 
-Phase 0 is limited to universal foundations and its dedicated shared Slip, My entries, and Portfolio audits. Product components are otherwise documented and demonstrated only in their owning phase as `n.a Components`, followed by `n.b In context`. Phase-gated navigation, footer links, demo fixtures, and controls must follow the same no-future-leakage rule.
+Phase 0 is limited to universal foundations and its dedicated shared Slip, My entries, and Portfolio audits. Product components are otherwise documented and demonstrated only in their owning phase as `n.a Components`, followed by `n.b In context`. Footer links, demo fixtures, controls, and the enabled state of early-shell destinations must follow the same no-future-leakage rule.

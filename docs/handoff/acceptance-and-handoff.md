@@ -101,7 +101,7 @@ broadcasts move to Phase 4.
 
 ### NFL market launch — Phase 5
 
-- Markets exposes NFL discovery as a nav sub-link, and dense NFL matchup/market cards, in the same phase as the NFL event routes; it does not expose a parent Sports filter while NFL is the only available league. The topic-pill row is suppressed at this phase — a row offering NFL and Crypto is a choice between one league and one topic, not a filter — so mobile reaches NFL through the drawer rather than a pill.
+- NFL discovery and dense NFL matchup/market cards launch with the event routes, but the exact Phase 1–6 flat desktop header does not add an NFL/Sports item or Markets parent. The topic-pill row is also suppressed — a row offering NFL beside Crypto is a choice between one league and one topic, not a filter — so desktop reaches NFL from launched market content and mobile reaches it through the drawer.
 - Every NFL card destination is available and working; the phase contains no orphan event route that cannot be discovered from Markets.
 - The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
 - Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
@@ -149,8 +149,8 @@ broadcasts move to Phase 4.
 
 ### Home Lobby — Phase 6
 
-- Home is absent through Phase 5, then becomes both a working navigation destination and the default route.
-- Home is the first product-navigation item; the right action group remains anchored regardless of Search visibility.
+- Home is the first label in the Phase 1–6 flat desktop header, but it is disabled through Phase 5 and exposes no route or content. In Phase 6 it becomes both a working destination and the default route.
+- The signed-in Phase 1–6 header uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
 - Home works logged in and logged out without fabricating personal activity.
 - Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
 - The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.
@@ -227,6 +227,7 @@ broadcasts move to Phase 4.
 ### Markets and topics — Phases 3, 4, 5, 9, and 11
 
 - Phase 3 contains existing Crypto plus a visible top-level Mentions entry point and working earnings-call destinations.
+- Through Phase 6, Crypto, Mentions, and Culture are direct labels in the flat desktop header; Mentions and Culture are disabled before their Phase 3 and Phase 4 launches. Phase 7 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11.
 - Recent Winners appears before Search/Community and contains only market winners, using one shared implementation on Markets and Home.
 - NHL and NBA sections appear only with their event routes.
 - Novel/Culture launches in Phase 4 after earnings-call Mentions, NFL follows in Phase 5, and each remains absent from filters, discovery, and Portfolio until its own launch. Culture winner data ships with Phase 4 but remains hidden until the shared Recent Winners surface arrives in Phase 7.

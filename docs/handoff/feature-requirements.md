@@ -7,14 +7,16 @@
 - Keep Contests as the default landing page until Home Lobby launches in Phase 6.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- Hide Home until Phase 6. At launch, place Home first in the product-navigation order and make it the default route.
+- In signed-in product context for Phases 1–6, keep one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home visible but disabled before Phase 6. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 6, enable Home and make it the default route.
+- At Phase 7, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Navigation destinations and footer links must not lead to unavailable routes. Footer topic links are gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 5 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability-gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 5 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
 
 ## Contest lobby
 
@@ -192,7 +194,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Culture collection cards reuse the universal `OutcomeSelectorButton` behavior instead of introducing a phase-specific selector. The card body opens detail without a prefill; binary Yes/No controls open detail with exactly that side selected; each visible multi-outcome row is a direct Yes quick pick for its named contract; and `+N more` opens detail without choosing an outcome. The open target, outcome group, and overflow action are sibling controls and are never nested buttons.
 - Novel/Culture and other non-Mention market event pages carry event-specific chat beneath the desktop slip, seeded from the market's probability, context, declared resolution source, and deadline only when one exists. On mobile the slip stays in its sheet and chat remains in the page flow rather than disappearing with the desktop rail.
 - Phase 4 and every cumulative phase after it expose Open and Resolved states for Novel/Culture markets. An open event carries an explicit `Open` label, including when no timing line exists. A successful Culture submission persists as a real event entry: the receipt does not replace it, and reopening or remaining on the detail shows the same selection set in **My entries** beside event chat. Resolved follows the earnings-call lifecycle contract only at the shell level: the header becomes factual resolved metadata when available, prospective context and probability history leave the page, outcome rows report factual `Resolved Yes` / `Resolved No` results, the active slip and mobile slip launcher disappear, and event chat plus the submitted entry remain with final settlement context. `Mentioned` / `Not mentioned` remains exclusive to Mention markets; `Won` / `Lost` remains entry-level settlement language.
-- The customer-facing category name is **Misc** everywhere: desktop and responsive Markets navigation, collection heading, event breadcrumb, footer, and accessibility labels. The internal `more` route key and `More` fixture category remain implementation details and never appear as navigation copy.
+- The Phase 1–6 flat desktop shell calls the direct destination **Culture**. Once the Markets parent returns in Phase 7, its customer-facing category name is **Misc** across desktop and responsive Markets navigation, collection heading, event breadcrumb, footer, and accessibility labels. The internal `more` route key and `More` fixture category remain implementation details and never appear as navigation copy.
 
 ## Search
 
@@ -268,7 +270,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 **Change type:** net-new route at Phase 6.
 
-- Home must not appear in navigation or become the default before Phase 6.
+- Home appears first in the Phase 1–6 flat desktop shell but stays disabled before Phase 6. Its route, modules, and default-route behavior remain unavailable until Phase 6.
 - Core launch modules include contests, sports, markets, Crypto, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.

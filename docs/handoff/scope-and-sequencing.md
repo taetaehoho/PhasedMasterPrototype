@@ -98,7 +98,7 @@ from the lobby.
 
 ### Phase 5 — NFL market launch • September 9, 2026
 
-- Add NFL discovery with working event destinations. Do not show a parent Sports filter while NFL is the only launched league, and do not show a topic-pill row either: a row offering NFL beside Crypto is a choice between one league and one topic, not a filter. NFL is reached from the nav Markets group on desktop and the drawer on mobile.
+- Add NFL discovery with working event destinations. Do not show a parent Sports filter while NFL is the only launched league, and do not show a topic-pill row either: a row offering NFL beside Crypto is a choice between one league and one topic, not a filter. During the Phase 1–6 flat-header interval, NFL is reached from launched market content on desktop and from the drawer on mobile; it is deliberately not added to the exact seven-item desktop row.
 - Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12:00, 3:05, 3:25 and 7:20, Monday night) rather than a single time.
 - Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
@@ -112,7 +112,7 @@ from the lobby.
 
 ### Phase 6 — Home Lobby
 
-- Add Home as the first navigation destination and switch the default landing route from Contests to Home.
+- Enable the already-visible first-position Home label and switch the default landing route from Contests to Home. Its route and content remain unavailable before this phase.
 - Assemble core contest, NFL, market, Crypto, Mentions, Culture, Deposit Match, referral, and the shared tabbed leaderboard contest with PnL and winning-combo conditions. Recent Winners is intentionally absent until Phase 7.
 - Reuse the shared Phase 5 combo card; do not create Home-specific forks.
 - Keep NHL, Social, NBA, Search, and Pick Back Up hidden until their phases.
@@ -213,14 +213,15 @@ from the lobby.
 
 ## Shell and cumulative-phase rules
 
-- Contests remains the first/default product destination through Phase 5. Home appears first and becomes the default in Phase 6.
+- In signed-in product context for Phases 1–6, the desktop header is one flat row in the exact order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is present but disabled through Phase 5, so Contests remains the default; Home becomes enabled and the default in Phase 6.
+- Mentions and Culture are likewise visible but disabled before Phases 3 and 4. Phase 7 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11.
 - Search is absent before Phase 12. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
 - Footer destinations are capability-gated and named for what has launched: Crypto is baseline; Mentions appears at Phase 3 under that name and keeps it as later mention types arrive; Novel/Culture appears at Phase 4; NFL appears at Phase 5 and becomes Sports at Phase 9.
 - Customer-facing phases expose logged-in/logged-out controls whenever authentication changes the experience.
 - Demo-only controls are contextual: featured Contest variants live only in Demo Controls; the current sports/league slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
 - Context phases 3, 4, 5, 8, 9, and 11 provide a Markets/Portfolio switch. Social does not use that market-surface switch.
-- Demo fixtures follow phase gates. Do not inject sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase.
+- Demo fixtures follow phase gates. The fixed early-shell labels are the sole presentation exception: do not inject routes, sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase.
 - Mobile product surfaces use 16px left/right margins. Tap targets are at least 44×44px.
 
 ## Upstream and existing ownership

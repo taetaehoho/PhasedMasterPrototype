@@ -17,6 +17,8 @@ const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
 type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Settings";
+const EARLY_PHASE_NAV_ITEMS = ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"] as const;
+type EarlyPhaseNavItem = (typeof EARLY_PHASE_NAV_ITEMS)[number];
 type DetailCategory = "Crypto" | "Mention" | "More";
 type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
@@ -3362,21 +3364,23 @@ export default function Home() {
   const slipVisibleAndExpanded = isMobileViewport
     ? mobileSlipOpen && slip.length > 0
     : sportsDetailShowsSlip || (!sportsDetailGame && desktopSlipOpen && slip.length > 0);
-  const primaryNavItems = [
-    ...(demoPhase >= 6 ? ["Home"] : []),
-    ...(isLoggedOut
-      ? ["Contests", "Markets", "Leaderboard"]
-      : ["Contests", "Markets", "Portfolio", "Leaderboard"]),
-  ]
+  const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 6;
+  const primaryNavItems = (usesEarlyFlatNav
+    ? [...EARLY_PHASE_NAV_ITEMS]
+    : [
+        ...(demoPhase >= 6 ? ["Home"] : []),
+        ...(isLoggedOut
+          ? ["Contests", "Markets", "Leaderboard"]
+          : ["Contests", "Markets", "Portfolio", "Leaderboard"]),
+      ])
     .filter((item) => {
       if (demoPhase < 1) return false;
-      if (item === "Home") return demoPhase >= 6;
       return item !== "Portfolio" || !isLoggedOut;
     });
-  // Keep market categories on the same desktop row as their Markets parent
-  // through Phase 11. Phase 12 adds global search and is the first phase whose
-  // wider header needs the standalone category treatment.
-  const usesInlineMarketNav = demoPhase >= 3 && demoPhase <= 11;
+  // The Home launch closes the early flat-nav era. Phase 7 introduces the
+  // Markets parent and keeps its categories on the same desktop row through
+  // Phase 11; Phase 12 adds global search and the standalone category treatment.
+  const usesInlineMarketNav = demoPhase >= 7 && demoPhase <= 11;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !activeAggregateSearch;
   /* Annotated rather than inferred: from a mixed literal TypeScript builds one
      element type with every property optional, so `"group" in item` narrowed
@@ -3952,6 +3956,28 @@ export default function Home() {
     }
   };
 
+  const earlyPhaseNavItemAvailable = (item: EarlyPhaseNavItem) => {
+    if (item === "Home") return demoPhase >= 6;
+    if (item === "Mentions") return demoPhase >= 3 && mentionMarketsAvailable;
+    if (item === "Culture") return demoPhase >= 4;
+    return true;
+  };
+
+  const earlyPhaseNavItemActive = (item: EarlyPhaseNavItem) => {
+    if (item === "Crypto") return activePage === "Markets" && marketSection === "crypto";
+    if (item === "Mentions") return activePage === "Markets" && marketSection === "mentions";
+    if (item === "Culture") return activePage === "Markets" && marketSection === "more";
+    return item === activePage;
+  };
+
+  const navigateEarlyPhaseNavItem = (item: EarlyPhaseNavItem) => {
+    if (!earlyPhaseNavItemAvailable(item)) return;
+    if (item === "Crypto") return selectMarketSection("crypto");
+    if (item === "Mentions") return selectMarketSection("mentions");
+    if (item === "Culture") return selectMarketSection("more");
+    navigatePrimary(item);
+  };
+
   const openSettings = () => {
     if (isLoggedOut) return;
     clearEntry();
@@ -4084,31 +4110,46 @@ export default function Home() {
           </div>
           <div className="topNav__left">
             <span className="brandLogo" aria-label="Longshot">longshot</span>
-            <nav className="desktopNav" aria-label="Primary navigation">
-              {primaryNavItems.map((item) => {
-                const link = <button className={item === activePage ? "navLink navLink--active" : "navLink"} onClick={() => navigatePrimary(item)}>{item}</button>;
-                if (item !== "Markets" || !usesInlineMarketNav) return <Fragment key={item}>{link}</Fragment>;
-                // The market categories are children of Markets, so they expand
-                // out of the parent link instead of trailing the whole nav. The
-                // group stays mounted while Markets is inactive so leaving the
-                // page collapses it instead of cutting it away.
-                return (
-                  <div className="navLinkGroup" key={item}>
-                    {link}
-                    <div
-                      className={showNavMarketSections ? "navSubLinks" : "navSubLinks navSubLinks--closed"}
-                      role="tablist"
-                      aria-label="Market categories"
-                      aria-hidden={!showNavMarketSections}
-                    >
-                      {demoPhase >= 5 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "sports"} className={marketSection === "sports" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues(demoPhase >= 9 ? availableLeagues : ["NFL"]); }}>{demoPhase >= 9 ? "Sports" : "NFL"}</button>}
-                      <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "crypto"} className={marketSection === "crypto" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("crypto")}>Crypto</button>
-                      {demoPhase >= 3 && mentionMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "mentions"} className={marketSection === "mentions" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("mentions")}>{mentionSectionLabel(demoPhase)}</button>}
-                      {demoPhase >= 4 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Misc</button>}
-                    </div>
-                  </div>
-                );
-              })}
+            <nav className={usesEarlyFlatNav ? "desktopNav desktopNav--earlyFlat" : "desktopNav"} aria-label="Primary navigation">
+              {usesEarlyFlatNav
+                ? primaryNavItems.map((itemLabel) => {
+                    const item = itemLabel as EarlyPhaseNavItem;
+                    const active = earlyPhaseNavItemActive(item);
+                    return (
+                      <button
+                        key={item}
+                        className={active ? "navLink navLink--active" : "navLink"}
+                        disabled={!earlyPhaseNavItemAvailable(item)}
+                        onClick={() => navigateEarlyPhaseNavItem(item)}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })
+                : primaryNavItems.map((item) => {
+                    const link = <button className={item === activePage ? "navLink navLink--active" : "navLink"} onClick={() => navigatePrimary(item)}>{item}</button>;
+                    if (item !== "Markets" || !usesInlineMarketNav) return <Fragment key={item}>{link}</Fragment>;
+                    // The market categories are children of Markets, so they expand
+                    // out of the parent link instead of trailing the whole nav. The
+                    // group stays mounted while Markets is inactive so leaving the
+                    // page collapses it instead of cutting it away.
+                    return (
+                      <div className="navLinkGroup" key={item}>
+                        {link}
+                        <div
+                          className={showNavMarketSections ? "navSubLinks" : "navSubLinks navSubLinks--closed"}
+                          role="tablist"
+                          aria-label="Market categories"
+                          aria-hidden={!showNavMarketSections}
+                        >
+                          {demoPhase >= 5 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "sports"} className={marketSection === "sports" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues(demoPhase >= 9 ? availableLeagues : ["NFL"]); }}>{demoPhase >= 9 ? "Sports" : "NFL"}</button>}
+                          <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "crypto"} className={marketSection === "crypto" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("crypto")}>Crypto</button>
+                          {demoPhase >= 3 && mentionMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "mentions"} className={marketSection === "mentions" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("mentions")}>{mentionSectionLabel(demoPhase)}</button>}
+                          {demoPhase >= 4 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Misc</button>}
+                        </div>
+                      </div>
+                    );
+                  })}
             </nav>
           </div>
           {demoPhase >= 12 && <div
