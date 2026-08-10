@@ -1,8 +1,8 @@
 # Master slip scenarios
 
-This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
+This is the canonical product contract for Longshot slips across Sports, Mentions, Culture, and Crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. It does not render those domains as three separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
+The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. It does not render those domains as four separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports, Mentions, and Culture slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
 
 ## Rendered documentation workspace
 
@@ -12,23 +12,25 @@ The `slipDomain` query parameter selects the visible specimen in the shared work
 | --- | --- | --- |
 | `slipDomain=sports` | Sports | `SportsSlipVariantsSpecimen` |
 | `slipDomain=mentions` | Mentions | `MentionsSlipScenarioSpecimen` |
+| `slipDomain=culture` | Culture | `CultureSlipScenarioSpecimen` |
 | `slipDomain=crypto` | Crypto | `CryptoSlipScenarioSpecimen` |
 
 Sports is the default when `slipDomain` is absent or invalid. Selecting a tab updates only `slipDomain` with history replacement; it does not scroll the page or change the section hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
 
 The domain selector uses the same accessible documentation-tab primitive as the My entries and Portfolio audits:
 
-- One tablist named **Slip scenario domains** contains exactly three tabs: **Sports**, **Mentions**, and **Crypto**.
+- One tablist named **Slip scenario domains** contains exactly four tabs: **Sports**, **Mentions**, **Culture**, and **Crypto**.
 - The selected tab has `aria-selected="true"` and is the only tab in the ordinary keyboard sequence. Left and Right Arrow wrap between tabs; Home and End select the first and last tab. Keyboard selection moves focus without scrolling the page.
 - Every tab controls the same `slip-scenarios-panel` tabpanel, whose accessible label follows the selected tab.
-- The single tabpanel contains all three domain specimens. The inactive specimen wrappers use the native `hidden` state, so only the selected domain is exposed visually or to assistive technology.
-- Inactive specimens stay mounted. Returning to a tab therefore preserves its in-session state, including Sports state and pick count, Mentions state and pick count, and Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. Only the active domain itself is URL-backed; these internal specimen controls remain session state.
+- The single tabpanel contains all four domain specimens. The inactive specimen wrappers use the native `hidden` state, so only the selected domain is exposed visually or to assistive technology.
+- Inactive specimens stay mounted. Returning to a tab therefore preserves its in-session state, including Sports, Mentions, and Culture state and pick count, plus Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. Only the active domain itself is URL-backed; these internal specimen controls remain session state.
+- **Ready** starts with one selection in every domain. Changing tabs never substitutes a category-specific default; only a reviewer’s own in-session edits can make the retained count differ after a round trip.
 
 The visible section order is fixed so demos and controls remain ahead of reference material:
 
 | Number | Anchor | Section |
 | --- | --- | --- |
-| 01 | `#slip-scenarios` | Tabbed Sports, Mentions, and Crypto slip specimens |
+| 01 | `#slip-scenarios` | Tabbed Sports, Mentions, Culture, and Crypto slip specimens |
 | 02 | `#slip-composition` | Cross-vertical composition |
 | 03 | `#slip-recovery` | Connection and submission recovery |
 | 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
@@ -39,22 +41,22 @@ The visible section order is fixed so demos and controls remain ahead of referen
 
 The navigation follows this same order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
 
-Funding rows reuse one interactive wallet specimen across Sports, Mentions, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
+Funding rows reuse one interactive wallet specimen across Sports, Mentions, Culture, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
 
-Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
+Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. Culture exposes the available outcomes for the selected real-world event: the baby-gender example supports one binary selection, while the awards example demonstrates multiple independent outcomes. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
 
-## One system, three composition models
+## One system, four composition models
 
-| Contract | Sports | Mentions | Crypto |
-| --- | --- | --- | --- |
-| Selection | Team, total, spread, player prop, or milestone | Whether a phrase or term is mentioned during one earnings call | Whether BTC, ETH, or SOL is Up or Down when a timed window closes |
-| Primary grouping | Matchup | Earnings call | Timed prediction window |
-| Valid composition | One or more compatible picks; up to nine in the documented prototype | One Yes or No side per phrase; multiple phrases from the same call may combine | A window contains either one asset or the complete BTC + ETH + SOL set; partial two-of-three windows are invalid |
-| Expanded count | Picks | Picks | Legs, grouped beneath window headers |
-| Collapsed mobile count | Picks | Picks | Windows, with the leg count and multiplier in supporting copy |
-| Direction language | Market-specific labels such as Over/Under or team name | Yes/No | Up/Down |
-| Price behavior | Market price can change, suspend, or reprice | Mention side can change, close, or become temporarily unavailable | Each leg is 1.5x in this prototype; combined multiplier is `1.5 ^ legs` |
-| Settlement | Event and stat-provider result | Transcript/resolution-provider result | Price-window close, followed by a short settling interval |
+| Contract | Sports | Mentions | Culture | Crypto |
+| --- | --- | --- | --- | --- |
+| Selection | Team, total, spread, player prop, or milestone | Whether a phrase or term is mentioned during one earnings call | A Yes/No outcome tied to a real-world culture event | Whether BTC, ETH, or SOL is Up or Down when a timed window closes |
+| Primary grouping | Matchup | Earnings call | Real-world event | Timed prediction window |
+| Valid composition | One or more compatible picks; up to nine in the documented prototype | One Yes or No side per phrase; multiple phrases from the same call may combine | One side per outcome; independent outcomes from the same event may combine when the market allows it | A window contains either one asset or the complete BTC + ETH + SOL set; partial two-of-three windows are invalid |
+| Expanded count | Picks | Picks | Picks | Legs, grouped beneath window headers |
+| Collapsed mobile count | Picks | Picks | Picks | Windows, with the leg count and multiplier in supporting copy |
+| Direction language | Market-specific labels such as Over/Under or team name | Yes/No | Yes/No | Up/Down |
+| Price behavior | Market price can change, suspend, or reprice | Mention side can change, close, or become temporarily unavailable | Outcome price can change, close, or become temporarily unavailable | Each leg is 1.5x in this prototype; combined multiplier is `1.5 ^ legs` |
+| Settlement | Event and stat-provider result | Transcript/resolution-provider result | Confirmed real-world result from the named resolution source | Price-window close, followed by a short settling interval |
 
 ## Universal anatomy
 
@@ -109,6 +111,16 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Mobile expanded slips are bottom sheets and support swipe-to-delete.
 - Market context is not part of the Mentions slip.
 
+## Culture rules
+
+- Culture uses the production `MarketSlip` and the same Yes/No replacement behavior as other binary markets; it is not a Mentions-specific slip.
+- The canonical binary example is **Will Justin Bieber’s next child be a boy?** with **Next child is a boy · Yes** selected. This proves that ordinary Culture markets are supported by the shared slip even when no sports league, earnings call, or timed window exists.
+- The awards example proves a multi-outcome Culture event. Each candidate is an independent Yes/No outcome, and compatible candidates may appear together under one event grouping.
+- Keep the customer-facing context factual and short. The baby-gender market says Justin and Hailey are expecting a baby later this summer; resolution rules belong on the market detail page, not inside every slip row.
+- Do not invent a deadline when the event timing is unknown. The slip preserves the selection and follows the market’s published availability and resolution source.
+- Submitted and resolved receipts name the selected outcome and the confirmed result; they do not reuse transcript, phrase, team, or crypto-window vocabulary.
+- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+
 ## Crypto rules
 
 - Group selections by timed window, and label each group with its close time.
@@ -124,10 +136,10 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 
 ## Cross-vertical composition policy
 
-Sports, Mentions, and Crypto use one slip system, but they do not coexist in one submitted entry. The active vertical owns the current draft.
+Sports, Mentions, Culture, and Crypto use one slip system, but they do not coexist in one submitted entry. The active vertical owns the current draft.
 
-- Attempting to add an NFL, NBA, or NHL pick to a Mentions or Crypto draft does not mutate the existing selections.
-- Attempting to add a Mention or Crypto prediction to a sports draft follows the same rule.
+- Attempting to add an NFL, NBA, or NHL pick to a Mentions, Culture, or Crypto draft does not mutate the existing selections.
+- Attempting to add a Mention, Culture, or Crypto prediction to a Sports draft follows the same rule.
 - Show the current draft summary, identify the incoming vertical, and offer **Start separate slip**. The secondary action returns to the current draft unchanged.
 - Starting the separate slip preserves the prior draft for later recovery; it does not silently clear it or combine unrelated settlement models.
 - Analytics record the source vertical, destination vertical, existing pick count, and whether the customer started or canceled the separate slip.
@@ -220,11 +232,11 @@ The old source contained contradictory prose saying cash and credits never mix, 
 
 ## Acceptance checklist
 
-- The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|crypto`; it does not duplicate the three domain specimens as separate numbered sections.
+- The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
-- Only the selected specimen is visible, while all three remain mounted so their in-session controls survive domain-tab changes.
+- Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.
 - Sections remain ordered 01 through 08, and the coverage matrix is the final section immediately before the footer.
-- Sports, Mentions, and crypto use the shared state names and anatomy above.
+- Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above; every Ready specimen starts with one selection.
 - Picks from different verticals never silently combine; the separate-slip decision preserves the current draft.
 - Every represented event, call, or timed window has a visible group header.
 - Counts match actual selections in empty, ready, error, and submitted states.

@@ -24,10 +24,12 @@ const docs = {
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
   entries: read("docs/handoff/entries-scenarios.md"),
+  features: read("docs/handoff/feature-requirements.md"),
   manifest: read("docs/component-state-manifest.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
+  rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
   sharedComponents: read("docs/handoff/shared-components.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
@@ -82,16 +84,32 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
   assert.match(docs.scope, /^### Phase 6 — Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Matchup discovery card \|/m);
-  assert.match(docs.componentIndex, /^\| 6 \| Combo winner card \|.*Sports, Mentions and Crypto subfilters/m);
-  assert.match(docs.componentIndex, /^\| 6 \| Single winner card \|.*Sports, Mentions and Crypto subfilters/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Combo winner card \|.*Sports, Mentions and Crypto at launch/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Single winner card \|.*Sports, Mentions and Crypto at launch.*Culture joins the shared Recent Winners feed at Phase 11/m);
   assert.match(docs.componentIndex, /^\| 6 \| Winner detail modal \|.*Sports, Mentions and Crypto subfilters/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
-  assert.match(docs.coverage, /Phase 11 — Novel and culture[\s\S]*In Context deliberately reuses Phase 3 detail/);
-  assert.match(docs.coverage, /Header specimen: Scheduled → Live → Closed; Resolved reuses the identical Closed header/);
+  assert.match(docs.coverage, /Phase 11 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
+  assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
+});
+
+test("Recent Winners handoff matches the reviewed cards and modal", () => {
+  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. NFL market launch[\s\S]*5\. Home Lobby[\s\S]*6\. Recent winners section/);
+  assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
+  assert.match(docs.features, /winnerCategory.*subfilters/i);
+  assert.match(docs.features, /9 pick combo/);
+  assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
+  assert.match(docs.features, /bare X.*transparent background/is);
+  assert.match(docs.features, /44×44px/);
+  assert.match(docs.features, /selectionIds[\s\S]*settled My Entries\/Portfolio pick row/i);
+  assert.match(docs.features, /asset, direction, and time range/i);
+  assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
+  assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
+  assert.match(docs.visualRegression, /Recent Winners — Phase 6[\s\S]*winnerCategory=sports\|mentions\|crypto[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
@@ -168,8 +186,8 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     ["unresolved picks", /(?:unresolved picks|every pick unresolved)/i],
   ]) assert.match(docs.entries, pattern, `missing combo explanation: ${scenario}`);
 
-  assert.match(docs.entries, /one (?:entry|submitted entry)/i);
-  assert.match(docs.entries, /multiple entries/i);
+  assert.match(docs.entries, /1–9 (?:entries|submitted entries)/i);
+  assert.match(docs.entries, /No entries/i);
   assert.match(docs.entries, /(?:overall )?entry result/i);
   assert.match(docs.entries, /(?:individual )?pick result/i);
 });
@@ -235,12 +253,15 @@ test("My entries handoff defines one accessible tabbed scenario workspace", () =
 
 test("Slip handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.slips, /one URL-backed \*\*Slip scenarios\*\* workspace at `#slip-scenarios`/i);
-  assert.match(docs.slips, /does not render those domains as three separate documentation sections/i);
+  assert.match(docs.slips, /does not render those domains as four separate documentation sections/i);
   assert.match(docs.slips, /`slipDomain` query parameter selects the visible specimen/i);
   assert.match(docs.slips, /slipDomain=sports/);
   assert.match(docs.slips, /slipDomain=mentions/);
+  assert.match(docs.slips, /slipDomain=culture/);
   assert.match(docs.slips, /slipDomain=crypto/);
-  assert.match(docs.slips, /tablist named \*\*Slip scenario domains\*\* contains exactly three tabs/i);
+  assert.match(docs.slips, /tablist named \*\*Slip scenario domains\*\* contains exactly four tabs/i);
+  assert.match(docs.slips, /\*\*Sports\*\*[\s\S]{0,80}\*\*Mentions\*\*[\s\S]{0,80}\*\*Culture\*\*[\s\S]{0,80}\*\*Crypto\*\*/i);
+  assert.match(docs.slips, /\*\*Ready\*\* starts with one selection in every domain/i);
   assert.match(docs.slips, /same `slip-scenarios-panel` tabpanel/i);
   assert.match(docs.slips, /inactive specimen wrappers use the native `hidden` state/i);
   assert.match(docs.slips, /Inactive specimens stay mounted/i);
@@ -283,4 +304,20 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   ]) {
     assert.doesNotMatch(source, /#portfolio-(?:sports|mentions|crypto|culture|contests)\b/, `${name} must point to the consolidated #portfolio-scenarios workspace`);
   }
+});
+
+test("Portfolio handoff documents shipping Culture fixtures with general-market semantics", () => {
+  const culture = docs.portfolio.split("### Culture entries")[1]?.split("### Contest entries")[0] ?? "";
+
+  assert.match(docs.portfolio, /shipping Portfolio (?:document|renderer)/i);
+  assert.match(culture, /binary/i);
+  assert.match(culture, /multi-outcome/i);
+  assert.match(culture, /open/i);
+  assert.match(culture, /resolved/i);
+  assert.match(culture, /Yes\/No/i);
+  assert.match(culture, /official (?:result|outcome)|market-specific fact/i);
+  assert.doesNotMatch(culture, /Mention-derived|Culture (?:entries|details)[^\n]*(?:use|show)[^\n]*(?:listening|mentioned|transcript|phrases?)/i);
+  assert.match(docs.portfolio, /timing[^\n]{0,80}(?:unknown|no reliable)|no reliable (?:future )?event date|unknowable date/i);
+  assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
+  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Open\/Resolved[^\n]+multi-outcome Open\/Resolved[^\n]+shipping fixtures/i);
 });

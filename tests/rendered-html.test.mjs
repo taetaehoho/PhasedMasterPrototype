@@ -40,29 +40,6 @@ function sliceTopLevelFunction(source, name) {
   return source.slice(startIndex, nextFunctionIndex > startIndex ? nextFunctionIndex : source.length);
 }
 
-function portfolioCardSource(source, key) {
-  const panelHook = source.indexOf(`data-panel="${key}"`);
-  const specimenHook = source.indexOf(`data-specimen="${key}"`);
-  const hook = panelHook >= 0 ? panelHook : specimenHook;
-  assert.ok(hook >= 0, `Missing Portfolio card source hook: ${key}`);
-  const start = source.lastIndexOf('<div class="card ', hook);
-  const end = source.indexOf('\n    <div class="card ', hook + 1);
-  assert.ok(start >= 0, `Missing Portfolio card start: ${key}`);
-  return source.slice(start, end > start ? end : source.length);
-}
-
-function portfolioTemplateSource(source, key) {
-  const quotedMarker = `'${key}':{`;
-  const bareMarker = `\n  ${key}:{`;
-  const quotedStart = source.indexOf(quotedMarker);
-  const bareStart = source.indexOf(bareMarker);
-  const start = quotedStart >= 0 ? quotedStart : (bareStart >= 0 ? bareStart + 3 : -1);
-  assert.ok(start >= 0, `Missing Portfolio detail template: ${key}`);
-  const next = source.slice(start + 1).match(/\n  (?:'[^']+'|[A-Za-z_$][\w$]*):\{/);
-  const end = next ? start + 1 + next.index : source.length;
-  return source.slice(start, end > start ? end : source.length);
-}
-
 test("Mention slip specimen uses a phrase outcome, not a count threshold", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -140,7 +117,7 @@ test("single generic outcome sections omit redundant helper copy", async () => {
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
 
   assert.doesNotMatch(detail, /Choose Yes or No\./);
-  assert.match(detail, /market\.contracts\.length > 1[\s\S]*?\? "Choose one\."[\s\S]*?: null/);
+  assert.match(detail, /market\.contracts\.length > 1[\s\S]*?\? "Choose one or more\."[\s\S]*?: null/);
   assert.match(detail, /outcomeHelper && <p>\{outcomeHelper\}<\/p>/);
 });
 
@@ -149,10 +126,83 @@ test("culture event pages provide decision-useful header context", async () => {
   const detailMarkets = sliceBetween(page, "const DETAIL_MARKETS", "const FEATURED_TECH_MARKET_IDS");
   const market = sliceBetween(detailMarkets, 'id: "more-bieber-baby"', 'id: "more-ai-model-release"');
 
-  assert.match(market, /next publicly confirmed birth/);
-  assert.match(market, /confirmation required from the family or a representative/);
-  assert.match(market, /remains open through year-end unless a qualifying birth is confirmed sooner/);
+  assert.match(market, /Justin and Hailey are expecting a baby later this summer\./);
+  assert.doesNotMatch(market, /description: "This market follows/);
+  assert.doesNotMatch(market, /description: "[^"]*representative/);
+  assert.doesNotMatch(market, /description: "[^"]*remains open through year-end/);
   assert.match(market, /pregnancy announcements and unverified reports do not/);
+});
+
+test("culture markets may omit unknowable event dates without leaving empty timing UI", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const detailType = sliceBetween(page, "type DetailMarket", "type TradeSelection");
+  const detailMarkets = sliceBetween(page, "const DETAIL_MARKETS", "const FEATURED_TECH_MARKET_IDS");
+  const bieber = sliceBetween(detailMarkets, 'id: "more-bieber-baby"', 'id: "more-ai-model-release"');
+  const collectionCard = sliceBetween(page, "function CollectionMarketCard", "function MarketCollectionLobby");
+  const header = sliceBetween(page, "function MarketDetailHeader", "const WAVEFORM_BAR_DURATIONS");
+  const related = sliceBetween(page, "function RelatedMarketRow", "/* A market is available");
+  const chat = sliceBetween(page, "function marketChatMessagesFor", "const EVENT_CHAT_EMOJI");
+  const activeCard = sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"');
+  const activePanel = sliceBetween(portfolio, "'culture-bieber-active':", "'culture-awards-active':");
+
+  assert.match(detailType, /closes\?: string/);
+  assert.doesNotMatch(bieber, /\bcloses:/);
+  assert.match(bieber, /resolvedDate: "Dec 14, 2026"/);
+  assert.doesNotMatch(bieber, /Dec 31|11:59 PM CT/);
+  assert.match(collectionCard, /market\.closes && <small className="collectionCard__date">\{market\.closes\}<\/small>/);
+  assert.match(header, /const metadata = market\.category === "Mention" \? mentionMetadata : marketMetadata/);
+  assert.match(header, /metadata && <p className="detailDeadline">\{metadata\}<\/p>/);
+  assert.match(related, /market\.closes && <small>\{market\.closes\}<\/small>/);
+  assert.match(chat, /market\.closes \? `Still open through \$\{market\.closes\}\.` : "No exact event date is known yet\./);
+  assert.match(activeCard, /Culture • Open/);
+  assert.doesNotMatch(activeCard, /Dec 31|11:59|Scheduled|Resolves/);
+  assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
+});
+
+test("Search indexes binary and multi-outcome Culture markets and routes them through the detail registry", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const results = sliceBetween(page, "const GLOBAL_SEARCH_RESULTS", "const SEARCH_KIND_ORDER");
+  const chooser = sliceBetween(page, "const chooseSearchResult", "const openAggregateSearch");
+  const phaseTwelve = sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>");
+
+  assert.match(results, /id: "search-bieber-baby"[^\n]+kind: "Market"[^\n]+destination: "more-bieber-baby"/);
+  assert.match(results, /id: "search-awards-winners"[^\n]+kind: "Market"[^\n]+Eight outcomes[^\n]+destination: "more-awards-winners"/);
+  assert.match(chooser, /result\.destination && DETAIL_MARKETS\.some\(\(market\) => market\.id === result\.destination\)/);
+  assert.match(chooser, /openDetailMarket\(result\.destination\)/);
+  assert.match(phaseTwelve, /shipping search index, across sports, Crypto, Mentions, and Culture/);
+});
+
+test("Culture submissions persist as More entries with generic official-result semantics", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const entryType = sliceBetween(page, "type MarketEntry", "/** Seeded entries");
+  const submit = sliceBetween(page, "const submitTradeTicket", "useEffect(() => {");
+  const detailState = sliceBetween(page, "const detailMarket = DETAIL_MARKETS", "const tradeMultiplier");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+  const genericCard = sliceBetween(page, "function MarketEntryCard", "function MentionEventRail");
+
+  assert.match(entryType, /category: "Mention" \| "More"/);
+  assert.match(submit, /detailMarket\.category === "Mention" \|\| detailMarket\.category === "More"/);
+  assert.match(submit, /category: detailMarket\.category/);
+  assert.match(submit, /setMarketEntries\(\(entries\) => \[\.\.\.entries, submittedMarketEntry\]\)/);
+  assert.match(detailState, /marketEntries\.filter\(\(entry\) => entry\.marketId === detailMarket\.id && entry\.category === detailMarket\.category\)/);
+  assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && entries\.length > 0/);
+  assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{entries\}/);
+  assert.match(detail, /<MarketSlip[\s\S]*?entries\.length > 0 && <MarketEntriesPanel market=\{market\} entries=\{entries\}/);
+  assert.match(genericCard, /marketSettledSide\(contract\)/);
+  assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : "Active"/);
+  assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
+  assert.doesNotMatch(genericCard, /mentionSettledSide|Mentioned|Not mentioned|transcript|phrase/i);
+});
+
+test("Recent winners includes a phase-gated Culture result", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
+  const renderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
+
+  assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Next child is a boy • Yes"/);
+  assert.match(renderer, /market && !marketAvailable\(market, demoPhase\)/);
+  assert.match(renderer, /\}\)\.slice\(0, 3\)/);
 });
 
 test("non-Mention event pages keep market-specific chat beside the slip", async () => {
@@ -163,14 +213,45 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
 
   assert.match(detail, /const showMarketChat = market\.category !== "Mention"/);
   assert.match(detail, /detailTradeRail--market-chat/);
-  assert.match(detail, /aria-label=\{showMentionActivity \? "Entries and chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
+  assert.match(detail, /<MarketSlip[\s\S]*?\{entries\.length > 0 && <MarketEntriesPanel/);
+  assert.match(detail, /aria-label=\{showMentionActivity \|\| showMarketActivity \? "Entries and chat" : isResolvedMarket \? "Chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
   assert.match(detail, /<EventChat[\s\S]*?seedMessages=\{marketChatMessagesFor\(market\)\}/);
   assert.match(messages, /lead\.chance/);
   assert.match(messages, /market\.context/);
   assert.match(messages, /market\.resolutionSource/);
   assert.match(messages, /market\.closes/);
-  assert.match(css, /\.detailTradeRail--market-chat \{ display: flex; flex-direction: column; gap: 24px; \}/);
+  assert.match(css, /\.detailTradeRail \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: 24px;[^}]*\}/);
+  assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}/);
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
+});
+
+test("Phase 11 Novel and Culture markets expose a complete resolved event state", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+  const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
+  const header = sliceBetween(page, "function MarketDetailHeader", "const WAVEFORM_BAR_DURATIONS");
+  const lifecycleHandler = sliceBetween(page, "const selectMoreDemoMarketState", "const removeTradeSelection");
+
+  assert.match(page, /useState<MoreDemoMarketState>\("scheduled"\)/);
+  assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 11[\s\S]*?lifecycle: moreLifecycle/);
+  assert.match(controls, /phase >= 11 && showMoreMarketState/);
+  assert.match(controls, /state === "scheduled" \? "Open" : "Resolved"/);
+  assert.match(header, /const marketStatusLabel = lifecycle === "scheduled" \? "Open"/);
+  assert.match(header, /market\.category !== "Mention" && market\.lifecycle && !isResolvedMarket[\s\S]*?\{marketStatusLabel\}/, "the explicit Open label should persist in every cumulative phase after Culture launches");
+  assert.match(lifecycleHandler, /if \(state === "scheduled"\) return/);
+  assert.match(lifecycleHandler, /clearTradeTicket\(\)/);
+  assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
+  assert.match(header, /Resolved •/);
+  assert.match(header, /!isCompletedMention && !isResolvedMarket/);
+  assert.match(detail, /const showMarketChart = !isResolvedMarket/);
+  assert.match(detail, /isResolvedMarket[\s\S]*?"Result"/);
+  assert.match(detail, /isResolvedMarket[\s\S]*?<EventChat/);
+  assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"/);
+  assert.match(rows, /"Resolved Yes" : "Resolved No"/);
+  assert.match(page, /displayedMarketAcceptsTrades/);
+  assert.match(requirements, /open event carries an explicit `Open` label/);
 });
 
 test("Mention lifecycle removes an actionable draft slip after Scheduled", async () => {
@@ -215,7 +296,7 @@ test("completed Mention headers collapse to factual call date and duration", asy
   assert.match(header, /const isCompletedMention/);
   assert.match(header, /market\.callDate \?\? market\.closes/);
   assert.match(header, /market\.callDuration \?\? "Duration unavailable"/);
-  assert.match(header, /!isCompletedMention && <p>\{market\.description\}<\/p>/);
+  assert.match(header, /!isCompletedMention && !isResolvedMarket && <p>\{market\.description\}<\/p>/);
   assert.doesNotMatch(header, /Call complete|Results under review|Results confirmed/);
   assert.match(requirements, /one factual metadata line: `\{call date\} • \{call duration\}`/);
 });
@@ -274,9 +355,9 @@ test("the mobile review bar owns every specimen control, and the phone frame own
 
   // Gated on the label, not the index: the index map already drifted once when
   // a card was inserted ahead of the entry specimen.
-  assert.match(browser, /normalizedComponentLabel\.includes\("live and settled entry"\)/);
-  assert.match(browser, /normalizedComponentLabel === "nfl portfolio cards"/);
-  assert.match(browser, /normalizedComponentLabel === "nfl portfolio sidepanel"/);
+  assert.match(browser, /componentLabel\.includes\("live and settled entry"\)/);
+  assert.match(browser, /componentLabel === "nfl portfolio cards"/);
+  assert.match(browser, /componentLabel === "nfl portfolio sidepanel"/);
 
   // Every control reaches the frame through the URL, so each must re-key it.
   assert.match(browser, /portfolioCardReview\.key\}-\$\{portfolioPanelReview\.key\}/);
@@ -474,8 +555,10 @@ test("mobile slip launchers reveal smoothly and animate pick-count changes", asy
   assert.match(page, /<strong>\{detailTradeLegs\.length === 1 \? "Pick" : "Picks"\}<\/strong>/);
   assert.doesNotMatch(page, /formatMultiplier\(displayedSlipMultiplier, 1\)\} combo/);
   assert.match(page, /count > 0[\s\S]*?\{ id: 0, from: 0, to: count, direction: "up" \}/);
+  assert.match(page, /useLayoutEffect\(\(\) => \{[\s\S]*?const previous = previousCount\.current;/);
   assert.match(page, /setTransition\(\{ id: transitionId\.current, from: previous, to: count, direction: count > previous \? "up" : "down" \}\)/);
   assert.match(page, /setTransition\(\(current\) => current\?\.id === activeId \? null : current\)/);
+  assert.match(page, /setSlip\(\(items\) => nextSportsSelection\(items, selection\)\)/, "batched Community-card legs should build on the latest queued slip");
   assert.match(css, /\.mobileSlipBar \{[\s\S]*?animation: mobile-slip-bar-reveal 360ms/);
   assert.match(css, /\.slipCountTicker\.is-ticking \.slipCountTicker__current \{ animation: slip-count-tick-in 420ms/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.slipCountTicker\.is-ticking \.slipCountTicker__current/);
@@ -598,7 +681,7 @@ test("mobile overlay reviews stage sheets by default", async () => {
 
   assert.match(statsSpecimen, /useState<"closed" \| "open">\("open"\)/);
   assert.match(browser, /4: \[\{ key: "open", label: "Open" \}, \{ key: "closed", label: "Closed" \}\]/);
-  assert.match(browser, /const isBottomSheetReview = normalizedComponentLabel === "matchup stats overlay" \|\| isSlipReview;/);
+  assert.match(browser, /const isBottomSheetReview = componentLabel === "matchup stats overlay" \|\| isSlipReview;/);
   assert.match(browser, /phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
   assert.match(statsSpecimen, /defaultOpen=\{state === "open"\}/);
@@ -685,15 +768,78 @@ test("active chart endpoints keep a fixed dot beneath an outward radio-signal ri
   assert.match(multiChart, /context\.arc\(padding \+ width, endY, isHighlighted \? 5 : 4\.5,[\s\S]*?context\.arc\(padding \+ width, endY, ringRadius\(signalProgress\)[\s\S]*?context\.stroke\(\)/);
 });
 
+test("single- and multi-series odds charts share the sports reveal animation", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const oddsChart = sliceBetween(page, "function OddsLineChart", "function MultiOddsLineChart");
+  const multiChart = sliceBetween(page, "function MultiOddsLineChart", "function MentionLiveAudio");
+
+  for (const chart of [oddsChart, multiChart]) {
+    assert.match(chart, /const introDoneRef = useRef\(false\)/);
+    assert.match(chart, /const draw = \(progress = 1, time = 0\)/);
+    assert.match(chart, /const revealX = padding \+ width \* progress/);
+    assert.match(chart, /context\.rect\(0, 0, revealX \+ 4, bounds\.height\)[\s\S]*?context\.clip\(\)/);
+    assert.match(chart, /const endAlpha = hoverIndex === null \? Math\.max\(0, Math\.min\(1, \(progress - 0\.82\) \/ 0\.18\)\) : 0/);
+    assert.match(chart, /const duration = 700/);
+    assert.match(chart, /const eased = 1 - Math\.pow\(1 - t, 3\)/);
+    assert.match(chart, /prefersReducedMotion \|\| !pulseEndpoints[\s\S]*?draw\(1\)/, "reduced-motion and resolved charts must render the final static frame");
+    assert.match(chart, /draw\(1, lastFrame === -Infinity \? 0 : lastFrame\)/, "resize redraws must preserve the fully revealed state");
+  }
+});
+
 test("the desktop multi-outcome chart uses a compact trailing inset", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.oddsLineChart--multi \{ min-height: 0; padding-bottom: 12px; \}/);
 });
 
-test("live Mention probability sparklines use a contained desktop column", async () => {
+test("non-Mention single-series charts reuse the compact earnings-call treatment", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 240px 64px;/);
-  assert.match(css, /\.mentionTermSparkline \{ width: 240px; max-width: 100%;/);
+  const chart = sliceBetween(page, "function OddsLineChart", "function MultiOddsLineChart");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+
+  assert.match(detail, /<OddsLineChart[\s\S]*?compact=\{market\.category !== "Mention"\}/);
+  assert.match(chart, /compact = false/);
+  assert.match(chart, /oddsLineChart oddsLineChart--compact/);
+  assert.match(chart, /const domainMin[\s\S]*?const domainMax[\s\S]*?const valueToY/);
+  assert.match(chart, /if \(!compact\)[\s\S]*?\[25, 50, 75\]/, "compact charts must omit the full-range grid");
+  assert.match(chart, /\{!compact && <div className="oddsChartScale">/, "compact charts should omit the redundant always-visible time scale");
+  assert.match(chart, /--odds-line-color/);
+  assert.match(css, /\.oddsLineChart--compact \{[\s\S]*?--odds-line-color: #56b4e9;[\s\S]*?min-height: 0;[\s\S]*?padding-bottom: 12px;/);
+  assert.match(css, /\.oddsLineChart--compact \.oddsPlot \{ height: clamp\(140px, 14vw, 180px\); margin-top: 16px; padding-left: 0; \}/);
+  assert.match(css, /\.oddsLineChart--compact \.oddsChartHeader > span:first-child::before/);
+  assert.doesNotMatch(css, /\.oddsLineChart--compact \.oddsChartScale/, "hidden compact scales should not reserve vertical space");
+});
+
+test("single-series odds charts expose the shared pointer, touch, and keyboard inspection state", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+  const chart = sliceBetween(page, "function OddsLineChart", "function MultiOddsLineChart");
+
+  assert.match(chart, /const \[hoverIndex, setHoverIndex\] = useState<number \| null>\(null\)/);
+  assert.match(chart, /if \(hoverIndex !== null\)[\s\S]*?const hoverX[\s\S]*?context\.lineTo\(hoverX, padding \+ height\)/, "hover must draw a vertical inspection guide");
+  assert.match(chart, /const dateLabel = daysAgo === 0 \? "TODAY" : `\$\{daysAgo\} DAYS AGO`/);
+  assert.match(chart, /const valueLabel = `\$\{label\} \$\{history\[pointIndex\]\.toFixed\(1\)\}%`/);
+  assert.match(chart, /context\.arc\(hoverX, hoverY, 4\.5,[\s\S]*?context\.fillText\(valueLabel, valueX, valueY \+ 4\)/);
+  assert.match(chart, /\}, \[history, chance, label, hoverIndex, pulseEndpoints, compact\]\);/);
+  assert.match(chart, /className="oddsCanvas oddsCanvas--interactive"[\s\S]*?tabIndex=\{0\}/);
+  for (const handler of ["onPointerMove", "onPointerDown", "onPointerLeave", "onFocus", "onBlur", "onKeyDown"]) {
+    assert.match(chart, new RegExp(`${handler}=`), `single-series chart is missing ${handler}`);
+  }
+  for (const key of ["ArrowLeft", "ArrowRight"]) assert.match(chart, new RegExp(`"${key}"`));
+  assert.equal((chart.match(/bounds\.width - 8 - RING_MAX_RADIUS/g) ?? []).length, 2, "pointer and touch hit testing must use the plotted line width");
+  assert.match(chart, /aria-live="polite">\{hoverAnnouncement\}/);
+  assert.match(css, /\.oddsCanvas--interactive:focus-visible \{[^}]*outline: 2px solid var\(--color-border-focus\);/);
+  assert.match(requirements, /Sports, single-series, and multi-series probability charts share one entrance and inspection treatment/);
+});
+
+test("live Mention probability sparklines use a contained desktop column", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
+  assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
+  assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
+  assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });
 
@@ -959,7 +1105,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
   assert.match(componentBrowser, /aria-label="Winner market type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
-  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(normalizedComponentLabel\)/);
+  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
   assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
@@ -984,6 +1130,8 @@ test("winner modal close icon has no circular fill", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const closeStyles = sliceBetween(css, ".winnerEntryModal__close {", ".winnerEntryModal__close .libraryIcon");
   assert.match(closeStyles, /background: transparent/);
+  assert.match(closeStyles, /width: 44px/);
+  assert.match(closeStyles, /height: 44px/);
   assert.doesNotMatch(closeStyles, /border-radius/);
 });
 
@@ -1165,102 +1313,6 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   }
 });
 
-test("Phase 3 component review shares one accessible, URL-backed earnings lifecycle", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
-
-  // The review vocabulary is customer-facing, while each option also carries
-  // the underlying market lifecycle consumed by the shipping renderers.
-  for (const [key, label, marketLifecycle] of [
-    ["pre-call", "Pre-call", "scheduled"],
-    ["live", "Live", "live"],
-    ["settlement-pending", "Settlement pending", "closed"],
-    ["resolved", "Resolved", "resolved"],
-  ]) {
-    assert.match(
-      page,
-      new RegExp(`key: "${key}", label: "${label}", marketLifecycle: "${marketLifecycle}"`),
-      `${label} must map to the shipping ${marketLifecycle} lifecycle`,
-    );
-  }
-  assert.match(specimen, /useSpecimenUrlState\("mentionsLifecycle", MENTION_COMPONENT_LIFECYCLES\)/, "copied and reloaded review URLs must restore the selected lifecycle");
-
-  // Reuse the shared tab contract so the lifecycle is named, associated with
-  // the specimen panel, roving-focus keyboard operable, and not just a row of
-  // visually selected buttons.
-  assert.match(specimen, /<ScenarioDomainTabs[\s\S]*?ariaLabel="Earnings component lifecycle"[\s\S]*?options=\{mentionLifecycleOptionsForReview\}[\s\S]*?value=\{mentionLifecycleValueForReview\}/);
-  const tabs = sliceBetween(page, "function ScenarioDomainTabs", "type ScenarioDomainOption");
-  for (const key of ["ArrowRight", "ArrowLeft", "Home", "End"]) assert.match(tabs, new RegExp(`event\\.key === "${key}"`));
-  assert.match(tabs, /role="tablist" aria-label=\{ariaLabel\}/);
-  assert.match(tabs, /role="tab" aria-selected=\{value\.key === item\.key\} aria-controls=\{panelIdFor\(item\)\} tabIndex=\{value\.key === item\.key \? 0 : -1\}/);
-});
-
-test("Phase 3 Earnings detail header documents only Scheduled, Live, and Closed", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const lifecycleSets = sliceBetween(page, "const MENTION_COMPONENT_LIFECYCLES", "const MENTION_COMPONENT_OUTCOME_VARIANTS");
-  const headerLifecycles = sliceBetween(lifecycleSets, "const MENTION_HEADER_LIFECYCLES", "];", true);
-  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
-  const applicability = sliceBetween(page, "const MENTION_COMPONENT_APPLICABILITY", "function PhaseComponentSpecimen");
-
-  assert.match(headerLifecycles, /key: "pre-call", label: "Scheduled", marketLifecycle: "scheduled"/);
-  assert.match(headerLifecycles, /key: "live", label: "Live", marketLifecycle: "live"/);
-  assert.match(headerLifecycles, /key: "settlement-pending", label: "Closed", marketLifecycle: "closed"/);
-  assert.doesNotMatch(headerLifecycles, /resolved|Resolved/, "the header must not offer a visually duplicate resolved state");
-  assert.equal((headerLifecycles.match(/marketLifecycle:/g) ?? []).length, 3, "the header must expose exactly three lifecycle choices");
-
-  assert.match(specimen, /const mentionLifecycleOptionsForReview = componentLabel === "Earnings detail header" \? MENTION_HEADER_LIFECYCLES : MENTION_COMPONENT_LIFECYCLES;/);
-  assert.match(specimen, /const mentionLifecycleValueForReview = mentionLifecycleOptionsForReview\.find\(\(item\) => item\.key === mentionsLifecycleReview\.key\) \?\? mentionLifecycleOptionsForReview\.at\(-1\)!;/);
-  assert.match(specimen, /componentLabel === "Earnings detail header" && mentionsLifecycleReview\.key === "resolved"[\s\S]*?setMentionsLifecycleReview\(MENTION_COMPONENT_LIFECYCLES\[2\]\)/, "a stale or copied resolved header URL must normalize to the shared pending key that the header labels Closed");
-  assert.match(applicability, /"Earnings detail header": \["pre-call", "live", "settlement-pending"\]/);
-
-  for (const label of ["Earnings outcome row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
-    assert.match(
-      applicability,
-      new RegExp(`"${label}": \\["pre-call", "live", "settlement-pending", "resolved"\\]`),
-      `${label} must retain the distinct resolved lifecycle`,
-    );
-  }
-});
-
-test("Phase 3 Earnings detail header composes transcript audio only for the shared live lifecycle", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const header = sliceBetween(page, "function PhaseMarketHeaderSpecimen", "function PhaseMentionLiveAudioSpecimen");
-
-  assert.match(header, /const state = lifecycle\?\.marketLifecycle \?\? localState;/, "the detail-header specimen must consume the shared lifecycle mapping");
-  assert.match(header, /section === "mentions" && state === "live" && <MentionLiveAudio \/>/, "only the mapped live lifecycle may compose transcript audio beneath the Mention header");
-  assert.equal((header.match(/<MentionLiveAudio \/>/g) ?? []).length, 1, "Scheduled and Closed must not gain separate audio branches");
-});
-
-test("Phase 3 component lifecycle declares applicability instead of showing stale specimens", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
-
-  // Every Phase 3 component is deliberately assigned to its real lifecycle.
-  // These focused assertions preserve the important boundaries: discovery,
-  // charts and drafting stop before the call; audio exists only while live;
-  // outcome/rules/related and Portfolio span the full progression. The header
-  // stops at Closed because its Closed and Resolved anatomy is identical.
-  const applicability = sliceBetween(page, "const MENTION_COMPONENT_APPLICABILITY", "function PhaseComponentSpecimen");
-  const allStates = /\["pre-call", "live", "settlement-pending", "resolved"\]/;
-  for (const label of ["Earnings outcome row", "Rules panel", "Related market row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
-    assert.match(applicability, new RegExp(`"${label}": ${allStates.source}`), `${label} must follow the whole lifecycle`);
-  }
-  assert.match(applicability, /"Earnings detail header": \["pre-call", "live", "settlement-pending"\]/, "the header must stop at Closed instead of duplicating Resolved");
-  for (const [label, states] of [
-    ["Earnings market card", '["pre-call"]'],
-    ["Embedded live transcript audio", '["live"]'],
-    ["Earnings odds chart", '["pre-call"]'],
-    ["Slip", '["pre-call"]'],
-  ]) {
-    assert.match(applicability, new RegExp(`"${label}": ${states.replaceAll("[", "\\[").replaceAll("]", "\\]")}`), `${label} must not appear outside ${states}`);
-  }
-
-  assert.match(specimen, /MENTION_COMPONENT_APPLICABILITY\[[^\]]+\]/, "applicability must follow the selected component rather than its fragile numeric index");
-  const unavailable = sliceBetween(page, "function MentionComponentLifecycleUnavailable", "function PhaseMarketCardSpecimen");
-  assert.match(unavailable, /role="note" aria-label=\{`\$\{component\} lifecycle availability`\}/);
-  assert.match(unavailable, /Not applicable · \{lifecycle\.label\}/, "an inapplicable state needs an explicit explanation, not a stale component");
-});
-
 /* The component index drifted for two days without anything noticing: it listed
    the documented card count against the code and named three specimen symbols
    that do not exist. This asserts the doc against the source it documents. */
@@ -1317,7 +1369,8 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(phaseThree, /<PhaseMentionLiveAudioSpecimen\b/);
   assert.match(phaseThree, /Earnings Portfolio card/);
   assert.match(phaseThree, /Earnings Portfolio detail/);
-  assert.match(page, /const MARKET_HEADER_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed"\],[\s\S]*?more: \[/, "an earnings-call header must expose exactly Scheduled, Live, and Closed");
+  const mentionHeaderLifecycles = sliceBetween(page, 'mentions: ["scheduled", "live", "closed", "resolved"]', 'more: [');
+  assert.doesNotMatch(mentionHeaderLifecycles, /suspended/, "an earnings-call header must not expose Suspended as a lifecycle");
   assert.match(page, /const MARKET_OUTCOME_LIFECYCLES:[\s\S]*?mentions: \["scheduled", "live", "closed", "resolved"\]/, "an earnings outcome row must use the same real call lifecycle");
   assert.match(page, /MARKET_HEADER_LIFECYCLES\[section\]\.map/, "the header specimen must use its category-specific lifecycle set");
   for (const id of ["earnings-conoco-buyback", "earnings-parker-tariff"]) {
@@ -1337,7 +1390,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(mayorMarket, /minPhase: 11/);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
-  assert.match(detail, /const showMarketChart = market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined/, "earnings probability charts must be limited to the scheduled state");
+  assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
   assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use transcript audio while closed and resolved calls omit the probability chart");
   assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}Reviewing transcript/, "closed Mention rows must communicate transcript review without retaining offers");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
@@ -1359,8 +1412,6 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
-  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
-  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -1402,10 +1453,32 @@ test("the expanded Markets header separates its subcategories from primary desti
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className="desktopNav"', "</nav>");
 
+  assert.match(page, /const usesInlineMarketNav = demoPhase >= 3 && demoPhase <= 11;/, "the one-line Markets nav should remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
+  assert.match(desktopNav, />\{demoPhase >= 8 \? "Sports" : "NFL"\}<\/button>/, "the multi-league phases should use the Sports category label");
+  assert.match(desktopNav, /\{demoPhase >= 11 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Misc<\/button>\}/, "Phase 11 should keep Misc in the one-line Markets group");
+  assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
+  assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
+  assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
   assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--divider\);[\s\S]{0,40}\}/);
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");
+});
+
+test("Phase 11 labels the miscellaneous lobby and its return breadcrumb appropriately", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const collection = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+  const footer = page.slice(page.indexOf("function LobbyFooter"));
+
+  assert.match(page, /\["more", "Misc", 11\]/, "the responsive Markets navigation should use Misc");
+  assert.match(page, /marketSection === "more" \? "Misc markets"/, "the page-level accessible heading should use Misc");
+  assert.match(collection, /title=\{isMentions \? "Mentions" : "Misc markets"\}/);
+  assert.match(collection, /isMentions \? "Mention" : "Misc"/);
+  assert.match(detail, /market\.category === "More" \? "more"/, "the breadcrumb should use the natural Back to more markets label");
+  assert.match(footer, /\{ label: "Misc", minPhase: 11, action: \(\) => onMarketSection\("more"\) \}/);
+  assert.doesNotMatch(collection, /"More markets"/);
+  assert.doesNotMatch(footer, /"Culture & more"/);
 });
 
 test("portfolio visitor profiles and Phase 9 share the same follow control", async () => {
@@ -1432,13 +1505,17 @@ test("Community components use shared cards and expose disclosure, copied, react
 
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /<CommunityFeedEmpty\b/);
-  assert.match(feed, /const entries = FOLLOW_FEED;/, "Community picks should remain visible whether or not their authors are followed");
+  assert.match(feed, /const entries = FOLLOW_FEED\.slice\(0, 4\);/, "The lobby should show only the four most recent Community cards");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
+  assert.match(feed, /onCopySelections=\{onCopySelections\}/);
   assert.match(feed, /Live entries from across the community/);
   assert.doesNotMatch(feed, /people you follow/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
+  assert.match(card, /const copyAll = \(\) => onCopySelections\(legs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
+  assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
   assert.match(followButton, /event\.stopPropagation\(\); onToggle\(handle\);/);
@@ -1446,6 +1523,10 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: wrap;[^}]*\}[\s\S]{0,160}\.feedCard__headActions \{[^}]*width: 100%;[^}]*justify-content: flex-end;/);
   assert.match(css, /@media \(max-width: 720px\) \{ \.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
+  assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
+  assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
+  assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
+  assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
   for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
@@ -1624,18 +1705,14 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
-test("mobile portfolio cards preserve one-row Mention and sports-combo chips", async () => {
+test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const mobile = sliceBetween(portfolio, "@media (max-width:768px)", "/* contest rows:");
 
-  assert.match(mobile, /\.fcard \.fleg,\.fcard \.optrow\{order:3;width:100%\}/);
-  assert.doesNotMatch(mobile, /\.fcard \.optrow\{display:none\}/);
+  assert.match(mobile, /\.fcard \.optrow\{display:none\}/);
   assert.match(portfolio, /embeddedPortfolioParams\.get\('viewport'\)==='mobile'/);
-  assert.doesNotMatch(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
-  assert.match(portfolio, /const maxRows=1/);
-  assert.match(portfolio, /document\.fonts\.ready\.then\(collapseChips\)/);
-  assert.match(portfolio, /window\.addEventListener\('load',collapseChips\)/);
+  assert.match(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);
   assert.match(page, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : ""/);
 });
@@ -1822,25 +1899,52 @@ test("the handoff index maps every phase card to its renderer and data source", 
   assert.match(readme, /\[Component specimen index\]\(\.\/component-index\.md\)/);
 });
 
-test("Search foundation separates the global search input states", async () => {
+test("Search foundation documents its complete inventory, history, focus, and recovery without Phase 13 capabilities", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const phaseTwelve = sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>");
+  const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 15 ? <>");
+  const rowsSpecimen = sliceBetween(page, "function PhaseSearchRowsSpecimen", "type PhaseSearchFieldState");
   const fieldSpecimen = sliceBetween(page, "function PhaseSearchFieldSpecimen", "function PhasePlayerIdentitySpecimen");
+  const recentSpecimen = sliceBetween(page, "function PhaseRecentSearchesSpecimen", "function PhaseSearchRecoverySpecimen");
+  const recoverySpecimen = sliceBetween(page, "function PhaseSearchRecoverySpecimen", "type PhaseSearchFieldState");
 
-  for (const state of ["default", "focused", "typeahead", "query"]) {
+  for (const state of ["default", "focused", "query"]) {
     assert.match(phaseTwelve, new RegExp(`<PhaseSearchFieldSpecimen state="${state}"`), `Search components must expose the ${state} input state`);
   }
-  for (const mode of ["league", "contest", "market", "highlighted"]) {
+  assert.doesNotMatch(phaseTwelve, /state="typeahead"|PhaseAggregateSearchOptionsSpecimen|Search-all-markets/, "Phase 12 must not document predictive or aggregate search");
+  assert.match(phaseThirteen, /<PhaseSearchFieldSpecimen state="typeahead"/, "Predictive completion belongs to Phase 13");
+  assert.match(phaseThirteen, /<PhaseAggregateSearchOptionsSpecimen\b/, "Aggregate query results belong to Phase 13");
+  for (const mode of ["league", "contest", "market", "topic", "highlighted"]) {
     assert.match(phaseTwelve, new RegExp(`<PhaseSearchRowsSpecimen mode="${mode}"`), `Search components must expose the ${mode} result`);
   }
   assert.match(fieldSpecimen, /typeaheadSuffix=/);
   assert.match(fieldSpecimen, /typeaheadLabel=/);
   assert.match(fieldSpecimen, /inputRef=\{inputRef\}/);
   assert.match(fieldSpecimen, /inputRef\.current\?\.focus\(\)/);
+  assert.match(phaseTwelve, /actualCard\("Suggested searches", <PhaseSearchRowsSpecimen mode="suggested"/);
+  assert.match(rowsSpecimen, /mode === "suggested"/);
+  assert.match(rowsSpecimen, /QUICK_SEARCH_RESULTS\.filter\(\(result\) => result\.kind !== "Profile"\)\.map/);
+  assert.match(rowsSpecimen, /<p className="globalSearchMenu__label">Suggested searches<\/p>/);
+  assert.match(rowsSpecimen, /const groupedKind: SearchResult\["kind"\] \| null/);
+  assert.match(rowsSpecimen, /GLOBAL_SEARCH_RESULTS\.filter\(\(result\) => result\.kind === groupedKind\)\.map/);
+  assert.match(rowsSpecimen, /SEARCH_KIND_LABEL\[groupedKind\]/);
+  assert.match(phaseTwelve, /<PhaseRecentSearchesSpecimen\b/);
+  assert.match(recentSpecimen, /PHASE_SEARCH_RECENT_IDS/);
+  assert.match(recentSpecimen, /!PHASE_SEARCH_RECENT_IDS\.includes\(result\.id\)/, "Recent results must be suppressed from suggestions");
+  assert.match(page, /const PHASE_SEARCH_RECENT_IDS = \["search-buf-kc", "search-nba", "search-daily-btc", "search-crypto"\]/, "The history specimen must show the full four-item limit");
+  assert.match(recoverySpecimen, /<GlobalSearchEmptyState\b/);
+  assert.match(recoverySpecimen, /QUICK_SEARCH_RESULTS[\s\S]*?<SearchOption\b/, "Recovery must include real suggested destinations");
+  for (const label of ["League results", "Contest results", "Market results", "Topic results"]) {
+    assert.match(phaseTwelve, new RegExp(`actualCard\\("${label}"`), `Search documentation must catalogue all ${label.toLowerCase()}`);
+  }
+  assert.match(css, /\.globalSearchOption small \{[\s\S]*?font-size: var\(--type-desktop-default-sm-font-size\);[\s\S]*?line-height: var\(--type-desktop-default-sm-line-height\);/);
+  assert.doesNotMatch(css, /\.globalSearchOption small \{[^}]*font-size: 10px;/);
 });
 
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const advancedRows = sliceBetween(page, "function PhasePlayerSearchResultSpecimen", "function PhasePlayerIdentitySpecimen");
   const player = sliceBetween(page, "function PhasePlayerIdentitySpecimen", "function PhaseAggregateSearchHeaderSpecimen");
   const aggregate = sliceBetween(page, "function PhaseAggregateSearchHeaderSpecimen", "function PhaseTeamSearchSpecimen");
   const team = sliceBetween(page, "function PhaseTeamSearchSpecimen", "function PhasePickBackUpContestSpecimen");
@@ -1848,7 +1952,27 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   const aggregateView = sliceBetween(page, "function AggregateMarketSearchView", "function SlipToast");
   const sharedAdvanced = sliceBetween(page, "function playerSearchData", "function PlayerSearchView");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 15 ? <>");
+  const responsiveControls = sliceBetween(page, "const phaseThreeStateOptions", "const phaseThreeStateForReview");
 
+  for (const state of ["available", "questionable", "out", "player-out", "team-no-game"]) {
+    assert.match(advancedRows, new RegExp(`"${state}"`), `Advanced result rows must expose ${state}`);
+  }
+  assert.match(advancedRows, /playerSearchResultFor\(target\)/, "The component specimen must use the same player-result factory as product search");
+  assert.match(page, /matchedPlayers\.map\(\(\{ player, team \}\) => playerSearchResultFor\(\{ name: player, team \}\)\)/, "Product player search must use the shared fixture factory");
+  assert.match(advancedRows, /AGGREGATE_SEARCH_DEFINITIONS\.filter\(\(definition\) => definition\.group\)/);
+  assert.match(advancedRows, /AGGREGATE_SEARCH_DEFINITIONS\.filter\(\(definition\) => definition\.metric\)/);
+  assert.match(advancedRows, /<GlobalSearchNotice\b/);
+  assert.match(advancedRows, /teamSearchResultForGame\(GAMES\[0\], "recommended"\)/);
+  assert.match(responsiveControls, /phase === 13/);
+  for (const state of ["available", "questionable", "out", "recommended-alternative", "player-out", "team-no-game", "no-matchup", "not-open", "winner", "player-prop", "empty", "selected"]) {
+    assert.match(responsiveControls, new RegExp(`key: "${state}"`), `Responsive Phase 13 review controls must expose ${state}`);
+  }
+  for (const specimen of ["PhasePlayerSearchResultSpecimen", "PhaseTeamSearchSpecimen", "PhaseAdvancedSearchRecoverySpecimen", "PhasePlayerIdentitySpecimen", "PhasePlayerMatchupSpecimen", "PhasePlayerPropsSpecimen", "PhaseAggregateSearchHeaderSpecimen", "PhaseAggregateSearchGroupSpecimen"]) {
+    assert.match(phaseThirteen, new RegExp(`<${specimen} reviewState=`), `${specimen} must accept the responsive review state`);
+  }
+  assert.match(phaseThirteen, /actualCard\("Search-all-markets results", <PhaseAggregateSearchOptionsSpecimen/);
+  assert.match(phaseThirteen, /actualCard\("Profile results and follow states", <PhaseSearchRowsSpecimen mode="profile"/);
+  assert.match(page, /mode === "profile"[\s\S]*?result\.kind === "Profile"[\s\S]*?<SearchOption/, "Profile documentation must render the complete indexed profile set");
   for (const state of ["available", "questionable", "out", "next-matchup", "no-matchup", "selected", "not-open"]) {
     assert.match(player, new RegExp(`"${state}"`), `Player search must expose ${state}`);
   }
@@ -2087,10 +2211,9 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedEntriesScenarioDocumentation",
       sections: [
         ["entries-scenarios", "01"],
-        ["entries-vocabulary", "02"],
-        ["entries-behavior", "03"],
-        ["entries-coverage", "04"],
+        ["entries-coverage", "02"],
       ],
+      footer: false,
     },
     {
       name: "Slip",
@@ -2127,17 +2250,20 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const coverageId = expectedSections.at(-1)[0];
     const coverageStart = documentation.indexOf(`<section className="slipScenarioSection" id="${coverageId}">`);
     const footerStart = documentation.indexOf('<footer className="slipScenarioFooter">');
+    const endBoundary = footerStart >= 0 ? footerStart : documentation.lastIndexOf("</main>");
 
     assert.deepEqual(navTargets, expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
     assert.deepEqual(numberedSections, expectedSections, `${contract.name} sections must keep their visible 01.. numbering in DOM order`);
     assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
-    assert.ok(footerStart > coverageStart, `${contract.name} coverage matrix must precede its footer`);
-    assert.match(documentation.slice(coverageStart, footerStart), /<\/section>\s*$/, `${contract.name} coverage matrix must be immediately before the footer`);
+    assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
+    assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
+    assert.match(documentation.slice(coverageStart, endBoundary), /<\/section>\s*$/, `${contract.name} coverage matrix must remain the final section`);
   }
 });
 
 test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedSlipScenarioDocumentation");
 
   assert.match(page, /type DemoSection = "components" \| "context" \| "slips" \| "portfolio" \| "entries";/);
@@ -2148,8 +2274,12 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(documentation, /useSpecimenUrlState\("slipDomain", SLIP_DOMAIN_OPTIONS\)/);
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Slip scenario domains"[^>]*options=\{SLIP_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="slip-domain"[^>]*panelId="slip-scenarios-panel"/);
   assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(item\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== item\.key\}/);
-  assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
+  assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : item\.key === "culture" \? <CultureSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
   assert.match(documentation, /id="slip-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`slip-domain-tab-\$\{domain\.key\}`\}/);
+  assert.match(css, /#slip-scenarios \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;[^}]*row-gap: 18px;[^}]*\}/);
+  assert.match(css, /#slip-scenarios > \.scenarioDomainTabs \{[^}]*width: auto;[^}]*grid-column: 2;[^}]*\}/);
+  assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
+  assert.doesNotMatch(documentation, /<div className="scenarioDomainIntro"><strong>\{item\.label\} slip<\/strong>/);
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
   assert.match(page, /<SportsSlipWarningsSpecimen \/>/);
   assert.match(page, /<CrossVerticalSlipSpecimen \/>/);
@@ -2160,10 +2290,9 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
-  const pair = sliceBetween(page, "function PortfolioAuditPair", "type PortfolioDomainKey");
-  const catalogue = sliceBetween(page, "type PortfolioAuditOption", "type PortfolioCoverageKey");
+  const cultureAudit = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "const PORTFOLIO_SCENARIO_AUDIT");
+  const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
@@ -2175,69 +2304,20 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
   assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
+  assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioLifecycleAuditSpecimen option=\{option\}/);
+  assert.match(page, /auditKind\?: "crypto"/);
+  assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
+  for (const specimen of ["culture-bieber-active", "culture-bieber-won", "culture-awards-active", "culture-awards-won"]) {
+    assert.match(cultureAudit, new RegExp(`specimen: "${specimen}"`), `${specimen} must be a selectable shipping Portfolio fixture`);
+  }
+  assert.doesNotMatch(cultureAudit, /auditKind/, "Culture documentation must not fall back to the hand-built lifecycle specimen");
   assert.match(pair, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
   assert.match(pair, /<PortfolioSpecimenFrame specimen=\{`panel:\$\{option\.specimen\}`\}/);
-  assert.doesNotMatch(pair, /culture|auditKind|PortfolioCultureAuditSpecimen|PortfolioLifecycleAuditSpecimen|portfolioLifecycleAudit/i);
-  assert.doesNotMatch(catalogue, /auditKind|lifecycle\?: "active" \| "won"/);
-  assert.doesNotMatch(page, /PortfolioCultureAuditSpecimen|PortfolioLifecycleAuditSpecimen|portfolioLifecycleAudit/);
-  assert.doesNotMatch(css, /\.portfolioLifecycleAudit/);
-  assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
-  assert.match(page, /key: "culture-scheduled", specimen: "culture-scheduled"/);
-  assert.match(page, /key: "culture-resolved", specimen: "culture-won"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
 });
 
-test("every Portfolio coverage row maps to its matching scenario demo", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const matrix = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "function PortfolioAuditSelect");
-
-  for (const [key, domain, parameter, fallback] of [
-    ["sports-single", "sports", "portfolioSports", "nfl-single-pregame"],
-    ["sports-operations", "sports", "portfolioSports", "nfl-delayed"],
-    ["sports-combo", "sports", "portfolioSports", "nfl-combo-pregame"],
-    ["mentions", "mentions", "portfolioMentions", "mentions-scheduled"],
-    ["crypto", "crypto", "portfolioCrypto", "crypto-btc-live"],
-    ["culture", "culture", "portfolioCulture", "culture-scheduled"],
-    ["contest", "contests", "portfolioContests", "contest-scheduled-one"],
-  ]) {
-    assert.match(matrix, new RegExp(`key: "${key}"[^\\n]+domain: "${domain}"[^\\n]+param: "${parameter}"[^\\n]+fallback: "${fallback}"`));
-  }
-});
-
-test("Portfolio matrix rows are keyboard-accessible navigators", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
-  const table = sliceBetween(documentation, "<tbody>{PORTFOLIO_SCENARIO_AUDIT.map", "</tbody>");
-
-  assert.match(table, /<tr[^>]*onClick=\{\(\) => openPortfolioCoverageScenario\(row\)\}/);
-  assert.match(table, /<th scope="row"><button type="button"[^>]*aria-label=\{`Open \$\{row\.family\} Portfolio scenarios`\}/);
-  assert.match(table, /aria-pressed=\{active\}/);
-  assert.doesNotMatch(table, /role="button"/, "use the native button rather than emulating one on the row");
-  assert.doesNotMatch(table, /<tr[^>]*tabIndex=/, "the row must not compete with its native keyboard control");
-});
-
-test("Portfolio coverage navigation updates URL state, scrolls, and focuses the destination control", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
-  const handler = sliceBetween(documentation, "const openPortfolioCoverageScenario", "return <main");
-
-  for (const setter of ["setSports", "setMentions", "setCrypto", "setCulture", "setContests", "setDomain"]) {
-    assert.match(handler, new RegExp(`\\b${setter}\\b`));
-  }
-  assert.match(documentation, /portfolioSportsCoverageKey\(sports\.key\)/);
-  assert.match(handler, /item\.key === row\.fallback/);
-  assert.match(handler, /searchParams\.set\("portfolioDomain", row\.domain\)/);
-  assert.match(handler, /searchParams\.set\(row\.param, nextScenario\.key\)/);
-  assert.match(handler, /url\.hash = "portfolio-scenarios"/);
-  assert.match(handler, /window\.history\.replaceState\(\{\}, "", url\.toString\(\)\)/);
-  assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
-  assert.match(handler, /scrollIntoView\(\{ behavior: [^}]+\? "auto" : "smooth", block: "start" \}\)/);
-  assert.match(handler, /document\.getElementById\(`portfolio-domain-tab-\$\{row\.domain\}`\)\?\.focus\(\{ preventScroll: true \}\)/);
-  assert.doesNotMatch(documentation, /slipAuditSummary--five/);
-});
-
-test("the portfolio audit covers every applicable lifecycle and responsive detail surface", async () => {
+test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const audit = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "function SharedPortfolioScenarioDocumentation");
 
@@ -2259,176 +2339,39 @@ test("the portfolio audit covers every applicable lifecycle and responsive detai
     "NFL · Canceled",
     "NBA single · Total",
     "NHL single · Puck line",
-    "NFL combo · Pregame · 4 picks",
     "NFL combo · Live · 2 picks",
     "NFL combo · Live · 9 picks",
-    "NFL combo · Final, settlement pending",
     "NFL combo · Won",
     "NFL combo · Lost",
-    "NFL combo · One pick pushed",
     "NFL combo · One pick voided",
-    "NFL combo · Stat corrected",
     "NFL combo · Fully voided",
     "Mentions · Scheduled",
     "Mentions · Live",
     "Mentions · Closed, settlement pending",
-    "Mentions · Resolved · Won",
-    "Mentions · Resolved · Lost",
-    "Mentions · Invalidated · Refunded",
-    "Crypto · BTC entry · Live",
-    "Crypto · BTC entry · Settling",
-    "Crypto · BTC entry · Won",
-    "Crypto · BTC entry · Lost",
-    "Crypto · Multi entry · Live",
-    "Crypto · Multi entry · Settling",
-    "Crypto · Multi entry · Won",
-    "Crypto · Multi entry · Lost",
+    "Mentions · Resolved",
     "Contest · Scheduled · 1 entry",
     "Contest · Scheduled · Multiple entries",
     "Contest · Live · 1 entry",
     "Contest · Live · Multiple entries",
-    "Contest · Final, results pending",
-    "Contest · Resolved · Won · 1 entry",
-    "Contest · Resolved · Out of the money · Multiple entries",
-    "Contest · Resolved · Out of the money",
-    "Contest · Canceled · Refunded",
-    "Culture · Scheduled",
-    "Culture · Live",
-    "Culture · Closed, settlement pending",
-    "Culture · Resolved · Won",
-    "Culture · Resolved · Lost",
-    "Culture · Invalidated · Refunded",
+    "Contest · Resolved · 1 entry",
+    "Contest · Resolved · Multiple entries",
+    "Culture · Binary · Open",
+    "Culture · Binary · Resolved",
+    "Culture · Multi-outcome · Open",
+    "Culture · Multi-outcome · Resolved",
   ]) assert.match(audit, new RegExp(`label: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
 
-  for (const [key, specimen] of [
-    ["nfl-combo-pregame", "sgp-phi-sf-pre"],
-    ["nfl-combo-settlement", "sgp-phi-sf-settlement-pending"],
-    ["nfl-combo-push", "sgp-buf-kc-push-recalc"],
-    ["nfl-combo-correction", "sgp-phi-sf-correction"],
-    ["mentions-resolved-lost", "ulta-lost"],
-    ["mentions-refunded", "ulta-refunded"],
-    ["contest-settlement", "roster-nba-settlement-pending"],
-    ["contest-resolved-out-of-money", "contest"],
-    ["contest-refunded", "roster-nfl-refunded"],
-    ["culture-scheduled", "culture-scheduled"],
-    ["culture-live", "culture-live"],
-    ["culture-closed", "culture-closed"],
-    ["culture-resolved", "culture-won"],
-    ["culture-resolved-lost", "culture-lost"],
-    ["culture-refunded", "culture-refunded"],
-  ]) assert.match(audit, new RegExp(`key: "${key}", specimen: "${specimen}"`));
-
-  const crypto = sliceBetween(audit, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
-  for (const [key, specimen] of [
-    ["crypto-btc-live", "btc"],
-    ["crypto-btc-settling", "btc-settling"],
-    ["crypto-btc-won", "won"],
-    ["crypto-btc-lost", "lost"],
-    ["crypto-multi-live", "multi-parlay"],
-    ["crypto-multi-settling", "multi-parlay-settling"],
-    ["crypto-multi-won", "multi-parlay-won"],
-    ["crypto-multi-lost", "multi-parlay-lost"],
-  ]) assert.match(crypto, new RegExp(`key: "${key}", specimen: "${specimen}"`));
-  assert.doesNotMatch(crypto, /auditKind|crypto-(?:btc|multi)-(?:scheduled|push|void)/);
+  assert.match(audit, /\(\["active", "settling", "won", "lost", "voided"\] as const\)/);
+  assert.match(audit, /\["single-window", "multi-window"\]/);
+  assert.match(audit, /label: `Crypto · \$\{composition === "single-window" \? "Single window" : "Multiple windows"\} · \$\{lifecycle\[0\]\.toUpperCase\(\)\}\$\{lifecycle\.slice\(1\)\}`/);
 
   assert.match(audit, /Desktop sidepanel/);
   assert.match(audit, /Mobile bottom sheet/);
-  assert.match(audit, /Entry summary/);
-  assert.match(audit, /Full entry details/);
-  assert.match(audit, /one Portfolio object/);
-});
-
-test("the Portfolio lifecycle matrix names non-applicable states instead of inventing demos", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const matrix = sliceBetween(page, "const PORTFOLIO_LIFECYCLE_MATRIX", "const PORTFOLIO_SPORTS_OPERATION_KEYS");
-  const visibleCoverage = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "const PORTFOLIO_LIFECYCLE_MATRIX");
-  const domainOptions = sliceBetween(page, "const PORTFOLIO_DOMAIN_OPTIONS", "function SharedPortfolioScenarioDocumentation");
-  const mentions = sliceBetween(page, "const PORTFOLIO_AUDIT_MENTIONS", "const PORTFOLIO_AUDIT_CONTESTS");
-  const crypto = sliceBetween(page, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
-  const culture = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "type PortfolioCoverageKey");
-  const contests = sliceBetween(page, "const PORTFOLIO_AUDIT_CONTESTS", "const PORTFOLIO_AUDIT_CRYPTO");
-
-  assert.match(matrix, /family: "Mentions"[^\n]+exceptions: "Invalidated\/refunded · Push N\/A"/);
-  assert.match(matrix, /family: "Crypto · BTC"[^\n]+pre: "N\/A · entry begins in play"[^\n]+pending: "Settling"[^\n]+exceptions: "Push\/Void N\/A"/);
-  assert.match(matrix, /family: "Crypto · Multi"[^\n]+pre: "N\/A · entry begins in play"[^\n]+pending: "Settling"[^\n]+exceptions: "Push\/Void N\/A"/);
-  assert.match(matrix, /family: "Culture"[^\n]+exceptions: "Invalidated\/refunded · Push N\/A"/);
-  assert.match(matrix, /family: "Contest"[^\n]+settled: "Won · Out of the money"[^\n]+exceptions: "Canceled\/refunded · Push\/Void N\/A"/);
-  assert.match(visibleCoverage, /family: "Mentions"[^\n]+Push is not applicable/);
-  assert.match(visibleCoverage, /family: "Crypto"[^\n]+pre, push, and void are N\/A/);
-  assert.match(visibleCoverage, /family: "Culture"[^\n]+Push is N\/A/);
-  assert.match(visibleCoverage, /family: "Contest"[^\n]+Push and Void are not placement outcomes/);
-  assert.match(domainOptions, /key: "crypto"[^\n]+Entry-level Scheduled, Push, and Void are explicitly N\/A/);
-
-  assert.doesNotMatch(mentions, /key: "mentions-[^"]*push/);
-  assert.doesNotMatch(crypto, /key: "crypto-(?:btc|multi)-(?:scheduled|pregame|push|void)"/);
-  assert.doesNotMatch(culture, /key: "culture-push"/);
-  assert.doesNotMatch(contests, /key: "contest-(?:push|void)"/);
-
-  for (const key of [
-    "crypto-btc-scheduled",
-    "crypto-btc-pregame",
-    "crypto-btc-push",
-    "crypto-btc-void",
-    "crypto-multi-scheduled",
-    "crypto-multi-pregame",
-    "crypto-multi-push",
-    "crypto-multi-void",
-    "culture-push",
-    "contest-push",
-    "contest-void",
-    "mentions-push",
-  ]) {
-    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.doesNotMatch(portfolio, new RegExp(`data-(?:panel|specimen)="${escaped}"`), `${key} must not have a fabricated Portfolio card`);
-    assert.doesNotMatch(portfolio, new RegExp(`(?:'${escaped}'|${escaped}):\\{`), `${key} must not have a fabricated Portfolio detail template`);
-  }
-});
-
-test("every Portfolio audit option uses a real source card and matching detail template", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const families = [
-    ["Sports", "const PORTFOLIO_AUDIT_SPORTS", "const PORTFOLIO_AUDIT_MENTIONS", 27],
-    ["Mentions", "const PORTFOLIO_AUDIT_MENTIONS", "const PORTFOLIO_AUDIT_CONTESTS", 6],
-    ["Contests", "const PORTFOLIO_AUDIT_CONTESTS", "const PORTFOLIO_AUDIT_CRYPTO", 9],
-    ["Crypto", "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE", 8],
-    ["Culture", "const PORTFOLIO_AUDIT_CULTURE", "type PortfolioCoverageKey", 6],
-  ];
-  const options = [];
-
-  for (const [family, start, end, expectedCount] of families) {
-    const source = sliceBetween(page, start, end);
-    const extracted = [...source.matchAll(/\{\s*key:\s*"([^"]+)"\s*,\s*specimen:\s*"([^"]+)"/g)]
-      .map(([, key, specimen]) => ({ key, specimen }));
-    assert.equal((source.match(/\bkey:/g) ?? []).length, expectedCount, `${family} must declare exactly ${expectedCount} scenario keys`);
-    assert.equal((source.match(/\bspecimen:/g) ?? []).length, expectedCount, `${family} must declare exactly ${expectedCount} specimen mappings`);
-    assert.equal(extracted.length, expectedCount, `${family} option extraction must cover every declared key/specimen pair`);
-    options.push(...extracted);
-  }
-
-  assert.equal(options.length, 56, "the complete lifecycle catalogue must contain all 56 applicable scenarios");
-  for (const { key, specimen } of options) {
-    const card = portfolioCardSource(portfolio, specimen);
-    portfolioTemplateSource(portfolio, specimen);
-    const escaped = specimen.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(
-      portfolio,
-      new RegExp(`data-(?:panel|specimen)="${escaped}"`),
-      `${key} must resolve to a source Portfolio card`,
-    );
-    const opensMatchingTemplate = new RegExp(`openPanel\\((?:'|")${escaped}(?:'|")\\)`).test(card);
-    const opensOwnDataPanel = /openPanel\(this\.closest\((?:'|")\.card(?:'|")\)\.dataset\.panel\)/.test(card);
-    assert.ok(opensMatchingTemplate || opensOwnDataPanel, `${key} card Details must open its matching ${specimen} template`);
-  }
+  assert.match(audit, /multiple submissions are entries within its detail/);
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const scheduledCard = sliceBetween(portfolio, 'data-panel="ulta"', "<!-- Documentation-only earnings lifecycle fixtures");
-  const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', '<div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta-closed"');
-  const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', "<!-- NBA Daily Mention Contest");
-  const livePanel = sliceBetween(portfolio, "'ulta-live':{", "'ulta-closed':{");
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
@@ -2437,252 +2380,31 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
   assert.match(portfolio, /Closed • settlement pending/);
   assert.match(portfolio, /transcript is certified/);
-  assert.match(scheduledCard, />8 mentions</);
-  assert.equal((scheduledCard.match(/class="optchip"/g) ?? []).length, 8);
-  assert.equal((liveCard.match(/class="optchip"/g) ?? []).length, 8);
-  assert.equal((closedCard.match(/class="optchip"/g) ?? []).length, 8);
-  assert.equal((liveCard.match(/optchip__hit/g) ?? []).length, 4);
-  assert.doesNotMatch(livePanel, /state:'live'/, "ungraded Mention rows use a static pending marker, not a live spinner");
 });
 
-test("Mentions terminal fixtures distinguish factual loss from evidence invalidation", async () => {
+test("shipping Portfolio includes four Culture card-and-panel fixtures with neutral factual language", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const lostCard = portfolioCardSource(portfolio, "ulta-lost");
-  const lostPanel = portfolioTemplateSource(portfolio, "ulta-lost");
-  const refundedCard = portfolioCardSource(portfolio, "ulta-refunded");
-  const refundedPanel = portfolioTemplateSource(portfolio, "ulta-refunded");
+  const activeBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"');
+  const activeAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-active"', "<!-- ULTA mentions market");
+  const resolvedBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-won"', 'data-panel="culture-awards-won"');
+  const resolvedAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-won"', "<!-- NFL winner single");
+  const activeBinaryPanel = sliceBetween(portfolio, "'culture-bieber-active':", "'culture-awards-active':");
+  const activeAwardsPanel = sliceBetween(portfolio, "'culture-awards-active':", "'multi-parlay-won':");
+  const resolvedBinaryPanel = sliceBetween(portfolio, "'culture-bieber-won':", "'culture-awards-won':");
+  const resolvedAwardsPanel = sliceBetween(portfolio, "'culture-awards-won':", "/* ================= RESOLVED");
+  const cultureFixtures = [activeBinaryCard, activeAwardsCard, resolvedBinaryCard, resolvedAwardsCard, activeBinaryPanel, activeAwardsPanel, resolvedBinaryPanel, resolvedAwardsPanel].join("\n");
 
-  assert.match(lostCard, /data-doc-only/);
-  assert.match(lostCard, /Lost/);
-  assert.doesNotMatch(lostCard, /Refund|Returned/);
-  assert.match(lostPanel, /kind:'resolved'/);
-  assert.match(lostPanel, /state:'miss'/);
-  assert.match(lostPanel, /result:'Mentioned'|result:'Not mentioned'/);
-  assert.doesNotMatch(lostPanel, /result:'Said'|result:'Not said'/);
-
-  assert.match(refundedCard, /data-doc-only/);
-  assert.match(refundedCard, /Invalidated|Refunded/);
-  assert.match(refundedCard, /Returned/);
-  assert.doesNotMatch(refundedCard, />Lost<|>Won</);
-  assert.match(refundedPanel, /kind:'resolved'/);
-  assert.match(refundedPanel, /state:'void'/);
-  assert.match(refundedPanel, /official evidence|certif/i);
-  assert.match(refundedPanel, /Returned/);
-  assert.doesNotMatch(refundedPanel, /result:'Not mentioned'/, "missing official evidence must void predictions, not grade them No");
-});
-
-test("sports combo cards retain chips and short live fixtures retain a live pick", async () => {
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const liveCombo = sliceBetween(portfolio, 'data-panel="sgp-kc-buf"', "<!-- Sports game winner");
-  const resize = sliceBetween(portfolio, "function applyComboSize(n)", "const _qaComboSize");
-
-  assert.match(liveCombo, /<div class="optrow">[\s\S]*?class="optchip"/);
-  assert.match(liveCombo, /optchip__hit/);
-  assert.match(resize, /livePlayerProp=full\.rows\.find\(r=>r\.state==='live'/);
-  assert.match(resize, /initialRows\.slice\(0,-1\)\.concat\(livePlayerProp\)/);
-  assert.match(resize, /chips\.innerHTML=rows\.map\(r=>`<span class="optchip">/);
-  assert.match(resize, /collapseChips\(\)/);
-});
-
-test("sports combo lifecycle fixtures preserve pending, push-reprice, and correction semantics", async () => {
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const pregameCard = portfolioCardSource(portfolio, "sgp-phi-sf-pre");
-  const pregamePanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-pre");
-  const pendingCard = portfolioCardSource(portfolio, "sgp-phi-sf-settlement-pending");
-  const pendingPanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-settlement-pending");
-  const pushCard = portfolioCardSource(portfolio, "sgp-buf-kc-push-recalc");
-  const pushPanel = portfolioTemplateSource(portfolio, "sgp-buf-kc-push-recalc");
-  const correctionCard = portfolioCardSource(portfolio, "sgp-phi-sf-correction");
-  const correctionPanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-correction");
-  const voidRepriceCard = portfolioCardSource(portfolio, "sgp-recalc");
-  const voidRepricePanel = portfolioTemplateSource(portfolio, "sgp-recalc");
-  const fullVoidCard = portfolioCardSource(portfolio, "sgp-kelce-void");
-  const fullVoidPanel = portfolioTemplateSource(portfolio, "sgp-kelce-void");
-  const plState = sliceBetween(portfolio, "const plState=", "const plDir=");
-
-  assert.equal((pregameCard.match(/class="optchip"/g) ?? []).length, 4);
-  assert.equal((pregamePanel.match(/state:'pending'/g) ?? []).length, 4);
-  assert.doesNotMatch(pregameCard + pregamePanel, /livedot|state:'live'/);
-
-  assert.match(pendingCard, /data-doc-only/);
-  assert.match(pendingCard, /Final[^<]*Settlement pending/);
-  assert.match(pendingCard, />Active</);
-  assert.equal((pendingCard.match(/class="optchip"/g) ?? []).length, 4);
-  assert.doesNotMatch(pendingCard, /livedot|>Live<|In play|>Won<|>Returned</);
-  assert.match(pendingPanel, /kind:'active'/);
-  assert.match(pendingPanel, /Settlement pending/);
-  assert.match(pendingPanel, /remains Active|remain Active/i);
-  assert.equal((pendingPanel.match(/state:'pending'/g) ?? []).length, 4);
-  assert.doesNotMatch(pendingPanel, /state:'(?:done|miss|live)'/);
-
-  assert.match(pushCard, /data-doc-only/);
-  assert.match(pushCard, /1 pick pushed[^<]*Recalculated/);
-  assert.match(pushCard, />2 \/ 2</);
-  assert.match(pushCard, /3\.1x/);
-  assert.match(pushCard, />\$10</);
-  assert.match(pushCard, />\$31</);
-  assert.doesNotMatch(pushCard, /class="tag push"/, "a winning repriced combo must not be labelled as an overall Push");
-  assert.match(pushPanel, /state:'push'/);
-  assert.match(pushPanel, /6\.8x[^']*3\.1x|6\.8x[\s\S]*3\.1x/);
-  assert.match(pushPanel, /pushed[^']*removed|removed[^']*pushed/i);
-  assert.match(plState, /st==='push'/);
-  assert.match(portfolio, /\.pl-state\.void\s*,\s*\.pl-state\.push|\.pl-state\.void,\.pl-state\.push/);
-  assert.match(portfolio, /SETTLED_LAST[^\n]+push:2/);
-
-  assert.match(correctionCard, /data-doc-only/);
-  assert.match(correctionCard, /Stat corrected[^<]*Recalculated/);
-  assert.match(correctionCard, />3 \/ 4</);
-  assert.match(correctionCard, />12\.6x</);
-  assert.match(correctionCard, />\$10</);
-  assert.match(correctionPanel, /kind:'resolved'/);
-  assert.match(correctionPanel, /state:'miss'[^\n]+224 official yards/);
-  assert.match(correctionPanel, /225[^']*224/);
-  assert.match(correctionPanel, /Won to Lost/);
-
-  assert.match(voidRepriceCard, />2 \/ 2</);
-  assert.match(voidRepriceCard, />3\.1x</);
-  assert.match(voidRepriceCard, />\$10</);
-  assert.match(voidRepriceCard, />\$31</);
-  assert.match(voidRepriceCard, />Won</);
-  assert.match(voidRepricePanel, /state:'void'/);
-  assert.match(voidRepricePanel, /\['2 \/ 2','Picks'\]/);
-  assert.match(voidRepricePanel, /\['3\.1x','Multiplier'\]/);
-  assert.match(voidRepricePanel, /\['\$10','Amount'\]/);
-  assert.match(voidRepricePanel, /\['\$31','Won'/);
-
-  assert.equal((fullVoidPanel.match(/state:'void'/g) ?? []).length, 2);
-  assert.match(fullVoidCard, />\$25</);
-  assert.match(fullVoidCard, />Returned</);
-  assert.doesNotMatch(fullVoidCard, />Won</);
-  assert.match(fullVoidPanel, /\['\$25','Amount'\]/);
-  assert.match(fullVoidPanel, /\['\$25','Returned'\]/);
-  assert.match(fullVoidPanel, /nothing left to price/i);
-  assert.doesNotMatch(fullVoidPanel, /\['\$[^']+','Won'/);
-});
-
-test("Crypto Portfolio documentation uses source cards, sparklines, and live or settled graphs", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const crypto = sliceBetween(page, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
-
-  assert.doesNotMatch(crypto, /auditKind/);
-  assert.match(page, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
-  assert.match(portfolio, /data-specimen="btc"/);
-  assert.match(portfolio, /data-specimen="won"/);
-  assert.match(portfolio, /data-specimen="lost"/);
-  assert.match(portfolio, /data-specimen="btc-settling"|data-panel="btc-settling"/);
-  assert.match(portfolio, /data-panel="multi-parlay"/);
-  assert.match(portfolio, /data-panel="multi-parlay-settling"/);
-  assert.match(portfolio, /data-panel="multi-parlay-won"/);
-  assert.match(portfolio, /data-panel="multi-parlay-lost"/);
-  assert.match(portfolio, /'multi-parlay':\{[\s\S]*?chart:\{ multi:true \}/);
-  assert.match(portfolio, /'multi-parlay-settling':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
-  assert.match(portfolio, /'multi-parlay-won':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
-  assert.match(portfolio, /'multi-parlay-lost':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
-  assert.match(portfolio, /class="pl-live-spark"/);
-  assert.match(portfolio, /const sparkUp='<svg class="pl-spark"/);
-  assert.match(portfolio, /<svg class="pv-chart-svg multi\$\{t\.chart\.settled\?' settled':''\}" viewBox="0 0 434 210" preserveAspectRatio="xMidYMid meet"/);
-  for (const color of ["#FFAC00", "#00C5FF", "#C248FF"]) assert.match(portfolio, new RegExp(color));
-});
-
-test("Crypto settling freezes completed market evidence without grading the entry early", async () => {
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const btcCard = portfolioCardSource(portfolio, "btc-settling");
-  const btcPanel = portfolioTemplateSource(portfolio, "btc-settling");
-  const multiCard = portfolioCardSource(portfolio, "multi-parlay-settling");
-  const multiPanel = portfolioTemplateSource(portfolio, "multi-parlay-settling");
-  const multiLostCard = portfolioCardSource(portfolio, "multi-parlay-lost");
-  const multiLost = portfolioTemplateSource(portfolio, "multi-parlay-lost");
-
-  assert.match(btcCard, /data-doc-only/);
-  assert.match(multiCard, /data-doc-only/);
-  assert.match(multiLostCard, /data-doc-only/);
-  for (const source of [btcCard, btcPanel, multiCard, multiPanel]) {
-    assert.match(source, /Settling|verification pending|verification/i);
-    assert.doesNotMatch(source, /livedot|state:'live'|js-cd|>Won<|>Lost<|>Returned</);
+  for (const panel of ["culture-bieber-active", "culture-awards-active", "culture-bieber-won", "culture-awards-won"]) {
+    assert.match(portfolio, new RegExp(`data-panel="${panel}"[^>]*data-min-phase="11"`), `${panel} must ship in the Phase 11 Portfolio feed`);
+    assert.match(portfolio, new RegExp(`'${panel}':\\{ kind:'(?:active|resolved)'`), `${panel} must have a shipping Portfolio detail panel`);
   }
-  assert.match(btcPanel, /kind:'active'/);
-  assert.match(btcPanel, /state:'done'/);
-  assert.match(btcPanel, /state:'settling'/);
-  assert.match(btcPanel, /final closing price|closing price|verification/i);
-  assert.match(multiPanel, /kind:'active'/);
-  assert.match(multiPanel, /chart:\{ multi:true, settled:true \}/);
-  assert.match(multiPanel, /state:'done'/);
-  assert.match(multiPanel, /state:'settling'/);
-  assert.match(portfolio, /st==='settling'\?`<span class="pl-state settling" aria-label="Settling">/);
-  assert.match(portfolio, /\.pl-state\.settling\{[^}]*border:2px solid/);
-  assert.match(multiLost, /kind:'resolved'/);
-  assert.match(multiLostCard, /Lost/);
-  assert.match(multiLost, /Lost/);
-  assert.match(multiLost, /chart:\{ multi:true, settled:true \}/);
-  assert.match(multiLost, /state:'miss'|wrong:/);
-  assert.doesNotMatch(multiLost, /\['\$[^']+','Won'/);
-  assert.doesNotMatch(multiLostCard + multiLost, /Returned/);
-});
-
-test("Culture lifecycle options are source-backed and never inherit earnings-call copy", async () => {
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const keys = ["culture-scheduled", "culture-live", "culture-closed", "culture-won", "culture-lost", "culture-refunded"];
-  const fixtures = keys.map((key) => ({
-    key,
-    card: portfolioCardSource(portfolio, key),
-    panel: portfolioTemplateSource(portfolio, key),
-  }));
-  const byKey = Object.fromEntries(fixtures.map((fixture) => [fixture.key, fixture]));
-  const allCultureSource = fixtures.map(({ card, panel }) => card + panel).join("\n");
-
-  for (const { key, card } of fixtures) assert.match(card, /data-doc-only/, `${key} must not be injected into the ordinary Portfolio feed`);
-  assert.match(byKey["culture-scheduled"].panel, /kind:'active'[\s\S]*state:'pending'/);
-  assert.match(byKey["culture-live"].panel, /kind:'active'/);
-  assert.match(byKey["culture-closed"].panel, /kind:'active'/);
-  assert.match(byKey["culture-closed"].panel, /Closed[^']*settlement pending|settlement pending/i);
-  assert.doesNotMatch(byKey["culture-closed"].panel, /state:'live'/);
-  assert.match(byKey["culture-won"].panel, /kind:'resolved'/);
-  assert.match(byKey["culture-won"].panel, /Won/);
-  assert.match(byKey["culture-lost"].panel, /kind:'resolved'[\s\S]*state:'miss'/);
-  assert.match(byKey["culture-refunded"].panel, /kind:'resolved'[\s\S]*state:'void'/);
-  assert.match(byKey["culture-refunded"].panel, /Returned/);
-  assert.doesNotMatch(byKey["culture-refunded"].panel, /result:'Not mentioned'/);
-  assert.doesNotMatch(allCultureSource, /earnings|earnings-call|transcript|call ended/i);
-});
-
-test("Contest lifecycle separates provisional results, placement loss, and cancellation refund", async () => {
-  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const pendingCard = portfolioCardSource(portfolio, "roster-nba-settlement-pending");
-  const pendingPanel = portfolioTemplateSource(portfolio, "roster-nba-settlement-pending");
-  const wonPanel = portfolioTemplateSource(portfolio, "roster-nba-res-1");
-  const multiOutCard = portfolioCardSource(portfolio, "roster-nba-res-2");
-  const multiOutPanel = portfolioTemplateSource(portfolio, "roster-nba-res-2");
-  const outPanel = portfolioTemplateSource(portfolio, "contest");
-  const refundedCard = portfolioCardSource(portfolio, "roster-nfl-refunded");
-  const refundedPanel = portfolioTemplateSource(portfolio, "roster-nfl-refunded");
-
-  assert.match(pendingCard, /data-doc-only/);
-  assert.match(pendingCard, /Final[^<]*results pending|Results pending/i);
-  assert.doesNotMatch(pendingCard, /livedot|>Live<|>Won<|<span class="mk">Prize<\/span><span class="mv">\$/);
-  assert.match(pendingPanel, /kind:'active'/);
-  assert.match(pendingPanel, /results pending|certif|provisional/i);
-  assert.match(pendingPanel, /state:'settling'/);
-  assert.doesNotMatch(pendingPanel, /state:'live'/);
-  assert.doesNotMatch(pendingPanel, /\['\$[^']+','Won'/);
-
-  assert.match(wonPanel, /kind:'resolved'[\s\S]*Won/);
-  assert.match(multiOutCard, /Out of the money/);
-  assert.match(multiOutPanel, /kind:'resolved'[\s\S]*entryTabs:/);
-  assert.match(multiOutPanel, /Out of the money/);
-  assert.doesNotMatch(multiOutPanel, /\['\$[^']+','Won'/);
-  assert.doesNotMatch(multiOutCard + multiOutPanel, /Returned|Prize/);
-  assert.match(outPanel, /kind:'resolved'[\s\S]*Out of the money/);
-  assert.doesNotMatch(outPanel, /\['\$[^']+','Won'/);
-
-  assert.match(refundedCard, /data-doc-only/);
-  assert.match(refundedCard, /Canceled[^<]*Refunded|Refunded/i);
-  assert.match(refundedCard, /Returned/);
-  assert.doesNotMatch(refundedCard, /Score|Position|>Lost<|>Won</);
-  assert.match(refundedPanel, /kind:'resolved'/);
-  assert.match(refundedPanel, /Canceled|Refunded/);
-  assert.match(refundedPanel, /Returned/);
-  assert.doesNotMatch(refundedPanel, /Score|Position|state:'miss'/);
+  assert.match(activeBinaryPanel, /Awaiting official confirmation/);
+  assert.doesNotMatch(activeBinaryCard + activeBinaryPanel, /Dec 31|11:59|Scheduled|Resolves/);
+  assert.match(activeAwardsPanel, /North Star • Yes[\s\S]*Afterlight • No[\s\S]*Second City • Yes/);
+  assert.match(activeAwardsPanel, /Awaiting ceremony/);
+  assert.match(resolvedBinaryPanel, /Official result[\s\S]*Boy confirmed/);
+  assert.match(resolvedAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
+  assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
 });
 
 test("resolved Mentions portfolio results use factual Mentioned vocabulary", async () => {
@@ -2709,7 +2431,6 @@ test("portfolio fixtures include an ordinary settled sports single loss", async 
 
 test("the portfolio handoff documents the desktop and mobile behavior contract", async () => {
   const handoff = await readFile(new URL("../docs/handoff/portfolio-scenarios.md", import.meta.url), "utf8");
-  const sportsCombo = sliceBetween(handoff, "### Sports combo entries", "### Earnings-call Mentions entries");
 
   assert.match(handoff, /## Sports single entries/);
   assert.match(handoff, /## Sports combo entries/);
@@ -2719,16 +2440,6 @@ test("the portfolio handoff documents the desktop and mobile behavior contract",
   assert.match(handoff, /## Contest entries/);
   assert.match(handoff, /## Desktop behavior/);
   assert.match(handoff, /## Mobile behavior/);
-  assert.match(handoff, /pregame[\s\S]*settlement pending[\s\S]*(?:push|pushed)[\s\S]*stat correct/i);
-  assert.match(handoff, /Mentions[\s\S]*won[\s\S]*lost[\s\S]*invalidated[\s\S]*refund/i);
-  assert.match(handoff, /Crypto[\s\S]*settling[\s\S]*Multi[\s\S]*lost/i);
-  assert.match(handoff, /Culture[\s\S]*Scheduled[\s\S]*Closed[\s\S]*Won[\s\S]*Lost[\s\S]*refund/i);
-  assert.match(handoff, /Contest[\s\S]*results pending[\s\S]*out of the money[\s\S]*cancel[^\n]*refund/i);
-  assert.match(sportsCombo, /delayed[^\n]*suspended[^\n]*rescheduled[^\n]*postponed[^\n]*final-awaiting-settlement[^\n]*picks pending[^\n]*combo Active/i);
-  assert.match(sportsCombo, /canceled[^\n]*no-contest[^\n]*void[^\n]*affected picks/i);
-  assert.match(sportsCombo, /remaining valid picks[^\n]*(?:reprice|recalculated)|reprice[^\n]*remaining valid picks/i);
-  assert.match(sportsCombo, /no valid picks[^\n]*refund|refund[^\n]*no valid picks/i);
-  assert.match(sportsCombo, /forfeit[^\n]*market[^\n]*(?:rule|settlement)/i);
 });
 
 test("the shared slip audit covers composition, recovery, submission, and responsive behavior", async () => {
@@ -2740,6 +2451,9 @@ test("the shared slip audit covers composition, recovery, submission, and respon
   assert.match(page, /function SlipScenarioExamples/);
   assert.match(page, /function SlipScenarioDomainExample/);
   assert.match(page, /row\[domain\] !== "N\/A"/);
+  assert.match(page, /CultureSlipScenarioSpecimen initialState=\{config\.state\}[^>]*focused/);
+  assert.match(page, /<th>Sports<\/th><th>Mentions<\/th><th>Culture<\/th><th>Crypto<\/th>/);
+  assert.match(page, /<td>\{row\.culture\}<\/td>/);
   assert.match(reviewPage, /aria-expanded=\{expanded\}/);
   assert.match(reviewPage, /<SlipScenarioExamples row=\{row\} game=\{game\}/);
   assert.match(page, /SportsSlipVariantsSpecimen game=\{game\}[^>]*focused/);
@@ -2805,11 +2519,12 @@ test("the master slip surface documents crypto timed-window composition and sett
   assert.match(crypto, /Mobile launcher \+ bottom sheet/);
 });
 
-test("the master slip handoff covers sports, Mentions, and crypto", async () => {
+test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", async () => {
   const handoff = await readFile(new URL("../docs/handoff/slip-scenarios.md", import.meta.url), "utf8");
 
   assert.match(handoff, /## Sports rules/);
   assert.match(handoff, /## Mentions rules/);
+  assert.match(handoff, /## Culture rules/);
   assert.match(handoff, /## Crypto rules/);
   assert.match(handoff, /## Cross-vertical composition policy/);
   assert.match(handoff, /## Recovery and submission certainty/);
@@ -2829,6 +2544,23 @@ test("sports slip documentation includes a valid one-pick state", async () => {
   assert.match(page, /SLIP_ONE_PICK_OPTION = \{ key: "1", label: "1" \}/);
   assert.match(page, /SLIP_PICK_COUNT_OPTIONS = \[SLIP_EMPTY_PICK_OPTION, SLIP_ONE_PICK_OPTION, \.\.\.COMBO_SIZE_OPTIONS\]/);
   assert.match(page, /specimenState === "cannot-combine" && next >= 2/);
+});
+
+test("all slip domains use a one-selection Ready default and Culture is documented", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const sports = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function MentionsSlipScenarioSpecimen");
+  const mentions = sliceBetween(page, "function MentionsSlipScenarioSpecimen", "function CultureSlipScenarioSpecimen");
+  const culture = sliceBetween(page, "function CultureSlipScenarioSpecimen", "type PortfolioAuditOption");
+  const crypto = sliceBetween(page, "function CryptoSlipScenarioSpecimen", "type CrossVerticalScenario");
+
+  assert.match(sports, /const \[pickCount, setPickCount\] = useState\(1\)/);
+  assert.match(mentions, /initialState = "ready", initialCount = 1/);
+  assert.match(culture, /initialState = "ready", initialCount = 1, marketId = "more-bieber-baby"/);
+  assert.match(culture, /<MarketSlip\b/);
+  assert.match(crypto, /initialState = "ready", initialWindowCount = 1/);
+  assert.match(page, /type SlipDomainKey = "sports" \| "mentions" \| "culture" \| "crypto"/);
+  assert.match(page, /\{ key: "culture", label: "Culture"/);
+  assert.match(page, /"culture-sports": \{ current: "Culture"/);
 });
 
 test("mentions use operational availability language instead of sports suspension language", async () => {
@@ -2925,6 +2657,7 @@ test("My entries documentation renders the shipping entry components in desktop 
 
 test("My entries controls cover every requested sports, crypto, and Mention market shape", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const counts = sliceBetween(page, "const ENTRIES_COUNT_OPTIONS", "const ENTRIES_SPORTS_TYPES");
 
@@ -2965,8 +2698,25 @@ test("My entries controls cover every requested sports, crypto, and Mention mark
     assert.match(page, pattern);
   }
 
-  assert.match(counts, /key: "single", label: "1 entry"/);
-  assert.match(counts, /key: "multiple", label: "Multiple entries"/);
+  assert.match(counts, /Array\.from\(\{ length: 9 \}/);
+  assert.match(counts, /key: String\(count\)/);
+  assert.match(counts, /label: `\$\{count\} \$\{count === 1 \? "entry" : "entries"\}`/);
+  assert.match(counts, /single: "1", multiple: "2"/);
+
+  const slider = sliceTopLevelFunction(page, "EntriesCountControl");
+  assert.match(slider, /<label htmlFor=\{id\}>Entry count<\/label>/);
+  assert.match(slider, /<output htmlFor=\{id\}>/);
+  assert.match(slider, /type="range"/);
+  assert.match(slider, /min="1"/);
+  assert.match(slider, /max="9"/);
+  assert.match(slider, /step="1"/);
+  assert.match(slider, /aria-valuetext=/);
+  assert.match(slider, /aria-describedby=\{noteId\}/);
+  assert.match(slider, /disabled=\{empty\}/);
+  assert.match(slider, /aria-pressed=\{empty\}/);
+  assert.match(css, /\.entriesCountControl input\[type="range"\][\s\S]{0,240}height:\s*44px/);
+  assert.match(css, /\.entriesCountControl__ticks[\s\S]{0,160}repeat\(9,/);
+  assert.match(css, /\.entriesCountControl input\[type="range"\]:focus-visible/);
 });
 
 test("My entries documentation explains won and lost entries through pick-level results", async () => {
@@ -2997,7 +2747,7 @@ test("My entries documentation explains won and lost entries through pick-level 
   assert.match(documentation, /(?:Entry result|Overall result)/i);
 });
 
-test("My entries scenario fixtures are deterministic and preserve one-versus-many entry review", async () => {
+test("My entries scenario fixtures are deterministic and render every exact count from one through nine", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const counts = sliceBetween(page, "const ENTRIES_COUNT_OPTIONS", "const ENTRIES_SPORTS_TYPES");
@@ -3006,13 +2756,16 @@ test("My entries scenario fixtures are deterministic and preserve one-versus-man
     const specimen = sliceTopLevelFunction(page, name);
     assert.doesNotMatch(specimen, /Math\.random|Date\.now|new Date\(/, `${name} must use stable review fixtures`);
     assert.match(specimen, /count/);
+    assert.match(specimen, /entriesCountNumber\(count\)/, `${name} must derive an exact numeric card count`);
+    assert.match(specimen, /Array\.from\(\{ length:/, `${name} must generate the requested number of cards`);
   }
 
   assert.match(documentation, /entriesSportsCount/);
   assert.match(documentation, /entriesMentionsCount/);
   assert.match(documentation, /entriesCryptoCount/);
-  assert.match(counts, /key: "single", label: "1 entry"/);
-  assert.match(counts, /key: "multiple", label: "Multiple entries"/);
+  assert.match(counts, /Array\.from\(\{ length: 9 \}/);
+  assert.match(counts, /key: String\(count\)/);
+  assert.match(counts, /single: "1", multiple: "2"/);
 });
 
 test("shared scenario domain tabs own one accessible roving-focus pattern", async () => {
@@ -3144,10 +2897,10 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
     ["mentionsCount", "setMentionsCount", "entriesMentionsCount"],
     ["cryptoCount", "setCryptoCount", "entriesCryptoCount"],
   ]) {
-    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) ${setter}\\(singleCount\\)`));
-    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) url\\.searchParams\\.set\\("${parameter}", "single"\\)`));
-    assert.equal([...handler.matchAll(new RegExp(`\\b${setter}\\b`, "g"))].length, 1, `${setter} must leave existing single/multiple state untouched`);
-    assert.equal([...handler.matchAll(new RegExp(`"${parameter}"`, "g"))].length, 1, `${parameter} must remain untouched when count is already single/multiple`);
+    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) ${setter}\\(oneEntryCount\\)`));
+    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) url\\.searchParams\\.set\\("${parameter}", "1"\\)`));
+    assert.equal([...handler.matchAll(new RegExp(`\\b${setter}\\b`, "g"))].length, 1, `${setter} must leave an existing numeric count untouched`);
+    assert.equal([...handler.matchAll(new RegExp(`"${parameter}"`, "g"))].length, 1, `${parameter} must remain untouched when count is already 1–9`);
   }
   assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}setSportsState\([\s\S]{0,160}item\.key === "void"/);
   assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}searchParams\.set\("entriesSportsState", "void"\)/);

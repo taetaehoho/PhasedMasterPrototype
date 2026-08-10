@@ -35,9 +35,9 @@ At minimum, every phase includes:
 
 ### Slip scenarios
 
-- Consolidated `#slip-scenarios` workspace with Sports, Mentions, and Crypto selected in turn; each capture shows three tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
-- Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
-- Sports, Mentions, and Crypto ready states.
+- Consolidated `#slip-scenarios` workspace with Sports, Mentions, Culture, and Crypto selected in turn; each capture shows four tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
+- Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|culture|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
+- Sports, Mentions, Culture, and Crypto Ready states, each starting with one selection; Culture includes the baby-gender market.
 - Cross-vertical separate-slip decision.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
 - Stale, disconnected, reconnecting, session expired, and submission-result-unknown recovery.
@@ -56,20 +56,28 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
 - Consolidated `#entries-scenarios` workspace with Sports, Mentions, and Crypto selected in turn; each capture shows three tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
 - Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, and every Crypto one/multiple-window composition; the selected row's `entriesDomain`, exact type, normalized query state, selected tab, and `#entries-scenarios` destination must agree.
-- Desktop 1440px, intermediate 768px route reflow, and mobile 390px; multiple-entry overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
+- Desktop 1440px, intermediate 768px route reflow, and mobile 390px; separate No entries behavior; exact 1-entry and 9-entry endpoint density/overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
 - Mobile baselines show normal Sports/Crypto My entries tab content and the Mention activity flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
 
 ### Portfolio scenarios
 
 - Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
-- Sports single: Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and representative event operations.
-- Sports combo: Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, one pushed pick repriced, one voided pick repriced, corrected, and fully voided/refunded.
-- Mentions: Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded; Push is documented as `N/A`.
-- Crypto BTC and Multi: Live, Settling, Won, and Lost, including BTC window sparklines and Multi live/frozen/completed graph behavior. Scheduled, Push, and entry-level Void are documented as `N/A`, not rendered.
-- Culture: Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded through the shipping Portfolio renderer; Push is documented as `N/A`.
-- Contest one-entry and multiple-entry: Scheduled, Live, Final/results pending, Won, Out of the money, and Canceled/Refunded. Push and Void are documented as `N/A`.
+- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
+- Mentions: Scheduled, Live, Closed, and Resolved.
+- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
+- Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
+- Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Desktop card plus sidepanel, responsive card/detail, and mobile card plus bottom sheet.
+
+### Recent Winners — Phase 6
+
+- Capture component 1 Combo winner card, component 2 Single winner card, and component 3 Winner detail modal at `winnerCategory=sports|mentions|crypto`. The category control is a subfilter row; no category may appear as a fifth or later component tab.
+- Crypto card and modal captures retain each asset, Up/Down direction, and time range. Reject generic price-target copy or the full trade-window panel nested inside a winner card.
+- The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
+- Desktop 1440px, responsive 768px, and mobile 390px captures show the Sports identity/market/selected-line/result anatomy. The nine-leg list scrolls inside the modal, every leg is reachable, and the page behind the scrim does not scroll.
+- Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
+- All-Markets and Home in-context captures contain a representative Sports, Mentions, and Crypto mix, while a league-specific lobby remains scoped to its launched league.
 
 ### Scoreboards and live surfaces
 
@@ -77,7 +85,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Collapsed and expanded mobile scoreboard treatments.
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
-- Mentions Scheduled/Live/Closed header, embedded transcript audio, and listening/mentioned outcomes. Resolved remains a distinct outcome and Portfolio state, while the factual header reuses Closed.
+- Mentions scheduled/live/closed/resolved header, embedded transcript audio, and listening/mentioned outcomes.
 
 ## Diff policy
 

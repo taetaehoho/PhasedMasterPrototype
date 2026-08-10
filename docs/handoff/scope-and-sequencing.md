@@ -23,7 +23,7 @@
 - Normalize color, typography, spacing, radius, surface, divider, icon, focus, and motion tokens; establish Steradian and Inter roles.
 - Establish responsive container, sticky-header, gutter, navigation, and footer contracts while preserving Contests as the default route.
 - Implement shared buttons, tabs, segmented controls, pills, directional links, toggles, accordions, focus/locked/error states, and reduced-motion behavior.
-- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests while preserving the shared viewport and each family's scenario query. Their coverage matrices remain last. Portfolio lifecycle coverage is complete by applicability: unsupported states such as Crypto Scheduled/Push/entry-level Void are documented as `N/A`, not fabricated. My entries audits market/composition, entry and pick results, none/one/multiple entries, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow; it is not a Portfolio bottom sheet.
+- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests while preserving the shared viewport and each family's scenario query. Their coverage matrices remain last. My entries audits market/composition, entry and pick results, a separate No entries state and exact 1–9 counts, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow; it is not a Portfolio bottom sheet.
 - Keep the main foundation inventory limited to system-level primitives. Do not preview product components, Home, Search, future routes, Search-result rows, or Deposit Match there.
 
 ### Phase 1 — Contest lobby UI refresh (denser UI)
@@ -64,12 +64,11 @@ from the lobby.
   8:00 AM ET, and a day with no scheduled calls.
 - Include subject, event context, terms, timing, related markets, settlement rules, and winner
   content. Earnings markets resolve to the company's investor relations, not Longshot.
-- Extend the shared slip and Portfolio with earnings outcomes. Portfolio covers Scheduled, Live,
-  Closed/settlement pending, Won, Lost, and Invalidated/Refunded; Push is `N/A`.
-- The underlying earnings-call lifecycle is `Scheduled → Live → Closed → Resolved`, but the
-  header specimen exposes only `Scheduled → Live → Closed` because its Closed and Resolved
-  renderings are identical. Outcomes and Portfolio retain Resolved. Do not expose `Suspended`
-  as a call state; show feed or pricing interruptions as temporary unavailability on the affected outcomes and slip instead.
+- Extend the shared slip and Portfolio with earnings outcomes and active/live/resolved
+  states.
+- The earnings header lifecycle is `Scheduled → Live → Closed → Resolved`. Do not expose
+  `Suspended` as a call state; show feed or pricing interruptions as temporary unavailability
+  on the affected outcomes and slip instead.
 - Keep call-specific chat visible in the scheduled state beneath the market detail while the actionable slip owns the rail. At live and settled states, move that chat into the rail with submitted entries and replace the pre-live slip. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
 - Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
 - Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
@@ -77,8 +76,7 @@ from the lobby.
 - `3.a Components`: multi-term earnings-call card, detail header, embedded live transcript audio,
   scheduled term outcome selector, live observation row, closed transcript-review row, resolved
   mentioned/not-mentioned fact row, multi-outcome pre-call chart, rules, related market, slip, and
-  shipping Portfolio card/detail in Scheduled, Live, Closed/settlement-pending, Won, Lost, and
-  Invalidated/Refunded states.
+  shipping Portfolio card/detail in scheduled, live, closed/settlement-pending, and resolved states.
   The live audio replaces the pre-call chart while the call is running; closed and resolved remove
   probability history entirely. Mobile Portfolio detail uses the shipping bottom sheet.
 - `3.b In context`: earnings discovery, detail, slip, and Portfolio slice.
@@ -90,7 +88,7 @@ from the lobby.
 - Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
 - Extend the existing Crypto slip to NFL singles and combos, including cannot-combine, price-unavailable, price-changed, suspended/locked, and repricing states.
-- Extend Portfolio with NFL singles, combos, game markets, and player/game props. Singles cover Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and applicable event operations. Combos cover Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, pushed/voided-pick repricing, corrected, and full refund.
+- Extend Portfolio with NFL singles, combos, game markets, and player/game props in active, live, resolved, void/refund, suspended, rescheduled/carry-over, settlement-pending, stat-correction, and forfeit states.
 - Introduce the shared compact combo card used later by Home and league previews.
 - `4.a Components`: 15 cards — the combos/matchups hero block, compact matchup card, combo card, scoreboard, stats overlay, market card, alt lines, prop row and L5, prop spotlight, lineups & injuries, slip, slip warnings, event-page entry panel, NFL Portfolio cards, and NFL Portfolio sidepanel.
 - Phase 4 Portfolio documentation covers market entries only: single and combo. Contest entries remain in the contest-owned documentation and must not appear as a Phase 4 type or state.
@@ -113,7 +111,7 @@ from the lobby.
 - In the all-Markets view, place up to two live Mention cards in the rail beside the crypto chart. Only third-and-later cards appear below as overflow; with no live Mention cards, the chart uses the full row.
 - Markets shows market winners only; no contest winners.
 - Remove card hairlines, normalize surfaces, and support single, combo, and numerical-result disclosure.
-- `6.a Components`: matchup discovery, single-market and multi-pick winner cards, and the full-entry winner modal, each with Sports, Mentions, and Crypto subfilters using the same shared renderers.
+- `6.a Components`: four top-level specimens—matchup discovery, multi-pick winner card, single-market winner card, and full-entry winner modal. Sports, Mentions, and Crypto are URL-backed subfilters on the winner specimens rather than additional component tabs. Crypto preserves compact asset/direction/window chips. The modal leads with multiplier and payout, uses a bare 44px X, and reuses the settled My Entries/Portfolio row for detailed Sports legs; the nine-leg fixture title is **9 pick combo**.
 - `6.b In context`: Recent Winners on Markets and Home with a representative Sports, Mentions, and Crypto mix; sports-only destinations remain scoped to their launched leagues.
 
 ### Phase 7 — Settings UI refresh (Can pick up whenever)
@@ -159,7 +157,10 @@ from the lobby.
 
 - Add general non-sports topics beyond existing Crypto and Mentions.
 - Implement topic cards plus culture fixtures for the shared yes/no and multi-outcome detail, settlement, related-market, slip, and Portfolio foundations launched in Phase 3.
-- Extend the shared slip and Portfolio data with Novel/Culture outcomes. Culture Portfolio covers Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded through the shipping renderer; Push is `N/A` and no renderer fork is allowed.
+- Treat Culture timing as optional. Omit an unknown event date from discovery, detail, chat, Search, and active entries; retain a factual resolution date once the event is confirmed. Do not turn a proxy market deadline into a claimed event schedule.
+- Extend the shared slip and event-entry data with Novel/Culture outcomes without forking their renderers. A submitted Culture selection persists into **My entries** on the same detail page, and the Open/Resolved review lifecycle remains available in every cumulative phase at or after Phase 11.
+- Multi-outcome Culture markets say **Choose one or more.** and preserve each selected Yes/No side. Outcome rows resolve to factual `Resolved Yes` / `Resolved No`; only the enclosing entry settles as `Won` / `Lost`.
+- Add four shipping Portfolio fixtures—binary Open/Resolved and multi-outcome Open/Resolved—plus a settled Culture winner in the shared Recent Winners module.
 - `11.a Components`: only the net-new binary and multi-outcome Novel/Culture collection cards. Outcome selectors, detail, related markets, slip, and Portfolio are unchanged Phase 3 foundations and are therefore demonstrated with culture fixtures in context rather than re-cataloged.
 - `11.b In context`: Novel/Culture discovery, detail, slip, and Portfolio slice.
 
@@ -168,6 +169,7 @@ from the lobby.
 - Introduce the search bar and overlay, recent and suggested searches, and results for launched leagues, markets, contests, and topics.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
 - Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.
+- Include both launched Culture market shapes in the complete market-result inventory: binary Bieber and multi-outcome awards. Their rows open the exact Culture detail destinations and do not fabricate unknown timing.
 - Do not index profiles yet; people search arrives in Advanced Search.
 - Before Phase 12, Search is absent rather than disabled or faded.
 - `12.a Components`: search input, recent and suggested rows, league/market/contest/topic results, and generic empty-state recovery. Player, team, aggregate-market, and profile results are excluded.
@@ -224,7 +226,7 @@ from the lobby.
 | Crypto markets | Existing | Integration and cross-surface consistency; not a rebuild |
 | Crypto slip | Existing | Extension to new market types and provider/correlation states |
 | Contest lobby | Existing | Dense visual/UI refresh |
-| Portfolio | Existing with Crypto | Each new market taxonomy ships with its complete applicable lifecycle as defined in the Portfolio contract; unsupported states remain explicit `N/A` |
+| Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/resolved presentation ship with that market launch |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
 | Home | Net new | Home Lobby in Phase 5, Recent Winners in Phase 6, Popular players in Phase 14, and personalized Pick Back Up in Phase 15 |

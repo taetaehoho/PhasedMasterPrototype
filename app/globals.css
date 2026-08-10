@@ -360,7 +360,11 @@ h1, h2, h3, p { margin: 0; }
 .globalSearchOption strong,
 .globalSearchOption small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .globalSearchOption strong { font-size: var(--type-desktop-default-sm-font-size); font-weight: 600; }
-.globalSearchOption small { color: var(--color-text-tertiary); font-size: 10px; }
+.globalSearchOption small {
+  color: var(--color-text-tertiary);
+  font-size: var(--type-desktop-default-sm-font-size);
+  line-height: var(--type-desktop-default-sm-line-height);
+}
 .searchResultGlyph {
   width: 18px;
   height: 18px;
@@ -2369,14 +2373,14 @@ h1, h2, h3, p { margin: 0; }
   gap: 24px;
 }
 
-/* Phase 3–4 market categories rendered inline beside the primary nav links on
-   desktop; mobile keeps the standalone filter row instead. They sit in a group
+/* Phase 3–11 market categories render inline beside the primary nav links on
+   desktop; compact layouts keep the standalone filter row instead. They sit in a group
    with their parent Markets link and expand out of it when Markets is active.
    The leading space lives inside the expanding element, so the group closes flush
    against the link instead of leaving a gap behind. */
 .navLinkGroup { display: flex; align-items: center; }
 .navSubLinks {
-  max-width: 220px;
+  max-width: 280px;
   padding-left: 16px;
   display: flex;
   align-items: center;
@@ -2405,8 +2409,8 @@ h1, h2, h3, p { margin: 0; }
   white-space: nowrap;
 }
 .navSubLink:hover, .navSubLink--active { color: var(--text-primary); }
-@media (min-width: 901px) { .marketNavigation--phase3 { display: none; } }
-@media (max-width: 900px) { .navSubLinks { display: none; } }
+@media (min-width: 1100px) { .marketNavigation--desktopInline { display: none; } }
+@media (max-width: 1099px) { .navSubLinks { display: none; } }
 
 .marketSectionTabs {
   min-width: 0;
@@ -3967,12 +3971,25 @@ h1, h2, h3, p { margin: 0; }
 .oddsPlot { position: relative; height: 220px; margin-top: 20px; padding-left: 34px; }
 .oddsCanvas { width: 100%; height: 100%; display: block; }
 .oddsCanvas--interactive { cursor: crosshair; touch-action: pan-y; }
+.oddsCanvas--interactive:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: 4px; }
 .oddsYAxis { display: none; }
 .oddsYAxis span { position: absolute; right: 0; text-align: right; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 10px; }
 .oddsChartScale { margin-top: 8px; padding-left: 34px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
+.oddsLineChart--compact {
+  --odds-line-color: #56b4e9;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+.oddsLineChart--compact .oddsChartHeader { justify-content: flex-start; gap: 6px; }
+.oddsLineChart--compact .oddsChartHeader > span { flex-direction: row; align-items: center; gap: 7px; }
+.oddsLineChart--compact .oddsChartHeader > span:first-child::before { width: 7px; height: 7px; flex: none; border-radius: var(--radius-pill); background: var(--odds-line-color); content: ""; }
+.oddsLineChart--compact .oddsChartHeader > span:last-child { align-items: center; text-align: left; }
+.oddsLineChart--compact .oddsChartHeader strong,
+.oddsLineChart--compact .oddsChartHeader > span:last-child strong { font-family: var(--font-ui); font-size: 12px; font-weight: 700; line-height: 16px; }
+.oddsLineChart--compact .oddsChartHeader small { display: none; }
+.oddsLineChart--compact .oddsPlot { height: clamp(140px, 14vw, 180px); margin-top: 16px; padding-left: 0; }
 .oddsLineChart--multi { min-height: 0; padding-bottom: 12px; }
 .oddsLineChart--multi .oddsPlot { height: clamp(140px, 14vw, 180px); margin-top: 16px; padding-left: 0; }
-.oddsLineChart--multi .oddsChartScale { margin-top: 8px; padding-left: 0; font-size: 12px; line-height: 16px; }
 .multiOddsLegend { display: flex; flex-wrap: wrap; gap: 10px 20px; }
 .multiOddsLegend > button {
   min-width: 0;
@@ -4218,9 +4235,9 @@ h1, h2, h3, p { margin: 0; }
 /* Probability history is a compact supporting signal, not a second primary
    column. Keep every line on a consistent measure instead of stretching it
    through all remaining desktop space. */
-.contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 240px 64px; }
+.contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 160px 64px; }
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
-.mentionTermSparkline { width: 240px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
+.mentionTermSparkline { width: 160px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
 /* The new value rolls up into place, the way a price ticker does. */
 .contractChance--ticker { display: inline-block; animation: mention-chance-roll 320ms var(--ease-standard) both; }
@@ -4237,9 +4254,10 @@ h1, h2, h3, p { margin: 0; }
    colour. Sits beside its term, so it stays quiet against the row. */
 .mentionSaidChip { flex: none; min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
 .contractRow--mentionPending,
-.contractRow--mentionResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
-.mentionResolution { min-height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
-.mentionResolution--pending { border: 1px solid var(--divider); background: transparent; color: var(--color-text-tertiary); }
+.contractRow--mentionResolved,
+.contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
+.marketResolution { min-height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.marketResolution--pending { border: 1px solid var(--divider); background: transparent; color: var(--color-text-tertiary); }
 
 @media (max-width: 900px) {
   /* The generic mobile row reserves 132px for the Yes/No pair on its own line.
@@ -4247,8 +4265,9 @@ h1, h2, h3, p { margin: 0; }
   .contractRow.contractRow--mentionLive { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px; }
   .contractRow--mentionLive .mentionTermSparkline { display: none; }
   .contractRow.contractRow--mentionPending,
-  .contractRow.contractRow--mentionResolved { min-height: 64px; grid-template-columns: minmax(0, 1fr) auto; }
-  .mentionResolution { min-height: 30px; padding: 0 10px; }
+  .contractRow.contractRow--mentionResolved,
+  .contractRow.contractRow--marketResolved { min-height: 64px; grid-template-columns: minmax(0, 1fr) auto; }
+  .marketResolution { min-height: 30px; padding: 0 10px; }
 }
 .contractAction { width: 100%; }
 
@@ -4312,9 +4331,9 @@ h1, h2, h3, p { margin: 0; }
 .relatedMarkets button strong { font-family: var(--font-brand); font-size: 14px; font-weight: 400; }
 .relatedMarkets button small { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: var(--type-desktop-default-xs-line-height); }
 
-.detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); }
-.detailTradeRail--activity { display: flex; flex-direction: column; gap: 16px; }
-.detailTradeRail--market-chat { display: flex; flex-direction: column; gap: 24px; }
+.detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); display: flex; flex-direction: column; gap: 24px; }
+.detailTradeRail--activity { gap: 16px; }
+.detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .mentionEventChatPre { --sports-support-panel-height: 380px; }
 .mentionEventActivityMobile { display: none; }
@@ -5195,12 +5214,9 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
 }
 .slipScenarioTable__row th > button .libraryIcon { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--color-text-tertiary); transition: transform var(--motion-tab) var(--ease-standard); }
-.entriesScenarioTable__row--active > *,
-.portfolioScenarioTable__row--active > * { background: var(--color-surface-raised); }
-.entriesScenarioTable__row--active > :first-child,
-.portfolioScenarioTable__row--active > :first-child { box-shadow: inset 3px 0 0 var(--color-text-primary); }
-.entriesScenarioTable__row--active th > button .libraryIcon,
-.portfolioScenarioTable__row--active th > button .libraryIcon { color: var(--color-text-primary); }
+.entriesScenarioTable__row--active > * { background: var(--color-surface-raised); }
+.entriesScenarioTable__row--active > :first-child { box-shadow: inset 3px 0 0 var(--color-text-primary); }
+.entriesScenarioTable__row--active th > button .libraryIcon { color: var(--color-text-primary); }
 .entriesScenarioTable__row:hover th > button .libraryIcon,
 .entriesScenarioTable__row:focus-within th > button .libraryIcon { transform: translateX(3px); }
 .entriesScenarioTable__row th > button:focus-visible {
@@ -5415,16 +5431,10 @@ h1, h2, h3, p { margin: 0; }
 .portfolioBehaviorGrid article:last-child { border-right: 0; }
 .portfolioBehaviorGrid strong { font-size: 16px; }
 .portfolioBehaviorGrid p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.portfolioCoverageBlock { display: grid; gap: 12px; }
-.portfolioCoverageBlock > header { max-width: 860px; }
-.portfolioCoverageBlock > header h3 { margin: 0; font-size: 18px; line-height: 24px; }
-.portfolioCoverageBlock > header p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.portfolioLifecycleMatrix { min-width: 920px; }
-.portfolioLifecycleMatrix tbody td:first-child { color: var(--color-text-secondary); font-size: 14px; font-weight: 400; text-transform: none; }
 
 /* Shared My entries documentation. The scenario shell is intentionally
    separate from the entry renderers: the cards below are the production
-   Sports, Mentions, and Crypto components, while this layer supplies only
+   Sports, Mentions, Culture, and Crypto components, while this layer supplies only
    review controls and stable desktop/mobile stages. */
 .entriesScenarioViewport {
   display: grid;
@@ -5446,6 +5456,20 @@ h1, h2, h3, p { margin: 0; }
   outline: 2px solid var(--color-border-focus, var(--color-text-primary));
   outline-offset: 2px;
 }
+/* The primary Slip review is one workspace, so keep its section copy and
+   domain control on the same row instead of presenting them as two roomy
+   documentation blocks. The active-domain summary then reads as one compact
+   line immediately above the specimen. */
+#slip-scenarios {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 32px;
+  row-gap: 18px;
+  align-items: end;
+}
+#slip-scenarios > .slipScenarioSection__head { grid-column: 1; }
+#slip-scenarios > .scenarioDomainTabs { width: auto; min-width: 496px; grid-column: 2; }
+#slip-scenarios > .scenarioDomainPanel { grid-column: 1 / -1; }
+#slip-scenarios .scenarioDomainContent { gap: 16px; }
 .scenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent[hidden] { display: none; }
@@ -5497,6 +5521,52 @@ h1, h2, h3, p { margin: 0; }
   font-size: 12px;
   line-height: 17px;
 }
+.entriesCountControl { grid-template-rows: auto auto auto 1fr; }
+.entriesCountControl__head { min-height: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entriesCountControl__head label { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.entriesCountControl__head output { color: var(--color-text-primary); font-size: 12px; font-weight: 700; line-height: 16px; }
+.entriesCountControl__range { min-width: 0; display: grid; gap: 1px; }
+.entriesCountControl input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.entriesCountControl input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: var(--radius-pill); background: var(--color-surface-strong); }
+.entriesCountControl input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8.5px; appearance: none; -webkit-appearance: none; border: 3px solid var(--color-surface-base); border-radius: 50%; background: var(--color-text-primary); box-shadow: 0 1px 5px rgb(0 0 0 / .45); }
+.entriesCountControl input[type="range"]::-moz-range-track { height: 5px; border-radius: var(--radius-pill); background: var(--color-surface-strong); }
+.entriesCountControl input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid var(--color-surface-base); border-radius: 50%; background: var(--color-text-primary); box-shadow: 0 1px 5px rgb(0 0 0 / .45); }
+.entriesCountControl input[type="range"]:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; border-radius: var(--radius-pill); }
+.entriesCountControl input[type="range"]:disabled { opacity: .35; cursor: not-allowed; }
+.entriesCountControl__ticks { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); color: var(--color-text-tertiary); font-size: 10px; line-height: 12px; }
+.entriesCountControl__ticks span { text-align: center; }
+.entriesCountControl__ticks span:first-child { text-align: left; }
+.entriesCountControl__ticks span:last-child { text-align: right; }
+.entriesCountControl__emptyToggle {
+  width: max-content;
+  min-height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.entriesCountControl__emptyToggle > span { width: 14px; height: 14px; border: 1px solid var(--color-border-default); border-radius: 50%; background: var(--color-surface-base); }
+.entriesCountControl__emptyToggle[aria-pressed="true"] { border-color: var(--color-text-primary); background: var(--color-surface-strong); color: var(--color-text-primary); }
+.entriesCountControl__emptyToggle[aria-pressed="true"] > span { border: 4px solid var(--color-text-primary); }
+.entriesCountControl__emptyToggle:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 2px; }
 .entriesScenarioPair {
   display: grid;
   grid-template-columns: minmax(300px, 360px) minmax(320px, 390px);
@@ -5607,27 +5677,33 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioOmitted > strong { color: var(--color-text-primary); font-size: 16px; }
 .entriesScenarioOmitted > p { max-width: 280px; margin: 0; font-size: 14px; line-height: 20px; }
-.entriesVocabularyGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-20);
-  background: var(--color-surface-base);
-}
-.entriesVocabularyGrid article {
-  min-width: 0;
-  padding: 22px;
-  border-right: 1px solid var(--color-border-default);
-}
-.entriesVocabularyGrid article:last-child { border-right: 0; }
-.entriesVocabularyGrid header { margin-bottom: 16px; }
-.entriesVocabularyGrid header strong { font-size: 16px; }
-.entriesVocabularyGrid dl { margin: 0; display: grid; gap: 12px; }
-.entriesVocabularyGrid dl > div { display: grid; gap: 3px; }
-.entriesVocabularyGrid dt { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
-.entriesVocabularyGrid dd { margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
-.entriesVocabularyGrid p { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+/* Purpose-built lifecycle specimens fill the gaps that cannot be sourced from
+   the sports-only Portfolio iframe. They use the same card/detail contract. */
+.portfolioLifecycleAudit { min-width: 0; padding: 20px; display: grid; gap: 18px; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.portfolioLifecycleAudit--detail { min-height: 360px; align-content: start; }
+.portfolioLifecycleAudit--sheet { min-height: 560px; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; }
+.portfolioLifecycleAudit > .sheetHandle { display: block; margin: 0 auto 4px; }
+.portfolioLifecycleAudit > header { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.portfolioLifecycleAudit__icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; color: var(--color-text-primary); font-size: 20px; font-weight: 800; }
+.portfolioLifecycleAudit__icon--crypto { background: #f7931a; color: #111215; }
+.portfolioLifecycleAudit__icon--culture { background: #8e6ff7; }
+.portfolioLifecycleAudit > header > div { min-width: 0; display: grid; gap: 2px; }
+.portfolioLifecycleAudit > header strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.portfolioLifecycleAudit > header small { color: var(--color-text-secondary); font-size: 12px; }
+.portfolioLifecycleAudit > header b { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); font-size: 12px; }
+.portfolioLifecycleAudit > header b[data-state="won"] { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.portfolioLifecycleAudit > header b[data-state="lost"] { background: color-mix(in srgb, var(--color-error-content) 18%, var(--color-surface-raised)); color: var(--color-error-content); }
+.portfolioLifecycleAudit > header b[data-state="settling"],
+.portfolioLifecycleAudit > header b[data-state="voided"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
+.portfolioLifecycleAudit__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.portfolioLifecycleAudit__metrics > span { min-width: 0; display: grid; gap: 2px; }
+.portfolioLifecycleAudit__metrics strong { font-size: 16px; }
+.portfolioLifecycleAudit__metrics small { color: var(--color-text-secondary); font-size: 12px; }
+.portfolioLifecycleAudit__rows { display: grid; border-top: 1px solid var(--color-border-default); }
+.portfolioLifecycleAudit__rows > div { min-width: 0; padding: 13px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
+.portfolioLifecycleAudit__rows span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.portfolioLifecycleAudit__rows strong { flex: 0 0 auto; font-size: 12px; }
+.portfolioLifecycleAudit > p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 
 /* Master slip policy, recovery, eligibility, and accessibility specimens. */
 .crossVerticalSpecimen,
@@ -5837,6 +5913,10 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 900px) {
   .slipScenarioPage { gap: 48px; }
+  #slip-scenarios { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  #slip-scenarios > .slipScenarioSection__head,
+  #slip-scenarios > .scenarioDomainTabs,
+  #slip-scenarios > .scenarioDomainPanel { width: 100%; min-width: 0; grid-column: 1; }
   .slipAuditSummary { grid-template-columns: minmax(0, 1fr); }
   .slipAuditSummary > div { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .slipAuditSummary > div:last-child { border-bottom: 0; }
@@ -5854,9 +5934,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPair,
   .entriesScenarioPair--desktop,
   .entriesScenarioPair--mobile { grid-template-columns: minmax(0, 1fr); }
-  .entriesVocabularyGrid { grid-template-columns: minmax(0, 1fr); }
-  .entriesVocabularyGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
-  .entriesVocabularyGrid article:last-child { border-bottom: 0; }
   .crossVerticalSpecimen__stage { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -5879,12 +5956,13 @@ h1, h2, h3, p { margin: 0; }
     padding: 12px 10px;
     overflow-wrap: anywhere;
   }
-  .slipScenarioTable th:nth-child(1) { width: 11%; }
-  .slipScenarioTable th:nth-child(2) { width: 19%; }
+  .slipScenarioTable th:nth-child(1) { width: 10%; }
+  .slipScenarioTable th:nth-child(2) { width: 16%; }
   .slipScenarioTable th:nth-child(3),
   .slipScenarioTable th:nth-child(4),
-  .slipScenarioTable th:nth-child(5) { width: 10%; }
-  .slipScenarioTable th:nth-child(6) { width: 40%; }
+  .slipScenarioTable th:nth-child(5),
+  .slipScenarioTable th:nth-child(6) { width: 9%; }
+  .slipScenarioTable th:nth-child(7) { width: 38%; }
   /* The Entries matrix gives evidence and results equal billing; the generic
      Slip allocation reserves its final column for long recovery prose and
      makes these two columns too narrow to read at the 768px checkpoint. */
@@ -5915,7 +5993,7 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane__frame,
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
   .entriesScenarioPane > header { min-height: 0; }
-  .entriesVocabularyGrid article { padding: 18px; }
+  .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crossVerticalSpecimen__slip,
   .crossVerticalSpecimen__attempt,
   .slipRecoveryCard,
@@ -6102,9 +6180,6 @@ h1, h2, h3, p { margin: 0; }
   scrollbar-width: none;
 }
 .phaseComponentReviewControlTabs::-webkit-scrollbar { display: none; }
-.phaseComponentLifecycleControls { padding-top: 12px; }
-.phaseComponentLifecycleTabs { width: min(100%, 660px); margin: 0; }
-.phaseComponentLifecycleTabs button { min-width: 132px; }
 .phaseComponentReviewViewport button,
 .phaseComponentReviewLink { min-height: 36px; padding: 0 12px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: var(--color-surface-canvas); color: var(--color-text-secondary); font-size: 12px; font-weight: 650; cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), border-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
 .phaseComponentReviewViewport button:hover,
@@ -6475,19 +6550,6 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-main { width: 100%; max-width: 848px; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
-.phaseMentionLifecycleUnavailable {
-  min-height: 220px;
-  padding: 32px;
-  display: grid;
-  align-content: center;
-  gap: 8px;
-  border: 1px dashed var(--color-border-default);
-  border-radius: var(--radius-16);
-  background: var(--color-surface-base);
-}
-.phaseMentionLifecycleUnavailable > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.phaseMentionLifecycleUnavailable > strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; line-height: 26px; }
-.phaseMentionLifecycleUnavailable > p { max-width: 620px; margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .phaseActualComponent--trade-ticket { width: 100%; max-width: 360px; }
 /* Component review should show the slip's real content rhythm, not preserve the
    production rail's 500px minimum height. That minimum keeps a sticky desktop
@@ -8274,7 +8336,7 @@ h1, h2, h3, p { margin: 0; }
   .sharePagePopover { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; padding: 6px; border-radius: var(--radius-16); }
   .sharePagePopover button { min-height: 52px; font-size: var(--type-desktop-default-md-font-size); }
 
-  .contractRow { padding: 14px; }
+  .contractRow { padding: 12px; }
   /* The centre column cannot hold a date, broadcast, weather and the stats
      button in 82px: the schedule is nowrap, so it overflowed and painted
      across both badges. Give the teams a row and the meta a full-width row. */
@@ -10573,7 +10635,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .winnerEntryModal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .winnerEntryModal__head h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
-.winnerEntryModal__close { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.winnerEntryModal__close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .winnerEntryModal__close:hover { background: transparent; color: var(--color-text-secondary); }
 .winnerEntryModal__close .libraryIcon { width: 16px; height: 16px; }
 .winnerEntryModal__summary { margin-top: 16px; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); }
@@ -10646,7 +10708,7 @@ h1, h2, h3, p { margin: 0; }
 
 .feedCard__kind { align-self: flex-start; padding: 3px 9px; border-radius: var(--radius-control-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .feedEntry__legs { display: flex; flex-direction: column; gap: 8px; }
-.feedEntry__more { align-self: flex-start; padding: 2px 0; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: var(--type-desktop-default-sm-font-size); font-weight: 600; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
+.feedEntry__more { align-self: flex-start; padding: 2px 0; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: var(--type-desktop-default-sm-font-size); font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
 .feedEntry__more:hover { color: var(--color-text-primary); }
 .feedEntry {
   display: flex;
@@ -10656,6 +10718,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-12);
   background: var(--color-surface-raised);
 }
+.feedEntry > .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
 .feedEntry__copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .feedEntry__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .feedEntry__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
@@ -10695,7 +10758,13 @@ h1, h2, h3, p { margin: 0; }
 .feedShareMenu--header .sharePageTrigger { width: 36px; height: 36px; }
 .feedCopyButton img { width: 14px; height: 14px; opacity: .85; }
 .feedCopyButton:hover { background: var(--color-surface-inset); }
-.feedCopyButton--on { background: var(--color-surface-inset); color: var(--color-text-secondary); }
+/* A copied Community entry is selected in the same sense as a market outcome:
+   use the shared inverse selector treatment instead of a subdued disabled-looking
+   pill. The check asset is white by default, so it follows the inverse ink too. */
+.feedCopyButton--on { background: var(--color-text-primary); color: var(--color-text-inverse); }
+.feedCopyButton--on img { opacity: 1; filter: brightness(0); }
+.feedCopyButton--on:hover,
+.feedCopyButton--on:active { background: var(--color-action-secondary-bg-hover); color: var(--color-text-inverse); }
 
 /* Reactions (modelled on the chat prototype's reaction chips) */
 .reactionsRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
