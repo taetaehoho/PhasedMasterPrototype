@@ -133,7 +133,7 @@ Live outcome rows (2026-08-07):
 
 Live-panel revisions (2026-08-07):
 
-- The panel label is `Live transcript` with a stopwatch showing elapsed call time, using the Icon Library `Timer` (`Fill=False`, node `1:1885`). Figures are tabular so the seconds tick without shifting the label. It starts at 08:12 rather than zero — a demo should open on a call in progress, not one that just began.
+- The panel label is `Live` beside the elapsed call time. Figures are tabular so the seconds tick without shifting the label. It starts at 08:12 rather than zero — a demo should open on a call in progress, not one that just began.
 - The live dot's ring expands and fades outward continuously instead of swelling and retracting. The old keyframes ran a box-shadow out and back, which reads as a blink; the ring is now a pseudo-element that scales from 1 to 3.2 while fading.
 - The waveform fills the width between the label and the button, clipping from the left the way a rolling meter does, with 72 generated bars so nothing repeats on a short cycle.
 - Percentages roll up into place when they change, keyed on the value so a change replays the animation. A number that changes silently on a live page is easy to miss.
