@@ -253,6 +253,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - `entriesDomain=sports|mentions|crypto|culture` selects the one visible domain tabpanel inside `#entries-scenarios`; the default is the documented Sports tab unless a valid URL value is present.
 - `entriesViewport=both|desktop|mobile` selects the comparison shell. `both` is the default and places the desktop rail beside the domain-appropriate mobile presentation; `desktop` and `mobile` isolate one presentation. Responsive QA still renders the route at 768px rather than inventing an `entriesViewport=responsive` value.
 - `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` selects the sports market shape.
+- `entriesSportsLegs=1|2|3|4|5|6|7|8|9` selects picks per Sports entry. One leg keeps a single market; two or more legs use the multi-pick combo fixture. Nine legs is the product maximum.
 - `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
 - `entriesSportsCount=none|<positive integer>` selects omitted behavior or the exact number of Sports entry cards, with no maximum imposed by the documentation control. Legacy `single` and `multiple` review links normalize to numeric values.
 - `entriesMentionsSide=yes|no` selects the prediction side for a one-leg Mention entry.

@@ -11256,6 +11256,20 @@ const ENTRIES_SPORTS_STATES: EntriesDocumentationOption[] = [
   { key: "partial", label: "1 pick voided · recalculated", controlLabel: "Recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
 ];
 
+const ENTRIES_SPORTS_LEG_COUNTS: EntriesDocumentationOption[] = Array.from({ length: 9 }, (_, index) => {
+  const count = index + 1;
+  return {
+    key: String(count),
+    label: `${count} ${count === 1 ? "leg" : "legs"}`,
+    note: count === 1 ? "One pick in this entry." : `${count} picks in one combo. Nine legs is the maximum per entry.`,
+  };
+});
+
+function entriesSportsLegNumber(value: string) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isInteger(parsed) ? Math.min(9, Math.max(1, parsed)) : 1;
+}
+
 const ENTRIES_MENTIONS_SIDES: EntriesDocumentationOption[] = [
   { key: "yes", label: "Yes", note: "Predict that the selected phrase will be mentioned." },
   { key: "no", label: "No", note: "Predict that the selected phrase will not be mentioned." },
@@ -11346,6 +11360,23 @@ function EntriesScenarioToggle({ id, label, options, value, onChange }: { id: st
   </div>;
 }
 
+function SportsEntryLegCountControl({ id, value, onChange }: { id: string; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
+  const count = entriesSportsLegNumber(value.key);
+  const noteId = `${id}-note`;
+  const selectLegCount = (nextCount: number) => {
+    const next = ENTRIES_SPORTS_LEG_COUNTS.find((item) => item.key === String(nextCount));
+    if (next) onChange(next);
+  };
+  return <div className="entriesScenarioControl entriesCountControl entriesLegCountControl">
+    <div className="entriesCountControl__head"><label htmlFor={id}>Leg count</label><output htmlFor={id}>{count} {count === 1 ? "leg" : "legs"}</output></div>
+    <div className="entriesCountControl__range">
+      <input id={id} type="range" min="1" max="9" step="1" value={count} aria-valuetext={`${count} ${count === 1 ? "leg" : "legs"}, 9 maximum`} aria-describedby={noteId} onChange={(event) => selectLegCount(Number(event.target.value))} />
+      <div className="entriesCountControl__ticks" aria-hidden="true">{ENTRIES_SPORTS_LEG_COUNTS.map((item) => <span key={item.key}>{item.key}</span>)}</div>
+    </div>
+    <small id={noteId}>{value.note}</small>
+  </div>;
+}
+
 function MentionsEntryCompositionControl({ id, side, legCount, onSideChange, onLegCountChange }: { id: string; side: EntriesDocumentationOption; legCount: EntriesDocumentationOption; onSideChange: (next: EntriesDocumentationOption) => void; onLegCountChange: (next: EntriesDocumentationOption) => void }) {
   const count = entriesMentionLegNumber(legCount.key);
   const single = count === 1;
@@ -11415,23 +11446,33 @@ function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mo
   </div>;
 }
 
-function sportsEntrySelectionsForDocumentation(game: Game, type: string): Selection[] {
+function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCount: number): Selection[] {
   const pick = (group: string, label?: RegExp) => game.selections.find((selection) => selection.group === group && (!label || label.test(selection.label)));
   const playerProp = game.props.find((selection) => Boolean(liveSelectionProgress(selection, game))) ?? game.props[0];
   const gameProp = s("entries-doc-game-prop", game.id, game.league, "game-prop-first-half-total", game.league === "NHL" ? "Over 2.5" : "Over 24.5", game.league === "NHL" ? "First-period total goals" : "First-half total points", 1.88);
-  if (type === "moneyline") return [pick("moneyline")].filter(Boolean) as Selection[];
-  if (type === "spread") return [pick("spread")].filter(Boolean) as Selection[];
-  if (type === "total-over") return [pick("total", /^Over/i)].filter(Boolean) as Selection[];
-  if (type === "total-under") return [pick("total", /^Under/i)].filter(Boolean) as Selection[];
-  if (type === "game-prop") return [gameProp];
-  if (type === "player-prop") return [playerProp].filter(Boolean) as Selection[];
-  return [pick("spread"), pick("total", /^Under/i), playerProp].filter(Boolean) as Selection[];
+  const primary = type === "moneyline" ? pick("moneyline")
+    : type === "spread" || type === "combo" ? pick("spread")
+      : type === "total-over" ? pick("total", /^Over/i)
+        : type === "total-under" ? pick("total", /^Under/i)
+          : type === "game-prop" ? gameProp
+            : playerProp;
+  const normalizedLegCount = entriesSportsLegNumber(String(legCount));
+  if (normalizedLegCount === 1) return [primary].filter(Boolean) as Selection[];
+  const secondaryCore = type === "total-over" || type === "total-under" ? pick("spread") : pick("total", /^Under/i);
+  const documentationProps = [
+    ...game.props,
+    s("entries-doc-burrow-touchdowns", game.id, game.league, "Burrow pass TDs", "Over 1.5", "Joe Burrow passing touchdowns", 1.72, "CIN"),
+    s("entries-doc-lamar-passing", game.id, game.league, "Lamar pass yards", "Over 229.5", "Lamar Jackson passing yards", 1.85, "BAL"),
+    s("entries-doc-andrews-receptions", game.id, game.league, "Andrews receptions", "Over 4.5", "Mark Andrews receptions", 1.8, "BAL"),
+  ];
+  const uniqueSelections = [primary, secondaryCore, gameProp, ...documentationProps].filter((selection): selection is Selection => Boolean(selection)).filter((selection, index, selections) => selections.findIndex((item) => item.id === selection.id) === index);
+  return uniqueSelections.slice(0, normalizedLegCount);
 }
 
-function SportsEntriesScenarioSpecimen({ type, state, count, mobile }: { type: string; state: string; count: string; mobile: boolean }) {
+function SportsEntriesScenarioSpecimen({ type, legCount, state, count, mobile }: { type: string; legCount: number; state: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="sports" mobile={mobile} />;
   const game = GAMES.find((item) => item.id === "bal-cin") ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
-  const selections = sportsEntrySelectionsForDocumentation(game, type);
+  const selections = sportsEntrySelectionsForDocumentation(game, type, legCount);
   const multiplier = multiplierFor(selections);
   const normalizedState: "live" | SettledEntryOutcome = state === "won" || state === "lost" || state === "void" || state === "partial" ? state : "live";
   const outcome = normalizedState === "live" ? undefined : normalizedState;
@@ -11586,6 +11627,7 @@ function SharedEntriesScenarioDocumentation() {
   const [domain, setDomain] = useSpecimenUrlState("entriesDomain", ENTRIES_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("entriesViewport", ENTRIES_VIEWPORT_OPTIONS);
   const [sportsType, setSportsType] = useSpecimenUrlState("entriesSportsType", ENTRIES_SPORTS_TYPES);
+  const [sportsLegCount, setSportsLegCount] = useSpecimenUrlState("entriesSportsLegs", ENTRIES_SPORTS_LEG_COUNTS);
   const [sportsState, setSportsState] = useSpecimenUrlState("entriesSportsState", ENTRIES_SPORTS_STATES);
   const [sportsCount, setSportsCount] = useEntriesCountUrlState("entriesSportsCount", ENTRIES_SPORTS_COUNT_URL_ALIASES);
   const [mentionsSide, setMentionsSide] = useSpecimenUrlState("entriesMentionsSide", ENTRIES_MENTIONS_SIDES);
@@ -11598,12 +11640,24 @@ function SharedEntriesScenarioDocumentation() {
   const [cultureType, setCultureType] = useSpecimenUrlState("entriesCultureType", ENTRIES_CULTURE_TYPES);
   const [cultureState, setCultureState] = useSpecimenUrlState("entriesCultureState", ENTRIES_CULTURE_STATES);
   const [cultureCount, setCultureCount] = useEntriesCountUrlState("entriesCultureCount", ENTRIES_COUNT_URL_ALIASES);
-  const sportsStateOptions = sportsType.key === "combo" ? ENTRIES_SPORTS_STATES : ENTRIES_SPORTS_STATES.filter((item) => item.key !== "partial");
+  const shownSportsLegCount = sportsType.key === "combo" && entriesSportsLegNumber(sportsLegCount.key) === 1 ? ENTRIES_SPORTS_LEG_COUNTS[2] : sportsLegCount;
+  const sportsStateOptions = entriesSportsLegNumber(shownSportsLegCount.key) > 1 ? ENTRIES_SPORTS_STATES : ENTRIES_SPORTS_STATES.filter((item) => item.key !== "partial");
   const shownSportsState = sportsStateOptions.find((item) => item.key === sportsState.key) ?? sportsStateOptions.find((item) => item.key === "void") ?? sportsStateOptions[0];
   const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
   const shownCryptoState = cryptoStateOptions.find((item) => item.key === cryptoState.key) ?? cryptoStateOptions.find((item) => item.key === "lost") ?? cryptoStateOptions[0];
   const mentionsCoverageType = entriesMentionLegNumber(mentionsLegCount.key) > 1 ? "combo" : `single-${mentionsSide.key}`;
   const shownViewport = viewport.key as "both" | "desktop" | "mobile";
+  const selectSportsType = (next: EntriesDocumentationOption) => {
+    setSportsType(next);
+    if (next.key === "combo" && entriesSportsLegNumber(sportsLegCount.key) === 1) setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS[2]);
+    if (next.key !== "combo" && entriesSportsLegNumber(sportsLegCount.key) > 1) setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS[0]);
+  };
+  const selectSportsLegCount = (next: EntriesDocumentationOption) => {
+    setSportsLegCount(next);
+    const nextCount = entriesSportsLegNumber(next.key);
+    if (nextCount > 1 && sportsType.key !== "combo") setSportsType(ENTRIES_SPORTS_TYPES.find((item) => item.key === "combo") ?? ENTRIES_SPORTS_TYPES[0]);
+    if (nextCount === 1 && sportsType.key === "combo") setSportsType(ENTRIES_SPORTS_TYPES.find((item) => item.key === "moneyline") ?? ENTRIES_SPORTS_TYPES[0]);
+  };
   const openEntriesCoverageScenario = (row: (typeof ENTRIES_COVERAGE_MATRIX)[number]) => {
     const nextDomain = ENTRIES_DOMAIN_OPTIONS.find((item) => item.key === row.domainKey);
     const route = row.domainKey === "sports"
@@ -11624,6 +11678,7 @@ function SharedEntriesScenarioDocumentation() {
     }
     const oneEntryCount = ENTRIES_COUNT_OPTIONS.find((item) => item.key === "1") ?? ENTRIES_COUNT_OPTIONS[0];
     if (row.domainKey === "sports") {
+      setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS.find((item) => item.key === (row.type === "combo" ? "3" : "1")) ?? ENTRIES_SPORTS_LEG_COUNTS[0]);
       if (sportsCount.key === "none") setSportsCount(oneEntryCount);
       if (row.type !== "combo" && sportsState.key === "partial") setSportsState(ENTRIES_SPORTS_STATES.find((item) => item.key === "void") ?? ENTRIES_SPORTS_STATES[0]);
     } else if (row.domainKey === "mentions") {
@@ -11644,6 +11699,7 @@ function SharedEntriesScenarioDocumentation() {
       url.searchParams.set(route!.param, row.type);
     }
     if (row.domainKey === "sports") {
+      url.searchParams.set("entriesSportsLegs", row.type === "combo" ? "3" : "1");
       if (sportsCount.key === "none") url.searchParams.set("entriesSportsCount", "1");
       if (row.type !== "combo" && sportsState.key === "partial") url.searchParams.set("entriesSportsState", "void");
     } else if (row.domainKey === "mentions") {
@@ -11668,11 +11724,11 @@ function SharedEntriesScenarioDocumentation() {
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
       <div className="entriesScenarioControls">
         <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
-        {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioToggle id="entries-sports-result" label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry and outcome result" options={ENTRIES_CULTURE_STATES} value={cultureState} onChange={setCultureState} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
+        {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={selectSportsType} /><SportsEntryLegCountControl id="entries-sports-legs" value={shownSportsLegCount} onChange={selectSportsLegCount} /><EntriesScenarioToggle id="entries-sports-result" label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry and outcome result" options={ENTRIES_CULTURE_STATES} value={cultureState} onChange={setCultureState} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
       </div>
       <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
         {domain.key === "sports" ? <>
-          <EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} />
+          <EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} count={sportsCount.key} mobile />} />
         </> : domain.key === "mentions" ? <>
           <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile />} />
         </> : domain.key === "crypto" ? <>

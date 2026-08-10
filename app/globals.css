@@ -5508,7 +5508,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioControls {
   padding: 16px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-16);
@@ -5595,6 +5595,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: 17px;
 }
 .entriesCountControl { grid-template-rows: auto auto auto 1fr; }
+.entriesLegCountControl { grid-template-rows: auto auto 1fr; }
 .entriesCountControl__head { min-height: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .entriesCountControl__head label { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
 .entriesCountControl__head output { color: var(--color-text-primary); font-size: 12px; font-weight: 700; line-height: 16px; }

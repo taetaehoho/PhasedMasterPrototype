@@ -130,7 +130,7 @@ The complete submitted-entry review route is `?phase=0&section=entries` under Un
 | Family | Domain/type/composition | Lifecycle/result | Count |
 | --- | --- | --- | --- |
 | Shared shell | `entriesDomain=sports|mentions|crypto|culture` (`sports` default); `entriesViewport=both|desktop|mobile` (`both` default) | — | — |
-| Sports | `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` | `entriesSportsState=live|won|lost|void|partial` | `entriesSportsCount=none|<positive integer>` |
+| Sports | `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo`; `entriesSportsLegs=1|2|3|4|5|6|7|8|9` | `entriesSportsState=live|won|lost|void|partial` | `entriesSportsCount=none|<positive integer>` |
 | Mentions | `entriesMentionsSide=yes|no`; `entriesMentionsLegs=1|2|3|4|5|6|7|8|9` | `entriesMentionsState=live|pending|won|lost` | `entriesMentionsCount=none|<positive integer>` |
 | Crypto | `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` | `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` | `entriesCryptoCount=none|<positive integer>` |
 | Culture | `entriesCultureType=binary|multi-outcome` | `entriesCultureState=active|won|lost` | `entriesCultureCount=none|<positive integer>` |
