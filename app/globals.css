@@ -4753,6 +4753,7 @@ h1, h2, h3, p { margin: 0; }
 .entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
 .entryCard__legs { display: flex; flex-direction: column; }
+.entryCard__head + .entryCard__legs { margin-top: 12px; }
 /* 6px between the mark and the copy, not 10: the mark is a circle, so its own
    curve adds space the square-sided text does not, and at 10 the two read as
    separate rather than as a marked line. Same figure as the row gap. */
