@@ -81,9 +81,10 @@ test("component inventory is ordered by phase", () => {
 });
 
 test("phase ownership and notable parity requirements remain explicit", () => {
-  assert.match(docs.scope, /^### Phase 6 — Home Lobby$/m);
+  assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
   assert.match(docs.scope, /^### Phase 7 — Recent winners section$/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Home matchup discovery card \|/m);
+  assert.doesNotMatch(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
   assert.match(docs.componentIndex, /^\| 7 \| Combo winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
   assert.match(docs.componentIndex, /^\| 7 \| Single winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
   assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Sports, Mentions, Crypto, and Culture subfilters/m);
@@ -112,14 +113,14 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.features, exactOrder);
   assert.match(docs.scope, exactOrder);
   assert.match(docs.acceptance, exactOrder);
-  assert.match(docs.routes, /Home, Mentions, and Culture stay visible but disabled before Phases 6, 3, and 4/);
+  assert.match(docs.routes, /Home, Mentions, and Culture stay visible but disabled before Phases 5, 3, and 4/);
   assert.match(docs.features, /Phase 0 remains a private component catalogue with no product header/);
-  assert.match(docs.scope, /Phase 7 replaces the early flat market labels with the Markets parent/);
-  assert.match(docs.visualRegression, /Phase 7 is the transition baseline/);
+  assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
+  assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
-  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. NFL market launch[\s\S]*6\. Home Lobby[\s\S]*7\. Recent winners section/);
+  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
   assert.match(docs.features, /winnerCategory.*subfilters/i);
   assert.match(docs.features, /9 pick combo/);

@@ -99,9 +99,22 @@ broadcasts move to Phase 4.
 - Recent Winners first shows the settled Bieber Culture entry in Phase 7 and continues to use the shared market-winner card on both Markets and Home.
 - Novel/Culture remains absent from filters, footer, Portfolio, and detail routing before Phase 4; its winner data remains hidden until the Phase 7 Recent Winners surface launches.
 
-### NFL market launch — Phase 5
+### Home Lobby — Phase 5
 
-- NFL discovery and dense NFL matchup/market cards launch with the event routes, but the exact Phase 1–6 flat desktop header does not add an NFL/Sports item or Markets parent. The topic-pill row is also suppressed — a row offering NFL beside Crypto is a choice between one league and one topic, not a filter — so desktop reaches NFL from launched market content and mobile reaches it through the drawer.
+- Home is the first label in the Phase 1–5 flat desktop header, but it is disabled through Phase 4 and exposes no route or content. In Phase 5 it becomes both a working destination and the default route.
+- The signed-in Phase 1–5 header uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
+- Home works logged in and logged out without fabricating personal activity.
+- Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
+- The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.
+- Phase 5 Components may use launched Contest, Crypto, Mention, and Culture fixtures only. NFL fixtures and sports-dependent modules remain absent.
+- NFL matchup and combo modules join Home in Phase 6 and reuse the shared NFL renderers with no route-specific markup or styling fork.
+- The Home leaderboard is one tabbed contest surface with two independently reviewable conditions: highest weekly PnL and highest winning-combo multiplier. Switching tabs updates the criteria copy, columns, and rankings; mobile retains descriptive tab labels and prioritizes the active condition's PnL or multiplier metric.
+- Deposit Match is integrated from the upstream project and is not locally forked.
+- NFL, NHL, Social, NBA, Search, and Pick Back Up remain absent until their phases.
+
+### NFL market launch — Phase 6
+
+- NFL discovery and dense NFL matchup/market cards launch with the event routes as Phase 6 replaces the Phase 1–5 flat header with the Markets parent and inline market hierarchy. NFL is available in that hierarchy, but a parent Sports label remains absent until NHL creates a true multi-league group in Phase 9.
 - Every NFL card destination is available and working; the phase contains no orphan event route that cannot be discovered from Markets.
 - The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
 - Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
@@ -132,7 +145,7 @@ broadcasts move to Phase 4.
 - The box score is not settled-only: a live entry on a core market shows it too, scoring the periods already played and dashing the rest, with the totals matching the running score in the header above.
 - Every Components-tab card states the surfaces its component ships on — surface, position, viewport, and the phase when that surface arrives later than the one being reviewed.
 - On responsive and mobile review viewports the frame should hold the component and nothing else; applicable state controls belong in the outer review bar. Phase 3 does not yet meet this gate for header, outcome, slip, or Earnings Portfolio selectors, so 768px/390px lifecycle approval is blocked rather than accepted by default.
-- The Components tab catalogues an entry as a lifecycle rather than a disconnected state list. Phase 5 Portfolio specimens cover market entries only — single and combo; contest remains in contest-owned documentation. A single runs pregame to settled and splits prop from core market wherever the box score does. A partially voided combo is labelled `1 pick voided`, with the remaining multiplier recalculated; an all-void combo is `Refunded`. The event-page entries panel covers moneyline/winner, spread/puck line, Over and Under totals, game props, player props, and combos minus pregame, because the slip holds that column until kickoff.
+- The Components tab catalogues an entry as a lifecycle rather than a disconnected state list. Phase 6 Portfolio specimens cover market entries only — single and combo; contest remains in contest-owned documentation. A single runs pregame to settled and splits prop from core market wherever the box score does. A partially voided combo is labelled `1 pick voided`, with the remaining multiplier recalculated; an all-void combo is `Refunded`. The event-page entries panel covers moneyline/winner, spread/puck line, Over and Under totals, game props, player props, and combos minus pregame, because the slip holds that column until kickoff.
 - Nothing a customer reads says "leg."
 - Slip legs remove inline on pointer and by swipe-to-delete on touch, never both; the minimized desktop launcher shows a count badge and multiplier only.
 - With zero picks, the shipping mobile slip launcher is absent. The first pick reveals it; price-changed and repricing states are visible while collapsed, and submitting forces the bottom sheet open and cannot collapse. Documentation may separately render an empty slip specimen.
@@ -146,19 +159,6 @@ broadcasts move to Phase 4.
 - Combo-card hierarchy, typography, spacing, team marks, legs, multiplier, stake-to-payout treatment, compact add action, states, and responsive behavior match across every rendered placement.
 - No Markets-specific full-width CTA, proof row, or alternate internal layout is introduced; component QA includes visual regression coverage for each placement.
 - Live review fixtures advance on a readable cadence rather than replaying from an origin frame: the base simulation updates every eight seconds with staggered dependent motion, resolved transitions do not pulse, and reduced motion remains static.
-
-### Home Lobby — Phase 6
-
-- Home is the first label in the Phase 1–6 flat desktop header, but it is disabled through Phase 5 and exposes no route or content. In Phase 6 it becomes both a working destination and the default route.
-- The signed-in Phase 1–6 header uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
-- Home works logged in and logged out without fabricating personal activity.
-- Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
-- The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.
-- Phase 6 Components may use launched Crypto, Mention, Culture, and NFL market fixtures.
-- Home combo modules reuse the shared Phase 5 combo card with no route-specific markup or styling fork.
-- The Home leaderboard is one tabbed contest surface with two independently reviewable conditions: highest weekly PnL and highest winning-combo multiplier. Switching tabs updates the criteria copy, columns, and rankings; mobile retains descriptive tab labels and prioritizes the active condition's PnL or multiplier metric.
-- Deposit Match is integrated from the upstream project and is not locally forked.
-- NHL, Social, NBA, Search, and Pick Back Up remain absent until their phases.
 
 ### Recent winners section — Phase 7
 
@@ -224,13 +224,13 @@ broadcasts move to Phase 4.
 - NBA Portfolio coverage ships with the league launch.
 - The full NHL and NBA acceptance matrix, including market, slip, and Portfolio consequences, is [scoreboard-scenarios.md](./scoreboard-scenarios.md).
 
-### Markets and topics — Phases 3, 4, 5, 9, and 11
+### Markets and topics — Phases 3, 4, 6, 9, and 11
 
 - Phase 3 contains existing Crypto plus a visible top-level Mentions entry point and working earnings-call destinations.
-- Through Phase 6, Crypto, Mentions, and Culture are direct labels in the flat desktop header; Mentions and Culture are disabled before their Phase 3 and Phase 4 launches. Phase 7 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11.
+- Through Phase 5, Crypto, Mentions, and Culture are direct labels in the flat desktop header; Mentions and Culture are disabled before their Phase 3 and Phase 4 launches. Phase 6 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11.
 - Recent Winners appears before Search/Community and contains only market winners, using one shared implementation on Markets and Home.
 - NHL and NBA sections appear only with their event routes.
-- Novel/Culture launches in Phase 4 after earnings-call Mentions, NFL follows in Phase 5, and each remains absent from filters, discovery, and Portfolio until its own launch. Culture winner data ships with Phase 4 but remains hidden until the shared Recent Winners surface arrives in Phase 7.
+- Novel/Culture launches in Phase 4 after earnings-call Mentions, Home follows in Phase 5 without NFL inventory, and NFL follows in Phase 6. Each market taxonomy remains absent from filters, discovery, and Portfolio until its own launch. Culture winner data ships with Phase 4 but remains hidden until the shared Recent Winners surface arrives in Phase 7.
 - Topic icons and copy are specific, recognizable, and consistent across lobby/detail surfaces.
 - Each new topic type extends the shared slip in its own launch phase, on a compatible detail surface.
 - Each new topic type also extends Portfolio data and presentation in its own launch phase; no taxonomy waits for a later Portfolio catch-up phase.

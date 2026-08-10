@@ -14,12 +14,12 @@ The viewport query is part of every copied Components review link and must prese
 
 | Surface | Baseline | First phase | Navigation/discovery rule | Default route impact |
 | --- | --- | ---: | --- | --- |
-| Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 5 |
+| Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 4 |
 | Crypto markets | Existing | Baseline | Visible from baseline/current product | No change |
 | Mention detail | Net new | 3 | The early-shell Mentions label is disabled before launch; Phase 3 enables earnings calls, and speeches and press conferences follow at Phase 4 | No change |
 | Novel/Culture detail | Net new | 4 | The early-shell Culture label is disabled before launch; topic discovery, destinations, outcomes, slip, and Portfolio then launch together | No change |
-| NFL Markets slice | Net new/extension | 5 | NFL filter/cards, event routes, slip, and Portfolio launch together; no parent Sports filter yet | No change |
-| Home Lobby | Net new | 6 | Home is the first early-shell label but remains disabled before launch | Becomes enabled and default at Phase 6 |
+| Home Lobby | Net new | 5 | Home is the first early-shell label but remains disabled before launch; its launch inventory excludes NFL | Becomes enabled and default at Phase 5 |
+| NFL Markets slice | Net new/extension | 6 | NFL filter/cards, event routes, slip, Portfolio, and cumulative Home modules launch together; no parent Sports filter yet | No change |
 | Recent winners section | Net new | 7 | Shared market-winner section on Markets and Home; first visible Culture winner; appears before Social and Search | No change |
 | Settings | Existing | 8 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
 | NHL Markets slice | Net new/extension | 9 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
@@ -35,7 +35,7 @@ The viewport query is part of every copied Components review link and must prese
 
 ## Shared shell gating
 
-| Element | Phase 0 | Phase 1 | Phase 6 | Phase 12 |
+| Element | Phase 0 | Phase 1 | Phase 5 | Phase 12 |
 | --- | --- | --- | --- | --- |
 | Top navigation | Private foundation specimen; product header hidden | Flat early shell; pre-launch labels disabled | Same flat shell; every listed destination enabled | Search affordance added |
 | Footer | Private specimen | Existing placement and launched links | Home-aware links as required | No special change |
@@ -45,10 +45,10 @@ The viewport query is part of every copied Components review link and must prese
 
 ### Navigation order and alignment
 
-- In signed-in product context for Phases 1–6, use one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Do not show a Markets parent, NFL/Sports link, category separator, or second navigation tier in this interval.
-- Home, Mentions, and Culture stay visible but disabled before Phases 6, 3, and 4 respectively. Disabling the shell label must not unlock its content, route, fixtures, footer link, or Portfolio data. Contests remains the default through Phase 5; Home becomes enabled and the default in Phase 6.
+- In signed-in product context for Phases 1–5, use one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Do not show a Markets parent, NFL/Sports link, category separator, or second navigation tier in this interval.
+- Home, Mentions, and Culture stay visible but disabled before Phases 5, 3, and 4 respectively. Disabling the shell label must not unlock its content, route, fixtures, footer link, or Portfolio data. Contests remains the default through Phase 4; Home becomes enabled and the default in Phase 5.
 - Logged-out navigation preserves the same early order but omits Portfolio. Phase 0 is a private component catalogue and does not render the product header.
-- Phase 7 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 11.
+- Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 11.
 - Search appears only from Phase 12. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 
@@ -59,7 +59,7 @@ The viewport query is part of every copied Components review link and must prese
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
 | Culture (novel, weather, awards, and other culture markets) | 4 |
-| NFL (labelled Sports from Phase 9) | 5 |
+| NFL (labelled Sports from Phase 9) | 6 |
 | Docs | Baseline/current availability |
 
 No footer label may appear before its corresponding route or filtered destination exists.
@@ -179,7 +179,7 @@ The detailed content and parity rules are maintained in [Portfolio scenario cont
 | Earnings calls | Phase 3 | Phase 3 | Phase 12 | Phase 3 | Phase 7+ |
 | Mentions (speeches, press conferences) | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 7+ |
 | Novel/Culture | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 7+ |
-| NFL | Phase 5 | Phase 5 | Phase 12 | Phase 5 | Phase 7+ |
+| NFL | Phase 6 | Phase 6 | Phase 12 | Phase 6 | Phase 7+ |
 | NHL | Phase 9 | Phase 9 | Phase 12 | Phase 9 | Phase 9+ |
 | NBA | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
 
@@ -214,7 +214,7 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 - Phase 8 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose the current league's full supported game-state set, Entry states No entry/Placed/Multiple, and Jersey numbers Show/Hide (defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
-- Phases 3, 4, 5, 8, 9, and 11 provide a Markets/Portfolio switch.
+- Phases 3, 4, 6, 8, 9, and 11 provide a Markets/Portfolio switch.
 - Social phase 10 opens Home and does not display the Markets/Portfolio switch.
 - The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
 - Demo Controls are not customer UI and are excluded from production navigation and analytics.
@@ -228,8 +228,8 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | 2 | Referral invite count sidepanel card — Account panel | Invite count positive/zero/missing while panel is open; address-copy regression |
 | 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count-threshold Mention markets are unsupported |
 | 4 | Novel and culture markets — detail | Markets/Portfolio switch; wider single-phrase Mention outcomes, related markets, slip, and Portfolio states; the Culture winner fixture is prepared here and first appears in Phase 7 |
-| 5 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
-| 6 | Home Lobby — Home | Logged in/out Home; Home becomes default and includes launched Culture content |
+| 5 | Home Lobby — Home | Logged in/out Home; Home becomes default and includes launched Contest, Crypto, Mention, and Culture content without NFL leakage |
+| 6 | NFL market launch • Sep 9 — Markets and Home | Markets/Portfolio switch; event lifecycle; slip/provider states; NFL matchup/combo modules join the existing Home |
 | 7 | Recent winners section — Markets and Home | Shared Sports, Mentions, Crypto, and Culture winner examples; component indices 1–4 use `winnerCategory=sports|mentions|crypto|culture`; modal keeps top totals and detailed settled Sports legs |
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 9 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |

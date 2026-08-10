@@ -9,8 +9,8 @@ This repository contains the cumulative Longshot product prototype for the Conte
 2. Referral invite count sidepanel card
 3. Earnings-call Mentions
 4. Novel and culture markets
-5. NFL market launch • Sep 9
-6. Home Lobby
+5. Home Lobby
+6. NFL market launch • Sep 9
 7. Recent winners section
 8. Settings UI refresh (Can pick up whenever)
 9. NHL market launch • Sep 29
@@ -22,7 +22,7 @@ This repository contains the cumulative Longshot product prototype for the Conte
 15. Pick Back Up (Personalized home section)
 16. Final
 
-The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–6: it keeps the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, while Home, Mentions, and Culture remain disabled until their owning phases. Phase 0 remains a private component catalogue with no product header.
+The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–5: it keeps the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, while Home, Mentions, and Culture remain disabled until their owning phases. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 
 ## Documentation
 

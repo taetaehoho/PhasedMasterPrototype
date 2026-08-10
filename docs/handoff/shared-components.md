@@ -313,7 +313,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 
 ## Sports entry and Portfolio detail
 
-- Phase 5 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
+- Phase 6 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
 - `1 pick voided` is the customer-facing label for a combo whose remaining picks are repriced; `Refunded` is reserved for an all-void combo. Do not expose `Recalculated` as a standalone outcome label.
 - Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation and repeated scheduled-start metrics.
 - The summary divider is conditional: omit it when there is no detail below. When a core-market box score exists, place it directly below the divider and before the picks; render team names, periods and totals at 14px.

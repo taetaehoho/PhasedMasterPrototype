@@ -34,7 +34,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 
 ## Baseline assumptions
 
-- Contests is the current default landing page. Home content and routing do not exist in the baseline product and launch with Home Lobby in Phase 6; the fixed Phase 1–6 desktop shell may show the Home label earlier only as a disabled destination.
+- Contests is the current default landing page. Home content and routing do not exist in the baseline product and launch with Home Lobby in Phase 5; the fixed Phase 1–5 desktop shell may show the Home label earlier only as a disabled destination.
 - The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
@@ -42,7 +42,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
 - Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live audio, and Portfolio lifecycle support.
-- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. NFL follows in Phase 5 as a complete Markets vertical slice: visible top-level NFL discovery, NFL event routes, NFL slip support, and NFL Portfolio lifecycle support. The parent Sports filter appears with NHL in Phase 9, when the hierarchy has more than one supported league; NBA follows in Phase 11 using the same complete-slice contract.
+- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice: visible NFL discovery, NFL event routes, NFL slip support, NFL Portfolio lifecycle support, and NFL modules added to the existing Home. The parent Sports filter appears with NHL in Phase 9, when the hierarchy has more than one supported league; NBA follows in Phase 11 using the same complete-slice contract.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
 - Phase 14 introduces two companion player-prop sections on Home and the Markets lobby: Popular players contains the six highest-action open lines, and On a hot streak contains qualifying 4-of-last-5 form. Pick Back Up is the personalized Home section that follows in Phase 15.
@@ -68,6 +68,6 @@ Every implementation ticket or feature section must contain:
 
 Use [Acceptance and handoff checklist](./acceptance-and-handoff.md) as the release gate for every phase. A feature is not complete when only its default visual state is implemented.
 
-Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. The sole navigation exception is the signed-in desktop shell in product-context Phases 1–6: it always shows `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, with Home, Mentions, and Culture disabled until their route launches. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
+Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. The sole navigation exception is the signed-in desktop shell in product-context Phases 1–5: it always shows `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`, with Home, Mentions, and Culture disabled until their route launches. Phase 6 introduces the Markets parent and inline hierarchy with NFL. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
 
 Phase 0 is limited to universal foundations and its dedicated shared Slip, My entries, and Portfolio audits. Product components are otherwise documented and demonstrated only in their owning phase as `n.a Components`, followed by `n.b In context`. Footer links, demo fixtures, controls, and the enabled state of early-shell destinations must follow the same no-future-leakage rule.
