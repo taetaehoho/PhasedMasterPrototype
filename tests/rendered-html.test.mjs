@@ -1598,7 +1598,10 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
+  assert.match(desktopNav, /item === "Crypto" \? " navLink--marketGroupStart"/);
+  assert.match(desktopNav, /item === "Culture" \? " navLink--marketGroupEnd"/);
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
+  assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,160}background: var\(--color-border-subtle\);/);
 });
 
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
