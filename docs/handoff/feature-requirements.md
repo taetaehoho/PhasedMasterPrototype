@@ -90,6 +90,24 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 - Scroll feathers are conditional affordances: show a top feather only after scrolling, show a bottom feather only while additional picks remain, and remove the bottom feather at the end of the list.
 - Format whole-dollar values without `.00`; retain cents only when meaningful and group thousands in all payout and confirmation surfaces.
 
+## Shared My entries extension by market launch
+
+**Change type:** extension of the existing event/activity entry surfaces.
+
+The complete market, lifecycle, responsive, empty/omitted, and accessibility behavior is defined in [My entries sidepanel scenario contract](./entries-scenarios.md). The Phase 0 review route is `?phase=0&section=entries`; it renders shipping product components and does not authorize a separate documentation-only card implementation.
+
+- Treat My entries as submitted-entry tracking in the current event or Crypto market context. Keep it separate from the editable slip and the account-wide Portfolio card/detail flow.
+- Render an embedded rail/panel on desktop. Mobile uses normal **My entries** tab content for Sports and Crypto and the existing activity flow for Mentions. No mobile entry surface is a modal or Portfolio bottom sheet: no scrim, grab handle, focus trap, or dismiss action.
+- Sports uses `SportsEntriesPanel` and covers moneyline/winner, spread/puck line, Over and Under game totals, game props, player props, and combos. Review Live, Won, Lost, Void, and combo-only Recalculated states with none, one, and multiple entries.
+- Mentions uses `MentionEntriesPanel` and covers single Yes, single No, and multi-term combos. Review Live, Pending/Under review, Won, and Lost with none, one, and multiple entries. Phrase rows always report `Mentioned`, `Not mentioned`, `Under review`, or `In play`; only the entry summary reports Won/Lost.
+- Crypto uses the integrated `EntriesList` and `LiveEntryCard` renderers. Review single asset/single window, single asset/multiple windows, BTC + ETH + SOL/single window, and BTC + ETH + SOL/multiple windows, including Up/Down directions, In play, Settling, Early loss, Data gap, Won, and Lost with none, one, and multiple entries. Early loss keeps later unresolved windows visible; Data gap preserves last confirmed facts and never infers a loss.
+- Distinguish the entry result from every pick result. All-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and closed/settling cases remain explainable from the visible rows wherever the domain supports them.
+- Do not label an unresolved result Lost. Settlement uses official event stats, declared transcript facts, or window-close prices—not the displayed probability, live prediction, or temporarily delayed feed.
+- Preserve stake, locked multiplier, potential/settled return, placed time, grouping, and result meaning across desktop and mobile. A change in shell must not change the data.
+- Sports omits the entry panel/tab when an authenticated customer has no submitted entries; Mentions omits entry content but keeps its activity/chat flow; Crypto desktop omits its panel. Crypto's persistent mobile tab keeps the shipping `No entries yet` state and `Make an entry` recovery action.
+- Status uses visible text as well as color/icons. Progress names current value, target, and unit. Meaningful entry/pick transitions use one polite, debounced announcement; continuous feed ticks do not. Reduced motion preserves final values without pulse or number travel.
+- Copied review URLs preserve viewport, family type, lifecycle/result, and none/one/multiple-entry controls using the query keys in [Route and state matrix](./route-state-matrix.md).
+
 ## Sports event pages
 
 **Change type:** net-new event experience, staged NFL (Phase 4) → NHL (Phase 8) → NBA (Phase 10).
@@ -115,7 +133,7 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 - Every league demonstrates desktop/mobile and expanded/collapsed scoreboard presentations. Collapsing removes the probability plot and expanded-only supporting facts while preserving team identity, score, clock, lifecycle status, and the league context row.
 - Accordions use controlled expansion/collapse motion and consistent section spacing.
 - Hide event-page combos for initial launch.
-- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Info, Chat** only while the event is selectable pregame, and **Entry, Info, Chat** for live, final, and every exceptional lifecycle state. Game markets and player props share the Markets tab. Chat is last. The tab row sticks under the nav; the scoreboard hero stays above it because it is the page's identity. Desktop keeps the single scroll.
+- Mobile splits the event page into tabbed sections rather than one long scroll: **Markets, Info, Chat** while the event is selectable pregame, then **My entries, Info, Chat** when a submitted entry exists after play starts or markets close. Do not render an authenticated empty My entries tab solely because the event is live; when no entry exists, keep the remaining useful sections. Game markets and player props share Markets. Chat is last. The tab row sticks under the nav; the scoreboard hero stays above it because it is the page's identity. Desktop keeps the single scroll.
 - On mobile the winner market is lifted out of the market table and rendered as a side-by-side pair between the probability chart and the tab row, so the market most entries start from is reachable without a horizontal scroll. The table keeps spread and total. Desktop keeps all three columns in place.
 - On mobile the standalone Key player props section is suppressed: the All props **Featured** category is the same list, and rendering both is one screen of duplication. Desktop keeps both.
 - The event page carries a **Chat** section per matchup: a message feed with reply and reaction controls and a pinned composer supporting emoji and GIFs. Logged-out visitors see the feed behind a sign-in gate rather than a composer. On mobile the chat has no panel container of its own — it sits directly on the page, which is also what lets the emoji and GIF pickers open without being clipped.
@@ -289,7 +307,7 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 **Change type:** prototype-only review tooling.
 
 - Keep phase selection cumulative and prevent future routes, fixtures, footer links, navigation, or components from leaking backward.
-- Phase 0 shows universal foundations only. Each product phase provides `n.a Components` and `n.b In context` views for the UI introduced in that phase.
+- Phase 0 shows universal foundations plus dedicated shared Slip, My entries, and Portfolio audits. Each product phase provides `n.a Components` and `n.b In context` views for the UI introduced in that phase.
 - Components review links carry the phase, card, explicit `desktop`, `responsive`, or `mobile` viewport, and URL-backed specimen state so a FE can open the reviewed component directly. Responsive review is a true 768px rendering for tablet/narrow-desktop behavior; mobile review is a true 390px rendering. Neither is a scaled desktop canvas. Both re-mount the page from the link and keep review controls in the surrounding component browser rather than inside the framed preview. Any state that must be inspected at either width is URL-backed or surfaced in that toolbar.
 - Logged-in/logged-out controls are available on customer-facing phases where authentication changes content or actions.
 - Show the NFL slip-state selector only when the NFL slip is both visible and expanded.

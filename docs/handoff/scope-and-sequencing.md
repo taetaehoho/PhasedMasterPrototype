@@ -23,7 +23,7 @@
 - Normalize color, typography, spacing, radius, surface, divider, icon, focus, and motion tokens; establish Steradian and Inter roles.
 - Establish responsive container, sticky-header, gutter, navigation, and footer contracts while preserving Contests as the default route.
 - Implement shared buttons, tabs, segmented controls, pills, directional links, toggles, accordions, focus/locked/error states, and reduced-motion behavior.
-- Centralize the shared Slip and Portfolio scenario contracts as dedicated Phase 0 sections.
+- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. My entries uses the shipping Sports, Mentions, and Crypto renderers to audit market/composition, entry and pick results, none/one/multiple entries, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow; it is not a Portfolio bottom sheet.
 - Keep the main foundation inventory limited to system-level primitives. Do not preview product components, Home, Search, future routes, Search-result rows, or Deposit Match there.
 
 ### Phase 1 — Contest lobby UI refresh (denser UI)

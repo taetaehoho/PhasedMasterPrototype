@@ -8,7 +8,7 @@ This matrix defines screenshot coverage for the phased prototype. Rendered-page 
 | --- | ---: | --- |
 | Desktop | 1440px | Full navigation, rails, embedded slips, sidepanels, multi-column discovery, and desktop component specimens. |
 | Responsive | 768px | Intermediate composition, wrapped controls, reduced columns, and breakpoint behavior that is neither desktop nor phone. |
-| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, launchers, bottom sheets, safe-area treatment, and touch-only affordances. |
+| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, My entries tab/activity content, launchers, bottom sheets where specified, safe-area treatment, and touch-only affordances. |
 
 ## Current baseline status
 
@@ -42,6 +42,19 @@ At minimum, every phase includes:
 - Insufficient balance, min/max stake, bonus ineligible, location/KYC, and responsible-play limits.
 - Desktop embedded/floating, responsive, mobile launcher, and expanded bottom sheet.
 
+### My entries scenarios
+
+The canonical state inventory and responsive rules are in [My entries sidepanel scenario contract](./entries-scenarios.md).
+
+- Default `entriesViewport=both` comparison proving the desktop rail and domain-appropriate mobile tab/activity surface use identical entry data.
+- Sports moneyline, spread/puck line, total Over, total Under, game prop, player prop, and combo across Live, Won, Lost, Void, and Recalculated as applicable.
+- Sports combo all-hit, mixed hit/pending, one-miss, one-void/recalculated, and all-void/refunded evidence; one and multiple entries.
+- Mentions single Yes, single No, and combo across Live, Pending/Under review, Won, and Lost; phrase facts remain Mentioned/Not mentioned; mobile cards appear in the activity flow.
+- Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
+- Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
+- Desktop 1440px, intermediate 768px route reflow, and mobile 390px; multiple-entry overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
+- Mobile baselines show normal Sports/Crypto My entries tab content and the Mention activity flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
+
 ### Portfolio scenarios
 
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
@@ -62,7 +75,7 @@ At minimum, every phase includes:
 ## Diff policy
 
 - A baseline changes only with an approved product or foundation change and a named reason.
-- Text wrapping, clipped controls, missing safe-area padding, desktop panels rendered on mobile, mobile sheets rendered inline, and unexpected overflow are failures.
+- Text wrapping, clipped controls, missing safe-area padding, desktop panels rendered on mobile, mobile sheets rendered inline where a sheet is required, My entries tabs rendered as sheets, and unexpected overflow are failures.
 - Anti-aliasing-only noise may use a narrow threshold; layout and color changes may not be hidden by a broad threshold.
 - A changed shared component requires reviewing every consuming phase listed in the component index, not only its owning specimen.
 - The pull request or handoff records the changed baseline names and links the associated requirement.
@@ -70,7 +83,7 @@ At minimum, every phase includes:
 ## Release checklist
 
 - Desktop 1440px, responsive 768px, and mobile 390px baselines exist for every applicable phase route.
-- Shared Slip and Portfolio scenario matrices cover all blocking, recovery, and terminal states above.
+- Shared Slip, My entries, and Portfolio scenario matrices cover all blocking, recovery, and terminal states above.
 - Motion is captured at a deterministic end frame and again under reduced motion when behavior differs.
 - Screenshots run after rendered-page tests and a production build so visual evidence corresponds to a technically healthy artifact.
 - Manual review confirms no unexpected diffs before a release candidate is handed off.

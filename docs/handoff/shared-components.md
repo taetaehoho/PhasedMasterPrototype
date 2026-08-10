@@ -293,6 +293,14 @@ Mention-specific content rules are part of the same contract: a pick is `Term â€
 
 Crypto-specific rules are also part of the contract: selections group beneath timed-window headers, Up/Down replaces Yes/No, partial two-of-three asset groups are invalid, and the mobile launcher counts windows while expanded totals disclose the complete leg count.
 
+## My entries sidepanel and mobile activity scenarios
+
+`?phase=0&section=entries` is the canonical submitted-entry audit surface under Universal foundations. It is an orchestration layer, not another card family: Sports renders `SportsEntriesPanel`, Mentions renders `MentionEntriesPanel`, and Crypto renders the integrated `EntriesList` / `LiveEntryCard`. The default `entriesViewport=both` comparison shows the embedded desktop rail/panel beside the domain's mobile presentation: My entries tabs for Sports and Crypto, and the existing activity flow for Mentions. Mobile entry content is not a dialog and must never inherit the Portfolio bottom sheet's scrim, handle, focus trap, or dismissal behavior.
+
+The shared contract distinguishes entry-level Live/Pending/Settling/Early loss/Data gap/Won/Lost/Void/Recalculated outcomes from pick-level Hit/Miss/Void/In play, Mentioned/Not mentioned/Under review, and Correct/Wrong/Upcoming/Live/Settling evidence. Sports covers moneyline/winner, spread/puck line, Over and Under totals, game props, player props, and combos. Mentions covers single Yes, single No, and multi-term combos. Crypto covers all four single-/multi-asset by single-/multi-window shapes with both Up and Down legs. Every family exposes none, one, and multiple entries, all-hit and mixed-result examples where applicable, and deterministic financial values.
+
+Sports and Mentions omit an empty entry panel; Crypto desktop also omits it when no entry exists. Crypto's persistent mobile tab owns the deliberate `No entries yet` / `Make an entry` recovery state. See [My entries sidepanel scenario contract](./entries-scenarios.md) for the full state, responsive, accessibility, omission, and URL contract.
+
 ## Portfolio card and detail scenarios
 
 `?phase=0&section=portfolio` is the canonical cross-vertical audit surface under Universal foundations. It renders shipping Portfolio cards beside their matching details for sports singles and combos, earnings-call Mentions, explicit Culture reuse, Crypto single-window and multi-window entries, and contests with one or multiple entries. Crypto must demonstrate Active, Settling, Won, Lost, and Voided for both composition shapes; Culture must explicitly demonstrate at least live and resolved tracking through the reused Mention contract. Desktop details use the right-hand sidepanel; mobile details use the shared bottom sheet. State names, money, selected contest entry, and recovery copy must remain identical across both presentations. See [Portfolio scenario contract](./portfolio-scenarios.md) for the complete inventory and review-link parameters.
@@ -396,7 +404,7 @@ type DemoControlProps = {
 };
 ```
 
-- Phase 0 contains only universal foundations; product components begin in their owning phase.
+- Phase 0 contains universal foundations plus the dedicated shared Slip, My entries, and Portfolio audits; product components otherwise begin in their owning phase.
 - Product phases expose `n.a Components` and `n.b In context` when both views are useful.
 - `showSlipState` is true only when the NFL slip is visible and expanded.
 - `showInviteState` is true only when the account panel is expanded.

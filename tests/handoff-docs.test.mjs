@@ -23,11 +23,13 @@ const docs = {
   acceptance: read("docs/handoff/acceptance-and-handoff.md"),
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
+  entries: read("docs/handoff/entries-scenarios.md"),
   manifest: read("docs/component-state-manifest.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
+  sharedComponents: read("docs/handoff/shared-components.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
   slips: read("docs/handoff/slip-scenarios.md"),
   visualRegression: read("docs/handoff/visual-regression-matrix.md"),
@@ -98,6 +100,10 @@ test("shared scenario documents cover their full domain and responsive contracts
     assert.match(docs.portfolio, new RegExp(term, "i"));
   }
 
+  for (const term of ["Sports", "Mentions", "Crypto", "Moneyline", "Spread", "Player prop", "single asset", "multiple windows", "Mentioned", "Not mentioned", "Won", "Lost", "desktop", "mobile tab"]) {
+    assert.match(docs.entries, new RegExp(term, "i"));
+  }
+
   for (const term of ["NHL", "NBA", "desktop", "mobile", "expanded", "collapsed"]) {
     assert.match(docs.scoreboards, new RegExp(term, "i"));
   }
@@ -116,6 +122,7 @@ test("documentation source files are regular readable files", () => {
     "docs/handoff/phase-coverage-matrix.md",
     "docs/handoff/slip-scenarios.md",
     "docs/handoff/portfolio-scenarios.md",
+    "docs/handoff/entries-scenarios.md",
     "docs/handoff/scoreboard-scenarios.md",
     "docs/handoff/accessibility-verification.md",
     "docs/handoff/visual-regression-matrix.md",
@@ -123,5 +130,67 @@ test("documentation source files are regular readable files", () => {
     const filePath = join(repoRoot, relativePath);
     assert.ok(statSync(filePath).isFile(), `${relativePath} must remain a file`);
     assert.ok(readFileSync(filePath, "utf8").trim().length > 0, `${relativePath} must not be empty`);
+  }
+});
+
+test("My entries handoff distinguishes market shape, entry result, and pick result", () => {
+  for (const term of ["Moneyline", "Winner", "Spread", "Puck line", "Game total", "Game prop", "Player prop", "Combo"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing Sports market type: ${term}`);
+  }
+
+  for (const pattern of [
+    /single asset[\s\S]{0,100}single window/i,
+    /single asset[\s\S]{0,100}multiple windows/i,
+    /(?:all 3|all three|three) assets?[\s\S]{0,100}single window/i,
+    /(?:all 3|all three|three) assets?[\s\S]{0,100}multiple windows/i,
+    /single[\s\S]{0,60}Yes/i,
+    /single[\s\S]{0,60}No/i,
+    /multi-term combo/i,
+  ]) assert.match(docs.entries, pattern);
+
+  for (const term of ["In play", "Pending", "Settling", "Won", "Lost", "Voided", "Recalculated"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing entry result: ${term}`);
+  }
+
+  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing pick result: ${term}`);
+  }
+
+  for (const [scenario, pattern] of [
+    ["all picks hit", /all (?:picks )?hit/i],
+    ["mixed hit/miss", /(?:mixed[\s\S]{0,60}hit[\s\S]{0,60}miss|miss[\s\S]{0,80}(?:remaining|other)[\s\S]{0,40}hit)/i],
+    ["early loss", /(?:early loss|miss[\s\S]{0,120}(?:pending|unresolved)|wrong leg[\s\S]{0,120}(?:upcoming|live|settling|unresolved))/i],
+    ["one pick voided", /(?:one|1) pick voided/i],
+    ["fully voided", /fully voided/i],
+    ["unresolved picks", /(?:unresolved picks|every pick unresolved)/i],
+  ]) assert.match(docs.entries, pattern, `missing combo explanation: ${scenario}`);
+
+  assert.match(docs.entries, /one (?:entry|submitted entry)/i);
+  assert.match(docs.entries, /multiple entries/i);
+  assert.match(docs.entries, /(?:overall )?entry result/i);
+  assert.match(docs.entries, /(?:individual )?pick result/i);
+});
+
+test("My entries handoff defines the responsive product contract and canonical review route", () => {
+  assert.match(docs.entries, /\?phase=0&section=entries/);
+  assert.match(docs.entries, /desktop[\s\S]{0,100}(?:rail|sidepanel)/i);
+  assert.match(docs.entries, /mobile[\s\S]{0,100}tab/i);
+  assert.match(docs.entries, /1440(?:px)?/i);
+  assert.match(docs.entries, /768(?:px)?/i);
+  assert.match(docs.entries, /390(?:px)?/i);
+  assert.match(docs.entries, /Portfolio/i);
+  assert.match(docs.entries, /(?:never|not) a Portfolio bottom sheet/i);
+  assert.match(docs.entries, /two-of-three|2-of-3/i);
+
+  for (const [name, source] of [
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["Phase 0 coverage", docs.coverage],
+    ["acceptance checklist", docs.acceptance],
+    ["visual-regression matrix", docs.visualRegression],
+  ]) {
+    assert.match(source, /entries-scenarios\.md/, `${name} must link the canonical My entries handoff`);
   }
 });

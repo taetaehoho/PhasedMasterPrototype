@@ -4,6 +4,7 @@ import { Children, Fragment, createContext, isValidElement, useCallback, useCont
 import { createPortal } from "react-dom";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import CryptoMarketExperience from "./crypto/full/App.jsx";
+import CryptoEntriesList from "./crypto/full/components/EntriesList.jsx";
 import CryptoWindowGroup from "./crypto/full/components/WindowGroup.jsx";
 import CryptoWindowSummary from "./crypto/full/components/WindowSummary.jsx";
 import cryptoCaretDown from "./crypto/full/assets/icons/CaretDown.svg";
@@ -82,7 +83,11 @@ const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "n
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
 const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "settlement-pending", "stat-correction", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
-const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "delayed" || state === "rescheduled" || state === "postponed" || state === "canceled" || state === "no-contest";
+// A delay changes when the game starts, not what is already known about the
+// matchup. Keep its pregame probability history visible; terminal or date-
+// changing states remove it because that snapshot is no longer actionable.
+const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "rescheduled" || state === "postponed" || state === "canceled" || state === "no-contest";
+const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed";
 // A drawer row is either a destination or a titled group of them.
 type MobileDrawerLink = { label: string; active: boolean; divider?: boolean; onSelect: () => void };
 type MobileDrawerRow = MobileDrawerLink | { group: string; items: MobileDrawerLink[] };
@@ -103,7 +108,7 @@ type PhaseFiveMentionState = "none" | "one" | "overflow";
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
 type XLinkState = "unlinked" | "linked";
 type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" | "submitting" | "success";
-type DemoSection = "components" | "context" | "slips" | "portfolio";
+type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
 const SLIP_DEMO_STATES: Array<{ id: SlipDemoState; label: string; summary: string }> = [
   { id: "normal", label: "Normal", summary: "Current price is available and the entry can be submitted." },
   { id: "cannot-combine", label: "Cannot combine", summary: "Identifies the conflicting pick and offers remove or replace actions." },
@@ -161,10 +166,10 @@ type PhaseAnalyticsRecommendation = {
 };
 
 const DEMO_PHASES: DemoPhase[] = [
-  { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip and Portfolio contracts live here." },
+  { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip, My entries, and Portfolio contracts live here." },
   { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling." },
   { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable." },
-  { id: 3, name: "Mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together." },
+  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together." },
   { id: 4, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, and NFL Portfolio states launch as one vertical slice." },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the core product modules." },
   { id: 6, name: "Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks." },
@@ -195,6 +200,8 @@ function readComponentReviewLocation() {
       ? "slips"
       : requestedSection === "portfolio" && phase === 0
         ? "portfolio"
+        : requestedSection === "entries" && phase === 0
+          ? "entries"
       : "context";
   return { phase, section, embedded: params.get("embed") === "component-review" };
 }
@@ -3164,10 +3171,10 @@ export default function Home() {
     const url = new URL(window.location.href);
     url.searchParams.set("phase", String(demoPhase));
     const isRoutableReviewSection = demoSection === "components" && demoPhase < FINAL_DEMO_PHASE
-      || demoPhase === 0 && (demoSection === "slips" || demoSection === "portfolio");
+      || demoPhase === 0 && (demoSection === "slips" || demoSection === "portfolio" || demoSection === "entries");
     if (isRoutableReviewSection) {
       url.searchParams.set("section", demoSection);
-      if (demoSection === "slips" || demoSection === "portfolio") {
+      if (demoSection === "slips" || demoSection === "portfolio" || demoSection === "entries") {
         url.searchParams.delete("component");
         url.searchParams.delete("viewport");
         url.searchParams.delete("embed");
@@ -4112,6 +4119,8 @@ export default function Home() {
             <SharedSlipScenarioDocumentation key="slips-foundations" phase={demoPhase} />
           ) : demoSection === "portfolio" ? (
             <SharedPortfolioScenarioDocumentation key="portfolio-foundations" phase={demoPhase} />
+          ) : demoSection === "entries" ? (
+            <SharedEntriesScenarioDocumentation key="entries-foundations" phase={demoPhase} />
           ) : (
             <DemoPhaseSpecimen />
           )
@@ -7356,6 +7365,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const isLive = sportsStateHasLiveScore(gameState);
   const isFinal = sportsStateHasFinalScore(gameState);
+  const isPregameTimeline = sportsStatePreservesPregameContext(gameState);
   const pulseEndpoints = gameState === "pregame" || sportsStateHasRunningClock(gameState);
   const moneyline = game.selections.filter((selection) => selection.group === "moneyline");
   const awayPrice = moneyline.find((selection) => selection.team === game.away.abbr)?.multiplier ?? 2;
@@ -7511,8 +7521,8 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
         const targetHomeScore = isFinal ? final.homeScore : currentScores.homeScore;
         const targetAwayScore = isFinal ? final.awayScore : currentScores.awayScore;
         const pregameShare = 0.25;
-        const isPregamePoint = gameState !== "pregame" && chartProgress < pregameShare;
-        const gameProgress = gameState === "pregame" ? 0 : Math.max(0, Math.min(1, (chartProgress - pregameShare) / (1 - pregameShare)));
+        const isPregamePoint = !isPregameTimeline && chartProgress < pregameShare;
+        const gameProgress = isPregameTimeline ? 0 : Math.max(0, Math.min(1, (chartProgress - pregameShare) / (1 - pregameShare)));
         const periodCount = game.league === "NHL" ? 3 : 4;
         const periodSeconds = game.league === "NBA" ? 12 * 60 : game.league === "NHL" ? 20 * 60 : 15 * 60;
         const elapsedSeconds = Math.min(periodCount * periodSeconds, Math.round(gameProgress * periodCount * periodSeconds));
@@ -7521,7 +7531,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
         const clockLabel = `${Math.floor(secondsRemaining / 60)}:${String(secondsRemaining % 60).padStart(2, "0")}`;
         const scoreAtPoint = `${game.home.abbr} ${Math.round(targetHomeScore * gameProgress)}–${Math.round(targetAwayScore * gameProgress)} ${game.away.abbr}`;
         const pregameTimeLabel = shortTime(game.time);
-        const dateLabel = gameState === "pregame"
+        const dateLabel = isPregameTimeline
           ? daysAgo === 0 ? "TODAY" : `${daysAgo} DAYS AGO`
           : isPregamePoint ? `${game.day} • ${pregameTimeLabel}`
             : chartProgress >= 1 && isFinal ? `Final • ${scoreAtPoint}` : `Q${periodNumber} • ${clockLabel} • ${scoreAtPoint}`;
@@ -8058,9 +8068,7 @@ function MentionLiveAudio() {
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
       <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
-      {/* Icon Library Timer, Fill=False. Tabular figures so the seconds tick
-          without the label shifting under them. */}
-      <span className="mentionLiveAudio__elapsed"><span className="mentionLiveAudio__icon" style={{ "--icon": "url(/assets/icons/Timer.svg)" } as CSSProperties} aria-hidden="true" /><span aria-label={`Call running for ${elapsed}`}>{elapsed}</span></span>
+      <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
       {on && <span className="mentionWaveform" aria-hidden="true">
@@ -8869,6 +8877,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const isPostponed = gameState === "postponed";
   const isCanceled = gameState === "canceled";
   const isUnavailable = isDelayed || isRescheduled || isPostponed || isCanceled || isNoContest;
+  const showsPregameContext = sportsStatePreservesPregameContext(gameState);
   const live = useLiveDrive(liveGameState(game), sportsStateHasRunningClock(gameState), game.league);
   const presentation = sportsScoreboardPresentation(game, gameState, live);
   const final = finalGameState(game);
@@ -8890,7 +8899,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
           <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.home} live={live} />}</span>
-          {!hasLiveScore && !hasFinalScore && !isUnavailable && <em>{game.home.record}</em>}
+          {showsPregameContext && <em>{game.home.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="home" /></em>}
         </span>
         {(hasLiveScore || hasFinalScore) && <b className="scoreboardTeam__score"><span key={homeScore} className="scoreTick">{homeScore}</span></b>}
@@ -8900,15 +8909,15 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
         {presentation.period && <span className="scoreboardCenter__state">{presentation.period}</span>}
         {(isSuspended || isSettlementPending || isStatCorrection) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
-        {!hasLiveScore && !hasFinalScore && !isUnavailable && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
+        {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
-        {!hasLiveScore && !hasFinalScore && !isUnavailable && <MatchupFormStats game={game} variant="detail" />}
+        {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
         <TeamChip team={game.away} size="lg" />
         <span className="scoreboardTeam__copy">
           <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.away} live={live} />}</span>
-          {!hasLiveScore && !hasFinalScore && !isUnavailable && <em>{game.away.record}</em>}
+          {showsPregameContext && <em>{game.away.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="away" /></em>}
         </span>
         {(hasLiveScore || hasFinalScore) && <b className="scoreboardTeam__score"><span key={awayScore} className="scoreTick">{awayScore}</span></b>}
@@ -8933,7 +8942,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const isFinal = sportsStateHasFinalScore(gameState);
   const isPostponed = gameState === "postponed";
   const isCanceled = gameState === "canceled";
-  const isUnavailable = sportsStateHidesProbability(gameState);
+  const hideProbability = sportsStateHidesProbability(gameState);
   const demoScores = useDemoGameScores(game, gameState);
   // One surface mode for both prop sections on the event page.
   const [altView, setAltView] = useState<AltView>("milestones");
@@ -9113,7 +9122,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <div ref={heroProbeRef} className="matchupHeroProbe" aria-hidden="true" />
       <header ref={heroRef} className="matchupDetailHero" style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
-        {!isUnavailable && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
+        {!hideProbability && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
 
       {/* Mobile only. The winner is the market most people came for, and inside
@@ -9749,7 +9758,13 @@ function SportsEntryCard({ game, entry, started = true }: { game: Game; entry: S
       {!foldedSingle && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
-          const voidLeg = settled && outcome !== "won" && outcome !== "lost" && index === entry.selections.length - 1;
+          /* `void` means the complete entry was voided and its stake returned,
+             so every leg carries the void result. `partial` is the one-leg
+             exception: only the final fixture leg is void and the remaining
+             multiplier is recalculated. Keeping those two cases separate is
+             what lets the My entries documentation explain the header result
+             from the marks underneath it. */
+          const voidLeg = settled && (outcome === "void" || (outcome === "partial" && index === entry.selections.length - 1));
           // A settled leg shows its rail, not a sentence. Winner legs have no rail
           // and no readout either - the scoreboard above already says who won.
           return <SportsEntryLeg key={selection.id} selection={selection} game={game} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} showDetail={isCombo} simulationId={`${entry.id}:${selection.id}:${index}`} onLiveHit={reportLiveHit} started={started} />;
@@ -9918,7 +9933,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
             <button type="button" disabled={phase >= FINAL_DEMO_PHASE} onClick={() => onPhase(phase + 1)}>Next phase</button>
           </div>
         </div>
-        {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button></div></div>}
+        {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
         {section === "context" && phase === 7 && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-x-linkage">X linkage</label>
@@ -9995,7 +10010,7 @@ function DemoPhaseSpecimen() {
 
   return (
     <section className="phaseSpecimen" aria-labelledby="phase-specimen-title">
-      <header><span>Phase 0 • Universal foundations</span><h1 id="phase-specimen-title">Shared system behavior and contracts</h1><p>This phase centralizes tokens, typography, responsive shell rules, focus, motion, universal controls, and the cross-vertical Slip and Portfolio scenario contracts. Phase-specific product components still appear where they are introduced.</p></header>
+      <header><span>Phase 0 • Universal foundations</span><h1 id="phase-specimen-title">Shared system behavior and contracts</h1><p>This phase centralizes tokens, typography, responsive shell rules, focus, motion, universal controls, and the cross-vertical Slip, My entries, and Portfolio scenario contracts. Phase-specific product components still appear where they are introduced.</p></header>
       <div className="phaseSpecimen__grid">
         <article className="phaseTokenCard"><strong>Surface hierarchy</strong><div className="phaseSwatches"><i /><i /><i /><i /></div><small>Canvas • base • raised • strong</small></article>
         <article className="phaseTokenCard"><strong>Type roles</strong><h2>Steradian heading</h2><p>Inter supports dense product information and controls.</p></article>
@@ -10699,6 +10714,252 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
     window.history.replaceState({}, "", url.toString());
   };
   return [state, select] as const;
+}
+
+type EntriesDocumentationOption = {
+  key: string;
+  label: string;
+  note: string;
+};
+
+const ENTRIES_VIEWPORT_OPTIONS: EntriesDocumentationOption[] = [
+  { key: "both", label: "Desktop + mobile", note: "Review both product contexts against the same fixture and result." },
+  { key: "desktop", label: "Desktop only", note: "The event-page rail that replaces the slip once entries can be tracked." },
+  { key: "mobile", label: "Mobile only", note: "The phone treatment used in the event activity flow or My entries tab." },
+];
+
+const ENTRIES_COUNT_OPTIONS: EntriesDocumentationOption[] = [
+  { key: "single", label: "1 entry", note: "One submitted entry in the event context." },
+  { key: "multiple", label: "Multiple entries", note: "Newest-first list behavior, separation, and scrolling with prior entries present." },
+  { key: "none", label: "No entries", note: "Documents whether the product omits the destination or renders a deliberate empty state." },
+];
+
+const ENTRIES_SPORTS_TYPES: EntriesDocumentationOption[] = [
+  { key: "moneyline", label: "Moneyline / Winner", note: "A core result market. The event score is its evidence, so it has no numerical progress rail." },
+  { key: "spread", label: "Spread / Puck line", note: "A margin market. The selection folds into the card header and settles from the official score." },
+  { key: "total-over", label: "Game total · Over", note: "Tracks the live combined score toward the selected Over line." },
+  { key: "total-under", label: "Game total · Under", note: "Tracks remaining room beneath the selected Under line and shows when it busts." },
+  { key: "game-prop", label: "Game prop", note: "An event-level proposition, demonstrated with a measurable first-half total." },
+  { key: "player-prop", label: "Player prop", note: "A named player and statistic with live and settled numerical evidence." },
+  { key: "combo", label: "Multi-pick combo", note: "One entry containing core markets and props, with a result for every leg." },
+];
+
+const ENTRIES_SPORTS_STATES: EntriesDocumentationOption[] = [
+  { key: "live", label: "Live · picks in play", note: "No final entry result. Measurable picks show current value and distance to the line." },
+  { key: "won", label: "Won · all picks hit", note: "Every pick resolves as a hit and the returned payout becomes the primary financial result." },
+  { key: "lost", label: "Lost · pick missed", note: "The missed pick is visible beneath the Lost entry result; the return is zero." },
+  { key: "void", label: "Voided · stake returned", note: "Every affected pick is void and the original stake is returned." },
+  { key: "partial", label: "1 pick voided · recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
+];
+
+const ENTRIES_MENTIONS_TYPES: EntriesDocumentationOption[] = [
+  { key: "single-yes", label: "Single term · Yes", note: "One prediction that the named word or phrase will be mentioned." },
+  { key: "single-no", label: "Single term · No", note: "One prediction that the named word or phrase will not be mentioned." },
+  { key: "combo", label: "Multi-term combo", note: "Several phrase predictions in one entry, each retaining its own factual result." },
+];
+
+const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
+  { key: "live", label: "Live · listening", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
+  { key: "pending", label: "Closed · under review", note: "The call ended, but the transcript has not been certified; no entry is called won or lost." },
+  { key: "won", label: "Won · prediction matched", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
+  { key: "lost", label: "Lost · prediction missed", note: "At least one Yes/No prediction differs from the phrase's factual result." },
+];
+
+const ENTRIES_CRYPTO_TYPES: EntriesDocumentationOption[] = [
+  { key: "single-single", label: "Single asset · 1 window", note: "One Up/Down prediction for one asset in one timed price window." },
+  { key: "single-multiple", label: "Single asset · Multiple windows", note: "The same asset carries an independent direction and result in each timed window." },
+  { key: "multi-single", label: "BTC + ETH + SOL · 1 window", note: "The valid multi-asset entry contains all three assets in one window." },
+  { key: "multi-multiple", label: "BTC + ETH + SOL · Multiple windows", note: "Every window contains a complete three-asset set; directions and results stay grouped by time." },
+];
+
+const ENTRIES_CRYPTO_STATES: EntriesDocumentationOption[] = [
+  { key: "in-play", label: "In play · live/upcoming", note: "The active window carries a live indicator and later windows remain upcoming." },
+  { key: "settling", label: "Settling · price verification", note: "Closed directions are frozen while the reference close is verified." },
+  { key: "won", label: "Won · all directions correct", note: "Every resolved window is correct and the card promotes the final payout." },
+  { key: "lost", label: "Lost · direction wrong", note: "At least one resolved direction is wrong; the affected window and asset chip identify why." },
+  { key: "early-loss", label: "Lost early · later windows continue", note: "A wrong resolved direction decides the entry while later windows remain visible for the record." },
+  { key: "data-gap", label: "Data gap · result unknown", note: "Exceptional provider state. The row remains unresolved and is never relabelled Won or Lost." },
+];
+
+const ENTRIES_COVERAGE_MATRIX = [
+  { domain: "Sports", market: "Moneyline / Winner", evidence: "Official score and winner", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Spread / Puck line", evidence: "Official score and margin", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Game total · Over / Under", evidence: "Live/final combined score rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Game prop", evidence: "Event metric when measurable", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Player prop", evidence: "Player-stat progress rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Multi-pick combo", evidence: "Per-pick marks and rails", results: "All hit · Mixed hit/miss · Partial/full void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Mentions", market: "Single term · Yes / No", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", market: "Multi-term combo", evidence: "One factual result per phrase", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Crypto", market: "Single asset · 1 / many windows", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
+  { domain: "Crypto", market: "BTC + ETH + SOL · 1 / many windows", evidence: "Per-asset direction inside each window", results: "All correct · Mixed correct/wrong · Early loss", desktop: "Market panel", mobile: "My entries tab" },
+] as const;
+
+function EntriesScenarioSelect({ label, options, value, onChange }: { label: string; options: EntriesDocumentationOption[]; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
+  return <label className="entriesScenarioControl"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+}
+
+function EntriesScenarioOmitted({ domain, mobile }: { domain: "sports" | "mentions" | "crypto"; mobile: boolean }) {
+  const copy = domain === "crypto"
+    ? mobile
+      ? ["Empty state", "The Crypto My entries tab remains available and offers Make an entry."]
+      : ["Panel omitted", "Crypto adds the desktop My entries panel only after the first submission."]
+    : mobile
+      ? ["Destination omitted", `${domain === "sports" ? "Sports" : "Mentions"} does not add an empty My entries destination when there is nothing to track.`]
+      : ["Panel omitted", `The ${domain === "sports" ? "sports event" : "Mention activity"} rail continues without an empty entries card.`];
+  return <div className="entriesScenarioOmitted"><span>{copy[0]}</span><strong>No submitted entries</strong><p>{copy[1]}</p></div>;
+}
+
+function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mobileLabel = "Mobile My entries tab", renderDesktop, renderMobile }: { viewport: string; desktopLabel?: string; mobileLabel?: string; renderDesktop: () => ReactNode; renderMobile: () => ReactNode }) {
+  return <div className={`entriesScenarioPair entriesScenarioPair--${viewport}`}>
+    {(viewport === "both" || viewport === "desktop") && <article className="entriesScenarioPane entriesScenarioPane--desktop"><header><span>{desktopLabel}</span><strong>Production rail treatment</strong></header><div className="entriesScenarioPane__frame entriesScenarioSurface entriesScenarioSurface--desktop">{renderDesktop()}</div></article>}
+    {(viewport === "both" || viewport === "mobile") && <article className="entriesScenarioPane entriesScenarioPane--mobile"><header><span>{mobileLabel}</span><strong>390px product treatment</strong></header><div className="entriesScenarioPane__frame entriesScenarioSurface entriesScenarioSurface--mobile">{renderMobile()}</div></article>}
+  </div>;
+}
+
+function sportsEntrySelectionsForDocumentation(game: Game, type: string): Selection[] {
+  const pick = (group: string, label?: RegExp) => game.selections.find((selection) => selection.group === group && (!label || label.test(selection.label)));
+  const playerProp = game.props.find((selection) => Boolean(liveSelectionProgress(selection, game))) ?? game.props[0];
+  const gameProp = s("entries-doc-game-prop", game.id, game.league, "game-prop-first-half-total", game.league === "NHL" ? "Over 2.5" : "Over 24.5", game.league === "NHL" ? "First-period total goals" : "First-half total points", 1.88);
+  if (type === "moneyline") return [pick("moneyline")].filter(Boolean) as Selection[];
+  if (type === "spread") return [pick("spread")].filter(Boolean) as Selection[];
+  if (type === "total-over") return [pick("total", /^Over/i)].filter(Boolean) as Selection[];
+  if (type === "total-under") return [pick("total", /^Under/i)].filter(Boolean) as Selection[];
+  if (type === "game-prop") return [gameProp];
+  if (type === "player-prop") return [playerProp].filter(Boolean) as Selection[];
+  return [pick("spread"), pick("total", /^Under/i), playerProp].filter(Boolean) as Selection[];
+}
+
+function SportsEntriesScenarioSpecimen({ type, state, count, mobile }: { type: string; state: string; count: string; mobile: boolean }) {
+  if (count === "none") return <EntriesScenarioOmitted domain="sports" mobile={mobile} />;
+  const game = GAMES.find((item) => item.id === "bal-cin") ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
+  const selections = sportsEntrySelectionsForDocumentation(game, type);
+  const multiplier = multiplierFor(selections);
+  const normalizedState: "live" | SettledEntryOutcome = state === "won" || state === "lost" || state === "void" || state === "partial" ? state : "live";
+  const outcome = normalizedState === "live" ? undefined : normalizedState;
+  const entries = sportsEntriesFor(game, { selections, stake: 10, multiplier, payout: 10 * multiplier }, outcome, count === "multiple");
+  return <SportsEntriesPanel game={game} entries={count === "multiple" ? entries : entries.slice(0, 1)} />;
+}
+
+function mentionEntryForDocumentation(market: DetailMarket, type: string, state: string, id: string, offset = 0): MentionEntry {
+  const settled = state === "won" || state === "lost";
+  const shouldWin = state === "won";
+  const contracts = market.contracts;
+  const contractWithResult = (side: TradeSide, resultMatches: boolean, start: number) => contracts.find((contract, index) => index >= start && ((mentionSettledSide(contract) === side) === resultMatches))
+    ?? contracts.find((contract) => (mentionSettledSide(contract) === side) === resultMatches)
+    ?? contracts[0];
+  let selections: TradeSelection[];
+  if (type === "single-yes" || type === "single-no") {
+    const side: TradeSide = type === "single-yes" ? "yes" : "no";
+    const contract = settled ? contractWithResult(side, shouldWin, offset) : contracts[offset % contracts.length];
+    selections = [{ marketId: market.id, contractId: contract.id, side }];
+  } else {
+    const selectedContracts = Array.from({ length: Math.min(3, contracts.length) }, (_, index) => contracts[(offset + index) % contracts.length]);
+    selections = selectedContracts.map((contract, index) => {
+      const result = mentionSettledSide(contract);
+      const matches = !settled || shouldWin || index < selectedContracts.length - 1;
+      return { marketId: market.id, contractId: contract.id, side: matches ? result : result === "yes" ? "no" : "yes" };
+    });
+  }
+  return { id: `${market.id}-${id}`, marketId: market.id, selections, stake: type === "combo" ? 10 : 25 };
+}
+
+function MentionsEntriesScenarioSpecimen({ type, state, count, mobile }: { type: string; state: string; count: string; mobile: boolean }) {
+  if (count === "none") return <EntriesScenarioOmitted domain="mentions" mobile={mobile} />;
+  const source = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
+  const lifecycle: MarketLifecycle = state === "pending" ? "closed" : state === "won" || state === "lost" ? "resolved" : "live";
+  const market: DetailMarket = { ...source, lifecycle };
+  const entries = [mentionEntryForDocumentation(market, type, state, "primary")];
+  if (count === "multiple") entries.push(mentionEntryForDocumentation(market, type, state, "secondary", Math.min(3, Math.max(0, market.contracts.length - 1))));
+  return <MentionEntriesPanel market={market} entries={entries} />;
+}
+
+type CryptoDocumentationWindow = { startMin: number; label: string; picks: Record<string, "up" | "down"> };
+type CryptoDocumentationEntry = { id: string; placedAt: number; placedAtMin: number; intervalMin: number; stake: number; useBonus: boolean; legCount: number; multiplier: number; payout: number; windows: CryptoDocumentationWindow[] };
+
+function cryptoWindowsForDocumentation(type: string, offset = 0): CryptoDocumentationWindow[] {
+  const start = 600 + offset * 15;
+  const multiAsset = type.startsWith("multi-");
+  const multipleWindows = type.endsWith("-multiple");
+  const picks = multiAsset ? { btc: "up", eth: "down", sol: "up" } as const : { btc: "up" } as const;
+  const windows: CryptoDocumentationWindow[] = [{ startMin: start, label: `${offset ? "10:15" : "10"}–${offset ? "10:20" : "10:05"}am`, picks: { ...picks } }];
+  if (multipleWindows) windows.push({ startMin: start + 5, label: `${offset ? "10:20" : "10:05"}–${offset ? "10:25" : "10:10"}am`, picks: multiAsset ? { btc: "down", eth: "up", sol: "down" } : { btc: "down" } });
+  return windows;
+}
+
+function cryptoEntryForDocumentation(type: string, id: string, offset = 0): CryptoDocumentationEntry {
+  const windows = cryptoWindowsForDocumentation(type, offset);
+  const legCount = windows.reduce((total, window) => total + Object.keys(window.picks).length, 0);
+  const multiplier = Math.pow(1.5, legCount);
+  return { id, placedAt: 0, placedAtMin: 597 + offset * 15, intervalMin: 5, stake: 10, useBonus: false, legCount, multiplier, payout: 10 * multiplier, windows };
+}
+
+function cryptoResolutionForDocumentation(entry: CryptoDocumentationEntry, state: string) {
+  const resolutionWindows = entry.windows.map((window, index) => {
+    let windowState = "resolved";
+    if (state === "in-play") windowState = index === 0 ? "live" : "upcoming";
+    if (state === "settling") windowState = index === entry.windows.length - 1 ? "settling" : "resolved";
+    if (state === "early-loss") windowState = index === 0 ? "resolved" : index === 1 ? "live" : "upcoming";
+    if (state === "data-gap") windowState = "unknown";
+    const assetIds = Object.keys(window.picks);
+    const legs = Object.fromEntries(assetIds.map((assetId, assetIndex) => {
+      const wrong = (state === "lost" && index === entry.windows.length - 1 && assetIndex === 0) || (state === "early-loss" && index === 0 && assetIndex === 0);
+      const result = windowState === "resolved" ? (wrong ? "wrong" : "correct") : "pending";
+      return [assetId, result];
+    }));
+    return { startMin: window.startMin, state: windowState, legs };
+  });
+  const status = state === "won" ? "won" : state === "lost" || state === "early-loss" ? "lost" : state === "settling" ? "settling" : "in play";
+  return { status, windows: resolutionWindows, legsCorrect: 0, legsTotal: entry.legCount, nextCloseSecs: state === "in-play" ? 180 : null };
+}
+
+function CryptoEntriesScenarioSpecimen({ type, state, count, mobile }: { type: string; state: string; count: string; mobile: boolean }) {
+  if (count === "none" && !mobile) return <EntriesScenarioOmitted domain="crypto" mobile={false} />;
+  const entries = count === "none" ? [] : [cryptoEntryForDocumentation(type, "crypto-doc-primary")];
+  if (count === "multiple") entries.push(cryptoEntryForDocumentation(type, "crypto-doc-secondary", 1));
+  const resolutions = entries.map((entry) => cryptoResolutionForDocumentation(entry, state));
+  const inPlayCount = resolutions.filter((resolution) => resolution.status === "in play" || resolution.status === "settling").length;
+  const liveWindowId = state === "early-loss"
+    ? entries[0]?.windows[1]?.startMin ?? null
+    : state === "in-play"
+      ? entries[0]?.windows[0]?.startMin ?? null
+      : null;
+  return <CryptoEntriesList entries={entries} resolutions={resolutions} liveWindowId={liveWindowId} title={mobile ? undefined : "My entries"} badgeCount={mobile ? 0 : inPlayCount} bare={mobile} onStartPredicting={mobile && count === "none" ? () => {} : undefined} />;
+}
+
+const ENTRIES_RESULT_VOCABULARY = [
+  { domain: "Sports", entry: "Live · Win · Lost · Void · Recalculated", pick: "In play · Hit · Miss · Void", rule: "The overall result must be derivable from the visible pick marks, score, and progress rails." },
+  { domain: "Mentions", entry: "Live · Pending · Won · Lost", pick: "In play · Under review · Mentioned · Not mentioned", rule: "Mentioned is a phrase fact; Won describes whether the customer's Yes/No prediction matched it." },
+  { domain: "Crypto", entry: "In play · Settling · Win · Lost", pick: "Upcoming · Live · Settling · Correct · Wrong · Unknown", rule: "A wrong direction can decide the entry early, but later timed windows remain visible for the record." },
+] as const;
+
+function SharedEntriesScenarioDocumentation({ phase }: { phase: number }) {
+  const [viewport, setViewport] = useSpecimenUrlState("entriesViewport", ENTRIES_VIEWPORT_OPTIONS);
+  const [sportsType, setSportsType] = useSpecimenUrlState("entriesSportsType", ENTRIES_SPORTS_TYPES);
+  const [sportsState, setSportsState] = useSpecimenUrlState("entriesSportsState", ENTRIES_SPORTS_STATES);
+  const [sportsCount, setSportsCount] = useSpecimenUrlState("entriesSportsCount", ENTRIES_COUNT_OPTIONS);
+  const [mentionsType, setMentionsType] = useSpecimenUrlState("entriesMentionsType", ENTRIES_MENTIONS_TYPES);
+  const [mentionsState, setMentionsState] = useSpecimenUrlState("entriesMentionsState", ENTRIES_MENTIONS_STATES);
+  const [mentionsCount, setMentionsCount] = useSpecimenUrlState("entriesMentionsCount", ENTRIES_COUNT_OPTIONS);
+  const [cryptoType, setCryptoType] = useSpecimenUrlState("entriesCryptoType", ENTRIES_CRYPTO_TYPES);
+  const [cryptoState, setCryptoState] = useSpecimenUrlState("entriesCryptoState", ENTRIES_CRYPTO_STATES);
+  const [cryptoCount, setCryptoCount] = useSpecimenUrlState("entriesCryptoCount", ENTRIES_COUNT_OPTIONS);
+  const sportsStateOptions = sportsType.key === "combo" ? ENTRIES_SPORTS_STATES : ENTRIES_SPORTS_STATES.filter((item) => item.key !== "partial");
+  const shownSportsState = sportsStateOptions.find((item) => item.key === sportsState.key) ?? sportsStateOptions.find((item) => item.key === "void") ?? sportsStateOptions[0];
+  const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
+  const shownCryptoState = cryptoStateOptions.find((item) => item.key === cryptoState.key) ?? cryptoStateOptions.find((item) => item.key === "lost") ?? cryptoStateOptions[0];
+  const shownViewport = viewport.key as "both" | "desktop" | "mobile";
+  return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
+    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1><p>The canonical event-page tracking contract for Sports, Mentions, and Crypto. Market type, result, entry count, and responsive surface can be reviewed independently, using the same renderers that ship in context.</p></header>
+    <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-coverage">Coverage</a><a href="#entries-sports">Sports</a><a href="#entries-mentions">Mentions</a><a href="#entries-crypto">Crypto</a><a href="#entries-vocabulary">Results</a><a href="#entries-behavior">Behavior</a></nav>
+    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Market-type coverage</h2><p>Every submitted market shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => <tr key={`${row.domain}-${row.market}`}><td>{row.domain}</td><th scope="row">{row.market}</th><td>{row.evidence}</td><td>{row.results}</td><td>{row.desktop}</td><td>{row.mobile}</td></tr>)}</tbody></table></div></section>
+    <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div><small>{viewport.note}</small></div>
+    <section className="slipScenarioSection" id="entries-sports"><div className="slipScenarioSection__head"><span>02</span><div><h2>Sports entries</h2><p>Core markets, event props, player props, and combos show different evidence. Change the axes independently to inspect every valid combination.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioSelect label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-mentions"><div className="slipScenarioSection__head"><span>03</span><div><h2>Mentions entries</h2><p>Yes/No is the submitted prediction; Mentioned/Not mentioned is the factual phrase result. Won/Lost belongs only to the entry summary.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioSelect label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-crypto"><div className="slipScenarioSection__head"><span>04</span><div><h2>Crypto entries</h2><p>Single-asset and complete three-asset entries retain their Up/Down direction inside one or multiple timed windows. A two-of-three window is invalid before submission and therefore never appears here as a placed entry.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioSelect label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={cryptoCount} onChange={setCryptoCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-vocabulary"><div className="slipScenarioSection__head"><span>05</span><div><h2>Entry result versus pick result</h2><p>The top-right status summarizes the submitted entry. Rows underneath state the evidence for each pick; the two vocabularies are related but never interchangeable.</p></div></div><div className="entriesVocabularyGrid">{ENTRIES_RESULT_VOCABULARY.map((item) => <article key={item.domain}><header><strong>{item.domain}</strong></header><dl><div><dt>Entry result</dt><dd>{item.entry}</dd></div><div><dt>Pick result</dt><dd>{item.pick}</dd></div></dl><p>{item.rule}</p></article>)}</div></section>
+    <section className="slipScenarioSection" id="entries-behavior"><div className="slipScenarioSection__head"><span>06</span><div><h2>Responsive and accessibility contract</h2><p>The container changes by product and viewport; state, money, order, and pick evidence do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Sports and Mentions replace the slip with an entries-and-chat rail once their event is active. Crypto adds its panel beside the market content after the first submission. Lists scroll within their rail rather than lengthening the whole page.</p></article><article><strong>Mobile</strong><p>Sports and Crypto use a full-width My entries tab; each Sports entry becomes its own card and Crypto uses its bare list. Mentions keeps entries in the activity flow above event chat. None of these is a Portfolio bottom sheet.</p></article><article><strong>Meaning and access</strong><p>Regions retain the accessible name My entries, tabs expose counts, progress rails include current and target values, live changes respect reduced motion, and every overall result remains explainable from visible pick outcomes.</p></article></div></section>
+    <footer className="slipScenarioFooter">Reviewing from phase {phase}. My entries tracks submitted activity inside an event; Portfolio remains the separate long-term card and detail destination.</footer>
+  </main>;
 }
 
 /* An entry is a lifecycle, not a bag of states, so the catalogue is read in

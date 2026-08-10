@@ -3656,7 +3656,10 @@ h1, h2, h3, p { margin: 0; }
 .mentionCollectionCard__or { color: var(--color-text-tertiary); }
 
 .mentionCollectionCard__more {
+  min-height: 36px;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   color: var(--color-text-tertiary);
   font-size: 14px;
@@ -3859,7 +3862,7 @@ h1, h2, h3, p { margin: 0; }
    otherwise fall back to the global h2 size in default ink. */
 .mentionLiveAudio__copy { min-width: 0; flex: none; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
 .mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
-.mentionLiveAudio__toggle { min-height: 36px; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
+.mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
 /* Fallback because --color-border-focus is referenced across this prototype but
    never defined; without it the outline is invalid and focus is invisible. */
@@ -3904,8 +3907,24 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 900px) {
-  /* One row fits again now that the label is just "Live" with no status copy. */
   .mentionLiveAudio { padding: 16px; gap: 12px; }
+}
+
+@media (max-width: 720px) {
+  /* Keep the controls on a stable first row and give an active waveform its
+     own bounded lane. A single flex row let the bars consume the phone width
+     and push Mute beyond the review viewport. */
+  .mentionLiveAudio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "status elapsed toggle"
+      "waveform waveform waveform";
+  }
+  .mentionLiveAudio__copy { grid-area: status; }
+  .mentionLiveAudio__elapsed { grid-area: elapsed; }
+  .mentionLiveAudio__toggle { grid-area: toggle; margin-left: 0; }
+  .mentionWaveform { grid-area: waveform; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3936,7 +3955,7 @@ h1, h2, h3, p { margin: 0; }
 .oddsYAxis { display: none; }
 .oddsYAxis span { position: absolute; right: 0; text-align: right; transform: translateY(-50%); color: var(--color-text-tertiary); font-size: 10px; }
 .oddsChartScale { margin-top: 8px; padding-left: 34px; display: flex; justify-content: space-between; color: var(--color-text-tertiary); font-size: 10px; }
-.oddsLineChart--multi { min-height: 0; }
+.oddsLineChart--multi { min-height: 0; padding-bottom: 12px; }
 .oddsLineChart--multi .oddsPlot { height: clamp(140px, 14vw, 180px); margin-top: 16px; padding-left: 0; }
 .oddsLineChart--multi .oddsChartScale { margin-top: 8px; padding-left: 0; font-size: 12px; line-height: 16px; }
 .multiOddsLegend { display: flex; flex-wrap: wrap; gap: 10px 20px; }
@@ -4181,11 +4200,12 @@ h1, h2, h3, p { margin: 0; }
 /* Live Mention row: no selector, because there is nothing to select once the
    call is running. Term, its probability trend, the number, and whether it has
    landed yet. */
-/* The sparkline takes the slack, not the term column — a fixed 120px chart
-   left a dead gap between the word and the trend at every card width. */
-.contractRow--mentionLive { min-height: 72px; grid-template-columns: auto minmax(0, 1fr) 64px; }
+/* Probability history is a compact supporting signal, not a second primary
+   column. Keep every line on a consistent measure instead of stretching it
+   through all remaining desktop space. */
+.contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 240px 64px; }
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
-.mentionTermSparkline { width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
+.mentionTermSparkline { width: 240px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
 /* The new value rolls up into place, the way a price ticker does. */
 .contractChance--ticker { display: inline-block; animation: mention-chance-roll 320ms var(--ease-standard) both; }
@@ -4939,7 +4959,10 @@ h1, h2, h3, p { margin: 0; }
   left: 16px;
   bottom: 16px;
   z-index: 140;
-  width: 460px;
+  /* Scenario-heavy states need room for their control groups, while the
+     viewport cap keeps the drawer usable on narrower review screens. */
+  width: 640px;
+  max-width: calc(100vw - 32px);
   padding: 16px;
   border: 1px solid var(--color-surface-strong);
   border-radius: var(--radius-16);
@@ -4952,7 +4975,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsDemoControls__icon { width: 18px; height: 18px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; }
 .sportsDemoControls__icon .libraryIcon { width: 14px; height: 14px; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
 .sportsDemoControls--minimized .sportsDemoControls__icon .libraryIcon { transform: rotate(180deg); }
-.sportsDemoControls__body { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.sportsDemoControls__body { min-width: 0; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
 .sportsDemoControls--minimized .sportsDemoControls__body { display: none; }
 /* Collapsed is a prototype affordance, not content. It drops the panel's width
    and shadow for a pill that hugs its label, and rests at low opacity so it
@@ -5035,9 +5058,9 @@ h1, h2, h3, p { margin: 0; }
 .mentionMarketSlider__labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; color: var(--color-text-tertiary); font-size: var(--type-micro-font-size); line-height: 12px; }
 .mentionMarketSlider__labels span:nth-child(n + 2) { text-align: center; }
 .mentionMarketSlider__labels span:last-child { text-align: right; }
-.sportsDemoControls__row { display: flex; flex-direction: column; gap: 7px; }
+.sportsDemoControls__row { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .sportsDemoControls__row > span { color: var(--color-text-tertiary); font-size: 10px; font-weight: 600; }
-.sportsDemoControls__row > div { display: flex; gap: 6px; }
+.sportsDemoControls__row > div { width: 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .sportsDemoControls__row button { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--color-surface-base); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), border-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
 .sportsDemoControls__row button:hover { color: var(--color-text-primary); }
 .sportsDemoControls__row button[aria-pressed="true"] { border-color: var(--color-border-default); background: var(--color-surface-strong); color: var(--color-text-primary); }
@@ -5350,6 +5373,193 @@ h1, h2, h3, p { margin: 0; }
 .portfolioBehaviorGrid strong { font-size: 16px; }
 .portfolioBehaviorGrid p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 
+/* Shared My entries documentation. The scenario shell is intentionally
+   separate from the entry renderers: the cards below are the production
+   Sports, Mentions, and Crypto components, while this layer supplies only
+   review controls and stable desktop/mobile stages. */
+.entriesScenarioViewport {
+  display: grid;
+  grid-template-columns: auto auto minmax(180px, 1fr);
+}
+.entriesScenarioViewport > small {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.entriesScenarioControls {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-16);
+  background: var(--color-surface-base);
+}
+.entriesScenarioControl {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 7px;
+}
+.entriesScenarioControl > span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.entriesScenarioControl select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-12);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.entriesScenarioControl select:focus-visible {
+  outline: 2px solid var(--color-border-focus, var(--color-text-primary));
+  outline-offset: 2px;
+}
+.entriesScenarioControl small {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 17px;
+}
+.entriesScenarioPair {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(320px, 390px);
+  gap: 24px;
+  align-items: start;
+}
+.entriesScenarioPair--desktop { grid-template-columns: minmax(300px, 360px); }
+.entriesScenarioPair--mobile { grid-template-columns: minmax(320px, 390px); }
+.entriesScenarioPane {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-20);
+  background: var(--color-surface-canvas);
+}
+.entriesScenarioPane > header {
+  min-height: 65px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--color-border-default);
+}
+.entriesScenarioPane > header span {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.entriesScenarioPane > header strong {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.entriesScenarioPane__frame {
+  min-height: 320px;
+  padding: 20px;
+  overflow: auto;
+  background: var(--color-surface-canvas);
+}
+.entriesScenarioPane--mobile { width: min(390px, 100%); }
+.entriesScenarioPane--mobile .entriesScenarioPane__frame {
+  min-height: 560px;
+  padding: 16px;
+}
+.entriesScenarioSurface--desktop > .entriesPanel { width: 100%; }
+.entriesScenarioSurface--desktop > .entriesPanel .entriesPanel__list { max-height: 440px; }
+
+/* A 390px documentation column does not trigger viewport media queries when
+   the browser itself is wide. Restate the production phone treatment inside
+   that bounded stage so desktop and mobile can be compared side by side. */
+.entriesScenarioSurface--mobile > .entriesPanel { padding: 0; gap: 0; border-radius: 0; background: transparent; }
+.entriesScenarioSurface--mobile > .entriesPanel .entriesPanel__head { display: none; }
+.entriesScenarioSurface--mobile > .entriesPanel .entriesPanel__list {
+  padding-block: 0;
+  gap: 12px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard {
+  padding: 20px;
+  border-radius: var(--radius-24);
+  background: var(--color-surface-base);
+}
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard + .entryCard {
+  margin-top: 0;
+  padding-top: 20px;
+  border-top: 0;
+}
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__head { align-items: flex-start; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__ident { gap: 8px; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  row-gap: 1px;
+}
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__legCopy { display: contents; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__mark { grid-row: 1; align-self: center; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__legCopy > strong { grid-row: 1; grid-column: 2; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__legResult { grid-row: 1; grid-column: 3; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__legCopy > small { grid-row: 2; grid-column: 2 / -1; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg--unmarked { grid-template-columns: minmax(0, 1fr) auto; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg--unmarked.entryCard__leg--progress { grid-template-columns: minmax(0, 1fr); }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg--unmarked .entryCard__legCopy > strong { grid-column: 1; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg--unmarked .entryCard__legResult { grid-column: 2; }
+.entriesScenarioSurface--mobile > .entriesPanel .entryCard__leg--unmarked .entryCard__legCopy > small { grid-column: 1 / -1; }
+.entriesScenarioOmitted {
+  min-height: 260px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-20);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.entriesScenarioOmitted > span {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.entriesScenarioOmitted > strong { color: var(--color-text-primary); font-size: 16px; }
+.entriesScenarioOmitted > p { max-width: 280px; margin: 0; font-size: 14px; line-height: 20px; }
+.entriesVocabularyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-20);
+  background: var(--color-surface-base);
+}
+.entriesVocabularyGrid article {
+  min-width: 0;
+  padding: 22px;
+  border-right: 1px solid var(--color-border-default);
+}
+.entriesVocabularyGrid article:last-child { border-right: 0; }
+.entriesVocabularyGrid header { margin-bottom: 16px; }
+.entriesVocabularyGrid header strong { font-size: 16px; }
+.entriesVocabularyGrid dl { margin: 0; display: grid; gap: 12px; }
+.entriesVocabularyGrid dl > div { display: grid; gap: 3px; }
+.entriesVocabularyGrid dt { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
+.entriesVocabularyGrid dd { margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
+.entriesVocabularyGrid p { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+
 /* Purpose-built lifecycle specimens fill the gaps that cannot be sourced from
    the sports-only Portfolio iframe. They use the same card/detail contract. */
 .portfolioLifecycleAudit { min-width: 0; padding: 20px; display: grid; gap: 18px; border-radius: var(--radius-16); background: var(--color-surface-base); }
@@ -5445,6 +5655,14 @@ h1, h2, h3, p { margin: 0; }
   .portfolioBehaviorGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioBehaviorGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .portfolioBehaviorGrid article:last-child { border-bottom: 0; }
+  .entriesScenarioViewport { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .entriesScenarioControls { grid-template-columns: minmax(0, 1fr); }
+  .entriesScenarioPair,
+  .entriesScenarioPair--desktop,
+  .entriesScenarioPair--mobile { grid-template-columns: minmax(0, 1fr); }
+  .entriesVocabularyGrid { grid-template-columns: minmax(0, 1fr); }
+  .entriesVocabularyGrid article { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
+  .entriesVocabularyGrid article:last-child { border-bottom: 0; }
   .crossVerticalSpecimen__stage { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -5473,6 +5691,15 @@ h1, h2, h3, p { margin: 0; }
   .slipScenarioTable th:nth-child(4),
   .slipScenarioTable th:nth-child(5) { width: 10%; }
   .slipScenarioTable th:nth-child(6) { width: 40%; }
+  /* The Entries matrix gives evidence and results equal billing; the generic
+     Slip allocation reserves its final column for long recovery prose and
+     makes these two columns too narrow to read at the 768px checkpoint. */
+  .entriesScenarioTable th:nth-child(1) { width: 11%; }
+  .entriesScenarioTable th:nth-child(2) { width: 18%; }
+  .entriesScenarioTable th:nth-child(3) { width: 24%; }
+  .entriesScenarioTable th:nth-child(4) { width: 22%; }
+  .entriesScenarioTable th:nth-child(5) { width: 12%; }
+  .entriesScenarioTable th:nth-child(6) { width: 13%; }
 }
 
 @media (max-width: 600px) {
@@ -5487,6 +5714,12 @@ h1, h2, h3, p { margin: 0; }
   .portfolioAuditPair--mobile .portfolioAuditPane { width: 100%; }
   .portfolioAuditPane > header { align-items: flex-start; flex-direction: column; gap: 2px; }
   .portfolioAuditPane__frame { padding: 12px; }
+  .entriesScenarioControls { padding: 14px; }
+  .entriesScenarioPane--mobile { width: 100%; }
+  .entriesScenarioPane__frame,
+  .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
+  .entriesScenarioPane > header { min-height: 0; }
+  .entriesVocabularyGrid article { padding: 18px; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crossVerticalSpecimen__slip,
   .crossVerticalSpecimen__attempt,

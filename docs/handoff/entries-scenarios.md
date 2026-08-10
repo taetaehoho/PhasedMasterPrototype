@@ -1,0 +1,221 @@
+# My entries sidepanel scenario contract
+
+The shared **My entries scenarios** section is the canonical review surface for submitted-entry tracking inside Sports, Mentions, and Crypto event experiences. Open it under Universal foundations with `?phase=0&section=entries`.
+
+This surface is deliberately separate from both adjacent systems:
+
+- A **slip** is an editable draft before submission. My entries contains submitted entries only.
+- **Portfolio** is the account-wide history and detail experience. Its desktop detail is a sidepanel and its mobile detail is a bottom sheet. My entries stays in the current event or market context: it is an embedded rail/panel on desktop, content inside the mobile **My entries** tab for Sports and Crypto, and part of the mobile activity flow for Mentions. It is never a Portfolio bottom sheet.
+
+The review page must render the product implementations rather than redraw documentation cards:
+
+| Family | Shipping renderer | Ownership rule |
+| --- | --- | --- |
+| Sports | `SportsEntriesPanel` and its entry/pick rows | Use the same sports entry data and progress helpers as the event page. NFL establishes the contract; NBA and NHL supply league-specific terminology. |
+| Mentions | `MentionEntriesPanel` and `MentionEntryCard` | Use the same submitted selections, market lifecycle, and declared Mention results as the call detail rail. |
+| Crypto | `app/crypto/full/components/EntriesList.jsx` and `LiveEntryCard.jsx` | The integrated Crypto module is the rendered source of truth. The standalone `cryptomarket` source may be used to verify origin behavior, but must not become a second rendered implementation. |
+
+Documentation wrappers may choose deterministic fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior.
+
+## Terms and outcome hierarchy
+
+- An **entry** is one submitted wager. A single contains one pick; a combo contains multiple picks or timed-window legs.
+- A **pick** or **leg** is one predicted outcome inside an entry.
+- The **entry result** answers whether the submitted wager won, lost, remains unresolved, or was returned/recalculated.
+- The **pick result** explains why. It must remain visible for every leg of a combo, including legs that are still pending after another leg has already missed.
+- A displayed probability, price, live score, transcript observation, or current asset price is never itself a declared settlement result.
+
+Entry-level and pick-level language must not be collapsed into one status:
+
+| Entry-level state | Required meaning | Pick-level evidence |
+| --- | --- | --- |
+| Live / In play | At least one required result is unresolved and no terminal result has been declared. | Sports: `In play`; Mentions: `Mentioned` or `In play`; Crypto: Upcoming/Live legs. |
+| Pending / Settling | The event, call, or window ended, but an official result is still being verified. It is not a loss. | Sports: `Pending`; Mentions: `Under review`; Crypto: `Settling`. |
+| Won | Every non-void prediction required by the entry is correct and the result is official. | Sports: Hit; Mentions: the selected Yes/No agrees with `Mentioned`/`Not mentioned`; Crypto: Correct. |
+| Lost | At least one required prediction is officially wrong under the all-picks-must-win rule. | Sports: Miss; Mentions: the selected Yes/No disagrees with the phrase fact; Crypto: Wrong. Other unresolved legs remain visible. |
+| Void / Refunded | No active pick remains. Return the stake and state the provider or event reason. | Every affected pick is Void; no pick is shown as a miss. |
+| Recalculated | One or more combo picks were voided while at least one valid pick remains. Recalculate multiplier and potential/final return from the remaining picks. | Voided picks remain labelled Void; remaining picks retain Hit, Miss, or Pending. |
+
+Customer-facing cards may use the compact pill `Win` while the lifecycle control and documentation use `won`. That copy difference does not change the state meaning.
+
+## Shared anatomy and financial meaning
+
+Every non-empty implementation preserves this hierarchy where applicable:
+
+1. **My entries** heading and, when the shipping surface provides it, an accessible entry count.
+2. One card per submitted entry, ordered newest first.
+3. Entry identity: market/pick name for a single, pick count for a sports or Mention combo, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto.
+4. Entry-level lifecycle, multiplier, stake, and potential or settled return.
+5. One row per pick, phrase, asset leg, or timed window, with its own observable or declared result.
+6. Optional progress, close time, placed time, bonus-credit mark, or Portfolio footnote supplied by the shipping renderer.
+
+Financial copy follows these rules:
+
+- Live and pending cards show the locked multiplier and potential return; they do not imply the amount has been won.
+- Won cards show the settled return.
+- Lost cards show the stake and a zero return where the renderer exposes return; they do not present the unused multiplier as an earned value.
+- Voided cards show the returned stake, not a `$0` win.
+- Recalculated cards show the revised multiplier and return, plus which pick was voided.
+- Whole-dollar values omit redundant `.00`; fractional values retain the precision needed to reconcile card and entry data.
+
+Missing optional data removes its label, value, and divider together. The renderer must not leave an empty placed-time row, progress rail, payout label, or status column.
+
+## Sports scenario family
+
+The sports controls cover NFL, NBA, and NHL language without inventing league-specific entry shells. Each market family must be reviewable as one entry and as part of multiple entries.
+
+| Market control | Required specimen | Live pick treatment | Resolved pick treatment |
+| --- | --- | --- | --- |
+| Moneyline / Winner | One selected team to win | `In play`; use the event score for context, not a provisional progress rail. | Hit or Miss from the official winner; Void when the event rule returns the pick. |
+| Spread / Puck line | Team plus handicap | Keep the line visible. Do not use a live rail that can imply the pick settled before the final margin. | Hit, Miss, Push/Void, or Pending from the official adjusted score. NHL uses `Puck line` where the product uses that label. |
+| Game total | Over or Under the event total | Numeric progress may show the current combined score and distance to the line. An unresolved Under remains in play until settlement. | Hit, Miss, Push/Void, or Pending. |
+| Game prop | A game- or team-level statistic such as first-period total or team total | Show a numeric rail only when that exact statistic has a reliable feed; otherwise show `In play`. | Hit, Miss, Void, or Pending against the named statistic. |
+| Player prop | Player, statistic, direction, and line | Show current value, target, and plain-language distance such as `9.5 yds to go` when available. | Hit, Miss, Void, or Pending against the official player statistic. |
+| Combo | Compatible mixture of the market families above | Every pick keeps its own result/progress. Entry remains Live unless an irreversible hit or miss makes the product rule terminal. | All hit → Won; any miss → Lost; one or more void with active picks → Recalculated; all void → Refunded. |
+
+### Required sports lifecycle combinations
+
+- Single Live, Won, Lost, and Void for every applicable market type, with unresolved/pending pick evidence retained inside Live until settlement.
+- Combo Live with every pick unresolved.
+- Combo Live with a mixed set of Hit and In play picks.
+- Combo Lost with at least one Miss and the remaining Hit/Pending facts still visible.
+- Combo Won with every non-void pick marked Hit.
+- Combo `1 pick voided` / Recalculated, with the new multiplier and return.
+- Combo fully voided / Refunded.
+- One-entry and multiple-entry panels. Multiple-entry fixtures span market types instead of repeating the same pick shape.
+
+A sports event-page entry panel has no pregame documentation variant. Before play, the actionable slip owns the event rail; pregame submitted history belongs in Portfolio. Once the event starts or new picks close, the desktop rail may show entries and the mobile surface may expose **My entries** when at least one submitted entry exists.
+
+## Mentions scenario family
+
+Mention selection language and phrase-result language are intentionally different:
+
+- The customer predicts **Yes** or **No**.
+- The transcript fact is **Mentioned** or **Not mentioned**.
+- The entry result derived from that comparison is **Won** or **Lost**.
+
+| Composition control | Required fixtures | Live/closed treatment | Resolved treatment |
+| --- | --- | --- | --- |
+| Single term · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs, otherwise `In play`. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
+| Single term · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed: `Under review`. | Not mentioned → Won; Mentioned → Lost. |
+| Multi-term combo | Two or more phrases with a deterministic Yes/No mix | Each phrase independently shows `Mentioned`, `In play`, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
+
+The required Mention lifecycle is:
+
+- **Live:** entry-level Live; each phrase says `Mentioned` or `In play`.
+- **Closed:** entry-level Pending; every unresolved phrase says `Under review`. Nothing is called won or lost before the declared result.
+- **Resolved won:** entry-level Won and every phrase shows the declared `Mentioned`/`Not mentioned` fact.
+- **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.
+- **Void/refund:** provider or event invalidation returns the stake and never reports `Not mentioned` as a substitute for a void.
+
+The scheduled call keeps the actionable slip in the rail. Submitted entries and call-specific chat replace it once the call is Live, Closed, or Resolved. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel while preserving the event chat.
+
+## Crypto scenario family
+
+Crypto entries group predictions by timed window. The composition matrix is complete only when all four shapes are independently reviewable:
+
+| Composition control | Required grouping | Direction coverage | Identity |
+| --- | --- | --- | --- |
+| Single asset · single window | One BTC, ETH, or SOL leg under one window | At least one Up and one Down fixture across the state set | Asset symbol |
+| Single asset · multiple windows | The same asset in two or more close windows | Include an Up/Down mix so direction replacement and resolution are visible | Asset symbol |
+| All 3 assets · single window | BTC + ETH + SOL grouped beneath one close time | Include both Up and Down legs | `Multi combo` |
+| All 3 assets · multiple windows | BTC + ETH + SOL repeated across two or more close windows | Include mixed directions and partially resolved windows | `Multi combo` |
+
+A submitted window contains either one asset or the complete BTC + ETH + SOL set. A partial two-of-three asset window is invalid at slip validation and therefore must not appear as a valid My entries fixture; document the invalid draft in the Slip scenarios rather than fabricating a submitted entry.
+
+Crypto uses window and leg states together:
+
+| Window/leg state | Required presentation |
+| --- | --- |
+| Upcoming | Empty status ring, asset-and-direction chips, and the original window label. |
+| Live | Live indicator beside the active window label; the entry remains in play. |
+| Settling | `Settling` at the affected window and `Settling…` at entry level when resolution is pending. |
+| Correct | Resolved window uses the positive mark when every leg in that window is correct. |
+| Wrong | Wrong leg remains identifiable; the resolved window uses the negative mark and the entry may become Lost even while later windows remain unresolved. |
+| Void | Preserve the window and affected asset identity, state why it was voided, and return or recalculate according to whether valid legs remain. |
+
+Required entry-level Crypto cases are In play, Settling, Early loss, Data gap, Won, Lost, plus Void/Refunded and recalculated mixed-void where supported by product settlement. All-correct resolves Won. **Early loss** proves that one confirmed Wrong leg can make the all-picks-must-win entry Lost while later Upcoming, Live, or Settling windows remain visible. **Data gap** preserves the card, window identity, last confirmed facts, and unresolved treatment when resolution data is absent; it must not infer a loss. No unresolved entry is labelled Lost merely because a feed is delayed.
+
+## None, one entry, multiple entries, omitted, and empty
+
+The count control must independently exercise **None**, **1 entry**, and **Multiple entries** for every family. Counts describe submitted entry cards, not picks, phrases, assets, or Crypto windows. `none` is a behavior audit: it follows the omission/empty rules below rather than fabricating a zero-entry card.
+
+| Surface | No submitted entries | One or multiple submitted entries |
+| --- | --- | --- |
+| Sports desktop | Omit the My entries panel. The appropriate slip, chat, sign-in, or event content keeps the rail. | Render `SportsEntriesPanel` in the event rail. |
+| Sports mobile | Omit the My entries tab for an authenticated customer. A post-start signed-out recovery tab may remain as a separate auth contract. | Show the My entries tab and one full-width card per entry; selecting it displays inline tab content. |
+| Mentions desktop | Omit `MentionEntriesPanel`; keep call-specific chat. | Render the entries panel above the same chat in the event rail. |
+| Mentions mobile | Omit empty entry content; keep the call activity/chat flow available. | Render the same entry cards and facts inside the mobile activity flow; do not invent a My entries tab for Mentions. |
+| Crypto desktop | Omit the My entries panel from the co-movement row. | Render `EntriesList` with its title/count treatment beside the co-movement card. |
+| Crypto mobile | Keep the persistent My entries tab. Its shipping empty state reads `No entries yet`, explains that a placed entry will appear there, and offers `Make an entry`. | Render `EntriesList` with `bare` presentation and one full-width `LiveEntryCard` per entry. |
+
+An omitted state is not a blank white-space reservation. An empty state is a deliberate rendered recovery surface. Documentation must demonstrate the Crypto mobile empty state and explain the omission rules for the other cases without fabricating generic empty cards.
+
+## Responsive presentation
+
+### Desktop · 1440px
+
+- My entries is embedded in the current Sports/Mention rail or Crypto lower panel; it does not cover the page.
+- The list scrolls inside its allocated region when necessary and preserves card width, readable multipliers, and visible status copy.
+- Sports and Mentions may stack event chat beneath the entries list. The entry list must not absorb chat semantics or controls.
+- Multiple entries remain individual cards; they are not merged into one large entry detail.
+
+### Responsive · 768px
+
+- Exercise the actual intermediate breakpoint. Do not scale a desktop screenshot and do not force a phone-only bottom sheet.
+- Controls wrap without page-level horizontal overflow. Entry cards may stack with surrounding event content while retaining the same data and status language.
+- Long player names, phrase labels, directions, multipliers, and payout values wrap or truncate according to the shipping renderer without hiding the result.
+
+### Mobile · 390px
+
+- Sports and Crypto render My entries as a normal tab panel with full-width cards and page/tab scrolling. Mentions renders the same cards in its mobile activity flow.
+- The mobile entry surface is **not** a dialog, drawer, launcher, modal, or bottom sheet; it has no scrim, drag handle, focus trap, or dismiss action.
+- Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions neither invents a tab nor removes the surrounding activity/chat when entries are absent.
+- Entry facts, ordering, lifecycle, stake, multiplier, and return remain identical to desktop. Presentation changes, settlement meaning does not.
+- Respect the 16px page gutter and safe-area bottom padding. No card, progress rail, or amount may create horizontal page overflow.
+
+## Accessibility and motion
+
+- The region is a labelled `<section>` with the accessible name **My entries**; the visible heading supplies that name where possible.
+- Sports and Crypto mobile tab controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Mentions entry cards remain a labelled region in the existing activity flow and do not claim tab semantics.
+- Each entry is a semantic article. Do not add `role="button"` unless the entire card performs an action. Crypto cards that open Share support Enter and Space and show a visible focus indicator.
+- Entry status and pick status use visible text in addition to color, check, X, ring, or live-dot icons. Decorative duplicate icons and asset artwork have empty alternative text.
+- Numeric progress exposes current value, target, unit, and state in one concise accessible name. Continuous feed ticks are not individually announced.
+- Announce meaningful transitions—entry moved to Settling, Early loss, Data gap, Won, Lost, Void, or Recalculated; pick moved to Hit, Miss, Correct, Wrong, or Mentioned—through one polite, debounced live region. A correction or result change that requires immediate attention may use an alert.
+- Announcements include the affected entry/pick identity and changed financial result where applicable. They never announce only `green`, `red`, `check`, or `X`.
+- Changing a documentation control moves neither product focus nor scroll unexpectedly. In product, switching the Sports/Crypto My entries tab follows the shared tab focus pattern; the Mention activity flow retains its normal reading order. Updates never steal focus from the customer.
+- Reduced-motion mode removes pulse, number-slide, live-dot, and progress-transition animation while preserving the final value and status.
+- Newest-first visual order matches DOM and reading order. Multiple-entry lists remain navigable without nested focus traps.
+
+## Review controls and URL contract
+
+- `?phase=0&section=entries` opens the shared section from Universal foundations.
+- `entriesViewport=both|desktop|mobile` selects the comparison shell. `both` is the default and places the desktop rail beside the domain-appropriate mobile presentation; `desktop` and `mobile` isolate one presentation. Responsive QA still renders the route at 768px rather than inventing an `entriesViewport=responsive` value.
+- `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` selects the sports market shape.
+- `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
+- `entriesSportsCount=none|single|multiple` selects omitted, one-entry, or multiple-entry Sports behavior.
+- `entriesMentionsType=single-yes|single-no|combo` selects the Mention composition.
+- `entriesMentionsState=live|pending|won|lost` selects Live, Closed/Under review, Won, or Lost behavior.
+- `entriesMentionsCount=none|single|multiple` selects omitted, one-entry, or multiple-entry Mention behavior.
+- `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` selects asset count first and window count second.
+- `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` selects the Crypto lifecycle/result or recovery case. `early-loss` is offered only for a multiple-window composition because its purpose is to prove that a later window stays visible after an earlier confirmed Wrong leg; a copied single-window/early-loss combination normalizes to `lost`.
+- `entriesCryptoCount=none|single|multiple` selects the desktop omission/mobile empty state, one entry, or multiple entries.
+- Copied review links preserve every family control so a particular market, entry result, pick result, count, and viewport can be reopened without manual setup.
+- Invalid combinations are removed or normalized instead of rendering misleading states. Examples: a single sports pick cannot be `Recalculated`; a resolved Mention cannot contain `In play`; a Crypto Won entry cannot contain a Wrong leg.
+
+`SharedEntriesScenarioDocumentation` owns the route-level matrix. `SportsEntriesScenarioSpecimen`, `MentionsEntriesScenarioSpecimen`, and `CryptoEntriesScenarioSpecimen` supply the deterministic family fixtures; `EntriesScenarioPair` supplies the desktop/mobile comparison shell. The exact query keys are also indexed in [Route and state matrix](./route-state-matrix.md). Adding or renaming a control requires updating that matrix, the rendered page, copied-link behavior, and this contract together.
+
+## Acceptance checklist
+
+- Sports visibly covers moneyline/winner, spread/puck line, game total, game prop, player prop, and combo entries.
+- Crypto visibly covers single asset/single window, single asset/multiple windows, all three assets/single window, and all three assets/multiple windows, with both Up and Down legs represented.
+- Mentions visibly covers single-term Yes, single-term No, and multi-term Yes/No combos.
+- Every family distinguishes its applicable entry-level Live/In play, Pending/Settling, Early loss/Data gap, Won/Lost, and Void/Recalculated meaning from pick-level result facts.
+- Combo review includes all-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and settlement-pending cases where the domain supports them.
+- Every family is reviewable with none, one, and multiple submitted entries, using omission or the intentional Crypto mobile empty state as specified.
+- Omitted states and the Crypto mobile empty state follow the table above.
+- Desktop uses the embedded rail/panel; mobile uses Sports/Crypto My entries tab content or the Mention activity flow and never the Portfolio bottom sheet.
+- Desktop, 768px responsive, and 390px mobile use the shipping renderers and the same deterministic data.
+- Status, multiplier, stake, potential/final return, and pick outcomes reconcile within every card and across viewports.
+- Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
+- The rendered scenario matrix, copied URL state, visual baselines, and this written contract are updated together whenever a new entry market or lifecycle state is added.
