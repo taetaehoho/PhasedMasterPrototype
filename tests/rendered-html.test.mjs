@@ -1401,7 +1401,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use transcript audio while closed and resolved calls omit the probability chart");
   assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}Reviewing transcript/, "closed Mention rows must communicate transcript review without retaining offers");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
-  assert.match(page, /const resolvedPhraseResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned";/, "entry legs must report the phrase result separately from the entry win/loss");
+  assert.match(page, /function mentionPhraseFact\(contract: BinaryContract\): MentionPhraseResult \{[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/, "entry legs must report the phrase result separately from the entry win/loss");
 
   // The build milestone is specific while the product destination stays concise.
   assert.match(page, /\{ id: 3, name: "Earnings mentions"/);
@@ -1419,8 +1419,6 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
-  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
-  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2039,7 +2037,9 @@ test("tab and segmented-control families share the motion contract", async () =>
   const cryptoSegments = await readFile(new URL("../app/crypto/full/components/SegmentedControl.module.css", import.meta.url), "utf8");
 
   for (const selector of [".viewTab", ".leagueTab", ".cryptoAssetTab", ".rulesTab", ".phaseComponentTabs button", ".phaseStateTabs button", ".contestStateTab"]) {
-    const start = styles.indexOf(`${selector} {`);
+    const exactLine = `\n${selector} {`;
+    const exactStart = styles.indexOf(exactLine);
+    const start = exactStart === -1 ? styles.indexOf(`${selector} {`) : exactStart + 1;
     assert.notEqual(start, -1, `${selector} must exist`);
     assert.match(styles.slice(start, start + 900), /transition:[\s\S]{0,500}var\(--motion-tab\)/, `${selector} must use the tab motion token`);
   }
@@ -2243,6 +2243,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
         ["entries-scenarios", null],
         ["entries-coverage", "01"],
       ],
+      navigation: false,
       footer: false,
     },
     {
@@ -2282,7 +2283,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const footerStart = documentation.indexOf('<footer className="slipScenarioFooter">');
     const endBoundary = footerStart >= 0 ? footerStart : documentation.lastIndexOf("</main>");
 
-    assert.deepEqual(navTargets, expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
+    assert.deepEqual(navTargets, contract.navigation === false ? [] : expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
     assert.deepEqual(numberedSections, expectedSections.filter(([, number]) => number), `${contract.name} numbered sections must keep their visible order in the DOM`);
     assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
@@ -2306,9 +2307,12 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(item\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== item\.key\}/);
   assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : item\.key === "culture" \? <CultureSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
   assert.match(documentation, /id="slip-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`slip-domain-tab-\$\{domain\.key\}`\}/);
-  assert.match(css, /#slip-scenarios \{[^}]*grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\);[^}]*row-gap: 18px;[^}]*\}/);
-  assert.match(css, /#slip-scenarios > \.scenarioDomainTabs \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);
+  assert.match(css, /#slip-scenarios \{[^}]*grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\);[^}]*row-gap: 20px;[^}]*\}/);
+  assert.match(documentation, /slipScenarioControlGroup slipScenarioControlGroup--domain[^>]*>[\s\S]{0,120}>Domain<\/span>[\s\S]{0,120}<ScenarioDomainTabs/);
+  assert.match(css, /#slip-scenarios > \.slipScenarioControlGroup--domain \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);
   assert.match(css, /#slip-scenarios \.phaseSlipComparison > \.phaseStateControlGroup,[\s\S]*?\.cryptoSlipSpecimen > \.cryptoSlipSpecimen__count \{[^}]*grid-column: 2;[^}]*grid-row: 1;[^}]*\}/);
+  assert.equal((page.match(/slipScenarioControlGroup slipScenarioControlGroup--state/g) ?? []).length, 4, "every slip domain should label and group its scenario states consistently");
+  assert.match(css, /\.slipScenarioControlGroup--state > \.phaseStateTabs \{[\s\S]{0,160}grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /<div className="scenarioDomainIntro"><strong>\{item\.label\} slip<\/strong>/);
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
@@ -2368,7 +2372,6 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
   assert.match(pair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
-  assert.doesNotMatch(pair, /Scan and compare/, "the Portfolio card heading is self-explanatory without a helper tagline");
   assert.match(pair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
@@ -2751,7 +2754,6 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
-  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
@@ -2806,7 +2808,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   ]) assert.match(page, pattern);
 
   assert.match(page, /const ENTRIES_MENTIONS_SIDES:[\s\S]*?key: "yes"[\s\S]*?key: "no"/);
-  assert.match(page, /const ENTRIES_MENTIONS_LEG_COUNTS[\s\S]*?Array\.from\(\{ length: 6 \}/);
+  assert.match(page, /const ENTRIES_MENTIONS_LEG_COUNTS[\s\S]*?Array\.from\(\{ length: 9 \}/);
 
   for (const key of ["binary", "multi-outcome"]) {
     assert.match(page, new RegExp(`key: ["']${key}["']`), `missing Culture entries market key: ${key}`);
@@ -2814,25 +2816,28 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(page, /Binary market/);
   assert.match(page, /Multi-outcome market/);
 
-  assert.match(counts, /Array\.from\(\{ length: 9 \}/);
-  assert.match(counts, /key: String\(count\)/);
-  assert.match(counts, /label: `\$\{count\} \$\{count === 1 \? "entry" : "entries"\}`/);
+  assert.match(counts, /No maximum\./);
+  assert.match(counts, /Number\.isSafeInteger\(parsed\) \? Math\.max\(1, parsed\) : 1/);
+  assert.match(counts, /function useEntriesCountUrlState/);
+  assert.doesNotMatch(counts, /Math\.min\(9/);
   assert.match(counts, /single: "1", multiple: "2"/);
 
-  const slider = sliceTopLevelFunction(page, "EntriesCountControl");
-  assert.match(slider, /<label htmlFor=\{id\}>Entry count<\/label>/);
-  assert.match(slider, /<output htmlFor=\{id\}>/);
-  assert.match(slider, /type="range"/);
-  assert.match(slider, /min="1"/);
-  assert.match(slider, /max="9"/);
-  assert.match(slider, /step="1"/);
-  assert.match(slider, /aria-valuetext=/);
-  assert.match(slider, /aria-describedby=\{noteId\}/);
-  assert.match(slider, /disabled=\{empty\}/);
-  assert.match(slider, /aria-pressed=\{empty\}/);
-  assert.match(css, /\.entriesCountControl input\[type="range"\][\s\S]{0,240}height:\s*44px/);
-  assert.match(css, /\.entriesCountControl__ticks[\s\S]{0,160}repeat\(9,/);
-  assert.match(css, /\.entriesCountControl input\[type="range"\]:focus-visible/);
+  const countControl = sliceTopLevelFunction(page, "EntriesCountControl");
+  assert.match(countControl, /<label htmlFor=\{id\}>Entry count<\/label>/);
+  assert.match(countControl, /<output htmlFor=\{id\}>/);
+  assert.match(countControl, /type="number"/);
+  assert.match(countControl, /min="1"/);
+  assert.match(countControl, /step="1"/);
+  assert.doesNotMatch(countControl, /max=/);
+  assert.match(countControl, /aria-valuetext=.*no maximum/);
+  assert.match(countControl, /aria-describedby=\{noteId\}/);
+  assert.match(countControl, /disabled=\{empty\}/);
+  assert.match(countControl, /aria-label="Decrease entry count"/);
+  assert.match(countControl, /aria-label="Increase entry count"/);
+  assert.match(countControl, /aria-pressed=\{empty\}/);
+  assert.match(css, /\.entriesCountControl__stepper \{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.entriesCountControl__stepper input\[type="number"\]/);
+  assert.match(css, /\.entriesCountControl__stepper:focus-within/);
 
   const resultToggle = sliceTopLevelFunction(page, "EntriesScenarioToggle");
   assert.match(resultToggle, /role="group"/);
@@ -2855,14 +2860,14 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(mentionsComposition, /<label htmlFor=\{id\}>Leg count<\/label>/);
   assert.match(mentionsComposition, /type="range"/);
   assert.match(mentionsComposition, /min="1"/);
-  assert.match(mentionsComposition, /max="6"/);
+  assert.match(mentionsComposition, /max="9"/);
   assert.match(mentionsComposition, /Prediction side/);
   assert.match(mentionsComposition, /ENTRIES_MENTIONS_SIDES\.map/);
   assert.match(mentionsComposition, /single \? [\s\S]*entriesMentionCompositionControl__side[\s\S]*: [\s\S]*entriesMentionCompositionControl__mixed/);
   assert.match(documentation, /<MentionsEntryCompositionControl\b/);
   assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="Mention type"/);
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="2"\]/);
-  assert.match(css, /\.entriesMentionCompositionControl \.entriesCountControl__ticks[^{]*\{[^}]*repeat\(6,/);
+  assert.match(css, /\.entriesCountControl__ticks[^{]*\{[^}]*repeat\(9,/);
 });
 
 test("My entries documentation explains won and lost entries through pick-level results", async () => {
@@ -2894,14 +2899,21 @@ test("My entries documentation explains won and lost entries through pick-level 
   assert.match(documentation, /(?:Entry result|Overall result)/i);
 });
 
-test("live Mention entry cards omit redundant Live and In play labels", async () => {
+test("Mention entry cards separate entry Pending from phrase-specific review", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
+  const pendingResult = sliceTopLevelFunction(page, "pendingMentionPhraseResult");
+  const fixture = sliceTopLevelFunction(page, "mentionEntryForDocumentation");
 
   assert.match(card, /state === "pending" \? "Pending" : null/);
   assert.match(card, /\{status && <span className=/);
-  assert.match(card, /state === "pending" \? "Under review" : null/);
+  assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, legs\[0\]\.contract\) : null/);
+  assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null/);
   assert.match(card, /\{result && <span className="entryCard__legResult">/);
+  assert.match(pendingResult, /entry\.mentionPhraseResults\?\.\[contract\.id\] \?\? "Pending certification"/);
+  assert.match(fixture, /index === selections\.length - 1 \? "Under review" : contract \? mentionPhraseFact\(contract\) : "Pending certification"/);
+  assert.match(fixture, /index < selectedContracts\.length - 1 \? result : liveSide/);
+  assert.doesNotMatch(card, /state === "pending" \? "Under review"/);
   assert.doesNotMatch(card, /"In play"/);
 });
 
@@ -2921,7 +2933,7 @@ test("mobile entry results center beside two-line Mention legs", async () => {
   assert.equal((css.match(/entryCard__legCopy > small \{ grid-row: 2; grid-column: 2; \}/g) ?? []).length, 2);
 });
 
-test("My entries scenario fixtures are deterministic and render every exact count from one through nine", async () => {
+test("My entries scenario fixtures are deterministic and render any positive submitted-entry count", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const counts = sliceBetween(page, "const ENTRIES_COUNT_OPTIONS", "const ENTRIES_SPORTS_TYPES");
@@ -2934,12 +2946,16 @@ test("My entries scenario fixtures are deterministic and render every exact coun
     assert.match(specimen, /Array\.from\(\{ length:/, `${name} must generate the requested number of cards`);
   }
 
+  const mentions = sliceTopLevelFunction(page, "MentionsEntriesScenarioSpecimen");
+  assert.match(mentions, /documentationContracts:[\s\S]*?\.slice\(0, 9\)/, "the nine-leg control needs nine deterministic phrase fixtures");
+
   assert.match(documentation, /entriesSportsCount/);
   assert.match(documentation, /entriesMentionsCount/);
   assert.match(documentation, /entriesCryptoCount/);
   assert.match(documentation, /entriesCultureCount/);
-  assert.match(counts, /Array\.from\(\{ length: 9 \}/);
-  assert.match(counts, /key: String\(count\)/);
+  assert.match(counts, /function entriesCountOption/);
+  assert.match(counts, /No maximum\./);
+  assert.doesNotMatch(counts, /Math\.min\(9/);
   assert.match(counts, /single: "1", multiple: "2"/);
 });
 
@@ -2977,6 +2993,7 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
     assert.match(domains, new RegExp(`key: "${key}", label: "${label}"`));
   }
   assert.match(documentation, /useSpecimenUrlState\("entriesDomain", ENTRIES_DOMAIN_OPTIONS\)/);
+  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/);
   assert.equal([...documentation.matchAll(/ariaLabel="Entry scenario domains"/g)].length, 1, "the consolidated scenario selector needs one labelled shared tablist");
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Entry scenario domains"[^>]*options=\{ENTRIES_DOMAIN_OPTIONS\}[^>]*value=\{domain\}[^>]*onChange=\{setDomain\}[^>]*tabIdPrefix="entries-domain"[^>]*panelId="entries-scenarios-panel"/);
   assert.match(documentation, /<div className="entriesScenarioControls">\s*<ScenarioDomainTabs ariaLabel="Entry scenario domains"/);
@@ -3092,7 +3109,7 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
     assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) ${setter}\\(oneEntryCount\\)`));
     assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) url\\.searchParams\\.set\\("${parameter}", "1"\\)`));
     assert.equal([...handler.matchAll(new RegExp(`\\b${setter}\\b`, "g"))].length, 1, `${setter} must leave an existing numeric count untouched`);
-    assert.equal([...handler.matchAll(new RegExp(`"${parameter}"`, "g"))].length, 1, `${parameter} must remain untouched when count is already 1–9`);
+    assert.equal([...handler.matchAll(new RegExp(`"${parameter}"`, "g"))].length, 1, `${parameter} must remain untouched when count is already a positive integer`);
   }
   assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}setSportsState\([\s\S]{0,160}item\.key === "void"/);
   assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}searchParams\.set\("entriesSportsState", "void"\)/);

@@ -771,12 +771,18 @@ type TradeSelection = {
   side: TradeSide;
 };
 
+type MentionPhraseResult = "Mentioned" | "Not mentioned" | "Under review" | "Pending certification";
+
 type MarketEntry = {
   id: string;
   marketId: string;
   category: "Mention" | "More";
   selections: TradeSelection[];
   stake: number;
+  /* Closed calls can retain verified phrase facts while one phrase remains
+     ambiguous. An omitted map means the whole transcript/source is awaiting
+     certification, not that every individual phrase was independently unclear. */
+  mentionPhraseResults?: Partial<Record<string, MentionPhraseResult>>;
 };
 
 /** Seeded entries for the demo controls. Reviewing the live entry rail should
@@ -8323,7 +8329,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -8676,6 +8682,14 @@ function mentionSettledSide(contract: BinaryContract): TradeSide {
   return MENTION_SETTLED_FIXTURES[contract.id] ?? "yes";
 }
 
+function mentionPhraseFact(contract: BinaryContract): MentionPhraseResult {
+  return mentionSettledSide(contract) === "yes" ? "Mentioned" : "Not mentioned";
+}
+
+function pendingMentionPhraseResult(entry: MarketEntry, contract: BinaryContract): MentionPhraseResult {
+  return entry.mentionPhraseResults?.[contract.id] ?? "Pending certification";
+}
+
 function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
@@ -8690,7 +8704,7 @@ function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entr
   const won = settled && legs.every(({ contract, selection }) => selection.side === mentionSettledSide(contract));
   const payout = settled ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
   const status = settled ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : null;
-  const singleResult = legs.length === 1 ? settled ? (mentionSettledSide(legs[0].contract) === "yes" ? "Mentioned" : "Not mentioned") : state === "pending" ? "Under review" : null : null;
+  const singleResult = legs.length === 1 ? settled ? mentionPhraseFact(legs[0].contract) : state === "pending" ? pendingMentionPhraseResult(entry, legs[0].contract) : null : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
@@ -8698,8 +8712,7 @@ function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entr
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
-        const resolvedPhraseResult = mentionSettledSide(contract) === "yes" ? "Mentioned" : "Not mentioned";
-        const result = settled ? resolvedPhraseResult : state === "pending" ? "Under review" : null;
+        const result = settled ? mentionPhraseFact(contract) : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null;
         return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span>{result && <span className="entryCard__legResult">{result}</span>}</div>;
       })}</div>}
     </article>
@@ -10936,8 +10949,11 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePrev
   if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
     <div className="phaseSlipComparison">
-      <div className="phaseStateTabs" role="tablist" aria-label="Slip state">
-        {SLIP_SPECIMEN_STATES.map((state) => <button key={state.id} type="button" role="tab" aria-selected={specimenState === state.id} onClick={() => chooseState(state.id)}>{state.label}</button>)}
+      <div className="slipScenarioControlGroup slipScenarioControlGroup--state">
+        <span className="phaseStateControlGroup__label">Scenario state</span>
+        <div className="phaseStateTabs" role="tablist" aria-label="Slip state">
+          {SLIP_SPECIMEN_STATES.map((state) => <button key={state.id} type="button" role="tab" aria-selected={specimenState === state.id} onClick={() => chooseState(state.id)}>{state.label}</button>)}
+        </div>
       </div>
       <div className="phaseStateControlGroup">
         <span className="phaseStateControlGroup__label">Leg count</span>
@@ -11174,14 +11190,7 @@ const ENTRIES_VIEWPORT_OPTIONS: EntriesDocumentationOption[] = [
 ];
 
 const ENTRIES_COUNT_OPTIONS: EntriesDocumentationOption[] = [
-  ...Array.from({ length: 9 }, (_, index) => {
-    const count = index + 1;
-    return {
-      key: String(count),
-      label: `${count} ${count === 1 ? "entry" : "entries"}`,
-      note: `${count} submitted ${count === 1 ? "entry" : "entries"} in the event context.`,
-    };
-  }),
+  { key: "1", label: "1 entry", note: "No maximum." },
   { key: "none", label: "No entries", note: "Documents whether the product omits the destination or renders a deliberate empty state." },
 ];
 
@@ -11190,7 +11199,34 @@ const ENTRIES_SPORTS_COUNT_URL_ALIASES: Record<string, string> = { ...ENTRIES_CO
 
 function entriesCountNumber(count: string) {
   const parsed = Number.parseInt(count, 10);
-  return Number.isInteger(parsed) ? Math.min(9, Math.max(1, parsed)) : 1;
+  return Number.isSafeInteger(parsed) ? Math.max(1, parsed) : 1;
+}
+
+function entriesCountOption(count: string): EntriesDocumentationOption {
+  if (count === "none") return ENTRIES_COUNT_OPTIONS[1];
+  const value = entriesCountNumber(count);
+  return {
+    key: String(value),
+    label: `${value} ${value === 1 ? "entry" : "entries"}`,
+    note: "No maximum.",
+  };
+}
+
+function useEntriesCountUrlState(param: string, aliases: Record<string, string> = {}) {
+  const [state, setState] = useState<EntriesDocumentationOption>(() => {
+    if (typeof window === "undefined") return ENTRIES_COUNT_OPTIONS[0];
+    const rawRequested = new URLSearchParams(window.location.search).get(param);
+    const requested = rawRequested ? aliases[rawRequested] ?? rawRequested : "1";
+    return entriesCountOption(requested);
+  });
+  const select = (next: EntriesDocumentationOption) => {
+    setState(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(param, next.key);
+    window.history.replaceState({}, "", url.toString());
+  };
+  return [state, select] as const;
 }
 
 const ENTRIES_SPORTS_TYPES: EntriesDocumentationOption[] = [
@@ -11216,7 +11252,7 @@ const ENTRIES_MENTIONS_SIDES: EntriesDocumentationOption[] = [
   { key: "no", label: "No", note: "Predict that the selected phrase will not be mentioned." },
 ];
 
-const ENTRIES_MENTIONS_LEG_COUNTS: EntriesDocumentationOption[] = Array.from({ length: 6 }, (_, index) => {
+const ENTRIES_MENTIONS_LEG_COUNTS: EntriesDocumentationOption[] = Array.from({ length: 9 }, (_, index) => {
   const count = index + 1;
   return {
     key: String(count),
@@ -11229,12 +11265,12 @@ const ENTRIES_MENTIONS_LEG_COUNTS: EntriesDocumentationOption[] = Array.from({ l
 
 function entriesMentionLegNumber(value: string) {
   const parsed = Number.parseInt(value, 10);
-  return Number.isInteger(parsed) ? Math.min(6, Math.max(1, parsed)) : 1;
+  return Number.isInteger(parsed) ? Math.min(9, Math.max(1, parsed)) : 1;
 }
 
 const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
   { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
-  { key: "pending", label: "Closed · under review", controlLabel: "Under review", note: "The call ended, but the transcript has not been certified; no entry is called won or lost." },
+  { key: "pending", label: "Closed · results pending", controlLabel: "Pending", note: "The call ended. Clear phrase facts remain visible; one ambiguous phrase is Under review, so the entry stays Pending." },
   { key: "won", label: "Won · prediction matched", controlLabel: "Won", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one Yes/No prediction differs from the phrase's factual result." },
 ];
@@ -11274,9 +11310,9 @@ const ENTRIES_COVERAGE_MATRIX = [
   { domain: "Sports", domainKey: "sports", market: "Game prop", type: "game-prop", target: "entries-scenarios", evidence: "Event metric when measurable", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
   { domain: "Sports", domainKey: "sports", market: "Player prop", type: "player-prop", target: "entries-scenarios", evidence: "Player-stat progress rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
   { domain: "Sports", domainKey: "sports", market: "Multi-pick combo", type: "combo", target: "entries-scenarios", evidence: "Per-pick marks and rails", results: "All hit · Mixed hit/miss · Partial/full void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Mentions", domainKey: "mentions", market: "Single term · Yes", type: "single-yes", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
-  { domain: "Mentions", domainKey: "mentions", market: "Single term · No", type: "single-no", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
-  { domain: "Mentions", domainKey: "mentions", market: "Multi-term combo", type: "combo", target: "entries-scenarios", evidence: "One factual result per phrase", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", domainKey: "mentions", market: "Single term · Yes", type: "single-yes", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Pending/Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", domainKey: "mentions", market: "Single term · No", type: "single-no", target: "entries-scenarios", evidence: "Mentioned / Not mentioned fact", results: "In play · Pending/Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", domainKey: "mentions", market: "Multi-term combo", type: "combo", target: "entries-scenarios", evidence: "Known facts plus phrase-specific review", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
   { domain: "Crypto", domainKey: "crypto", market: "Single asset · 1 window", type: "single-single", target: "entries-scenarios", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
   { domain: "Crypto", domainKey: "crypto", market: "Single asset · Multiple windows", type: "single-multiple", target: "entries-scenarios", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
   { domain: "Crypto", domainKey: "crypto", market: "BTC + ETH + SOL · 1 window", type: "multi-single", target: "entries-scenarios", evidence: "Per-asset direction inside each window", results: "All correct · Mixed correct/wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
@@ -11313,7 +11349,7 @@ function MentionsEntryCompositionControl({ id, side, legCount, onSideChange, onL
   return <div className="entriesScenarioControl entriesCountControl entriesMentionCompositionControl">
     <div className="entriesCountControl__head"><label htmlFor={id}>Leg count</label><output htmlFor={id}>{count} {count === 1 ? "leg" : "legs"}</output></div>
     <div className="entriesCountControl__range">
-      <input id={id} type="range" min="1" max="6" step="1" value={count} aria-valuetext={`${count} ${count === 1 ? "leg" : "legs"}`} aria-describedby={noteId} onChange={(event) => selectLegCount(Number(event.target.value))} />
+      <input id={id} type="range" min="1" max="9" step="1" value={count} aria-valuetext={`${count} ${count === 1 ? "leg" : "legs"}`} aria-describedby={noteId} onChange={(event) => selectLegCount(Number(event.target.value))} />
       <div className="entriesCountControl__ticks" aria-hidden="true">{ENTRIES_MENTIONS_LEG_COUNTS.map((item) => <span key={item.key}>{item.key}</span>)}</div>
     </div>
     {single ? <div className="entriesMentionCompositionControl__side">
@@ -11331,19 +11367,17 @@ function EntriesCountControl({ id, value, onChange }: { id: string; value: Entri
   const count = entriesCountNumber(value.key);
   const noteId = `${id}-note`;
   const selectCount = (nextCount: number) => {
-    const next = ENTRIES_COUNT_OPTIONS.find((item) => item.key === String(nextCount));
-    if (next) onChange(next);
+    if (Number.isSafeInteger(nextCount) && nextCount >= 1) onChange(entriesCountOption(String(nextCount)));
   };
   const toggleEmpty = () => {
-    const nextKey = empty ? "1" : "none";
-    const next = ENTRIES_COUNT_OPTIONS.find((item) => item.key === nextKey);
-    if (next) onChange(next);
+    onChange(empty ? ENTRIES_COUNT_OPTIONS[0] : ENTRIES_COUNT_OPTIONS[1]);
   };
   return <div className={`entriesScenarioControl entriesCountControl${empty ? " entriesCountControl--empty" : ""}`}>
     <div className="entriesCountControl__head"><label htmlFor={id}>Entry count</label><output htmlFor={id}>{empty ? "No entries" : `${count} ${count === 1 ? "entry" : "entries"}`}</output></div>
-    <div className="entriesCountControl__range">
-      <input id={id} type="range" min="1" max="9" step="1" value={count} disabled={empty} aria-valuetext={`${count} ${count === 1 ? "entry" : "entries"}`} aria-describedby={noteId} onChange={(event) => selectCount(Number(event.target.value))} />
-      <div className="entriesCountControl__ticks" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span key={index + 1}>{index + 1}</span>)}</div>
+    <div className="entriesCountControl__stepper">
+      <button type="button" aria-label="Decrease entry count" disabled={empty || count <= 1} onClick={() => selectCount(count - 1)}>−</button>
+      <input id={id} type="number" min="1" step="1" value={count} disabled={empty} inputMode="numeric" aria-valuetext={`${count} ${count === 1 ? "entry" : "entries"}, no maximum`} aria-describedby={noteId} onChange={(event) => selectCount(Number(event.target.value))} />
+      <button type="button" aria-label="Increase entry count" disabled={empty} onClick={() => selectCount(count + 1)}>+</button>
     </div>
     <button type="button" className="entriesCountControl__emptyToggle" aria-pressed={empty} onClick={toggleEmpty}><span aria-hidden="true" />No entries</button>
     <small id={noteId}>{value.note}</small>
@@ -11411,6 +11445,7 @@ function SportsEntriesScenarioSpecimen({ type, state, count, mobile }: { type: s
 
 function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, legCount: number, state: string, id: string, offset = 0): MarketEntry {
   const settled = state === "won" || state === "lost";
+  const pending = state === "pending";
   const shouldWin = state === "won";
   const contracts = market.contracts;
   const contractWithResult = (side: TradeSide, resultMatches: boolean, start: number) => contracts.find((contract, index) => index >= start && ((mentionSettledSide(contract) === side) === resultMatches))
@@ -11426,17 +11461,31 @@ function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, leg
       const result = mentionSettledSide(contract);
       const matches = !settled || shouldWin || index < selectedContracts.length - 1;
       const liveSide: TradeSide = index % 2 === 0 ? side : side === "yes" ? "no" : "yes";
-      return { marketId: market.id, contractId: contract.id, side: settled ? (matches ? result : result === "yes" ? "no" : "yes") : liveSide };
+      const pendingSide = index < selectedContracts.length - 1 ? result : liveSide;
+      return { marketId: market.id, contractId: contract.id, side: settled ? (matches ? result : result === "yes" ? "no" : "yes") : pending ? pendingSide : liveSide };
     });
   }
-  return { id: `${market.id}-${id}`, marketId: market.id, category: "Mention", selections, stake: legCount > 1 ? 10 : 25 };
+  const mentionPhraseResults = pending
+    ? Object.fromEntries(selections.map((selection, index) => {
+      const contract = contracts.find((item) => item.id === selection.contractId);
+      const result: MentionPhraseResult = index === selections.length - 1 ? "Under review" : contract ? mentionPhraseFact(contract) : "Pending certification";
+      return [selection.contractId, result];
+    }))
+    : undefined;
+  return { id: `${market.id}-${id}`, marketId: market.id, category: "Mention", selections, stake: legCount > 1 ? 10 : 25, mentionPhraseResults };
 }
 
 function MentionsEntriesScenarioSpecimen({ side, legCount, state, count, mobile }: { side: TradeSide; legCount: number; state: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="mentions" mobile={mobile} />;
   const source = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
   const lifecycle: MarketLifecycle = state === "pending" ? "closed" : state === "won" || state === "lost" ? "resolved" : "live";
-  const market: DetailMarket = { ...source, lifecycle };
+  const documentationContracts: BinaryContract[] = [
+    ...source.contracts,
+    { id: "ddog-cloud-security", label: "Cloud security", chance: 58, yes: 1.72, no: 2.38, volume: "$6K" },
+    { id: "ddog-enterprise", label: "Enterprise", chance: 55, yes: 1.82, no: 2.22, volume: "$5K" },
+    { id: "ddog-ai-agents", label: "AI agents", chance: 52, yes: 1.92, no: 2.08, volume: "$5K" },
+  ].slice(0, 9);
+  const market: DetailMarket = { ...source, lifecycle, contracts: documentationContracts };
   const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length)));
   return <MentionEntriesPanel market={market} entries={entries} />;
 }
@@ -11529,17 +11578,17 @@ function SharedEntriesScenarioDocumentation() {
   const [viewport, setViewport] = useSpecimenUrlState("entriesViewport", ENTRIES_VIEWPORT_OPTIONS);
   const [sportsType, setSportsType] = useSpecimenUrlState("entriesSportsType", ENTRIES_SPORTS_TYPES);
   const [sportsState, setSportsState] = useSpecimenUrlState("entriesSportsState", ENTRIES_SPORTS_STATES);
-  const [sportsCount, setSportsCount] = useSpecimenUrlState("entriesSportsCount", ENTRIES_COUNT_OPTIONS, ENTRIES_SPORTS_COUNT_URL_ALIASES);
+  const [sportsCount, setSportsCount] = useEntriesCountUrlState("entriesSportsCount", ENTRIES_SPORTS_COUNT_URL_ALIASES);
   const [mentionsSide, setMentionsSide] = useSpecimenUrlState("entriesMentionsSide", ENTRIES_MENTIONS_SIDES);
   const [mentionsLegCount, setMentionsLegCount] = useSpecimenUrlState("entriesMentionsLegs", ENTRIES_MENTIONS_LEG_COUNTS);
   const [mentionsState, setMentionsState] = useSpecimenUrlState("entriesMentionsState", ENTRIES_MENTIONS_STATES);
-  const [mentionsCount, setMentionsCount] = useSpecimenUrlState("entriesMentionsCount", ENTRIES_COUNT_OPTIONS, ENTRIES_COUNT_URL_ALIASES);
+  const [mentionsCount, setMentionsCount] = useEntriesCountUrlState("entriesMentionsCount", ENTRIES_COUNT_URL_ALIASES);
   const [cryptoType, setCryptoType] = useSpecimenUrlState("entriesCryptoType", ENTRIES_CRYPTO_TYPES);
   const [cryptoState, setCryptoState] = useSpecimenUrlState("entriesCryptoState", ENTRIES_CRYPTO_STATES);
-  const [cryptoCount, setCryptoCount] = useSpecimenUrlState("entriesCryptoCount", ENTRIES_COUNT_OPTIONS, ENTRIES_COUNT_URL_ALIASES);
+  const [cryptoCount, setCryptoCount] = useEntriesCountUrlState("entriesCryptoCount", ENTRIES_COUNT_URL_ALIASES);
   const [cultureType, setCultureType] = useSpecimenUrlState("entriesCultureType", ENTRIES_CULTURE_TYPES);
   const [cultureState, setCultureState] = useSpecimenUrlState("entriesCultureState", ENTRIES_CULTURE_STATES);
-  const [cultureCount, setCultureCount] = useSpecimenUrlState("entriesCultureCount", ENTRIES_COUNT_OPTIONS, ENTRIES_COUNT_URL_ALIASES);
+  const [cultureCount, setCultureCount] = useEntriesCountUrlState("entriesCultureCount", ENTRIES_COUNT_URL_ALIASES);
   const sportsStateOptions = sportsType.key === "combo" ? ENTRIES_SPORTS_STATES : ENTRIES_SPORTS_STATES.filter((item) => item.key !== "partial");
   const shownSportsState = sportsStateOptions.find((item) => item.key === sportsState.key) ?? sportsStateOptions.find((item) => item.key === "void") ?? sportsStateOptions[0];
   const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
@@ -11605,8 +11654,7 @@ function SharedEntriesScenarioDocumentation() {
     });
   };
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1><p>The canonical event-page tracking contract for Sports, Mentions, Crypto, and Culture. Market composition, result, submitted-entry count, and responsive surface can be reviewed independently, using the same renderers that ship in context.</p></header>
-    <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-scenarios">Entry scenarios</a><a href="#entries-coverage">Coverage</a></nav>
+    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1></header>
     <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
       <div className="entriesScenarioControls">
@@ -12168,8 +12216,11 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
   if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
     <div className="phaseSlipComparison phaseMentionScenario">
-      <div className="phaseStateTabs" role="tablist" aria-label="Mention slip state">
-        {MENTION_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}
+      <div className="slipScenarioControlGroup slipScenarioControlGroup--state">
+        <span className="phaseStateControlGroup__label">Scenario state</span>
+        <div className="phaseStateTabs" role="tablist" aria-label="Mention slip state">
+          {MENTION_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}
+        </div>
       </div>
       <div className="phaseStateControlGroup">
         <span className="phaseStateControlGroup__label">Leg count</span>
@@ -12229,7 +12280,7 @@ function CultureSlipScenarioSpecimen({ initialState = "ready", initialCount = 1,
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : launcher}</div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return <div className="phaseSlipComparison phaseCultureScenario">
-    <div className="phaseStateTabs" role="tablist" aria-label="Culture slip state">{CULTURE_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}</div>
+    <div className="slipScenarioControlGroup slipScenarioControlGroup--state"><span className="phaseStateControlGroup__label">Scenario state</span><div className="phaseStateTabs" role="tablist" aria-label="Culture slip state">{CULTURE_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}</div></div>
     <div className="phaseStateControlGroup"><span className="phaseStateControlGroup__label">Leg count</span><div className="phaseStateTabs" role="tablist" aria-label="Leg count">{SLIP_PICK_COUNT_OPTIONS.filter((item) => Number(item.key) <= allSelections.length).map((item) => <button key={item.key} type="button" role="tab" aria-selected={selections.length === Number(item.key)} onClick={() => chooseCount(Number(item.key))}>{item.label}</button>)}</div></div>
     <div className="slipScenarioVariants"><section><h3>Desktop embedded panel</h3><div className="phaseActualComponent phaseActualComponent--trade-ticket">{renderSlip()}</div></section><section><h3>Mobile floating bar and bottom sheet</h3><div className="slipScenarioMobileStage">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : launcher}</div></section></div>
   </div>;
@@ -12334,11 +12385,11 @@ function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAudi
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
   </div>;
 }
@@ -12514,7 +12565,7 @@ function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount
   if (focused) return <div className="cryptoSlipSpecimen slipScenarioFocusedRenderer">{slip()}</div>;
 
   return <div className="cryptoSlipSpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Crypto slip state">{(["empty", "ready", "partial", "no-stake", "submitting", "submitted", "settling", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => { setState(item); resetWindowEdits(); }}>{item.replace("-", " ")}</button>)}</div>
+    <div className="slipScenarioControlGroup slipScenarioControlGroup--state"><span className="phaseStateControlGroup__label">Scenario state</span><div className="phaseStateTabs" role="tablist" aria-label="Crypto slip state">{(["empty", "ready", "partial", "no-stake", "submitting", "submitted", "settling", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => { setState(item); resetWindowEdits(); }}>{item.replace("-", " ")}</button>)}</div></div>
     <div className="cryptoSlipSpecimen__count"><span>Timed windows</span>{[1, 2, 3].map((count) => <button key={count} type="button" aria-pressed={windowCount === count} onClick={() => { setWindowCount(count); resetWindowEdits(); if (state === "empty" || state === "partial") setState("ready"); }}>{count}</button>)}</div>
     <div className="slipScenarioVariants">
       <section><h3>Desktop rail</h3>{slip()}</section>
@@ -13008,7 +13059,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Slip scenarios</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-funding">Funding</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a><a href="#slip-coverage">Coverage</a></nav>
       <section className="slipScenarioSection" id="slip-scenarios">
-        <ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" />
+        <div className="slipScenarioControlGroup slipScenarioControlGroup--domain"><span className="phaseStateControlGroup__label">Domain</span><ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" /></div>
         <div className="scenarioDomainPanel" id="slip-scenarios-panel" role="tabpanel" aria-labelledby={`slip-domain-tab-${domain.key}`}>
           {SLIP_DOMAIN_OPTIONS.map((item) => <div className="scenarioDomainContent" key={item.key} hidden={domain.key !== item.key}>
             {item.key === "sports" ? <SportsSlipVariantsSpecimen game={game} /> : item.key === "mentions" ? <MentionsSlipScenarioSpecimen /> : item.key === "culture" ? <CultureSlipScenarioSpecimen /> : <CryptoSlipScenarioSpecimen />}

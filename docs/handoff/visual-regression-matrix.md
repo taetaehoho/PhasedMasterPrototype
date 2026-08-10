@@ -51,7 +51,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Default `entriesViewport=both` comparison proving the desktop rail and domain-appropriate mobile tab/activity surface use identical entry data.
 - Sports moneyline, spread/puck line, total Over, total Under, game prop, player prop, and combo across Live, Won, Lost, Void, and Recalculated as applicable.
 - Sports combo all-hit, mixed hit/pending, one-miss, one-void/recalculated, and all-void/refunded evidence; one and multiple entries.
-- Mentions single Yes, single No, and combo across Live, Pending/Under review, Won, and Lost; phrase facts remain Mentioned/Not mentioned; mobile cards appear in the activity flow.
+- Mentions single Yes, single No, and combo across Live, Pending, Won, and Lost. The standard Pending combo shows clear Mentioned/Not mentioned facts plus only one Under review phrase; the call-wide failure baseline says Pending certification on every row. Mobile cards appear in the activity flow.
 - Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
 - Consolidated `#entries-scenarios` workspace with Sports, Mentions, Crypto, and Culture selected in turn; each capture shows four tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.

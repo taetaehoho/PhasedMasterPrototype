@@ -31,7 +31,7 @@ Entry-level and pick-level language must not be collapsed into one status:
 | Entry-level state | Required meaning | Pick-level evidence |
 | --- | --- | --- |
 | Live / In play / Active | At least one required result is unresolved and no terminal result has been declared. | Sports: `In play`; Mentions: `Mentioned` or `In play`; Crypto: Upcoming/Live legs; Culture: `Open`. |
-| Pending / Settling | The event, call, or window ended, but an official result is still being verified. It is not a loss. | Sports: `Pending`; Mentions: `Under review`; Crypto: `Settling`. |
+| Pending / Settling | The event, call, or window ended, but an official result is still being verified. It is not a loss. | Sports: `Pending`; Mentions: verified `Mentioned`/`Not mentioned` facts plus phrase-specific `Under review`; Crypto: `Settling`. A call-wide source failure uses `Pending certification`. |
 | Won | Every non-void prediction required by the entry is correct and the result is official. | Sports: Hit; Mentions: the selected Yes/No agrees with `Mentioned`/`Not mentioned`; Crypto: Correct; Culture: every selected side agrees with `Resolved Yes`/`Resolved No`. |
 | Lost | At least one required prediction is officially wrong under the all-picks-must-win rule. | Sports: Miss; Mentions: the selected Yes/No disagrees with the phrase fact; Crypto: Wrong; Culture: at least one selected side differs from its factual result. Other unresolved legs remain visible where the domain supports them. |
 | Void / Refunded | No active pick remains. Return the stake and state the provider or event reason. | Every affected pick is Void; no pick is shown as a miss. |
@@ -70,14 +70,14 @@ The index exposes one row for every selectable market/composition variant. Do no
 | Domain | Individually selectable rows | Destination |
 | --- | --- | --- |
 | Sports | Moneyline/Winner; Spread/Puck line; Game total · Over; Game total · Under; Game prop; Player prop; Multi-pick combo | `entriesDomain=sports#entries-scenarios` |
-| Mentions | Prediction side: Yes/No; leg count: 1–6, with 2+ derived as a multi-term combo | `entriesDomain=mentions#entries-scenarios` |
+| Mentions | Prediction side: Yes/No; leg count: 1–9, with 2+ derived as a multi-term combo | `entriesDomain=mentions#entries-scenarios` |
 | Crypto | Single asset · 1 window; Single asset · Multiple windows; BTC + ETH + SOL · 1 window; BTC + ETH + SOL · Multiple windows | `entriesDomain=crypto#entries-scenarios` |
 | Culture | Binary market; Multi-outcome market | `entriesDomain=culture#entries-scenarios` |
 
 Activating a row must perform one coordinated navigation:
 
-1. Select the row's domain through `entriesDomain=sports|mentions|crypto|culture`, then change only that domain's composition controls to the row's exact variant. For Mentions, this means prediction side plus leg count rather than a type dropdown. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
-2. If that domain's count is `none`, promote it to `1` so navigation opens a visible specimen rather than an omitted-state explanation. Otherwise preserve its exact `1`–`9` value.
+1. Select the row's domain through `entriesDomain=sports|mentions|crypto|culture`, then change only that domain's type/composition control to the row's exact variant. For Mentions, this means prediction side plus leg count rather than a type dropdown. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
+2. If that domain's count is `none`, promote it to `1` so navigation opens a visible specimen rather than an omitted-state explanation. Otherwise preserve its exact positive-integer value.
 3. Normalize an invalid preserved result after the type changes: Sports `partial` becomes `void` outside `combo`; Crypto `early-loss` becomes `lost` for `single-single` and `multi-single`. All other valid results remain unchanged.
 4. Write `entriesDomain`, the resulting normalized `entriesSports*`, `entriesMentions*`, `entriesCrypto*`, or `entriesCulture*` values, and `#entries-scenarios` to the URL. Preserve `phase=0`, `section=entries`, `entriesViewport`, and every unrelated domain's query values.
 5. Re-render the consolidated Entry scenarios tabpanel from that state, scroll to `#entries-scenarios`, and move keyboard focus to the selected domain tab (`entries-domain-tab-sports`, `entries-domain-tab-mentions`, `entries-domain-tab-crypto`, or `entries-domain-tab-culture`) after the selection is committed. Use smooth scrolling only when reduced motion is not requested. The matrix never mounts a second result card or documentation-only substitute.
@@ -102,7 +102,7 @@ The result control is a labelled pressed-state button group presented as a segme
 
 ## Sports scenario family
 
-The sports controls cover NFL, NBA, and NHL language without inventing league-specific entry shells. Each market family must be reviewable at every exact count from 1 through 9.
+The sports controls cover NFL, NBA, and NHL language without inventing league-specific entry shells. Each market family must be reviewable at any positive submitted-entry count.
 
 | Market control | Required specimen | Live pick treatment | Resolved pick treatment |
 | --- | --- | --- | --- |
@@ -136,16 +136,17 @@ Mention selection language and phrase-result language are intentionally differen
 
 | Derived composition | Required fixtures | Live/closed treatment | Resolved treatment |
 | --- | --- | --- | --- |
-| 1 leg · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs; an unresolved phrase carries no redundant status label. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
-| 1 leg · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed: `Under review`. | Not mentioned → Won; Mentioned → Lost. |
-| 2–6 legs · multi-term combo | Multiple phrases, each retaining its submitted Yes/No side | Each phrase independently shows `Mentioned`, no label while unresolved, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
+| 1 leg · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs; an unresolved phrase carries no redundant status label. Closed/Pending: the one ambiguous phrase is `Under review`. | Mentioned → Won; Not mentioned → Lost. |
+| 1 leg · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed/Pending: the one ambiguous phrase is `Under review`. | Not mentioned → Won; Mentioned → Lost. |
+| 2–6 legs · multi-term combo | Multiple phrases, each retaining its submitted Yes/No side | Clear phrases retain `Mentioned` or `Not mentioned`; only the ambiguous phrase says `Under review`, so the entry remains Pending without hiding known evidence. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
 
 A single-term card states the phrase and selected Yes/No side once in its header. It does not repeat them in a one-leg row; `Under review`, `Mentioned`, or `Not mentioned` appears as supporting header copy when applicable. Multi-term combos retain one row per phrase.
 
 The required Mention lifecycle is:
 
 - **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; unresolved phrases do not repeat `In play` either.
-- **Closed:** entry-level Pending; every unresolved phrase says `Under review`. Nothing is called won or lost before the declared result.
+- **Closed:** entry-level Pending. Clear phrases retain their `Mentioned` or `Not mentioned` facts, while only a genuinely ambiguous phrase says `Under review`. The standard multi-term fixture includes exactly one such phrase and no confirmed mismatch, so the entry cannot already be inferred Lost.
+- **Call-wide certification exception:** when the full transcript or settlement source is unavailable, every phrase says `Pending certification`. Do not label every phrase `Under review`, because that would imply each term was independently ambiguous.
 - **Resolved won:** entry-level Won and every phrase shows the declared `Mentioned`/`Not mentioned` fact.
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.
 - **Void/refund:** provider or event invalidation returns the stake and never reports `Not mentioned` as a substitute for a void.
@@ -191,11 +192,11 @@ Crypto uses window and leg states together:
 
 Required entry-level Crypto cases are In play, Settling, Early loss, Data gap, Won, Lost, plus Void/Refunded and recalculated mixed-void where supported by product settlement. All-correct resolves Won. **Early loss** proves that one confirmed Wrong leg can make the all-picks-must-win entry Lost while later Upcoming, Live, or Settling windows remain visible. **Data gap** preserves the card, window identity, last confirmed facts, and unresolved treatment when resolution data is absent; it must not infer a loss. No unresolved entry is labelled Lost merely because a feed is delayed.
 
-## No entries and 1–9 entries, omitted, and empty
+## No entries and unbounded submitted entries
 
-The native count range must independently exercise every exact value from **1 entry** through **9 entries** for every family. Its visible output and accessible value text use the singular `1 entry` and plural `N entries`. Counts describe submitted entry cards, not picks, phrases, assets, or Crypto windows, and the renderer must create exactly the selected number. A separate **No entries** control writes `none`, disables the range, and opens the omission/empty behavior audit below rather than fabricating a zero-entry card. Returning from `none` restores the documented one-entry baseline.
+The native numeric stepper accepts any positive integer and deliberately has no maximum. Its visible output and accessible value text use the singular `1 entry` and plural `N entries`. Counts describe submitted entry cards, not picks, phrases, assets, or Crypto windows, and the renderer creates exactly the selected number. A separate **No entries** control writes `none`, disables the stepper, and opens the omission/empty behavior audit below rather than fabricating a zero-entry card. Returning from `none` restores the documented one-entry baseline.
 
-| Surface | No submitted entries | 1–9 submitted entries |
+| Surface | No submitted entries | One or more submitted entries |
 | --- | --- | --- |
 | Sports desktop | Omit the My entries panel. The appropriate slip, chat, sign-in, or event content keeps the rail. | Render `SportsEntriesPanel` in the event rail. |
 | Sports mobile | Omit the My entries tab for an authenticated customer. A post-start signed-out recovery tab may remain as a separate auth contract. | Show the My entries tab and one full-width card per entry; selecting it displays inline tab content. |
@@ -215,7 +216,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - My entries is embedded in the current Sports, Mention, or Culture rail or the Crypto lower panel; it does not cover the page.
 - The list scrolls inside its allocated region when necessary and preserves card width, readable multipliers, and visible status copy.
 - Sports, Mentions, and Culture may stack event chat beneath the entries list. The entry list must not absorb chat semantics or controls.
-- At every count from 1 through 9, entries remain individual cards; they are not merged into one large entry detail.
+- At every submitted-entry count, entries remain individual cards; they are not merged into one large entry detail.
 
 ### Responsive · 768px
 
@@ -255,8 +256,8 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
 - `entriesSportsCount=none|1|2|3|4|5|6|7|8|9` selects omitted behavior or the exact number of Sports entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
 - `entriesMentionsSide=yes|no` selects the prediction side for a one-leg Mention entry.
-- `entriesMentionsLegs=1|2|3|4|5|6` selects phrases per entry. One leg is a single-term entry; two or more legs derive a multi-term combo automatically, with each phrase retaining its own submitted side.
-- `entriesMentionsState=live|pending|won|lost` selects Live, Closed/Under review, Won, or Lost behavior.
+- `entriesMentionsLegs=1|2|3|4|5|6|7|8|9` selects phrases per entry. One leg is a single-term entry; two or more legs derive a multi-term combo automatically, with each phrase retaining its own submitted side.
+- `entriesMentionsState=live|pending|won|lost` selects Live, Closed/Pending, Won, or Lost behavior. The seeded Pending combo preserves known phrase facts and marks exactly one phrase `Under review`; `Pending certification` is reserved for a call-wide evidence failure.
 - `entriesMentionsCount=none|1|2|3|4|5|6|7|8|9` selects omitted behavior or the exact number of Mention entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
 - `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` selects asset count first and window count second.
 - `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` selects the Crypto lifecycle/result or recovery case. `early-loss` is offered only for a multiple-window composition because its purpose is to prove that a later window stays visible after an earlier confirmed Wrong leg; a copied single-window/early-loss combination normalizes to `lost`.
@@ -278,7 +279,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Culture visibly covers binary and independently resolving multi-outcome entries using `MarketEntriesPanel` / `MarketEntryCard`, with Active, Won, and Lost summaries plus `Open`, `Resolved Yes`, and `Resolved No` pick facts.
 - Every family distinguishes its applicable entry-level Live/In play, Pending/Settling, Early loss/Data gap, Won/Lost, and Void/Recalculated meaning from pick-level result facts.
 - Combo review includes all-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and settlement-pending cases where the domain supports them.
-- Every family is reviewable with the separate No entries state and every exact submitted-entry count from 1 through 9, using omission or the intentional Crypto mobile empty state as specified.
+- Every family is reviewable with the separate No entries state and any positive submitted-entry count, using omission or the intentional Crypto mobile empty state as specified.
 - Omitted states and the Crypto mobile empty state follow the table above.
 - Desktop uses the embedded rail/panel; mobile uses Sports/Crypto My entries tab content or the Mention/Culture event flow and never the Portfolio bottom sheet.
 - Desktop, 768px responsive, and 390px mobile use the shipping renderers and the same deterministic data.
@@ -286,5 +287,5 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
 - The result control is a labelled segmented pressed-button group: the standard Sports and Mention views expose four selections, Culture exposes its three valid summaries, valid Combo/Crypto exceptions remain available, selected state and keyboard activation are programmatic, and focus is visible at desktop, 768px, and 390px.
 - The rendered scenario matrix, copied URL state, visual baselines, and this written contract are updated together whenever a new entry market or lifecycle state is added.
-- Every coverage-index row selects `entriesDomain` and its exact type/composition, preserves the exact 1–9 count except for `none` → `1` promotion and invalid-state normalization, updates the shareable query plus `#entries-scenarios`, scrolls to the consolidated workspace, and focuses the selected `entries-domain-tab-*` control; Over/Under, Yes/No, and one/multiple-window variants remain separate rows.
+- Every coverage-index row selects `entriesDomain` and its exact type/composition, preserves the positive entry count except for `none` → `1` promotion and invalid-state normalization, updates the shareable query plus `#entries-scenarios`, scrolls to the consolidated workspace, and focuses the selected `entries-domain-tab-*` control; Over/Under, Yes/No, and one/multiple-window variants remain separate rows.
 - Sports, Mentions, Crypto, and Culture are four accessible tabs controlling one visible tabpanel; only the active domain's controls and desktop/mobile specimen are mounted, while every domain's query-backed settings survive tab switches.

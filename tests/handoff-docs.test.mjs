@@ -186,7 +186,7 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     ["unresolved picks", /(?:unresolved picks|every pick unresolved)/i],
   ]) assert.match(docs.entries, pattern, `missing combo explanation: ${scenario}`);
 
-  assert.match(docs.entries, /1–9 (?:entries|submitted entries)/i);
+  assert.match(docs.entries, /(?:leg count: 1–9|any positive submitted-entry count|no maximum)/i);
   assert.match(docs.entries, /No entries/i);
   assert.match(docs.entries, /(?:overall )?entry result/i);
   assert.match(docs.entries, /(?:individual )?pick result/i);
@@ -195,6 +195,14 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
   assert.match(docs.entries, /standard Sports[\s\S]{0,120}four visible selections/i);
   assert.match(docs.entries, /Sports Combo[\s\S]{0,80}Recalculated/i);
   assert.match(docs.entries, /Crypto multiple-window compositions show six/i);
+});
+
+test("My entries handoff distinguishes phrase ambiguity from call-wide certification", () => {
+  assert.match(docs.entries, /clear phrases retain[^\n]*`Mentioned` or `Not mentioned`/i);
+  assert.match(docs.entries, /only a genuinely ambiguous phrase says `Under review`/i);
+  assert.match(docs.entries, /every phrase says `Pending certification`/i);
+  assert.match(docs.entries, /Do not label every phrase `Under review`/i);
+  assert.match(docs.entries, /exactly one phrase `Under review`/i);
 });
 
 test("My entries handoff defines the responsive product contract and canonical review route", () => {

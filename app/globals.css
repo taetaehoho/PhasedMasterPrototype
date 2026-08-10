@@ -5440,8 +5440,7 @@ h1, h2, h3, p { margin: 0; }
    review controls and stable desktop/mobile stages. */
 .entriesScenarioViewport {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
+  grid-template-columns: auto minmax(0, 1fr);
 }
 .scenarioDomainTabs {
   width: 100%;
@@ -5459,22 +5458,31 @@ h1, h2, h3, p { margin: 0; }
 #slip-scenarios {
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   column-gap: 24px;
-  row-gap: 18px;
+  row-gap: 20px;
   align-items: start;
 }
-#slip-scenarios > .scenarioDomainTabs { width: 100%; min-width: 0; grid-column: 1; grid-row: 1; align-self: end; }
+#slip-scenarios > .slipScenarioControlGroup--domain { grid-column: 1; grid-row: 1; }
 #slip-scenarios > .scenarioDomainPanel,
 #slip-scenarios .scenarioDomainContent:not([hidden]),
 #slip-scenarios .phaseSlipComparison,
 #slip-scenarios .cryptoSlipSpecimen { display: contents; }
 #slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
 #slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
-#slip-scenarios .phaseSlipComparison > .phaseStateTabs,
-#slip-scenarios .cryptoSlipSpecimen > .phaseStateTabs { grid-column: 1 / -1; grid-row: 2; }
+#slip-scenarios .phaseSlipComparison > .slipScenarioControlGroup--state,
+#slip-scenarios .cryptoSlipSpecimen > .slipScenarioControlGroup--state { grid-column: 1 / -1; grid-row: 2; }
 #slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
 #slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
 #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { grid-column: 1 / -1; grid-row: 3; }
 #slip-scenarios .scenarioDomainContent { gap: 16px; }
+.slipScenarioControlGroup { min-width: 0; display: grid; gap: 8px; }
+.slipScenarioControlGroup > .phaseStateTabs { width: 100%; margin: 0; }
+#slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow: visible;
+  border-radius: var(--radius-16);
+}
+#slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs button { width: 100%; min-width: 0; padding-inline: 8px; }
 .scenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent[hidden] { display: none; }
@@ -5596,7 +5604,17 @@ h1, h2, h3, p { margin: 0; }
 .entriesCountControl__ticks span { text-align: center; }
 .entriesCountControl__ticks span:first-child { text-align: left; }
 .entriesCountControl__ticks span:last-child { text-align: right; }
-.entriesMentionCompositionControl .entriesCountControl__ticks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.entriesCountControl__stepper { min-height: 44px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
+.entriesCountControl__stepper button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 18px; cursor: pointer; }
+.entriesCountControl__stepper button:first-child { border-right: 1px solid var(--color-border-default); }
+.entriesCountControl__stepper button:last-child { border-left: 1px solid var(--color-border-default); }
+.entriesCountControl__stepper input[type="number"] { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; outline: 0; appearance: textfield; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 700; text-align: center; }
+.entriesCountControl__stepper input[type="number"]::-webkit-inner-spin-button,
+.entriesCountControl__stepper input[type="number"]::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.entriesCountControl__stepper:focus-within { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; }
+.entriesCountControl__stepper button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: -3px; }
+.entriesCountControl__stepper button:disabled,
+.entriesCountControl__stepper input:disabled { opacity: .35; cursor: not-allowed; }
 .entriesMentionCompositionControl__side { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .entriesMentionCompositionControl__side > span,
 .entriesMentionCompositionControl__mixed > span { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
@@ -5970,14 +5988,15 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 900px) {
   .slipScenarioPage { gap: 48px; }
   #slip-scenarios { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  #slip-scenarios > .scenarioDomainTabs,
+  #slip-scenarios > .slipScenarioControlGroup--domain,
   #slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
-  #slip-scenarios .phaseSlipComparison > .phaseStateTabs,
+  #slip-scenarios .phaseSlipComparison > .slipScenarioControlGroup--state,
   #slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
   #slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
   #slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count,
-  #slip-scenarios .cryptoSlipSpecimen > .phaseStateTabs,
+  #slip-scenarios .cryptoSlipSpecimen > .slipScenarioControlGroup--state,
   #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
+  #slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .slipAuditSummary { grid-template-columns: minmax(0, 1fr); }
   .slipAuditSummary > div { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .slipAuditSummary > div:last-child { border-bottom: 0; }
@@ -6038,6 +6057,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 600px) {
   .slipScenarioPage > header { margin-bottom: -16px; }
   .slipScenarioNav { width: 100%; border-radius: var(--radius-16); }
+  #slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slipScenarioSection__head h2 { font-size: 24px; line-height: 30px; }
   .slipScenarioExamples { padding: 20px; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 1fr); }
