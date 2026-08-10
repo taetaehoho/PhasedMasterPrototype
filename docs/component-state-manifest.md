@@ -12,8 +12,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Meaningful visual states belong inside the component tab as state controls.
 - Analytics & metrics tabs begin with Phase 2. They name the recommended events and triggers, required properties, primary success metrics, and guardrails for each later feature phase.
 - Every component card is addressable through its review URL (`phase`, `section=components`, `component`, and `viewport` query values). The Components page offers an explicit desktop canvas, a 768px intermediate-responsive iframe, and a 390px mobile iframe. Each shared link therefore opens the same card at the intended viewport instead of relying on browser zoom or a scaled desktop canvas.
-- Phase 0 exposes `section=slips`, the canonical shared audit page for sports, Mentions, and Crypto slip parity. Each coverage row expands rendered examples for every applicable domain and omits `N/A` domains. It must call the same product renderers as Components and In Context and cover composition, cross-vertical separation, rules, account, stake and eligibility, provider and data recovery, unknown-result submission certainty, removal, accessibility, desktop, and mobile scenarios.
-- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. It covers sports, Mentions, explicit Culture reuse, Crypto single-/multi-window Active/Settling/Won/Lost/Voided lifecycles, and contests across desktop sidepanels and mobile bottom sheets.
+- Phase 0 exposes `section=slips`, the canonical shared audit page for Sports, Mentions, Culture, and Crypto slip parity. One URL-backed `#slip-scenarios` workspace uses `slipDomain` to expose four accessible tabs and exactly one visible panel; inactive mounted specimens retain their in-session controls. Every Ready specimen starts with one selection. Each coverage row expands rendered examples for every applicable domain and omits `N/A` domains. It must call the same product renderers as Components and In Context and cover composition, cross-vertical separation, rules, account, stake and eligibility, provider and data recovery, unknown-result submission certainty, removal, accessibility, desktop, and mobile scenarios. Coverage is last.
+- Phase 0 exposes `section=entries`, the canonical shared audit page for submitted Sports, Mentions, and Crypto entries in event context. One URL-backed `#entries-scenarios` workspace uses `entriesDomain` to expose three accessible tabs and exactly one visible tabpanel, preserving every domain's existing type/result/count query settings as it swaps renderers. It must render `SportsEntriesPanel`, `MentionEntriesPanel`, and the integrated Crypto `EntriesList` / `LiveEntryCard`; distinguish entry result from pick result; cover every documented market/composition, a separate No entries state and exact 1–9 entry counts, and omitted/empty behavior; and pair the desktop rail with Sports/Crypto My entries tabs or the Mention mobile activity flow rather than a Portfolio bottom sheet.
+- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. One URL-backed `#portfolio-scenarios` workspace uses `portfolioDomain` to expose five accessible tabs and exactly one visible panel while preserving the shared viewport and every family's scenario query. It covers sports, Mentions, explicit Culture reuse, Crypto single-/multi-window Active/Settling/Won/Lost/Voided lifecycles, and contests across desktop sidepanels and mobile bottom sheets. Coverage is last.
 - Accessibility evidence is maintained in `docs/handoff/accessibility-verification.md`; visual baselines use 1440px desktop, 768px responsive, and 390px mobile according to `docs/handoff/visual-regression-matrix.md`.
 - Framed responsive and mobile previews show product only: review chrome — state controls and the card title — stays on the surrounding page, since the selected tab already names the component. Analytics & metrics keeps its heading, because that card documents the phase instead of previewing a component. Phone-only bottom-sheet treatment is reserved for the 390px mode; the 768px mode exposes tablet and narrow-desktop reflow.
 - Shared event names are reused across league launches; the `league` property distinguishes NFL, NHL, and NBA so adoption can be compared without fragmenting the taxonomy.
@@ -27,7 +28,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 0 • Universal foundations
 
 - Surface, type, spacing, shape, motion, focus, button, tab, directional-action, and accordion primitives.
-- Shared Slip and Portfolio scenario contracts, selected from the Phase 0 foundation controls.
+- Shared Slip, My entries, and Portfolio scenario contracts, selected from the Phase 0 foundation controls.
 
 ### 1 • Contest lobby
 
@@ -56,6 +57,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Empty, one-pick, multiple-pick, all-selected, logged-out, zero-stake, price-change, repricing, unavailable, temporarily unavailable, submitting, and successful slip states use the shared slip foundation. Mobile is always a visible launcher plus bottom sheet, including component review. One-pick rows omit the trailing hairline and may show Add more selections as a nudge; multiple-pick and all-selected slips omit it.
 - The master slip review also covers the existing crypto contract: timed-window grouping, one-asset or complete BTC + ETH + SOL composition, invalid partial windows, Up/Down replacement, one to three windows, mobile swipe removal, and the post-close settling interval. See `docs/handoff/slip-scenarios.md`.
 - Portfolio documentation includes the shipping multi-term earnings card and detail in scheduled, live, closed/settlement-pending, and resolved states; the mobile detail is the same bottom sheet used in context. Phrase results use `Mentioned`/`Not mentioned`; entry settlement alone uses `Won`/`Lost`.
+- The shared My entries review demonstrates single Yes, single No, and multi-term combos across Live, Pending/Under review, Won, and Lost, with a separate No entries state and exact counts from 1 through 9. Mobile renders Mention entries in the activity flow, not in an invented tab or Portfolio sheet.
 
 ### 4 • NFL markets
 
@@ -70,7 +72,8 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Alternate spread and total line editors with two-sided repricing and standard-market blocking.
 - Prop spotlight card with its six-prop cap and desktop expanded/collapsed accordion states.
 - Lineups & injuries: closed and open, per-team tabs, positional lineup and injury report. The section is omitted entirely when neither club has a report. The hot-streak rail renders in context but has no Components card.
-- The mobile event page uses Markets, Info, Chat while new picks are available and My entries, Info, Chat once live, final, or in an exceptional state that disables new picks. Each mobile entry is its own card. Desktop renders the same sections as one scroll.
+- The mobile event page uses Markets, Info, Chat while new picks are available and adds My entries when a submitted entry exists after markets close. An authenticated no-entry state omits that tab. Each mobile entry is its own card; desktop renders the entry panel and surrounding event content in one scroll.
+- Event-entry coverage includes moneyline/winner, spread/puck line, Over and Under game totals, game props, player props, and combos. Entry-level live/won/lost/void/recalculated states remain distinct from pick-level hit/miss/void/pending evidence; mixed and all-hit combos are independently reviewable.
 - Event chat: feed, reply, reactions, composer, and the logged-out sign-in gate.
 - Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
 
@@ -83,7 +86,8 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 6 • Recent winners
 
 - Matchup discovery card, first surfaced after the Phase 4 NFL launch.
-- Single-market and multi-pick winner cards, shared by Markets and Home.
+- Single-market and multi-pick winner cards plus the full-entry winner modal, all shared by Markets and Home. **Sports**, **Mentions**, and **Crypto** are URL-backed `winnerCategory` subfilters for those three component specimens; they are not additional top-level component tabs. Crypto variants preserve the product’s timed-window data and compact `BTC ▲` / `ETH ▼` / `SOL ▲` chips with their time ranges.
+- The winner modal puts **Multiplier** and **Payout** at the top, uses a bare 44×44px close target with no circular fill, and does not repeat payout below the picks. Sports wins resolve `selectionIds` through the shipping selection model and reuse `SportsSettledPickRow`, so every leg shows identity, market, selected line, win mark, and recorded result inside the scrollable detail. The nine-leg fixture title is exactly **9 pick combo**.
 
 ### 7 • Settings
 

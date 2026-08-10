@@ -7,10 +7,10 @@ This repository contains the cumulative Longshot product prototype for the Conte
 0. Universal foundations
 1. Contest lobby UI refresh (denser UI)
 2. Referral invite count sidepanel card
-3. NFL market launch • Sep 9
-4. Earnings-call markets
-5. Recent winners section
-6. Home Lobby
+3. Earnings-call Mentions
+4. NFL market launch • Sep 9
+5. Home Lobby
+6. Recent winners section
 7. Settings UI refresh (Can pick up whenever)
 8. NHL market launch • Sep 29
 9. Following profiles and community picks (social)

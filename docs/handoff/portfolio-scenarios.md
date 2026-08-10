@@ -2,7 +2,21 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-It renders the shipping Portfolio document rather than redrawn catalogue stand-ins. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
+The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated; that exception must not be described as a shipping Portfolio card. Each scenario is still reviewed against the same desktop card/right-hand-sidepanel and mobile card/bottom-sheet presentation contract.
+
+The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
+
+The numbered page order is deliberately short and stable: **01 Portfolio scenarios**, **02 Responsive behavior contract**, and **03 Coverage matrix**. The demonstrations and their controls therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
+
+## Tabbed scenario workspace
+
+- The **Portfolio scenario domains** tablist contains exactly five tabs: **Sports**, **Mentions**, **Crypto**, **Culture**, and **Contests**.
+- Exactly one tabpanel is visible and mounted. Its accessible name comes from the active `portfolio-domain-tab-*` tab, and its stable panel ID is `portfolio-scenarios-panel`.
+- Selecting a tab changes only `portfolioDomain`; it does not reset the shared viewport or any family's selected scenario.
+- Each inactive family retains its existing `portfolioSports`, `portfolioMentions`, `portfolioCrypto`, `portfolioCulture`, or `portfolioContests` query-backed setting. Returning to a tab restores that family's selector and matching card/detail pair.
+- Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Contests. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
+- Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs remain horizontally scrollable at narrow widths rather than squeezing their labels.
+- `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
 
 ## Scenario families
 
@@ -26,7 +40,7 @@ It renders the shipping Portfolio document rather than redrawn catalogue stand-i
 ### Earnings-call Mentions entries
 
 - Scheduled, live, closed, and resolved.
-- Live entries show mentioned and listening outcomes against the current transcript.
+- Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
 - Resolved entries show mentioned/not-mentioned outcomes and the declared payout.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.
@@ -42,10 +56,11 @@ It renders the shipping Portfolio document rather than redrawn catalogue stand-i
 
 ### Culture entries
 
-- One explicit Culture fixture proves the Phase 11 reuse contract from discovery through live tracking and resolved Portfolio detail.
-- Live Culture entries use the Mentions-derived listening/mentioned treatment with Culture event identity and outcome copy.
-- Resolved Culture entries show the declared outcome, payout, and evidence label without inheriting earnings-call transcript language when no transcript exists.
-- Culture uses Scheduled → Live → Closed → Resolved when the source event has a certification interval. Operational unavailability remains a provider state, not a lifecycle tab.
+- Four fixtures in the shipping Portfolio document prove both Culture shapes: binary Open and Resolved, plus independently resolving multi-outcome Open and Resolved.
+- The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its resolved card and detail may show the factual confirmation/settlement date after the outcome exists.
+- The awards entry preserves every selected film and its Yes/No side. Multiple selections are valid because each film resolves independently.
+- Open Culture details report selected Yes/No predictions without earnings-call listening language. Resolved details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
+- Culture review uses Open → Resolved for these fixtures in Phase 11 and every later cumulative phase. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
 
 ### Contest entries
 
@@ -78,29 +93,34 @@ It renders the shipping Portfolio document rather than redrawn catalogue stand-i
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
-- Crypto lifecycles use Active → Settling → Won/Lost/Voided. Culture follows its source event lifecycle while reusing the Mention-derived card/detail foundation.
+- Crypto lifecycles use Active → Settling → Won/Lost/Voided. The current Culture fixtures use Open → Resolved and reuse the Portfolio shell without reusing Mention-specific factual language.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
 ## Review controls and URL contract
 
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
+- `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
 - `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
-- `portfolioCulture=<scenario-key>` selects the explicit Culture live or resolved fixture.
+- `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
-- Review links preserve the viewport and every family selector so a specific issue can be reopened directly.
+- Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 
 ## Acceptance checklist
 
 - Every family above has at least one summary card and matching detail specimen.
+- One URL-backed tabbed workspace renders exactly one active family panel; separate per-family documentation sections are not reintroduced.
+- The selected domain, shared viewport, and all five family scenario selections survive direct load and refresh.
+- The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop details are sidepanels; mobile details are bottom sheets.
-- Cards and details share the shipping Portfolio renderer and data source.
+- Cards and details share one data source within each scenario. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
-- Culture demonstrates at least one live and one resolved entry using the shared Portfolio renderer.
+- Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
 - Contest documentation covers both one-entry and multiple-entry behavior.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
+- Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.

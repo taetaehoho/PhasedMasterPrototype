@@ -57,7 +57,7 @@ The viewport query is part of every copied Components review link and must prese
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
 | NFL (labelled Sports from Phase 8) | 4 |
-| Novel/Culture and More | 11 |
+| Misc (novel, culture, weather, awards, and other markets) | 11 |
 | Docs | Baseline/current availability |
 
 No footer label may appear before its corresponding route or filtered destination exists.
@@ -65,11 +65,12 @@ No footer label may appear before its corresponding route or filtered destinatio
 ## Sports event state matrix
 
 On mobile the sections below are tabbed rather than stacked on one scroll: **Markets, Info, Chat**
-while new picks are available, and **Entry, Info, Chat** once the game is live, final, or in any exceptional
-lifecycle state that closes or temporarily disables new picks — so the Markets/props column describes the Markets
-tab and the Slip/entry rail column describes the Entry tab. Game
-markets and player props share the Markets tab. Desktop renders the same sections as a single
-scroll with the slip in its own column.
+while new picks are available, and **My entries, Info, Chat** when an authenticated customer has a submitted
+entry after the game starts or markets close. An authenticated no-entry state omits the My entries tab instead
+of opening an empty panel; the logged-out post-start recovery may still expose its sign-in surface. The
+Markets/props column describes Markets, and the Slip/entry rail column describes the desktop rail or mobile
+My entries content when present. Game markets and player props share Markets. Desktop renders the same sections
+as a single scroll with the slip or event activity in its own column.
 
 | Auth | Game | Entry | Header | Markets/props | Slip/entry rail |
 | --- | --- | --- | --- | --- | --- |
@@ -77,10 +78,10 @@ scroll with the slip in its own column.
 | Logged in | Pregame | None | Scheduled matchup | Selectable | Empty or populated slip |
 | Logged in | Pregame | Placed | Scheduled matchup | Still browsable | Placed-entry confirmation/state |
 | Logged out | Live | None | Live inline score and clock | Pregame markets closed/suspended | Login/create-account rail |
-| Logged in | Live | None | Live inline score and clock | Closed/suspended as applicable | No-entry state |
+| Logged in | Live | None | Live inline score and clock | Closed/suspended as applicable | My entries panel/tab omitted; useful chat/event content remains |
 | Logged in | Live | Placed | Live inline score and clock | Closed/suspended as applicable | Live pick progress |
 | Logged out | Final | None | Final inline score | Settled/read-only | Login/create-account rail |
-| Logged in | Final | None | Final inline score | Settled/read-only | No-entry state |
+| Logged in | Final | None | Final inline score | Settled/read-only | My entries panel/tab omitted; useful chat/event content remains |
 | Logged in | Final | Placed | Final inline score | Settled/read-only | Resolved values and payout |
 | Logged out | Postponed | None | Postponed; new date pending | Closed/unavailable | Login/create-account rail |
 | Logged in | Postponed | Placed | Postponed; new date pending | Closed/unavailable | Entry remains open; timing pending |
@@ -92,7 +93,7 @@ scroll with the slip in its own column.
 | Logged in | Final, awaiting settlement | Placed | Final score; `Settlement pending` | Closed | Entry remains Active until official settlement |
 | Logged in | Stat correction | Placed | Corrected official score/stat | No new market action | Affected entry recalculated with explanation |
 | Logged in | No contest | Placed | `No contest` | Closed | Pick void; full stake returned |
-| Logged in | Forfeit | Placed | `Final • Forfeit` | Closed | Market-specific rule shown; never infer normal-final settlement |
+| Logged in | Forfeit | Placed | `Final`, with `Forfeit` underneath | Closed | Market-specific rule shown; never infer normal-final settlement |
 
 ## Earnings-call Mention event state matrix
 
@@ -107,9 +108,9 @@ Lifecycle names are the shared market vocabulary — `scheduled`, `live`, `close
 
 ## Slip provider-state matrix
 
-The complete cross-market review route is `?phase=0&section=slips` under Universal foundations. It renders the scenario matrix and the actual market-specific slip implementations, including desktop and mobile shells.
+The complete cross-market review route is `?phase=0&section=slips` under Universal foundations. One `#slip-scenarios` workspace renders the actual market-specific slip implementations, including desktop and mobile shells. `slipDomain=sports|mentions|culture|crypto` (`sports` by default) selects one of four tabs in the **Slip scenario domains** tablist and exactly one labelled `slip-scenarios-panel`. Every Ready specimen starts with one selection; Culture includes the baby-gender binary market and a multi-outcome awards example. The inactive domain specimens remain mounted but hidden so their local composition, stake, bonus, sheet, and editing controls survive tab changes; only the domain choice is URL-backed. Pointer, touch, and Arrow/Home/End tab changes update `slipDomain` without moving page scroll. The coverage matrix is the final section at `#slip-coverage`.
 
-The section also owns four contract groups beyond market-specific renderer states: `slip-composition` proves the separate-draft rule for sports, Mentions, and Crypto; `slip-recovery` covers stale/disconnected/reconnecting/session-expired/unknown-result recovery; `slip-eligibility` covers balance, stake, bonus, location, KYC, and responsible-play gates; and `slip-accessibility` records announcements, focus, sheet, and reduced-motion behavior.
+The section also owns four contract groups beyond market-specific renderer states: `slip-composition` proves the separate-draft rule for Sports, Mentions, Culture, and Crypto; `slip-recovery` covers stale/disconnected/reconnecting/session-expired/unknown-result recovery; `slip-eligibility` covers balance, stake, bonus, location, KYC, and responsible-play gates; and `slip-accessibility` records announcements, focus, sheet, and reduced-motion behavior.
 
 | State | Preserve selections | Submission | Required recovery |
 | --- | --- | --- | --- |
@@ -120,16 +121,45 @@ The section also owns four contract groups beyond market-specific renderer state
 | Suspended/locked | Yes | Blocked | Sports: identify the affected market. Mentions: say `Temporarily unavailable`; do not turn it into an earnings-call lifecycle. Wait, remove, or view alternatives. |
 | Repricing | Yes | Temporarily blocked | Brief in-progress state while entire combo is checked |
 
+## My entries scenario matrix
+
+The complete submitted-entry review route is `?phase=0&section=entries` under Universal foundations. `SharedEntriesScenarioDocumentation` delegates to the shipping Sports, Mentions, and integrated Crypto renderers. It audits the embedded desktop rail/panel against Sports/Crypto mobile **My entries** tabs and the Mention mobile activity flow; no mobile specimen is the Portfolio detail bottom sheet.
+
+### URL-backed controls
+
+| Family | Domain/type/composition | Lifecycle/result | Count |
+| --- | --- | --- | --- |
+| Shared shell | `entriesDomain=sports|mentions|crypto` (`sports` default); `entriesViewport=both|desktop|mobile` (`both` default) | — | — |
+| Sports | `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` | `entriesSportsState=live|won|lost|void|partial` | `entriesSportsCount=none|1|2|3|4|5|6|7|8|9` |
+| Mentions | `entriesMentionsType=single-yes|single-no|combo` | `entriesMentionsState=live|pending|won|lost` | `entriesMentionsCount=none|1|2|3|4|5|6|7|8|9` |
+| Crypto | `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` | `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` | `entriesCryptoCount=none|1|2|3|4|5|6|7|8|9` |
+
+The Crypto type key names asset count first and window count second. `early-loss` is a multiple-window Crypto state; selecting it with a single-window type normalizes to `lost` so the card never promises a later window that does not exist. `partial` is a combo-only sports state: the UI explains the voided pick and recalculated multiplier; selecting it for a sports single normalizes to `void`. Review links preserve every key. A 768px responsive check renders the route at that browser width; there is no synthetic `entriesViewport=responsive` shell.
+
+The rendered review page has one **Entry scenarios** workspace at `#entries-scenarios`, not three repeated domain sections. `entriesDomain` selects one of three accessible Sports, Mentions, and Crypto tabs in the **Entry scenario domains** tablist; exactly one labelled `entries-scenarios-panel` mounts that domain's type, result, count, desktop, and mobile controls. Type/composition remains a dropdown; result is the shared segmented pressed-button group, with four standard Sports/Mention choices and wrapped valid exceptions for Combo/Crypto. Switching tabs preserves each domain's existing query-backed settings, and `entriesViewport` remains shared. Ordinary tab clicks and Arrow-key changes swap the panel in place without moving page scroll.
+
+The Market-type coverage matrix is also the route index. Each row owns one exact domain and type/composition. Activation writes `entriesDomain`, preserves `entriesViewport`, the selected domain's valid result and exact 1–9 count, and every other domain selection, and promotes a selected-domain count of `none` to `1`. After the type change, Sports `partial` normalizes to `void` outside `combo`, and Crypto `early-loss` normalizes to `lost` for either single-window type. The normalized query values and `#entries-scenarios` are written together before the page scrolls and focuses `entries-domain-tab-sports`, `entries-domain-tab-mentions`, or `entries-domain-tab-crypto`. Direct load and refresh restore the selected tab, normalized controls, visible panel, and anchor without manufacturing a second focus transition. Game total Over and Under, Mention Yes and No, and every Crypto single/multiple-window shape are separate rows; a combined row is not an equivalent deep link.
+
+### Coverage and presentation
+
+| Family | Required entry/pick proof | Desktop | Mobile and no-entry rule |
+| --- | --- | --- | --- |
+| Sports | Moneyline/winner, spread/puck line, total Over/Under, game prop, player prop, combo; Live/Won/Lost/Void/Recalculated; hit, miss, pending, void; No entries plus exact 1–9 entries | `SportsEntriesPanel` in the event rail after play starts/markets close | Full-width cards in My entries tab when submitted entries exist. Authenticated zero omits tab/panel. |
+| Mentions | Single Yes, single No, combo; Live/Pending/Won/Lost; Mentioned, Not mentioned, In play, Under review; No entries plus exact 1–9 entries | `MentionEntriesPanel` above call chat once the call is no longer Scheduled | Same cards in the activity flow; zero omits entry content while chat remains. No Mention-only My entries tab. |
+| Crypto | Single/multiple assets × single/multiple windows; Up/Down; In play/Settling/Early loss/Data gap/Won/Lost; correct, wrong, live, upcoming, settling, missing data; No entries plus exact 1–9 entries | Integrated `EntriesList` beside co-movement when entries exist | Persistent My entries tab uses `EntriesList` in `bare` mode. Zero shows `No entries yet` and `Make an entry`. |
+
+Entry-level status and pick-level facts remain separate. A combo needs all-hit, mixed hit/pending, confirmed-miss-with-unresolved, and domain-supported void/recalculation evidence. Crypto Early loss shows a confirmed Wrong leg without hiding later unresolved windows; Data gap preserves last confirmed data and never infers a loss. A pending, closed-under-review, settling, or missing-data entry is never labelled Lost merely because its provider result has not arrived. The full behavior contract is maintained in [My entries sidepanel scenario contract](./entries-scenarios.md).
+
 ## Portfolio scenario matrix
 
-The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. It renders the shipping Portfolio card and matching detail together. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the selected fixtures in a review link.
+The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the selected card and matching detail together. Sports, Mentions, Culture, and contest options come from the shipping Portfolio document; Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. The coverage matrix is the final section at `#portfolio-coverage`.
 
 | Family | Required scenarios | Desktop detail | Mobile detail |
 | --- | --- | --- | --- |
 | Sports single | Pregame, live, won, lost, push, void; moneyline, spread, total, player prop; operational event exceptions | Right-hand sidepanel | Bottom sheet |
 | Sports combo | Live 2–9 picks, won, lost, one pick voided/recalculated, refunded | Right-hand sidepanel | Bottom sheet |
 | Earnings-call Mentions | Scheduled, live, closed/settlement pending, resolved | Right-hand sidepanel | Bottom sheet |
-| Culture | Explicit live and resolved specimens reusing the Mention lifecycle contract | Right-hand sidepanel | Bottom sheet |
+| Culture | Shipping binary Open/Resolved and multi-outcome Open/Resolved fixtures; optional unknown timing; factual Yes/No results | Right-hand sidepanel | Bottom sheet |
 | Crypto | Single-window and multi-window entries across Active, Settling, Won, Lost, and Voided | Right-hand sidepanel | Bottom sheet |
 | Contests | Scheduled, live, resolved; one entry and multiple entries | Right-hand sidepanel | Bottom sheet |
 
@@ -155,6 +185,7 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | --- | ---: | --- |
 | League | 12 | Filtered league markets |
 | Market | 12 | Specific market or matchup detail |
+| Culture market | 12 | Binary Bieber or multi-outcome awards detail; unknown timing is omitted |
 | Contest | 12 | Contest lobby/destination |
 | Topic | 12 | Filtered market list, such as Crypto |
 | Player | 13 | Player page with open props, thresholds, next matchup, and injury/availability status |
@@ -167,11 +198,13 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 - Every phase is cumulative.
 - Demo Controls initialize minimized, and URL-backed review state is applied on the initial render so specimens do not visibly reset after paint.
 - Phase 0 demonstrates universal foundations only; product components begin in their owning phase.
+- Phase 0 additionally exposes dedicated shared `slips`, `entries`, and `portfolio` audit sections; later-domain fixtures do not enter the foundation-primitives inventory.
 - Product phases expose `n.a Components` and `n.b In context` when both are useful.
 - The featured Contest card-set selector exists only in Demo Controls while Contests is active.
 - NFL slip state appears only while the slip is visible and expanded.
 - Mobile component review controls remain in the review bar outside the phone frame; the frame contains only the product component or its shipping bottom sheet.
 - Phase 3 exposes available-market and scheduled/live/closed/resolved call-lifecycle controls. Scheduled Mention pages keep chat in the main flow beside the actionable experience; Live, Closed, and Resolved move chat into the entry rail.
+- Phase 11 and every later cumulative phase apply the Culture Open/Resolved control to Culture detail. Open accepts one or more compatible Yes/No selections; submission persists them into the event detail's **My entries** rail, and Resolved reports factual `Resolved Yes` / `Resolved No` outcomes.
 - Phase 7 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose Game (pregame / live / final), Entry (no entry / placed), and Jersey numbers (Show / Hide, defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
@@ -184,13 +217,13 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 
 | Phase | Name/default demo destination | Additional controls or states introduced |
 | ---: | --- | --- |
-| 0 | Universal foundations | Tokens, shell, hover/focus/pressed/selected/disabled/error/reduced motion, plus dedicated shared Slip and Portfolio scenario sections; no product route |
+| 0 | Universal foundations | Tokens, shell, hover/focus/pressed/selected/disabled/error/reduced motion, plus dedicated shared Slip, My entries, and Portfolio scenario sections; no customer product route |
 | 1 | Contest lobby UI refresh (denser UI) — Contests | Open/Live/Settled; logged in/out; Streak progress/reward interactions; compact guest Crypto prediction; canonical contest badges and settled winners; Demo Controls selector for featured-card sets |
 | 2 | Referral invite count sidepanel card — Account panel | Invite count positive/zero/missing while panel is open; address-copy regression |
 | 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count thresholds (“said 5 or more times”) are Phase 11, not here |
 | 4 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
 | 5 | Home Lobby — Home | Logged in/out Home; Home becomes default |
-| 6 | Recent winners section — Markets and Home | Shared market-winner examples only |
+| 6 | Recent winners section — Markets and Home | Shared market-winner examples; component indices 1–3 use `winnerCategory=sports|mentions|crypto`; modal keeps top totals and detailed settled Sports legs |
 | 7 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 8 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
 | 9 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |

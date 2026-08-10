@@ -2146,6 +2146,47 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <!-- Culture • binary entry with intentionally unknown event timing -->
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="culture-bieber-active" data-min-phase="11">
+      <div class="fhead">
+        <div class="fid">
+          <img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
+          <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Culture • Open</div></div>
+        </div>
+        <div class="fmeta">
+          <div class="fmoney">
+            <div class="metric"><span class="mk">Pick</span><span class="mv">Yes • 1.74x</span></div>
+            <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+            <div class="metric"><span class="mk">Payout</span><span class="mv">$17.40</span></div>
+          </div>
+          <button class="btn btn-tertiary" onclick="openPanel('culture-bieber-active')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Culture • independently resolving multi-outcome entry -->
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="culture-awards-active" data-min-phase="11">
+      <div class="fhead">
+        <div class="fid">
+          <img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
+          <div><div class="ft">Which films will win an award?</div><div class="fs">Film • 3 picks • Mar 8 ceremony</div></div>
+        </div>
+        <div class="fmeta">
+          <div class="fmoney">
+            <div class="metric"><span class="mk">Multiplier</span><span class="mv">7.3x</span></div>
+            <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+            <div class="metric"><span class="mk">Payout</span><span class="mv">$72.98</span></div>
+          </div>
+          <button class="btn btn-tertiary" onclick="openPanel('culture-awards-active')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+      <div class="optrow">
+        <span class="optchip">North Star • Yes</span>
+        <span class="optchip">Afterlight • No</span>
+        <span class="optchip">Second City • Yes</span>
+      </div>
+    </div>
+
     <!-- ULTA mentions market (node 4002:1564) • locked rank 4 -->
     <div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta" data-min-phase="3">
       <div class="fhead">
@@ -2180,16 +2221,26 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-          <div><div class="ft">Ulta earnings-call terms</div><div class="fs"><span class="liveDot"></span> Live • 4 of 8 mentioned</div></div>
+          <div><div class="ft"><span class="livedot" aria-label="Live"></span>Ulta earnings-call terms</div><div class="fs">8 picks</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
-            <div class="metric"><span class="mk">Progress</span><span class="mv">4 / 8</span></div>
+            <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.57x</span></div>
             <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
             <div class="metric"><span class="mk">Potential payout</span><span class="mv">$15.70</span></div>
           </div>
           <button class="btn btn-tertiary" onclick="openPanel('ulta-live')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
+      </div>
+      <div class="optrow">
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>AI <span class="sep">or</span> Artificial Intelligence • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Space NK • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Rare Beauty • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Target • Yes</span>
+        <span class="optchip">Loyalty members • Yes</span>
+        <span class="optchip">E.l.f. • No</span>
+        <span class="optchip">Same-store sales • Yes</span>
+        <span class="optchip">New store formats • No</span>
       </div>
     </div>
 
@@ -2421,6 +2472,42 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rbtns">
           <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Ulta earnings-call terms • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
           <button class="btn btn-tertiary" onclick="openPanel('ulta-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-bieber-won" data-min-phase="11">
+      <div class="fid">
+        <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
+        <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Dec 14 • Settled</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$17.40</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Justin Bieber baby market • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('culture-bieber-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-awards-won" data-min-phase="11">
+      <div class="fid">
+        <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
+        <div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8 • Settled</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Picks</span><span class="mv">3 / 3</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$72.98</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Awards market • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary" onclick="openPanel('culture-awards-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
     </div>
@@ -3791,6 +3878,22 @@ const TPL = {
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'No new flagship AI model before October', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-bieber-active':{ kind:'active', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Open',null,1), shareLabel:'Justin Bieber baby market',
+    metrics:[['1.74x','Multiplier'],['$10','Amount'],['$17.40','Potential payout']],
+    showPendingRows:true,
+    listHead:['Your pick','Status'], listType:'mentions',
+    rows:[{state:'pending', label:'Next child is a boy • Yes', result:'Awaiting official confirmation'}],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-awards-active':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Open • Mar 8, 7pm',null,1), shareLabel:'Awards market',
+    metrics:[['3','Picks'],['7.3x','Multiplier'],['$10','Amount'],['$72.98','Potential payout']],
+    showPendingRows:true,
+    listHead:['Your picks','Status'], listType:'mentions',
+    rows:[
+      {state:'pending', label:'North Star • Yes', result:'Awaiting ceremony'},
+      {state:'pending', label:'Afterlight • No', result:'Awaiting ceremony'},
+      {state:'pending', label:'Second City • Yes', result:'Awaiting ceremony'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'multi-parlay-won':{ kind:'resolved', brand:pbrandMulti('Multi entry','Won','won'), shareLabel:'Multi entry',
     metrics:[['11.4x','Multiplier'],['$50','Amount'],['May 12, 10:15am','Settled'],['$569.53','Won','won']],
     chart:{ multi:true, settled:true },
@@ -3974,6 +4077,24 @@ const TPL = {
       {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
       {state:'done', label:'New store formats • No', result:'Not mentioned'}
     ],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+
+  'culture-bieber-won':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Won','won',1), shareLabel:'Justin Bieber baby market',
+    metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$17.40','Won','won']],
+    listHead:['Your pick','Official result'], listType:'mentions',
+    rows:[{state:'done', label:'Next child is a boy • Yes', result:'Boy confirmed'}],
+    note:{after:0, cls:'muted', text:'The listed resolution source confirmed the official outcome.'},
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+
+  'culture-awards-won':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Won','won',1), shareLabel:'Awards market',
+    metrics:[['3 / 3','Picks'],['7.3x','Multiplier'],['$10','Amount'],['$72.98','Won','won']],
+    listHead:['Your picks','Official result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'North Star • Yes', result:'Won an award'},
+      {state:'done', label:'Afterlight • No', result:'Did not win an award'},
+      {state:'done', label:'Second City • Yes', result:'Won an award'}
+    ],
+    note:{after:2, cls:'muted', text:'Results were verified against the official ceremony winners list.'},
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   /* ================= RESOLVED ================= */
@@ -4765,10 +4886,11 @@ function openPanel(key){
     .map(x=>x[0]);
   /* Nothing has happened yet before kickoff, so every leg reading "Pending" is a
      column of the same word. The state marker already says unresolved. And a
-     single-leg entry's one row only repeats the header above it, so the list is
-     dropped entirely rather than restating the pick. */
+     single-leg entry's one row usually only repeats the header above it. General
+     markets opt back in when that row is where the selected side and evidence
+     status live. */
   const allPending = activeRows.length>0 && activeRows.every(r=>r.state==='pending');
-  const listRows = allPending
+  const listRows = allPending && !t.showPendingRows
     ? (activeRows.length===1 ? [] : activeRows.map(r=>({...r, result:''})))
     : activeRows;
   /* A single core-market total is its own hierarchy: first state the selected

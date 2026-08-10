@@ -23,11 +23,15 @@ const docs = {
   acceptance: read("docs/handoff/acceptance-and-handoff.md"),
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
+  entries: read("docs/handoff/entries-scenarios.md"),
+  features: read("docs/handoff/feature-requirements.md"),
   manifest: read("docs/component-state-manifest.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
+  rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
+  sharedComponents: read("docs/handoff/shared-components.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
   slips: read("docs/handoff/slip-scenarios.md"),
   visualRegression: read("docs/handoff/visual-regression-matrix.md"),
@@ -80,13 +84,32 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
   assert.match(docs.scope, /^### Phase 6 — Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Matchup discovery card \|/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Combo winner card \|.*Sports, Mentions and Crypto at launch/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Single winner card \|.*Sports, Mentions and Crypto at launch.*Culture joins the shared Recent Winners feed at Phase 11/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Winner detail modal \|.*Sports, Mentions and Crypto subfilters/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
-  assert.match(docs.coverage, /Phase 11 — Novel and culture[\s\S]*In Context deliberately reuses Phase 3 detail/);
+  assert.match(docs.coverage, /Phase 11 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
   assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
+});
+
+test("Recent Winners handoff matches the reviewed cards and modal", () => {
+  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. NFL market launch[\s\S]*5\. Home Lobby[\s\S]*6\. Recent winners section/);
+  assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
+  assert.match(docs.features, /winnerCategory.*subfilters/i);
+  assert.match(docs.features, /9 pick combo/);
+  assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
+  assert.match(docs.features, /bare X.*transparent background/is);
+  assert.match(docs.features, /44×44px/);
+  assert.match(docs.features, /selectionIds[\s\S]*settled My Entries\/Portfolio pick row/i);
+  assert.match(docs.features, /asset, direction, and time range/i);
+  assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
+  assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
+  assert.match(docs.visualRegression, /Recent Winners — Phase 6[\s\S]*winnerCategory=sports\|mentions\|crypto[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
@@ -96,6 +119,10 @@ test("shared scenario documents cover their full domain and responsive contracts
 
   for (const term of ["Sports", "Mentions", "Crypto", "Culture", "Contest", "Settling", "Voided", "desktop", "mobile", "bottom sheet", "sidepanel"]) {
     assert.match(docs.portfolio, new RegExp(term, "i"));
+  }
+
+  for (const term of ["Sports", "Mentions", "Crypto", "Moneyline", "Spread", "Player prop", "single asset", "multiple windows", "Mentioned", "Not mentioned", "Won", "Lost", "desktop", "mobile tab"]) {
+    assert.match(docs.entries, new RegExp(term, "i"));
   }
 
   for (const term of ["NHL", "NBA", "desktop", "mobile", "expanded", "collapsed"]) {
@@ -116,6 +143,7 @@ test("documentation source files are regular readable files", () => {
     "docs/handoff/phase-coverage-matrix.md",
     "docs/handoff/slip-scenarios.md",
     "docs/handoff/portfolio-scenarios.md",
+    "docs/handoff/entries-scenarios.md",
     "docs/handoff/scoreboard-scenarios.md",
     "docs/handoff/accessibility-verification.md",
     "docs/handoff/visual-regression-matrix.md",
@@ -124,4 +152,177 @@ test("documentation source files are regular readable files", () => {
     assert.ok(statSync(filePath).isFile(), `${relativePath} must remain a file`);
     assert.ok(readFileSync(filePath, "utf8").trim().length > 0, `${relativePath} must not be empty`);
   }
+});
+
+test("My entries handoff distinguishes market shape, entry result, and pick result", () => {
+  for (const term of ["Moneyline", "Winner", "Spread", "Puck line", "Game total", "Game prop", "Player prop", "Combo"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing Sports market type: ${term}`);
+  }
+
+  for (const pattern of [
+    /single asset[\s\S]{0,100}single window/i,
+    /single asset[\s\S]{0,100}multiple windows/i,
+    /(?:all 3|all three|three) assets?[\s\S]{0,100}single window/i,
+    /(?:all 3|all three|three) assets?[\s\S]{0,100}multiple windows/i,
+    /single[\s\S]{0,60}Yes/i,
+    /single[\s\S]{0,60}No/i,
+    /multi-term combo/i,
+  ]) assert.match(docs.entries, pattern);
+
+  for (const term of ["In play", "Pending", "Settling", "Won", "Lost", "Voided", "Recalculated"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing entry result: ${term}`);
+  }
+
+  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
+    assert.match(docs.entries, new RegExp(term, "i"), `missing pick result: ${term}`);
+  }
+
+  for (const [scenario, pattern] of [
+    ["all picks hit", /all (?:picks )?hit/i],
+    ["mixed hit/miss", /(?:mixed[\s\S]{0,60}hit[\s\S]{0,60}miss|miss[\s\S]{0,80}(?:remaining|other)[\s\S]{0,40}hit)/i],
+    ["early loss", /(?:early loss|miss[\s\S]{0,120}(?:pending|unresolved)|wrong leg[\s\S]{0,120}(?:upcoming|live|settling|unresolved))/i],
+    ["one pick voided", /(?:one|1) pick voided/i],
+    ["fully voided", /fully voided/i],
+    ["unresolved picks", /(?:unresolved picks|every pick unresolved)/i],
+  ]) assert.match(docs.entries, pattern, `missing combo explanation: ${scenario}`);
+
+  assert.match(docs.entries, /1–9 (?:entries|submitted entries)/i);
+  assert.match(docs.entries, /No entries/i);
+  assert.match(docs.entries, /(?:overall )?entry result/i);
+  assert.match(docs.entries, /(?:individual )?pick result/i);
+  assert.match(docs.entries, /segmented pressed-button (?:control|group)/i);
+  assert.match(docs.entries, /aria-pressed="true"/i);
+  assert.match(docs.entries, /standard Sports[\s\S]{0,120}four visible selections/i);
+  assert.match(docs.entries, /Sports Combo[\s\S]{0,80}Recalculated/i);
+  assert.match(docs.entries, /Crypto multiple-window compositions show six/i);
+});
+
+test("My entries handoff defines the responsive product contract and canonical review route", () => {
+  assert.match(docs.entries, /\?phase=0&section=entries/);
+  assert.match(docs.entries, /desktop[\s\S]{0,100}(?:rail|sidepanel)/i);
+  assert.match(docs.entries, /mobile[\s\S]{0,100}tab/i);
+  assert.match(docs.entries, /1440(?:px)?/i);
+  assert.match(docs.entries, /768(?:px)?/i);
+  assert.match(docs.entries, /390(?:px)?/i);
+  assert.match(docs.entries, /Portfolio/i);
+  assert.match(docs.entries, /(?:never|not) a Portfolio bottom sheet/i);
+  assert.match(docs.entries, /two-of-three|2-of-3/i);
+
+  for (const [name, source] of [
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["Phase 0 coverage", docs.coverage],
+    ["acceptance checklist", docs.acceptance],
+    ["visual-regression matrix", docs.visualRegression],
+  ]) {
+    assert.match(source, /entries-scenarios\.md/, `${name} must link the canonical My entries handoff`);
+  }
+});
+
+test("My entries handoff defines the coverage matrix as an accessible scenario index", () => {
+  assert.match(docs.entries, /Market-type coverage[\s\S]{0,200}interactive index/i);
+  assert.match(docs.entries, /Every row is a direct route/i);
+  assert.match(docs.entries, /entriesDomain=sports\|mentions\|crypto/);
+  assert.match(docs.entries, /Change only (?:the selected|that) domain's type\/composition control/i);
+  assert.match(docs.entries, /Write `entriesDomain`[\s\S]{0,200}#entries-scenarios[\s\S]{0,80}URL/i);
+  assert.match(docs.entries, /scroll[\s\S]{0,120}#entries-scenarios[\s\S]{0,160}(?:selected|matching) domain tab/i);
+  assert.match(docs.entries, /Over(?: and |\/)Under[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /Yes(?: and |\/)No[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /(?:single-window and multiple-window|one\/multiple-window)[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /partial[\s\S]{0,100}(?:normalizes to|becomes) `void`/i);
+  assert.match(docs.entries, /early-loss[\s\S]{0,160}(?:normalizes to|becomes) `lost`/i);
+});
+
+test("My entries handoff defines one accessible tabbed scenario workspace", () => {
+  assert.match(docs.entries, /one URL-backed \*\*Entry scenarios\*\* section at `#entries-scenarios`/i);
+  assert.match(docs.entries, /does not render three long Sports, Mentions, and Crypto specimen sections/i);
+  assert.match(docs.entries, /tablist contains exactly three tabs:[\s\S]{0,100}\*\*Sports\*\*[\s\S]{0,60}\*\*Mentions\*\*[\s\S]{0,60}\*\*Crypto\*\*/i);
+  assert.match(docs.entries, /Exactly one tabpanel is visible and mounted/i);
+  assert.match(docs.entries, /retains? its existing `entriesSports\*`, `entriesMentions\*`, or `entriesCrypto\*` settings while inactive/i);
+  assert.match(docs.entries, /Arrow keys move between tabs/i);
+  assert.match(docs.entries, /roving keyboard focus/i);
+
+  for (const [name, source] of [
+    ["canonical entries contract", docs.entries],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#entries-(?:sports|mentions|crypto)\b/, `${name} must point to the consolidated #entries-scenarios workspace`);
+  }
+});
+
+test("Slip handoff defines one shared tabbed scenario workspace", () => {
+  assert.match(docs.slips, /one URL-backed \*\*Slip scenarios\*\* workspace at `#slip-scenarios`/i);
+  assert.match(docs.slips, /does not render those domains as four separate documentation sections/i);
+  assert.match(docs.slips, /`slipDomain` query parameter selects the visible specimen/i);
+  assert.match(docs.slips, /slipDomain=sports/);
+  assert.match(docs.slips, /slipDomain=mentions/);
+  assert.match(docs.slips, /slipDomain=culture/);
+  assert.match(docs.slips, /slipDomain=crypto/);
+  assert.match(docs.slips, /tablist named \*\*Slip scenario domains\*\* contains exactly four tabs/i);
+  assert.match(docs.slips, /\*\*Sports\*\*[\s\S]{0,80}\*\*Mentions\*\*[\s\S]{0,80}\*\*Culture\*\*[\s\S]{0,80}\*\*Crypto\*\*/i);
+  assert.match(docs.slips, /\*\*Ready\*\* starts with one selection in every domain/i);
+  assert.match(docs.slips, /same `slip-scenarios-panel` tabpanel/i);
+  assert.match(docs.slips, /inactive specimen wrappers use the native `hidden` state/i);
+  assert.match(docs.slips, /Inactive specimens stay mounted/i);
+  assert.match(docs.slips, /Left and Right Arrow wrap between tabs/i);
+  assert.match(docs.slips, /Home and End select/i);
+  assert.match(docs.slips, /does not scroll the page/i);
+  assert.match(docs.slips, /coverage matrix closes the page as the final reference section/i);
+
+  for (const [name, source] of [
+    ["canonical Slip contract", docs.slips],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#(?:sports-slips|mentions-slips|crypto-slips)\b/, `${name} must point to the consolidated #slip-scenarios workspace`);
+  }
+});
+
+test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
+  assert.match(docs.portfolio, /one URL-backed \*\*Portfolio scenarios\*\* workspace at `#portfolio-scenarios`/i);
+  assert.match(docs.portfolio, /does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections/i);
+  assert.match(docs.portfolio, /\*\*Portfolio scenario domains\*\* tablist contains exactly five tabs/i);
+  assert.match(docs.portfolio, /\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture\*\*[\s\S]{0,120}\*\*Contests\*\*/i);
+  assert.match(docs.portfolio, /Exactly one tabpanel is visible and mounted/i);
+  assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
+  assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests/);
+  assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
+  assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
+  assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
+
+  for (const [name, source] of [
+    ["canonical Portfolio contract", docs.portfolio],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#portfolio-(?:sports|mentions|crypto|culture|contests)\b/, `${name} must point to the consolidated #portfolio-scenarios workspace`);
+  }
+});
+
+test("Portfolio handoff documents shipping Culture fixtures with general-market semantics", () => {
+  const culture = docs.portfolio.split("### Culture entries")[1]?.split("### Contest entries")[0] ?? "";
+
+  assert.match(docs.portfolio, /shipping Portfolio (?:document|renderer)/i);
+  assert.match(culture, /binary/i);
+  assert.match(culture, /multi-outcome/i);
+  assert.match(culture, /open/i);
+  assert.match(culture, /resolved/i);
+  assert.match(culture, /Yes\/No/i);
+  assert.match(culture, /official (?:result|outcome)|market-specific fact/i);
+  assert.doesNotMatch(culture, /Mention-derived|Culture (?:entries|details)[^\n]*(?:use|show)[^\n]*(?:listening|mentioned|transcript|phrases?)/i);
+  assert.match(docs.portfolio, /timing[^\n]{0,80}(?:unknown|no reliable)|no reliable (?:future )?event date|unknowable date/i);
+  assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
+  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Open\/Resolved[^\n]+multi-outcome Open\/Resolved[^\n]+shipping fixtures/i);
 });

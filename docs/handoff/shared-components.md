@@ -220,7 +220,7 @@ type MatchupHeaderProps = {
 - On mobile, live/final scores use a compact 28px scale and the clock uses the 18px mobile heading scale, so live state remains subordinate to team identity.
 - Live mobile headers omit the repeated full team names; team marks, score, clock, possession, and timeout indicators remain. Final-state team names are retained.
 - Mobile live and final states use fixed 76px team lanes so each score is evenly spaced between its team mark and the centred flexible state lane.
-- Delayed, rescheduled, postponed, canceled, and no-contest use the neutral pregame team layout without records. The center lane becomes the status plus timing or settlement consequence; score, clock, possession, timeouts, form stats, coverage, probability chart, and pulse are omitted. Suspended preserves the live score, quarter, clock, possession, and timeouts but freezes simulation and endpoint motion. Settlement pending, stat correction, and forfeit retain final-score anatomy and never pulse.
+- Delayed and rescheduled retain pregame records, form stats, coverage, and a static probability history. Postponed keeps that probability history as a paused snapshot but omits date-bound pregame metadata while its new date is unknown. Canceled and no-contest use the neutral team layout without records or a probability chart. Suspended preserves the live score, quarter, clock, possession, and timeouts but freezes simulation and endpoint motion. Settlement pending, stat correction, and forfeit retain final-score anatomy and never pulse.
 - In a live mobile header, the possession indicator sits visually centred beside the team mark toward its score, rather than below the mark.
 - NFL live mobile timeout bars span the same 52px width as the team mark above them. NHL never renders possession or timeouts. NBA renders numeric timeouts and a basketball possession mark; it never inherits the NFL bars.
 - NHL uses period and clock in the center lane, then a dedicated context row for manpower, power-play team and clock, multiple penalty clocks, empty-net status, intermission, overtime, or shootout. Shots on goal are expanded-only supporting data.
@@ -253,7 +253,7 @@ type SlipProps = {
 ```
 
 - Extend the existing Crypto implementation instead of creating a parallel sports slip.
-- The canonical prototype audit surface is `?phase=0&section=slips` under Universal foundations. It is a shared review section, not another slip implementation: its sports and Mention examples call `Slip` and `MarketSlip` directly, and its warning examples call `SlipProviderNotice` directly.
+- The canonical prototype audit surface is `?phase=0&section=slips` under Universal foundations. It is a shared review section, not another slip implementation: one `#slip-scenarios` workspace uses shared `ScenarioDomainTabs`, `slipDomain=sports|mentions|culture|crypto`, and one `slip-scenarios-panel` instead of four long domain sections. Its Sports, Mentions, and Culture examples call `Slip` or `MarketSlip` directly, and its warning examples call `SlipProviderNotice` directly. Every Ready specimen starts with one selection, and Culture includes the baby-gender binary market plus an awards multi-outcome example. Inactive domain specimens remain mounted but hidden so their local controls survive a tab round trip; normal tab changes do not scroll the page. The coverage matrix remains the final section.
 - Desktop sidebar, floating drawer, and mobile bottom sheet use the same state contract. A mobile slip never renders as an inline card: it opens from the compact launcher into a bottom-anchored sheet with a scrim, a top grab handle, top corner radius only, and safe-area bottom padding. Component documentation must render this sheet presentation at 390px rather than centring or inlining the desktop card.
 - The mobile launcher derives its badge and summary from the selected state: empty renders `0`, every chosen combo size renders its real count, and price-changed or repricing feedback remains visible while collapsed. Submitting is an expanded-only state and forces the sheet open.
 - When the first pick appears, the mobile launcher rises and settles as one surface; its count badge and copy follow in a short stagger. Later additions or removals roll the digit in the correct direction with a restrained badge response. Reduced motion collapses the sequence to an immediate state change.
@@ -272,7 +272,7 @@ type SlipProps = {
 
 ### Required slip scenario coverage
 
-The shared review section is the parity checklist for sports, Mentions, and crypto. A state is complete only when the real renderer, its recovery action, and its responsive presentation can all be reviewed there. [Master slip scenarios](./slip-scenarios.md) is the canonical written contract.
+The shared review section is the parity checklist for Sports, Mentions, Culture, and Crypto. A state is complete only when the real renderer, its recovery action, and its responsive presentation can all be reviewed there. [Master slip scenarios](./slip-scenarios.md) is the canonical written contract.
 
 | Dimension | Required scenarios | Cross-market rule |
 | --- | --- | --- |
@@ -293,9 +293,21 @@ Mention-specific content rules are part of the same contract: a pick is `Term �
 
 Crypto-specific rules are also part of the contract: selections group beneath timed-window headers, Up/Down replaces Yes/No, partial two-of-three asset groups are invalid, and the mobile launcher counts windows while expanded totals disclose the complete leg count.
 
+## My entries sidepanel and mobile activity scenarios
+
+`?phase=0&section=entries` is the canonical submitted-entry audit surface under Universal foundations. It is an orchestration layer, not another card family: one **Entry scenarios** workspace at `#entries-scenarios` exposes Sports, Mentions, and Crypto as accessible URL-backed tabs and mounts exactly one domain tabpanel. That active panel renders `SportsEntriesPanel`, `MentionEntriesPanel`, or the integrated Crypto `EntriesList` / `LiveEntryCard`. The default `entriesViewport=both` comparison shows the embedded desktop rail/panel beside the active domain's mobile presentation: My entries tabs for Sports and Crypto, and the existing activity flow for Mentions. Mobile entry content is not a dialog and must never inherit the Portfolio bottom sheet's scrim, handle, focus trap, or dismissal behavior.
+
+The shared contract distinguishes entry-level Live/Pending/Settling/Early loss/Data gap/Won/Lost/Void/Recalculated outcomes from pick-level Hit/Miss/Void/In play, Mentioned/Not mentioned/Under review, and Correct/Wrong/Upcoming/Live/Settling evidence. Sports covers moneyline/winner, spread/puck line, Over and Under totals, game props, player props, and combos. Mentions covers single Yes, single No, and multi-term combos. Crypto covers all four single-/multi-asset by single-/multi-window shapes with both Up and Down legs. One segmented pressed-button control owns result selection across all three domains: standard Sports and Mentions show four segments, while valid Combo and Crypto additions wrap without being removed. Every family exposes a separate No entries state, every exact count from 1 through 9, all-hit and mixed-result examples where applicable, and deterministic financial values.
+
+Sports and Mentions omit an empty entry panel; Crypto desktop also omits it when no entry exists. Crypto's persistent mobile tab owns the deliberate `No entries yet` / `Make an entry` recovery state. See [My entries sidepanel scenario contract](./entries-scenarios.md) for the full state, responsive, accessibility, omission, and URL contract.
+
+The coverage matrix at the bottom of the page is an interactive index back into those same controls, not another renderer. Each individually focusable row writes `entriesDomain`, selects its exact type/composition, and preserves viewport, the selected domain's valid result/count, and every other domain's query-backed state; `none` promotes to `1`, Sports `partial` normalizes to `void` outside a combo, and Crypto `early-loss` normalizes to `lost` for a single window. The action preserves a shareable query plus `#entries-scenarios`, scrolls back to the workspace, and focuses the selected `entries-domain-tab-*` control. Ordinary tab clicks and Arrow-key changes swap `entries-scenarios-panel` without moving page scroll. Over and Under, Yes and No, and every one-/multiple-window Crypto composition remain distinct rows.
+
 ## Portfolio card and detail scenarios
 
-`?phase=0&section=portfolio` is the canonical cross-vertical audit surface under Universal foundations. It renders shipping Portfolio cards beside their matching details for sports singles and combos, earnings-call Mentions, explicit Culture reuse, Crypto single-window and multi-window entries, and contests with one or multiple entries. Crypto must demonstrate Active, Settling, Won, Lost, and Voided for both composition shapes; Culture must explicitly demonstrate at least live and resolved tracking through the reused Mention contract. Desktop details use the right-hand sidepanel; mobile details use the shared bottom sheet. State names, money, selected contest entry, and recovery copy must remain identical across both presentations. See [Portfolio scenario contract](./portfolio-scenarios.md) for the complete inventory and review-link parameters.
+`?phase=0&section=portfolio` is the canonical cross-vertical audit surface under Universal foundations. One `#portfolio-scenarios` workspace uses shared `ScenarioDomainTabs`, `portfolioDomain=sports|mentions|crypto|culture|contests`, and one `portfolio-scenarios-panel` instead of five long domain sections. The panel swaps the active scenario selector and card/detail pair while the shared viewport and every family's existing query-backed scenario remain intact; normal tab changes do not scroll the page. Sports, Mentions, Culture, and Contests render their shipping Portfolio cards beside matching shipping details. Culture includes four real fixtures: binary Open and Resolved plus multi-outcome Open and Resolved. Its open fixtures may omit unknowable timing; its resolved rows use factual Yes/No outcome language, while Won/Lost remains entry-level settlement language. Crypto demonstrates Active, Settling, Won, Lost, and Voided for single- and multi-window compositions, but its scenario workspace may still use the labelled local audit renderer rather than the shipping Portfolio renderer. Desktop details use the right-hand sidepanel; mobile details use the shared bottom sheet. State names, money, selected contest entry, and recovery copy must remain identical across both presentations. The coverage matrix remains the final section. See [Portfolio scenario contract](./portfolio-scenarios.md) for the complete inventory and review-link parameters.
+
+Culture event detail uses the shared submitted-entry presentation after a successful binary or multi-outcome submission. The receipt does not replace that record: **My entries** keeps the same selections beside event chat through open and resolved review. Factual market rows say `Resolved Yes` or `Resolved No`; the user's resulting entry alone says `Won` or `Lost`.
 
 ## Sports entry and Portfolio detail
 
@@ -396,7 +408,7 @@ type DemoControlProps = {
 };
 ```
 
-- Phase 0 contains only universal foundations; product components begin in their owning phase.
+- Phase 0 contains universal foundations plus the dedicated shared Slip, My entries, and Portfolio audits; product components otherwise begin in their owning phase.
 - Product phases expose `n.a Components` and `n.b In context` when both views are useful.
 - `showSlipState` is true only when the NFL slip is visible and expanded.
 - `showInviteState` is true only when the account panel is expanded.
@@ -407,17 +419,34 @@ type DemoControlProps = {
 
 ```ts
 type RecentWinnerCardProps = {
-  user: UserSummary;
-  kind: "market" | "contest";
-  context: string;
-  picks?: string[];
-  stake: number;
-  payout: number;
+  winner: {
+    kind: "market";
+    handle: string;
+    when: string;
+    gameId?: string;
+    marketId?: string;
+    result: string;
+    picks?: string[];
+    selectionIds?: string[];
+    cryptoWindows?: Array<{
+      label: string;
+      picks: Partial<Record<"btc" | "eth" | "sol", "up" | "down">>;
+    }>;
+    stake: number;
+    payout: number;
+  };
+  games: GameSummary[];
+  onOpen?: () => void;
 };
 ```
 
-- Markets filters to `kind: "market"`.
-- Home may show the configured mix when it launches.
+- The Phase 6 Markets and Home module filters to `kind: "market"`; contest results stay on Contest surfaces.
+- Components owns four top-level specimens. `winnerCategory=sports|mentions|crypto` is a shared subfilter for the Combo card, Single card, and Winner detail modal, not another set of component tabs.
+- `SportsWinnerCard` is the shared card renderer. `WinnerCryptoChips` converts shipping Crypto activity windows into compact `BTC ▲ • {range}` / `ETH ▼ • {range}` selections and never invents price-target markets.
+- `WinnerEntryModal` derives the multiplier from payout/stake, places Multiplier and Payout immediately under the title, and omits the old bottom stake/payout block. Its close control is a transparent 44×44px X target labelled **Close full entry**.
+- Sports fixtures carry `selectionIds`; the modal resolves them through the shared selection map and renders `SportsSettledPickRow`, the same detailed identity/market/line/result row used by settled My Entries and Portfolio. Long combos scroll inside the modal without truncating the source list. Generic Mention/Crypto fallbacks retain their phrase or window/asset/direction copy.
+- The nine-leg Sports fixture uses the customer title **9 pick combo**.
+- Phase 11 adds the settled Bieber Culture entry to the shared Recent Winners data. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
 - Build in Phase 6 for reuse on Markets and the existing Home Lobby, before Social in Phase 9 and Search in Phase 12.
 

@@ -8,7 +8,7 @@ This matrix defines screenshot coverage for the phased prototype. Rendered-page 
 | --- | ---: | --- |
 | Desktop | 1440px | Full navigation, rails, embedded slips, sidepanels, multi-column discovery, and desktop component specimens. |
 | Responsive | 768px | Intermediate composition, wrapped controls, reduced columns, and breakpoint behavior that is neither desktop nor phone. |
-| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, launchers, bottom sheets, safe-area treatment, and touch-only affordances. |
+| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, My entries tab/activity content, launchers, bottom sheets where specified, safe-area treatment, and touch-only affordances. |
 
 ## Current baseline status
 
@@ -35,21 +35,49 @@ At minimum, every phase includes:
 
 ### Slip scenarios
 
-- Sports, Mentions, and Crypto ready states.
+- Consolidated `#slip-scenarios` workspace with Sports, Mentions, Culture, and Crypto selected in turn; each capture shows four tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
+- Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|culture|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
+- Sports, Mentions, Culture, and Crypto Ready states, each starting with one selection; Culture includes the baby-gender market.
 - Cross-vertical separate-slip decision.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
 - Stale, disconnected, reconnecting, session expired, and submission-result-unknown recovery.
 - Insufficient balance, min/max stake, bonus ineligible, location/KYC, and responsible-play limits.
 - Desktop embedded/floating, responsive, mobile launcher, and expanded bottom sheet.
 
+### My entries scenarios
+
+The canonical state inventory and responsive rules are in [My entries sidepanel scenario contract](./entries-scenarios.md).
+
+- Default `entriesViewport=both` comparison proving the desktop rail and domain-appropriate mobile tab/activity surface use identical entry data.
+- Sports moneyline, spread/puck line, total Over, total Under, game prop, player prop, and combo across Live, Won, Lost, Void, and Recalculated as applicable.
+- Sports combo all-hit, mixed hit/pending, one-miss, one-void/recalculated, and all-void/refunded evidence; one and multiple entries.
+- Mentions single Yes, single No, and combo across Live, Pending/Under review, Won, and Lost; phrase facts remain Mentioned/Not mentioned; mobile cards appear in the activity flow.
+- Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
+- Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
+- Consolidated `#entries-scenarios` workspace with Sports, Mentions, and Crypto selected in turn; each capture shows three tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
+- Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, and every Crypto one/multiple-window composition; the selected row's `entriesDomain`, exact type, normalized query state, selected tab, and `#entries-scenarios` destination must agree.
+- Desktop 1440px, intermediate 768px route reflow, and mobile 390px; separate No entries behavior; exact 1-entry and 9-entry endpoint density/overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
+- Mobile baselines show normal Sports/Crypto My entries tab content and the Mention activity flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
+
 ### Portfolio scenarios
 
+- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
+- Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
 - Mentions: Scheduled, Live, Closed, and Resolved.
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
-- Culture live and resolved.
+- Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Desktop card plus sidepanel, responsive card/detail, and mobile card plus bottom sheet.
+
+### Recent Winners — Phase 6
+
+- Capture component 1 Combo winner card, component 2 Single winner card, and component 3 Winner detail modal at `winnerCategory=sports|mentions|crypto`. The category control is a subfilter row; no category may appear as a fifth or later component tab.
+- Crypto card and modal captures retain each asset, Up/Down direction, and time range. Reject generic price-target copy or the full trade-window panel nested inside a winner card.
+- The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
+- Desktop 1440px, responsive 768px, and mobile 390px captures show the Sports identity/market/selected-line/result anatomy. The nine-leg list scrolls inside the modal, every leg is reachable, and the page behind the scrim does not scroll.
+- Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
+- All-Markets and Home in-context captures contain a representative Sports, Mentions, and Crypto mix, while a league-specific lobby remains scoped to its launched league.
 
 ### Scoreboards and live surfaces
 
@@ -62,7 +90,7 @@ At minimum, every phase includes:
 ## Diff policy
 
 - A baseline changes only with an approved product or foundation change and a named reason.
-- Text wrapping, clipped controls, missing safe-area padding, desktop panels rendered on mobile, mobile sheets rendered inline, and unexpected overflow are failures.
+- Text wrapping, clipped controls, missing safe-area padding, desktop panels rendered on mobile, mobile sheets rendered inline where a sheet is required, My entries tabs rendered as sheets, and unexpected overflow are failures.
 - Anti-aliasing-only noise may use a narrow threshold; layout and color changes may not be hidden by a broad threshold.
 - A changed shared component requires reviewing every consuming phase listed in the component index, not only its owning specimen.
 - The pull request or handoff records the changed baseline names and links the associated requirement.
@@ -70,7 +98,7 @@ At minimum, every phase includes:
 ## Release checklist
 
 - Desktop 1440px, responsive 768px, and mobile 390px baselines exist for every applicable phase route.
-- Shared Slip and Portfolio scenario matrices cover all blocking, recovery, and terminal states above.
+- Shared Slip, My entries, and Portfolio scenario matrices cover all blocking, recovery, and terminal states above.
 - Motion is captured at a deterministic end frame and again under reduced motion when behavior differs.
 - Screenshots run after rendered-page tests and a production build so visual evidence corresponds to a technically healthy artifact.
 - Manual review confirms no unexpected diffs before a release candidate is handed off.
