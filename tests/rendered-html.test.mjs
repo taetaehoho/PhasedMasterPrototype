@@ -1903,6 +1903,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
@@ -1916,6 +1917,8 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /auditKind: "culture"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
+  assert.doesNotMatch(documentation, /slipAuditSummary/, "Portfolio coverage should begin with the matrix, without a category-count summary");
+  assert.doesNotMatch(page, /slipAuditSummary--five/);
 });
 
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
