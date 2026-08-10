@@ -10516,10 +10516,13 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, mobilePrev
       <div className="phaseStateTabs" role="tablist" aria-label="Slip state">
         {SLIP_SPECIMEN_STATES.map((state) => <button key={state.id} type="button" role="tab" aria-selected={specimenState === state.id} onClick={() => chooseState(state.id)}>{state.label}</button>)}
       </div>
-      <div className="phaseStateTabs" role="tablist" aria-label="Picks in the combo">
-        {pickCountOptions.map((item) => (
-          <button key={item.key} type="button" role="tab" aria-selected={shownSelections.length === Number(item.key)} onClick={() => item.key === "0" ? chooseState("empty") : choosePickCount(Number(item.key))}>{item.label}</button>
-        ))}
+      <div className="phaseStateControlGroup">
+        <span className="phaseStateControlGroup__label">Leg count</span>
+        <div className="phaseStateTabs" role="tablist" aria-label="Leg count">
+          {pickCountOptions.map((item) => (
+            <button key={item.key} type="button" role="tab" aria-selected={shownSelections.length === Number(item.key)} onClick={() => item.key === "0" ? chooseState("empty") : choosePickCount(Number(item.key))}>{item.label}</button>
+          ))}
+        </div>
       </div>
       <div className={mobilePreview ? "phaseSlipVariants phaseSlipVariants--mobileReview" : "phaseSlipVariants"}>
         <section className="phaseSlipEmbedded"><h3>{mobilePreview ? "Mobile floating bar" : <><span className="phaseSlipDesktopLabel">Embedded panel</span><span className="phaseSlipMobileLabel">Mobile floating bar</span></>}</h3>

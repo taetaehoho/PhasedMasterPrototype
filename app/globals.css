@@ -6051,6 +6051,9 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--tab-track-radius);
   background: var(--color-surface-canvas);
 }
+.phaseStateControlGroup { margin-bottom: 14px; display: grid; gap: 8px; }
+.phaseStateControlGroup__label { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; line-height: 16px; }
+.phaseStateControlGroup > .phaseStateTabs { margin-bottom: 0; }
 .phaseStateControls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; min-width: 0; }
 .phaseStateControls .phaseStateTabs { min-width: 0; margin-bottom: 14px; flex: 0 0 auto; }
 .phaseStateControls .phaseStateTabs--variants { width: 100%; flex: 1 1 100%; }
@@ -11819,4 +11822,41 @@ h1, h2, h3, p { margin: 0; }
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > .matchupFormStats--detail {
     margin-top: -10px;
   }
+}
+
+/* Tablet layouts still use the mobile sheet and horizontally compact controls.
+   Keep their visible geometry intact, but extend the pointer target to 44px. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .avatar,
+  .mentionCollectionCard__option,
+  .mentionCollectionCard__more,
+  .leagueTab,
+  .marketLeagueButton,
+  .reactionChip,
+  .reactionAdd,
+  .feedCopyButton,
+  .feedEntry__more { position: relative; }
+
+  .avatar::before,
+  .mentionCollectionCard__option::after,
+  .leagueTab::after,
+  .marketLeagueButton::after,
+  .reactionChip::after,
+  .reactionAdd::after,
+  .feedCopyButton::after {
+    content: "";
+    position: absolute;
+    inset: -7px -4px;
+  }
+
+  .mentionCollectionCard__more::after,
+  .feedEntry__more::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+
+  .feedCard__who,
+  .winnerCard__who,
+  .portfolioViewer__who { min-height: 44px; }
 }

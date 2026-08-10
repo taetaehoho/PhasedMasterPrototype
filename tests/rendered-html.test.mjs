@@ -304,6 +304,8 @@ test("cannot-combine slip reviews support every available combo size", async () 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function SportsEntryStateSpecimen");
 
+  assert.match(specimen, /phaseStateControlGroup__label">Leg count/);
+  assert.match(specimen, /aria-label="Leg count"/);
   assert.match(specimen, /const cannotCombinePool = \[/);
   assert.match(specimen, /next === "cannot-combine" \? cannotCombinePool\.slice\(0, nextPickCount\)/);
   assert.match(specimen, /specimenState === "cannot-combine" \? cannotCombinePool\.slice\(0, next\)/);
