@@ -8817,7 +8817,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   const decided = state === "resolved" || ((state === "live" || state === "pending") && (hasKnownMiss || allKnown));
   const won = decided && predictionMatches.every((match) => match === true);
   const payout = decided ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
-  const status = decided ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : state === "upcoming" ? "Upcoming" : null;
+  const status = decided ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : null;
   const singleResult = legs.length === 1 ? phraseResults[0] : null;
   const singlePredictionMatched = legs.length === 1 ? predictionMatches[0] : null;
   return (

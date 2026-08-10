@@ -196,6 +196,8 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     assert.match(docs.entries, new RegExp(term, "i"), `missing entry result: ${term}`);
   }
 
+  assert.match(docs.entries, /Upcoming[\s\S]{0,180}(?:omits|without)[\s\S]{0,80}(?:badge|chip)/i, "Upcoming remains a review state without becoming a redundant entry-card tag");
+
   for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
     assert.match(docs.entries, new RegExp(term, "i"), `missing pick result: ${term}`);
   }

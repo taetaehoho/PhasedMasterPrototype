@@ -3281,7 +3281,7 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
   assert.match(card, /const decided = state === "resolved" \|\| \(\(state === "live" \|\| state === "pending"\) && \(hasKnownMiss \|\| allKnown\)\)/);
-  assert.match(card, /const status = decided \? \(won \? "Won" : "Lost"\) : state === "pending" \? "Pending" : state === "upcoming" \? "Upcoming" : null/);
+  assert.match(card, /const status = decided \? \(won \? "Won" : "Lost"\) : state === "pending" \? "Pending" : null/);
   assert.match(card, /\{status && <span className=/);
   assert.match(card, /const phraseResults = legs\.map\(\(\{ contract \}\) => state === "resolved" \? mentionPhraseFact\(contract\) : confirmedMentionIds\.has\(contract\.id\) \? "Mentioned" : state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null\)/);
   assert.match(card, /const predictionMatches = legs\.map\(\(\{ selection \}, index\) => mentionPredictionMatch\(selection, phraseResults\[index\]\)\)/);
@@ -3314,7 +3314,7 @@ test("Mention entries expose a scheduled pre-call state before call evidence exi
   assert.match(states, /no call results exist yet/);
   assert.match(panel, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined \? "upcoming" : "live"/);
   assert.match(card, /state: "upcoming" \| "live" \| "pending" \| "resolved"/);
-  assert.match(card, /state === "upcoming" \? "Upcoming" : null/);
+  assert.doesNotMatch(card, /"Upcoming"/, "The pre-call entry state must not repeat itself as a card badge");
   assert.match(specimen, /state === "upcoming" \? "scheduled"/);
   assert.match(detail, /isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{entries\} \/> : <MarketEntriesPanel/);
 });

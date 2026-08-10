@@ -151,7 +151,7 @@ Every Mention entry preserves the market's canonical phrase order. Multi-entry f
 
 The required Mention lifecycle is:
 
-- **Upcoming:** the entry was submitted before the call. It carries an Upcoming summary, the locked multiplier and potential return, and every original Yes/No side. No row says Mentioned, Not mentioned, In play, or Under review because the transcript has not started.
+- **Upcoming:** the entry was submitted before the call. The card omits a redundant Upcoming badge while retaining the locked multiplier, potential return, and every original Yes/No side. No row says Mentioned, Not mentioned, In play, or Under review because the transcript has not started.
 - **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; its phrase rows do not duplicate the call outcome stream's `Mentioned` evidence or repeat `In play`.
 - **Closed:** keep every live-confirmed `Mentioned` fact. A known mismatch can make the entry Lost immediately, and an entry whose every selection is already decided can be Won; only entries that still depend on an ambiguous phrase remain Pending. In the standard Pending multi-term fixture, clear phrases retain their `Mentioned` or `Not mentioned` facts while exactly one genuinely ambiguous phrase says `Under review` and no confirmed mismatch is present.
 - **Call-wide certification exception:** when the full transcript or settlement source is unavailable, every phrase says `Pending certification`. Do not label every phrase `Under review`, because that would imply each term was independently ambiguous.
@@ -159,7 +159,7 @@ The required Mention lifecycle is:
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.
 - **Void/refund:** provider or event invalidation returns the stake and never reports `Not mentioned` as a substitute for a void.
 
-The scheduled call keeps the actionable slip in the rail. Once an entry is submitted, its Upcoming card appears beneath that slip on desktop and in the mobile event flow; the customer can distinguish the locked entry from the editable draft. Live, Closed, and Resolved calls move submitted entries into the call activity rail. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel while preserving the event chat.
+The scheduled call keeps the actionable slip in the rail. Once an entry is submitted, its pre-call card appears beneath that slip on desktop and in the mobile event flow without an Upcoming badge; the customer can distinguish the locked entry from the editable draft. Live, Closed, and Resolved calls move submitted entries into the call activity rail. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel while preserving the event chat.
 On mobile, the call activity is primary event content rather than a trailing related-market module. Its order is **Mention outcomes → My entries when present → Chat → rules/context → More mention markets** for Scheduled, Live, Closed, and Resolved calls. The mobile activity flow keeps visible **My entries** and **Chat** headings so its cards cannot read as an unlabeled continuation of related markets. Desktop retains its existing slip or activity rail and must not acquire a duplicate mobile copy in the accessibility tree.
 
 ## Culture scenario family
