@@ -2160,6 +2160,22 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
+test("unresolved Mention entries omit redundant status and phrase-result labels", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const card = sliceTopLevelFunction(page, "MentionEntryCard");
+
+  for (const label of ["Live", "Pending", "In play", "Under review"]) {
+    assert.doesNotMatch(card, new RegExp(`["']${label}["']`), `unresolved Mention cards must not render ${label}`);
+  }
+
+  assert.match(card, /const status = settled \? \(won \? "Won" : "Lost"\) : null/);
+  assert.match(card, /\{status && <span className=/, "the entry result pill must render only after settlement");
+  assert.match(card, /\{settled && <span className="entryCard__legResult">\{resolvedPhraseResult\}<\/span>\}/, "phrase facts must render only after settlement");
+  assert.match(card, /"Mentioned" : "Not mentioned"/);
+  assert.match(card, /formatMultiplier\(multiplier\)/);
+  assert.match(card, /payout\.toFixed\(2\)/);
+});
+
 test("My entries controls cover every requested sports, crypto, and Mention market shape", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
@@ -2210,13 +2226,13 @@ test("My entries documentation explains won and lost entries through pick-level 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
 
   assert.match(documentation, /label="Entry and pick result"/i);
-  assert.match(documentation, /label="Call and entry result"/i);
+  assert.match(documentation, /label="Call \/ settlement state"/i);
   assert.match(documentation, /label="Entry and direction result"/i);
   for (const result of ["In play", "Pending", "Settling", "Won", "Lost", "Voided", "Recalculated"]) {
     assert.match(page, new RegExp(result, "i"), `missing entry result: ${result}`);
   }
 
-  for (const result of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
+  for (const result of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Unlabelled until resolved"]) {
     assert.match(page, new RegExp(result, "i"), `missing pick result: ${result}`);
   }
 

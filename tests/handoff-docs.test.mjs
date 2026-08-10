@@ -155,7 +155,7 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     assert.match(docs.entries, new RegExp(term, "i"), `missing entry result: ${term}`);
   }
 
-  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
+  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "unlabelled"]) {
     assert.match(docs.entries, new RegExp(term, "i"), `missing pick result: ${term}`);
   }
 

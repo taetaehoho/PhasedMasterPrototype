@@ -57,7 +57,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Empty, one-pick, multiple-pick, all-selected, logged-out, zero-stake, price-change, repricing, unavailable, temporarily unavailable, submitting, and successful slip states use the shared slip foundation. Mobile is always a visible launcher plus bottom sheet, including component review. One-pick rows omit the trailing hairline and may show Add more selections as a nudge; multiple-pick and all-selected slips omit it.
 - The master slip review also covers the existing crypto contract: timed-window grouping, one-asset or complete BTC + ETH + SOL composition, invalid partial windows, Up/Down replacement, one to three windows, mobile swipe removal, and the post-close settling interval. See `docs/handoff/slip-scenarios.md`.
 - Portfolio documentation includes the shipping multi-term earnings card and detail in scheduled, live, closed/settlement-pending, and resolved states; the mobile detail is the same bottom sheet used in context. Phrase results use `Mentioned`/`Not mentioned`; entry settlement alone uses `Won`/`Lost`.
-- The shared My entries review demonstrates single Yes, single No, and multi-term combos across Live, Pending/Under review, Won, and Lost, with none, one, or multiple entries. Mobile renders Mention entries in the activity flow, not in an invented tab or Portfolio sheet.
+- The shared My entries review demonstrates single Yes, single No, and multi-term combos across live-call unresolved, closed-call unresolved, Won, and Lost, with none, one, or multiple entries. Unresolved cards omit repetitive entry and phrase-result labels; Mobile renders Mention entries in the activity flow, not in an invented tab or Portfolio sheet.
 
 ### 4 • NFL markets
 
