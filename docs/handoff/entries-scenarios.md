@@ -89,12 +89,12 @@ Each row contains one semantic link or button with a visible focus treatment and
 
 The rendered review page uses one URL-backed **Entry scenarios** section at `#entries-scenarios`. It does not render four long Sports, Mentions, Crypto, and Culture specimen sections in sequence.
 
-- A tablist contains exactly four tabs: **Sports**, **Mentions**, **Crypto**, and **Culture**. `entriesDomain=sports|mentions|crypto|culture` selects the tab and is preserved in copied links.
-- Exactly one tabpanel is visible and mounted as the review workspace. It begins directly with the active domain's market/composition dropdown—without another domain heading or descriptive summary—then contains a single-choice segmented result toggle, the shared 1–9 count range plus separate **No entries** control, and its `EntriesScenarioPair` desktop/mobile specimen.
+- The compact bordered control panel's tablist contains exactly four tabs: **Sports**, **Mentions**, **Crypto**, and **Culture**. The active domain's market/composition dropdown, result toggle, and entry-count controls follow in the same panel. `entriesDomain=sports|mentions|crypto|culture` selects the tab and is preserved in copied links.
+- Exactly one tabpanel is visible and mounted for the active domain's `EntriesScenarioPair` desktop/mobile specimen.
 - Changing domains swaps those controls and the shipping specimen inside the same panel. Sports renders `SportsEntriesPanel`; Mentions renders `MentionEntriesPanel`; Crypto renders the integrated `EntriesList` / `LiveEntryCard` implementation; Culture renders `MarketEntriesPanel` / `MarketEntryCard`.
 - Each domain retains its existing `entriesSports*`, `entriesMentions*`, `entriesCrypto*`, or `entriesCulture*` settings while inactive. Switching tabs never resets another domain's market, result, or count.
 - The shared `entriesViewport` setting remains outside or above the domain-specific panel and applies to whichever domain is active.
-- The shared viewport control is followed directly by the domain tabs and active scenario controls; the redundant Entry scenarios heading block and per-domain summary are omitted. **01 Market-type coverage** remains the final reference section.
+- Entry scenarios begins directly with the compact controls; it does not repeat its title or helper copy above them. **01 Market-type coverage** is the only numbered reference section and remains last. The shared viewport control sits above the specimen workspace.
 
 The tablist follows the standard accessible tab pattern and has the accessible name **Entry scenario domains**. The tab ids are `entries-domain-tab-sports`, `entries-domain-tab-mentions`, `entries-domain-tab-crypto`, and `entries-domain-tab-culture`; each exposes `role="tab"`, `aria-selected`, roving keyboard focus, and `aria-controls="entries-scenarios-panel"`. The single visible panel uses `id="entries-scenarios-panel"`, `role="tabpanel"`, and `aria-labelledby` pointing to the selected tab. Arrow keys move between tabs, Enter/Space activate when activation is not automatic, and focus never lands in hidden domain controls. Ordinary tab clicks and Arrow-key changes update the URL and panel in place without moving page scroll; only coverage-matrix navigation performs the documented scroll and selected-tab focus.
 
@@ -108,7 +108,7 @@ The sports controls cover NFL, NBA, and NHL language without inventing league-sp
 | --- | --- | --- | --- |
 | Moneyline / Winner | One selected team to win | `In play`; use the event score for context, not a provisional progress rail. | Hit or Miss from the official winner; Void when the event rule returns the pick. |
 | Spread / Puck line | Team plus handicap | Keep the line visible. Do not use a live rail that can imply the pick settled before the final margin. | Hit, Miss, Push/Void, or Pending from the official adjusted score. NHL uses `Puck line` where the product uses that label. |
-| Game total | Over or Under the event total | Numeric progress may show the current combined score and distance to the line. An unresolved Under remains in play until settlement. | Hit, Miss, Push/Void, or Pending. |
+| Game total | Over or Under the event total | Numeric progress shows the current combined score and distance to the line. An Under remains in play only while the score is at or below its line; crossing it is irreversible, so the entry immediately shows Lost with a zero return. | Hit, Miss, Push/Void, or Pending. |
 | Game prop | A game- or team-level statistic such as first-period total or team total | Show a numeric rail only when that exact statistic has a reliable feed; otherwise show `In play`. | Hit, Miss, Void, or Pending against the named statistic. |
 | Player prop | Player, statistic, direction, and line | Show current value, target, and plain-language distance such as `9.5 yds to go` when available. | Hit, Miss, Void, or Pending against the official player statistic. |
 | Combo | Compatible mixture of the market families above | Every pick keeps its own result/progress. Entry remains Live unless an irreversible hit or miss makes the product rule terminal. | All hit → Won; any miss → Lost; one or more void with active picks → Recalculated; all void → Refunded. |
@@ -136,13 +136,15 @@ Mention selection language and phrase-result language are intentionally differen
 
 | Composition control | Required fixtures | Live/closed treatment | Resolved treatment |
 | --- | --- | --- | --- |
-| Single term · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs, otherwise `In play`. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
+| Single term · Yes | One phrase predicted Yes | Live: `Mentioned` after it occurs; an unresolved phrase carries no redundant status label. Closed: `Under review`. | Mentioned → Won; Not mentioned → Lost. |
 | Single term · No | One phrase predicted No | Live: a phrase already Mentioned makes the pick observably wrong, but the declared entry result still follows product settlement rules. Closed: `Under review`. | Not mentioned → Won; Mentioned → Lost. |
-| Multi-term combo | Two or more phrases with a deterministic Yes/No mix | Each phrase independently shows `Mentioned`, `In play`, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
+| Multi-term combo | Two or more phrases with a deterministic Yes/No mix | Each phrase independently shows `Mentioned`, no label while unresolved, or `Under review`; the card never replaces phrase facts with Won/Lost labels. | All selected sides correct → Won; any selected side wrong → Lost; voided phrases remain explicit and recalculate when allowed. |
+
+A single-term card states the phrase and selected Yes/No side once in its header. It does not repeat them in a one-leg row; `Under review`, `Mentioned`, or `Not mentioned` appears as supporting header copy when applicable. Multi-term combos retain one row per phrase.
 
 The required Mention lifecycle is:
 
-- **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; each phrase says `Mentioned` or `In play`.
+- **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; unresolved phrases do not repeat `In play` either.
 - **Closed:** entry-level Pending; every unresolved phrase says `Under review`. Nothing is called won or lost before the declared result.
 - **Resolved won:** entry-level Won and every phrase shows the declared `Mentioned`/`Not mentioned` fact.
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.

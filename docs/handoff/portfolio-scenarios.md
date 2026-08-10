@@ -2,7 +2,7 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated; that exception must not be described as a shipping Portfolio card. Each scenario is still reviewed against the same desktop card/right-hand-sidepanel and mobile card/bottom-sheet presentation contract.
+The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated; that exception must not be described as a shipping Portfolio card. Each scenario is reviewed at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet.
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
@@ -79,6 +79,13 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Previous/next entry navigation may appear when adjacent entries exist.
 - Missing data removes the metric or section completely, including its divider; it never leaves an empty label or placeholder row.
 
+## Responsive behavior · 768px
+
+- The review renders the product at an actual 768px CSS width rather than scaling or narrowing the documentation canvas around a desktop specimen.
+- Cards, metrics, and controls use the Portfolio implementation's tablet/narrow-desktop reflow.
+- `Details` remains a 480px right-hand sidepanel. The 768px state must not receive the phone-only grab handle, safe-area bottom-sheet padding, sheet height cap, or hidden previous/next controls.
+- Card and detail specimens stack vertically in the documentation stage so each keeps its full 768px product viewport without introducing page-level horizontal overflow. If the host page is narrower, the fixed-width specimen is contained by a local scroller.
+
 ## Mobile behavior
 
 - Every entry is its own full-width card.
@@ -91,7 +98,7 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 ## Cross-surface parity rules
 
 - Card and detail always agree on entry type, lifecycle, amount, multiplier, payout/refund, and affected-pick count.
-- Desktop and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
+- Desktop, responsive, and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
@@ -102,7 +109,7 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
 - `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
-- `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
+- `portfolioViewport=desktop|responsive|mobile` changes both the card and detail presentation. The selected viewport persists while domain and scenario controls change.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
@@ -118,7 +125,9 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
-- Desktop details are sidepanels; mobile details are bottom sheets.
+- Desktop and responsive details are sidepanels; mobile details are bottom sheets.
+- The viewport selector is a labelled three-selection pressed-button group with **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Its selected state is exposed programmatically, and each native button supports keyboard activation and visible focus.
+- Desktop, responsive, and mobile stages render at true 1200px, 768px, and 390px product widths respectively. Responsive must exercise the 768px reflow without activating any phone-only bottom-sheet treatment.
 - Cards and details share one data source within each scenario. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer; any Crypto local audit is labelled as such and is not counted as a shipping fixture.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.

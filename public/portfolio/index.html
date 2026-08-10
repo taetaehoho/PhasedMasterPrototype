@@ -9,6 +9,8 @@ const embeddedPortfolioParams=new URLSearchParams(location.search);
 const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'17');
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.get('viewport')==='mobile')document.documentElement.classList.add('mobile-preview');
+if(embeddedPortfolioParams.get('viewport')==='responsive')document.documentElement.classList.add('responsive-preview','sidepanel-preview');
+if(embeddedPortfolioParams.get('viewport')==='desktop')document.documentElement.classList.add('desktop-preview','sidepanel-preview');
 /* The height the sheet may take, resolved by the review frame that hosts it:
    this document is sized by the height it reports back, so it cannot measure
    the phone it is standing in. */
@@ -115,6 +117,7 @@ html.specimen.specimen-panel .scrim{display:none}
 html.specimen .brag,html.specimen .brag-scrim,html.specimen .scrim,
 html.specimen .toast,html.specimen .sheet,html.specimen .sp-menu{display:none !important}
 html.specimen.specimen-panel .panel{border:1px solid var(--border-subtle)}
+html.sidepanel-preview.specimen-panel .panel{width:480px;max-width:92vw;margin-left:auto}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
 .ic{display:inline-block;vertical-align:middle;flex-shrink:0}

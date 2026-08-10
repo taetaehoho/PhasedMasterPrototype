@@ -146,7 +146,7 @@ The Market-type coverage matrix is also the route index. Each row owns one exact
 | Family | Required entry/pick proof | Desktop | Mobile and no-entry rule |
 | --- | --- | --- | --- |
 | Sports | Moneyline/winner, spread/puck line, total Over/Under, game prop, player prop, combo; Live/Won/Lost/Void/Recalculated; hit, miss, pending, void; No entries plus exact 1–9 entries | `SportsEntriesPanel` in the event rail after play starts/markets close | Full-width cards in My entries tab when submitted entries exist. Authenticated zero omits tab/panel. |
-| Mentions | Single Yes, single No, combo; Live/Pending/Won/Lost; Mentioned, Not mentioned, In play, Under review; No entries plus exact 1–9 entries | `MentionEntriesPanel` above call chat once the call is no longer Scheduled | Same cards in the activity flow; zero omits entry content while chat remains. No Mention-only My entries tab. |
+| Mentions | Single Yes, single No, combo; Live/Pending/Won/Lost; Mentioned, Not mentioned, Under review; unresolved live phrases carry no redundant status label; No entries plus exact 1–9 entries | `MentionEntriesPanel` above call chat once the call is no longer Scheduled | Same cards in the activity flow; zero omits entry content while chat remains. No Mention-only My entries tab. |
 | Crypto | Single/multiple assets × single/multiple windows; Up/Down; In play/Settling/Early loss/Data gap/Won/Lost; correct, wrong, live, upcoming, settling, missing data; No entries plus exact 1–9 entries | Integrated `EntriesList` beside co-movement when entries exist | Persistent My entries tab uses `EntriesList` in `bare` mode. Zero shows `No entries yet` and `Make an entry`. |
 | Culture | Binary and independently resolving multi-outcome; Active/Won/Lost; Open and factual Resolved Yes/Resolved No; No entries plus exact 1–9 entries | `MarketEntriesPanel` in the event rail beside chat | Same entry cards in the normal market flow; zero omits the panel while chat remains. No Culture My entries tab or Portfolio sheet. |
 
@@ -154,16 +154,16 @@ Entry-level status and pick-level facts remain separate. A combo needs all-hit, 
 
 ## Portfolio scenario matrix
 
-The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the selected card and matching detail together. Sports, Mentions, Culture, and contest options come from the shipping Portfolio document; Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. The coverage matrix is the final section at `#portfolio-coverage`.
+The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the selected card and matching detail together. Sports, Mentions, Culture, and contest options come from the shipping Portfolio document; Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|responsive|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. Desktop, responsive, and mobile render at true 1200px, 768px, and 390px product widths. The 768px state uses responsive card reflow and a right sidepanel; the 390px state alone uses a bottom sheet. The coverage matrix is the final section at `#portfolio-coverage`.
 
-| Family | Required scenarios | Desktop detail | Mobile detail |
-| --- | --- | --- | --- |
-| Sports single | Pregame, live, won, lost, push, void; moneyline, spread, total, player prop; operational event exceptions | Right-hand sidepanel | Bottom sheet |
-| Sports combo | Live 2–9 picks, won, lost, one pick voided/recalculated, refunded | Right-hand sidepanel | Bottom sheet |
-| Earnings-call Mentions | Scheduled, live, closed/settlement pending, resolved | Right-hand sidepanel | Bottom sheet |
-| Culture | Shipping binary Open/Resolved and multi-outcome Open/Resolved fixtures; optional unknown timing; factual Yes/No results | Right-hand sidepanel | Bottom sheet |
-| Crypto | Single-window and multi-window entries across Active, Settling, Won, Lost, and Voided | Right-hand sidepanel | Bottom sheet |
-| Contests | Scheduled, live, resolved; one entry and multiple entries | Right-hand sidepanel | Bottom sheet |
+| Family | Required scenarios | Desktop detail | Responsive · 768px detail | Mobile detail |
+| --- | --- | --- | --- | --- |
+| Sports single | Pregame, live, won, lost, push, void; moneyline, spread, total, player prop; operational event exceptions | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
+| Sports combo | Live 2–9 picks, won, lost, one pick voided/recalculated, refunded | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
+| Earnings-call Mentions | Scheduled, live, closed/settlement pending, resolved | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
+| Culture | Shipping binary Open/Resolved and multi-outcome Open/Resolved fixtures; optional unknown timing; factual Yes/No results | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
+| Crypto | Single-window and multi-window entries across Active, Settling, Won, Lost, and Voided | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
+| Contests | Scheduled, live, resolved; one entry and multiple entries | Right-hand sidepanel | Reflowed card + right sidepanel | Bottom sheet |
 
 The detailed content and parity rules are maintained in [Portfolio scenario contract](./portfolio-scenarios.md).
 

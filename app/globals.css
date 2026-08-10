@@ -5380,7 +5380,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Shared Portfolio documentation. The cards and detail surfaces remain live
    iframe specimens from the standalone Portfolio prototype; this layer only
-   provides the audit controls and desktop/mobile comparison stage. */
+   provides the audit controls and exact-width review stages. */
 .portfolioAuditViewport {
   margin-top: -32px;
   padding: 16px 20px;
@@ -5394,6 +5394,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditViewport > span,
 .portfolioAuditSelect > span { color: var(--color-text-secondary); font-size: 14px; font-weight: 600; }
 .portfolioAuditViewport .phaseStateTabs { margin: 0; }
+.portfolioAuditViewport .phaseStateTabs button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .portfolioAuditSelect { max-width: 720px; display: grid; gap: 8px; }
 .portfolioAuditSelect select {
   width: 100%;
@@ -5408,17 +5409,26 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
 }
 .portfolioAuditSelect small { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.portfolioAuditPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.portfolioAuditPair { display: grid; gap: 24px; align-items: start; }
 .portfolioAuditPane { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-canvas); }
 .portfolioAuditPane > header { padding: 16px 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
 .portfolioAuditPane > header span { color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
 .portfolioAuditPane > header strong { color: var(--color-text-tertiary); font-size: 12px; font-weight: 500; }
 .portfolioAuditPane__frame { min-height: 220px; padding: 20px; overflow: auto; }
-.portfolioAuditPair--mobile { grid-template-columns: repeat(2, minmax(320px, 390px)); }
-.portfolioAuditPair--mobile .portfolioAuditPane { width: min(390px, 100%); }
+.portfolioAuditPair--desktop { grid-template-columns: minmax(0, 1242px); }
+.portfolioAuditPair--desktop .portfolioAuditPane { width: min(100%, 1242px); }
+.portfolioAuditPair--responsive { grid-template-columns: minmax(0, 810px); }
+.portfolioAuditPair--responsive .portfolioAuditPane { width: min(100%, 810px); }
+.portfolioAuditPair--mobile { grid-template-columns: repeat(2, minmax(320px, 416px)); }
+.portfolioAuditPair--mobile .portfolioAuditPane { width: min(416px, 100%); }
 .portfolioAuditPair--mobile .portfolioAuditPane__frame { min-height: 640px; padding: 12px; }
 .portfolioAuditPair .portfolioSpecimenFrame { display: block; width: 100%; max-width: none; border: 0; }
-.portfolioBehaviorGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
+.portfolioAuditPair--desktop .portfolioSpecimenFrame { width: 1200px; min-width: 1200px; }
+.portfolioAuditPair--responsive .portfolioSpecimenFrame { width: 768px; min-width: 768px; }
+.portfolioAuditPair--mobile .portfolioSpecimenFrame { width: 390px; min-width: 390px; }
+.portfolioAuditPair--desktop .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail,
+.portfolioAuditPair--responsive .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail { width: min(480px, 100%); margin-left: auto; }
+.portfolioBehaviorGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .portfolioBehaviorGrid article { min-width: 0; padding: 24px; border-right: 1px solid var(--color-border-default); }
 .portfolioBehaviorGrid article:last-child { border-right: 0; }
 .portfolioBehaviorGrid strong { font-size: 16px; }
@@ -5430,8 +5440,12 @@ h1, h2, h3, p { margin: 0; }
    review controls and stable desktop/mobile stages. */
 .entriesScenarioViewport {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
+  grid-template-columns: auto auto minmax(180px, 1fr);
+}
+.entriesScenarioViewport > small {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
 }
 .scenarioDomainTabs {
   width: 100%;
@@ -5444,19 +5458,26 @@ h1, h2, h3, p { margin: 0; }
   outline: 2px solid var(--color-border-focus, var(--color-text-primary));
   outline-offset: 2px;
 }
-/* The primary Slip review is one workspace, so keep its section copy and
-   domain control on the same row instead of presenting them as two roomy
-   documentation blocks. The active-domain summary then reads as one compact
-   line immediately above the specimen. */
+/* The page title already names this workspace. Start with the domain control
+   instead of repeating that title as a numbered section heading. */
 #slip-scenarios {
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 32px;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  column-gap: 24px;
   row-gap: 18px;
-  align-items: end;
+  align-items: start;
 }
-#slip-scenarios > .slipScenarioSection__head { grid-column: 1; }
-#slip-scenarios > .scenarioDomainTabs { width: auto; min-width: 496px; grid-column: 2; }
-#slip-scenarios > .scenarioDomainPanel { grid-column: 1 / -1; }
+#slip-scenarios > .scenarioDomainTabs { width: 100%; min-width: 0; grid-column: 1; grid-row: 1; align-self: end; }
+#slip-scenarios > .scenarioDomainPanel,
+#slip-scenarios .scenarioDomainContent:not([hidden]),
+#slip-scenarios .phaseSlipComparison,
+#slip-scenarios .cryptoSlipSpecimen { display: contents; }
+#slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
+#slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
+#slip-scenarios .phaseSlipComparison > .phaseStateTabs,
+#slip-scenarios .cryptoSlipSpecimen > .phaseStateTabs { grid-column: 1 / -1; grid-row: 2; }
+#slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
+#slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
+#slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { grid-column: 1 / -1; grid-row: 3; }
 #slip-scenarios .scenarioDomainContent { gap: 16px; }
 .scenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent { min-width: 0; display: grid; gap: 24px; }
@@ -5472,6 +5493,10 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
+}
+.entriesScenarioControls > .entriesScenarioDomainTabs {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
 }
 .entriesScenarioControl {
   min-width: 0;
@@ -5513,6 +5538,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-canvas);
 }
 .entriesScenarioToggle[data-option-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.entriesScenarioToggle[data-option-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entriesScenarioToggle[data-option-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .entriesScenarioToggle[data-option-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .entriesScenarioToggle button {
@@ -5574,6 +5600,13 @@ h1, h2, h3, p { margin: 0; }
 .entriesCountControl__ticks span { text-align: center; }
 .entriesCountControl__ticks span:first-child { text-align: left; }
 .entriesCountControl__ticks span:last-child { text-align: right; }
+.entriesMentionCompositionControl .entriesCountControl__ticks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.entriesMentionCompositionControl__side { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.entriesMentionCompositionControl__side > span,
+.entriesMentionCompositionControl__mixed > span { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.entriesMentionCompositionControl__side .entriesScenarioToggle { width: 100%; }
+.entriesMentionCompositionControl__mixed { min-height: 54px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
+.entriesMentionCompositionControl__mixed strong { color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
 .entriesCountControl__emptyToggle {
   width: max-content;
   min-height: 32px;
@@ -5941,9 +5974,14 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 900px) {
   .slipScenarioPage { gap: 48px; }
   #slip-scenarios { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  #slip-scenarios > .slipScenarioSection__head,
   #slip-scenarios > .scenarioDomainTabs,
-  #slip-scenarios > .scenarioDomainPanel { width: 100%; min-width: 0; grid-column: 1; }
+  #slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
+  #slip-scenarios .phaseSlipComparison > .phaseStateTabs,
+  #slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
+  #slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
+  #slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count,
+  #slip-scenarios .cryptoSlipSpecimen > .phaseStateTabs,
+  #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
   .slipAuditSummary { grid-template-columns: minmax(0, 1fr); }
   .slipAuditSummary > div { border-right: 0; border-bottom: 1px solid var(--color-border-default); }
   .slipAuditSummary > div:last-child { border-bottom: 0; }

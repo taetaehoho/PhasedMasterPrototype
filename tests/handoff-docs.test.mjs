@@ -315,6 +315,14 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
+  assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.portfolio, /actual 768px CSS width/i);
+  assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
+  assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
+  assert.match(docs.routes, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.routes, /768px state uses responsive card reflow and a right sidepanel/i);
+  assert.match(docs.acceptance, /true 1200px desktop, 768px responsive, and 390px mobile product widths/i);
+  assert.match(docs.visualRegression, /portfolioViewport=desktop\|responsive\|mobile/);
 
   for (const [name, source] of [
     ["canonical Portfolio contract", docs.portfolio],

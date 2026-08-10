@@ -68,7 +68,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
 - Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
-- Desktop card plus sidepanel, responsive card/detail, and mobile card plus bottom sheet.
+- Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
 
 ### Recent Winners — Phase 6
 
