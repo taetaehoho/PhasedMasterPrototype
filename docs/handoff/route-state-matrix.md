@@ -152,7 +152,7 @@ Entry-level status and pick-level facts remain separate. A combo needs all-hit, 
 
 ## Portfolio scenario matrix
 
-The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the shipping Portfolio card and matching detail together. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. The coverage matrix is the final section at `#portfolio-coverage`.
+The complete cross-vertical review route is `?phase=0&section=portfolio` under Universal foundations. One `#portfolio-scenarios` workspace renders the shipping Portfolio card and matching detail together. `portfolioDomain=sports|mentions|crypto|culture|contests` (`sports` by default) selects one of five tabs in the **Portfolio scenario domains** tablist and exactly one labelled `portfolio-scenarios-panel`. Pointer, touch, and Arrow/Home/End tab changes update only `portfolioDomain` without moving page scroll. Use `portfolioViewport=desktop|mobile` plus `portfolioSports`, `portfolioMentions`, `portfolioContests`, `portfolioCrypto`, and `portfolioCulture` to preserve the shared viewport and every family's selected fixture while another tab is active. The coverage matrix is the final section at `#portfolio-coverage`; each row updates the matching domain and representative scenario, scrolls to `#portfolio-scenarios`, and focuses that domain tab without discarding the shared viewport or unrelated family selections.
 
 | Family | Required scenarios | Desktop detail | Mobile detail |
 | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ The complete cross-vertical review route is `?phase=0&section=portfolio` under U
 | Sports combo | Live 2–9 picks, won, lost, one pick voided/recalculated, refunded | Right-hand sidepanel | Bottom sheet |
 | Earnings-call Mentions | Scheduled, live, closed/settlement pending, resolved | Right-hand sidepanel | Bottom sheet |
 | Culture | Explicit live and resolved specimens reusing the Mention lifecycle contract | Right-hand sidepanel | Bottom sheet |
-| Crypto | Single-window and multi-window entries across Active, Settling, Won, Lost, and Voided | Right-hand sidepanel | Bottom sheet |
+| Crypto | BTC Live/Won/Lost and Multi Live/Won source fixtures | Right-hand sidepanel | Bottom sheet |
 | Contests | Scheduled, live, resolved; one entry and multiple entries | Right-hand sidepanel | Bottom sheet |
 
 The detailed content and parity rules are maintained in [Portfolio scenario contract](./portfolio-scenarios.md).

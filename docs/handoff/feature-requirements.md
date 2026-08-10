@@ -218,7 +218,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Phase 3 component documentation includes the shipping multi-term earnings Portfolio card and detail in scheduled and resolved states; the mobile detail is the same bottom sheet used in context.
 - Phase 4 component documentation covers sports market entries only — single and combo. Contest examples belong to the contest documentation and are not a Phase 4 Portfolio state.
 - Support Active, Settling or settlement-pending, Won, Lost, and Voided/Refunded states wherever the market lifecycle permits them.
-- Crypto is explicitly covered as single-window and multi-window entries across Active, Settling, Won, Lost, and Voided states. Group windows by asset and time, preserve their settlement delay, and explain which window changed the result.
+- Portfolio Crypto documentation uses the verified BTC Live/Won/Lost and Multi Live/Won fixtures. BTC preserves per-window live/resulted sparklines; Multi preserves its BTC/ETH/SOL direction chips and live or settled three-line graph. Do not present Settling, Voided, or Multi Lost as source-backed until authoritative Portfolio fixtures define them.
 - Culture explicitly proves the Phase 3 Portfolio contract with one Live and one Resolved specimen rather than relying on undocumented renderer reuse.
 - Use [Master Portfolio scenarios](./portfolio-scenarios.md) as the cross-vertical source of truth for sports, Mentions, Crypto, Culture, and contests on desktop sidepanels and mobile bottom sheets.
 - Show live numerical progress and resolved values in details.

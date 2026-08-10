@@ -1504,14 +1504,18 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
-test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
+test("mobile portfolio cards preserve one-row Mention and sports-combo chips", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const mobile = sliceBetween(portfolio, "@media (max-width:768px)", "/* contest rows:");
 
-  assert.match(mobile, /\.fcard \.optrow\{display:none\}/);
+  assert.match(mobile, /\.fcard \.fleg,\.fcard \.optrow\{order:3;width:100%\}/);
+  assert.doesNotMatch(mobile, /\.fcard \.optrow\{display:none\}/);
   assert.match(portfolio, /embeddedPortfolioParams\.get\('viewport'\)==='mobile'/);
-  assert.match(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
+  assert.doesNotMatch(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
+  assert.match(portfolio, /const maxRows=1/);
+  assert.match(portfolio, /document\.fonts\.ready\.then\(collapseChips\)/);
+  assert.match(portfolio, /window\.addEventListener\('load',collapseChips\)/);
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);
   assert.match(page, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : ""/);
 });
@@ -2048,12 +2052,61 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
   assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
-  assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioLifecycleAuditSpecimen option=\{option\}/);
-  assert.match(page, /const crypto = option\.auditKind === "crypto"/);
+  assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioCultureAuditSpecimen option=\{option\}/);
+  assert.doesNotMatch(page, /PortfolioLifecycleAuditSpecimen/);
   assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
   assert.match(page, /auditKind: "culture"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
+});
+
+test("every Portfolio coverage row maps to its matching scenario demo", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const matrix = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "function PortfolioAuditSelect");
+
+  for (const [key, domain, parameter, fallback] of [
+    ["sports-single", "sports", "portfolioSports", "nfl-single-pregame"],
+    ["sports-operations", "sports", "portfolioSports", "nfl-delayed"],
+    ["sports-combo", "sports", "portfolioSports", "nfl-combo-live"],
+    ["mentions", "mentions", "portfolioMentions", "mentions-scheduled"],
+    ["crypto", "crypto", "portfolioCrypto", "crypto-btc-live"],
+    ["culture", "culture", "portfolioCulture", "culture-live"],
+    ["contest", "contests", "portfolioContests", "contest-scheduled-one"],
+  ]) {
+    assert.match(matrix, new RegExp(`key: "${key}"[^\\n]+domain: "${domain}"[^\\n]+param: "${parameter}"[^\\n]+fallback: "${fallback}"`));
+  }
+});
+
+test("Portfolio matrix rows are keyboard-accessible navigators", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const table = sliceBetween(documentation, "<tbody>{PORTFOLIO_SCENARIO_AUDIT.map", "</tbody>");
+
+  assert.match(table, /<tr[^>]*onClick=\{\(\) => openPortfolioCoverageScenario\(row\)\}/);
+  assert.match(table, /<th scope="row"><button type="button"[^>]*aria-label=\{`Open \$\{row\.family\} Portfolio scenarios`\}/);
+  assert.match(table, /aria-pressed=\{active\}/);
+  assert.doesNotMatch(table, /role="button"/, "use the native button rather than emulating one on the row");
+  assert.doesNotMatch(table, /<tr[^>]*tabIndex=/, "the row must not compete with its native keyboard control");
+});
+
+test("Portfolio coverage navigation updates URL state, scrolls, and focuses the destination control", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const handler = sliceBetween(documentation, "const openPortfolioCoverageScenario", "return <main");
+
+  for (const setter of ["setSports", "setMentions", "setCrypto", "setCulture", "setContests", "setDomain"]) {
+    assert.match(handler, new RegExp(`\\b${setter}\\b`));
+  }
+  assert.match(documentation, /portfolioSportsCoverageKey\(sports\.key\)/);
+  assert.match(handler, /item\.key === row\.fallback/);
+  assert.match(handler, /searchParams\.set\("portfolioDomain", row\.domain\)/);
+  assert.match(handler, /searchParams\.set\(row\.param, nextScenario\.key\)/);
+  assert.match(handler, /url\.hash = "portfolio-scenarios"/);
+  assert.match(handler, /window\.history\.replaceState\(\{\}, "", url\.toString\(\)\)/);
+  assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(handler, /scrollIntoView\(\{ behavior: [^}]+\? "auto" : "smooth", block: "start" \}\)/);
+  assert.match(handler, /document\.getElementById\(`portfolio-domain-tab-\$\{row\.domain\}`\)\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.doesNotMatch(documentation, /slipAuditSummary--five/);
 });
 
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
@@ -2088,6 +2141,11 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "Mentions · Live",
     "Mentions · Closed, settlement pending",
     "Mentions · Resolved",
+    "Crypto · BTC entry · Live",
+    "Crypto · Multi entry · Live",
+    "Crypto · BTC entry · Won",
+    "Crypto · BTC entry · Lost",
+    "Crypto · Multi entry · Won",
     "Contest · Scheduled · 1 entry",
     "Contest · Scheduled · Multiple entries",
     "Contest · Live · 1 entry",
@@ -2098,17 +2156,29 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "Culture · Resolved",
   ]) assert.match(audit, new RegExp(`label: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
 
-  assert.match(audit, /\(\["active", "settling", "won", "lost", "voided"\] as const\)/);
-  assert.match(audit, /\["single-window", "multi-window"\]/);
-  assert.match(audit, /label: `Crypto · \$\{composition === "single-window" \? "Single window" : "Multiple windows"\} · \$\{lifecycle\[0\]\.toUpperCase\(\)\}\$\{lifecycle\.slice\(1\)\}`/);
+  const crypto = sliceBetween(audit, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
+  for (const [key, specimen] of [
+    ["crypto-btc-live", "btc"],
+    ["crypto-multi-live", "multi-parlay"],
+    ["crypto-btc-won", "won"],
+    ["crypto-btc-lost", "lost"],
+    ["crypto-multi-won", "multi-parlay-won"],
+  ]) assert.match(crypto, new RegExp(`key: "${key}", specimen: "${specimen}"`));
+  assert.doesNotMatch(crypto, /auditKind|settling|voided|crypto-multi-lost/);
 
   assert.match(audit, /Desktop sidepanel/);
   assert.match(audit, /Mobile bottom sheet/);
+  assert.match(audit, /Entry summary/);
+  assert.match(audit, /Full entry details/);
   assert.match(audit, /multiple submissions are entries within its detail/);
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const scheduledCard = sliceBetween(portfolio, 'data-panel="ulta"', "<!-- Documentation-only earnings lifecycle fixtures");
+  const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', '<div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta-closed"');
+  const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', "<!-- NBA Daily Mention Contest");
+  const livePanel = sliceBetween(portfolio, "'ulta-live':{", "'ulta-closed':{");
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
@@ -2117,6 +2187,45 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
   assert.match(portfolio, /Closed • settlement pending/);
   assert.match(portfolio, /transcript is certified/);
+  assert.match(scheduledCard, />8 mentions</);
+  assert.equal((scheduledCard.match(/class="optchip"/g) ?? []).length, 8);
+  assert.equal((liveCard.match(/class="optchip"/g) ?? []).length, 8);
+  assert.equal((closedCard.match(/class="optchip"/g) ?? []).length, 8);
+  assert.equal((liveCard.match(/optchip__hit/g) ?? []).length, 4);
+  assert.doesNotMatch(livePanel, /state:'live'/, "ungraded Mention rows use a static pending marker, not a live spinner");
+});
+
+test("sports combo cards retain chips and short live fixtures retain a live pick", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const liveCombo = sliceBetween(portfolio, 'data-panel="sgp-kc-buf"', "<!-- Sports game winner");
+  const resize = sliceBetween(portfolio, "function applyComboSize(n)", "const _qaComboSize");
+
+  assert.match(liveCombo, /<div class="optrow">[\s\S]*?class="optchip"/);
+  assert.match(liveCombo, /optchip__hit/);
+  assert.match(resize, /livePlayerProp=full\.rows\.find\(r=>r\.state==='live'/);
+  assert.match(resize, /initialRows\.slice\(0,-1\)\.concat\(livePlayerProp\)/);
+  assert.match(resize, /chips\.innerHTML=rows\.map\(r=>`<span class="optchip">/);
+  assert.match(resize, /collapseChips\(\)/);
+});
+
+test("Crypto Portfolio documentation uses source cards, sparklines, and live or settled graphs", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const crypto = sliceBetween(page, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
+
+  assert.doesNotMatch(crypto, /auditKind/);
+  assert.match(page, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
+  assert.match(portfolio, /data-specimen="btc"/);
+  assert.match(portfolio, /data-specimen="won"/);
+  assert.match(portfolio, /data-specimen="lost"/);
+  assert.match(portfolio, /data-panel="multi-parlay"/);
+  assert.match(portfolio, /data-panel="multi-parlay-won"/);
+  assert.match(portfolio, /'multi-parlay':\{[\s\S]*?chart:\{ multi:true \}/);
+  assert.match(portfolio, /'multi-parlay-won':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
+  assert.match(portfolio, /class="pl-live-spark"/);
+  assert.match(portfolio, /const sparkUp='<svg class="pl-spark"/);
+  assert.match(portfolio, /<svg class="pv-chart-svg multi\$\{t\.chart\.settled\?' settled':''\}" viewBox="0 0 434 210" preserveAspectRatio="xMidYMid meet"/);
+  for (const color of ["#FFAC00", "#00C5FF", "#C248FF"]) assert.match(portfolio, new RegExp(color));
 });
 
 test("resolved Mentions portfolio results use factual Mentioned vocabulary", async () => {

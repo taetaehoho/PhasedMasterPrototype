@@ -5195,9 +5195,12 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
 }
 .slipScenarioTable__row th > button .libraryIcon { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--color-text-tertiary); transition: transform var(--motion-tab) var(--ease-standard); }
-.entriesScenarioTable__row--active > * { background: var(--color-surface-raised); }
-.entriesScenarioTable__row--active > :first-child { box-shadow: inset 3px 0 0 var(--color-text-primary); }
-.entriesScenarioTable__row--active th > button .libraryIcon { color: var(--color-text-primary); }
+.entriesScenarioTable__row--active > *,
+.portfolioScenarioTable__row--active > * { background: var(--color-surface-raised); }
+.entriesScenarioTable__row--active > :first-child,
+.portfolioScenarioTable__row--active > :first-child { box-shadow: inset 3px 0 0 var(--color-text-primary); }
+.entriesScenarioTable__row--active th > button .libraryIcon,
+.portfolioScenarioTable__row--active th > button .libraryIcon { color: var(--color-text-primary); }
 .entriesScenarioTable__row:hover th > button .libraryIcon,
 .entriesScenarioTable__row:focus-within th > button .libraryIcon { transform: translateX(3px); }
 .entriesScenarioTable__row th > button:focus-visible {
@@ -5620,15 +5623,14 @@ h1, h2, h3, p { margin: 0; }
 .entriesVocabularyGrid dd { margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .entriesVocabularyGrid p { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 
-/* Purpose-built lifecycle specimens fill the gaps that cannot be sourced from
-   the sports-only Portfolio iframe. They use the same card/detail contract. */
+/* Culture remains an explicit reuse specimen while its standalone Portfolio
+   baseline is externally owned. Source-backed families render in the iframe. */
 .portfolioLifecycleAudit { min-width: 0; padding: 20px; display: grid; gap: 18px; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .portfolioLifecycleAudit--detail { min-height: 360px; align-content: start; }
 .portfolioLifecycleAudit--sheet { min-height: 560px; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; }
 .portfolioLifecycleAudit > .sheetHandle { display: block; margin: 0 auto 4px; }
 .portfolioLifecycleAudit > header { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .portfolioLifecycleAudit__icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; color: var(--color-text-primary); font-size: 20px; font-weight: 800; }
-.portfolioLifecycleAudit__icon--crypto { background: #f7931a; color: #111215; }
 .portfolioLifecycleAudit__icon--culture { background: #8e6ff7; }
 .portfolioLifecycleAudit > header > div { min-width: 0; display: grid; gap: 2px; }
 .portfolioLifecycleAudit > header strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }

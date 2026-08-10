@@ -2,11 +2,11 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-It renders the shipping Portfolio document rather than redrawn catalogue stand-ins. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
+Sports, Mentions, Crypto, and Contest scenarios render the shipping Portfolio document rather than redrawn catalogue stand-ins. Culture is an explicit reuse specimen while its standalone Portfolio baseline remains externally owned. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
-The numbered page order is deliberately short and stable: **01 Portfolio scenarios**, **02 Responsive behavior contract**, and **03 Coverage matrix**. The demonstrations and their controls therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
+The numbered page order is deliberately short and stable: **01 Portfolio scenarios**, **02 Responsive behavior contract**, and **03 Coverage matrix**. The demonstrations and their controls therefore come first, and the coverage matrix remains the final reference section and interactive index immediately before the page footer.
 
 ## Tabbed scenario workspace
 
@@ -17,6 +17,7 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Contests. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
 - Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs remain horizontally scrollable at narrow widths rather than squeezing their labels.
 - `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
+- Every Coverage row is a native-button navigation target. Selecting one activates its matching domain and representative scenario, writes both values to the URL, scrolls back to `#portfolio-scenarios`, and focuses the selected domain tab. The three Sports rows open distinct single, operations, and combo examples inside the same Sports tab.
 
 ## Scenario families
 
@@ -47,12 +48,13 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 
 ### Crypto entries
 
-- Single-window and multi-window entries are independently demonstrated.
-- Both shapes cover Active, Settling, Won, Lost, and Voided lifecycles.
-- Active cards identify the open window and current directions without implying an outcome. Settling keeps the entry Active and explains that close prices are being verified.
-- Multi-window details group legs beneath their original window headers and preserve each window's close time, asset directions, and partial resolution.
-- Won and Lost cards show the terminal multiplier and return consistently with their detail. Voided entries show the returned stake and provider explanation rather than a zero win.
-- Crypto uses the same desktop sidepanel and mobile bottom-sheet shells as every other Portfolio entry; its window grouping is content, not a separate navigation model.
+- The catalogue includes only states verified by the Portfolio source: BTC entry Live, Won, and Lost; Multi entry Live and Won.
+- A BTC entry owns eight five-minute windows. The live card shows the current window, Up/Down direction, countdown, price movement, and sparkline. Detail preserves completed-window sparklines, the expanded live sparkline, and upcoming Pending rows.
+- Resulted BTC details show the open-to-close price, delta, static sparkline, and hit/miss result for every window. They do not invent one overall history graph.
+- A Multi entry owns two timed windows, each containing the complete BTC + ETH + SOL direction set. The card shows the current window's direction chips.
+- Multi detail uses the source three-line co-movement graph, legend, and window boundaries. Live paths reveal left to right; the Won detail renders the complete settled paths.
+- Settling, Voided, and Multi Lost are not described as source-backed Portfolio states until an authoritative fixture defines their card, graph, and settlement behavior.
+- Crypto uses the same desktop sidepanel and mobile bottom-sheet shells as every other Portfolio entry; its graph and window grouping are content, not a separate navigation model.
 
 ### Culture entries
 
@@ -92,7 +94,7 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
-- Crypto lifecycles use Active → Settling → Won/Lost/Voided. Culture follows its source event lifecycle while reusing the Mention-derived card/detail foundation.
+- Crypto documentation uses only the verified BTC Live/Won/Lost and Multi Live/Won fixtures. Culture follows its source event lifecycle while reusing the Mention-derived card/detail foundation.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
 ## Review controls and URL contract
@@ -102,10 +104,11 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
-- `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
+- `portfolioCrypto=<scenario-key>` selects a verified BTC or Multi entry fixture.
 - `portfolioCulture=<scenario-key>` selects the explicit Culture live or resolved fixture.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
 - Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
+- Selecting a Coverage row updates `portfolioDomain` plus that row's family parameter, preserves the shared viewport and all unrelated family parameters, and keeps `#portfolio-scenarios` as the destination.
 
 ## Acceptance checklist
 
@@ -116,10 +119,11 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop details are sidepanels; mobile details are bottom sheets.
-- Cards and details share the shipping Portfolio renderer and data source.
+- Sports, Mentions, Crypto, and Contest cards and details share the shipping Portfolio renderer and data source; Culture is clearly identified as a reuse specimen.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
-- Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
+- Crypto documents BTC Live/Won/Lost and Multi Live/Won exactly as verified by the Portfolio source, including live and resulted graph behavior.
 - Culture demonstrates at least one live and one resolved entry using the shared Portfolio renderer.
 - Contest documentation covers both one-entry and multiple-entry behavior.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.
+- Each Coverage row opens its matching scenario in the shared workspace, exposes pressed state for the active family, and returns keyboard focus to the selected domain tab after navigation.

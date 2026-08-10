@@ -376,10 +376,6 @@ body.nav-collapsed .hamburger{display:flex}
   .chead button[onclick^="shareEntry"]{position:static}
   .chead .meta{padding-right:0}
 }
-/* Component reviews keep the 390px product preview inside a wider iframe. The
-   review URL supplies this class so the mobile card anatomy is still faithful
-   there, including omitting inline pick-chip overflow. */
-html.mobile-preview .fcard .optrow{display:none}
 /* A specimen normally lays the panel in flow so its full content can be
    inspected. Preserve the mobile bottom-sheet anatomy in mobile reviews rather
    than flattening it into a desktop panel card. */
@@ -1222,11 +1218,9 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .fcard:has(.fdots) .fid .fs{display:none}          /* dots replace the "8 legs" subtitle (Figma mobile) */
   .fcard .fmeta .metric.left{order:1;align-items:flex-end}   /* progress dots share the title row, flush right */
   .fcard .fmeta .metric.left .mk{display:none}       /* no "Progress" label on mobile */
-  .fcard .fleg{order:3;width:100%}
-  /* Mobile portfolio cards summarize an entry through its pick count and
-     metrics. Individual pick chips (and their +N overflow control) belong in
-     the detail panel, where there is room to inspect them. */
-  .fcard .optrow{display:none}
+  /* Mention and sports-combo chips remain part of the card at every breakpoint.
+     collapseChips() keeps this to one row and replaces overflow with +N more. */
+  .fcard .fleg,.fcard .optrow{order:3;width:100%}
   .fmoney{order:4;width:100%;display:flex;justify-content:space-between;gap:16px}
   .fmoney .metric{align-items:flex-start}
   .fmoney .metric:last-child{align-items:flex-end}
@@ -1694,7 +1688,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- BTC • 5 minute window • 8 legs (node 4002:1512) • live crypto rank 1 -->
-    <div class="card fcard" data-cat="market" data-priority="1">
+    <div class="card fcard" data-cat="market" data-priority="1" data-specimen="btc">
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" src="assets/figma/topic-bitcoin.svg" alt="" />
@@ -2151,7 +2145,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-          <div><div class="ft">What will Ulta say during their next earnings call?</div><div class="fs">8 picks</div></div>
+          <div><div class="ft">What will Ulta say during their next earnings call?</div><div class="fs">8 mentions</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -2191,6 +2185,16 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('ulta-live')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow">
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>AI <span class="sep">or</span> Artificial Intelligence • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Space NK • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Rare Beauty • Yes</span>
+        <span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Target • Yes</span>
+        <span class="optchip">Loyalty members • Yes</span>
+        <span class="optchip">E.l.f. • No</span>
+        <span class="optchip">Same-store sales • Yes</span>
+        <span class="optchip">New store formats • No</span>
+      </div>
     </div>
 
     <div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta-closed" data-min-phase="3" data-doc-only>
@@ -2207,6 +2211,16 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           </div>
           <button class="btn btn-tertiary" onclick="openPanel('ulta-closed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
+      </div>
+      <div class="optrow">
+        <span class="optchip">AI <span class="sep">or</span> Artificial Intelligence • Yes</span>
+        <span class="optchip">Space NK • Yes</span>
+        <span class="optchip">Rare Beauty • Yes</span>
+        <span class="optchip">Target • Yes</span>
+        <span class="optchip">Loyalty members • Yes</span>
+        <span class="optchip">E.l.f. • No</span>
+        <span class="optchip">Same-store sales • Yes</span>
+        <span class="optchip">New store formats • No</span>
       </div>
     </div>
 
@@ -3027,7 +3041,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 12. BTC • 5 minute window • won 8/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-specimen="won">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -3047,7 +3061,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 13. BTC • 5 minute window • lost 6/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-specimen="lost">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -3915,7 +3929,7 @@ const TPL = {
     ],
     note:{after:0, cls:'muted', text:'Travis Kelce was ruled out before kickoff, so the market voided and your $10 was returned.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
-  ulta:{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','What will Ulta say during their next earnings call?','8 picks',null,1), shareLabel:'Ulta earnings mentions',
+  ulta:{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','What will Ulta say during their next earnings call?','8 mentions',null,1), shareLabel:'Ulta earnings mentions',
     metrics:[['1.57x','Multiplier'],['$10','Amount'],['$15.70','Potential payout'],['May 30, 5pm','Scheduled']],
     listHead:['Your predictions'], listType:'mentions',
     rows:[
@@ -3938,7 +3952,7 @@ const TPL = {
       {state:'done', label:'Space NK • Yes', result:'Mentioned'},
       {state:'done', label:'Rare Beauty • Yes', result:'Mentioned'},
       {state:'done', label:'Target • Yes', result:'Mentioned'},
-      {state:'live', label:'Loyalty members • Yes', result:'Listening'},
+      {state:'pending', label:'Loyalty members • Yes', result:'Listening'},
       {state:'pending', label:'E.l.f. • No', result:'Listening'},
       {state:'pending', label:'Same-store sales • Yes', result:'Listening'},
       {state:'pending', label:'New store formats • No', result:'Listening'}
@@ -3946,7 +3960,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
   'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Closed • settlement pending',null,1), shareLabel:'Ulta earnings mentions',
-    metrics:[['8 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
+    metrics:[['8 / 8','Mentions'],['1.57x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
     listHead:['Your predictions','Result'], listType:'mentions',
     rows:[
       {state:'pending', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Pending'},
@@ -5071,16 +5085,20 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
   if(btn) btn.click();
 });
 /* Combo size, for the component catalogue: ?comboSize=2..9 rebuilds the live
-   combo at that many picks. The nine-pick fixture is the source and the rest are
-   slices of it, so every size shows real picks with a multiplier that is the
-   product of the ones present rather than a figure inherited from a longer
-   combo. Card and panel are rewritten together - the card's chips and count and
-   the panel's rows come from the same slice. */
+   combo at that many picks. The nine-pick fixture is the source. A short slice
+   that would otherwise contain only completed picks swaps its final pick for a
+   live player prop, so a specimen labelled Live never renders as resolved.
+   Card and panel are rewritten together from that same source-backed set. */
 const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
 function applyComboSize(n){
   const full=TPL['sgp-kc-buf-9']; const target=TPL['sgp-kc-buf'];
   if(!full||!target)return;
-  const rows=full.rows.slice(0,n);
+  const core=/(^|\s)(−|\+)\d|game total|to win/i;
+  const initialRows=full.rows.slice(0,n);
+  const livePlayerProp=full.rows.find(r=>r.state==='live'&&!core.test(r.label));
+  const rows=initialRows.some(r=>r.state==='live')||!livePlayerProp
+    ? initialRows
+    : initialRows.slice(0,-1).concat(livePlayerProp);
   const mult=rows.reduce((m,r)=>m*(r.odds||1),1);
   const stake=20, payout=stake*mult;
   /* House money format: group thousands, and drop the cents when there are none. */
@@ -5088,7 +5106,6 @@ function applyComboSize(n){
   /* The box score belongs to the core markets - a scoreline says nothing about a
      receptions line - so it comes and goes with the slice. Below five picks the
      combo is all player props and there is nothing for it to explain. */
-  const core=/(^|\s)(−|\+)\d|game total|to win/i;
   target.linescore=rows.some(r=>core.test(r.label))?LIVE_KC_BUF_LINESCORE:undefined;
   const done=rows.filter(r=>r.state==='done').length;
   /* Every pick in and the combo is not "in progress" any more — it is won, and

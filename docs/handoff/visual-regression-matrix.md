@@ -65,7 +65,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
 - Mentions: Scheduled, Live, Closed, and Resolved.
-- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
+- Crypto source fixtures: BTC Live/Won/Lost and Multi Live/Won, including active and settled graph behavior.
 - Culture live and resolved.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Desktop card plus sidepanel, responsive card/detail, and mobile card plus bottom sheet.
