@@ -1994,6 +1994,54 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /portfolioCulture/);
 });
 
+test("every Portfolio coverage row maps to its matching scenario demo", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const matrix = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "function PortfolioAuditSelect");
+
+  for (const [key, parameter, target, controlId, fallback] of [
+    ["sports-single", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-single-pregame"],
+    ["sports-operations", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-delayed"],
+    ["sports-combo", "portfolioSports", "portfolio-sports", "portfolio-sports-control", "nfl-combo-live"],
+    ["mentions", "portfolioMentions", "portfolio-mentions", "portfolio-mentions-control", "mentions-scheduled"],
+    ["crypto", "portfolioCrypto", "portfolio-crypto", "portfolio-crypto-control", "crypto-single-window-active"],
+    ["culture", "portfolioCulture", "portfolio-culture", "portfolio-culture-control", "culture-live"],
+    ["contest", "portfolioContests", "portfolio-contests", "portfolio-contests-control", "contest-scheduled-one"],
+  ]) {
+    assert.match(matrix, new RegExp(`key: "${key}"[^\\n]+param: "${parameter}"[^\\n]+target: "${target}"[^\\n]+controlId: "${controlId}"[^\\n]+fallback: "${fallback}"`));
+  }
+});
+
+test("Portfolio matrix rows are keyboard-accessible navigators", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const table = sliceBetween(documentation, "<tbody>{PORTFOLIO_SCENARIO_AUDIT.map", "</tbody>");
+
+  assert.match(table, /<tr[^>]*onClick=\{\(\) => openPortfolioCoverageScenario\(row\)\}/);
+  assert.match(table, /<th scope="row"><button type="button"[^>]*aria-label=\{`Open \$\{row\.family\} Portfolio scenarios`\}/);
+  assert.match(table, /aria-pressed=\{active\}/);
+  assert.doesNotMatch(table, /role="button"/, "use the native button rather than emulating one on the row");
+  assert.doesNotMatch(table, /<tr[^>]*tabIndex=/, "the row must not compete with its native keyboard control");
+});
+
+test("Portfolio coverage navigation updates URL state, scrolls, and focuses the destination control", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const handler = sliceBetween(documentation, "const openPortfolioCoverageScenario", "return <main");
+
+  for (const setter of ["setSports", "setMentions", "setCrypto", "setCulture", "setContests", "selectCoverageFamily"]) {
+    assert.match(handler, new RegExp(`\\b${setter}\\b`));
+  }
+  assert.match(handler, /portfolioSportsCoverageKey\(sports\.key\) === row\.key/);
+  assert.match(handler, /item\.key === row\.fallback/);
+  assert.match(handler, /searchParams\.set\("portfolioFamily", row\.key\)/);
+  assert.match(handler, /searchParams\.set\(row\.param, nextScenario\.key\)/);
+  assert.match(handler, /url\.hash = row\.target/);
+  assert.match(handler, /window\.history\.replaceState\(\{\}, "", url\.toString\(\)\)/);
+  assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(handler, /scrollIntoView\(\{ behavior: [^}]+\? "auto" : "smooth", block: "start" \}\)/);
+  assert.match(handler, /document\.getElementById\(row\.controlId\)\?\.focus\(\{ preventScroll: true \}\)/);
+});
+
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const audit = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "function SharedPortfolioScenarioDocumentation");
@@ -2090,6 +2138,9 @@ test("the portfolio handoff documents the desktop and mobile behavior contract",
   assert.match(handoff, /## Contest entries/);
   assert.match(handoff, /## Desktop behavior/);
   assert.match(handoff, /## Mobile behavior/);
+  assert.match(handoff, /coverage matrix is the scenario index/i);
+  assert.match(handoff, /portfolioFamily=/);
+  assert.match(handoff, /native button.*keyboard/i);
 });
 
 test("the shared slip audit covers composition, recovery, submission, and responsive behavior", async () => {

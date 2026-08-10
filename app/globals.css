@@ -5195,6 +5195,16 @@ h1, h2, h3, p { margin: 0; }
   outline-offset: 3px;
   border-radius: var(--radius-8);
 }
+.portfolioScenarioTable__row--active > * { background: var(--color-surface-raised); }
+.portfolioScenarioTable__row--active > :first-child { box-shadow: inset 3px 0 0 var(--color-text-primary); }
+.portfolioScenarioTable__row--active th > button .libraryIcon { color: var(--color-text-primary); }
+.portfolioScenarioTable__row:hover th > button .libraryIcon,
+.portfolioScenarioTable__row:focus-within th > button .libraryIcon { transform: translateX(3px); }
+.portfolioScenarioTable__row th > button:focus-visible {
+  outline: 2px solid var(--color-border-focus, var(--color-text-primary));
+  outline-offset: 3px;
+  border-radius: var(--radius-8);
+}
 .entriesScenarioSection__title:focus-visible {
   outline: 2px solid var(--color-border-focus, var(--color-text-primary));
   outline-offset: 4px;

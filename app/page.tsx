@@ -11700,18 +11700,41 @@ const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
   { key: "culture-resolved", specimen: "culture-resolved", label: "Culture · Resolved", note: "The resolved entry proves Culture discovery can complete the full entry-to-Portfolio contract with per-phrase results.", auditKind: "culture", lifecycle: "won" },
 ];
 
-const PORTFOLIO_SCENARIO_AUDIT = [
-  { family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props." },
-  { family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone." },
-  { family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain." },
-  { family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle." },
-  { family: "Crypto", coverage: "Single- and multi-window entries; active, settling, won, lost, voided", desktop: "Window summary card → right sidepanel", mobile: "Window summary card → bottom sheet", rule: "Every asset direction stays attached to its timed window; settling freezes terms and voids return affected stake." },
-  { family: "Culture", coverage: "Live monitoring and resolved phrase results", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions entry contract, but one explicit specimen proves discovery through resolution." },
-  { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
-] as const;
+type PortfolioCoverageKey = "sports-single" | "sports-operations" | "sports-combo" | "mentions" | "crypto" | "culture" | "contest";
 
-function PortfolioAuditSelect({ label, options, value, onChange }: { label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
-  return <label className="portfolioAuditSelect"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+type PortfolioScenarioAuditRow = {
+  key: PortfolioCoverageKey;
+  family: string;
+  coverage: string;
+  desktop: string;
+  mobile: string;
+  rule: string;
+  param: "portfolioSports" | "portfolioMentions" | "portfolioCrypto" | "portfolioCulture" | "portfolioContests";
+  target: "portfolio-sports" | "portfolio-mentions" | "portfolio-crypto" | "portfolio-culture" | "portfolio-contests";
+  controlId: string;
+  fallback: string;
+};
+
+const PORTFOLIO_SCENARIO_AUDIT: PortfolioScenarioAuditRow[] = [
+  { key: "sports-single", family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-single-pregame" },
+  { key: "sports-operations", family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-delayed" },
+  { key: "sports-combo", family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain.", param: "portfolioSports", target: "portfolio-sports", controlId: "portfolio-sports-control", fallback: "nfl-combo-live" },
+  { key: "mentions", family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle.", param: "portfolioMentions", target: "portfolio-mentions", controlId: "portfolio-mentions-control", fallback: "mentions-scheduled" },
+  { key: "crypto", family: "Crypto", coverage: "Single- and multi-window entries; active, settling, won, lost, voided", desktop: "Window summary card → right sidepanel", mobile: "Window summary card → bottom sheet", rule: "Every asset direction stays attached to its timed window; settling freezes terms and voids return affected stake.", param: "portfolioCrypto", target: "portfolio-crypto", controlId: "portfolio-crypto-control", fallback: "crypto-single-window-active" },
+  { key: "culture", family: "Culture", coverage: "Live monitoring and resolved phrase results", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions entry contract, but one explicit specimen proves discovery through resolution.", param: "portfolioCulture", target: "portfolio-culture", controlId: "portfolio-culture-control", fallback: "culture-live" },
+  { key: "contest", family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards.", param: "portfolioContests", target: "portfolio-contests", controlId: "portfolio-contests-control", fallback: "contest-scheduled-one" },
+];
+
+const PORTFOLIO_SPORTS_OPERATION_KEYS = new Set(["nfl-delayed", "nfl-suspended", "nfl-rescheduled", "nfl-postponed", "nfl-settlement", "nfl-correction", "nfl-no-contest", "nfl-forfeit", "nfl-canceled"]);
+
+function portfolioSportsCoverageKey(scenarioKey: string): PortfolioCoverageKey {
+  if (scenarioKey.startsWith("nfl-combo-")) return "sports-combo";
+  if (PORTFOLIO_SPORTS_OPERATION_KEYS.has(scenarioKey)) return "sports-operations";
+  return "sports-single";
+}
+
+function PortfolioAuditSelect({ id, label, options, value, onChange }: { id: string; label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+  return <label className="portfolioAuditSelect"><span>{label}</span><select id={id} value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
 }
 
 function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: "desktop" | "mobile"; phase: number }) {
@@ -11753,17 +11776,74 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", PORTFOLIO_AUDIT_CRYPTO);
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
+  const [activeCoverageFamily, setActiveCoverageFamily] = useState<PortfolioCoverageKey>(() => {
+    if (typeof window === "undefined") return portfolioSportsCoverageKey(sports.key);
+    const requested = new URLSearchParams(window.location.search).get("portfolioFamily");
+    const requestedRow = PORTFOLIO_SCENARIO_AUDIT.find((row) => row.key === requested);
+    if (requestedRow) return requestedRow.key;
+    if (window.location.hash === "#portfolio-mentions") return "mentions";
+    if (window.location.hash === "#portfolio-crypto") return "crypto";
+    if (window.location.hash === "#portfolio-culture") return "culture";
+    if (window.location.hash === "#portfolio-contests") return "contest";
+    return portfolioSportsCoverageKey(sports.key);
+  });
+  const selectCoverageFamily = (key: PortfolioCoverageKey) => {
+    setActiveCoverageFamily(key);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("portfolioFamily", key);
+    window.history.replaceState({}, "", url.toString());
+  };
+  const selectSportsScenario = (next: PortfolioAuditOption) => {
+    setSports(next);
+    selectCoverageFamily(portfolioSportsCoverageKey(next.key));
+  };
+  const openPortfolioCoverageScenario = (row: PortfolioScenarioAuditRow) => {
+    let nextScenario: PortfolioAuditOption;
+    if (row.param === "portfolioSports") {
+      nextScenario = portfolioSportsCoverageKey(sports.key) === row.key
+        ? sports
+        : PORTFOLIO_AUDIT_SPORTS.find((item) => item.key === row.fallback) ?? PORTFOLIO_AUDIT_SPORTS[0];
+      setSports(nextScenario);
+    } else if (row.param === "portfolioMentions") {
+      nextScenario = mentions;
+      setMentions(nextScenario);
+    } else if (row.param === "portfolioCrypto") {
+      nextScenario = crypto;
+      setCrypto(nextScenario);
+    } else if (row.param === "portfolioCulture") {
+      nextScenario = culture;
+      setCulture(nextScenario);
+    } else {
+      nextScenario = contests;
+      setContests(nextScenario);
+    }
+    selectCoverageFamily(row.key);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("portfolioFamily", row.key);
+    url.searchParams.set(row.param, nextScenario.key);
+    url.hash = row.target;
+    window.history.replaceState({}, "", url.toString());
+    window.requestAnimationFrame(() => {
+      document.getElementById(row.target)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      document.getElementById(row.controlId)?.focus({ preventScroll: true });
+    });
+  };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed in desktop and mobile contexts.</p></header>
     <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-sports">Sports</a><a href="#portfolio-mentions">Mentions</a><a href="#portfolio-crypto">Crypto</a><a href="#portfolio-culture">Culture</a><a href="#portfolio-contests">Contests</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="tablist" aria-label="Portfolio review viewport">{(["desktop", "mobile"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={viewport.key === key} onClick={() => setViewport({ key, label: key === "desktop" ? "Desktop" : "Mobile · 390px" })}>{key === "desktop" ? "Desktop" : "Mobile · 390px"}</button>)}</div></div>
-    <section className="slipScenarioSection" id="portfolio-sports"><div className="slipScenarioSection__head"><span>01</span><div><h2>Sports entries</h2><p>Singles and 2–9 pick combos across NFL, NBA, and NHL, including settlement and event-operation edge cases.</p></div></div><PortfolioAuditSelect label="Sports scenario" options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} /><PortfolioAuditPair option={sports} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-mentions"><div className="slipScenarioSection__head"><span>02</span><div><h2>Mentions entries</h2><p>Phrase bundles progress from the scheduled call through live monitoring, settlement pending, and per-phrase resolution.</p></div></div><PortfolioAuditSelect label="Mentions scenario" options={PORTFOLIO_AUDIT_MENTIONS} value={mentions} onChange={setMentions} /><PortfolioAuditPair option={mentions} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-crypto"><div className="slipScenarioSection__head"><span>03</span><div><h2>Crypto entries</h2><p>Single- and multi-window positions are covered across Active, Settling, Won, Lost, and Voided states.</p></div></div><PortfolioAuditSelect label="Crypto scenario" options={PORTFOLIO_AUDIT_CRYPTO} value={crypto} onChange={setCrypto} /><PortfolioAuditPair option={crypto} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-culture"><div className="slipScenarioSection__head"><span>04</span><div><h2>Culture entries</h2><p>An explicit Culture specimen proves that reused Mentions foundations support live monitoring and final Portfolio resolution.</p></div></div><PortfolioAuditSelect label="Culture scenario" options={PORTFOLIO_AUDIT_CULTURE} value={culture} onChange={setCulture} /><PortfolioAuditPair option={culture} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
-    <section className="slipScenarioSection" id="portfolio-contests"><div className="slipScenarioSection__head"><span>05</span><div><h2>Contest entries</h2><p>One Portfolio card per contest, with one or multiple submitted entries managed inside its detail surface.</p></div></div><PortfolioAuditSelect label="Contest scenario" options={PORTFOLIO_AUDIT_CONTESTS} value={contests} onChange={setContests} /><PortfolioAuditPair option={contests} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
+    <section className="slipScenarioSection" id="portfolio-sports"><div className="slipScenarioSection__head"><span>01</span><div><h2>Sports entries</h2><p>Singles and 2–9 pick combos across NFL, NBA, and NHL, including settlement and event-operation edge cases.</p></div></div><PortfolioAuditSelect id="portfolio-sports-control" label="Sports scenario" options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={selectSportsScenario} /><PortfolioAuditPair option={sports} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
+    <section className="slipScenarioSection" id="portfolio-mentions"><div className="slipScenarioSection__head"><span>02</span><div><h2>Mentions entries</h2><p>Phrase bundles progress from the scheduled call through live monitoring, settlement pending, and per-phrase resolution.</p></div></div><PortfolioAuditSelect id="portfolio-mentions-control" label="Mentions scenario" options={PORTFOLIO_AUDIT_MENTIONS} value={mentions} onChange={(next) => { setMentions(next); selectCoverageFamily("mentions"); }} /><PortfolioAuditPair option={mentions} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
+    <section className="slipScenarioSection" id="portfolio-crypto"><div className="slipScenarioSection__head"><span>03</span><div><h2>Crypto entries</h2><p>Single- and multi-window positions are covered across Active, Settling, Won, Lost, and Voided states.</p></div></div><PortfolioAuditSelect id="portfolio-crypto-control" label="Crypto scenario" options={PORTFOLIO_AUDIT_CRYPTO} value={crypto} onChange={(next) => { setCrypto(next); selectCoverageFamily("crypto"); }} /><PortfolioAuditPair option={crypto} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
+    <section className="slipScenarioSection" id="portfolio-culture"><div className="slipScenarioSection__head"><span>04</span><div><h2>Culture entries</h2><p>An explicit Culture specimen proves that reused Mentions foundations support live monitoring and final Portfolio resolution.</p></div></div><PortfolioAuditSelect id="portfolio-culture-control" label="Culture scenario" options={PORTFOLIO_AUDIT_CULTURE} value={culture} onChange={(next) => { setCulture(next); selectCoverageFamily("culture"); }} /><PortfolioAuditPair option={culture} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
+    <section className="slipScenarioSection" id="portfolio-contests"><div className="slipScenarioSection__head"><span>05</span><div><h2>Contest entries</h2><p>One Portfolio card per contest, with one or multiple submitted entries managed inside its detail surface.</p></div></div><PortfolioAuditSelect id="portfolio-contests-control" label="Contest scenario" options={PORTFOLIO_AUDIT_CONTESTS} value={contests} onChange={(next) => { setContests(next); selectCoverageFamily("contest"); }} /><PortfolioAuditPair option={contests} viewport={viewport.key as "desktop" | "mobile"} phase={phase} /></section>
     <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>06</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Cards remain concise. Details opens a right sidepanel, preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Mobile</strong><p>Cards stack at full width. Details opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>07</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipAuditSummary slipAuditSummary--five"><div><strong>{PORTFOLIO_AUDIT_SPORTS.length}</strong><span>sports</span></div><div><strong>{PORTFOLIO_AUDIT_MENTIONS.length}</strong><span>Mentions</span></div><div><strong>{PORTFOLIO_AUDIT_CRYPTO.length}</strong><span>Crypto</span></div><div><strong>{PORTFOLIO_AUDIT_CULTURE.length}</strong><span>Culture</span></div><div><strong>{PORTFOLIO_AUDIT_CONTESTS.length}</strong><span>contests</span></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>07</span><div><h2>Coverage matrix</h2><p>Select any row to open its Portfolio demo. The chosen family, scenario, viewport, and destination remain in the URL so the review can be shared.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => {
+      const active = activeCoverageFamily === row.key;
+      return <tr key={row.key} className={active ? "slipScenarioTable__row portfolioScenarioTable__row portfolioScenarioTable__row--active" : "slipScenarioTable__row portfolioScenarioTable__row"} onClick={() => openPortfolioCoverageScenario(row)}><th scope="row"><button type="button" aria-label={`Open ${row.family} Portfolio scenarios`} aria-pressed={active} onClick={(event) => { event.stopPropagation(); openPortfolioCoverageScenario(row); }}><span>{row.family}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>;
+    })}</tbody></table></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }

@@ -86,6 +86,10 @@ The rendered page leads with the shared viewport control and the Sports, Mention
 ## Review controls and URL contract
 
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
+- The coverage matrix is the scenario index. Selecting a row opens its matching demo, scrolls to the family section, and moves keyboard focus to that section's scenario control.
+- Sports single, Sports operations, and Sports combo rows keep a currently selected scenario when it already belongs to that family; otherwise they open representative pregame, delayed, and live-combo examples respectively.
+- Mentions, Crypto, Culture, and Contest rows retain the last selected scenario in their family.
+- `portfolioFamily=sports-single|sports-operations|sports-combo|mentions|crypto|culture|contest` records the active matrix row for shareable review links.
 - `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
@@ -93,6 +97,7 @@ The rendered page leads with the shared viewport control and the Sports, Mention
 - `portfolioCulture=<scenario-key>` selects the explicit Culture live or resolved fixture.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
 - Review links preserve the viewport and every family selector so a specific issue can be reopened directly.
+- Matrix navigation respects reduced-motion preferences and uses a native button in every row for keyboard activation.
 
 ## Acceptance checklist
 
@@ -105,4 +110,5 @@ The rendered page leads with the shared viewport control and the Sports, Mention
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
 - Culture demonstrates at least one live and one resolved entry using the shared Portfolio renderer.
 - Contest documentation covers both one-entry and multiple-entry behavior.
+- Every coverage-matrix row routes to its matching scenario family and leaves a shareable URL.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
