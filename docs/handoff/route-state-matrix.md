@@ -14,28 +14,28 @@ The viewport query is part of every copied Components review link and must prese
 
 | Surface | Baseline | First phase | Navigation/discovery rule | Default route impact |
 | --- | --- | ---: | --- | --- |
-| Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 4 |
+| Contests | Existing | 1 refresh | Visible from baseline; denser UI at Phase 1 | Default through Phase 5 |
 | Crypto markets | Existing | Baseline | Visible from baseline/current product | No change |
-| Mention detail | Net new | 3 | Earnings calls only; speeches and press conferences follow at Phase 11; hidden before launch | No change |
-| NFL Markets slice | Net new/extension | 4 | NFL filter/cards, event routes, slip, and Portfolio launch together; no parent Sports filter yet | No change |
-| Home Lobby | Net new | 5 | Add Home first in navigation only at launch | Becomes default at Phase 5 |
-| Recent winners section | Net new | 6 | Shared market-winner section on Markets and Home; appears before Social and Search | No change |
-| Settings | Existing | 7 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
-| NHL Markets slice | Net new/extension | 8 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
-| Public profiles/following | Net new | 9 | Linked from Social feed/cards and public activity | No change |
-| Community Picks | Net new | 9 | Launches with profiles and following as one Social phase | No change |
-| NBA Markets slice | Net new/extension | 10 | NBA discovery, event routes, slip, and Portfolio launch together | No change |
-| Novel/Culture detail | Net new | 11 | Topic filters, destinations, outcomes, slip, and Portfolio launch together | No change |
+| Mention detail | Net new | 3 | Earnings calls only; speeches and press conferences follow at Phase 4; hidden before launch | No change |
+| Novel/Culture detail | Net new | 4 | Topic filters, destinations, outcomes, slip, and Portfolio launch together | No change |
+| NFL Markets slice | Net new/extension | 5 | NFL filter/cards, event routes, slip, and Portfolio launch together; no parent Sports filter yet | No change |
+| Home Lobby | Net new | 6 | Add Home first in navigation only at launch | Becomes default at Phase 6 |
+| Recent winners section | Net new | 7 | Shared market-winner section on Markets and Home; first visible Culture winner; appears before Social and Search | No change |
+| Settings | Existing | 8 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
+| NHL Markets slice | Net new/extension | 9 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
+| Public profiles/following | Net new | 10 | Linked from Social feed/cards and public activity | No change |
+| Community Picks | Net new | 10 | Launches with profiles and following as one Social phase | No change |
+| NBA Markets slice | Net new/extension | 11 | NBA discovery, event routes, slip, and Portfolio launch together | No change |
 | Search foundation | Net new | 12 | Search bar absent before launch; indexes only launched leagues, markets, contests, and topics | No change |
 | Player/team/aggregate search | Net new | 13 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
-| People in Search | Net new | 13 | Searches Phase 9 profiles by name or handle | No change |
+| People in Search | Net new | 13 | Searches Phase 10 profiles by name or handle | No change |
 | Popular players | Net new Home and Markets section | 14 | Six highest-action player lines across the open slate | No change |
 | Pick Back Up | Net new Home section | 15 | Personalized Home content with logged-out alternative | No change |
 | Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
 
 ## Shared shell gating
 
-| Element | Phase 0 | Phase 1 | Phase 5 | Phase 12 |
+| Element | Phase 0 | Phase 1 | Phase 6 | Phase 12 |
 | --- | --- | --- | --- | --- |
 | Top navigation | Private foundation specimen | Existing destinations with refreshed styling | Home added first | Search affordance added |
 | Footer | Private specimen | Existing placement and launched links | Home-aware links as required | No special change |
@@ -45,8 +45,8 @@ The viewport query is part of every copied Components review link and must prese
 
 ### Navigation order and alignment
 
-- Before Phase 5, preserve current product destinations and keep Contests as the default.
-- At Phase 5, use `Home, Contests, Markets, Portfolio, Leaderboard`; Home is first and becomes the default.
+- Before Phase 6, preserve current product destinations and keep Contests as the default.
+- At Phase 6, use `Home, Contests, Markets, Portfolio, Leaderboard`; Home is first and becomes the default.
 - Search appears only from Phase 12. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 
@@ -56,8 +56,8 @@ The viewport query is part of every copied Components review link and must prese
 | --- | ---: |
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
-| NFL (labelled Sports from Phase 8) | 4 |
-| Misc (novel, culture, weather, awards, and other markets) | 11 |
+| Misc (novel, culture, weather, awards, and other markets) | 4 |
+| NFL (labelled Sports from Phase 9) | 5 |
 | Docs | Baseline/current availability |
 
 No footer label may appear before its corresponding route or filtered destination exists.
@@ -173,13 +173,13 @@ The detailed content and parity rules are maintained in [Portfolio scenario cont
 
 | Topic | Lobby | Detail | Search | Portfolio | Recent Winners |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Crypto | Baseline | Baseline | Phase 12 | Baseline | Phase 6 if data exists |
-| Earnings calls | Phase 3 | Phase 3 | Phase 12 | Phase 3 | Phase 6+ |
-| NFL | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 6 |
-| Mentions (speeches, press conferences) | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
-| NHL | Phase 8 | Phase 8 | Phase 12 | Phase 8 | Phase 8+ |
-| NBA | Phase 10 | Phase 10 | Phase 12 | Phase 10 | Phase 10+ |
-| Novel/Culture | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
+| Crypto | Baseline | Baseline | Phase 12 | Baseline | Phase 7 if data exists |
+| Earnings calls | Phase 3 | Phase 3 | Phase 12 | Phase 3 | Phase 7+ |
+| Mentions (speeches, press conferences) | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 7+ |
+| Novel/Culture | Phase 4 | Phase 4 | Phase 12 | Phase 4 | Phase 7+ |
+| NFL | Phase 5 | Phase 5 | Phase 12 | Phase 5 | Phase 7+ |
+| NHL | Phase 9 | Phase 9 | Phase 12 | Phase 9 | Phase 9+ |
+| NBA | Phase 11 | Phase 11 | Phase 12 | Phase 11 | Phase 11+ |
 
 NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lifecycle states are league-specific. The canonical expanded/collapsed, desktop/mobile, probability-motion, market, slip, and Portfolio acceptance matrix is maintained in [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md).
 
@@ -195,7 +195,7 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | Player | 13 | Player page with open props, thresholds, next matchup, and injury/availability status |
 | Team | 13 | Next scheduled game or relevant alternative |
 | Market concept, e.g. Passing yards | 13 | Matching options across all available games |
-| Profile | 13 | Public profile from the Phase 9 Social inventory |
+| Profile | 13 | Public profile from the Phase 10 Social inventory |
 
 ## Demo-control contract
 
@@ -208,12 +208,12 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 - The current sports/league slip state appears only while that slip is visible and expanded.
 - Mobile component review controls remain in the review bar outside the phone frame; the frame contains only the product component or its shipping bottom sheet.
 - In `3.b In context`, opening a Mention detail exposes Scheduled, Live, Closed, and Resolved, plus No entry/Placed/Multiple once Scheduled no longer owns the rail. `3.a Components` does not yet provide equivalent outer-toolbar lifecycle control. Scheduled Mention pages keep chat in the main flow beside the actionable experience; Live, Closed, and Resolved move chat into the entry rail.
-- Phase 11 and every later cumulative phase apply the Culture Open/Resolved control to Culture detail. Open accepts one or more compatible Yes/No selections; submission persists them into the event detail's **My entries** rail, and Resolved reports factual `Resolved Yes` / `Resolved No` outcomes.
-- Phase 7 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
+- Phase 4 and every later cumulative phase apply the Culture Open/Resolved control to Culture detail. Open accepts one or more compatible Yes/No selections; submission persists them into the event detail's **My entries** rail, and Resolved reports factual `Resolved Yes` / `Resolved No` outcomes.
+- Phase 8 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose the current league's full supported game-state set, Entry states No entry/Placed/Multiple, and Jersey numbers Show/Hide (defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
-- Phases 3, 4, 7, 8, 10, and 11 provide a Markets/Portfolio switch.
-- Social phase 9 opens Home and does not display the Markets/Portfolio switch.
+- Phases 3, 4, 5, 8, 9, and 11 provide a Markets/Portfolio switch.
+- Social phase 10 opens Home and does not display the Markets/Portfolio switch.
 - The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
 - Demo Controls are not customer UI and are excluded from production navigation and analytics.
 
@@ -224,15 +224,15 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | 0 | Universal foundations | Tokens, shell, hover/focus/pressed/selected/disabled/error/reduced motion, plus dedicated shared Slip, My entries, and Portfolio scenario sections; no customer product route |
 | 1 | Contest lobby UI refresh (denser UI) — Contests | Open/Live/Settled; logged in/out; Streak progress/reward interactions; compact guest Crypto prediction; canonical contest badges and settled winners; Demo Controls selector for featured-card sets |
 | 2 | Referral invite count sidepanel card — Account panel | Invite count positive/zero/missing while panel is open; address-copy regression |
-| 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count thresholds (“said 5 or more times”) are Phase 11, not here |
-| 4 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
-| 5 | Home Lobby — Home | Logged in/out Home; Home becomes default |
-| 6 | Recent winners section — Markets and Home | Shared market-winner examples; component indices 1–3 use `winnerCategory=sports|mentions|crypto`; modal keeps top totals and detailed settled Sports legs |
-| 7 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
-| 8 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
-| 9 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
-| 10 | NBA market launch • Oct 20 projected — Markets | Markets/Portfolio switch; NBA event, slip, and Portfolio states |
-| 11 | Novel and culture markets — detail | Markets/Portfolio switch; outcomes, related markets, slip, and Portfolio states |
+| 3 | Earnings-call Mentions — earnings detail | Markets/Portfolio switch; term selection, settlement, slip, and lifecycle states. Count thresholds (“said 5 or more times”) are Phase 4, not here |
+| 4 | Novel and culture markets — detail | Markets/Portfolio switch; wider Mention counts, outcomes, related markets, slip, and Portfolio states; the Culture winner fixture is prepared here and first appears in Phase 7 |
+| 5 | NFL market launch • Sep 9 — Markets | Markets/Portfolio switch; event lifecycle; slip/provider states |
+| 6 | Home Lobby — Home | Logged in/out Home; Home becomes default and includes launched Culture content |
+| 7 | Recent winners section — Markets and Home | Shared Sports, Mentions, Crypto, and Culture winner examples; component indices 1–4 use `winnerCategory=sports|mentions|crypto|culture`; modal keeps top totals and detailed settled Sports legs |
+| 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
+| 9 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
+| 10 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
+| 11 | NBA market launch • Oct 20 projected — Markets | Markets/Portfolio switch; NBA event, slip, and Portfolio states |
 | 12 | Search foundation — Home/Search | Recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 13 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
 | 14 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |

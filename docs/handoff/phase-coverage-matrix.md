@@ -28,14 +28,14 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 1 | Denser Contest lobby | Streaks banner, featured contest card, contest directory row | Contest lobby and contest-detail destinations | Contest Portfolio behavior where applicable | Contest lifecycles, logged in/out, entered/not entered, completed/empty streak slots; all widths |
 | 2 | Referral invite count in the account panel | Invite row and address-copy row | Existing account sidepanel | None | Positive count, zero/unavailable omission, default/copied address; desktop panel and responsive/mobile account treatment |
 | 3 | Earnings-call Mentions vertical slice | Market card, detail header, scheduled odds chart, live audio, outcome row, rules, related market, slip, Portfolio card and detail | Mentions discovery and earnings-call detail | Phase 0 Slip, My entries, and Portfolio contracts apply | Product lifecycle Scheduled → Live → Closed → Resolved; header specimen Pre-call/Live/Post-call; phrase facts separate from Won/Lost; probability history appears only while scheduled, live swaps to audio, and closed/resolved omit prediction charts; desktop lifecycle controls work, while matching 768/mobile lifecycle evidence remains blocked until outer controls are wired |
-| 4 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details | NFL lobby and event pages | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
-| 5 | Home Lobby | Featured contest, Deposit Match, referral, tabbed PnL/Combo leaderboard contest and matchup discovery | New Home route using launched contest, Crypto, Mentions and NFL modules | Existing product contracts are reused | Logged in/out where personalized, both leaderboard conditions, selector states and cumulative content gating; all widths |
-| 6 | Recent Winners | Matchup discovery; combo and single winner cards; winner modal; Sports, Mentions and Crypto subfilters | One shared Recent Winners module on Home and Markets | Crypto timed-window selection semantics; settled My Entries/Portfolio sports-leg rows | Single/combo across Sports, Mentions and Crypto; top multiplier/payout; detailed scrollable Sports results; launched-league filtering, browse-only before Social, no contest winners; all widths |
-| 7 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
-| 8 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
-| 9 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Community feed, public profile and Home social modules | Shared profile and slip-copy behavior | Follow/following, collapsed/expanded/copied, no reactions, empty recovery; logged in/out and all widths |
-| 10 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
-| 11 | Novel and culture markets | Binary and multi-outcome culture collection cards only | Culture discovery/detail, persistent event entries, shipping Portfolio fixtures, and a Culture Recent Winner | Master Slip and Portfolio scenarios | Optional timing; Open/Resolved in every cumulative phase at or after 11; one-or-more independent selections; factual Yes/No settlement; binary/multi Open+Resolved Portfolio; all widths |
+| 4 | Novel and culture markets | Binary and multi-outcome Culture collection cards only | Wider Mention and Culture discovery/detail, persistent event entries, and shipping Portfolio fixtures; the settled Culture winner fixture is prepared for Phase 7 | Master Slip and Portfolio scenarios | Optional timing; Open/Resolved in every cumulative phase at or after 4; one-or-more independent selections; factual Yes/No settlement; binary/multi Open+Resolved Portfolio; all widths |
+| 5 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details | NFL lobby and event pages | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
+| 6 | Home Lobby | Featured contest, Deposit Match, referral, tabbed PnL/Combo leaderboard contest and matchup discovery | New Home route using launched contest, Crypto, Mentions, Culture, and NFL modules | Existing product contracts are reused | Logged in/out where personalized, both leaderboard conditions, selector states and cumulative content gating; all widths |
+| 7 | Recent Winners | Matchup discovery; combo and single winner cards; winner modal; Sports, Mentions, Crypto, and Culture subfilters | One shared Recent Winners module on Home and Markets, including the launched Culture winner fixture | Crypto timed-window selection semantics; settled My Entries/Portfolio sports-leg rows | Single/combo across launched market categories; top multiplier/payout; detailed scrollable Sports results; launched-league filtering, browse-only before Social, no contest winners; all widths |
+| 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
+| 9 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
+| 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Community feed, public profile and Home social modules | Shared profile and slip-copy behavior | Follow/following, collapsed/expanded/copied, no reactions, empty recovery; logged in/out and all widths |
+| 11 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
 | 12 | Search foundation | Search field, four-item recent history, complete suggested/league/contest/market/topic inventories, keyboard focus and recovery | Global search overlay and launched-content destinations, including binary Bieber and multi-outcome awards Culture results | Search destination matrix | Default/focused/query, keyboard focus, recent/suggested/results/no results; all widths |
 | 13 | Advanced search | Predictive completion, complete profile and aggregate-query inventories, player/team rows and recovery, player identity/injury, next matchup, available props, aggregate header/group/empty | Predictive search, player page and aggregate results | Search destination matrix | Completion, follow/following, scheduled/recommended matchup, available/questionable/out, selected props, aggregate/empty; all widths |
 | 14 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
@@ -53,7 +53,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 1 — Contest lobby
 
 - Owns the Streaks banner, featured contest variants and directory row density/lifecycle treatment.
-- Keeps Contest as the default landing route until Home launches in Phase 5.
+- Keeps Contest as the default landing route until Home launches in Phase 6.
 - Contest Portfolio entries are documented in the shared Portfolio contract; they are not relabelled as sports entries.
 
 ### Phase 2 — Referral count
@@ -69,57 +69,58 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - The isolated header specimen groups that lifecycle into **Pre-call**, **Live**, and **Post-call** because Closed and Resolved have identical header anatomy; outcome and in-context demos keep all four states.
 - Desktop exposes the current component lifecycle controls. Responsive/mobile lifecycle evidence remains open until the same state can be selected outside the frame and restored from the copied URL.
 - Outcome variants independently cover live mentioned/not mentioned and resolved mentioned/not mentioned.
-- Single-term and count-threshold Mention discovery belong to the wider Phase 11 taxonomy; Phase 3 discovery is multi-term earnings calls.
+- Single-term and count-threshold Mention discovery belong to the wider Phase 4 taxonomy; Phase 3 discovery is multi-term earnings calls.
 
-### Phase 4 — NFL
+### Phase 4 — Novel and culture
+
+- Components documentation owns only the two net-new collection-card compositions. Their binary Yes/No and multi-outcome quick-pick controls reuse `OutcomeSelectorButton`; the card-open target and each outcome remain separate keyboard controls, and activating an outcome opens detail with that exact side selected.
+- In Context deliberately reuses the shared detail, selection, rules, related-market and slip foundations with Culture data; multi-outcome guidance says **Choose one or more.**
+- Unknown Culture event timing is omitted, while factual resolved dates remain available after confirmation. Submitted Culture selections persist into the event detail's **My entries** rail.
+- The Open/Resolved state control applies in Phase 4 and every later cumulative phase. Four shipping Portfolio fixtures cover binary and multi-outcome Open/Resolved.
+- The settled Culture winner fixture belongs to the Phase 4 data set but first appears in customer UI when the shared Recent Winners feed launches in Phase 7.
+- This reuse model is required parity, not missing Components-page coverage.
+
+### Phase 5 — NFL
 
 - Owns the shared sports foundations later specialized by NHL and NBA.
 - Scoreboard exceptions explicitly drive market availability, slip behavior and Portfolio consequences.
 - Mobile slips, matchup stats and Portfolio details use bottom sheets. Component previews must make those sheets visible without page scrolling.
 
-### Phase 5 — Home
+### Phase 6 — Home
 
 - Introduces the Home route and changes the default landing destination.
-- Reuses launched contest, Crypto, Mentions and NFL components; it does not clone them into new Home-only renderers.
-- Recent Winners, Social, NBA, Culture, Search, Popular Players and Pick Back Up remain hidden until their phases.
+- Reuses launched contest, Crypto, Mentions, Culture, and NFL components; it does not clone them into new Home-only renderers.
+- Recent Winners, Social, NBA, Search, Popular Players and Pick Back Up remain hidden until their phases.
 
-### Phase 6 — Recent Winners
+### Phase 7 — Recent Winners
 
 - Owns one shared winner implementation used on both Home and Markets.
-- Home and the all-Markets view demonstrate that implementation with Sports, Mentions, and Crypto winners rather than a single-league row.
+- Home and the all-Markets view demonstrate that implementation with Sports, Mentions, Crypto, and the launched Culture winner rather than a single-league row.
 - Contains settled market winners only. Contest winners remain in Contest surfaces.
-- Keeps Matchup discovery, Combo winner card, Single winner card, and Winner detail modal as the four component tabs. Sports, Mentions, and Crypto are `winnerCategory` subfilters on the winner specimens.
+- Keeps Matchup discovery, Combo winner card, Single winner card, and Winner detail modal as the four component tabs. Sports, Mentions, Crypto, and Culture are `winnerCategory` subfilters on the winner specimens.
 - Documents the shipping full-entry modal: concise result title, top Multiplier/Payout summary, transparent 44px X target, no duplicate bottom payout, and a scrollable sports-leg list shared with settled My Entries/Portfolio. Every Sports leg retains identity, market, selected line, win mark, and recorded result; Crypto retains direction and time-window copy.
-- Before Phase 9 it is browse-only and has no follow controls or public-profile destination.
+- Before Phase 10 it is browse-only and has no follow controls or public-profile destination.
 
-### Phase 7 — Settings
+### Phase 8 — Settings
 
-- Is an existing-route refresh and may be implemented any time after foundations; Phase 7 is its cumulative-demo position.
+- Is an existing-route refresh and may be implemented any time after foundations; Phase 8 is its cumulative-demo position.
 - X linkage lives in the Profile card, shows the linked handle and photo, and has no unlink or unsupported inline photo editor in this prototype.
 
-### Phase 8 — NHL
+### Phase 9 — NHL
 
 - Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
 - NHL launch includes discovery, event, slip and Portfolio support together.
 
-### Phase 9 — Social
+### Phase 10 — Social
 
 - Launches Following profiles and Community Picks together.
 - Reactions are intentionally absent. Copying a pick uses the shared slip contract and reports incompatibility there.
 - Pick Back Up is later personalization and is not part of this phase.
 
-### Phase 10 — NBA
+### Phase 11 — NBA
 
 - Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
 - NBA launch includes discovery, event, slip and Portfolio support together.
-
-### Phase 11 — Novel and culture
-
-- Components documentation owns only the two net-new collection-card compositions. Their binary Yes/No and multi-outcome quick-pick controls reuse `OutcomeSelectorButton`; the card-open target and each outcome remain separate keyboard controls, and activating an outcome opens detail with that exact side selected.
-- In Context deliberately reuses the shared detail, selection, rules, related-market and slip foundations with Culture data; multi-outcome guidance says **Choose one or more.**
-- Unknown Culture event timing is omitted, while factual resolved dates remain available after confirmation. Submitted Culture selections persist into the event detail's **My entries** rail.
-- The Open/Resolved state control applies in Phase 11 and every later cumulative phase. Four shipping Portfolio fixtures cover binary and multi-outcome Open/Resolved, and the shared Recent Winners feed adds a settled Culture entry.
-- This reuse model is required parity, not missing Components-page coverage.
 
 ### Phase 12 — Search foundation
 
@@ -143,7 +144,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns personalized recovery cards for contest, Crypto and recently viewed sports activity.
 - Logged-out is an independently demonstrated state and never invents personal history.
-- Community Picks stays in Phase 9.
+- Community Picks stays in Phase 10.
 
 ### Phase 16 — Final
 

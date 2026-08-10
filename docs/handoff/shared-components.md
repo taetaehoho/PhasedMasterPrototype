@@ -313,7 +313,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 
 ## Sports entry and Portfolio detail
 
-- Phase 4 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
+- Phase 5 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
 - `1 pick voided` is the customer-facing label for a combo whose remaining picks are repriced; `Refunded` is reserved for an all-void combo. Do not expose `Recalculated` as a standalone outcome label.
 - Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation and repeated scheduled-start metrics.
 - The summary divider is conditional: omit it when there is no detail below. When a core-market box score exists, place it directly below the divider and before the picks; render team names, periods and totals at 14px.
@@ -442,15 +442,15 @@ type RecentWinnerCardProps = {
 };
 ```
 
-- The Phase 6 Markets and Home module filters to `kind: "market"`; contest results stay on Contest surfaces.
+- The Phase 7 Markets and Home module filters to `kind: "market"`; contest results stay on Contest surfaces.
 - Components owns four top-level specimens. `winnerCategory=sports|mentions|crypto` is a shared subfilter for the Combo card, Single card, and Winner detail modal, not another set of component tabs.
 - `SportsWinnerCard` is the shared card renderer. `WinnerCryptoChips` converts shipping Crypto activity windows into compact `BTC ▲ • {range}` / `ETH ▼ • {range}` selections and never invents price-target markets.
 - `WinnerEntryModal` derives the multiplier from payout/stake, places Multiplier and Payout immediately under the title, and omits the old bottom stake/payout block. Its close control is a transparent 44×44px X target labelled **Close full entry**.
 - Sports fixtures carry `selectionIds`; the modal resolves them through the shared selection map and renders `SportsSettledPickRow`, the same detailed identity/market/line/result row used by settled My Entries and Portfolio. Long combos scroll inside the modal without truncating the source list. Generic Mention/Crypto fallbacks retain their phrase or window/asset/direction copy.
 - The nine-leg Sports fixture uses the customer title **9 pick combo**.
-- Phase 11 adds the settled Bieber Culture entry to the shared Recent Winners data. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
+- Phase 4 adds the settled Bieber Culture fixture to the shared data set. It first becomes customer-visible when the Recent Winners module launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 6 for reuse on Markets and the existing Home Lobby, before Social in Phase 9 and Search in Phase 12.
+- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 12.
 
 ## Player search destination
 
