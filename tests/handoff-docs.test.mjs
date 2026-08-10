@@ -155,7 +155,7 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     assert.match(docs.entries, new RegExp(term, "i"), `missing entry result: ${term}`);
   }
 
-  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "unlabelled"]) {
+  for (const term of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
     assert.match(docs.entries, new RegExp(term, "i"), `missing pick result: ${term}`);
   }
 
@@ -201,12 +201,34 @@ test("My entries handoff defines the responsive product contract and canonical r
 test("My entries handoff defines the coverage matrix as an accessible scenario index", () => {
   assert.match(docs.entries, /Market-type coverage[\s\S]{0,200}interactive index/i);
   assert.match(docs.entries, /Every row is a direct route/i);
-  assert.match(docs.entries, /Change only the selected domain's type\/composition control/i);
-  assert.match(docs.entries, /Write the resulting normalized[\s\S]{0,160}domain fragment[\s\S]{0,80}URL/i);
-  assert.match(docs.entries, /(?:scrolls?|moves?)[\s\S]{0,120}(?:keyboard )?focus/i);
+  assert.match(docs.entries, /entriesDomain=sports\|mentions\|crypto/);
+  assert.match(docs.entries, /Change only (?:the selected|that) domain's type\/composition control/i);
+  assert.match(docs.entries, /Write `entriesDomain`[\s\S]{0,200}#entries-scenarios[\s\S]{0,80}URL/i);
+  assert.match(docs.entries, /scroll[\s\S]{0,120}#entries-scenarios[\s\S]{0,160}(?:selected|matching) domain tab/i);
   assert.match(docs.entries, /Over(?: and |\/)Under[\s\S]{0,160}separate rows/i);
   assert.match(docs.entries, /Yes(?: and |\/)No[\s\S]{0,160}separate rows/i);
   assert.match(docs.entries, /(?:single-window and multiple-window|one\/multiple-window)[\s\S]{0,160}separate rows/i);
   assert.match(docs.entries, /partial[\s\S]{0,100}(?:normalizes to|becomes) `void`/i);
   assert.match(docs.entries, /early-loss[\s\S]{0,160}(?:normalizes to|becomes) `lost`/i);
+});
+
+test("My entries handoff defines one accessible tabbed scenario workspace", () => {
+  assert.match(docs.entries, /one URL-backed \*\*Entry scenarios\*\* section at `#entries-scenarios`/i);
+  assert.match(docs.entries, /does not render three long Sports, Mentions, and Crypto specimen sections/i);
+  assert.match(docs.entries, /tablist contains exactly three tabs:[\s\S]{0,100}\*\*Sports\*\*[\s\S]{0,60}\*\*Mentions\*\*[\s\S]{0,60}\*\*Crypto\*\*/i);
+  assert.match(docs.entries, /Exactly one tabpanel is visible and mounted/i);
+  assert.match(docs.entries, /retains? its existing `entriesSports\*`, `entriesMentions\*`, or `entriesCrypto\*` settings while inactive/i);
+  assert.match(docs.entries, /Arrow keys move between tabs/i);
+  assert.match(docs.entries, /roving keyboard focus/i);
+
+  for (const [name, source] of [
+    ["canonical entries contract", docs.entries],
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["route matrix", docs.routes],
+    ["shared-components contract", docs.sharedComponents],
+    ["acceptance checklist", docs.acceptance],
+  ]) {
+    assert.doesNotMatch(source, /#entries-(?:sports|mentions|crypto)\b/, `${name} must point to the consolidated #entries-scenarios workspace`);
+  }
 });

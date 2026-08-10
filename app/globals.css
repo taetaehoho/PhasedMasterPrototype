@@ -4455,6 +4455,8 @@ h1, h2, h3, p { margin: 0; }
    active scoreboard or changing the compact mobile score grid. */
 @media (min-width: 901px) {
   .matchupScoreboard--suspended { grid-template-columns: minmax(0, 1fr) 280px minmax(0, 1fr); }
+  .matchupScoreboard--canceled .scoreboardCenter__eventMessage,
+  .matchupScoreboard--no-contest .scoreboardCenter__eventMessage { max-width: none; white-space: nowrap; }
 }
 /* The timeout bars sit directly under the chip and read as its underline, so
    they track the chip's width rather than carrying a second number that has to
@@ -5407,6 +5409,16 @@ h1, h2, h3, p { margin: 0; }
   font-size: 12px;
   line-height: 18px;
 }
+.entriesScenarioDomainTabs { margin: 0; justify-self: start; }
+.entriesScenarioDomainTabs button { min-width: 112px; }
+.entriesScenarioDomainTabs button:focus-visible {
+  outline: 2px solid var(--color-border-focus, var(--color-text-primary));
+  outline-offset: 2px;
+}
+.entriesScenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
+.entriesScenarioDomainIntro { max-width: 800px; display: grid; gap: 4px; }
+.entriesScenarioDomainIntro strong { font-family: var(--font-brand); font-size: 20px; line-height: 26px; }
+.entriesScenarioDomainIntro p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .entriesScenarioControls {
   padding: 16px;
   display: grid;
@@ -5888,6 +5900,8 @@ h1, h2, h3, p { margin: 0; }
   .portfolioAuditPair--mobile .portfolioAuditPane { width: 100%; }
   .portfolioAuditPane > header { align-items: flex-start; flex-direction: column; gap: 2px; }
   .portfolioAuditPane__frame { padding: 12px; }
+  .entriesScenarioDomainTabs { width: 100%; }
+  .entriesScenarioDomainTabs button { min-width: 0; flex: 1 1 0; }
   .entriesScenarioControls { padding: 14px; }
   .entriesScenarioPane--mobile { width: 100%; }
   .entriesScenarioPane__frame,
@@ -6431,6 +6445,7 @@ h1, h2, h3, p { margin: 0; }
    An overlay specimen still has to cover that documentation chrome exactly as
    it covers product navigation in context. */
 .phaseActualComponent--winner-modal .dialogLayer { z-index: 220; }
+.appShell:has(.phaseActualComponent--winner-modal .dialogLayer) .phaseComponentTabs { z-index: 0; }
 .phaseActualComponent--pickup-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--pickup-card > .pickupCard { width: 100%; }
 .pickupCard--loggedOut { justify-content: center; cursor: default; }
@@ -10510,7 +10525,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.winnerCard__cryptoWindows { min-width: 0; margin-top: 4px; display: grid; gap: 8px; }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
 .winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
@@ -10534,22 +10548,30 @@ h1, h2, h3, p { margin: 0; }
 }
 .winnerEntryModal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .winnerEntryModal__head h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
-.winnerEntryModal__close { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-action-tertiary-bg); color: var(--color-text-primary); cursor: pointer; }
-.winnerEntryModal__close:hover { background: var(--color-action-tertiary-bg-hover); }
+.winnerEntryModal__close { width: 36px; height: 36px; flex: none; display: grid; place-items: center; background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.winnerEntryModal__close:hover { background: transparent; color: var(--color-text-secondary); }
 .winnerEntryModal__close .libraryIcon { width: 16px; height: 16px; }
+.winnerEntryModal__summary { margin-top: 16px; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); }
+.winnerEntryModal__summary > span { display: flex; flex-direction: column; gap: 2px; }
+.winnerEntryModal__summary small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.winnerEntryModal__summary strong { font-size: 18px; line-height: 24px; }
+.winnerEntryModal__summary > span:last-child strong { color: var(--color-text-accent); }
 .winnerEntryModal__person { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
 .winnerEntryModal__person > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .winnerEntryModal__person strong { font-size: 14px; line-height: 20px; }
 .winnerEntryModal__person small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerEntryModal__context { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
+.winnerEntryModal__listHead { margin-top: 16px; }
+.winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 .winnerEntryModal__picks { margin: 12px 0 0; padding: 0; display: grid; gap: 8px; list-style: none; counter-reset: winner-pick; }
 .winnerEntryModal__picks li { min-height: 40px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .winnerEntryModal__picks li::before { counter-increment: winner-pick; content: counter(winner-pick); width: 18px; flex: none; color: var(--color-text-tertiary); font-size: 12px; text-align: right; }
-.winnerEntryModal__payout { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--divider); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.winnerEntryModal__payout > span { display: flex; flex-direction: column; gap: 2px; }
-.winnerEntryModal__payout small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.winnerEntryModal__payout strong { color: var(--color-text-accent); font-size: 18px; line-height: 24px; }
+
+@media (max-width: 520px) {
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
+}
 
 /* Tail & fade feed */
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

@@ -854,10 +854,13 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(referralSpecimen, /<AccountReferralRow inviteCount=\{inviteCount\}/);
 
   const homeOverview = sliceBetween(page, "function HomeOverview", "function AssetChip");
+  const allMarketsLobby = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
   const leaguePreview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
   assert.match(homeOverview, /<SportsLeaguePreview\b/);
   assert.doesNotMatch(homeOverview, /<article className="homeMatchupCard"/, "Home must not maintain a second matchup-card implementation");
   assert.match(leaguePreview, /<HomeMatchupCard\b/);
+  assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "Home must show a cross-category Recent winners row");
+  assert.match(allMarketsLobby, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "All Markets must show a cross-category Recent winners row");
 
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   assert.match(appShell, /<GlobalSearchField\b/);
@@ -867,6 +870,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 5 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
+  const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
   const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
@@ -876,13 +880,18 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
   assert.match(winnerSpecimens, /result: "BTC price up"/);
   assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
+  assert.match(page, /result: "9 pick combo"/);
+  assert.doesNotMatch(page, /9-pick same-game combo/);
   assert.match(winnerSpecimens, /cryptoActivityWindows\("a2"\)/);
   assert.match(winnerSpecimens, /cryptoActivityWindows\("a3"\)/);
   assert.doesNotMatch(winnerSpecimens, /Bitcoin above|crypto-btc-targets/, "Crypto winner fixtures must not be translated into price-target markets");
   assert.match(winnerSpecimens, /category === "mentions"/);
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
-  assert.match(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must reuse the timed-window selection renderer");
+  assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
+  assert.doesNotMatch(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must not nest the full trade-window panel");
+  assert.match(winnerCryptoChips, /<WinnerPickChips\b/, "Crypto details must reuse the shared Sports and Mentions chip renderer");
+  assert.match(winnerCryptoChips, /asset\.toUpperCase\(\)[\s\S]*?direction === "up"[\s\S]*?window\.label/, "Crypto chips must retain the asset, direction, and time window");
   assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
   assert.match(componentBrowser, /aria-label="Winner market type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
@@ -890,8 +899,26 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
+  assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER\]/, "The in-context row must include Sports, Mentions, and Crypto fixtures");
+  assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
+  assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
+  assert.match(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must use a singular pick count when appropriate");
+  assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
+  assert.ok(winnerModal.indexOf("winnerEntryModal__summary") < winnerModal.indexOf("winnerEntryModal__person"), "Win totals must appear above the player and picks");
+  assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
+  assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
+  assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");
+  const settledPickRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
+  assert.match(settledPickRow, /selection\.detail[\s\S]*?selection\.label[\s\S]*?settledPickValue/, "Detailed winner legs must show market, selection, and result");
+});
+
+test("winner modal close icon has no circular fill", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const closeStyles = sliceBetween(css, ".winnerEntryModal__close {", ".winnerEntryModal__close .libraryIcon");
+  assert.match(closeStyles, /background: transparent/);
+  assert.doesNotMatch(closeStyles, /border-radius/);
 });
 
 test("styles every phase-specific specimen class", async () => {
@@ -1178,7 +1205,7 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
 });
 
-test("Phase 5 uses documented earnings Mention cards beside the chart before using overflow", async () => {
+test("Phase 5 uses documented earnings Mention cards beside the chart and places overflow below winners", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
@@ -1194,8 +1221,13 @@ test("Phase 5 uses documented earnings Mention cards beside the chart before usi
   assert.match(allMarkets, /overflowMentionMarkets\.map\(\(market\) => <MentionMarketCard/);
   assert.match(allMarkets, /breadthHero--withMentions/);
   assert.match(allMarkets, /breadthHero--cryptoOnly/);
-  assert.match(allMarkets, /More Mention markets/);
-  assert.match(allMarkets, /Additional scheduled earnings calls/);
+  assert.match(allMarkets, /<h2 id="more-mentions-title">More mention markets<\/h2>/);
+  assert.doesNotMatch(allMarkets, />More Mention markets</);
+  assert.match(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
+  assert.doesNotMatch(allMarkets, /continue below the featured chart/);
+  const recentWinnersIndex = allMarkets.indexOf("<RecentSportsWins");
+  const moreMentionsIndex = allMarkets.indexOf('id="more-mentions-title"');
+  assert.ok(recentWinnersIndex >= 0 && moreMentionsIndex > recentWinnersIndex, "Recent winners should render before the overflow Mention market section");
   assert.match(controls, /demo-phase-five-mentions/);
   assert.match(css, /\.breadthHero--cryptoOnly \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.liveMentionRail--two \{ grid-template-rows: repeat\(2, minmax\(0, 1fr\)\); \}/);
@@ -1326,10 +1358,24 @@ test("delayed and rescheduled sports events preserve their pregame context and p
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.away\.record\}<\/em>\}/);
   assert.match(scoreboard, /\{showsPregameContext && <small>\{game\.league === "NHL" \? "Expected goalies • TBD" : <CoverageMeta coverage=\{game\.coverage\} \/>\}<\/small>\}/);
   assert.match(scoreboard, /\{showsPregameContext && <MatchupFormStats game=\{game\} variant="detail" \/>\}/);
-  assert.match(chart, /const isPregameTimeline = sportsStatePreservesPregameContext\(gameState\);/);
+  assert.match(chart, /const isPregameTimeline = sportsStateUsesPregameProbabilityTimeline\(gameState\);/);
   assert.match(chart, /const dateLabel = isPregameTimeline/);
   assert.match(detail, /const hideProbability = sportsStateHidesProbability\(gameState\);/);
   assert.match(detail, /\{!hideProbability && <SportsProbabilityChart game=\{game\} gameState=\{gameState\}/);
+});
+
+test("postponed sports events retain a paused pregame probability history", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
+  const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
+
+  assert.doesNotMatch(probabilityRule, /postponed/, "postponement must not discard the existing probability history");
+  assert.match(page, /const sportsStateUsesPregameProbabilityTimeline = \(state: SportsDemoGameState\) => sportsStatePreservesPregameContext\(state\) \|\| state === "postponed";/);
+  assert.match(chart, /const isPregameTimeline = sportsStateUsesPregameProbabilityTimeline\(gameState\);/);
+  assert.match(chart, /const pulseEndpoints = gameState === "pregame" \|\| sportsStateHasRunningClock\(gameState\);/);
+  assert.match(detail, /\{gameState === "pregame" && <div className="matchupWinnerPair"/);
+  assert.equal((detail.match(/\{gameState === "pregame" && <div className="eventSection" data-section="markets">/g) ?? []).length, 3, "postponed charts must not reopen market selection surfaces");
 });
 
 test("suspended scoreboards show period and clock once with a clear score lane", async () => {
@@ -1346,6 +1392,7 @@ test("suspended scoreboards show period and clock once with a clear score lane",
 
 test("NFL exceptional event states carry from scoreboard controls into Portfolio", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const presentation = sliceBetween(page, "function sportsScoreboardPresentation", "function finalGameState");
@@ -1364,7 +1411,8 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
   assert.doesNotMatch(presentation, /status: "Final • Forfeit"/);
   assert.match(scoreboard, /isForfeit \? "Forfeit" : ""/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
-  assert.match(page, /Affected picks will be refunded/);
+  assert.match(page, /Affected entries will be refunded/);
+  assert.match(css, /@media \(min-width: 901px\)[\s\S]*?\.matchupScoreboard--canceled \.scoreboardCenter__eventMessage,[\s\S]*?\.matchupScoreboard--no-contest \.scoreboardCenter__eventMessage \{ max-width: none; white-space: nowrap; \}/);
   assert.doesNotMatch(scoreboard, /isUnavailable\s*&&\s*<SportsProbabilityChart/);
   assert.match(portfolioStates, /key: "phi-ml-postponed", label: "Postponed"/);
   assert.match(portfolioStates, /key: "phi-ml-canceled", label: "Canceled • refunded"/);
@@ -2160,28 +2208,13 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
-test("unresolved Mention entries omit redundant status and phrase-result labels", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const card = sliceTopLevelFunction(page, "MentionEntryCard");
-
-  for (const label of ["Live", "Pending", "In play", "Under review"]) {
-    assert.doesNotMatch(card, new RegExp(`["']${label}["']`), `unresolved Mention cards must not render ${label}`);
-  }
-
-  assert.match(card, /const status = settled \? \(won \? "Won" : "Lost"\) : null/);
-  assert.match(card, /\{status && <span className=/, "the entry result pill must render only after settlement");
-  assert.match(card, /\{settled && <span className="entryCard__legResult">\{resolvedPhraseResult\}<\/span>\}/, "phrase facts must render only after settlement");
-  assert.match(card, /"Mentioned" : "Not mentioned"/);
-  assert.match(card, /formatMultiplier\(multiplier\)/);
-  assert.match(card, /payout\.toFixed\(2\)/);
-});
-
 test("My entries controls cover every requested sports, crypto, and Mention market shape", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const counts = sliceBetween(page, "const ENTRIES_COUNT_OPTIONS", "const ENTRIES_SPORTS_TYPES");
 
   for (const queryParameter of [
+    "entriesDomain",
     "entriesSportsType", "entriesSportsState", "entriesSportsCount",
     "entriesMentionsType", "entriesMentionsState", "entriesMentionsCount",
     "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount",
@@ -2226,13 +2259,13 @@ test("My entries documentation explains won and lost entries through pick-level 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
 
   assert.match(documentation, /label="Entry and pick result"/i);
-  assert.match(documentation, /label="Call \/ settlement state"/i);
+  assert.match(documentation, /label="Call and entry result"/i);
   assert.match(documentation, /label="Entry and direction result"/i);
   for (const result of ["In play", "Pending", "Settling", "Won", "Lost", "Voided", "Recalculated"]) {
     assert.match(page, new RegExp(result, "i"), `missing entry result: ${result}`);
   }
 
-  for (const result of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Unlabelled until resolved"]) {
+  for (const result of ["Hit", "Miss", "Void", "Correct", "Wrong", "Upcoming", "Mentioned", "Not mentioned", "Under review"]) {
     assert.match(page, new RegExp(result, "i"), `missing pick result: ${result}`);
   }
 
@@ -2267,28 +2300,73 @@ test("My entries scenario fixtures are deterministic and preserve one-versus-man
   assert.match(counts, /key: "multiple", label: "Multiple entries"/);
 });
 
+test("My entries consolidates Sports, Mentions, and Crypto into one URL-backed tabpanel", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const domains = sliceBetween(page, "const ENTRIES_DOMAIN_OPTIONS", "const ENTRIES_VIEWPORT_OPTIONS");
+  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
+  const domainTabs = sliceBetween(documentation, 'aria-label="Entry scenario domains"', "</div>");
+
+  for (const [key, label] of [["sports", "Sports"], ["mentions", "Mentions"], ["crypto", "Crypto"]]) {
+    assert.match(domains, new RegExp(`key: "${key}", label: "${label}"`));
+  }
+  assert.match(documentation, /useSpecimenUrlState\("entriesDomain", ENTRIES_DOMAIN_OPTIONS\)/);
+  assert.equal([...documentation.matchAll(/aria-label="Entry scenario domains"/g)].length, 1, "the consolidated scenario selector needs one labelled domain tablist");
+  assert.match(documentation, /role="tablist"[^>]*aria-label="Entry scenario domains"/);
+  assert.match(domainTabs, /ENTRIES_DOMAIN_OPTIONS\.map\(\(item, index\) => <button/);
+  assert.match(domainTabs, /role="tab"/);
+  assert.match(domainTabs, /id=\{`entries-domain-tab-\$\{item\.key\}`\}/);
+  assert.match(domainTabs, /aria-selected=\{domain\.key === item\.key\}/);
+  assert.match(domainTabs, /aria-controls="entries-scenarios-panel"/);
+  assert.match(domainTabs, /tabIndex=\{domain\.key === item\.key \? 0 : -1\}/);
+  assert.match(domainTabs, /onClick=\{\(\) => setDomain\(item\)\}/, "ordinary tab selection must only change the URL-backed domain state");
+  assert.equal([...documentation.matchAll(/role="tabpanel"/g)].length, 1, "only the selected domain panel should be mounted");
+  const panelTag = documentation.match(/<[^>]+id="entries-scenarios-panel"[^>]*>/)?.[0] ?? "";
+  assert.match(panelTag, /role="tabpanel"/);
+  assert.match(panelTag, /aria-labelledby=\{`entries-domain-tab-\$\{domain\.key\}`\}/);
+
+  assert.match(documentation, /domain\.key === "sports"[\s\S]{0,1200}ENTRIES_SPORTS_TYPES[\s\S]{0,1200}<SportsEntriesScenarioSpecimen/);
+  assert.match(documentation, /domain\.key === "mentions"[\s\S]{0,1200}ENTRIES_MENTIONS_TYPES[\s\S]{0,1200}<MentionsEntriesScenarioSpecimen/);
+  assert.match(documentation, /ENTRIES_CRYPTO_TYPES[\s\S]{0,1200}<CryptoEntriesScenarioSpecimen/);
+  assert.doesNotMatch(documentation, /id="entries-(?:sports|mentions|crypto)"/, "domain tabs replace the three former scenario sections");
+});
+
+test("My entries domain tabs use roving focus and the standard keyboard pattern", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
+  const domainTabs = sliceBetween(documentation, 'aria-label="Entry scenario domains"', "</div>");
+
+  assert.match(domainTabs, /onKeyDown=\{\(event\) => \w+\(event, index\)\}/);
+  for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"]) {
+    assert.match(documentation, new RegExp(`["]${key}["]`), `domain tabs must handle ${key}`);
+  }
+  assert.match(documentation, /event\.preventDefault\(\)/);
+  assert.match(documentation, /setDomain\([^)]*\)/);
+  assert.match(documentation, /document\.getElementById\(`entries-domain-tab-\$\{[^}]+\}`\)\?\.focus\(\)/);
+  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 1, "only coverage-row navigation may scroll; tab clicks and arrow keys must not");
+});
+
 test("every My entries coverage row maps to one distinct scenario control", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const matrix = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
   const rows = [...matrix.matchAll(/\{([^{}\n]+)\}/g)].map((match) => Object.fromEntries(
-    [...match[1].matchAll(/(domain|market|type|target):\s*"([^"]+)"/g)].map((field) => [field[1], field[2]]),
+    [...match[1].matchAll(/(domain|domainKey|market|type|target):\s*"([^"]+)"/g)].map((field) => [field[1], field[2]]),
   ));
 
-  assert.deepEqual(rows.map(({ domain, type, target }) => [domain, type, target]), [
-    ["Sports", "moneyline", "entries-sports"],
-    ["Sports", "spread", "entries-sports"],
-    ["Sports", "total-over", "entries-sports"],
-    ["Sports", "total-under", "entries-sports"],
-    ["Sports", "game-prop", "entries-sports"],
-    ["Sports", "player-prop", "entries-sports"],
-    ["Sports", "combo", "entries-sports"],
-    ["Mentions", "single-yes", "entries-mentions"],
-    ["Mentions", "single-no", "entries-mentions"],
-    ["Mentions", "combo", "entries-mentions"],
-    ["Crypto", "single-single", "entries-crypto"],
-    ["Crypto", "single-multiple", "entries-crypto"],
-    ["Crypto", "multi-single", "entries-crypto"],
-    ["Crypto", "multi-multiple", "entries-crypto"],
+  assert.deepEqual(rows.map(({ domain, domainKey, type, target }) => [domain, domainKey, type, target]), [
+    ["Sports", "sports", "moneyline", "entries-scenarios"],
+    ["Sports", "sports", "spread", "entries-scenarios"],
+    ["Sports", "sports", "total-over", "entries-scenarios"],
+    ["Sports", "sports", "total-under", "entries-scenarios"],
+    ["Sports", "sports", "game-prop", "entries-scenarios"],
+    ["Sports", "sports", "player-prop", "entries-scenarios"],
+    ["Sports", "sports", "combo", "entries-scenarios"],
+    ["Mentions", "mentions", "single-yes", "entries-scenarios"],
+    ["Mentions", "mentions", "single-no", "entries-scenarios"],
+    ["Mentions", "mentions", "combo", "entries-scenarios"],
+    ["Crypto", "crypto", "single-single", "entries-scenarios"],
+    ["Crypto", "crypto", "single-multiple", "entries-scenarios"],
+    ["Crypto", "crypto", "multi-single", "entries-scenarios"],
+    ["Crypto", "crypto", "multi-multiple", "entries-scenarios"],
   ]);
   assert.equal(new Set(rows.map(({ domain, type }) => `${domain}:${type}`)).size, 14, "coverage rows must not collapse distinct scenario controls");
 
@@ -2319,12 +2397,16 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const handler = sliceBetween(documentation, "const openEntriesCoverageScenario", "return <main");
 
-  for (const setter of ["setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState"]) {
+  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState"]) {
     assert.match(handler, new RegExp(`\\b${setter}\\b`), `${setter} must be updated by matrix navigation`);
   }
-  for (const parameter of ["entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount"]) {
+  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount"]) {
     assert.match(handler, new RegExp(`"${parameter}"`), `${parameter} must be preserved in the navigated URL`);
   }
+  assert.match(handler, /row\.domainKey/);
+  assert.match(handler, /ENTRIES_DOMAIN_OPTIONS\.find\(\(item\) => item\.key === row\.domainKey\)/);
+  assert.match(handler, /setDomain\([^)]*\)/);
+  assert.match(handler, /searchParams\.set\("entriesDomain", row\.domainKey\)/);
   assert.match(handler, /searchParams\.set\([^,]+,\s*row\.type\)/);
   for (const [count, setter, parameter] of [
     ["sportsCount", "setSportsCount", "entriesSportsCount"],
@@ -2344,6 +2426,5 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   assert.match(handler, /window\.history\.replaceState\([\s\S]{0,100}url(?:\.toString\(\))?\)/);
   assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
   assert.match(handler, /scrollIntoView\(\{[^}]*behavior:[^}]*\?\s*"auto"\s*:\s*"smooth"/);
-  assert.match(handler, /\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
-  assert.match(documentation, /tabIndex=\{-1\}/, "the destination heading must accept programmatic focus");
+  assert.match(handler, /document\.getElementById\(`entries-domain-tab-\$\{row\.domainKey\}`\)\?\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
 });

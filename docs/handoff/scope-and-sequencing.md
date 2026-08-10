@@ -23,7 +23,7 @@
 - Normalize color, typography, spacing, radius, surface, divider, icon, focus, and motion tokens; establish Steradian and Inter roles.
 - Establish responsive container, sticky-header, gutter, navigation, and footer contracts while preserving Contests as the default route.
 - Implement shared buttons, tabs, segmented controls, pills, directional links, toggles, accordions, focus/locked/error states, and reduced-motion behavior.
-- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. My entries uses the shipping Sports, Mentions, and Crypto renderers to audit market/composition, entry and pick results, none/one/multiple entries, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow; it is not a Portfolio bottom sheet.
+- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. My entries uses one URL-backed, three-tab workspace with one visible panel to swap among the shipping Sports, Mentions, and Crypto renderers while preserving each family's controls. It audits market/composition, entry and pick results, none/one/multiple entries, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow; it is not a Portfolio bottom sheet.
 - Keep the main foundation inventory limited to system-level primitives. Do not preview product components, Home, Search, future routes, Search-result rows, or Deposit Match there.
 
 ### Phase 1 — Contest lobby UI refresh (denser UI)
@@ -112,7 +112,7 @@ from the lobby.
 - Markets shows market winners only; no contest winners.
 - Remove card hairlines, normalize surfaces, and support single, combo, and numerical-result disclosure.
 - `6.a Components`: matchup discovery, single-market and multi-pick winner cards, and the full-entry winner modal, each with Sports, Mentions, and Crypto subfilters using the same shared renderers.
-- `6.b In context`: Recent Winners on Markets and Home.
+- `6.b In context`: Recent Winners on Markets and Home with a representative Sports, Mentions, and Crypto mix; sports-only destinations remain scoped to their launched leagues.
 
 ### Phase 7 — Settings UI refresh (Can pick up whenever)
 

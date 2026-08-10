@@ -30,7 +30,7 @@ On mobile, team marks and scores occupy fixed side lanes, the status and clock o
 | Playoff OT / 2OT | Score and overtime label | `5-on-5 · Playoffs` | Eligible live markets only | Active |
 | Shootout | Score and `SO` status | `Shootout` | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled or settlement pending |
-| Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score or probability | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
+| Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 | Stat correction | Corrected final anatomy | Explanation in entry detail | No new action | Recalculate affected entries with explanation |
@@ -51,7 +51,7 @@ Required NHL controls: lifecycle/period, manpower, power-play team, penalty cloc
 | Halftime | Preserve score | `Halftime` | Pause repricing and probability motion | Active |
 | OT / 2OT | Score, OT clock | Possession, reset timeouts and team fouls | Eligible live markets only | Active |
 | Final / Final OT / Final 2OT | Final score and explicit ending | No live context | Closed | Settled or settlement pending |
-| Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score or probability | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
+| Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, quarter, clock, and possession | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 | Stat correction | Corrected final anatomy | Explanation in entry detail | No new action | Recalculate affected entries with explanation |

@@ -15,7 +15,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ## Shared master coverage
 
 - **Master Slip** covers Sports, Mentions/Culture, and Crypto without pretending they are composition-compatible. Cross-vertical additions preserve the existing draft and offer a separate slip; recovery covers stale/disconnected data, reconnecting, session expiry, unknown submission results with idempotent resolution, and all documented eligibility blocks.
-- **Master My entries** covers submitted Sports, Mentions, and Crypto entries inside the current event/market context. It proves every documented market/composition, entry-level and pick-level outcomes, none/one/multiple entries, omitted/empty behavior, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow. It is not the Portfolio detail overlay. See [My entries sidepanel scenario contract](./entries-scenarios.md).
+- **Master My entries** covers submitted Sports, Mentions, and Crypto entries inside the current event/market context. One `entriesDomain`-backed workspace presents three accessible tabs and one visible panel while retaining each family's controls. It proves every documented market/composition, entry-level and pick-level outcomes, none/one/multiple entries, omitted/empty behavior, desktop rails, Sports/Crypto mobile tabs, and the Mention mobile activity flow. It is not the Portfolio detail overlay. See [My entries sidepanel scenario contract](./entries-scenarios.md).
 - **Master Portfolio** covers Sports, Mentions, Crypto, Culture, and Contest entries. Crypto proves single-window and multi-window Active, Settling, Won, Lost, and Voided states; Culture proves Live and Resolved reuse. Every detail is paired with a desktop sidepanel and mobile bottom sheet contract.
 - **Accessibility verification** covers live announcements, transcript changes, odds changes, focus entry/trapping/return, and reduced-motion alternatives. See [Accessibility verification](./accessibility-verification.md).
 - **Visual regression** uses the same stateful review URLs at desktop, responsive 768px, and mobile 390px. See [Visual regression matrix](./visual-regression-matrix.md).
@@ -84,6 +84,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 6 — Recent Winners
 
 - Owns one shared winner implementation used on both Home and Markets.
+- Home and the all-Markets view demonstrate that implementation with Sports, Mentions, and Crypto winners rather than a single-league row.
 - Contains settled market winners only. Contest winners remain in Contest surfaces.
 - Documents the shared full-entry winner modal alongside the single and combo winner cards.
 - Before Phase 9 it is browse-only and has no follow controls or public-profile destination.
