@@ -251,6 +251,7 @@ broadcasts move to Phase 11.
 - `entriesViewport=both` shows the desktop rail and domain-appropriate mobile surface together by default; `desktop` and `mobile` isolate a shell. Financial values, ordering, grouping, entry status, and pick results are identical across shells. A 768px capture verifies the intermediate reflow.
 - Sports/Crypto mobile My entries is inline tab content; Mention entries sit in the mobile activity flow. Both use ordinary page/section scrolling, have no dialog semantics, scrim, drag handle, focus trap, or dismiss action, and are never substituted with the Portfolio detail sheet.
 - Entry and pick statuses are text-perceivable, progress rails expose value/target/unit, meaningful transitions are politely announced without announcing every feed tick, and reduced motion preserves the resolved value without animation.
+- The Market-type coverage matrix behaves as an accessible index: each distinct Over/Under, Yes/No, and Crypto one/multiple-window row changes only that domain's type, preserves viewport/result/count and other-domain controls, promotes `none` to `single`, normalizes Sports `partial` and single-window Crypto `early-loss`, updates the shareable query and domain fragment, and moves focus/scroll to the labelled Sports, Mentions, or Crypto section.
 - [My entries sidepanel scenario contract](./entries-scenarios.md), the route matrix, rendered-page tests, and visual baselines agree before any market launch is accepted.
 
 ### Accessibility and visual verification — all phases

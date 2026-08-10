@@ -107,6 +107,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Sports omits the entry panel/tab when an authenticated customer has no submitted entries; Mentions omits entry content but keeps its activity/chat flow; Crypto desktop omits its panel. Crypto's persistent mobile tab keeps the shipping `No entries yet` state and `Make an entry` recovery action.
 - Status uses visible text as well as color/icons. Progress names current value, target, and unit. Meaningful entry/pick transitions use one polite, debounced announcement; continuous feed ticks do not. Reduced motion preserves final values without pulse or number travel.
 - Copied review URLs preserve viewport, family type, lifecycle/result, and none/one/multiple-entry controls using the query keys in [Route and state matrix](./route-state-matrix.md).
+- The Market-type coverage matrix is an interactive deep-link index. Each separate Over/Under, Yes/No, and Crypto one/multiple-window row changes that domain's type while preserving viewport, current valid result/count, and other-domain values; `none` promotes to `single`, invalid Sports partial and single-window Crypto early-loss states normalize, and the resulting query/hash reproduces the view before focus/scroll moves to the relevant section.
 
 ## Sports event pages
 
@@ -259,7 +260,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 - Render one shared implementation on Home and Markets; do not fork the cards by destination.
 - Show settled market wins only, with a concrete market, outcome, amount/multiplier context and a route back to the launched market or matchup.
-- Support single-market and combo winner cards. Contest winners stay in Contest surfaces and never enter this module.
+- Support single-market and combo winner cards across Sports, Mentions, and Crypto. Contest winners stay in Contest surfaces and never enter this module.
 - Filter content to the leagues and taxonomies launched in the selected cumulative phase; NBA cannot appear before Phase 10 and Culture cannot appear before Phase 11.
 - Before Social launches in Phase 9, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.

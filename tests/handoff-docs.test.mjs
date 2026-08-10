@@ -82,6 +82,8 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
   assert.match(docs.scope, /^### Phase 6 — Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Matchup discovery card \|/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Combo winner card \|.*Sports, Mentions and Crypto subfilters/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Single winner card \|.*Sports, Mentions and Crypto subfilters/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
@@ -193,4 +195,17 @@ test("My entries handoff defines the responsive product contract and canonical r
   ]) {
     assert.match(source, /entries-scenarios\.md/, `${name} must link the canonical My entries handoff`);
   }
+});
+
+test("My entries handoff defines the coverage matrix as an accessible scenario index", () => {
+  assert.match(docs.entries, /Market-type coverage[\s\S]{0,200}interactive index/i);
+  assert.match(docs.entries, /Every row is a direct route/i);
+  assert.match(docs.entries, /Change only the selected domain's type\/composition control/i);
+  assert.match(docs.entries, /Write the resulting normalized[\s\S]{0,160}domain fragment[\s\S]{0,80}URL/i);
+  assert.match(docs.entries, /(?:scrolls?|moves?)[\s\S]{0,120}(?:keyboard )?focus/i);
+  assert.match(docs.entries, /Over(?: and |\/)Under[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /Yes(?: and |\/)No[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /(?:single-window and multiple-window|one\/multiple-window)[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /partial[\s\S]{0,100}(?:normalizes to|becomes) `void`/i);
+  assert.match(docs.entries, /early-loss[\s\S]{0,160}(?:normalizes to|becomes) `lost`/i);
 });

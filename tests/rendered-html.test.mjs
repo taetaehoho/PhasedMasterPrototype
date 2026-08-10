@@ -568,6 +568,22 @@ test("final sports charts preserve probability swings before resolving to the wi
   assert.match(sportsChart, /isFinal\s*\? buildSportsFinalProbabilityHistory\(game\.id, game\.league, pregameAwayChance, finalAwayChance\)/);
 });
 
+test("final sports probability lines extend through a tighter label gutter", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const sportsChart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
+
+  assert.match(sportsChart, /const chartLeftInset = 8;/);
+  assert.match(sportsChart, /const chartRightInset = isFinal \? 76 : 78;/);
+  assert.match(sportsChart, /const endLabelGap = isFinal \? 10 : 16;/);
+  assert.match(sportsChart, /const right = chartRightInset;/);
+  assert.match(sportsChart, /const endLabelX = endX \+ endLabelGap;/);
+  assert.match(sportsChart, /isFinal \? " sportsProbabilityChart--resolved" : ""/);
+  assert.equal((sportsChart.match(/bounds\.width - chartLeftInset - chartRightInset/g) ?? []).length, 2, "pointer hit testing must follow the same extended plot width");
+
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.sportsProbabilityChart--resolved \.sportsProbabilityPlot \{ padding-right: 0; \}/);
+});
+
 test("live sports charts preserve probability swings before landing on the current chance", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const liveHistory = sliceBetween(page, "function buildSportsLiveProbabilityHistory", "function buildSportsFinalProbabilityHistory");
@@ -843,10 +859,22 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
 
   const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 5 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
-  assert.match(phaseSix, /<PhaseSportsWinnerCardSpecimen variant="combo"/);
-  assert.match(phaseSix, /<PhaseSportsWinnerCardSpecimen variant="single"/);
+  const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
+  const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
+  assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSix, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
+  assert.doesNotMatch(phaseSix, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
+  assert.match(winnerSpecimens, /marketId: "crypto-btc-targets"/);
+  assert.match(winnerSpecimens, /category === "mentions"/);
+  assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
+  assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
+  assert.match(componentBrowser, /aria-label="Winner market type"/);
+  assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
   assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
+  assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
+  const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
+  assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
 });
 
 test("styles every phase-specific specimen class", async () => {
@@ -945,7 +973,7 @@ test("Recent-winners component tabs isolate the same discovery and winner molecu
   assert.match(preview, /homeSportsGrid--single-matchup/);
   assert.match(preview, /homeMatchupRail--single/);
   assert.match(phaseSix, /<PhaseHomeMatchupSpecimen\b/);
-  assert.match(phaseSix, /<PhaseSportsWinnerCardSpecimen\b/);
+  assert.match(phaseSix, /<PhaseWinnerCardSpecimen\b/);
   assert.doesNotMatch(phaseSix, /<SportsLeaguePreview\b/, "Components must not recreate the assembled league section");
 });
 
@@ -1133,7 +1161,7 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
 });
 
-test("Phase 5 puts live Mention cards beside the chart before using overflow", async () => {
+test("Phase 5 uses documented earnings Mention cards beside the chart before using overflow", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
@@ -1141,14 +1169,20 @@ test("Phase 5 puts live Mention cards beside the chart before using overflow", a
 
   for (const state of ["none", "one", "overflow"]) assert.match(page, new RegExp(`id: "${state}"`));
   assert.doesNotMatch(page, /id: "two"/);
-  assert.match(allMarkets, /const railMentionMarkets = liveMentionMarkets\.slice\(0, 2\);/);
-  assert.match(allMarkets, /const overflowMentionMarkets = liveMentionMarkets\.slice\(2\);/);
+  assert.match(allMarkets, /DETAIL_MARKETS\.filter\(\(market\) => market\.category === "Mention" && marketAvailable\(market, demoPhase\)\)/);
+  assert.doesNotMatch(allMarkets, /MIXED_MARKETS\.filter\(\(market\) => market\.category === "Mention"\)/);
+  assert.match(allMarkets, /const railMentionMarkets = availableMentionMarkets\.slice\(0, 2\);/);
+  assert.match(allMarkets, /const overflowMentionMarkets = availableMentionMarkets\.slice\(2\);/);
+  assert.match(allMarkets, /railMentionMarkets\.map\(\(market\) => <MentionMarketCard/);
+  assert.match(allMarkets, /overflowMentionMarkets\.map\(\(market\) => <MentionMarketCard/);
   assert.match(allMarkets, /breadthHero--withMentions/);
   assert.match(allMarkets, /breadthHero--cryptoOnly/);
-  assert.match(allMarkets, /More live Mention markets/);
+  assert.match(allMarkets, /More Mention markets/);
+  assert.match(allMarkets, /Additional scheduled earnings calls/);
   assert.match(controls, /demo-phase-five-mentions/);
   assert.match(css, /\.breadthHero--cryptoOnly \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.liveMentionRail--two \{ grid-template-rows: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
 test("portfolio visitor profiles and Phase 9 share the same follow control", async () => {
@@ -1261,15 +1295,15 @@ test("Phase 4 portfolio documentation covers market entries, not contests", asyn
   assert.doesNotMatch(phaseFour, /scheduled roster contests|multi-entry contests/);
 });
 
-test("delayed sports events preserve their pregame context and probability history", async () => {
+test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
   const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
 
-  assert.doesNotMatch(probabilityRule, /delayed/, "a delay must not discard the existing pregame probability history");
-  assert.match(page, /const sportsStatePreservesPregameContext = \(state: SportsDemoGameState\) => state === "pregame" \|\| state === "delayed";/);
+  assert.doesNotMatch(probabilityRule, /delayed|rescheduled/, "schedule interruptions must not discard the existing pregame probability history");
+  assert.match(page, /const sportsStatePreservesPregameContext = \(state: SportsDemoGameState\) => state === "pregame" \|\| state === "delayed" \|\| state === "rescheduled";/);
   assert.match(scoreboard, /const showsPregameContext = sportsStatePreservesPregameContext\(gameState\);/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.home\.record\}<\/em>\}/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.away\.record\}<\/em>\}/);
@@ -1587,7 +1621,7 @@ test("Pick Back Up components are granular shared cards with lifecycle variants"
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const section = sliceBetween(page, "function PickBackUpSection", "type ContestLobbyState");
   const phaseFifteen = sliceBetween(page, ": phase === 15 ? <>", ": null;");
-  const specimens = sliceBetween(page, "function PhasePickBackUpContestSpecimen", "function PhaseSportsWinnerCardSpecimen");
+  const specimens = sliceBetween(page, "function PhasePickBackUpContestSpecimen", "type WinnerCategoryReview");
 
   for (const component of ["PickBackUpContestCard", "PickBackUpPositionCard", "PickBackUpSportsCard"]) {
     assert.match(section, new RegExp(`<${component}\\b`), `The in-context section must assemble ${component}`);
@@ -1940,10 +1974,21 @@ test("the shared slip audit covers composition, recovery, submission, and respon
     "Partial timed-window combo",
     "Maximum composition",
     "Logged out",
+    "No funds",
     "No stake",
-    "Bonus credits",
+    "Minimum wager",
+    "Payout exceeds maximum",
+    "No bonus credits",
+    "Bonus credits available",
+    "Bonus credits off",
+    "Credit-funded entry",
+    "Credits + cash",
+    "Credit pick minimum",
+    "Credits expiring",
+    "Cash-funded entry",
     "Price changed",
     "Repricing",
+    "No quote",
     "Price unavailable",
     "Market unavailable",
     "Submitting",
@@ -1958,11 +2003,10 @@ test("the shared slip audit covers composition, recovery, submission, and respon
     "Insufficient balance",
     "Location / identity restriction",
     "Responsible-play limit",
-    "Minimum / maximum stake",
     "Stale / disconnected data",
     "Reconnecting",
     "Submission result unknown",
-  ]) assert.match(audit, new RegExp(`scenario: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
+  ]) assert.match(audit, new RegExp(`scenario: "${scenario.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
 });
 
 test("the master slip surface documents crypto timed-window composition and settlement", async () => {
@@ -2185,4 +2229,85 @@ test("My entries scenario fixtures are deterministic and preserve one-versus-man
   assert.match(documentation, /entriesCryptoCount/);
   assert.match(counts, /key: "single", label: "1 entry"/);
   assert.match(counts, /key: "multiple", label: "Multiple entries"/);
+});
+
+test("every My entries coverage row maps to one distinct scenario control", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const matrix = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
+  const rows = [...matrix.matchAll(/\{([^{}\n]+)\}/g)].map((match) => Object.fromEntries(
+    [...match[1].matchAll(/(domain|market|type|target):\s*"([^"]+)"/g)].map((field) => [field[1], field[2]]),
+  ));
+
+  assert.deepEqual(rows.map(({ domain, type, target }) => [domain, type, target]), [
+    ["Sports", "moneyline", "entries-sports"],
+    ["Sports", "spread", "entries-sports"],
+    ["Sports", "total-over", "entries-sports"],
+    ["Sports", "total-under", "entries-sports"],
+    ["Sports", "game-prop", "entries-sports"],
+    ["Sports", "player-prop", "entries-sports"],
+    ["Sports", "combo", "entries-sports"],
+    ["Mentions", "single-yes", "entries-mentions"],
+    ["Mentions", "single-no", "entries-mentions"],
+    ["Mentions", "combo", "entries-mentions"],
+    ["Crypto", "single-single", "entries-crypto"],
+    ["Crypto", "single-multiple", "entries-crypto"],
+    ["Crypto", "multi-single", "entries-crypto"],
+    ["Crypto", "multi-multiple", "entries-crypto"],
+  ]);
+  assert.equal(new Set(rows.map(({ domain, type }) => `${domain}:${type}`)).size, 14, "coverage rows must not collapse distinct scenario controls");
+
+  const marketFor = (domain, type) => rows.find((row) => row.domain === domain && row.type === type)?.market ?? "";
+  assert.match(marketFor("Sports", "total-over"), /Over/i);
+  assert.match(marketFor("Sports", "total-under"), /Under/i);
+  assert.match(marketFor("Mentions", "single-yes"), /Yes/i);
+  assert.match(marketFor("Mentions", "single-no"), /No/i);
+  assert.match(marketFor("Crypto", "single-single"), /(?:1|single) window/i);
+  assert.match(marketFor("Crypto", "single-multiple"), /(?:multiple|many) windows/i);
+  assert.match(marketFor("Crypto", "multi-single"), /(?:1|single) window/i);
+  assert.match(marketFor("Crypto", "multi-multiple"), /(?:multiple|many) windows/i);
+});
+
+test("My entries matrix rows are keyboard-accessible navigators", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
+  const table = sliceBetween(documentation, "<tbody>{ENTRIES_COVERAGE_MATRIX.map", "</tbody>");
+
+  assert.match(table, /<tr[^>]*onClick=\{\(\) => openEntriesCoverageScenario\(row\)\}/);
+  assert.match(table, /<th scope="row"><button type="button"[^>]*>[\s\S]{0,160}\{row\.market\}/);
+  assert.doesNotMatch(table, /role="button"/, "use the native button for keyboard semantics rather than emulating one on the row");
+  assert.doesNotMatch(table, /<tr[^>]*tabIndex=/, "the row must not become a competing keyboard stop beside its native button");
+});
+
+test("My entries coverage navigation updates controls, URL state, hash, scroll, and focus", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
+  const handler = sliceBetween(documentation, "const openEntriesCoverageScenario", "return <main");
+
+  for (const setter of ["setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState"]) {
+    assert.match(handler, new RegExp(`\\b${setter}\\b`), `${setter} must be updated by matrix navigation`);
+  }
+  for (const parameter of ["entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount"]) {
+    assert.match(handler, new RegExp(`"${parameter}"`), `${parameter} must be preserved in the navigated URL`);
+  }
+  assert.match(handler, /searchParams\.set\([^,]+,\s*row\.type\)/);
+  for (const [count, setter, parameter] of [
+    ["sportsCount", "setSportsCount", "entriesSportsCount"],
+    ["mentionsCount", "setMentionsCount", "entriesMentionsCount"],
+    ["cryptoCount", "setCryptoCount", "entriesCryptoCount"],
+  ]) {
+    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) ${setter}\\(singleCount\\)`));
+    assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) url\\.searchParams\\.set\\("${parameter}", "single"\\)`));
+    assert.equal([...handler.matchAll(new RegExp(`\\b${setter}\\b`, "g"))].length, 1, `${setter} must leave existing single/multiple state untouched`);
+    assert.equal([...handler.matchAll(new RegExp(`"${parameter}"`, "g"))].length, 1, `${parameter} must remain untouched when count is already single/multiple`);
+  }
+  assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}setSportsState\([\s\S]{0,160}item\.key === "void"/);
+  assert.match(handler, /row\.type !== "combo" && sportsState\.key === "partial"[\s\S]{0,160}searchParams\.set\("entriesSportsState", "void"\)/);
+  assert.match(handler, /!row\.type\.endsWith\("-multiple"\) && cryptoState\.key === "early-loss"[\s\S]{0,160}setCryptoState\([\s\S]{0,160}item\.key === "lost"/);
+  assert.match(handler, /!row\.type\.endsWith\("-multiple"\) && cryptoState\.key === "early-loss"[\s\S]{0,160}searchParams\.set\("entriesCryptoState", "lost"\)/);
+  assert.match(handler, /url\.hash\s*=\s*row\.target/);
+  assert.match(handler, /window\.history\.replaceState\([\s\S]{0,100}url(?:\.toString\(\))?\)/);
+  assert.match(handler, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(handler, /scrollIntoView\(\{[^}]*behavior:[^}]*\?\s*"auto"\s*:\s*"smooth"/);
+  assert.match(handler, /\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
+  assert.match(documentation, /tabIndex=\{-1\}/, "the destination heading must accept programmatic focus");
 });

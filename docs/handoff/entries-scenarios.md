@@ -60,6 +60,29 @@ Financial copy follows these rules:
 
 Missing optional data removes its label, value, and divider together. The renderer must not leave an empty placed-time row, progress rail, payout label, or status column.
 
+## Interactive market-coverage index
+
+The **Market-type coverage** matrix at the top of the rendered page is an interactive index, not a static summary table. Every row is a direct route to one valid, deterministic scenario in the detailed Sports, Mentions, or Crypto section below.
+
+The index exposes one row for every selectable market/composition variant. Do not merge variants that have different controls, labels, evidence, or settlement behavior:
+
+| Domain | Individually selectable rows | Destination |
+| --- | --- | --- |
+| Sports | Moneyline/Winner; Spread/Puck line; Game total · Over; Game total · Under; Game prop; Player prop; Multi-pick combo | `#entries-sports` |
+| Mentions | Single term · Yes; Single term · No; Multi-term combo | `#entries-mentions` |
+| Crypto | Single asset · 1 window; Single asset · Multiple windows; BTC + ETH + SOL · 1 window; BTC + ETH + SOL · Multiple windows | `#entries-crypto` |
+
+Activating a row must perform one coordinated navigation:
+
+1. Change only the selected domain's type/composition control to the row's exact variant. Preserve `entriesViewport`, that domain's current result and count, and every other domain's controls.
+2. If that domain's count is `none`, promote it to `single` so navigation opens a visible specimen rather than an omitted-state explanation. Otherwise preserve `single` or `multiple`.
+3. Normalize an invalid preserved result after the type changes: Sports `partial` becomes `void` outside `combo`; Crypto `early-loss` becomes `lost` for `single-single` and `multi-single`. All other valid results remain unchanged.
+4. Write the resulting normalized `entriesSports*`, `entriesMentions*`, or `entriesCrypto*` values and the domain fragment shown above to the URL. Preserve `phase=0`, `section=entries`, `entriesViewport`, and every unrelated domain's query values.
+5. Re-render the detailed controls and shipping entry specimen from that state, scroll to the relevant domain section, and move keyboard focus to its heading or first scenario control after the selection is committed. Use smooth scrolling only when reduced motion is not requested. The matrix never mounts a second result card or documentation-only substitute.
+6. Leave the resulting URL shareable: opening or refreshing it restores the normalized type, result, count, and fragment, so a reviewer lands on the same Sports, Mentions, or Crypto example.
+
+Each row contains one semantic link or button with a visible focus treatment and an accessible name that includes the domain and full market/composition label. The current row is visibly and programmatically identifiable. Enter, Space where appropriate, pointer, and touch trigger the same navigation. Do not make a bare `<tr>` the only interactive target, move focus to an unlabelled container, or replace browser history with a fragment that omits the selected query values.
+
 ## Sports scenario family
 
 The sports controls cover NFL, NBA, and NHL language without inventing league-specific entry shells. Each market family must be reviewable as one entry and as part of multiple entries.
@@ -201,6 +224,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` selects the Crypto lifecycle/result or recovery case. `early-loss` is offered only for a multiple-window composition because its purpose is to prove that a later window stays visible after an earlier confirmed Wrong leg; a copied single-window/early-loss combination normalizes to `lost`.
 - `entriesCryptoCount=none|single|multiple` selects the desktop omission/mobile empty state, one entry, or multiple entries.
 - Copied review links preserve every family control so a particular market, entry result, pick result, count, and viewport can be reopened without manual setup.
+- Activating a Market-type coverage row writes its type plus the preserved or normalized result/count and `#entries-sports`, `#entries-mentions`, or `#entries-crypto`; direct page load restores those controls and the anchored destination, while row activation also moves keyboard focus.
 - Invalid combinations are removed or normalized instead of rendering misleading states. Examples: a single sports pick cannot be `Recalculated`; a resolved Mention cannot contain `In play`; a Crypto Won entry cannot contain a Wrong leg.
 
 `SharedEntriesScenarioDocumentation` owns the route-level matrix. `SportsEntriesScenarioSpecimen`, `MentionsEntriesScenarioSpecimen`, and `CryptoEntriesScenarioSpecimen` supply the deterministic family fixtures; `EntriesScenarioPair` supplies the desktop/mobile comparison shell. The exact query keys are also indexed in [Route and state matrix](./route-state-matrix.md). Adding or renaming a control requires updating that matrix, the rendered page, copied-link behavior, and this contract together.
@@ -219,3 +243,4 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Status, multiplier, stake, potential/final return, and pick outcomes reconcile within every card and across viewports.
 - Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
 - The rendered scenario matrix, copied URL state, visual baselines, and this written contract are updated together whenever a new entry market or lifecycle state is added.
+- Every coverage-index row selects its exact type/composition, preserves result/count except for `none` promotion and invalid-state normalization, updates the shareable query and hash, and moves focus/scroll to the matching domain section; Over/Under, Yes/No, and one/multiple-window variants remain separate rows.

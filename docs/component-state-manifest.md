@@ -86,7 +86,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 6 • Recent winners
 
 - Matchup discovery card, first surfaced after the Phase 4 NFL launch.
-- Single-market and multi-pick winner cards, shared by Markets and Home.
+- Single-market and multi-pick winner cards with Sports, Mentions, and Crypto subfilters, all shared by Markets and Home.
 
 ### 7 • Settings
 

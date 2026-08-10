@@ -136,6 +136,8 @@ The complete submitted-entry review route is `?phase=0&section=entries` under Un
 
 The Crypto type key names asset count first and window count second. `early-loss` is a multiple-window Crypto state; selecting it with a single-window type normalizes to `lost` so the card never promises a later window that does not exist. `partial` is a combo-only sports state: the UI explains the voided pick and recalculated multiplier; selecting it for a sports single normalizes to `void`. Review links preserve every key. A 768px responsive check renders the route at that browser width; there is no synthetic `entriesViewport=responsive` shell.
 
+The Market-type coverage matrix is also the route index. Each row owns one exact type/composition and one destination fragment: `#entries-sports`, `#entries-mentions`, or `#entries-crypto`. Activation preserves `entriesViewport`, the active domain's valid result/count, and every other domain selection; it promotes an active-domain count of `none` to `single`. After the type change, Sports `partial` normalizes to `void` outside `combo`, and Crypto `early-loss` normalizes to `lost` for either single-window type. The normalized domain query values and fragment are written together before the page scrolls and moves focus to the labelled section. Direct load and refresh restore that normalized view and anchor. Game total Over and Under, Mention Yes and No, and every Crypto single/multiple-window shape are separate rows; a combined row is not an equivalent deep link.
+
 ### Coverage and presentation
 
 | Family | Required entry/pick proof | Desktop | Mobile and no-entry rule |

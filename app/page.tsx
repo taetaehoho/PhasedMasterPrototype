@@ -83,11 +83,11 @@ const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "n
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
 const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "settlement-pending", "stat-correction", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
-// A delay changes when the game starts, not what is already known about the
-// matchup. Keep its pregame probability history visible; terminal or date-
-// changing states remove it because that snapshot is no longer actionable.
-const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "rescheduled" || state === "postponed" || state === "canceled" || state === "no-contest";
-const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed";
+// A delay or confirmed reschedule changes when the game starts, not what is
+// already known about the matchup. Preserve that pregame context and history;
+// terminal states and postponements without a date still remove the snapshot.
+const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "postponed" || state === "canceled" || state === "no-contest";
+const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed" || state === "rescheduled";
 // A drawer row is either a destination or a titled group of them.
 type MobileDrawerLink = { label: string; active: boolean; divider?: boolean; onSelect: () => void };
 type MobileDrawerRow = MobileDrawerLink | { group: string; items: MobileDrawerLink[] };
@@ -172,7 +172,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together." },
   { id: 4, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, and NFL Portfolio states launch as one vertical slice." },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the core product modules." },
-  { id: 6, name: "Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks." },
+  { id: 6, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks." },
   { id: 7, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher." },
   { id: 8, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together." },
   { id: 9, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together." },
@@ -261,7 +261,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
   6: {
     objective: "Measure whether recent-winner proof builds useful engagement with markets and people.",
     events: [
-      { name: "winner_card_impression", trigger: "A single or combo winner card is visible." },
+      { name: "winner_card_impression", trigger: "A Sports, Mentions, or Crypto winner card is visible." },
       { name: "winner_card_opened", trigger: "A winner card is opened." },
       { name: "winner_profile_opened", trigger: "The winner’s profile is opened." },
       { name: "winner_market_opened", trigger: "A market or pick is opened from the card." },
@@ -6905,12 +6905,15 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
   </button>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; onOpenCrypto: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; onOpenCrypto: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 4 : league === "NHL" ? demoPhase >= 8 : demoPhase >= 10);
-  const liveMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
-  const liveMentionMarkets = demoPhase >= 3 ? MIXED_MARKETS.filter((market) => market.category === "Mention").slice(0, liveMentionCount) : [];
-  const railMentionMarkets = liveMentionMarkets.slice(0, 2);
-  const overflowMentionMarkets = liveMentionMarkets.slice(2);
+  const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
+  // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
+  // multi-term earnings calls only; standalone and count-threshold markets do
+  // not enter discovery until their Phase 11 expansion.
+  const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
+  const railMentionMarkets = availableMentionMarkets.slice(0, 2);
+  const overflowMentionMarkets = availableMentionMarkets.slice(2);
   const launchedMixedMarkets = MIXED_MARKETS.filter((market) => {
     if (market.category === "Mention") return false;
     if (demoPhase < 11) return false;
@@ -6926,14 +6929,14 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpe
         <div className="breadthHero__crypto">
           <CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} />
         </div>
-        {railMentionMarkets.length > 0 && <aside className={railMentionMarkets.length === 1 ? "liveMentionRail liveMentionRail--one" : "liveMentionRail liveMentionRail--two"} aria-label="Live Mention markets">
-          {railMentionMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
+        {railMentionMarkets.length > 0 && <aside className={railMentionMarkets.length === 1 ? "liveMentionRail liveMentionRail--one" : "liveMentionRail liveMentionRail--two"} aria-label="Mention markets">
+          {railMentionMarkets.map((market) => <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} />)}
         </aside>}
       </section>
 
-      {overflowMentionMarkets.length > 0 && <section className="mixedMarketSection mixedMarketSection--mentionOverflow" aria-labelledby="more-live-mentions-title">
-        <div className="marketListHead"><div><h2 id="more-live-mentions-title">More live Mention markets</h2><p>Additional live markets continue below the featured chart.</p></div></div>
-        <div className="mixedMarketRows">{overflowMentionMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}</div>
+      {overflowMentionMarkets.length > 0 && <section className="mixedMarketSection mixedMarketSection--mentionOverflow" aria-labelledby="more-mentions-title">
+        <div className="marketListHead"><div><h2 id="more-mentions-title">More Mention markets</h2><p>Additional scheduled earnings calls continue below the featured chart.</p></div></div>
+        <div className="collectionGrid">{overflowMentionMarkets.map((market) => <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} />)}</div>
       </section>}
 
       {demoPhase >= 6 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} />}
@@ -7366,6 +7369,11 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
   const isLive = sportsStateHasLiveScore(gameState);
   const isFinal = sportsStateHasFinalScore(gameState);
   const isPregameTimeline = sportsStatePreservesPregameContext(gameState);
+  const chartLeftInset = 8;
+  // Resolved charts carry their endpoints farther right. Their labels tuck a
+  // little closer to the dots so even a three-letter 100% result stays inside.
+  const chartRightInset = isFinal ? 76 : 78;
+  const endLabelGap = isFinal ? 10 : 16;
   const pulseEndpoints = gameState === "pregame" || sportsStateHasRunningClock(gameState);
   const moneyline = game.selections.filter((selection) => selection.group === "moneyline");
   const awayPrice = moneyline.find((selection) => selection.team === game.away.abbr)?.multiplier ?? 2;
@@ -7417,10 +7425,10 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
       const surface = tokens.getPropertyValue("--color-surface-base").trim() || "#111215";
       const secondaryText = tokens.getPropertyValue("--color-text-secondary").trim() || "#a8b0bc";
       // Keep enough inset for the round line cap to remain fully visible.
-      const left = 8;
+      const left = chartLeftInset;
       // Every state reserves a right gutter so endpoint labels sit beyond the
       // dot instead of overlapping the probability line.
-      const right = isFinal ? 92 : 78;
+      const right = chartRightInset;
       const top = 8;
       const bottom = 8;
       const width = Math.max(1, bounds.width - left - right);
@@ -7499,7 +7507,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
         context.globalAlpha = endAlpha;
         context.font = "600 12px Inter, sans-serif";
         const endLabel = `${team.abbr} ${chance}%`;
-        const endLabelX = endX + 16;
+        const endLabelX = endX + endLabelGap;
         context.fillText(endLabel, endLabelX, Math.max(14, Math.min(bounds.height - 5, displayY + 4)));
         context.globalAlpha = 1;
       });
@@ -7624,7 +7632,7 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
   }, [series, hoverIndex, pulseEndpoints]);
 
   return (
-    <section className={`sportsProbabilityChart sportsProbabilityChart--${gameState}`} aria-label={`${game.home.abbr} win probability`}>
+    <section className={`sportsProbabilityChart sportsProbabilityChart--${gameState}${isFinal ? " sportsProbabilityChart--resolved" : ""}`} aria-label={`${game.home.abbr} win probability`}>
       <div className="sportsProbabilityPlot">
         <div className="oddsYAxis" aria-hidden="true">{[75, 50, 25].map((level) => <span key={level} style={{ top: `${100 - level}%` }}>{level}%</span>)}</div>
         <canvas
@@ -7635,12 +7643,12 @@ function SportsProbabilityChart({ game, gameState = "pregame", scores }: { game:
           aria-label={`${game.home.abbr} has a ${homeChance} percent win probability and ${game.away.abbr} has a ${awayChance} percent win probability`}
           onPointerMove={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 84)));
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - chartLeftInset) / Math.max(1, bounds.width - chartLeftInset - chartRightInset)));
             setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
           }}
           onPointerDown={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - 6) / Math.max(1, bounds.width - 84)));
+            const ratio = Math.max(0, Math.min(1, (event.clientX - bounds.left - chartLeftInset) / Math.max(1, bounds.width - chartLeftInset - chartRightInset)));
             setHoverIndex(Math.round(ratio * (series[0].history.length - 1)));
           }}
           onPointerLeave={() => setHoverIndex(null)}
@@ -10786,16 +10794,20 @@ const ENTRIES_CRYPTO_STATES: EntriesDocumentationOption[] = [
 ];
 
 const ENTRIES_COVERAGE_MATRIX = [
-  { domain: "Sports", market: "Moneyline / Winner", evidence: "Official score and winner", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Sports", market: "Spread / Puck line", evidence: "Official score and margin", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Sports", market: "Game total · Over / Under", evidence: "Live/final combined score rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Sports", market: "Game prop", evidence: "Event metric when measurable", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Sports", market: "Player prop", evidence: "Player-stat progress rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Sports", market: "Multi-pick combo", evidence: "Per-pick marks and rails", results: "All hit · Mixed hit/miss · Partial/full void", desktop: "Event rail", mobile: "My entries tab" },
-  { domain: "Mentions", market: "Single term · Yes / No", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
-  { domain: "Mentions", market: "Multi-term combo", evidence: "One factual result per phrase", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
-  { domain: "Crypto", market: "Single asset · 1 / many windows", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
-  { domain: "Crypto", market: "BTC + ETH + SOL · 1 / many windows", evidence: "Per-asset direction inside each window", results: "All correct · Mixed correct/wrong · Early loss", desktop: "Market panel", mobile: "My entries tab" },
+  { domain: "Sports", market: "Moneyline / Winner", type: "moneyline", target: "entries-sports", evidence: "Official score and winner", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Spread / Puck line", type: "spread", target: "entries-sports", evidence: "Official score and margin", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Game total · Over", type: "total-over", target: "entries-sports", evidence: "Live/final combined score rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Game total · Under", type: "total-under", target: "entries-sports", evidence: "Live/final combined score rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Game prop", type: "game-prop", target: "entries-sports", evidence: "Event metric when measurable", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Player prop", type: "player-prop", target: "entries-sports", evidence: "Player-stat progress rail", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Sports", market: "Multi-pick combo", type: "combo", target: "entries-sports", evidence: "Per-pick marks and rails", results: "All hit · Mixed hit/miss · Partial/full void", desktop: "Event rail", mobile: "My entries tab" },
+  { domain: "Mentions", market: "Single term · Yes", type: "single-yes", target: "entries-mentions", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", market: "Single term · No", type: "single-no", target: "entries-mentions", evidence: "Mentioned / Not mentioned fact", results: "In play · Under review · Won · Lost", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Mentions", market: "Multi-term combo", type: "combo", target: "entries-mentions", evidence: "One factual result per phrase", results: "All match · Mixed match/miss · Pending", desktop: "Activity rail", mobile: "Activity flow" },
+  { domain: "Crypto", market: "Single asset · 1 window", type: "single-single", target: "entries-crypto", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
+  { domain: "Crypto", market: "Single asset · Multiple windows", type: "single-multiple", target: "entries-crypto", evidence: "Open/close direction by window", results: "Live · Upcoming · Correct · Wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
+  { domain: "Crypto", market: "BTC + ETH + SOL · 1 window", type: "multi-single", target: "entries-crypto", evidence: "Per-asset direction inside each window", results: "All correct · Mixed correct/wrong · Settling", desktop: "Market panel", mobile: "My entries tab" },
+  { domain: "Crypto", market: "BTC + ETH + SOL · Multiple windows", type: "multi-multiple", target: "entries-crypto", evidence: "Per-asset direction inside each window", results: "All correct · Mixed correct/wrong · Early loss", desktop: "Market panel", mobile: "My entries tab" },
 ] as const;
 
 function EntriesScenarioSelect({ label, options, value, onChange }: { label: string; options: EntriesDocumentationOption[]; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
@@ -10952,14 +10964,57 @@ function SharedEntriesScenarioDocumentation({ phase }: { phase: number }) {
   const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
   const shownCryptoState = cryptoStateOptions.find((item) => item.key === cryptoState.key) ?? cryptoStateOptions.find((item) => item.key === "lost") ?? cryptoStateOptions[0];
   const shownViewport = viewport.key as "both" | "desktop" | "mobile";
+  const openEntriesCoverageScenario = (row: (typeof ENTRIES_COVERAGE_MATRIX)[number]) => {
+    const route = row.target === "entries-sports"
+      ? { options: ENTRIES_SPORTS_TYPES, select: setSportsType, param: "entriesSportsType" }
+      : row.target === "entries-mentions"
+        ? { options: ENTRIES_MENTIONS_TYPES, select: setMentionsType, param: "entriesMentionsType" }
+        : { options: ENTRIES_CRYPTO_TYPES, select: setCryptoType, param: "entriesCryptoType" };
+    const nextType = route.options.find((item) => item.key === row.type);
+    if (!nextType) return;
+    route.select(nextType);
+    const singleCount = ENTRIES_COUNT_OPTIONS.find((item) => item.key === "single") ?? ENTRIES_COUNT_OPTIONS[0];
+    if (row.target === "entries-sports") {
+      if (sportsCount.key === "none") setSportsCount(singleCount);
+      if (row.type !== "combo" && sportsState.key === "partial") setSportsState(ENTRIES_SPORTS_STATES.find((item) => item.key === "void") ?? ENTRIES_SPORTS_STATES[0]);
+    } else if (row.target === "entries-mentions") {
+      if (mentionsCount.key === "none") setMentionsCount(singleCount);
+    } else {
+      if (cryptoCount.key === "none") setCryptoCount(singleCount);
+      if (!row.type.endsWith("-multiple") && cryptoState.key === "early-loss") setCryptoState(ENTRIES_CRYPTO_STATES.find((item) => item.key === "lost") ?? ENTRIES_CRYPTO_STATES[0]);
+    }
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(route.param, row.type);
+    if (row.target === "entries-sports") {
+      if (sportsCount.key === "none") url.searchParams.set("entriesSportsCount", "single");
+      if (row.type !== "combo" && sportsState.key === "partial") url.searchParams.set("entriesSportsState", "void");
+    } else if (row.target === "entries-mentions") {
+      if (mentionsCount.key === "none") url.searchParams.set("entriesMentionsCount", "single");
+    } else {
+      if (cryptoCount.key === "none") url.searchParams.set("entriesCryptoCount", "single");
+      if (!row.type.endsWith("-multiple") && cryptoState.key === "early-loss") url.searchParams.set("entriesCryptoState", "lost");
+    }
+    url.hash = row.target;
+    window.history.replaceState({}, "", url.toString());
+    window.requestAnimationFrame(() => {
+      const section = document.getElementById(row.target);
+      section?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      document.getElementById(`${row.target}-title`)?.focus({ preventScroll: true });
+    });
+  };
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1><p>The canonical event-page tracking contract for Sports, Mentions, and Crypto. Market type, result, entry count, and responsive surface can be reviewed independently, using the same renderers that ship in context.</p></header>
     <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-coverage">Coverage</a><a href="#entries-sports">Sports</a><a href="#entries-mentions">Mentions</a><a href="#entries-crypto">Crypto</a><a href="#entries-vocabulary">Results</a><a href="#entries-behavior">Behavior</a></nav>
-    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Market-type coverage</h2><p>Every submitted market shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => <tr key={`${row.domain}-${row.market}`}><td>{row.domain}</td><th scope="row">{row.market}</th><td>{row.evidence}</td><td>{row.results}</td><td>{row.desktop}</td><td>{row.mobile}</td></tr>)}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Market-type coverage</h2><p>Select any row to load that exact market type, update the review URL, and move to its Sports, Mentions, or Crypto specimen. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
+      const activeType = row.target === "entries-sports" ? sportsType.key : row.target === "entries-mentions" ? mentionsType.key : cryptoType.key;
+      const active = activeType === row.type;
+      return <tr key={`${row.domain}-${row.market}`} className={active ? "slipScenarioTable__row entriesScenarioTable__row entriesScenarioTable__row--active" : "slipScenarioTable__row entriesScenarioTable__row"} onClick={() => openEntriesCoverageScenario(row)}><td>{row.domain}</td><th scope="row"><button type="button" aria-pressed={active} onClick={(event) => { event.stopPropagation(); openEntriesCoverageScenario(row); }}><span>{row.market}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.evidence}</td><td>{row.results}</td><td>{row.desktop}</td><td>{row.mobile}</td></tr>;
+    })}</tbody></table></div></section>
     <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div><small>{viewport.note}</small></div>
-    <section className="slipScenarioSection" id="entries-sports"><div className="slipScenarioSection__head"><span>02</span><div><h2>Sports entries</h2><p>Core markets, event props, player props, and combos show different evidence. Change the axes independently to inspect every valid combination.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioSelect label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></section>
-    <section className="slipScenarioSection" id="entries-mentions"><div className="slipScenarioSection__head"><span>03</span><div><h2>Mentions entries</h2><p>Yes/No is the submitted prediction; Mentioned/Not mentioned is the factual phrase result. Won/Lost belongs only to the entry summary.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioSelect label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></section>
-    <section className="slipScenarioSection" id="entries-crypto"><div className="slipScenarioSection__head"><span>04</span><div><h2>Crypto entries</h2><p>Single-asset and complete three-asset entries retain their Up/Down direction inside one or multiple timed windows. A two-of-three window is invalid before submission and therefore never appears here as a placed entry.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioSelect label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={cryptoCount} onChange={setCryptoCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-sports"><div className="slipScenarioSection__head"><span>02</span><div><h2 className="entriesScenarioSection__title" id="entries-sports-title" tabIndex={-1}>Sports entries</h2><p>Core markets, event props, player props, and combos show different evidence. Change the axes independently to inspect every valid combination.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioSelect label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-mentions"><div className="slipScenarioSection__head"><span>03</span><div><h2 className="entriesScenarioSection__title" id="entries-mentions-title" tabIndex={-1}>Mentions entries</h2><p>Yes/No is the submitted prediction; Mentioned/Not mentioned is the factual phrase result. Won/Lost belongs only to the entry summary.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioSelect label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></section>
+    <section className="slipScenarioSection" id="entries-crypto"><div className="slipScenarioSection__head"><span>04</span><div><h2 className="entriesScenarioSection__title" id="entries-crypto-title" tabIndex={-1}>Crypto entries</h2><p>Single-asset and complete three-asset entries retain their Up/Down direction inside one or multiple timed windows. A two-of-three window is invalid before submission and therefore never appears here as a placed entry.</p></div></div><div className="entriesScenarioControls"><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioSelect label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesScenarioSelect label="Entry count" options={ENTRIES_COUNT_OPTIONS} value={cryptoCount} onChange={setCryptoCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /></section>
     <section className="slipScenarioSection" id="entries-vocabulary"><div className="slipScenarioSection__head"><span>05</span><div><h2>Entry result versus pick result</h2><p>The top-right status summarizes the submitted entry. Rows underneath state the evidence for each pick; the two vocabularies are related but never interchangeable.</p></div></div><div className="entriesVocabularyGrid">{ENTRIES_RESULT_VOCABULARY.map((item) => <article key={item.domain}><header><strong>{item.domain}</strong></header><dl><div><dt>Entry result</dt><dd>{item.entry}</dd></div><div><dt>Pick result</dt><dd>{item.pick}</dd></div></dl><p>{item.rule}</p></article>)}</div></section>
     <section className="slipScenarioSection" id="entries-behavior"><div className="slipScenarioSection__head"><span>06</span><div><h2>Responsive and accessibility contract</h2><p>The container changes by product and viewport; state, money, order, and pick evidence do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Sports and Mentions replace the slip with an entries-and-chat rail once their event is active. Crypto adds its panel beside the market content after the first submission. Lists scroll within their rail rather than lengthening the whole page.</p></article><article><strong>Mobile</strong><p>Sports and Crypto use a full-width My entries tab; each Sports entry becomes its own card and Crypto uses its bare list. Mentions keeps entries in the activity flow above event chat. None of these is a Portfolio bottom sheet.</p></article><article><strong>Meaning and access</strong><p>Regions retain the accessible name My entries, tabs expose counts, progress rails include current and target values, live changes respect reduced motion, and every overall result remains explainable from visible pick outcomes.</p></article></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. My entries tracks submitted activity inside an event; Portfolio remains the separate long-term card and detail destination.</footer>
@@ -11845,6 +11900,183 @@ function SlipEligibilitySpecimen() {
   </div>;
 }
 
+type WalletFundingScenario =
+  | "no-funds"
+  | "no-picks"
+  | "no-credits"
+  | "credits-available"
+  | "credits-off"
+  | "credit-funded"
+  | "mixed-funded"
+  | "insufficient-picks"
+  | "credits-expiring"
+  | "cash-funded"
+  | "below-minimum"
+  | "payout-cap"
+  | "no-quote"
+  | "cash-shortfall"
+  | "submitting"
+  | "submitted";
+
+type WalletFundingFixture = {
+  label: string;
+  note: string;
+  cash: number;
+  credits: number;
+  legs: number;
+  stake: number;
+  useCredits: boolean;
+  creditCap?: number;
+  expiring?: boolean;
+  noQuote?: boolean;
+  stage?: "editing" | "submitting" | "submitted";
+};
+
+const WALLET_FUNDING_FIXTURES: Record<WalletFundingScenario, WalletFundingFixture> = {
+  "no-funds": { label: "No funds", note: "No cash or credits. The funding action replaces submission and the credit control stays hidden.", cash: 0, credits: 0, legs: 3, stake: 0, useCredits: false },
+  "no-picks": { label: "No picks", note: "The slip is empty. Funding controls wait until the first selection is added.", cash: 48.08, credits: 23, legs: 0, stake: 0, useCredits: true },
+  "no-credits": { label: "No bonus credits", note: "Cash is available, but a zero credit balance removes the bonus control entirely.", cash: 48.08, credits: 0, legs: 3, stake: 0, useCredits: false },
+  "credits-available": { label: "Credits available · no stake", note: "Credits are selected and available; entering a stake reveals the profit-only payout treatment.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: true },
+  "credits-off": { label: "Bonus credits toggled off", note: "Credits remain visible, but cash funds the entry and the normal payout calculation returns.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: false },
+  "credit-funded": { label: "Credit-funded entry", note: "The entire $23 stake uses credits and the receipt preserves that funding source.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true },
+  "mixed-funded": { label: "Credits + cash", note: "Credits fund first up to the $50 fixture cap; cash covers the remaining $25 and both portions are disclosed.", cash: 48.08, credits: 100, legs: 3, stake: 75, useCredits: true, creditCap: 50 },
+  "insufficient-picks": { label: "Not enough picks for credits", note: "Credits require three picks in this fixture. The blocked-looking action remains a working nudge back to selection.", cash: 48.08, credits: 100, legs: 1, stake: 25, useCredits: true },
+  "credits-expiring": { label: "Credits expiring", note: "Expiry changes the supporting message, not the validity of an otherwise cash-funded entry.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: false, expiring: true },
+  "cash-funded": { label: "Cash-funded entry", note: "Credits are available but off. Cash uses the ordinary multiplier and submit language.", cash: 48.08, credits: 23, legs: 3, stake: 40, useCredits: false },
+  "below-minimum": { label: "Below minimum wager", note: "Keep the entered amount visible, explain the $1 minimum beside it, and disable submission.", cash: 48.08, credits: 23, legs: 3, stake: 0.5, useCredits: false },
+  "payout-cap": { label: "Payout exceeds maximum", note: "Do not clamp or erase the stake. Explain the $999,999.99 payout cap and keep submission disabled.", cash: 300000, credits: 0, legs: 3, stake: 250000, useCredits: false },
+  "no-quote": { label: "No quote", note: "Preserve picks and stake while the quote retries; a recovered quote restores the same configured entry.", cash: 48.08, credits: 23, legs: 3, stake: 10, useCredits: false, noQuote: true },
+  "cash-shortfall": { label: "Insufficient cash top-up", note: "Credits apply first, then the exact remaining cash shortfall becomes the funding action.", cash: 20, credits: 23, legs: 3, stake: 60, useCredits: true },
+  "submitting": { label: "Submitting", note: "Funding, stake, and picks lock while the request is in flight so a second entry cannot be created.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true, stage: "submitting" },
+  "submitted": { label: "Submitted receipt", note: "The receipt persists the funding source alongside wager, multiplier, and potential return.", cash: 48.08, credits: 100, legs: 3, stake: 23, useCredits: true, stage: "submitted" },
+};
+
+const WALLET_FUNDING_SCENARIO_ORDER = Object.keys(WALLET_FUNDING_FIXTURES) as WalletFundingScenario[];
+
+const WALLET_AUDIT_SCENARIOS: Partial<Record<string, WalletFundingScenario>> = {
+  "No funds": "no-funds",
+  "Insufficient balance": "cash-shortfall",
+  "No bonus credits": "no-credits",
+  "Bonus credits available": "credits-available",
+  "Bonus credits off": "credits-off",
+  "Credit-funded entry": "credit-funded",
+  "Credits + cash": "mixed-funded",
+  "Credit pick minimum": "insufficient-picks",
+  "Credits expiring": "credits-expiring",
+  "Cash-funded entry": "cash-funded",
+  "Minimum wager": "below-minimum",
+  "Payout exceeds maximum": "payout-cap",
+  "No quote": "no-quote",
+};
+
+const WALLET_FUNDING_DOMAIN_COPY = {
+  sports: { selection: "KC @ BUF · Chiefs", detail: "Game winner" },
+  mentions: { selection: "Datadog Q2 call · AI · Yes", detail: "Mention prediction" },
+  crypto: { selection: "10:00–10:05 · BTC Up", detail: "Price window" },
+} as const;
+
+function WalletFundingSlip({ fixture, domain = "sports", compact = false }: { fixture: WalletFundingFixture; domain?: keyof typeof WALLET_FUNDING_DOMAIN_COPY; compact?: boolean }) {
+  const [cash, setCash] = useState(fixture.cash);
+  const [credits] = useState(fixture.credits);
+  const [legs, setLegs] = useState(fixture.legs);
+  const [stake, setStake] = useState(fixture.stake);
+  const [useCredits, setUseCredits] = useState(fixture.useCredits && fixture.credits > 0);
+  const [quoteUnavailable, setQuoteUnavailable] = useState(Boolean(fixture.noQuote));
+  const [submission, setSubmission] = useState<"editing" | "submitting" | "submitted">(fixture.stage ?? "editing");
+  const [showCreditInfo, setShowCreditInfo] = useState(false);
+  const submitTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (submitTimer.current !== null) window.clearTimeout(submitTimer.current);
+  }, []);
+
+  const creditCap = fixture.creditCap ?? 50;
+  const multiplier = legs <= 0 ? 0 : legs === 1 ? 1.67 : legs === 2 ? 2.78 : legs === 3 ? 5.06 : 7.35;
+  const creditCapacity = useCredits ? Math.min(credits, creditCap) : 0;
+  const creditUsed = Math.min(stake, creditCapacity);
+  const cashUsed = Math.max(0, stake - creditUsed);
+  const shortfall = Math.max(0, cashUsed - cash);
+  const creditReturn = creditUsed * Math.max(0, multiplier - 1);
+  const cashReturn = cashUsed * multiplier;
+  const payout = creditReturn + cashReturn;
+  const displayMultiplier = stake > 0 ? payout / stake : useCredits && credits > 0 ? Math.max(0, multiplier - 1) : multiplier;
+  const noFunds = cash <= 0 && credits <= 0;
+  const noPicks = legs <= 0;
+  const insufficientPicks = useCredits && credits > 0 && stake > 0 && legs < 3;
+  const belowMinimum = stake > 0 && stake < 1;
+  const exceedsPayoutCap = payout > 999999.99;
+  const valid = !noFunds && !noPicks && stake >= 1 && !insufficientPicks && !belowMinimum && !exceedsPayoutCap && !quoteUnavailable && shortfall <= 0;
+  const fundingLabel = creditUsed > 0 && cashUsed > 0 ? "Bonus credits + cash" : creditUsed > 0 ? "Bonus credits" : "Cash";
+  const copy = WALLET_FUNDING_DOMAIN_COPY[domain];
+
+  if (submission === "submitted") {
+    return <article className={`walletFundingCard walletFundingReceipt${compact ? " walletFundingCard--compact" : ""}`}>
+      <header><span className="walletFundingReceipt__mark"><LibraryIcon name="Check" /></span><div><strong>Submitted</strong><small>{domain === "crypto" ? `${legs} legs` : `${legs} picks`} · {fundingLabel}</small></div></header>
+      <dl><div><dt>Wager</dt><dd>${stake.toFixed(2)}</dd></div><div><dt>Multiplier</dt><dd>{useCredits ? "≈" : ""}{displayMultiplier.toFixed(2)}x</dd></div><div><dt>To win</dt><dd>${payout.toFixed(2)}</dd></div><div><dt>Funding</dt><dd>{fundingLabel}</dd></div></dl>
+      <div className="walletFundingReceipt__actions"><button type="button">Download</button><button type="button">Copy image</button><button type="button">Post on X</button></div>
+      <button type="button" className="walletFundingReceipt__done" onClick={() => { setSubmission("editing"); setStake(0); }}>Done</button>
+    </article>;
+  }
+
+  const primaryLabel = submission === "submitting"
+    ? "Submitting"
+    : noFunds
+      ? "Add funds to make an entry"
+      : noPicks
+        ? "Add a selection"
+        : insufficientPicks
+          ? "Add more selections to use credits"
+          : quoteUnavailable
+            ? "Try quote again"
+            : shortfall > 0
+              ? `Deposit funds · $${shortfall.toFixed(2)} short`
+              : creditUsed > 0 && cashUsed <= 0
+                ? "Submit using bonus credits"
+                : "Submit entry";
+  const primaryDisabled = submission === "submitting" || (!valid && !noFunds && !noPicks && !insufficientPicks && !quoteUnavailable && shortfall <= 0);
+
+  const handlePrimary = () => {
+    if (noFunds) { setCash(48.08); return; }
+    if (noPicks) { setLegs(1); return; }
+    if (insufficientPicks) { setLegs(3); return; }
+    if (quoteUnavailable) { setQuoteUnavailable(false); return; }
+    if (shortfall > 0) { setCash((value) => value + shortfall); return; }
+    if (!valid) return;
+    setSubmission("submitting");
+    submitTimer.current = window.setTimeout(() => {
+      submitTimer.current = null;
+      setSubmission("submitted");
+    }, 1200);
+  };
+
+  return <article className={`walletFundingCard${compact ? " walletFundingCard--compact" : ""}${submission === "submitting" ? " walletFundingCard--busy" : ""}`}>
+    <header className="walletFundingCard__head"><strong>{domain === "crypto" ? `${legs} ${legs === 1 ? "leg" : "legs"}` : `${legs} ${legs === 1 ? "pick" : "picks"}`}</strong>{legs > 1 ? <button type="button" onClick={() => { setLegs(0); setStake(0); }}>Clear all</button> : null}</header>
+    {noPicks ? <button type="button" className="walletFundingCard__add" onClick={() => setLegs(1)}><LibraryIcon name="Plus" />Add a selection</button> : <>
+      <div className="walletFundingCard__selection"><span><strong>{copy.selection}</strong><small>{copy.detail}</small></span><strong>{multiplier.toFixed(2)}x</strong></div>
+      {legs > 1 ? <div className="walletFundingCard__more"><span>+{legs - 1} more {domain === "crypto" ? "legs" : "picks"}</span><small>Same configured entry</small></div> : null}
+    </>}
+    {insufficientPicks ? <button type="button" className="walletFundingCard__pickNudge" onClick={() => setLegs(3)}><LibraryIcon name="Plus" />Add {3 - legs} {3 - legs === 1 ? "selection" : "selections"} to use bonus credits</button> : null}
+    {!noPicks ? <div className="walletFundingCard__totals"><strong>{useCredits && credits > 0 ? "≈" : ""}{displayMultiplier.toFixed(2)}x</strong><span>${stake.toFixed(2)} pays <strong>~${payout.toFixed(2)}</strong></span></div> : null}
+    {!noPicks ? <div className="walletFundingCard__stake"><div>{[5, 10, 15].map((amount) => <button key={amount} type="button" onClick={() => setStake((value) => Number((value + amount).toFixed(2)))}>+${amount}</button>)}</div><label><span>$</span><input aria-label="Stake amount" inputMode="decimal" value={stake || ""} onChange={(event) => setStake(Math.max(0, Number(event.target.value.replace(/[^\d.]/g, "")) || 0))} /></label></div> : null}
+    {credits > 0 && !noPicks ? <div className="walletFundingCard__bonus"><span><img src="/assets/icons/CoinsBonus.svg" alt="" /><span>Use bonus credits<small>${credits.toFixed(0)} {fixture.expiring ? "expiring soon" : "available"}</small></span><button type="button" className="walletFundingCard__info" aria-expanded={showCreditInfo} onClick={() => setShowCreditInfo((value) => !value)} aria-label="About bonus credits">i</button></span><button type="button" role="switch" aria-label="Use bonus credits" aria-checked={useCredits} className={useCredits ? "slipSwitch slipSwitch--on" : "slipSwitch"} onClick={() => setUseCredits((value) => !value)}><span className="slipSwitch__knob" /></button>{showCreditInfo ? <div className="walletFundingCard__creditInfo" role="status"><strong>Markets-only bonus credits</strong><span>If you win, credit profit pays out as withdrawable USDC. Fixture expiry: June 28 at 11:28pm EST.</span></div> : null}</div> : null}
+    {creditUsed > 0 && !noPicks ? <div className="walletFundingCard__funding"><div><span>Bonus credits</span><strong>${creditUsed.toFixed(2)}</strong></div>{cashUsed > 0 ? <div><span>Cash</span><strong>${cashUsed.toFixed(2)}</strong></div> : null}<small>If you win, your credit profit pays out as withdrawable USDC.</small></div> : null}
+    {fixture.expiring ? <div className="walletFundingCard__notice" data-tone="warning"><strong>Bonus credits expire soon</strong><span>Expiry is informational and does not change this cash calculation.</span></div> : null}
+    {belowMinimum ? <div className="walletFundingCard__notice" data-tone="error"><strong>Minimum wager is $1</strong><span>Keep the entered amount available for correction.</span></div> : null}
+    {exceedsPayoutCap ? <div className="walletFundingCard__notice" data-tone="error"><strong>Exceeds maximum payout of $999,999.99</strong><span>Reduce the stake; the prototype does not silently clamp it.</span></div> : null}
+    {quoteUnavailable ? <div className="walletFundingCard__notice" data-tone="warning"><strong>No quote available</strong><span>Try again in a few seconds. Picks, funding, and stake stay unchanged.</span></div> : null}
+    {shortfall > 0 ? <div className="walletFundingCard__notice" data-tone="error"><strong>${shortfall.toFixed(2)} more cash required</strong><span>Credits have already been applied up to the available balance and fixture cap.</span></div> : null}
+    {!noPicks ? <button type="button" className={`walletFundingCard__primary${submission === "submitting" ? " walletFundingCard__primary--loading" : ""}`} disabled={primaryDisabled} aria-busy={submission === "submitting"} onClick={handlePrimary}>{submission === "submitting" ? <><span className="buttonSpinner" aria-hidden="true" />Submitting</> : primaryLabel}</button> : null}
+  </article>;
+}
+
+function WalletFundingScenarioSpecimen({ initialScenario = "credits-available", compact = false, domain = "sports" }: { initialScenario?: WalletFundingScenario; compact?: boolean; domain?: keyof typeof WALLET_FUNDING_DOMAIN_COPY }) {
+  const [scenario, setScenario] = useState<WalletFundingScenario>(initialScenario);
+  const fixture = WALLET_FUNDING_FIXTURES[scenario];
+  return <div className={`walletFundingSpecimen${compact ? " walletFundingSpecimen--compact" : ""}`}>
+    {!compact ? <div className="walletFundingSpecimen__controls"><label><span>Funding scenario</span><select value={scenario} onChange={(event) => setScenario(event.target.value as WalletFundingScenario)}>{WALLET_FUNDING_SCENARIO_ORDER.map((item) => <option value={item} key={item}>{WALLET_FUNDING_FIXTURES[item].label}</option>)}</select><small>{fixture.note}</small></label><aside><strong>Fixture policy</strong><p>The earlier wallet review used a $50 credit cap, three-pick credit minimum, $1 minimum wager, and $999,999.99 payout cap. These values are adjustable product policy; the visible behavior is the shared contract.</p></aside></div> : null}
+    <WalletFundingSlip key={`${scenario}-${domain}`} fixture={fixture} domain={domain} compact={compact} />
+  </div>;
+}
+
 const SLIP_ACCESSIBILITY_AUDIT = [
   { surface: "Live entry progress", announcement: "Announce meaningful state changes once; do not announce every simulated tick.", keyboard: "No focus movement for passive updates.", motion: "No pulsing marker in settled states; throttle live motion." },
   { surface: "Live transcript", announcement: "Announce appended transcript segments after a complete phrase, not word by word.", keyboard: "Playback and transcript controls retain logical order.", motion: "Reduced motion removes auto-scrolling and animated emphasis." },
@@ -11873,11 +12105,21 @@ const SLIP_SCENARIO_AUDIT = [
   { category: "Eligibility", scenario: "Insufficient balance", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep picks and stake visible, disable submission, and provide the deposit path." },
   { category: "Eligibility", scenario: "Location / identity restriction", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the slip while verification completes; clearly distinguish blocked from submitted." },
   { category: "Eligibility", scenario: "Responsible-play limit", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Block further stake and link to limits without using urgency or loss-chasing language." },
+  { category: "Funding", scenario: "No funds", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Hide the bonus-credit control when both balances are zero and replace submission with the approved add-funds path." },
   { category: "Stake", scenario: "No stake", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep the slip editable and disable submission until an amount is entered." },
-  { category: "Stake", scenario: "Minimum / maximum stake", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "State the permitted amount beside the field; never silently clamp the user-entered value." },
-  { category: "Stake", scenario: "Bonus credits", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show availability and selection without changing the underlying stake or payout hierarchy." },
+  { category: "Stake", scenario: "Minimum wager", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep a sub-minimum amount visible, identify the $1 fixture minimum beside the field, and disable submission without silently correcting it." },
+  { category: "Stake", scenario: "Payout exceeds maximum", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the entered stake, state the $999,999.99 fixture payout cap, and require the user to reduce the amount." },
+  { category: "Funding", scenario: "No bonus credits", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "When the credit balance is zero, remove the bonus-credit row and keep the ordinary cash flow intact." },
+  { category: "Funding", scenario: "Bonus credits available", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show the available balance, funding switch, and profit-only payout explanation before submission." },
+  { category: "Funding", scenario: "Bonus credits off", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep credits visible but restore an otherwise valid cash calculation when the switch is off." },
+  { category: "Funding", scenario: "Credit-funded entry", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Use credits for the full eligible stake, calculate only the credit profit as return, and persist the funding source into confirmation." },
+  { category: "Funding", scenario: "Credits + cash", sports: "Policy", mentions: "Policy", crypto: "Policy", behavior: "When mixed funding is permitted, apply credits first, disclose both allocations, and calculate each portion with its own return rule." },
+  { category: "Funding", scenario: "Credit pick minimum", sports: "Policy", mentions: "Policy", crypto: "Policy", behavior: "When credits require more picks than cash, block credit submission but keep the add-selection nudge actionable." },
+  { category: "Funding", scenario: "Credits expiring", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Show the expiry warning and exact date in supporting information without invalidating an otherwise eligible entry." },
+  { category: "Funding", scenario: "Cash-funded entry", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Use the standard multiplier and payout calculation, ordinary submit copy, and a cash funding label in confirmation." },
   { category: "Pricing", scenario: "Price changed", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Call out the new price and require explicit acceptance before submission." },
   { category: "Pricing", scenario: "Repricing", sports: "Yes", mentions: "Yes", crypto: "Closing feed", behavior: "Show checking-price feedback in the expanded slip and collapsed launcher; never present a stale payout as final." },
+  { category: "Pricing", scenario: "No quote", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve picks, funding, and stake while requesting a fresh quote; a recovered quote restores the same configured entry." },
   { category: "Availability", scenario: "Price unavailable", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Disable submission and offer a retry-oriented explanation." },
   { category: "Availability", scenario: "Market unavailable", sports: "Market suspended", mentions: "Temporarily unavailable", crypto: "Window unavailable", behavior: "Keep the selection visible, block submission, and use domain-appropriate language rather than mislabeling event lifecycle." },
   { category: "Recovery", scenario: "Stale / disconnected data", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve picks and stake, label stale values, and block submission until current availability and prices return." },
@@ -11907,8 +12149,6 @@ const SHARED_SCENARIO_EXAMPLES = new Set<string>([
   "Insufficient balance",
   "Location / identity restriction",
   "Responsible-play limit",
-  "Minimum / maximum stake",
-  "Bonus credits",
   "Stale / disconnected data",
   "Reconnecting",
   "Submission result unknown",
@@ -11928,8 +12168,6 @@ function sharedScenarioAction(scenario: string) {
   if (scenario === "Insufficient balance") return "Add funds";
   if (scenario === "Location / identity restriction") return "Verify eligibility";
   if (scenario === "Responsible-play limit") return "View limits";
-  if (scenario === "Minimum / maximum stake") return "Adjust stake";
-  if (scenario === "Bonus credits") return "Use cash balance";
   if (scenario === "Price changed") return "Accept new price";
   if (scenario === "Price unavailable" || scenario === "Market unavailable") return "View alternatives";
   if (scenario === "Stale / disconnected data") return "Refresh prices";
@@ -11998,8 +12236,11 @@ function cryptoScenarioConfig(scenario: string): { state: CryptoSlipDocState; wi
 function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain; game: Game }) {
   const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
   const mobilePreview = row.scenario === "Mobile collapsed / expanded";
+  const walletScenario = WALLET_AUDIT_SCENARIOS[row.scenario];
   let renderer: ReactNode;
-  if (scenarioUsesSharedExample(row, domain)) {
+  if (walletScenario) {
+    renderer = <WalletFundingScenarioSpecimen initialScenario={walletScenario} compact domain={domain} />;
+  } else if (scenarioUsesSharedExample(row, domain)) {
     renderer = <SharedSlipScenarioExample row={row} domain={domain} />;
   } else if (domain === "sports") {
     const config = sportsScenarioConfig(row.scenario);
@@ -12031,7 +12272,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   return (
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete sports, Mentions, and crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
-      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
+      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-funding">Funding</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
       <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
         <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
           const rowKey = `${row.category}-${row.scenario}`;
@@ -12051,8 +12292,9 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>05</span><div><h2>Cross-vertical composition</h2><p>Sports, Mentions, and Crypto retain separate slips. An incompatible attempt never destroys or silently mutates the existing slip.</p></div></div><CrossVerticalSlipSpecimen /></section>
       <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>06</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen /></section>
       <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>07</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen /></section>
-      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>08</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
-      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>09</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
+      <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>08</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-accessibility"><div className="slipScenarioSection__head"><span>09</span><div><h2>Accessibility verification</h2><p>Live updates remain understandable without excess announcements, sheets manage focus, and every animated behavior has a reduced-motion equivalent.</p></div></div><SlipAccessibilityMatrix /></section>
+      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>10</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /><div className="slipMentionLanguage"><h3>Domain language exceptions</h3><dl><div><dt>Mentions</dt><dd>Use “Temporarily unavailable,” hide Add more when all phrases are selected, and replace the Yes/No side without a conflict.</dd></div><div><dt>Crypto composition</dt><dd>Say “Choose 1 asset or all 3.” A two-asset timed window is incomplete, not a generic cannot-combine error.</dd></div><div><dt>Crypto settlement</dt><dd>Use “Settling window” while closing prices are verified. Preserve the submitted directions, window range, stake, and multiplier.</dd></div></dl></div></section>
       <footer className="slipScenarioFooter">Reviewing from phase {phase}. The shell is shared; sports, Mentions, and crypto composition and settlement rules remain owned by their source domains.</footer>
     </main>
   );
@@ -12179,10 +12421,57 @@ function PhasePickBackUpLoggedOutSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--pickup-card"><PickBackUpLoggedOutCard onSignIn={() => {}} /></div>;
 }
 
-function PhaseSportsWinnerCardSpecimen({ variant }: { variant: "combo" | "single" }) {
-  const winner = RECENT_WINNERS.find(
-    (item): item is MarketWinner => item.kind === "market" && GAMES.find((game) => game.id === item.gameId)?.league === "NFL" && (variant === "combo" ? Boolean(item.picks?.length) : !item.picks?.length),
-  );
+type WinnerCategoryReview = "sports" | "mentions" | "crypto";
+
+const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
+  { key: "sports", label: "Sports" },
+  { key: "mentions", label: "Mentions" },
+  { key: "crypto", label: "Crypto" },
+];
+
+const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "linewatcher",
+  when: "Aug 12, 2026",
+  marketId: "mention-earnings-words",
+  result: "Cash • Yes",
+  stake: 12,
+  payout: 27,
+};
+
+const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  marketId: "crypto-btc-targets",
+  result: "Bitcoin above $70,000",
+  stake: 15,
+  payout: 31,
+};
+
+const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 8, 2026",
+  marketId: "crypto-btc-targets",
+  result: "4-pick crypto combo",
+  picks: ["BTC • Price up", "ETH • Price up", "SOL • Price down", "BTC • Above $70,000"],
+  stake: 10,
+  payout: 86,
+};
+
+function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "single"; category: WinnerCategoryReview }) {
+  const winner = category === "sports"
+    ? RECENT_WINNERS.find(
+      (item): item is MarketWinner => item.kind === "market" && GAMES.find((game) => game.id === item.gameId)?.league === "NFL" && (variant === "combo" ? Boolean(item.picks?.length) : !item.picks?.length),
+    )
+    : category === "mentions"
+      ? variant === "combo"
+        ? RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && Boolean(item.picks?.length) && DETAIL_MARKETS.find((market) => market.id === item.marketId)?.category === "Mention")
+        : PHASE_MENTION_SINGLE_WINNER
+      : variant === "combo"
+        ? PHASE_CRYPTO_COMBO_WINNER
+        : PHASE_CRYPTO_SINGLE_WINNER;
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
 }
@@ -12274,6 +12563,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [slipPicksReview, setSlipPicksReview] = useSpecimenUrlState("slipPicks", SLIP_PICK_COUNT_OPTIONS);
   const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
+  const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 8;
@@ -12402,8 +12692,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 4 ? nflComponents : [8, 10].includes(phase) ? leagueDeltaComponents : phase === 6 ? <>
     {actualCard("Matchup discovery card", <PhaseHomeMatchupSpecimen />, "The exact league-preview matchup card that first surfaces on the combined Markets lobby in this phase, with unselected and selected market states.")}
-    {actualCard("Combo winner card", <PhaseSportsWinnerCardSpecimen variant="combo" />, "The exact multi-pick winner card used in the Recent winners section.")}
-    {actualCard("Single winner card", <PhaseSportsWinnerCardSpecimen variant="single" />, "The exact single-market winner card used in the Recent winners section.")}
+    {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, and Crypto fixtures.")}
+    {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, and Crypto fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -12509,6 +12799,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
+  const isWinnerCardReview = phase === 6 && (componentLabel === "combo winner card" || componentLabel === "single winner card");
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -12655,6 +12946,16 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={item.key} type="button" aria-pressed={slipPicksReview.key === item.key} onClick={() => setSlipPicksReview(item)}>{item.label}</button>
               ))}
             </>}
+            {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
+              <div className="phaseComponentReviewControlRow">
+                <span>Market type</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
+                  {WINNER_CATEGORY_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={winnerCategoryReview.key === item.key} onClick={() => setWinnerCategoryReview(item)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+            </div>}
             {isFramedComponentReview(reviewViewport) && (isPortfolioCardReview || isPortfolioPanelReview) && <>
               <div className="phaseComponentReviewContestControls">
                 <div className="phaseComponentReviewControlRow">
@@ -12752,7 +13053,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}`}
               src={componentReviewUrl(phase, selectedComponentIndex, reviewViewport, true, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview)}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
@@ -12849,7 +13150,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
     <section className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <div className="winnerEntryModal__head">
-        <div><p>Recent winner</p><h2 id="winner-entry-title">{winner.result}</h2></div>
+        <h2 id="winner-entry-title">{winner.result}</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
       </div>
       <div className="winnerEntryModal__person"><span className="winnerAvatar"><img src={person.avatar} alt="" /></span><span><strong>{person.name}</strong><small>@{person.handle} • {winner.when}</small></span></div>
@@ -13052,7 +13353,7 @@ function FooterHat() {
     },
     {
       title: "What’s on your mind?",
-      copy: "Tell us what’s working, what’s broken, or what you wish existed.",
+      copy: "Tell us what’s working, what’s\u00a0broken, or what you wish existed.",
       action: "Take a 2 minute survey",
       icon: null,
     },

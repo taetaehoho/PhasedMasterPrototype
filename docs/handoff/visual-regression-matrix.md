@@ -52,6 +52,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Mentions single Yes, single No, and combo across Live, Pending/Under review, Won, and Lost; phrase facts remain Mentioned/Not mentioned; mobile cards appear in the activity flow.
 - Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
+- Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, and every Crypto one/multiple-window composition; the selected row's query/hash and destination section must agree.
 - Desktop 1440px, intermediate 768px route reflow, and mobile 390px; multiple-entry overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
 - Mobile baselines show normal Sports/Crypto My entries tab content and the Mention activity flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
 
