@@ -153,7 +153,7 @@ The required Mention lifecycle is:
 
 - **Upcoming:** the entry was submitted before the call. It carries an Upcoming summary, the locked multiplier and potential return, and every original Yes/No side. No row says Mentioned, Not mentioned, In play, or Under review because the transcript has not started.
 - **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; its phrase rows do not duplicate the call outcome stream's `Mentioned` evidence or repeat `In play`.
-- **Closed:** entry-level Pending. Clear phrases retain their `Mentioned` or `Not mentioned` facts, while only a genuinely ambiguous phrase says `Under review`. The standard multi-term fixture includes exactly one such phrase and no confirmed mismatch, so the entry cannot already be inferred Lost.
+- **Closed:** keep every live-confirmed `Mentioned` fact. A known mismatch can make the entry Lost immediately, and an entry whose every selection is already decided can be Won; only entries that still depend on an ambiguous phrase remain Pending. In the standard Pending multi-term fixture, clear phrases retain their `Mentioned` or `Not mentioned` facts while exactly one genuinely ambiguous phrase says `Under review` and no confirmed mismatch is present.
 - **Call-wide certification exception:** when the full transcript or settlement source is unavailable, every phrase says `Pending certification`. Do not label every phrase `Under review`, because that would imply each term was independently ambiguous.
 - **Resolved won:** entry-level Won and every phrase shows the declared `Mentioned`/`Not mentioned` fact.
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.

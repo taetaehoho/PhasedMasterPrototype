@@ -221,7 +221,8 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
 
 test("My entries handoff distinguishes phrase ambiguity from call-wide certification", () => {
   assert.match(docs.entries, /clear phrases retain[^\n]*`Mentioned` or `Not mentioned`/i);
-  assert.match(docs.entries, /only a genuinely ambiguous phrase says `Under review`/i);
+  assert.match(docs.entries, /only entries that still depend on an ambiguous phrase remain Pending/i);
+  assert.match(docs.entries, /known mismatch can make the entry Lost immediately/i);
   assert.match(docs.entries, /every phrase says `Pending certification`/i);
   assert.match(docs.entries, /Do not label every phrase `Under review`/i);
   assert.match(docs.entries, /exactly one phrase `Under review`/i);

@@ -803,12 +803,15 @@ function demoMentionEntries(market: DetailMarket, state: SportsDemoEntryState): 
       stake,
       mentionPhraseResults: Object.fromEntries(selectedContracts.map((contract, index) => [
         contract.id,
-        index === selectedContracts.length - 1 ? "Under review" : mentionPhraseFact(contract),
+        market.lifecycle === "closed"
+          ? mentionSettledSide(contract) === "yes" ? "Mentioned" : "Under review"
+          : index === selectedContracts.length - 1 ? "Under review" : mentionPhraseFact(contract),
       ])),
     };
   };
   if (state === "placed") return [entry("single", [first], 25)];
-  return [entry("single", [first], 25), entry("combo", [second, third], 10)];
+  const unresolved = market.contracts.find((contract) => mentionSettledSide(contract) === "no") ?? third;
+  return [entry("single", [first], 25), entry("combo", [second, unresolved], 10)];
 }
 
 function nextTradeSelections(current: TradeSelection[], next: TradeSelection) {
@@ -3290,8 +3293,8 @@ export default function Home() {
   // Real submissions win; the demo state only fills in when there are none, so
   // placing an entry from the slip still shows your own entry.
   const submittedMarketEntries = detailMarket ? marketEntries.filter((entry) => entry.marketId === detailMarket.id && entry.category === detailMarket.category) : [];
-  const detailMarketEntries = detailMarket?.category === "Mention" && submittedMarketEntries.length === 0
-    ? demoMentionEntries(detailMarket, mentionEntryDemoState)
+  const detailMarketEntries = displayedDetailMarket?.category === "Mention" && submittedMarketEntries.length === 0
+    ? demoMentionEntries(displayedDetailMarket, mentionEntryDemoState)
     : submittedMarketEntries;
   const tradeMultiplier = detailTradeLegs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
   const slipGame = GAMES.find((game) => game.id === slip[0]?.gameId);
@@ -8453,31 +8456,25 @@ function MentionLiveAudio() {
 }
 
 const MENTION_SAID_TICK_MS = 5200;
-// Not every term gets said on a call. Marking all of them eventually would make
-// the state meaningless — the interesting part is which ones land.
-const MENTION_SAID_SHARE = 0.6;
 
-/** Which terms have been said so far, in a deterministic order seeded by the
-    market so the same call always plays out the same way. */
-function useMentionSaidTerms(market: DetailMarket, active: boolean) {
+/** Which terms have been said so far. The call opens in progress with its two
+    clearest confirmed mentions already visible, then reveals the rest. Closed
+    retains every fact confirmed live instead of resetting the list to pending. */
+function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: boolean) {
   const order = useMemo(() => {
-    const seed = market.id.split("").reduce((total, character) => total + character.charCodeAt(0), 0) || 1;
     return market.contracts
-      .map((contract, index) => ({
-        id: contract.id,
-        key: Array.from({ length: index + 1 }).reduce<number>((value) => (value * 9301 + 49297) % 233280, seed),
-      }))
-      .sort((a, b) => a.key - b.key)
-      .map((entry) => entry.id)
-      .slice(0, Math.ceil(market.contracts.length * MENTION_SAID_SHARE));
+      .filter((contract) => mentionSettledSide(contract) === "yes")
+      .sort((a, b) => b.chance - a.chance)
+      .map((contract) => contract.id);
   }, [market]);
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(() => Math.min(2, order.length));
+  useEffect(() => setCount(Math.min(2, order.length)), [market.id, order.length]);
   useEffect(() => {
     if (!active) return undefined;
     const timer = window.setInterval(() => setCount((current) => Math.min(order.length, current + 1)), MENTION_SAID_TICK_MS);
     return () => window.clearInterval(timer);
   }, [active, order.length]);
-  return useMemo(() => new Set(active ? order.slice(0, count) : []), [active, order, count]);
+  return useMemo(() => new Set(completed ? order : active ? order.slice(0, count) : []), [active, completed, order, count]);
 }
 
 /** Per-term probability history for a live call. Inline SVG because this is a
@@ -8563,10 +8560,11 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     );
   }
   if (market.category === "Mention" && lifecycle === "closed") {
+    const result = said ? "Mentioned" : "Reviewing results";
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className="marketResolution marketResolution--pending">Reviewing results</span>
+        <span className={said ? "marketResolution" : "marketResolution marketResolution--pending"} aria-label={`${contract.label}: ${result}`}>{result}</span>
       </article>
     );
   }
@@ -8657,7 +8655,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showMarketChat = market.category !== "Mention";
   const showMarketActivity = market.category !== "Mention" && entries.length > 0;
   const outcomeHelper = isClosedMention
-    ? "Results are being verified against the official call record."
+    ? "Mentions confirmed during the call remain visible while the remaining results are verified."
     : isResolvedMention
       ? "Confirmed against the official call record."
       : isResolvedMarket
@@ -8667,7 +8665,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         : market.contracts.length > 1
           ? "Choose one or more."
           : null;
-  const saidTerms = useMentionSaidTerms(market, isLiveMention);
+  const saidTerms = useMentionSaidTerms(market, isLiveMention, isClosedMention);
   const [hoveredContractId, setHoveredContractId] = useState<string | null>(null);
   return (
     <div className="detailLayout">
@@ -8691,7 +8689,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           </div>
         </section>
 
-        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
+        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={entries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
 
         <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
 
@@ -8700,7 +8698,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showMentionActivity || showMarketActivity ? "Entries and chat" : isResolvedMarket ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} presentation="rail" />
+          ? <MentionEventRail market={market} entries={entries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" />
           : isResolvedMarket
             ? <MarketEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} />
           : <>
@@ -8754,18 +8752,18 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
 
 type MentionEventRailPresentation = "rail" | "mobile-flow";
 
-function MentionEventRail({ market, entries, authState, onAuth, presentation = "rail" }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation }) {
+function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, presentation = "rail" }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation }) {
   const mobileFlow = presentation === "mobile-flow";
-  return <>{entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
+  return <>{entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
 }
 
-function MentionEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {
+function MentionEntriesPanel({ market, entries, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string> }) {
   const state = market.lifecycle === "resolved" ? "resolved" : market.lifecycle === "closed" ? "pending" : market.lifecycle === "scheduled" || market.lifecycle === undefined ? "upcoming" : "live";
   return (
     <section className="entriesPanel mentionEntriesPanel" aria-label="My entries">
       <div className="entriesPanel__head"><h2>My entries</h2></div>
       <div className="entriesPanel__list">
-        {entries.map((entry) => <MentionEntryCard key={entry.id} market={market} entry={entry} state={state} />)}
+        {entries.map((entry) => <MentionEntryCard key={entry.id} market={market} entry={entry} state={state} confirmedMentionIds={confirmedMentionIds} />)}
       </div>
     </section>
   );
@@ -8802,6 +8800,12 @@ function pendingMentionPhraseResult(entry: MarketEntry, contract: BinaryContract
   return entry.mentionPhraseResults[contract.id] ?? "Under review";
 }
 
+function mentionPredictionMatch(selection: TradeSelection, result: MentionPhraseResult | null): boolean | null {
+  if (result === "Mentioned") return selection.side === "yes";
+  if (result === "Not mentioned") return selection.side === "no";
+  return null;
+}
+
 function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
@@ -8815,27 +8819,31 @@ function MentionEntryResultMark({ correct }: { correct: boolean }) {
     : <span className="entryCard__mark"><LibraryIcon name="X" /></span>;
 }
 
-function MentionEntryCard({ market, entry, state }: { market: DetailMarket; entry: MarketEntry; state: "upcoming" | "live" | "pending" | "resolved" }) {
+function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entry: MarketEntry; state: "upcoming" | "live" | "pending" | "resolved"; confirmedMentionIds?: ReadonlySet<string> }) {
   const legs = entry.selections.flatMap((selection) => {
     const contract = market.contracts.find((item) => item.id === selection.contractId);
     return contract ? [{ contract, selection }] : [];
   });
   const multiplier = legs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
-  const settled = state === "resolved";
-  const won = settled && legs.every(({ contract, selection }) => selection.side === mentionSettledSide(contract));
-  const payout = settled ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
-  const status = settled ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : state === "upcoming" ? "Upcoming" : null;
-  const singleResult = legs.length === 1 ? settled ? mentionPhraseFact(legs[0].contract) : state === "pending" ? pendingMentionPhraseResult(entry, legs[0].contract) : null : null;
-  const singlePredictionMatched = settled && legs.length === 1 ? legs[0].selection.side === mentionSettledSide(legs[0].contract) : null;
+  const phraseResults = legs.map(({ contract }) => state === "resolved" ? mentionPhraseFact(contract) : confirmedMentionIds.has(contract.id) ? "Mentioned" : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null);
+  const predictionMatches = legs.map(({ selection }, index) => mentionPredictionMatch(selection, phraseResults[index]));
+  const hasKnownMiss = predictionMatches.some((match) => match === false);
+  const allKnown = predictionMatches.length > 0 && predictionMatches.every((match) => match !== null);
+  const decided = state === "resolved" || ((state === "live" || state === "pending") && (hasKnownMiss || allKnown));
+  const won = decided && predictionMatches.every((match) => match === true);
+  const payout = decided ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
+  const status = decided ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : state === "upcoming" ? "Upcoming" : null;
+  const singleResult = legs.length === 1 ? phraseResults[0] : null;
+  const singlePredictionMatched = legs.length === 1 ? predictionMatches[0] : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
         <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <MentionEntryResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
-      {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
-        const result = settled ? mentionPhraseFact(contract) : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null;
-        const predictionMatched = settled ? selection.side === mentionSettledSide(contract) : null;
+      {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
+        const result = phraseResults[index];
+        const predictionMatched = predictionMatches[index];
         return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <MentionEntryResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
@@ -9908,10 +9916,10 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   }
   if (market.lifecycle === "closed") {
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for result verification.` },
-      { handle: "linewatcher", when: "now", body: `${firstTerm} and ${secondTerm} are being checked against the official call record.` },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Live-confirmed mentions remain visible.` },
+      { handle: "linewatcher", when: "now", body: "The remaining phrases are being checked against the official call record." },
       { handle: "bobcombos", when: "now", body: "A few phrases are still under review." },
-      { handle: "combopapi", when: "now", body: "Entries remain active until the results are confirmed." },
+      { handle: "combopapi", when: "now", body: "Undecided entries remain active until their remaining results are confirmed." },
     ];
   }
   if (market.lifecycle === "resolved") {
