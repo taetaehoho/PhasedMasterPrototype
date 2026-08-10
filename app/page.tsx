@@ -7290,7 +7290,7 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
   const previewContracts = market.contracts.slice(0, 3);
   const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
-    <article className="collectionCard">
+    <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
       <button type="button" className="collectionCard__open" onClick={onOpen} aria-label={`View ${market.title}`}>
         <span className="collectionCard__head"><DetailIdentity market={market} /><span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span></span>
         <span className="collectionCard__copy">
