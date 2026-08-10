@@ -190,6 +190,11 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
   assert.match(docs.entries, /No entries/i);
   assert.match(docs.entries, /(?:overall )?entry result/i);
   assert.match(docs.entries, /(?:individual )?pick result/i);
+  assert.match(docs.entries, /segmented pressed-button (?:control|group)/i);
+  assert.match(docs.entries, /aria-pressed="true"/i);
+  assert.match(docs.entries, /standard Sports[\s\S]{0,120}four visible selections/i);
+  assert.match(docs.entries, /Sports Combo[\s\S]{0,80}Recalculated/i);
+  assert.match(docs.entries, /Crypto multiple-window compositions show six/i);
 });
 
 test("My entries handoff defines the responsive product contract and canonical review route", () => {

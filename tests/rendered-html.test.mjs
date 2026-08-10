@@ -426,6 +426,8 @@ test("component review supports desktop, intermediate responsive, and phone view
   assert.match(page, />Responsive • 768px<\/button>/);
   assert.match(page, /phaseComponentMobileFrame--responsive/);
   assert.match(css, /\.phaseComponentMobileFrame--responsive \{ width: min\(100%, 768px\); height: 900px; \}/);
+  assert.match(css, /\.appShell--componentCatalog \.page \{ padding-top: 0; \}/);
+  assert.match(css, /\.appShell--componentCatalog \.phaseSpecimen \{ margin-top: 20px; \}/);
   assert.match(viewport, /value === "mobile" \|\| value === "responsive"/);
   assert.match(viewport, /return viewport !== "desktop"/);
 });
@@ -682,7 +684,8 @@ test("mobile overlay reviews stage sheets by default", async () => {
   assert.match(statsSpecimen, /useState<"closed" \| "open">\("open"\)/);
   assert.match(browser, /4: \[\{ key: "open", label: "Open" \}, \{ key: "closed", label: "Closed" \}\]/);
   assert.match(browser, /const isBottomSheetReview = componentLabel === "matchup stats overlay" \|\| isSlipReview;/);
-  assert.match(browser, /phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet/);
+  assert.match(browser, /reviewViewport === "responsive" \? " phaseComponentMobileFrame--responsive"/);
+  assert.match(browser, /isBottomSheetReview \? " phaseComponentMobileFrame--bottomSheet"/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
   assert.match(statsSpecimen, /defaultOpen=\{state === "open"\}/);
   assert.match(statsSpecimen, /reviewPreview=\{Boolean\(reviewState\)\}/);
@@ -1412,8 +1415,6 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
-  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
-  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2374,6 +2375,7 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', 'data-panel="ulta-closed"');
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
@@ -2382,6 +2384,15 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
   assert.match(portfolio, /Closed • settlement pending/);
   assert.match(portfolio, /transcript is certified/);
+  assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);
+  assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
+  assert.match(liveCard, /<span class="mk">Potential payout<\/span><span class="mv">\$15\.70<\/span>/);
+  assert.doesNotMatch(liveCard, /<span class="mk">Progress<\/span>/);
+  assert.match(liveCard, /class="optrow"/);
+  assert.equal((liveCard.match(/class="optchip__hit"/g) ?? []).length, 4, "four already-mentioned Yes predictions should carry completed marks");
+  for (const prediction of ["Loyalty members • Yes", "E.l.f. • No", "Same-store sales • Yes", "New store formats • No"]) {
+    assert.match(liveCard, new RegExp(`<span class="optchip">${prediction.replaceAll(".", "\\.")}<\\/span>`), `${prediction} must remain visible without a premature result mark`);
+  }
 });
 
 test("shipping Portfolio includes four Culture card-and-panel fixtures with neutral factual language", async () => {
@@ -2719,6 +2730,22 @@ test("My entries controls cover every requested sports, crypto, and Mention mark
   assert.match(css, /\.entriesCountControl input\[type="range"\][\s\S]{0,240}height:\s*44px/);
   assert.match(css, /\.entriesCountControl__ticks[\s\S]{0,160}repeat\(9,/);
   assert.match(css, /\.entriesCountControl input\[type="range"\]:focus-visible/);
+
+  const resultToggle = sliceTopLevelFunction(page, "EntriesScenarioToggle");
+  assert.match(resultToggle, /role="group"/);
+  assert.match(resultToggle, /aria-labelledby=\{labelId\}/);
+  assert.match(resultToggle, /aria-describedby=\{noteId\}/);
+  assert.match(resultToggle, /<button[^>]*type="button"/);
+  assert.match(resultToggle, /aria-pressed=\{value\.key === item\.key\}/);
+  assert.match(resultToggle, /aria-label=\{item\.label\}/);
+  assert.match(resultToggle, /onClick=\{\(\) => onChange\(item\)\}/);
+  assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 3, "every Entries domain must use the same result toggle");
+  assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result)"/);
+  assert.match(css, /\.entriesScenarioToggle[\s\S]{0,260}repeat\(4,/);
+  assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\][\s\S]{0,120}repeat\(5,/);
+  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"[\s\S]{0,100}repeat\(3,/);
+  assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);
+  assert.match(css, /\.entriesScenarioToggle button:focus-visible/);
 });
 
 test("My entries documentation explains won and lost entries through pick-level results", async () => {

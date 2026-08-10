@@ -88,13 +88,15 @@ Each row contains one semantic link or button with a visible focus treatment and
 The rendered review page uses one URL-backed **Entry scenarios** section at `#entries-scenarios`. It does not render three long Sports, Mentions, and Crypto specimen sections in sequence.
 
 - A tablist contains exactly three tabs: **Sports**, **Mentions**, and **Crypto**. `entriesDomain=sports|mentions|crypto` selects the tab and is preserved in copied links.
-- Exactly one tabpanel is visible and mounted as the review workspace. It contains the active domain's market/composition and result controls, the shared 1–9 count range plus separate **No entries** control, and its `EntriesScenarioPair` desktop/mobile specimen.
+- Exactly one tabpanel is visible and mounted as the review workspace. It contains the active domain's market/composition dropdown, a single-choice segmented result toggle, the shared 1–9 count range plus separate **No entries** control, and its `EntriesScenarioPair` desktop/mobile specimen.
 - Changing domains swaps those controls and the shipping specimen inside the same panel. Sports renders `SportsEntriesPanel`; Mentions renders `MentionEntriesPanel`; Crypto renders the integrated `EntriesList` / `LiveEntryCard` implementation.
 - Each domain retains its existing `entriesSports*`, `entriesMentions*`, or `entriesCrypto*` settings while inactive. Switching tabs never resets another domain's market, result, or count.
 - The shared `entriesViewport` setting remains outside or above the domain-specific panel and applies to whichever domain is active.
 - The page sequence is **01 Entry scenarios** and **02 Market-type coverage**. The shared viewport control sits above the first specimen section. Navigation links and visible section numbers use this demo-first, reference-last order.
 
 The tablist follows the standard accessible tab pattern and has the accessible name **Entry scenario domains**. The tab ids are `entries-domain-tab-sports`, `entries-domain-tab-mentions`, and `entries-domain-tab-crypto`; each exposes `role="tab"`, `aria-selected`, roving keyboard focus, and `aria-controls="entries-scenarios-panel"`. The single visible panel uses `id="entries-scenarios-panel"`, `role="tabpanel"`, and `aria-labelledby` pointing to the selected tab. Arrow keys move between tabs, Enter/Space activate when activation is not automatic, and focus never lands in hidden domain controls. Ordinary tab clicks and Arrow-key changes update the URL and panel in place without moving page scroll; only coverage-matrix navigation performs the documented scroll and selected-tab focus.
+
+The result control is a labelled pressed-state button group presented as a segmented toggle, never a dropdown. A standard Sports market exposes the four visible selections **Live**, **Won**, **Lost**, and **Voided** in one row; Mentions likewise exposes its four valid states. Market-specific exceptions remain reachable without changing semantics: Sports Combo adds **Recalculated**, Crypto single-window compositions show five valid results, and Crypto multiple-window compositions show six. Five- and six-option sets wrap into balanced rows when their container narrows rather than hiding or truncating a state. Each compact segment retains the full descriptive state as its accessible name, the selected segment exposes `aria-pressed="true"`, and the selected state's explanatory note labels the group. Tab and Shift+Tab reach every choice, Enter or Space selects it, and every segment has a visible focus treatment.
 
 ## Sports scenario family
 
@@ -200,11 +202,13 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 
 - Exercise the actual intermediate breakpoint. Do not scale a desktop screenshot and do not force a phone-only bottom sheet.
 - Controls wrap without page-level horizontal overflow. Entry cards may stack with surrounding event content while retaining the same data and status language.
+- Four-result segmented toggles remain a single row when space permits; five- and six-result groups wrap to a balanced three-column grid.
 - Long player names, phrase labels, directions, multipliers, and payout values wrap or truncate according to the shipping renderer without hiding the result.
 
 ### Mobile · 390px
 
 - Sports and Crypto render My entries as a normal tab panel with full-width cards and page/tab scrolling. Mentions renders the same cards in its mobile activity flow.
+- Result toggles reflow to two columns so all choices keep readable labels and usable touch targets without horizontal scrolling.
 - The mobile entry surface is **not** a dialog, drawer, launcher, modal, or bottom sheet; it has no scrim, drag handle, focus trap, or dismiss action.
 - Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions neither invents a tab nor removes the surrounding activity/chat when entries are absent.
 - Entry facts, ordering, lifecycle, stake, multiplier, and return remain identical to desktop. Presentation changes, settlement meaning does not.
@@ -256,6 +260,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Desktop, 768px responsive, and 390px mobile use the shipping renderers and the same deterministic data.
 - Status, multiplier, stake, potential/final return, and pick outcomes reconcile within every card and across viewports.
 - Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
+- The result control is a labelled segmented pressed-button group: the standard Sports and Mention views expose four selections, valid Combo/Crypto exceptions remain available, selected state and keyboard activation are programmatic, and focus is visible at desktop, 768px, and 390px.
 - The rendered scenario matrix, copied URL state, visual baselines, and this written contract are updated together whenever a new entry market or lifecycle state is added.
 - Every coverage-index row selects `entriesDomain` and its exact type/composition, preserves the exact 1–9 count except for `none` → `1` promotion and invalid-state normalization, updates the shareable query plus `#entries-scenarios`, scrolls to the consolidated workspace, and focuses the selected `entries-domain-tab-*` control; Over/Under, Yes/No, and one/multiple-window variants remain separate rows.
 - Sports, Mentions, and Crypto are three accessible tabs controlling one visible tabpanel; only the active domain's controls and desktop/mobile specimen are mounted, while every domain's query-backed settings survive tab switches.

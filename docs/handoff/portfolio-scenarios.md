@@ -40,7 +40,7 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 ### Earnings-call Mentions entries
 
 - Scheduled, live, closed, and resolved.
-- Live entries show mentioned and listening outcomes against the current transcript.
+- Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
 - Resolved entries show mentioned/not-mentioned outcomes and the declared payout.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.

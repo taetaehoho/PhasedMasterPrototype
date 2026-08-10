@@ -8323,7 +8323,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -11133,7 +11133,7 @@ function ScenarioDomainTabs<T extends ScenarioDomainTabOption>({ ariaLabel, opti
 }
 
 type ScenarioDomainOption<Key extends string = string> = { key: Key; label: string; note: string };
-type EntriesDocumentationOption = ScenarioDomainOption;
+type EntriesDocumentationOption = ScenarioDomainOption & { controlLabel?: string };
 
 type EntriesDomainKey = "sports" | "mentions" | "crypto";
 type EntriesDomainOption = EntriesDocumentationOption & { key: EntriesDomainKey };
@@ -11181,11 +11181,11 @@ const ENTRIES_SPORTS_TYPES: EntriesDocumentationOption[] = [
 ];
 
 const ENTRIES_SPORTS_STATES: EntriesDocumentationOption[] = [
-  { key: "live", label: "Live · picks in play", note: "No final entry result. Measurable picks show current value and distance to the line." },
-  { key: "won", label: "Won · all picks hit", note: "Every pick resolves as a hit and the returned payout becomes the primary financial result." },
-  { key: "lost", label: "Lost · pick missed", note: "The missed pick is visible beneath the Lost entry result; the return is zero." },
-  { key: "void", label: "Voided · stake returned", note: "Every affected pick is void and the original stake is returned." },
-  { key: "partial", label: "1 pick voided · recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
+  { key: "live", label: "Live · picks in play", controlLabel: "Live", note: "No final entry result. Measurable picks show current value and distance to the line." },
+  { key: "won", label: "Won · all picks hit", controlLabel: "Won", note: "Every pick resolves as a hit and the returned payout becomes the primary financial result." },
+  { key: "lost", label: "Lost · pick missed", controlLabel: "Lost", note: "The missed pick is visible beneath the Lost entry result; the return is zero." },
+  { key: "void", label: "Voided · stake returned", controlLabel: "Voided", note: "Every affected pick is void and the original stake is returned." },
+  { key: "partial", label: "1 pick voided · recalculated", controlLabel: "Recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
 ];
 
 const ENTRIES_MENTIONS_TYPES: EntriesDocumentationOption[] = [
@@ -11195,10 +11195,10 @@ const ENTRIES_MENTIONS_TYPES: EntriesDocumentationOption[] = [
 ];
 
 const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
-  { key: "live", label: "Live · listening", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
-  { key: "pending", label: "Closed · under review", note: "The call ended, but the transcript has not been certified; no entry is called won or lost." },
-  { key: "won", label: "Won · prediction matched", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
-  { key: "lost", label: "Lost · prediction missed", note: "At least one Yes/No prediction differs from the phrase's factual result." },
+  { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
+  { key: "pending", label: "Closed · under review", controlLabel: "Under review", note: "The call ended, but the transcript has not been certified; no entry is called won or lost." },
+  { key: "won", label: "Won · prediction matched", controlLabel: "Won", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
+  { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one Yes/No prediction differs from the phrase's factual result." },
 ];
 
 const ENTRIES_CRYPTO_TYPES: EntriesDocumentationOption[] = [
@@ -11209,12 +11209,12 @@ const ENTRIES_CRYPTO_TYPES: EntriesDocumentationOption[] = [
 ];
 
 const ENTRIES_CRYPTO_STATES: EntriesDocumentationOption[] = [
-  { key: "in-play", label: "In play · live/upcoming", note: "The active window carries a live indicator and later windows remain upcoming." },
-  { key: "settling", label: "Settling · price verification", note: "Closed directions are frozen while the reference close is verified." },
-  { key: "won", label: "Won · all directions correct", note: "Every resolved window is correct and the card promotes the final payout." },
-  { key: "lost", label: "Lost · direction wrong", note: "At least one resolved direction is wrong; the affected window and asset chip identify why." },
-  { key: "early-loss", label: "Lost early · later windows continue", note: "A wrong resolved direction decides the entry while later windows remain visible for the record." },
-  { key: "data-gap", label: "Data gap · result unknown", note: "Exceptional provider state. The row remains unresolved and is never relabelled Won or Lost." },
+  { key: "in-play", label: "In play · live/upcoming", controlLabel: "In play", note: "The active window carries a live indicator and later windows remain upcoming." },
+  { key: "settling", label: "Settling · price verification", controlLabel: "Settling", note: "Closed directions are frozen while the reference close is verified." },
+  { key: "won", label: "Won · all directions correct", controlLabel: "Won", note: "Every resolved window is correct and the card promotes the final payout." },
+  { key: "lost", label: "Lost · direction wrong", controlLabel: "Lost", note: "At least one resolved direction is wrong; the affected window and asset chip identify why." },
+  { key: "early-loss", label: "Lost early · later windows continue", controlLabel: "Lost early", note: "A wrong resolved direction decides the entry while later windows remain visible for the record." },
+  { key: "data-gap", label: "Data gap · result unknown", controlLabel: "Data gap", note: "Exceptional provider state. The row remains unresolved and is never relabelled Won or Lost." },
 ];
 
 const ENTRIES_COVERAGE_MATRIX = [
@@ -11236,6 +11236,18 @@ const ENTRIES_COVERAGE_MATRIX = [
 
 function EntriesScenarioSelect({ label, options, value, onChange }: { label: string; options: EntriesDocumentationOption[]; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
   return <label className="entriesScenarioControl"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+}
+
+function EntriesScenarioToggle({ id, label, options, value, onChange }: { id: string; label: string; options: EntriesDocumentationOption[]; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
+  const labelId = `${id}-label`;
+  const noteId = `${id}-note`;
+  return <div className="entriesScenarioControl entriesScenarioToggleControl">
+    <span id={labelId}>{label}</span>
+    <div className="entriesScenarioToggle" role="group" aria-labelledby={labelId} aria-describedby={noteId} data-option-count={options.length}>
+      {options.map((item) => <button key={item.key} type="button" aria-label={item.label} aria-pressed={value.key === item.key} title={item.label} onClick={() => onChange(item)}>{item.controlLabel ?? item.label}</button>)}
+    </div>
+    <small id={noteId}>{value.note}</small>
+  </div>;
 }
 
 function EntriesCountControl({ id, value, onChange }: { id: string; value: EntriesDocumentationOption; onChange: (next: EntriesDocumentationOption) => void }) {
@@ -11477,9 +11489,9 @@ function SharedEntriesScenarioDocumentation() {
       <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
       <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
         <div className="entriesScenarioDomainIntro"><strong>{domain.label} entries</strong><p>{domain.note}</p></div>
-        {domain.key === "sports" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioSelect label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></>
-          : domain.key === "mentions" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioSelect label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></>
-            : <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioSelect label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /></>}
+        {domain.key === "sports" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={setSportsType} /><EntriesScenarioToggle id="entries-sports-result" label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></div><EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} state={shownSportsState.key} count={sportsCount.key} mobile />} /></>
+          : domain.key === "mentions" ? <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Mention type" options={ENTRIES_MENTIONS_TYPES} value={mentionsType} onChange={setMentionsType} /><EntriesScenarioToggle id="entries-mentions-result" label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" mobileLabel="Mobile activity flow" renderDesktop={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen type={mentionsType.key} state={mentionsState.key} count={mentionsCount.key} mobile />} /></>
+            : <><div className="entriesScenarioControls"><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></div><EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /></>}
       </div>
     </section>
     <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Market-type coverage</h2><p>Select any row to activate its domain and exact market in the shared scenario panel. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
@@ -13735,11 +13747,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         )}
         {isFramedComponentReview(reviewViewport) ? (
           <div
-            className={reviewViewport === "responsive"
-              ? "phaseComponentMobileFrame phaseComponentMobileFrame--responsive"
-              : isBottomSheetReview
-                ? "phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet"
-                : "phaseComponentMobileFrame"}
+            className={`phaseComponentMobileFrame${reviewViewport === "responsive" ? " phaseComponentMobileFrame--responsive" : ""}${isBottomSheetReview ? " phaseComponentMobileFrame--bottomSheet" : ""}`}
             id={`phase-${phase}-component-panel`}
             role="tabpanel"
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}

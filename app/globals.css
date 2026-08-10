@@ -5233,7 +5233,7 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioExamples { padding: 28px; display: grid; gap: 24px; }
 .slipScenarioExamples > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .slipScenarioExamples > header > div { max-width: 760px; }
-.slipScenarioExamples > header span { color: var(--color-text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.slipScenarioExamples > header span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .slipScenarioExamples > header h3 { margin: 4px 0 0; font-family: var(--font-brand); font-size: 24px; line-height: 30px; }
 .slipScenarioExamples > header p { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .slipScenarioExamples > header > button { width: 36px; height: 36px; flex: none; padding: 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); cursor: pointer; }
@@ -5243,9 +5243,9 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioExampleCard { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipScenarioExampleCard > header { padding: 16px 18px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--color-border-default); }
 .slipScenarioExampleCard > header > div { display: grid; gap: 2px; }
-.slipScenarioExampleCard > header span { color: var(--color-text-tertiary); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.slipScenarioExampleCard > header span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .slipScenarioExampleCard > header strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
-.slipScenarioExampleCard > header small { max-width: 112px; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 11px; font-weight: 600; line-height: 16px; text-align: right; }
+.slipScenarioExampleCard > header small { max-width: 112px; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; text-align: right; }
 .slipScenarioExampleCard__renderer { min-width: 0; padding: 16px; }
 .slipScenarioFocusedRenderer { min-width: 0; margin: 0; }
 .slipScenarioFocusedRenderer.phaseActualComponent { padding: 0; background: transparent; }
@@ -5255,11 +5255,11 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioFocusedRenderer.slipScenarioMobileStage { min-height: 560px; }
 .slipScenarioSharedCard { min-height: 310px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
 .slipScenarioSharedCard > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.slipScenarioSharedCard > header span { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 11px; font-weight: 600; }
-.slipScenarioSharedCard__selection { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-block: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 13px; }
+.slipScenarioSharedCard > header span { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
+.slipScenarioSharedCard__selection { padding: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-block: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 14px; }
 .slipScenarioSharedCard__selection strong { color: var(--color-text-primary); }
 .slipScenarioSharedCard__message { padding: 14px; display: grid; gap: 5px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.slipScenarioSharedCard__message span { color: var(--color-text-secondary); font-size: 13px; line-height: 19px; }
+.slipScenarioSharedCard__message span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .slipScenarioSharedCard > button { min-height: 44px; margin-top: auto; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
 .slipScenarioSharedCard > button:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .slipScenarioVariants { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 390px); gap: 32px; align-items: start; }
@@ -5358,7 +5358,7 @@ h1, h2, h3, p { margin: 0; }
 .cryptoSlipDoc__bonus > button[aria-checked="true"] i { transform: translateX(16px); }
 .cryptoSlipDoc__submitGroup { display: grid; gap: 8px; }
 .cryptoSlipDoc__submitGroup > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
-.cryptoSlipDoc__submit { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 15px; font-weight: 600; }
+.cryptoSlipDoc__submit { min-height: 44px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 16px; font-weight: 600; }
 .cryptoSlipDoc__submit:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .cryptoSlipDoc__receipt { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cryptoSlipDoc__receipt button { min-height: 40px; padding: 0 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: transparent; color: var(--color-text-primary); font-weight: 600; }
@@ -5515,6 +5515,47 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioControl select:focus-visible {
   outline: 2px solid var(--color-border-focus, var(--color-text-primary));
   outline-offset: 2px;
+}
+.entriesScenarioToggleControl { container-type: inline-size; }
+.entriesScenarioToggle {
+  min-width: 0;
+  padding: var(--tab-track-inset);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tab-track-gap);
+  border: var(--tab-track-border);
+  border-radius: var(--tab-track-radius);
+  background: var(--color-surface-canvas);
+}
+.entriesScenarioToggle[data-option-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.entriesScenarioToggle[data-option-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.entriesScenarioToggle button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--tab-track-radius);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
+}
+.entriesScenarioToggle button:hover { color: var(--color-text-primary); }
+.entriesScenarioToggle button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
+.entriesScenarioToggle button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; }
+@container (max-width: 460px) {
+  .entriesScenarioToggle[data-option-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .entriesScenarioToggle[data-option-count="5"] > button { grid-column: span 2; }
+  .entriesScenarioToggle[data-option-count="5"] > button:nth-last-child(-n + 2) { grid-column: span 3; }
+  .entriesScenarioToggle[data-option-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .entriesScenarioControl small {
   color: var(--color-text-tertiary);
@@ -5784,9 +5825,9 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
 }
 .walletFundingSpecimen__controls label > small,
-.walletFundingSpecimen__controls aside p { color: var(--color-text-secondary); font-size: 13px; line-height: 19px; }
+.walletFundingSpecimen__controls aside p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .walletFundingSpecimen__controls aside { padding-top: 16px; border-top: 1px solid var(--color-border-default); }
-.walletFundingSpecimen__controls aside strong { font-size: 13px; }
+.walletFundingSpecimen__controls aside strong { font-size: 14px; }
 .walletFundingSpecimen__controls aside p { margin: 5px 0 0; }
 .walletFundingCard {
   width: 100%;
@@ -5803,7 +5844,7 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingCard--busy > :not(.walletFundingCard__primary) { pointer-events: none; opacity: .48; }
 .walletFundingCard__head { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .walletFundingCard__head > strong { font-size: 18px; line-height: 24px; }
-.walletFundingCard__head > button { min-height: 36px; padding: 0 4px; background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; }
+.walletFundingCard__head > button { min-height: 36px; padding: 0 4px; background: transparent; color: var(--color-text-secondary); font-size: 14px; cursor: pointer; }
 .walletFundingCard__selection { min-width: 0; padding: 2px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; border-bottom: 1px solid var(--color-border-default); }
 .walletFundingCard__selection > span { min-width: 0; display: grid; gap: 3px; }
 .walletFundingCard__selection > span strong { overflow: hidden; font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
@@ -5830,18 +5871,18 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingCard__pickNudge .libraryIcon { width: 17px; height: 17px; }
 .walletFundingCard__pickNudge { min-height: 44px; background: var(--color-surface-raised); }
 .walletFundingCard__totals { padding-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid var(--color-border-default); }
-.walletFundingCard__totals > strong { font-size: 17px; }
+.walletFundingCard__totals > strong { font-size: 18px; }
 .walletFundingCard__totals > span { font-size: 14px; text-align: right; }
 .walletFundingCard__stake { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; }
 .walletFundingCard__stake > div { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.walletFundingCard__stake button { min-width: 0; min-height: 46px; padding: 0 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.walletFundingCard__stake button { min-width: 0; min-height: 46px; padding: 0 6px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .walletFundingCard__stake label { min-width: 0; min-height: 46px; padding: 0 12px; display: flex; align-items: center; gap: 4px; border: 1px solid var(--color-border-default); border-radius: var(--radius-12); color: var(--color-text-secondary); }
 .walletFundingCard__stake input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 14px; }
 .walletFundingCard__bonus { position: relative; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .walletFundingCard__bonus > span { min-width: 0; display: flex; align-items: center; gap: 9px; }
 .walletFundingCard__bonus img { width: 18px; height: 18px; flex: none; }
-.walletFundingCard__bonus > span > span { min-width: 0; display: grid; gap: 1px; font-size: 13px; font-weight: 600; }
-.walletFundingCard__bonus small { color: var(--color-text-secondary); font-size: 11px; font-weight: 500; }
+.walletFundingCard__bonus > span > span { min-width: 0; display: grid; gap: 1px; font-size: 14px; font-weight: 600; }
+.walletFundingCard__bonus small { color: var(--color-text-secondary); font-size: 12px; font-weight: 500; }
 .walletFundingCard__info { width: 24px; height: 24px; flex: none; padding: 0; border: 1px solid var(--color-border-default); border-radius: 50%; background: transparent; color: var(--color-text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
 .walletFundingCard__creditInfo {
   position: absolute;
@@ -5858,15 +5899,15 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 12px 32px rgb(0 0 0 / .28);
 }
 .walletFundingCard__creditInfo strong { font-size: 12px; }
-.walletFundingCard__creditInfo span { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
+.walletFundingCard__creditInfo span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .walletFundingCard__funding { padding: 12px; display: grid; gap: 8px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.walletFundingCard__funding > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.walletFundingCard__funding > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .walletFundingCard__funding > div span { color: var(--color-text-secondary); }
-.walletFundingCard__funding > small { padding-top: 8px; border-top: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
+.walletFundingCard__funding > small { padding-top: 8px; border-top: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .walletFundingCard__notice { padding: 12px; display: grid; gap: 3px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
 .walletFundingCard__notice[data-tone="warning"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
 .walletFundingCard__notice[data-tone="error"] { background: color-mix(in srgb, var(--color-error-content) 12%, var(--color-surface-raised)); color: var(--color-error-content); }
-.walletFundingCard__notice strong { font-size: 13px; }
+.walletFundingCard__notice strong { font-size: 14px; }
 .walletFundingCard__notice span { font-size: 12px; line-height: 17px; }
 .walletFundingCard__primary,
 .walletFundingReceipt__done {
@@ -5879,7 +5920,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-pill);
   background: var(--color-action-primary-bg);
   color: var(--color-action-primary-text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -5895,8 +5936,8 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingReceipt dl > div { min-width: 0; padding: 12px; display: grid; gap: 3px; border-right: 1px solid var(--color-border-default); border-bottom: 1px solid var(--color-border-default); }
 .walletFundingReceipt dl > div:nth-child(2n) { border-right: 0; }
 .walletFundingReceipt dl > div:nth-last-child(-n + 2) { border-bottom: 0; }
-.walletFundingReceipt dt { color: var(--color-text-secondary); font-size: 11px; }
-.walletFundingReceipt dd { margin: 0; overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.walletFundingReceipt dt { color: var(--color-text-secondary); font-size: 12px; }
+.walletFundingReceipt dd { margin: 0; overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .walletFundingReceipt__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .walletFundingReceipt__actions button { min-height: 40px; padding: 0 8px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 12px; font-weight: 600; cursor: pointer; }
 @media (max-width: 900px) {
@@ -6189,8 +6230,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseComponentMobileFrame { width: min(100%, 390px); height: 844px; margin: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-canvas); box-shadow: 0 18px 40px rgb(0 0 0 / .18); }
 .phaseComponentMobileFrame--responsive { width: min(100%, 768px); height: 900px; }
 /* Bottom sheets stay anchored to the device edge. Their review stage is
-   deliberately shorter than a full phone so the open sheet is in view when a
-   reviewer arrives, rather than being hidden below a blank 844px viewport. */
+   deliberately shorter than the full mobile or responsive frame so the open
+   sheet is in view when a reviewer arrives, rather than being hidden below a
+   large blank viewport. This modifier follows the width modifier and therefore
+   owns height when both apply. */
 .phaseComponentMobileFrame--bottomSheet { height: 520px; }
 .phaseComponentMobileFrame iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--color-surface-canvas); }
 /* Mobile documentation needs the same component-state controls as desktop, but
@@ -6227,9 +6270,12 @@ h1, h2, h3, p { margin: 0; }
    its actual mobile edge treatment inside it instead of flattening it into a
    catalog-only card width. */
 .appShell--componentReviewEmbed .phaseActualComponent--page { overflow: visible; }
-/* Catalog subpages hide the product nav, so the page top padding no longer
-   needs to clear it. */
-.appShell--componentCatalog .page { padding-top: 48px; }
+/* Catalog subpages hide the product nav, so the page does not need product-nav
+   clearance. Keep one compact margin on the specimen itself; stacking the old
+   48px page inset with its 44px default margin pushed review frames below the
+   initial viewport. */
+.appShell--componentCatalog .page { padding-top: 0; }
+.appShell--componentCatalog .phaseSpecimen { margin-top: 20px; }
 .phaseComponentPanel { min-width: 0; }
 /* The panel is keyed on the active tab, so switching unmounts one list and
    mounts the other in the same frame. Starting the new one at zero opacity and
