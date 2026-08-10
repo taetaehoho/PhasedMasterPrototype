@@ -2859,6 +2859,16 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
+test("live Crypto entry dots center against their window labels", async () => {
+  const card = await readFile(new URL("../app/crypto/full/components/LiveEntryCard.jsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/crypto/full/components/LiveEntryCard.module.css", import.meta.url), "utf8");
+
+  assert.match(card, /isLive && <span className=\{styles\.liveDot\}/);
+  assert.match(css, /\.winLabel \{[\s\S]{0,160}display: inline-flex;[\s\S]{0,80}align-items: center;[\s\S]{0,80}gap: 6px;/);
+  assert.match(css, /\.liveDot \{[\s\S]{0,120}display: block;[\s\S]{0,100}flex: none;/);
+  assert.doesNotMatch(css, /\.liveDot \{[\s\S]{0,180}vertical-align:/);
+});
+
 test("My entries Culture scenarios use the shipping general-market entry contract", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const culture = sliceTopLevelFunction(page, "CultureEntriesScenarioSpecimen");
