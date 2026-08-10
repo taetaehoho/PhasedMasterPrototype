@@ -23,7 +23,7 @@
 - Normalize color, typography, spacing, radius, surface, divider, icon, focus, and motion tokens; establish Steradian and Inter roles.
 - Establish responsive container, sticky-header, gutter, navigation, and footer contracts while preserving Contests as the default route.
 - Implement shared buttons, tabs, segmented controls, pills, directional links, toggles, accordions, focus/locked/error states, and reduced-motion behavior.
-- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Culture/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto/Culture while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests while preserving the shared viewport and each family's scenario query. Their coverage matrices remain last. My entries audits market/composition, entry and pick results, a separate No entries state and unbounded positive entry counts, desktop rails, Sports/Crypto mobile tabs, and the Mention/Culture mobile event flow; it is not a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./entries-scenarios.md).
+- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Culture/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto/Culture while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests while preserving the shared viewport and each family's scenario query. Cross-market slip conflicts reuse the shipping slip and its standard remove-one behavior; they do not create a separate-slip flow or CTA. Their coverage matrices remain last. My entries audits market/composition, entry and pick results, a separate No entries state and unbounded positive entry counts, desktop rails, Sports/Crypto mobile tabs, and the Mention/Culture mobile event flow; it is not a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./entries-scenarios.md).
 - Keep the main foundation inventory limited to system-level primitives. Do not preview product components, Home, Search, future routes, Search-result rows, or Deposit Match there.
 
 ### Phase 1 — Contest lobby UI refresh (denser UI)
@@ -61,7 +61,7 @@ from the lobby.
   subject, and a grid of tickers reads as a calendar where a grid of stock photos does not.
 - No earnings-call schedule block, and no schedule demo control. Superseded 2026-08-06; the
   original requirement was a three-state fixture for a busy day, Nebius Q2 2026 on Aug 12 at
-  8:00 AM ET, and a day with no scheduled calls.
+  8am ET, and a day with no scheduled calls.
 - Include subject, event context, terms, timing, related markets, settlement rules, and winner
   content. Earnings markets resolve to the company's investor relations, not Longshot.
 - Extend the shared slip and Portfolio with earnings outcomes and active/live/resolved
@@ -109,7 +109,7 @@ from the lobby.
 ### Phase 6 — NFL market launch • September 9, 2026
 
 - Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 9.
-- Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12:00, 3:05, 3:25 and 7:20, Monday night) rather than a single time.
+- Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12pm, 3:05pm, 3:25pm, and 7:20pm, Monday night) rather than a single time.
 - Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
 - Extend the existing Crypto slip to NFL singles and combos, including cannot-combine, price-unavailable, price-changed, suspended/locked, and repricing states.
