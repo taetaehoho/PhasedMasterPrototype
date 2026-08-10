@@ -2,7 +2,7 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-Sports, Mentions, Crypto, and Contest scenarios render the shipping Portfolio document rather than redrawn catalogue stand-ins. Culture is an explicit reuse specimen while its standalone Portfolio baseline remains externally owned. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
+Every family renders through the shipping `public/portfolio/index.html` card and detail implementation rather than a redrawn catalogue stand-in. Culture uses documentation-only fixture data inside that same renderer, carrying the declared Mentions-derived evidence contract into Culture-specific language and identity. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
 
 The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
@@ -21,9 +21,21 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 
 ## Scenario families
 
+Lifecycle completeness is judged by applicability, not by forcing every Sports result onto every domain. `N/A` below is an intentional product rule: the catalogue must state it rather than fabricate a card, status, financial result, or recovery path that the domain cannot produce.
+
+| Family | Before / in play | Awaiting result | Terminal result | Exception or explicit N/A |
+| --- | --- | --- | --- | --- |
+| Sports single | Pregame → Live | Final · settlement pending | Won · Lost · Push | Void/refund · corrected · event operations |
+| Sports combo | Pregame → Live, 2–9 picks | Final · settlement pending | Won · Lost | One pick pushed/voided → reprice; stat corrected; all picks void → refund |
+| Mentions | Scheduled → Live | Closed · settlement pending | Won · Lost | Invalidated/refunded; Push N/A |
+| Crypto · BTC entry | Live | Settling | Won · Lost | Scheduled, Push, and entry-level Void are N/A |
+| Crypto · Multi entry | Live | Settling | Won · Lost | Scheduled, Push, and entry-level Void are N/A |
+| Culture | Scheduled → Live | Closed · settlement pending | Won · Lost | Invalidated/refunded; Push N/A |
+| Contest | Scheduled → Live | Final · results pending | Won · Out of the money | Canceled/refunded; Push and Void N/A |
+
 ### Sports single entries
 
-- Pregame/scheduled, live, won, lost, push, and void.
+- Pregame, live, final awaiting settlement, won, lost, push, void/refund, and corrected results.
 - Moneyline, spread, total, and player prop examples.
 - NFL is the base contract; NBA and NHL specimens verify league-specific labels and data without forking the Portfolio shell.
 - Operational event cases: delayed, suspended, rescheduled, postponed, canceled, no contest, forfeit, final awaiting settlement, and stat correction.
@@ -32,41 +44,49 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 
 ### Sports combo entries
 
-- Live combos from two through nine picks.
+- Pregame, live combos from two through nine picks, and final awaiting settlement.
 - Won and lost resolution.
-- `1 pick voided`, with the remaining multiplier and payout recalculated.
-- Fully voided/refunded combos.
+- `One pick pushed` and `1 pick voided`, with the affected pick removed and the remaining multiplier and payout recalculated.
+- Stat-corrected combos explain which official result changed and how the return was recalculated.
+- Fully voided combos are Refunded.
+- Shared event operations propagate at pick level: delayed, suspended, rescheduled, postponed, and final-awaiting-settlement conditions keep affected picks pending and the combo Active; canceled or no-contest events void the affected picks; remaining valid picks reprice the combo; no valid picks refund the entry; and forfeits follow each affected market's explicit settlement rule.
 - Picks retain their own progress and outcomes inside one entry detail; the summary card reports the combo-level lifecycle.
 
 ### Earnings-call Mentions entries
 
-- Scheduled, live, closed, and resolved.
+- Scheduled, live, closed/settlement pending, resolved Won, resolved Lost, and invalidated/refunded.
 - Live entries show mentioned and listening outcomes against the current transcript.
 - Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
-- Resolved entries show mentioned/not-mentioned outcomes and the declared payout.
+- Resolved entries keep `Mentioned` / `Not mentioned` as phrase facts while the entry summary reports Won or Lost.
+- Invalidation voids every affected phrase, returns the full amount, and never substitutes `Not mentioned` for a missing official result.
+- Push is N/A because a Yes/No phrase prediction cannot land exactly on a numeric line.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.
 
 ### Crypto entries
 
-- The catalogue includes only states verified by the Portfolio source: BTC entry Live, Won, and Lost; Multi entry Live and Won.
+- BTC and Multi entries each cover Live, Settling, Won, and Lost.
 - A BTC entry owns eight five-minute windows. The live card shows the current window, Up/Down direction, countdown, price movement, and sparkline. Detail preserves completed-window sparklines, the expanded live sparkline, and upcoming Pending rows.
 - Resulted BTC details show the open-to-close price, delta, static sparkline, and hit/miss result for every window. They do not invent one overall history graph.
 - A Multi entry owns two timed windows, each containing the complete BTC + ETH + SOL direction set. The card shows the current window's direction chips.
-- Multi detail uses the source three-line co-movement graph, legend, and window boundaries. Live paths reveal left to right; the Won detail renders the complete settled paths.
-- Settling, Voided, and Multi Lost are not described as source-backed Portfolio states until an authoritative fixture defines their card, graph, and settlement behavior.
+- Multi detail uses the three-line co-movement graph, legend, and window boundaries. Live paths reveal left to right; Settling freezes the completed plot while verification is pending; Won and Lost render complete settled paths.
+- Scheduled is N/A: the Portfolio entry contract begins after a timed-window submission is in play. Push is N/A because Up/Down has no tie-at-the-line outcome. Entry-level Void is N/A in this contract; do not fabricate a void/refund specimen from a price or data-recovery condition.
 - Crypto uses the same desktop sidepanel and mobile bottom-sheet shells as every other Portfolio entry; its graph and window grouping are content, not a separate navigation model.
 
 ### Culture entries
 
-- One explicit Culture fixture proves the Phase 11 reuse contract from discovery through live tracking and resolved Portfolio detail.
-- Live Culture entries use the Mentions-derived listening/mentioned treatment with Culture event identity and outcome copy.
-- Resolved Culture entries show the declared outcome, payout, and evidence label without inheriting earnings-call transcript language when no transcript exists.
-- Culture uses Scheduled → Live → Closed → Resolved when the source event has a certification interval. Operational unavailability remains a provider state, not a lifecycle tab.
+- Culture covers Scheduled, Live, Closed/settlement pending, Won, Lost, and invalidated/refunded through the shipping Portfolio renderer.
+- Its documentation-only fixtures reuse the Mentions-derived evidence model with Culture event identity and copy; they do not introduce a second React card or detail implementation.
+- Live entries use `Mentioned` and `Monitoring`. Closed entries use `Under review` while official event evidence is certified.
+- Resolved entries show `Mentioned` / `Not mentioned` evidence and the declared Won or Lost result without earnings-call or transcript language.
+- Invalidation voids every phrase and returns the full amount. Push is N/A for the same reason it is N/A in Mentions.
 
 ### Contest entries
 
-- Scheduled, live, and resolved contests.
+- Scheduled, live, final/results pending, won, out-of-the-money, and canceled/refunded contests.
 - One-entry and multiple-entry variants.
+- Results-pending cards preserve provisional score and placement without claiming a prize. Won and out-of-the-money are the two competitive terminal outcomes.
+- Cancellation returns the entry fee and omits score and placement; it is never presented as a competitive loss.
+- Push and Void are N/A as Contest placement outcomes. Cancellation/refund is the domain-specific exception.
 - The selected entry remains stable when the viewport changes or the detail is reopened.
 - Contest cards stay contest-owned; they do not inherit sports-market payout or pick-progress rules that do not apply.
 
@@ -93,8 +113,9 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Desktop and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
-- Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
-- Crypto documentation uses only the verified BTC Live/Won/Lost and Multi Live/Won fixtures. Culture follows its source event lifecycle while reusing the Mention-derived card/detail foundation.
+- Mention lifecycles use Scheduled → Live → Closed → Won/Lost, with Invalidated/Refunded as a terminal exception. Culture uses the same shape with event-specific evidence language.
+- Contest lifecycles use Scheduled → Live → Final/results pending → Won/Out of the money, with Canceled/Refunded as a terminal exception.
+- Crypto BTC and Multi entries use Live → Settling → Won/Lost. Scheduled, Push, and entry-level Void remain explicitly N/A.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
 ## Review controls and URL contract
@@ -104,8 +125,8 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - `portfolioViewport=desktop|mobile` changes both the card and detail presentation.
 - `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
-- `portfolioCrypto=<scenario-key>` selects a verified BTC or Multi entry fixture.
-- `portfolioCulture=<scenario-key>` selects the explicit Culture live or resolved fixture.
+- `portfolioCrypto=<scenario-key>` selects a BTC or Multi Live, Settling, Won, or Lost fixture.
+- `portfolioCulture=<scenario-key>` selects a Culture Scheduled, Live, Closed, Won, Lost, or Refunded fixture.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
 - Review links preserve the selected domain, shared viewport, and every family selector so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 - Selecting a Coverage row updates `portfolioDomain` plus that row's family parameter, preserves the shared viewport and all unrelated family parameters, and keeps `#portfolio-scenarios` as the destination.
@@ -119,11 +140,11 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop details are sidepanels; mobile details are bottom sheets.
-- Sports, Mentions, Crypto, and Contest cards and details share the shipping Portfolio renderer and data source; Culture is clearly identified as a reuse specimen.
-- Mention documentation covers all four call lifecycles without sports-only suspension states.
-- Crypto documents BTC Live/Won/Lost and Multi Live/Won exactly as verified by the Portfolio source, including live and resulted graph behavior.
-- Culture demonstrates at least one live and one resolved entry using the shared Portfolio renderer.
-- Contest documentation covers both one-entry and multiple-entry behavior.
-- Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
+- Sports, Mentions, Crypto, Culture, and Contest cards and details share the shipping Portfolio renderer; documentation-only fixtures are excluded from the normal Portfolio feed.
+- Sports singles cover Pregame, Live, settlement pending, Won, Lost, Push, Void/Refunded, corrected, and applicable event operations. Sports combos cover Pregame, 2–9-pick Live, settlement pending, Won, Lost, pushed/voided-pick repricing, corrected, and full refund.
+- Mentions cover Scheduled, Live, Closed/pending, Won, Lost, and Invalidated/Refunded without sports-only suspension or Push states.
+- Crypto BTC and Multi entries each cover Live, Settling, Won, and Lost, including per-window sparklines or live/completed graph behavior. Scheduled, Push, and entry-level Void are visibly documented as N/A rather than rendered.
+- Culture covers Scheduled, Live, Closed/pending, Won, Lost, and Invalidated/Refunded through the shipping renderer without earnings-call language.
+- Contests cover Scheduled, Live, results pending, Won, Out of the money, and Canceled/Refunded for one or multiple entries; Push and Void remain N/A.
 - Responsive behavior is section 02 and the coverage matrix is section 03 and remains last.
 - Each Coverage row opens its matching scenario in the shared workspace, exposes pressed state for the active family, and returns keyboard focus to the selected domain tab after navigation.

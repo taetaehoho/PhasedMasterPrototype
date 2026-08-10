@@ -5415,6 +5415,12 @@ h1, h2, h3, p { margin: 0; }
 .portfolioBehaviorGrid article:last-child { border-right: 0; }
 .portfolioBehaviorGrid strong { font-size: 16px; }
 .portfolioBehaviorGrid p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.portfolioCoverageBlock { display: grid; gap: 12px; }
+.portfolioCoverageBlock > header { max-width: 860px; }
+.portfolioCoverageBlock > header h3 { margin: 0; font-size: 18px; line-height: 24px; }
+.portfolioCoverageBlock > header p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.portfolioLifecycleMatrix { min-width: 920px; }
+.portfolioLifecycleMatrix tbody td:first-child { color: var(--color-text-secondary); font-size: 14px; font-weight: 400; text-transform: none; }
 
 /* Shared My entries documentation. The scenario shell is intentionally
    separate from the entry renderers: the cards below are the production
@@ -5622,33 +5628,6 @@ h1, h2, h3, p { margin: 0; }
 .entriesVocabularyGrid dt { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
 .entriesVocabularyGrid dd { margin: 0; color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .entriesVocabularyGrid p { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-
-/* Culture remains an explicit reuse specimen while its standalone Portfolio
-   baseline is externally owned. Source-backed families render in the iframe. */
-.portfolioLifecycleAudit { min-width: 0; padding: 20px; display: grid; gap: 18px; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.portfolioLifecycleAudit--detail { min-height: 360px; align-content: start; }
-.portfolioLifecycleAudit--sheet { min-height: 560px; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; }
-.portfolioLifecycleAudit > .sheetHandle { display: block; margin: 0 auto 4px; }
-.portfolioLifecycleAudit > header { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.portfolioLifecycleAudit__icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; color: var(--color-text-primary); font-size: 20px; font-weight: 800; }
-.portfolioLifecycleAudit__icon--culture { background: #8e6ff7; }
-.portfolioLifecycleAudit > header > div { min-width: 0; display: grid; gap: 2px; }
-.portfolioLifecycleAudit > header strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.portfolioLifecycleAudit > header small { color: var(--color-text-secondary); font-size: 12px; }
-.portfolioLifecycleAudit > header b { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); font-size: 12px; }
-.portfolioLifecycleAudit > header b[data-state="won"] { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.portfolioLifecycleAudit > header b[data-state="lost"] { background: color-mix(in srgb, var(--color-error-content) 18%, var(--color-surface-raised)); color: var(--color-error-content); }
-.portfolioLifecycleAudit > header b[data-state="settling"],
-.portfolioLifecycleAudit > header b[data-state="voided"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
-.portfolioLifecycleAudit__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.portfolioLifecycleAudit__metrics > span { min-width: 0; display: grid; gap: 2px; }
-.portfolioLifecycleAudit__metrics strong { font-size: 16px; }
-.portfolioLifecycleAudit__metrics small { color: var(--color-text-secondary); font-size: 12px; }
-.portfolioLifecycleAudit__rows { display: grid; border-top: 1px solid var(--color-border-default); }
-.portfolioLifecycleAudit__rows > div { min-width: 0; padding: 13px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
-.portfolioLifecycleAudit__rows span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.portfolioLifecycleAudit__rows strong { flex: 0 0 auto; font-size: 12px; }
-.portfolioLifecycleAudit > p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 
 /* Master slip policy, recovery, eligibility, and accessibility specimens. */
 .crossVerticalSpecimen,
@@ -5937,7 +5916,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
   .entriesScenarioPane > header { min-height: 0; }
   .entriesVocabularyGrid article { padding: 18px; }
-  .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crossVerticalSpecimen__slip,
   .crossVerticalSpecimen__attempt,
   .slipRecoveryCard,

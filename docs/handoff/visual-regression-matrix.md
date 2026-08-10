@@ -63,11 +63,12 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 - Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
-- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
-- Mentions: Scheduled, Live, Closed, and Resolved.
-- Crypto source fixtures: BTC Live/Won/Lost and Multi Live/Won, including active and settled graph behavior.
-- Culture live and resolved.
-- Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
+- Sports single: Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and representative event operations.
+- Sports combo: Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, one pushed pick repriced, one voided pick repriced, corrected, and fully voided/refunded.
+- Mentions: Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded; Push is documented as `N/A`.
+- Crypto BTC and Multi: Live, Settling, Won, and Lost, including BTC window sparklines and Multi live/frozen/completed graph behavior. Scheduled, Push, and entry-level Void are documented as `N/A`, not rendered.
+- Culture: Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded through the shipping Portfolio renderer; Push is documented as `N/A`.
+- Contest one-entry and multiple-entry: Scheduled, Live, Final/results pending, Won, Out of the money, and Canceled/Refunded. Push and Void are documented as `N/A`.
 - Desktop card plus sidepanel, responsive card/detail, and mobile card plus bottom sheet.
 
 ### Scoreboards and live surfaces

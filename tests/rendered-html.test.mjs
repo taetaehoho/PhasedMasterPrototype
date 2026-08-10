@@ -40,6 +40,29 @@ function sliceTopLevelFunction(source, name) {
   return source.slice(startIndex, nextFunctionIndex > startIndex ? nextFunctionIndex : source.length);
 }
 
+function portfolioCardSource(source, key) {
+  const panelHook = source.indexOf(`data-panel="${key}"`);
+  const specimenHook = source.indexOf(`data-specimen="${key}"`);
+  const hook = panelHook >= 0 ? panelHook : specimenHook;
+  assert.ok(hook >= 0, `Missing Portfolio card source hook: ${key}`);
+  const start = source.lastIndexOf('<div class="card ', hook);
+  const end = source.indexOf('\n    <div class="card ', hook + 1);
+  assert.ok(start >= 0, `Missing Portfolio card start: ${key}`);
+  return source.slice(start, end > start ? end : source.length);
+}
+
+function portfolioTemplateSource(source, key) {
+  const quotedMarker = `'${key}':{`;
+  const bareMarker = `\n  ${key}:{`;
+  const quotedStart = source.indexOf(quotedMarker);
+  const bareStart = source.indexOf(bareMarker);
+  const start = quotedStart >= 0 ? quotedStart : (bareStart >= 0 ? bareStart + 3 : -1);
+  assert.ok(start >= 0, `Missing Portfolio detail template: ${key}`);
+  const next = source.slice(start + 1).match(/\n  (?:'[^']+'|[A-Za-z_$][\w$]*):\{/);
+  const end = next ? start + 1 + next.index : source.length;
+  return source.slice(start, end > start ? end : source.length);
+}
+
 test("Mention slip specimen uses a phrase outcome, not a count threshold", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2040,7 +2063,10 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const pair = sliceBetween(page, "function PortfolioAuditPair", "type PortfolioDomainKey");
+  const catalogue = sliceBetween(page, "type PortfolioAuditOption", "type PortfolioCoverageKey");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
@@ -2052,10 +2078,15 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
   assert.match(documentation, /id="portfolio-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`portfolio-domain-tab-\$\{domain\.key\}`\}/);
   assert.doesNotMatch(documentation, /id="portfolio-(?:sports|mentions|crypto|culture|contests)"/);
-  assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioCultureAuditSpecimen option=\{option\}/);
-  assert.doesNotMatch(page, /PortfolioLifecycleAuditSpecimen/);
+  assert.match(pair, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
+  assert.match(pair, /<PortfolioSpecimenFrame specimen=\{`panel:\$\{option\.specimen\}`\}/);
+  assert.doesNotMatch(pair, /culture|auditKind|PortfolioCultureAuditSpecimen|PortfolioLifecycleAuditSpecimen|portfolioLifecycleAudit/i);
+  assert.doesNotMatch(catalogue, /auditKind|lifecycle\?: "active" \| "won"/);
+  assert.doesNotMatch(page, /PortfolioCultureAuditSpecimen|PortfolioLifecycleAuditSpecimen|portfolioLifecycleAudit/);
+  assert.doesNotMatch(css, /\.portfolioLifecycleAudit/);
   assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
-  assert.match(page, /auditKind: "culture"/);
+  assert.match(page, /key: "culture-scheduled", specimen: "culture-scheduled"/);
+  assert.match(page, /key: "culture-resolved", specimen: "culture-won"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
 });
@@ -2067,10 +2098,10 @@ test("every Portfolio coverage row maps to its matching scenario demo", async ()
   for (const [key, domain, parameter, fallback] of [
     ["sports-single", "sports", "portfolioSports", "nfl-single-pregame"],
     ["sports-operations", "sports", "portfolioSports", "nfl-delayed"],
-    ["sports-combo", "sports", "portfolioSports", "nfl-combo-live"],
+    ["sports-combo", "sports", "portfolioSports", "nfl-combo-pregame"],
     ["mentions", "mentions", "portfolioMentions", "mentions-scheduled"],
     ["crypto", "crypto", "portfolioCrypto", "crypto-btc-live"],
-    ["culture", "culture", "portfolioCulture", "culture-live"],
+    ["culture", "culture", "portfolioCulture", "culture-scheduled"],
     ["contest", "contests", "portfolioContests", "contest-scheduled-one"],
   ]) {
     assert.match(matrix, new RegExp(`key: "${key}"[^\\n]+domain: "${domain}"[^\\n]+param: "${parameter}"[^\\n]+fallback: "${fallback}"`));
@@ -2109,7 +2140,7 @@ test("Portfolio coverage navigation updates URL state, scrolls, and focuses the 
   assert.doesNotMatch(documentation, /slipAuditSummary--five/);
 });
 
-test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
+test("the portfolio audit covers every applicable lifecycle and responsive detail surface", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const audit = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "function SharedPortfolioScenarioDocumentation");
 
@@ -2131,46 +2162,168 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "NFL · Canceled",
     "NBA single · Total",
     "NHL single · Puck line",
+    "NFL combo · Pregame · 4 picks",
     "NFL combo · Live · 2 picks",
     "NFL combo · Live · 9 picks",
+    "NFL combo · Final, settlement pending",
     "NFL combo · Won",
     "NFL combo · Lost",
+    "NFL combo · One pick pushed",
     "NFL combo · One pick voided",
+    "NFL combo · Stat corrected",
     "NFL combo · Fully voided",
     "Mentions · Scheduled",
     "Mentions · Live",
     "Mentions · Closed, settlement pending",
-    "Mentions · Resolved",
+    "Mentions · Resolved · Won",
+    "Mentions · Resolved · Lost",
+    "Mentions · Invalidated · Refunded",
     "Crypto · BTC entry · Live",
-    "Crypto · Multi entry · Live",
+    "Crypto · BTC entry · Settling",
     "Crypto · BTC entry · Won",
     "Crypto · BTC entry · Lost",
+    "Crypto · Multi entry · Live",
+    "Crypto · Multi entry · Settling",
     "Crypto · Multi entry · Won",
+    "Crypto · Multi entry · Lost",
     "Contest · Scheduled · 1 entry",
     "Contest · Scheduled · Multiple entries",
     "Contest · Live · 1 entry",
     "Contest · Live · Multiple entries",
-    "Contest · Resolved · 1 entry",
-    "Contest · Resolved · Multiple entries",
+    "Contest · Final, results pending",
+    "Contest · Resolved · Won · 1 entry",
+    "Contest · Resolved · Out of the money · Multiple entries",
+    "Contest · Resolved · Out of the money",
+    "Contest · Canceled · Refunded",
+    "Culture · Scheduled",
     "Culture · Live",
-    "Culture · Resolved",
+    "Culture · Closed, settlement pending",
+    "Culture · Resolved · Won",
+    "Culture · Resolved · Lost",
+    "Culture · Invalidated · Refunded",
   ]) assert.match(audit, new RegExp(`label: "${scenario.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`));
+
+  for (const [key, specimen] of [
+    ["nfl-combo-pregame", "sgp-phi-sf-pre"],
+    ["nfl-combo-settlement", "sgp-phi-sf-settlement-pending"],
+    ["nfl-combo-push", "sgp-buf-kc-push-recalc"],
+    ["nfl-combo-correction", "sgp-phi-sf-correction"],
+    ["mentions-resolved-lost", "ulta-lost"],
+    ["mentions-refunded", "ulta-refunded"],
+    ["contest-settlement", "roster-nba-settlement-pending"],
+    ["contest-resolved-out-of-money", "contest"],
+    ["contest-refunded", "roster-nfl-refunded"],
+    ["culture-scheduled", "culture-scheduled"],
+    ["culture-live", "culture-live"],
+    ["culture-closed", "culture-closed"],
+    ["culture-resolved", "culture-won"],
+    ["culture-resolved-lost", "culture-lost"],
+    ["culture-refunded", "culture-refunded"],
+  ]) assert.match(audit, new RegExp(`key: "${key}", specimen: "${specimen}"`));
 
   const crypto = sliceBetween(audit, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
   for (const [key, specimen] of [
     ["crypto-btc-live", "btc"],
-    ["crypto-multi-live", "multi-parlay"],
+    ["crypto-btc-settling", "btc-settling"],
     ["crypto-btc-won", "won"],
     ["crypto-btc-lost", "lost"],
+    ["crypto-multi-live", "multi-parlay"],
+    ["crypto-multi-settling", "multi-parlay-settling"],
     ["crypto-multi-won", "multi-parlay-won"],
+    ["crypto-multi-lost", "multi-parlay-lost"],
   ]) assert.match(crypto, new RegExp(`key: "${key}", specimen: "${specimen}"`));
-  assert.doesNotMatch(crypto, /auditKind|settling|voided|crypto-multi-lost/);
+  assert.doesNotMatch(crypto, /auditKind|crypto-(?:btc|multi)-(?:scheduled|push|void)/);
 
   assert.match(audit, /Desktop sidepanel/);
   assert.match(audit, /Mobile bottom sheet/);
   assert.match(audit, /Entry summary/);
   assert.match(audit, /Full entry details/);
-  assert.match(audit, /multiple submissions are entries within its detail/);
+  assert.match(audit, /one Portfolio object/);
+});
+
+test("the Portfolio lifecycle matrix names non-applicable states instead of inventing demos", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const matrix = sliceBetween(page, "const PORTFOLIO_LIFECYCLE_MATRIX", "const PORTFOLIO_SPORTS_OPERATION_KEYS");
+  const visibleCoverage = sliceBetween(page, "const PORTFOLIO_SCENARIO_AUDIT", "const PORTFOLIO_LIFECYCLE_MATRIX");
+  const domainOptions = sliceBetween(page, "const PORTFOLIO_DOMAIN_OPTIONS", "function SharedPortfolioScenarioDocumentation");
+  const mentions = sliceBetween(page, "const PORTFOLIO_AUDIT_MENTIONS", "const PORTFOLIO_AUDIT_CONTESTS");
+  const crypto = sliceBetween(page, "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE");
+  const culture = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "type PortfolioCoverageKey");
+  const contests = sliceBetween(page, "const PORTFOLIO_AUDIT_CONTESTS", "const PORTFOLIO_AUDIT_CRYPTO");
+
+  assert.match(matrix, /family: "Mentions"[^\n]+exceptions: "Invalidated\/refunded · Push N\/A"/);
+  assert.match(matrix, /family: "Crypto · BTC"[^\n]+pre: "N\/A · entry begins in play"[^\n]+pending: "Settling"[^\n]+exceptions: "Push\/Void N\/A"/);
+  assert.match(matrix, /family: "Crypto · Multi"[^\n]+pre: "N\/A · entry begins in play"[^\n]+pending: "Settling"[^\n]+exceptions: "Push\/Void N\/A"/);
+  assert.match(matrix, /family: "Culture"[^\n]+exceptions: "Invalidated\/refunded · Push N\/A"/);
+  assert.match(matrix, /family: "Contest"[^\n]+settled: "Won · Out of the money"[^\n]+exceptions: "Canceled\/refunded · Push\/Void N\/A"/);
+  assert.match(visibleCoverage, /family: "Mentions"[^\n]+Push is not applicable/);
+  assert.match(visibleCoverage, /family: "Crypto"[^\n]+pre, push, and void are N\/A/);
+  assert.match(visibleCoverage, /family: "Culture"[^\n]+Push is N\/A/);
+  assert.match(visibleCoverage, /family: "Contest"[^\n]+Push and Void are not placement outcomes/);
+  assert.match(domainOptions, /key: "crypto"[^\n]+Entry-level Scheduled, Push, and Void are explicitly N\/A/);
+
+  assert.doesNotMatch(mentions, /key: "mentions-[^"]*push/);
+  assert.doesNotMatch(crypto, /key: "crypto-(?:btc|multi)-(?:scheduled|pregame|push|void)"/);
+  assert.doesNotMatch(culture, /key: "culture-push"/);
+  assert.doesNotMatch(contests, /key: "contest-(?:push|void)"/);
+
+  for (const key of [
+    "crypto-btc-scheduled",
+    "crypto-btc-pregame",
+    "crypto-btc-push",
+    "crypto-btc-void",
+    "crypto-multi-scheduled",
+    "crypto-multi-pregame",
+    "crypto-multi-push",
+    "crypto-multi-void",
+    "culture-push",
+    "contest-push",
+    "contest-void",
+    "mentions-push",
+  ]) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.doesNotMatch(portfolio, new RegExp(`data-(?:panel|specimen)="${escaped}"`), `${key} must not have a fabricated Portfolio card`);
+    assert.doesNotMatch(portfolio, new RegExp(`(?:'${escaped}'|${escaped}):\\{`), `${key} must not have a fabricated Portfolio detail template`);
+  }
+});
+
+test("every Portfolio audit option uses a real source card and matching detail template", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const families = [
+    ["Sports", "const PORTFOLIO_AUDIT_SPORTS", "const PORTFOLIO_AUDIT_MENTIONS", 27],
+    ["Mentions", "const PORTFOLIO_AUDIT_MENTIONS", "const PORTFOLIO_AUDIT_CONTESTS", 6],
+    ["Contests", "const PORTFOLIO_AUDIT_CONTESTS", "const PORTFOLIO_AUDIT_CRYPTO", 9],
+    ["Crypto", "const PORTFOLIO_AUDIT_CRYPTO", "const PORTFOLIO_AUDIT_CULTURE", 8],
+    ["Culture", "const PORTFOLIO_AUDIT_CULTURE", "type PortfolioCoverageKey", 6],
+  ];
+  const options = [];
+
+  for (const [family, start, end, expectedCount] of families) {
+    const source = sliceBetween(page, start, end);
+    const extracted = [...source.matchAll(/\{\s*key:\s*"([^"]+)"\s*,\s*specimen:\s*"([^"]+)"/g)]
+      .map(([, key, specimen]) => ({ key, specimen }));
+    assert.equal((source.match(/\bkey:/g) ?? []).length, expectedCount, `${family} must declare exactly ${expectedCount} scenario keys`);
+    assert.equal((source.match(/\bspecimen:/g) ?? []).length, expectedCount, `${family} must declare exactly ${expectedCount} specimen mappings`);
+    assert.equal(extracted.length, expectedCount, `${family} option extraction must cover every declared key/specimen pair`);
+    options.push(...extracted);
+  }
+
+  assert.equal(options.length, 56, "the complete lifecycle catalogue must contain all 56 applicable scenarios");
+  for (const { key, specimen } of options) {
+    const card = portfolioCardSource(portfolio, specimen);
+    portfolioTemplateSource(portfolio, specimen);
+    const escaped = specimen.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(
+      portfolio,
+      new RegExp(`data-(?:panel|specimen)="${escaped}"`),
+      `${key} must resolve to a source Portfolio card`,
+    );
+    const opensMatchingTemplate = new RegExp(`openPanel\\((?:'|")${escaped}(?:'|")\\)`).test(card);
+    const opensOwnDataPanel = /openPanel\(this\.closest\((?:'|")\.card(?:'|")\)\.dataset\.panel\)/.test(card);
+    assert.ok(opensMatchingTemplate || opensOwnDataPanel, `${key} card Details must open its matching ${specimen} template`);
+  }
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
@@ -2195,6 +2348,32 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.doesNotMatch(livePanel, /state:'live'/, "ungraded Mention rows use a static pending marker, not a live spinner");
 });
 
+test("Mentions terminal fixtures distinguish factual loss from evidence invalidation", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const lostCard = portfolioCardSource(portfolio, "ulta-lost");
+  const lostPanel = portfolioTemplateSource(portfolio, "ulta-lost");
+  const refundedCard = portfolioCardSource(portfolio, "ulta-refunded");
+  const refundedPanel = portfolioTemplateSource(portfolio, "ulta-refunded");
+
+  assert.match(lostCard, /data-doc-only/);
+  assert.match(lostCard, /Lost/);
+  assert.doesNotMatch(lostCard, /Refund|Returned/);
+  assert.match(lostPanel, /kind:'resolved'/);
+  assert.match(lostPanel, /state:'miss'/);
+  assert.match(lostPanel, /result:'Mentioned'|result:'Not mentioned'/);
+  assert.doesNotMatch(lostPanel, /result:'Said'|result:'Not said'/);
+
+  assert.match(refundedCard, /data-doc-only/);
+  assert.match(refundedCard, /Invalidated|Refunded/);
+  assert.match(refundedCard, /Returned/);
+  assert.doesNotMatch(refundedCard, />Lost<|>Won</);
+  assert.match(refundedPanel, /kind:'resolved'/);
+  assert.match(refundedPanel, /state:'void'/);
+  assert.match(refundedPanel, /official evidence|certif/i);
+  assert.match(refundedPanel, /Returned/);
+  assert.doesNotMatch(refundedPanel, /result:'Not mentioned'/, "missing official evidence must void predictions, not grade them No");
+});
+
 test("sports combo cards retain chips and short live fixtures retain a live pick", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const liveCombo = sliceBetween(portfolio, 'data-panel="sgp-kc-buf"', "<!-- Sports game winner");
@@ -2208,6 +2387,82 @@ test("sports combo cards retain chips and short live fixtures retain a live pick
   assert.match(resize, /collapseChips\(\)/);
 });
 
+test("sports combo lifecycle fixtures preserve pending, push-reprice, and correction semantics", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const pregameCard = portfolioCardSource(portfolio, "sgp-phi-sf-pre");
+  const pregamePanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-pre");
+  const pendingCard = portfolioCardSource(portfolio, "sgp-phi-sf-settlement-pending");
+  const pendingPanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-settlement-pending");
+  const pushCard = portfolioCardSource(portfolio, "sgp-buf-kc-push-recalc");
+  const pushPanel = portfolioTemplateSource(portfolio, "sgp-buf-kc-push-recalc");
+  const correctionCard = portfolioCardSource(portfolio, "sgp-phi-sf-correction");
+  const correctionPanel = portfolioTemplateSource(portfolio, "sgp-phi-sf-correction");
+  const voidRepriceCard = portfolioCardSource(portfolio, "sgp-recalc");
+  const voidRepricePanel = portfolioTemplateSource(portfolio, "sgp-recalc");
+  const fullVoidCard = portfolioCardSource(portfolio, "sgp-kelce-void");
+  const fullVoidPanel = portfolioTemplateSource(portfolio, "sgp-kelce-void");
+  const plState = sliceBetween(portfolio, "const plState=", "const plDir=");
+
+  assert.equal((pregameCard.match(/class="optchip"/g) ?? []).length, 4);
+  assert.equal((pregamePanel.match(/state:'pending'/g) ?? []).length, 4);
+  assert.doesNotMatch(pregameCard + pregamePanel, /livedot|state:'live'/);
+
+  assert.match(pendingCard, /data-doc-only/);
+  assert.match(pendingCard, /Final[^<]*Settlement pending/);
+  assert.match(pendingCard, />Active</);
+  assert.equal((pendingCard.match(/class="optchip"/g) ?? []).length, 4);
+  assert.doesNotMatch(pendingCard, /livedot|>Live<|In play|>Won<|>Returned</);
+  assert.match(pendingPanel, /kind:'active'/);
+  assert.match(pendingPanel, /Settlement pending/);
+  assert.match(pendingPanel, /remains Active|remain Active/i);
+  assert.equal((pendingPanel.match(/state:'pending'/g) ?? []).length, 4);
+  assert.doesNotMatch(pendingPanel, /state:'(?:done|miss|live)'/);
+
+  assert.match(pushCard, /data-doc-only/);
+  assert.match(pushCard, /1 pick pushed[^<]*Recalculated/);
+  assert.match(pushCard, />2 \/ 2</);
+  assert.match(pushCard, /3\.1x/);
+  assert.match(pushCard, />\$10</);
+  assert.match(pushCard, />\$31</);
+  assert.doesNotMatch(pushCard, /class="tag push"/, "a winning repriced combo must not be labelled as an overall Push");
+  assert.match(pushPanel, /state:'push'/);
+  assert.match(pushPanel, /6\.8x[^']*3\.1x|6\.8x[\s\S]*3\.1x/);
+  assert.match(pushPanel, /pushed[^']*removed|removed[^']*pushed/i);
+  assert.match(plState, /st==='push'/);
+  assert.match(portfolio, /\.pl-state\.void\s*,\s*\.pl-state\.push|\.pl-state\.void,\.pl-state\.push/);
+  assert.match(portfolio, /SETTLED_LAST[^\n]+push:2/);
+
+  assert.match(correctionCard, /data-doc-only/);
+  assert.match(correctionCard, /Stat corrected[^<]*Recalculated/);
+  assert.match(correctionCard, />3 \/ 4</);
+  assert.match(correctionCard, />12\.6x</);
+  assert.match(correctionCard, />\$10</);
+  assert.match(correctionPanel, /kind:'resolved'/);
+  assert.match(correctionPanel, /state:'miss'[^\n]+224 official yards/);
+  assert.match(correctionPanel, /225[^']*224/);
+  assert.match(correctionPanel, /Won to Lost/);
+
+  assert.match(voidRepriceCard, />2 \/ 2</);
+  assert.match(voidRepriceCard, />3\.1x</);
+  assert.match(voidRepriceCard, />\$10</);
+  assert.match(voidRepriceCard, />\$31</);
+  assert.match(voidRepriceCard, />Won</);
+  assert.match(voidRepricePanel, /state:'void'/);
+  assert.match(voidRepricePanel, /\['2 \/ 2','Picks'\]/);
+  assert.match(voidRepricePanel, /\['3\.1x','Multiplier'\]/);
+  assert.match(voidRepricePanel, /\['\$10','Amount'\]/);
+  assert.match(voidRepricePanel, /\['\$31','Won'/);
+
+  assert.equal((fullVoidPanel.match(/state:'void'/g) ?? []).length, 2);
+  assert.match(fullVoidCard, />\$25</);
+  assert.match(fullVoidCard, />Returned</);
+  assert.doesNotMatch(fullVoidCard, />Won</);
+  assert.match(fullVoidPanel, /\['\$25','Amount'\]/);
+  assert.match(fullVoidPanel, /\['\$25','Returned'\]/);
+  assert.match(fullVoidPanel, /nothing left to price/i);
+  assert.doesNotMatch(fullVoidPanel, /\['\$[^']+','Won'/);
+});
+
 test("Crypto Portfolio documentation uses source cards, sparklines, and live or settled graphs", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
@@ -2218,14 +2473,119 @@ test("Crypto Portfolio documentation uses source cards, sparklines, and live or 
   assert.match(portfolio, /data-specimen="btc"/);
   assert.match(portfolio, /data-specimen="won"/);
   assert.match(portfolio, /data-specimen="lost"/);
+  assert.match(portfolio, /data-specimen="btc-settling"|data-panel="btc-settling"/);
   assert.match(portfolio, /data-panel="multi-parlay"/);
+  assert.match(portfolio, /data-panel="multi-parlay-settling"/);
   assert.match(portfolio, /data-panel="multi-parlay-won"/);
+  assert.match(portfolio, /data-panel="multi-parlay-lost"/);
   assert.match(portfolio, /'multi-parlay':\{[\s\S]*?chart:\{ multi:true \}/);
+  assert.match(portfolio, /'multi-parlay-settling':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
   assert.match(portfolio, /'multi-parlay-won':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
+  assert.match(portfolio, /'multi-parlay-lost':\{[\s\S]*?chart:\{ multi:true, settled:true \}/);
   assert.match(portfolio, /class="pl-live-spark"/);
   assert.match(portfolio, /const sparkUp='<svg class="pl-spark"/);
   assert.match(portfolio, /<svg class="pv-chart-svg multi\$\{t\.chart\.settled\?' settled':''\}" viewBox="0 0 434 210" preserveAspectRatio="xMidYMid meet"/);
   for (const color of ["#FFAC00", "#00C5FF", "#C248FF"]) assert.match(portfolio, new RegExp(color));
+});
+
+test("Crypto settling freezes completed market evidence without grading the entry early", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const btcCard = portfolioCardSource(portfolio, "btc-settling");
+  const btcPanel = portfolioTemplateSource(portfolio, "btc-settling");
+  const multiCard = portfolioCardSource(portfolio, "multi-parlay-settling");
+  const multiPanel = portfolioTemplateSource(portfolio, "multi-parlay-settling");
+  const multiLostCard = portfolioCardSource(portfolio, "multi-parlay-lost");
+  const multiLost = portfolioTemplateSource(portfolio, "multi-parlay-lost");
+
+  assert.match(btcCard, /data-doc-only/);
+  assert.match(multiCard, /data-doc-only/);
+  assert.match(multiLostCard, /data-doc-only/);
+  for (const source of [btcCard, btcPanel, multiCard, multiPanel]) {
+    assert.match(source, /Settling|verification pending|verification/i);
+    assert.doesNotMatch(source, /livedot|state:'live'|js-cd|>Won<|>Lost<|>Returned</);
+  }
+  assert.match(btcPanel, /kind:'active'/);
+  assert.match(btcPanel, /state:'done'/);
+  assert.match(btcPanel, /state:'settling'/);
+  assert.match(btcPanel, /final closing price|closing price|verification/i);
+  assert.match(multiPanel, /kind:'active'/);
+  assert.match(multiPanel, /chart:\{ multi:true, settled:true \}/);
+  assert.match(multiPanel, /state:'done'/);
+  assert.match(multiPanel, /state:'settling'/);
+  assert.match(portfolio, /st==='settling'\?`<span class="pl-state settling" aria-label="Settling">/);
+  assert.match(portfolio, /\.pl-state\.settling\{[^}]*border:2px solid/);
+  assert.match(multiLost, /kind:'resolved'/);
+  assert.match(multiLostCard, /Lost/);
+  assert.match(multiLost, /Lost/);
+  assert.match(multiLost, /chart:\{ multi:true, settled:true \}/);
+  assert.match(multiLost, /state:'miss'|wrong:/);
+  assert.doesNotMatch(multiLost, /\['\$[^']+','Won'/);
+  assert.doesNotMatch(multiLostCard + multiLost, /Returned/);
+});
+
+test("Culture lifecycle options are source-backed and never inherit earnings-call copy", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const keys = ["culture-scheduled", "culture-live", "culture-closed", "culture-won", "culture-lost", "culture-refunded"];
+  const fixtures = keys.map((key) => ({
+    key,
+    card: portfolioCardSource(portfolio, key),
+    panel: portfolioTemplateSource(portfolio, key),
+  }));
+  const byKey = Object.fromEntries(fixtures.map((fixture) => [fixture.key, fixture]));
+  const allCultureSource = fixtures.map(({ card, panel }) => card + panel).join("\n");
+
+  for (const { key, card } of fixtures) assert.match(card, /data-doc-only/, `${key} must not be injected into the ordinary Portfolio feed`);
+  assert.match(byKey["culture-scheduled"].panel, /kind:'active'[\s\S]*state:'pending'/);
+  assert.match(byKey["culture-live"].panel, /kind:'active'/);
+  assert.match(byKey["culture-closed"].panel, /kind:'active'/);
+  assert.match(byKey["culture-closed"].panel, /Closed[^']*settlement pending|settlement pending/i);
+  assert.doesNotMatch(byKey["culture-closed"].panel, /state:'live'/);
+  assert.match(byKey["culture-won"].panel, /kind:'resolved'/);
+  assert.match(byKey["culture-won"].panel, /Won/);
+  assert.match(byKey["culture-lost"].panel, /kind:'resolved'[\s\S]*state:'miss'/);
+  assert.match(byKey["culture-refunded"].panel, /kind:'resolved'[\s\S]*state:'void'/);
+  assert.match(byKey["culture-refunded"].panel, /Returned/);
+  assert.doesNotMatch(byKey["culture-refunded"].panel, /result:'Not mentioned'/);
+  assert.doesNotMatch(allCultureSource, /earnings|earnings-call|transcript|call ended/i);
+});
+
+test("Contest lifecycle separates provisional results, placement loss, and cancellation refund", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const pendingCard = portfolioCardSource(portfolio, "roster-nba-settlement-pending");
+  const pendingPanel = portfolioTemplateSource(portfolio, "roster-nba-settlement-pending");
+  const wonPanel = portfolioTemplateSource(portfolio, "roster-nba-res-1");
+  const multiOutCard = portfolioCardSource(portfolio, "roster-nba-res-2");
+  const multiOutPanel = portfolioTemplateSource(portfolio, "roster-nba-res-2");
+  const outPanel = portfolioTemplateSource(portfolio, "contest");
+  const refundedCard = portfolioCardSource(portfolio, "roster-nfl-refunded");
+  const refundedPanel = portfolioTemplateSource(portfolio, "roster-nfl-refunded");
+
+  assert.match(pendingCard, /data-doc-only/);
+  assert.match(pendingCard, /Final[^<]*results pending|Results pending/i);
+  assert.doesNotMatch(pendingCard, /livedot|>Live<|>Won<|<span class="mk">Prize<\/span><span class="mv">\$/);
+  assert.match(pendingPanel, /kind:'active'/);
+  assert.match(pendingPanel, /results pending|certif|provisional/i);
+  assert.match(pendingPanel, /state:'settling'/);
+  assert.doesNotMatch(pendingPanel, /state:'live'/);
+  assert.doesNotMatch(pendingPanel, /\['\$[^']+','Won'/);
+
+  assert.match(wonPanel, /kind:'resolved'[\s\S]*Won/);
+  assert.match(multiOutCard, /Out of the money/);
+  assert.match(multiOutPanel, /kind:'resolved'[\s\S]*entryTabs:/);
+  assert.match(multiOutPanel, /Out of the money/);
+  assert.doesNotMatch(multiOutPanel, /\['\$[^']+','Won'/);
+  assert.doesNotMatch(multiOutCard + multiOutPanel, /Returned|Prize/);
+  assert.match(outPanel, /kind:'resolved'[\s\S]*Out of the money/);
+  assert.doesNotMatch(outPanel, /\['\$[^']+','Won'/);
+
+  assert.match(refundedCard, /data-doc-only/);
+  assert.match(refundedCard, /Canceled[^<]*Refunded|Refunded/i);
+  assert.match(refundedCard, /Returned/);
+  assert.doesNotMatch(refundedCard, /Score|Position|>Lost<|>Won</);
+  assert.match(refundedPanel, /kind:'resolved'/);
+  assert.match(refundedPanel, /Canceled|Refunded/);
+  assert.match(refundedPanel, /Returned/);
+  assert.doesNotMatch(refundedPanel, /Score|Position|state:'miss'/);
 });
 
 test("resolved Mentions portfolio results use factual Mentioned vocabulary", async () => {
@@ -2252,6 +2612,7 @@ test("portfolio fixtures include an ordinary settled sports single loss", async 
 
 test("the portfolio handoff documents the desktop and mobile behavior contract", async () => {
   const handoff = await readFile(new URL("../docs/handoff/portfolio-scenarios.md", import.meta.url), "utf8");
+  const sportsCombo = sliceBetween(handoff, "### Sports combo entries", "### Earnings-call Mentions entries");
 
   assert.match(handoff, /## Sports single entries/);
   assert.match(handoff, /## Sports combo entries/);
@@ -2261,6 +2622,16 @@ test("the portfolio handoff documents the desktop and mobile behavior contract",
   assert.match(handoff, /## Contest entries/);
   assert.match(handoff, /## Desktop behavior/);
   assert.match(handoff, /## Mobile behavior/);
+  assert.match(handoff, /pregame[\s\S]*settlement pending[\s\S]*(?:push|pushed)[\s\S]*stat correct/i);
+  assert.match(handoff, /Mentions[\s\S]*won[\s\S]*lost[\s\S]*invalidated[\s\S]*refund/i);
+  assert.match(handoff, /Crypto[\s\S]*settling[\s\S]*Multi[\s\S]*lost/i);
+  assert.match(handoff, /Culture[\s\S]*Scheduled[\s\S]*Closed[\s\S]*Won[\s\S]*Lost[\s\S]*refund/i);
+  assert.match(handoff, /Contest[\s\S]*results pending[\s\S]*out of the money[\s\S]*cancel[^\n]*refund/i);
+  assert.match(sportsCombo, /delayed[^\n]*suspended[^\n]*rescheduled[^\n]*postponed[^\n]*final-awaiting-settlement[^\n]*picks pending[^\n]*combo Active/i);
+  assert.match(sportsCombo, /canceled[^\n]*no-contest[^\n]*void[^\n]*affected picks/i);
+  assert.match(sportsCombo, /remaining valid picks[^\n]*(?:reprice|recalculated)|reprice[^\n]*remaining valid picks/i);
+  assert.match(sportsCombo, /no valid picks[^\n]*refund|refund[^\n]*no valid picks/i);
+  assert.match(sportsCombo, /forfeit[^\n]*market[^\n]*(?:rule|settlement)/i);
 });
 
 test("the shared slip audit covers composition, recovery, submission, and responsive behavior", async () => {

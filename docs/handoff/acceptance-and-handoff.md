@@ -80,7 +80,7 @@ broadcasts move to Phase 11.
 - Earnings calls use concrete company, quarter, timing, and word/phrase copy, and resolve to the company's investor relations.
 - Phase 3 catalogues only the multi-term earnings-call shape. Standalone single-term and count-threshold cards are excluded until the wider Mention taxonomy launches in Phase 11.
 - Phase 3 Components includes the shipping embedded live transcript audio panel. It starts muted, exposes elapsed call time and mute/unmute behavior, animates its waveform only while audible, and replaces the pre-live odds chart for a live call.
-- Phase 3 Components includes the shipping Portfolio entry card and detail presentation in scheduled and resolved states. The detail is a desktop sidepanel and a mobile bottom sheet, both rendered by the Portfolio implementation rather than a documentation replica.
+- Phase 3 Components includes the shipping Portfolio entry card and detail presentation in Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded states; Push is `N/A`. The detail is a desktop sidepanel and a mobile bottom sheet, both rendered by the Portfolio implementation rather than a documentation replica.
 - Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 3; the remaining mention markets stay absent before Phase 11.
 - Scheduled, live, closed, and resolved call states are reviewable in the earnings header. `Suspended` is not an earnings-call lifecycle; feed or pricing failures appear as temporary unavailability in outcome and slip coverage. The actionable draft slip exists only while the call is Scheduled. Switching to Live, Closed, or Resolved clears any stale draft, closes an open mobile slip sheet, locks outcome controls, and replaces the desktop slip rail with submitted entries and call-specific chat. Resolved states settle those entries using declared fixtures rather than displayed odds. A drafted, unsubmitted selection never appears as an entry.
 - The Phase 3 outcome-row specimen covers both live variants (`Not mentioned yet`, `Mentioned`) and both resolved results (`Not mentioned`, `Mentioned`). Mentioned live terms resolve their sparkline to 100%; resolved variants use the declared fixture to select the actual phrase result. Phrase rows and entry legs never say `Won` / `Lost`; those labels are reserved for the entry-level settlement and payout summary.
@@ -93,7 +93,7 @@ broadcasts move to Phase 11.
 - The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
 - Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
 - Cannot combine, price unavailable, price changed, suspended/locked, and repricing states preserve context and enforce the correct submission gate.
-- NFL Portfolio rows/details ship in this phase and cover active, live, resolved-win, resolved-loss, void/refund, suspended, rescheduled/carry-over, settlement-pending, stat-correction, forfeit, and partial/error states as applicable.
+- NFL Portfolio rows/details ship in this phase. Singles cover Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and applicable event operations; combos cover Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, pushed/voided-pick repricing, corrected, and full refund.
 - The demo can switch between Markets and Portfolio without changing phase.
 - Price changes cannot submit until acknowledged; repricing cannot double-submit.
 - Pregame, live, final, delayed, suspended, rescheduled, settlement-pending, stat-correction, no-contest, forfeit, postponed, and canceled headers are demonstrated with matching market/slip and Portfolio consequences.
@@ -179,7 +179,7 @@ broadcasts move to Phase 11.
 - Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
 - NHL omits obvious indoor-weather language; outdoor weather formatting has no bullet before its icon.
 - Event-page combos remain hidden for initial launch.
-- NHL Portfolio coverage ships with the league launch and uses the shared active/live/resolved presentation established in Phase 3.
+- NHL Portfolio coverage ships with the league launch and uses the shared lifecycle-aware presentation plus the applicable Sports single/combo contract.
 
 ### Following profiles and community picks (social) — Phase 9
 
@@ -205,6 +205,7 @@ broadcasts move to Phase 11.
 
 - Topic discovery, detail routes, yes/no and multi-outcome selections, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
 - Event, person, location, topic, and timing copy is concrete rather than generic.
+- Culture Portfolio fixtures cover Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded through the shipping Portfolio renderer; Push is `N/A` and no custom documentation renderer is accepted.
 - Novel/Culture remains absent from filters, footer, Portfolio, winners, and detail routing before Phase 11.
 
 ### Markets and topics — Phases 3, 4, 8, 10, and 11
@@ -235,10 +236,14 @@ broadcasts move to Phase 11.
 
 ### Portfolio inclusion — Phases 3, 4, 8, 10, and 11
 
-- Existing Crypto rows and lifecycle behavior pass regression unchanged.
-- Every launched selection taxonomy can render active, live, resolved-win, resolved-loss, void, suspended, and error/partial states as applicable before its launch phase is accepted.
+- Existing Crypto visual anatomy and financial behavior pass regression while the declared BTC and Multi lifecycle coverage remains complete.
+- Every launched selection taxonomy renders its complete applicable lifecycle before its launch phase is accepted. Unsupported states are visibly documented as `N/A`; acceptance never depends on a fabricated card, status, financial result, or recovery path.
 - Numerical props show current progress against target; details use “Combo,” never “SGP.”
-- The shared `section=portfolio` audit covers sports singles and combos, Mentions, Culture, source-verified Crypto BTC Live/Won/Lost and Multi Live/Won entries, and contests with one/multiple entries. Its `#portfolio-scenarios` workspace contains exactly five accessible tabs and one visible panel; `portfolioDomain=sports|mentions|crypto|culture|contests` restores the active family, and changing tabs preserves the shared viewport plus every family's existing scenario query value without scrolling. Five repeated domain sections fail acceptance, and Coverage remains the final section. Crypto preserves the real sparklines, direction chips, and live/resulted graph anatomy without inventing Settling, Voided, or Multi Lost specimens; Culture demonstrates live and resolved tracking through the clearly identified reused Mention contract.
+- Sports singles cover Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and applicable event operations. Sports combos cover Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, pushed/voided-pick repricing, corrected, and full refund.
+- Mentions and Culture each cover Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded; Push is `N/A`. Culture uses the shipping Portfolio renderer with Culture-specific identity and evidence language, not a custom React specimen.
+- Crypto BTC and Multi entries each cover Live, Settling, Won, and Lost while preserving their sparklines, direction chips, and live/frozen/completed graph anatomy. Scheduled, Push, and entry-level Void are `N/A` and are not inferred from price or data-recovery conditions.
+- Contests cover Scheduled, Live, Final/results pending, Won, Out of the money, and Canceled/Refunded for one or multiple entries. Push and Void are `N/A` as contest placement outcomes.
+- The shared `section=portfolio` audit contains exactly five accessible tabs and one visible panel inside `#portfolio-scenarios`; `portfolioDomain=sports|mentions|crypto|culture|contests` restores the active family, and changing tabs preserves the shared viewport plus every family's existing scenario query value without scrolling. Five repeated domain sections fail acceptance, and Coverage remains the final section.
 - Each selected scenario is reviewable as a desktop card/right-hand sidepanel and a mobile card/bottom sheet, with identical lifecycle and financial meaning.
 - The shared Portfolio scenario audit is reviewable from the Phase 0 foundation controls; product Markets and Portfolio surfaces remain reviewable in their owning launch phases.
 

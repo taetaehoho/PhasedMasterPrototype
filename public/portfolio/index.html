@@ -621,6 +621,11 @@ svg.wide{overflow:hidden}
 .fdots .pd.done{background:var(--text-tertiary-feed)}
 .fdots.perfect .pd.done{background:var(--text-primary)}
 .fdots .pd.live{background:var(--text-primary);animation:progressLiveBlink 1.8s ease-in-out infinite}
+/* A closed window awaiting its official reference value is neither live nor
+   resolved. Keep the neutral outlined dot visible and pulse it gently so
+   documentation can distinguish settlement from price movement. */
+.fdots .pd.settling{box-sizing:border-box;background:transparent;border:2px solid var(--text-tertiary-feed);animation:settlingPulse 1.8s ease-in-out infinite}
+@keyframes settlingPulse{0%,100%{opacity:.45}50%{opacity:1}}
 /* BTC live leg row (node 4002:1546): h48, ring+time+direction left, countdown+range+spark+delta right */
 .fleg{display:flex;align-items:center;justify-content:space-between;height:48px;width:100%}
 .fleg-l{display:flex;gap:24px;align-items:center}
@@ -645,6 +650,8 @@ svg.wide{overflow:hidden}
 
 /* resolved compact row (node 4061:1147) */
 .rrow{display:flex;align-items:center;justify-content:space-between;padding:20px;gap:16px}
+.rrow:has(> .optrow){flex-wrap:wrap}
+.rrow> .optrow{flex:0 0 100%}
 /* circle coin fills its box; seals have optical margin — shrink coin inside the 48 slot to match */
 .topicimg.coin48{width:44px;height:44px;margin:2px;flex:none}
 .rrow .fid{gap:12px}
@@ -905,6 +912,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .fleg-multi .fleg-time{width:auto;white-space:nowrap}
 .fleg-multi .fleg-chips{margin-left:4px}
 .mwin-time{flex:none;margin-left:auto;font:400 var(--type-default-md-size)/20px Inter;color:var(--text-leg-time);white-space:nowrap}
+.mwin-time.settling{color:var(--text-secondary)}
+.mwin-status{display:inline-flex;align-items:center;gap:6px}
 /* outcast entry marker (gold walking-person, node 4096:5740) replaces the check circle */
 .pl-outcast{width:16px;height:16px;flex:none;display:block}
 /* the "X% off final price" fragment inside a result string (amber, node color #FF9641) */
@@ -984,9 +993,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pl-state .pl-outcome-icon{display:block;width:16px;height:16px}
 /* void / push: the stake came back, so the marker takes the same warning wash as
    the Push and Void pills rather than reading as another neutral chip. */
-.pl-state.void{background:rgba(255,181,22,.14)}
-.pl-state.void .ic{width:8px;height:8px;color:var(--warning);display:block}
+.pl-state.void,.pl-state.push{background:rgba(255,181,22,.14)}
+.pl-state.void .ic,.pl-state.push .ic{width:8px;height:8px;color:var(--warning);display:block}
 .pl-state.pending,.pl-state.live{background:url(assets/figma/live-ring-16.svg) center/112.5% 112.5% no-repeat}
+.pl-state.settling{box-sizing:border-box;border:2px solid var(--text-tertiary-feed);background:transparent;animation:settlingPulse 1.8s ease-in-out infinite}
 /* A sports leg still in play shows no marker at all - the ring read as a
    spinner, and the rail beneath it already says the leg is running. */
 .pm-row.has-progress .pl-state.pending,.pm-row.has-progress .pl-state.live{display:none}
@@ -1013,6 +1023,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pl-pct{font:400 14px/20px Inter;width:52px;text-align:right}
 .pl-pct.up{color:var(--mkt-up)} .pl-pct.down{color:var(--mkt-down)}
 .pl-pend{font:400 12px/16px Inter;color:var(--text-price-open)}
+.pl-settling{font:600 12px/16px Inter;color:var(--text-secondary);white-space:nowrap}
+.pl-row.is-settling{align-items:flex-start}
+.pl-row.is-settling>.pl-r{display:grid;grid-template-columns:auto auto;row-gap:4px}
+.pl-row.is-settling .pl-settling{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){
+  .fdots .pd.settling,.pl-state.settling{animation:none;opacity:1}
+}
 /* live outcome block inside legs list (node 4002:2223) */
 .pl-live-block{display:flex;flex-direction:column;gap:12px;width:100%}
 .pl-live-top{display:flex;align-items:center;justify-content:space-between}
@@ -1234,6 +1251,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .fleg-spark svg{order:2;grid-column:1/-1;width:100%;height:18px}
   .fleg-spark svg polyline{stroke:var(--text-primary)}
   .fleg-cd{order:3}
+  .fleg-r>.pl-settling{order:3}
   .fleg-price{order:4;text-align:center}
   .fleg-delta{order:5;text-align:right}
 
@@ -2373,10 +2391,43 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
 
 
+    <!-- Documentation-only lifecycle source cards. They use the shipping card
+         anatomy, but are hidden from the ordinary feed unless specimen mode
+         requests their literal data-panel hook. -->
+    <div class="card fcard" data-cat="market" data-panel="btc-settling" data-doc-only>
+      <div class="fhead"><div class="fid"><img class="topicimg" src="assets/figma/topic-bitcoin.svg" alt="" /><div><div class="ft">BTC entry</div><div class="fs">Crypto • 8 windows • Settling</div></div></div><div class="fmeta"><div class="metric left"><span class="mk">Progress</span><span class="mv fdots" aria-label="7 verified, 1 settling"><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd settling"></span></span></div><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.61x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$16.10</span></div></div><button class="btn btn-tertiary" onclick="openPanel('btc-settling')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fleg"><div class="fleg-l"><div class="fleg-ind"><span class="pl-state settling" aria-label="Settling"></span><span class="fleg-time">11:55 – 12:00</span></div><span class="fleg-dir"><img src="assets/figma/arrow-fat-up.svg" alt="" />Up</span></div><div class="fleg-r"><span class="pl-settling">Settling</span><div class="fleg-range"><span class="fleg-price"><span class="open">$67,950 →</span> $67,984</span><span class="fleg-spark"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><polyline fill="none" stroke="#46FFDD" stroke-width="1.6" points="0,13 14,14 26,10 40,11 54,8 68,9 82,5 100,6" /></svg><span class="fleg-delta up">+0.05%</span></span></div></div></div>
+    </div>
 
+    <div class="card fcard" data-cat="market" data-panel="multi-parlay-settling" data-doc-only>
+      <div class="fhead"><div class="fid"><span class="coincluster" style="--cz:30px"><img src="assets/figma/coin-btc.png" alt="BTC" /><img src="assets/figma/coin-eth.png" alt="ETH" /><img src="assets/figma/coin-sol.png" alt="SOL" /></span><div><div class="ft">Multi entry</div><div class="fs">Crypto • 2 windows • Settling</div></div></div><div class="fmeta"><div class="metric left"><span class="mk">Progress</span><span class="mv fdots" aria-label="1 verified, 1 settling"><span class="pd done"></span><span class="pd settling"></span></span></div><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">11.4x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$50</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$569.53</span></div></div><button class="btn btn-tertiary" onclick="openPanel('multi-parlay-settling')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fleg fleg-multi"><div class="fleg-l"><div class="fleg-ind"><span class="pl-state settling" aria-label="Settling"></span><span class="fleg-time">10:10 – 10:15</span></div><span class="mwin-chips fleg-chips"><span class="pchip">BTC <img class="pchip-a" src="assets/figma/arrow-fat-up.svg" alt="up"></span><span class="pchip">ETH <img class="pchip-a down" src="assets/figma/arrow-fat-up.svg" alt="down"></span><span class="pchip">SOL <img class="pchip-a" src="assets/figma/arrow-fat-up.svg" alt="up"></span></span></div><div class="fleg-r"><span class="pl-settling">Settling</span></div></div>
+    </div>
 
+    <div class="card fcard" data-cat="market" data-panel="sgp-phi-sf-settlement-pending" data-doc-only>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">SF @ PHI Combo</div><div class="fs">Final 27–24 • Settlement pending</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Picks</span><span class="mv">4 / 4</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Status</span><span class="mv">Active</span></div></div><button class="btn btn-tertiary" onclick="openPanel('sgp-phi-sf-settlement-pending')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip">A.J. Brown anytime TD</span><span class="optchip">Jalen Hurts 225+ pass yds</span><span class="optchip">Over 45.5 game total</span><span class="optchip">PHI Eagles −2.5</span></div>
+    </div>
 
+    <div class="card fcard" data-cat="market" data-panel="culture-scheduled" data-doc-only>
+      <div class="fhead"><div class="fid"><img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs">Scheduled • Sun, 8pm</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">3.2x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$32</span></div></div><button class="btn btn-tertiary" onclick="openPanel('culture-scheduled')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip">Best picture • Yes</span><span class="optchip">Surprise guest • No</span></div>
+    </div>
 
+    <div class="card fcard" data-cat="market" data-panel="culture-live" data-doc-only>
+      <div class="fhead"><div class="fid"><img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs"><span class="livedot" aria-label="Live"></span>Live • 1 of 2 verified</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Progress</span><span class="mv">1 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$32</span></div></div><button class="btn btn-tertiary" onclick="openPanel('culture-live')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Best picture • Yes</span><span class="optchip">Surprise guest • No</span></div>
+    </div>
+
+    <div class="card fcard" data-cat="market" data-panel="culture-closed" data-doc-only>
+      <div class="fhead"><div class="fid"><img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs">Closed • Settlement pending</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Settlement</span><span class="mv">Pending</span></div></div><button class="btn btn-tertiary" onclick="openPanel('culture-closed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip">Best picture • Yes</span><span class="optchip">Surprise guest • No</span></div>
+    </div>
+
+    <div class="card crow" data-cat="contest" data-panel="roster-nba-settlement-pending" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" /><div><div class="ft">NBA Daily Roster</div><div class="fs">Final • Results pending</div></div></div>
+      <div class="metric left"><span class="mk">Position</span><span class="mv">Pending</span></div><div class="cdetails"><div class="cmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$5</span></div><div class="metric"><span class="mk">Prize</span><span class="mv">Pending</span></div></div><button class="btn btn-tertiary" onclick="openPanel('roster-nba-settlement-pending')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
+    </div>
 
     <!-- DEMO: live leg closing → resolves CORRECT (checkmark updates) -->
     <div class="card" data-cat="market" data-demo="correct">
@@ -2437,6 +2488,59 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('ulta-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>AI <span class="sep">or</span> Artificial Intelligence • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Space NK • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Rare Beauty • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Target • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Loyalty members • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>E.l.f. • No</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Same-store sales • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>New store formats • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="ulta-lost" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" /><div><div class="ft">Ulta earnings-call terms</div><div class="fs">Lost • May 30</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">7 / 8</span></div><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.57x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('ulta-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>AI • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Space NK • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Rare Beauty • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Target • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Loyalty members • Yes</span><span class="optchip">E.l.f. • No</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Same-store sales • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>New store formats • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="ulta-refunded" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" /><div><div class="ft">Ulta earnings-call terms</div><div class="fs">Invalidated • Refunded</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">8 / 8</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Returned</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('ulta-refunded')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip">AI • Yes</span><span class="optchip">Space NK • Yes</span><span class="optchip">Rare Beauty • Yes</span><span class="optchip">Target • Yes</span><span class="optchip">Loyalty members • Yes</span><span class="optchip">E.l.f. • No</span><span class="optchip">Same-store sales • Yes</span><span class="optchip">New store formats • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="sgp-buf-kc-push-recalc" data-doc-only>
+      <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#00338d 0 50%,#e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">Bills @ Chiefs Combo</div><div class="fs">1 pick pushed • Recalculated</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric left"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Multiplier</span><span class="mv">3.1x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$31</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Bills @ Chiefs Combo • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('sgp-buf-kc-push-recalc')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Josh Allen 250+ pass yds</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Travis Kelce 5+ receptions</span><span class="optchip">Kansas City −3 • Push</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="sgp-phi-sf-correction" data-doc-only>
+      <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">SF @ PHI Combo</div><div class="fs">Stat corrected • Recalculated</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric left"><span class="mk">Picks</span><span class="mv">3 / 4</span></div><div class="metric"><span class="mk">Multiplier</span><span class="mv">12.6x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Result</span><span class="mv">Lost</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('sgp-phi-sf-correction')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>A.J. Brown anytime TD</span><span class="optchip">Jalen Hurts 225+ pass yds</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Over 45.5 game total</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>PHI Eagles −2.5</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="multi-parlay-lost" data-doc-only>
+      <div class="fid"><span class="coincluster" style="--cz:34px"><img src="assets/figma/coin-btc.png" alt="BTC" /><img src="assets/figma/coin-eth.png" alt="ETH" /><img src="assets/figma/coin-sol.png" alt="SOL" /></span><div><div class="ft">Multi entry</div><div class="fs">Lost • 1 of 2 windows correct</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric left"><span class="mk">Progress</span><span class="mv fdots"><span class="pd done"></span><span class="pd"></span></span></div><div class="metric"><span class="mk">Multiplier</span><span class="mv">11.4x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$50</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('multi-parlay-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-won" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs">Won • Certified</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$32</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Awards night phrases • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('culture-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Best picture • Yes</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Surprise guest • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-lost" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs">Lost • Certified</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">1 / 2</span></div><div class="metric"><span class="mk">Multiplier</span><span class="mv">3.2x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Best picture • Yes</span><span class="optchip">Surprise guest • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-refunded" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Awards night phrases</div><div class="fs">Invalidated • Refunded</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Returned</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-refunded')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="optrow"><span class="optchip">Best picture • Yes</span><span class="optchip">Surprise guest • No</span></div>
+    </div>
+
+    <div class="card rrow" data-cat="contest" data-panel="roster-nfl-refunded" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" src="/assets/contests/badge-football.png" alt="" /><div><div class="ft">NFL Weekly Roster</div><div class="fs">Canceled • Refunded</div></div></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$5</span></div><div class="metric"><span class="mk">Returned</span><span class="mv">$5</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('roster-nfl-refunded')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
     <!-- NFL winner single • settled win -->
@@ -2605,6 +2709,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('sgp-buf-kc-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>KC Chiefs −3.5</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Over 47.5 game total</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Travis Kelce 5+ receptions</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Josh Allen 250+ passing yds</span></div>
     </div>
 
     <!-- NFL cross-game combo • one leg short -->
@@ -2625,6 +2730,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('sgp-cross-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Bijan Robinson 60+ rushing yds</span><span class="optchip">Over 44.5 game total</span><span class="optchip">CeeDee Lamb anytime TD</span></div>
     </div>
 
     <!-- NFL combo • one leg void, recalculated -->
@@ -2645,6 +2751,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('sgp-recalc')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Justin Jefferson 70+ receiving yds</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Tyreek Hill 5+ receptions</span><span class="optchip">De’Von Achane rushing yds • Void</span></div>
     </div>
 
     <!-- NFL combo • every pick on one player, who was ruled out. Nothing priced
@@ -2667,6 +2774,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('sgp-kelce-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip">Travis Kelce 5+ receptions • Void</span><span class="optchip">Travis Kelce anytime TD • Void</span></div>
     </div>
 
     <!-- Sports same-game parlay • settled win -->
@@ -2687,6 +2795,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('sgp-bos-okc-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow"><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Jayson Tatum 25+ points</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Shai Gilgeous-Alexander 6+ assists</span><span class="optchip"><span data-ic="hit" class="optchip__hit"></span>Over 221.5 game total</span></div>
     </div>
 
     <!-- 1. OUTCAST • 3 entries • won (node 4061:1147) -->
@@ -2728,7 +2837,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- ROSTER CONTESTS • resolved, single + multi per kind (mirrors the Outcast pair) -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-specimen="roster-nba-res-1">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
         <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
@@ -2745,10 +2854,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-specimen="roster-nba-res-2">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
-        <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
+        <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1 • Out of the money</div></div>
         <span class="rchip">2 entries</span>
       </div>
       <div class="rdetails">
@@ -2927,7 +3036,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 6. NBA DAILY MENTION CONTEST • out of the money -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-specimen="contest">
       <div class="fid">
         <img class="topicimg badge48" src="assets/figma/topic-contest-nba.png" alt="" />
         <div class="ft">NBA Daily Mention Contest</div>
@@ -3519,6 +3628,8 @@ const missOutcomeIcon='<img class="pl-outcome-icon" src="assets/figma/miss.svg" 
 const plState=st=> st==='done'?`<span class="pl-state done">${hitOutcomeIcon}</span>`
   : st==='miss'?`<span class="pl-state miss">${missOutcomeIcon}</span>`
   : st==='void'?`<span class="pl-state void"><span class="ic">${svg('minus')}</span></span>`
+  : st==='push'?`<span class="pl-state push" aria-label="Push"><span class="ic">${svg('minus')}</span></span>`
+  : st==='settling'?`<span class="pl-state settling" aria-label="Settling"></span>`
   : st==='outcast'?`<img class="pl-outcast" src="assets/figma/person-outcast-16.svg" alt="outcast">`
   : `<span class="pl-state ${st}"></span>`;
 const plDir=d=>`<img class="pl-dir${d==='down'?' down':''}" src="assets/figma/arrow-thin-up.svg" alt="${d}">`;
@@ -3529,9 +3640,11 @@ const pLegRow=r=>{
       <svg class="pl-live-spark" viewBox="0 0 269 26" preserveAspectRatio="none"><polyline fill="none" stroke="#46FFDD" stroke-width="1.6" points="1,20 40,18 76,19 120,13 160,15 200,9 240,10 268,5"/></svg>
       <div class="pl-live-range"><span class="pl-live-price">${r.from} → <b>${r.to}</b></span><span class="pl-pct up">${r.pct}</span></div>
     </div>`;
+  const priced = ()=>`<span class="pl-r"><span class="pl-range">${r.from} → <b>${r.to}</b></span><span class="pl-sw">${r.pct.startsWith('+')?sparkUp:sparkDown}<span class="pl-pct ${r.pct.startsWith('+')?'up':'down'}">${r.pct}</span></span></span>`;
   const right = r.state==='pending' ? `<span class="pl-pend">Pending</span>`
-    : `<span class="pl-r"><span class="pl-range">${r.from} → <b>${r.to}</b></span><span class="pl-sw">${r.pct.startsWith('+')?sparkUp:sparkDown}<span class="pl-pct ${r.pct.startsWith('+')?'up':'down'}">${r.pct}</span></span></span>`;
-  return `<div class="pl-row"><span class="pl-l">${plState(r.state)}<span class="pl-time">${r.time}</span>${plDir(r.dir)}</span>${right}</div>`;
+    : r.state==='settling' ? `<span class="pl-r"><span class="pl-settling">Settling</span><span class="pl-range">${r.from} → <b>${r.to}</b></span><span class="pl-sw">${r.pct.startsWith('+')?sparkUp:sparkDown}<span class="pl-pct ${r.pct.startsWith('+')?'up':'down'}">${r.pct}</span></span></span>`
+    : priced();
+  return `<div class="pl-row${r.state==='settling'?' is-settling':''}"><span class="pl-l">${plState(r.state)}<span class="pl-time">${r.time}</span>${plDir(r.dir)}</span>${right}</div>`;
 };
 const progressNumber=n=>Number.isInteger(Number(n))?String(Number(n)):Number(n).toFixed(1);
 /* Exactly one takes the singular: "1 reception to go", not "1 receptions".
@@ -3586,7 +3699,7 @@ const mentionRow=r=>{
 const matchupRow=r=>`<div class="pm-row"><span class="pm-l">${plState(r.state)}<span class="mu-label"><span class="mu-pick">${r.pick}</span>${r.tie?`<span class="mu-tie"><img src="assets/figma/scales.svg" alt="tiebreaker"></span>`:''}<img class="mu-gt" src="assets/figma/greater-than.svg" alt="vs"><span class="mu-opp">${r.opp}</span></span></span><span class="pm-res">${r.result||''}</span></div>`;
 /* multi-asset parlay window: per-window resolution mark + BTC/ETH/SOL direction chips + time range */
 const cdirArrow=dir=>`<img class="pchip-a${dir==='down'?' down':''}" src="assets/figma/arrow-fat-up.svg" alt="${dir==='up'?'up':'down'}">`;
-const mwindowRow=w=>`<div class="mwin"><span class="mwin-l">${plState(w.state)}<span class="mwin-chips">${w.legs.map(l=>`<span class="pchip${(w.wrong||[]).includes(l[0])?' wrong':''}">${l[0]} ${cdirArrow(l[1])}</span>`).join('')}</span></span><span class="mwin-time${w.state==='live'?' live':''}">${w.win}</span></div>`;
+const mwindowRow=w=>`<div class="mwin"><span class="mwin-l">${plState(w.state)}<span class="mwin-chips">${w.legs.map(l=>`<span class="pchip${(w.wrong||[]).includes(l[0])?' wrong':''}">${l[0]} ${cdirArrow(l[1])}</span>`).join('')}</span></span><span class="mwin-time${w.state==='live'?' live':''}${w.state==='settling'?' settling':''}">${w.state==='settling'?`<span class="mwin-status">Settling · ${w.win}</span>`:w.win}</span></div>`;
 const prow=r=>{
   const badge = r.miss ? `<span class="pv-badge miss">${svg('x')}</span>`
     : (r.result && r.result!=='Pending' && r.result!=='--') ? `<span class="pv-badge won"><img src="assets/figma/checkfat-6.svg" alt=""></span>` : '';
@@ -3636,6 +3749,21 @@ const TPL = {
       {state:'pending', time:'12:10 – 12:15', dir:'up'}
     ],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'btc-settling':{ kind:'active', brand:pbrand('assets/figma/topic-bitcoin.svg','BTC entry','Settling'), shareLabel:'BTC entry',
+    metrics:[['7 / 8','Verified'],['1.61x','Multiplier'],['$10','Amount'],['$16.10','Potential payout']],
+    copy:'The final window has closed. Its closing price is frozen while the reference value is verified.',
+    listHead:['Your prediction','Final'], listType:'legs',
+    rows:[
+      {state:'done', time:'11:20 – 11:25', dir:'up', from:'$67,948', to:'$67,984', pct:'+0.05%'},
+      {state:'done', time:'11:25 – 11:30', dir:'down', from:'$67,984', to:'$67,957', pct:'-0.04%'},
+      {state:'done', time:'11:30 – 11:35', dir:'up', from:'$67,957', to:'$67,991', pct:'+0.05%'},
+      {state:'done', time:'11:35 – 11:40', dir:'down', from:'$67,991', to:'$67,964', pct:'-0.04%'},
+      {state:'done', time:'11:40 – 11:45', dir:'up', from:'$67,964', to:'$68,004', pct:'+0.06%'},
+      {state:'done', time:'11:45 – 11:50', dir:'down', from:'$68,004', to:'$67,977', pct:'-0.04%'},
+      {state:'done', time:'11:50 – 11:55', dir:'down', from:'$67,977', to:'$67,950', pct:'-0.04%'},
+      {state:'settling', time:'11:55 – 12:00', dir:'up', from:'$67,950', to:'$67,984', pct:'+0.05%'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'multi-parlay':{ kind:'active', brand:pbrandMulti('Multi entry','2 windows'), shareLabel:'Multi entry',
     metrics:[['11.4x','Multiplier'],['$50','Amount'],['$569.53','Payout']],
     chart:{ multi:true },
@@ -3643,6 +3771,16 @@ const TPL = {
     rows:[
       {state:'done', win:'10:05 – 10:10', legs:[['BTC','up'],['ETH','down'],['SOL','up']]},
       {state:'live', win:'10:10 – 10:15', legs:[['BTC','up'],['ETH','down'],['SOL','up']]}
+    ],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
+  'multi-parlay-settling':{ kind:'active', brand:pbrandMulti('Multi entry','Settling'), shareLabel:'Multi entry',
+    metrics:[['1 / 2','Verified'],['11.4x','Multiplier'],['$50','Amount'],['$569.53','Potential payout']],
+    copy:'Both windows are closed. The completed graph stays frozen while the final asset directions are verified.',
+    chart:{ multi:true, settled:true },
+    listHead:['Your predictions','Window'], listType:'mwindows',
+    rows:[
+      {state:'done', win:'10:05 – 10:10', legs:[['BTC','up'],['ETH','down'],['SOL','up']]},
+      {state:'settling', win:'10:10 – 10:15', legs:[['BTC','up'],['ETH','down'],['SOL','up']]}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
   'sgp-kc-buf':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12'), shareLabel:'Bills @ Chiefs Combo',
@@ -3741,6 +3879,17 @@ const TPL = {
       {state:'pending', label:'Over 45.5 game total', result:'Pending'},
       {state:'pending', label:'PHI Eagles −2.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'sgp-phi-sf-settlement-pending':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','SF @ PHI Combo','Final 27–24 • Settlement pending'), shareLabel:'SF @ PHI Combo',
+    metrics:[['4 / 4','Picks'],['12.6x','Multiplier'],['$10','Amount'],['Settlement pending','Status']],
+    listHead:['Your picks','Provisional result'], listType:'mentions',
+    rows:[
+      {state:'pending', label:'A.J. Brown anytime TD', result:'Awaiting certification'},
+      {state:'pending', label:'Jalen Hurts 225+ passing yds', result:'Awaiting certification'},
+      {state:'pending', label:'Over 45.5 game total', result:'Awaiting certification'},
+      {state:'pending', label:'PHI Eagles −2.5', result:'Awaiting certification'}
+    ],
+    note:{after:3, cls:'muted', text:'The event is final, but every pick must be certified. The combo remains Active until official settlement is complete.'},
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'phi-ml-pre':{ kind:'active', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','vs SF'), shareLabel:'PHI Eagles to win',
     metrics:[['1.74x','Multiplier'],['$25','Amount'],['$43.50','Potential payout'],['3:25pm','Starts']],
     listHead:['Your pick','Status'], listType:'mentions',
@@ -3814,6 +3963,17 @@ const TPL = {
       {state:'done', win:'10:10 – 10:15', legs:[['BTC','up'],['ETH','down'],['SOL','up']]}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
+  'multi-parlay-lost':{ kind:'resolved', brand:pbrandMulti('Multi entry','Lost'), shareLabel:'Multi entry',
+    metrics:[['1 / 2','Windows'],['11.4x','Multiplier'],['$50','Amount'],['May 12, 10:15am','Settled']],
+    copy:'The completed graph is retained so the failed asset direction is visible after settlement.',
+    chart:{ multi:true, settled:true },
+    listHead:['Your predictions','Window'], listType:'mwindows',
+    rows:[
+      {state:'done', win:'10:05 – 10:10', legs:[['BTC','up'],['ETH','down'],['SOL','up']]},
+      {state:'miss', win:'10:10 – 10:15', legs:[['BTC','up'],['ETH','down'],['SOL','up']], wrong:['BTC']}
+    ],
+    note:{after:1, cls:'muted', text:'BTC closed down in the second window, so the submitted Up direction was incorrect and the entry lost.'},
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'sgp-buf-kc-won':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Bills @ Chiefs Combo','Won','won'), shareLabel:'Bills @ Chiefs Combo', fill:true,
     metrics:[['4 / 4','Picks'],['9.4x','Multiplier'],['$20','Amount'],['$188','Won']],
     listHead:['Your picks','Result'], listType:'mentions',
@@ -3830,6 +3990,28 @@ const TPL = {
       {state:'miss', label:'Over 44.5 game total', result:'41 points'},
       {state:'miss', label:'CeeDee Lamb anytime TD', result:'No touchdown'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'sgp-buf-kc-push-recalc':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Bills @ Chiefs Combo','Won • 1 pick pushed','won'), shareLabel:'Bills @ Chiefs Combo', fill:true,
+    metrics:[['2 / 2','Picks'],['6.8x → 3.1x','Recalculated multiplier'],['$10','Amount'],['$31','Won','won']],
+    listHead:['Your picks','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">BUF</span> Bills',[7,3,7,7]],['<span class="tri">KC</span> Chiefs',[7,7,3,10]]]},
+    rows:[
+      {state:'done', label:'Josh Allen 250+ passing yds', result:'287 yards'},
+      {state:'done', label:'Travis Kelce 5+ receptions', result:'7 receptions'},
+      {state:'push', label:'Kansas City −3', result:'Push • won by exactly 3'}
+    ],
+    note:{after:2, cls:'muted', text:'The spread pick pushed and was removed from pricing. The surviving picks recalculated the multiplier from 6.8x to 3.1x and returned $31.'},
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'sgp-phi-sf-correction':{ kind:'resolved', brand:pteam(['PHI','SF'],'nfl','SF @ PHI Combo','Stat corrected • Recalculated'), shareLabel:'SF @ PHI Combo',
+    metrics:[['3 / 4','Picks'],['12.6x','Multiplier'],['$10','Amount'],['$0','Returned']],
+    listHead:['Your picks','Corrected result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'A.J. Brown anytime TD', result:'1 touchdown'},
+      {state:'miss', label:'Jalen Hurts 225+ passing yds', result:'224 official yards'},
+      {state:'done', label:'Over 45.5 game total', result:'51 points'},
+      {state:'done', label:'PHI Eagles −2.5', result:'Won by 3'}
+    ],
+    note:{after:3, cls:'muted', text:'An official correction changed Jalen Hurts from 225 to 224 passing yards. The combo was recalculated from Won to Lost.'},
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
   'sgp-recalc':{ kind:'resolved', brand:pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won','won'), shareLabel:'Vikings @ Dolphins Combo', fill:true,
     metrics:[['2 / 2','Picks'],['3.1x','Multiplier'],['$10','Amount'],['$31','Won']],
     listHead:['Your picks','Result'], listType:'mentions',
@@ -3915,7 +4097,7 @@ const TPL = {
     listHead:['Your pick','Result'], listType:'mentions',
     linescore:{period:'Q', rows:[['<span class="tri">BUF</span> Bills',[7,3,7,7]],['<span class="tri">KC</span> Chiefs',[7,7,3,10]]]},
     rows:[
-      {state:'void', label:'BUF @ KC • Kansas City -3', result:'Chiefs 27-24, won by 3'}
+      {state:'push', label:'BUF @ KC • Kansas City -3', result:'Chiefs 27-24, won by 3'}
     ],
     note:{after:0, cls:'muted', text:'The margin landed on the spread, so the pick pushed and your $25 was returned.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
@@ -3989,6 +4171,89 @@ const TPL = {
       {state:'done', label:'New store formats • No', result:'Not mentioned'}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+
+  'ulta-lost':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Lost',null,1), shareLabel:'Ulta earnings mentions',
+    metrics:[['7 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['May 30, 7:12pm','Settled']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Mentioned'},
+      {state:'done', label:'Space NK • Yes', result:'Mentioned'},
+      {state:'done', label:'Rare Beauty • Yes', result:'Mentioned'},
+      {state:'done', label:'Target • Yes', result:'Mentioned'},
+      {state:'done', label:'Loyalty members • Yes', result:'Mentioned'},
+      {state:'miss', label:'E.l.f. • No', result:'Mentioned'},
+      {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
+      {state:'done', label:'New store formats • No', result:'Not mentioned'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+
+  'ulta-refunded':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Invalidated • Refunded',null,1), shareLabel:'Ulta earnings mentions',
+    metrics:[['8 / 8','Picks'],['$10','Amount'],['$10','Returned']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'void', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Void'},
+      {state:'void', label:'Space NK • Yes', result:'Void'},
+      {state:'void', label:'Rare Beauty • Yes', result:'Void'},
+      {state:'void', label:'Target • Yes', result:'Void'},
+      {state:'void', label:'Loyalty members • Yes', result:'Void'},
+      {state:'void', label:'E.l.f. • No', result:'Void'},
+      {state:'void', label:'Same-store sales • Yes', result:'Void'},
+      {state:'void', label:'New store formats • No', result:'Void'}
+    ],
+    note:{after:7, cls:'muted', text:'Official evidence could not be certified, so every prediction was voided and the full $10 was returned.'},
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+
+  'culture-scheduled':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Scheduled',null,1), shareLabel:'Awards night phrases',
+    metrics:[['3.2x','Multiplier'],['$10','Amount'],['$32','Potential payout'],['Sun, 8pm','Starts']],
+    listHead:['Your predictions','Status'], listType:'mentions',
+    rows:[
+      {state:'pending', label:'Best picture • Yes', result:'Pending'},
+      {state:'pending', label:'Surprise guest • No', result:'Pending'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-live':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Live','live',1), shareLabel:'Awards night phrases',
+    metrics:[['1 / 2','Verified'],['3.2x','Multiplier'],['$10','Amount'],['$32','Potential payout']],
+    copy:'Official event evidence updates as the broadcast unfolds.',
+    listHead:['Your predictions','Status'], listType:'mentions',
+    rows:[
+      {state:'done', label:'Best picture • Yes', result:'Mentioned'},
+      {state:'pending', label:'Surprise guest • No', result:'Monitoring'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-closed':{ kind:'active', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Closed • settlement pending',null,1), shareLabel:'Awards night phrases',
+    metrics:[['2 / 2','Picks'],['3.2x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
+    copy:'The broadcast has ended. The entry remains Active while official event evidence is certified.',
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'pending', label:'Best picture • Yes', result:'Under review'},
+      {state:'pending', label:'Surprise guest • No', result:'Under review'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-won':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Won','won',1), shareLabel:'Awards night phrases', fill:true,
+    metrics:[['2 / 2','Picks'],['3.2x','Multiplier'],['$10','Amount'],['$32','Won','won']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'Best picture • Yes', result:'Mentioned'},
+      {state:'done', label:'Surprise guest • No', result:'Not mentioned'}
+    ],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'culture-lost':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Lost',null,1), shareLabel:'Awards night phrases',
+    metrics:[['1 / 2','Picks'],['3.2x','Multiplier'],['$10','Amount'],['Sun, 11:18pm','Settled']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'Best picture • Yes', result:'Mentioned'},
+      {state:'miss', label:'Surprise guest • No', result:'Mentioned'}
+    ],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'culture-refunded':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Awards night phrases','Invalidated • Refunded',null,1), shareLabel:'Awards night phrases',
+    metrics:[['2 / 2','Picks'],['$10','Amount'],['$10','Returned']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'void', label:'Best picture • Yes', result:'Void'},
+      {state:'void', label:'Surprise guest • No', result:'Void'}
+    ],
+    note:{after:1, cls:'muted', text:'Official event evidence was unavailable, so both phrases were voided and the full amount was returned.'},
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
   /* ================= RESOLVED ================= */
   won:{ kind:'resolved', brand:pbrand('assets/figma/topic-bitcoin.svg','BTC entry','Won','won'), shareLabel:'BTC entry',
@@ -4246,6 +4511,19 @@ const TPL = {
       ]}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
+  'roster-nba-settlement-pending':{ kind:'active', brand:pbrand('/assets/home/featured-contests/badge-roster-nba.png','NBA Daily Roster','Final • results pending'), shareLabel:'NBA Daily Roster',
+    metrics:[['Pending','Position'],['$5','Amount'],['Pending','Prize']],
+    copy:'Scoring has ended. Placement and prizes remain provisional until every roster and tiebreaker is certified.',
+    listHead:['Your picks','Provisional result'], listType:'mentions',
+    rows:[
+      {state:'settling', label:'Tier 1 • S. Gilgeous-Alexander', result:'1st • 33 pts'},
+      {state:'settling', label:'Tier 2 • D. Booker', result:'1st • 29 pts'},
+      {state:'settling', label:'Tier 3 • J. Brunson', result:'1st • 26 pts'},
+      {state:'settling', label:'Tier 4 • C. Braun', result:'1st • 18 pts'},
+      {state:'settling', label:'Tier 5 • A. Wiggins', result:'1st • 14 pts'},
+      {state:'settling', label:'Tiebreaker • 24 points', result:'Under review'}
+    ],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
   'roster-x-live-1':{ kind:'active', brand:pbrand('/assets/contests/badge-x.png','X Daily Roster','Live','live'), shareLabel:'X Daily Roster',
     metrics:[['18/25','Score'],['7/37','Position'],['$5','Amount'],['$75','Prize pool']],
     listHead:['Your picks','Tier standing'], listType:'mentions',
@@ -4365,7 +4643,7 @@ const TPL = {
       {state:'done', label:'Tiebreaker • 24 points', result:'Off by 1'}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
-  'roster-nba-res-2':{ kind:'resolved', brand:pbrand('/assets/home/featured-contests/badge-roster-nba.png','NBA Daily Roster','Settled • 2 entries'), shareLabel:'NBA Daily Roster',
+  'roster-nba-res-2':{ kind:'resolved', brand:pbrand('/assets/home/featured-contests/badge-roster-nba.png','NBA Daily Roster','Out of the money • 2 entries'), shareLabel:'NBA Daily Roster',
     metrics:[['6/49','Best position'],['$10','Amount • 2 entries'],['-$10','Net result']],
     listHead:['Your picks','Result'], listType:'mentions',
     entryTabs:[
@@ -4387,6 +4665,18 @@ const TPL = {
       ]}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} },
+  'roster-nfl-refunded':{ kind:'resolved', brand:pbrand('/assets/contests/badge-football.png','NFL Weekly Roster','Canceled • Refunded'), shareLabel:'NFL Weekly Roster',
+    metrics:[['$5','Amount'],['$5','Returned']],
+    copy:'The contest was canceled before a result could be certified. No score or placement is assigned.',
+    listHead:['Your picks','Result'], listType:'mentions',
+    rows:[
+      {state:'void', label:'QB • Josh Allen', result:'Contest canceled'},
+      {state:'void', label:'RB • Saquon Barkley', result:'Contest canceled'},
+      {state:'void', label:'WR • Ja’Marr Chase', result:'Contest canceled'},
+      {state:'void', label:'TE • Mark Andrews', result:'Contest canceled'},
+      {state:'void', label:'Tiebreaker • 318 passing yds', result:'Contest canceled'}
+    ],
+    cta:{label:'Back to contests', icon:'arrow-right-light.svg', cls:'tertiary'} },
   'roster-x-res-1':{ kind:'resolved', brand:pbrand('/assets/contests/badge-x.png','X Daily Roster','Settled'), shareLabel:'X Daily Roster',
     metrics:[['9/37','Position'],['$5','Amount'],['-$5','Net result']],
     listHead:['Your picks','Result'], listType:'mentions',
@@ -4555,7 +4845,7 @@ function initChartGrowth(){
   const setup=lines.map((path,i)=>{ const L=path.getTotalLength(); path.style.strokeDasharray=L; return {path,L,tip:tips[i]}; });
   const place=g=>setup.forEach(({path,L,tip})=>{ path.style.strokeDashoffset=(L*(1-g)).toFixed(2);
     if(tip){ const pt=path.getPointAtLength(L*g); tip.setAttribute('cx',pt.x.toFixed(2)); tip.setAttribute('cy',pt.y.toFixed(2)); } });
-  if(svg.classList.contains('settled')){ place(1); return; }   // resolved multi-parlay: full lines, no growth
+  if(svg.classList.contains('settled')){ place(1); return; }   // closed/settled multi-parlay: full frozen lines, no growth
   if(FREEZE||reduceMotion){ place(0.62); return; }   // deterministic tip for screenshots
   let g=0.12,last=0;
   const loop=ts=>{ const dt=Math.min(64,ts-(last||ts)); last=ts; g+=dt/9000; if(g>=1)g=0.12; place(g); chartRAF=requestAnimationFrame(loop); };
@@ -4772,7 +5062,7 @@ function openPanel(key){
   /* What is still in play matters more than what has already landed, so the
      unresolved legs sort to the top and settled ones fall below. Stable within
      each group so the original leg order is preserved. */
-  const SETTLED_LAST = {live:0, undefined:0, upcoming:1, done:2, miss:2, void:2, push:2};
+  const SETTLED_LAST = {live:0, undefined:0, upcoming:1, settling:1, done:2, miss:2, void:2, push:2};
   const activeRows = (et ? et[panelEntryTab].rows : t.rows)
     .map((r,i)=>[r,i])
     .sort((a,b)=>((SETTLED_LAST[a[0].state]??0)-(SETTLED_LAST[b[0].state]??0))||(a[1]-b[1]))

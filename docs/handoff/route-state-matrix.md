@@ -156,12 +156,12 @@ The complete cross-vertical review route is `?phase=0&section=portfolio` under U
 
 | Family | Required scenarios | Desktop detail | Mobile detail |
 | --- | --- | --- | --- |
-| Sports single | Pregame, live, won, lost, push, void; moneyline, spread, total, player prop; operational event exceptions | Right-hand sidepanel | Bottom sheet |
-| Sports combo | Live 2–9 picks, won, lost, one pick voided/recalculated, refunded | Right-hand sidepanel | Bottom sheet |
-| Earnings-call Mentions | Scheduled, live, closed/settlement pending, resolved | Right-hand sidepanel | Bottom sheet |
-| Culture | Explicit live and resolved specimens reusing the Mention lifecycle contract | Right-hand sidepanel | Bottom sheet |
-| Crypto | BTC Live/Won/Lost and Multi Live/Won source fixtures | Right-hand sidepanel | Bottom sheet |
-| Contests | Scheduled, live, resolved; one entry and multiple entries | Right-hand sidepanel | Bottom sheet |
+| Sports single | Pregame, Live, Final/settlement pending, Won, Lost, Push, Void/Refunded, corrected, and event operations; moneyline, spread, total, and player prop | Right-hand sidepanel | Bottom sheet |
+| Sports combo | Pregame, 2–9-pick Live, Final/settlement pending, Won, Lost, one pushed or voided pick repriced, corrected, and fully voided/refunded | Right-hand sidepanel | Bottom sheet |
+| Earnings-call Mentions | Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded; Push `N/A` | Right-hand sidepanel | Bottom sheet |
+| Culture | Scheduled, Live, Closed/settlement pending, Won, Lost, and Invalidated/Refunded through the shipping Portfolio renderer; Push `N/A` | Right-hand sidepanel | Bottom sheet |
+| Crypto · BTC and Multi | Live, Settling, Won, and Lost; Scheduled, Push, and entry-level Void `N/A` | Right-hand sidepanel | Bottom sheet |
+| Contests | Scheduled, Live, Final/results pending, Won, Out of the money, and Canceled/Refunded; one or multiple entries; Push and Void `N/A` | Right-hand sidepanel | Bottom sheet |
 
 The detailed content and parity rules are maintained in [Portfolio scenario contract](./portfolio-scenarios.md).
 

@@ -11117,7 +11117,7 @@ function SharedEntriesScenarioDocumentation({ phase }: { phase: number }) {
     <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1><p>The canonical event-page tracking contract for Sports, Mentions, and Crypto. Market type, result, entry count, and responsive surface can be reviewed independently, using the same renderers that ship in context.</p></header>
     <nav className="slipScenarioNav" aria-label="My entries scenario sections"><a href="#entries-scenarios">Entry scenarios</a><a href="#entries-vocabulary">Results</a><a href="#entries-behavior">Behavior</a><a href="#entries-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div><small>{viewport.note}</small></div>
-    <section className="slipScenarioSection" id="entries-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Entry scenarios</h2><p>Switch domains without leaving the section. Each tab restores that domain's last selected market, result, and entry count.</p></div></div>
+    <section className="slipScenarioSection" id="entries-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Entry scenarios</h2><p>Switch domains without leaving the section. Each tab restores that domain’s last selected market, result, and entry count.</p></div></div>
       <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
       <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
         <div className="entriesScenarioDomainIntro"><strong>{domain.label} entries</strong><p>{domain.note}</p></div>
@@ -11695,8 +11695,6 @@ type PortfolioAuditOption = {
   label: string;
   note: string;
   comboSize?: number;
-  auditKind?: "culture";
-  lifecycle?: "active" | "won";
 };
 
 const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
@@ -11717,11 +11715,15 @@ const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
   { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL · Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
   { key: "nba-single", specimen: "nba-total-single", label: "NBA single · Total", note: "Uses the shared entry contract with basketball scoring and period context." },
   { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL single · Puck line", note: "Uses the shared entry contract with hockey-specific score and status context." },
+  { key: "nfl-combo-pregame", specimen: "sgp-phi-sf-pre", label: "NFL combo · Pregame · 4 picks", note: "The scheduled card retains all submitted picks as chips; detail lists every pick as Pending without live progress." },
   { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live · 2 picks", note: "The card summarizes one combined entry; detail preserves every leg and its individual live state.", comboSize: 2 },
   { key: "nfl-combo-nine", specimen: "sgp-kc-buf", label: "NFL combo · Live · 9 picks", note: "Dense combos keep the card concise and make the complete, scrollable leg list available in detail.", comboSize: 9 },
+  { key: "nfl-combo-settlement", specimen: "sgp-phi-sf-settlement-pending", label: "NFL combo · Final, settlement pending", note: "The event is final, but the combo remains Active until every pick is certified. Provisional results do not become Won/Lost or a final return early." },
   { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", note: "All legs resolve together and the combined return remains the primary result." },
   { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
+  { key: "nfl-combo-push", specimen: "sgp-buf-kc-push-recalc", label: "NFL combo · One pick pushed", note: "The pushed pick is identified as Push, removed from pricing, and the surviving picks determine the recalculated multiplier and return." },
   { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
+  { key: "nfl-combo-correction", specimen: "sgp-phi-sf-correction", label: "NFL combo · Stat corrected", note: "An official correction can change one pick after provisional grading, so the complete combo result and return are recalculated with an explicit explanation." },
   { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
 ];
 
@@ -11729,7 +11731,9 @@ const PORTFOLIO_AUDIT_MENTIONS: PortfolioAuditOption[] = [
   { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
   { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
   { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
-  { key: "mentions-resolved", specimen: "ulta-won", label: "Mentions · Resolved", note: "Detail shows Mentioned / Not mentioned for every phrase and the final combined return." },
+  { key: "mentions-resolved", specimen: "ulta-won", label: "Mentions · Resolved · Won", note: "Detail shows Mentioned / Not mentioned for every phrase and the final combined return." },
+  { key: "mentions-resolved-lost", specimen: "ulta-lost", label: "Mentions · Resolved · Lost", note: "One incorrect Yes/No prediction settles the combo Lost while every row still reports the factual Mentioned / Not mentioned result." },
+  { key: "mentions-refunded", specimen: "ulta-refunded", label: "Mentions · Invalidated · Refunded", note: "When official evidence cannot be certified, all phrase predictions void and the full amount returns; invalidation is never treated as Not mentioned." },
 ];
 
 const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
@@ -11737,26 +11741,36 @@ const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
   { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
   { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
   { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", note: "Detail preserves the selected entry and makes switching among entries explicit." },
-  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", note: "Card leads with final placement or prize; detail shows the final roster result." },
-  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
+  { key: "contest-settlement", specimen: "roster-nba-settlement-pending", label: "Contest · Final, results pending", note: "Scoring has ended, but placement and prizes remain provisional until every roster and tiebreaker is certified." },
+  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · Won · 1 entry", note: "Card leads with final placement and prize; detail shows the final winning roster." },
+  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Out of the money · Multiple entries", note: "Each submitted entry has its own placement while the contest remains one Portfolio object; no prize is implied." },
+  { key: "contest-resolved-out-of-money", specimen: "contest", label: "Contest · Resolved · Out of the money", note: "Final score, placement, and entry amount remain visible; omit Won and Returned when the entry did not cash." },
+  { key: "contest-refunded", specimen: "roster-nfl-refunded", label: "Contest · Canceled · Refunded", note: "A canceled contest returns the entry fee, omits score and placement, and never presents the outcome as a competitive loss." },
 ];
 
-/* These are the Crypto states verified by the Portfolio source of truth. BTC
-   entries own eight five-minute windows and use per-window sparklines. Multi
-   entries own two BTC/ETH/SOL windows and use the three-line co-movement graph.
-   Unsupported settling, voided, and Multi-lost fixtures are intentionally not
-   approximated in the catalogue. */
+/* Crypto lifecycle coverage combines the Portfolio card/detail anatomy with the
+   cryptomarket settlement contract. BTC entries own eight five-minute windows
+   and use per-window sparklines. Multi entries own two BTC/ETH/SOL windows and
+   use the three-line co-movement graph. Entry-level Scheduled, Push, and Void
+   do not exist in that contract and remain explicitly N/A in the matrix. */
 const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = [
   { key: "crypto-btc-live", specimen: "btc", label: "Crypto · BTC entry · Live", note: "The card shows the current five-minute window, direction, countdown, price, and live sparkline; detail preserves completed, live, and upcoming windows." },
-  { key: "crypto-multi-live", specimen: "multi-parlay", label: "Crypto · Multi entry · Live", note: "The card keeps BTC, ETH, and SOL direction chips together. Detail shows the live three-line graph, legend, and timed-window boundaries." },
+  { key: "crypto-btc-settling", specimen: "btc-settling", label: "Crypto · BTC entry · Settling", note: "The final closing price is captured while verification is pending. Submitted directions and every completed sparkline remain frozen and unchanged." },
   { key: "crypto-btc-won", specimen: "won", label: "Crypto · BTC entry · Won", note: "The compact result card reports all eight windows correct; detail shows each open-to-close price, result, and static sparkline." },
   { key: "crypto-btc-lost", specimen: "lost", label: "Crypto · BTC entry · Lost", note: "The result card shows mixed window outcomes without inventing a return; detail identifies every hit and miss with its resulted sparkline." },
+  { key: "crypto-multi-live", specimen: "multi-parlay", label: "Crypto · Multi entry · Live", note: "The card keeps BTC, ETH, and SOL direction chips together. Detail shows the live three-line graph, legend, and timed-window boundaries." },
+  { key: "crypto-multi-settling", specimen: "multi-parlay-settling", label: "Crypto · Multi entry · Settling", note: "The completed graph and both timed windows remain visible while the final BTC, ETH, and SOL directions are verified." },
   { key: "crypto-multi-won", specimen: "multi-parlay-won", label: "Crypto · Multi entry · Won", note: "The result card remains compact. Detail renders the complete settled BTC, ETH, and SOL graph and the winning directions for both windows." },
+  { key: "crypto-multi-lost", specimen: "multi-parlay-lost", label: "Crypto · Multi entry · Lost", note: "The settled graph remains complete while the failed assets and windows are identified without showing a return." },
 ];
 
 const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
-  { key: "culture-live", specimen: "culture-live", label: "Culture · Live", note: "The entry explicitly reuses Mentions monitoring: phrases remain active while the event is underway.", auditKind: "culture", lifecycle: "active" },
-  { key: "culture-resolved", specimen: "culture-resolved", label: "Culture · Resolved", note: "The resolved entry proves Culture discovery can complete the full entry-to-Portfolio contract with per-phrase results.", auditKind: "culture", lifecycle: "won" },
+  { key: "culture-scheduled", specimen: "culture-scheduled", label: "Culture · Scheduled", note: "Submitted phrase predictions and event timing remain visible before the broadcast begins." },
+  { key: "culture-live", specimen: "culture-live", label: "Culture · Live", note: "Culture reuses the Mentions-derived monitoring contract without earnings-call or transcript language." },
+  { key: "culture-closed", specimen: "culture-closed", label: "Culture · Closed, settlement pending", note: "The broadcast has ended, but the entry remains Active while official event evidence is certified." },
+  { key: "culture-resolved", specimen: "culture-won", label: "Culture · Resolved · Won", note: "Both phrase predictions match the certified event evidence and the final return is explicit." },
+  { key: "culture-resolved-lost", specimen: "culture-lost", label: "Culture · Resolved · Lost", note: "The factual phrase evidence remains visible and identifies which submitted side was wrong." },
+  { key: "culture-refunded", specimen: "culture-refunded", label: "Culture · Invalidated · Refunded", note: "Unavailable official event evidence voids every phrase and returns the full amount." },
 ];
 
 type PortfolioCoverageKey = "sports-single" | "sports-operations" | "sports-combo" | "mentions" | "crypto" | "culture" | "contest";
@@ -11774,14 +11788,24 @@ type PortfolioScenarioAuditRow = {
 };
 
 const PORTFOLIO_SCENARIO_AUDIT: PortfolioScenarioAuditRow[] = [
-  { key: "sports-single", family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props.", domain: "sports", param: "portfolioSports", fallback: "nfl-single-pregame" },
+  { key: "sports-single", family: "Sports single", coverage: "Pregame, live, settlement pending, won, lost, push, void/refund, corrected", desktop: "Summary card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props.", domain: "sports", param: "portfolioSports", fallback: "nfl-single-pregame" },
   { key: "sports-operations", family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone.", domain: "sports", param: "portfolioSports", fallback: "nfl-delayed" },
-  { key: "sports-combo", family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full pick list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many picks. A void can reprice the combo or refund it when no valid picks remain.", domain: "sports", param: "portfolioSports", fallback: "nfl-combo-live" },
-  { key: "mentions", family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle.", domain: "mentions", param: "portfolioMentions", fallback: "mentions-scheduled" },
-  { key: "crypto", family: "Crypto", coverage: "BTC live/won/lost; Multi live/won", desktop: "Source Portfolio card → right sidepanel", mobile: "Source Portfolio card → bottom sheet", rule: "BTC uses per-window sparklines. Multi keeps BTC/ETH/SOL directions together and uses the three-line live or settled graph.", domain: "crypto", param: "portfolioCrypto", fallback: "crypto-btc-live" },
-  { key: "culture", family: "Culture", coverage: "Live monitoring and resolved phrase results", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions entry contract, but one explicit specimen proves discovery through resolution.", domain: "culture", param: "portfolioCulture", fallback: "culture-live" },
-  { key: "contest", family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards.", domain: "contests", param: "portfolioContests", fallback: "contest-scheduled-one" },
+  { key: "sports-combo", family: "Sports combo", coverage: "Pregame, 2–9 picks live, settlement pending, won, lost, pushed/voided pick repricing, corrected, full refund", desktop: "Compact card; full pick list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many picks. Pushes and voids remove affected picks, then reprice or refund when no valid picks remain.", domain: "sports", param: "portfolioSports", fallback: "nfl-combo-pregame" },
+  { key: "mentions", family: "Mentions", coverage: "Scheduled, live, closed/pending, won, lost, invalidated/refunded", desktop: "Phrase bundle card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; Push is not applicable to a Yes/No phrase market.", domain: "mentions", param: "portfolioMentions", fallback: "mentions-scheduled" },
+  { key: "crypto", family: "Crypto", coverage: "BTC and Multi live, settling, won, lost; pre, push, and void are N/A", desktop: "Source Portfolio card → right sidepanel", mobile: "Source Portfolio card → bottom sheet", rule: "BTC uses per-window sparklines. Multi keeps BTC/ETH/SOL directions together and uses the three-line live or completed graph.", domain: "crypto", param: "portfolioCrypto", fallback: "crypto-btc-live" },
+  { key: "culture", family: "Culture", coverage: "Scheduled, live, closed/pending, won, lost, invalidated/refunded", desktop: "Culture entry card → right sidepanel", mobile: "Culture entry card → bottom sheet", rule: "Culture reuses the Mentions-derived evidence contract without earnings-call language; Push is N/A.", domain: "culture", param: "portfolioCulture", fallback: "culture-scheduled" },
+  { key: "contest", family: "Contest", coverage: "Scheduled, live, results pending, won, out of the money, canceled/refunded", desktop: "Contest card → right sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; Push and Void are not placement outcomes, while cancellation returns the entry fee.", domain: "contests", param: "portfolioContests", fallback: "contest-scheduled-one" },
 ];
+
+const PORTFOLIO_LIFECYCLE_MATRIX = [
+  { family: "Sports single", pre: "Pregame", live: "Live", pending: "Final · settlement pending", settled: "Won · Lost · Push", exceptions: "Void/refund · corrected · event operations" },
+  { family: "Sports combo", pre: "Pregame", live: "Live · 2–9 picks", pending: "Final · settlement pending", settled: "Won · Lost", exceptions: "Push/void reprice · corrected · full refund" },
+  { family: "Mentions", pre: "Scheduled", live: "Live", pending: "Closed · settlement pending", settled: "Won · Lost", exceptions: "Invalidated/refunded · Push N/A" },
+  { family: "Crypto · BTC", pre: "N/A · entry begins in play", live: "Live", pending: "Settling", settled: "Won · Lost", exceptions: "Push/Void N/A" },
+  { family: "Crypto · Multi", pre: "N/A · entry begins in play", live: "Live", pending: "Settling", settled: "Won · Lost", exceptions: "Push/Void N/A" },
+  { family: "Culture", pre: "Scheduled", live: "Live", pending: "Closed · settlement pending", settled: "Won · Lost", exceptions: "Invalidated/refunded · Push N/A" },
+  { family: "Contest", pre: "Scheduled", live: "Live", pending: "Final · results pending", settled: "Won · Out of the money", exceptions: "Canceled/refunded · Push/Void N/A" },
+] as const;
 
 const PORTFOLIO_SPORTS_OPERATION_KEYS = new Set(["nfl-delayed", "nfl-suspended", "nfl-rescheduled", "nfl-postponed", "nfl-settlement", "nfl-correction", "nfl-no-contest", "nfl-forfeit", "nfl-canceled"]);
 
@@ -11797,36 +11821,19 @@ function PortfolioAuditSelect({ label, options, value, onChange }: { label: stri
 
 function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: "desktop" | "mobile"; phase: number }) {
   const mobile = viewport === "mobile";
-  if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Entry summary</strong></header><div className="portfolioAuditPane__frame"><PortfolioCultureAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{mobile ? "Mobile bottom sheet" : "Desktop sidepanel"}</span><strong>Full entry details</strong></header><div className="portfolioAuditPane__frame"><PortfolioCultureAuditSpecimen option={option} detail mobile={mobile} /></div></article>
-  </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
     <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Entry summary</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} mobile={mobile} comboSize={option.comboSize} /></div></article>
     <article className="portfolioAuditPane"><header><span>{mobile ? "Mobile bottom sheet" : "Desktop sidepanel"}</span><strong>Full entry details</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} mobile={mobile} comboSize={option.comboSize} /></div></article>
   </div>;
 }
 
-function PortfolioCultureAuditSpecimen({ option, detail, mobile }: { option: PortfolioAuditOption; detail: boolean; mobile: boolean }) {
-  const lifecycle = option.lifecycle ?? "active";
-  const resolved = lifecycle === "won";
-  const rows = ["Best picture mentioned · Mentioned", "Surprise guest mentioned · Not mentioned"];
-  const message = resolved ? "Official results confirmed this entry won." : "Phrases are being monitored live.";
-  return <div className={`portfolioLifecycleAudit${detail ? " portfolioLifecycleAudit--detail" : ""}${mobile && detail ? " portfolioLifecycleAudit--sheet" : ""}`}>
-    {mobile && detail ? <span className="sheetHandle" aria-hidden="true" /> : null}
-    <header><span className="portfolioLifecycleAudit__icon portfolioLifecycleAudit__icon--culture">✦</span><div><strong>Awards night phrases</strong><small>Culture entry</small></div><b data-state={lifecycle}>{resolved ? "Won" : "Active"}</b></header>
-    <div className="portfolioLifecycleAudit__metrics"><span><strong>2</strong><small>Phrases</small></span><span><strong>3.2x</strong><small>Multiplier</small></span>{resolved ? <span><strong>$32</strong><small>Won</small></span> : null}</div>
-    {detail ? <><div className="portfolioLifecycleAudit__rows">{rows.map((row) => <div key={row}><span>{row}</span><strong>{resolved ? "Hit" : "Live"}</strong></div>)}</div><p>{message}</p></> : <p>{message}</p>}
-  </div>;
-}
-
 type PortfolioDomainKey = "sports" | "mentions" | "crypto" | "culture" | "contests";
 const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
   { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
-  { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
-  { key: "crypto", label: "Crypto", note: "BTC live, won, and lost entries preserve per-window sparklines; Multi live and won entries preserve BTC/ETH/SOL chips and their live or settled graph." },
-  { key: "culture", label: "Culture", note: "Culture proves that the Mentions-derived monitoring foundation can complete a distinct live-to-resolved lifecycle." },
-  { key: "contests", label: "Contests", note: "One Portfolio object owns one or multiple submissions, with entry switching contained inside its shared detail surface." },
+  { key: "mentions", label: "Mentions", note: "Phrase bundles retain scheduled, live, closed/pending, won, lost, and invalidated/refunded evidence inside the shared Portfolio shell." },
+  { key: "crypto", label: "Crypto", note: "BTC and Multi entries cover live, settling, won, and lost. Entry-level Scheduled, Push, and Void are explicitly N/A in the Crypto contract." },
+  { key: "culture", label: "Culture", note: "Culture carries the complete Mentions-derived lifecycle into an event-specific Portfolio card and detail without earnings-call language." },
+  { key: "contests", label: "Contests", note: "One Portfolio object owns scheduled, live, pending, terminal, and cancellation/refund states for one or multiple submissions." },
 ];
 
 function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
@@ -11876,10 +11883,10 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     });
   };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed in desktop and mobile contexts.</p></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Every applicable lifecycle is reviewed in desktop and mobile contexts; unsupported states are identified as N/A instead of being invented.</p></header>
     <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="tablist" aria-label="Portfolio review viewport">{(["desktop", "mobile"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={viewport.key === key} onClick={() => setViewport({ key, label: key === "desktop" ? "Desktop" : "Mobile · 390px" })}>{key === "desktop" ? "Desktop" : "Mobile · 390px"}</button>)}</div></div>
-    <section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Portfolio scenarios</h2><p>Switch domains inside one shared review workspace. Each tab restores that domain's last selected scenario while the viewport remains shared.</p></div></div>
+    <section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head"><span>01</span><div><h2>Portfolio scenarios</h2><p>Switch domains inside one shared review workspace. Each tab restores that domain’s last selected scenario while the viewport remains shared.</p></div></div>
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
@@ -11888,10 +11895,13 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       </div>
     </section>
     <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>02</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>Cards remain concise. Details opens a right sidepanel, preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Mobile</strong><p>Cards stack at full width. Details opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>03</span><div><h2>Coverage matrix</h2><p>Select any row to open its matching scenario in the shared Portfolio workspace. The selected domain and scenario remain in the URL for review links.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => {
-      const active = activeCoverageKey === row.key;
-      return <tr key={row.key} className={active ? "slipScenarioTable__row portfolioScenarioTable__row portfolioScenarioTable__row--active" : "slipScenarioTable__row portfolioScenarioTable__row"} onClick={() => openPortfolioCoverageScenario(row)}><th scope="row"><button type="button" aria-label={`Open ${row.family} Portfolio scenarios`} aria-pressed={active} onClick={(event) => { event.stopPropagation(); openPortfolioCoverageScenario(row); }}><span>{row.family}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>;
-    })}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>03</span><div><h2>Coverage matrix</h2><p>Confirm every applicable lifecycle first, then select a family to open its matching interactive scenario. N/A marks behavior the source product does not support.</p></div></div>
+      <div className="portfolioCoverageBlock"><header><h3>Lifecycle applicability</h3><p>Pre/live/pending/settled coverage is explicit for each entry family. Exception cells distinguish refunds and repricing from ordinary wins and losses.</p></header><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioLifecycleMatrix"><thead><tr><th>Family</th><th>Pre / scheduled</th><th>Live</th><th>Pending / settling</th><th>Settled outcomes</th><th>Exceptions</th></tr></thead><tbody>{PORTFOLIO_LIFECYCLE_MATRIX.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.pre}</td><td>{row.live}</td><td>{row.pending}</td><td>{row.settled}</td><td>{row.exceptions}</td></tr>)}</tbody></table></div></div>
+      <div className="portfolioCoverageBlock"><header><h3>Interactive scenario index</h3><p>Select any row to open its matching scenario. The selected domain and scenario remain in the URL for review links.</p></header><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => {
+        const active = activeCoverageKey === row.key;
+        return <tr key={row.key} className={active ? "slipScenarioTable__row portfolioScenarioTable__row portfolioScenarioTable__row--active" : "slipScenarioTable__row portfolioScenarioTable__row"} onClick={() => openPortfolioCoverageScenario(row)}><th scope="row"><button type="button" aria-label={`Open ${row.family} Portfolio scenarios`} aria-pressed={active} onClick={(event) => { event.stopPropagation(); openPortfolioCoverageScenario(row); }}><span>{row.family}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>;
+      })}</tbody></table></div></div>
+    </section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
