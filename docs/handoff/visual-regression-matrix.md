@@ -35,8 +35,8 @@ At minimum, every phase includes:
 
 ### Product header
 
-- At 1440px, capture signed-in product context in Phases 1, 3, 4, and 5. Phases 1–4 keep one flat row in the exact order **Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard**; Phase 5 prepends Home. No capture has a Markets parent, NFL/Sports item, separator, second tier, wrapping, collision, or horizontal overflow.
-- Phase 1 proves Home is absent while Mentions and Culture are visibly disabled; Phase 3 proves Mentions is enabled while Home remains absent and Culture remains disabled; Phase 4 proves Culture is enabled while Home remains absent; Phase 5 proves Home appears first and active by default, every listed destination is enabled, and no NFL content leaks into the product.
+- At 1440px, capture signed-in product context in Phases 1, 3, 4, and 5. Phases 1 and 3 use **Contests / Crypto / Mentions / Portfolio / Leaderboard**; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home. No capture has a Markets parent, NFL/Sports item, separator, second tier, wrapping, collision, or horizontal overflow.
+- Phase 1 proves Home and Culture are absent while Mentions is visibly disabled; Phase 3 proves Mentions is enabled while Home and Culture remain absent; Phase 4 proves Culture appears enabled while Home remains absent; Phase 5 proves Home appears first and active by default, every listed destination is enabled, and no NFL content leaks into the product.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
 - Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and the hairline behaves as documented through Phase 11.
 

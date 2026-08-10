@@ -104,7 +104,7 @@ broadcasts move to Phase 4.
 ### Home Lobby — Phase 5
 
 - Home is absent from the Phase 1–4 flat desktop header and exposes no route or content. Phase 5 introduces it as both the first working destination and the default route.
-- The signed-in Phase 1–4 header uses `Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; Phase 5 uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
+- The signed-in Phase 1–3 header uses `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. The right action group remains anchored regardless of Search visibility.
 - Home works logged in and logged out without fabricating personal activity.
 - Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
 - The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.
@@ -229,7 +229,7 @@ broadcasts move to Phase 4.
 ### Markets and topics — Phases 3, 4, 6, 9, and 11
 
 - Phase 3 contains existing Crypto plus a visible top-level Mentions entry point and working earnings-call destinations.
-- Through Phase 5, Crypto, Mentions, and Culture are direct labels in the flat desktop header; Mentions and Culture are disabled before their Phase 3 and Phase 4 launches. Phase 6 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11.
+- Through Phase 5, launched market categories are direct labels in the flat desktop header. Mentions is disabled before its Phase 3 launch; Culture is absent until its Phase 4 launch. Phase 6 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11.
 - Recent Winners appears before Search/Community and contains only market winners, using one shared implementation on Markets and Home.
 - NHL and NBA sections appear only with their event routes.
 - Novel/Culture launches in Phase 4 after earnings-call Mentions, Home follows in Phase 5 without NFL inventory, and NFL follows in Phase 6. Each market taxonomy remains absent from filters, discovery, and Portfolio until its own launch. Culture winner data ships with Phase 4 but remains hidden until the shared Recent Winners surface arrives in Phase 7.

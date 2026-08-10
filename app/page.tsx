@@ -3358,7 +3358,10 @@ export default function Home() {
     : sportsDetailShowsSlip || (!sportsDetailGame && desktopSlipOpen && slip.length > 0);
   const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;
   const primaryNavItems = (usesEarlyFlatNav
-    ? EARLY_PHASE_NAV_ITEMS.filter((item) => item !== "Home" || demoPhase >= 5)
+    ? EARLY_PHASE_NAV_ITEMS.filter((item) =>
+        (item !== "Home" || demoPhase >= 5)
+        && (item !== "Culture" || demoPhase >= 4),
+      )
     : [
         ...(demoPhase >= 5 ? ["Home"] : []),
         ...(isLoggedOut

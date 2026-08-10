@@ -1586,7 +1586,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
     "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
-  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) => item !== "Home" \|\| demoPhase >= 5\)/, "Home must be absent from the early nav until its Phase 5 launch");
+  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,140}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,100}\(item !== "Culture" \|\| demoPhase >= 4\)/, "Home and Culture must remain absent until their launch phases");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");

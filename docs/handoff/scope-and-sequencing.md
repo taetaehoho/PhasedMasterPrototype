@@ -213,15 +213,15 @@ from the lobby.
 
 ## Shell and cumulative-phase rules
 
-- In signed-in product context for Phases 1–5, the desktop header is one flat row. Phases 1–4 use `Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; Phase 5 prepends Home to produce `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
-- Mentions and Culture remain visible but disabled before Phases 3 and 4. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11.
+- In signed-in product context for Phases 1–5, the desktop header is one flat row. Phases 1–3 use `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
+- Mentions remains visible but disabled before Phase 3. Culture is absent before Phase 4. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11.
 - Search is absent before Phase 12. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
 - Footer destinations are capability-gated and named for what has launched: Crypto is baseline; Mentions appears at Phase 3 under that name and keeps it as later mention types arrive; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 9.
 - Customer-facing phases expose logged-in/logged-out controls whenever authentication changes the experience.
 - Demo-only controls are contextual: featured Contest variants live only in Demo Controls; the current sports/league slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
 - Context phases 3, 4, 6, 8, 9, and 11 provide a Markets/Portfolio switch. Social does not use that market-surface switch.
-- Demo fixtures follow phase gates. The fixed early-shell labels are the sole presentation exception: do not inject routes, sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase.
+- Demo fixtures follow phase gates. The disabled pre-launch Mentions label is the sole presentation exception: do not inject routes, other navigation labels, sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase.
 - Mobile product surfaces use 16px left/right margins. Tap targets are at least 44×44px.
 
 ## Upstream and existing ownership

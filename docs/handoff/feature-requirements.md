@@ -7,8 +7,8 @@
 - Keep Contests as the default landing page until Home Lobby launches in Phase 5.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- In signed-in product context for Phases 1–5, keep one flat desktop row. Phases 1–4 use `Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
-- Keep Home absent before Phase 5. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 5, introduce Home and make it the default route.
+- In signed-in product context for Phases 1–5, keep one flat desktop row. Phases 1–3 use `Contests, Crypto, Mentions, Portfolio, Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home absent before Phase 5. Keep Mentions visible but disabled before Phase 3; keep Culture absent before Phase 4. A disabled label must not expose its route or content. At Phase 5, introduce Home and make it the default route.
 - At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
