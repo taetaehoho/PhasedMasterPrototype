@@ -1776,6 +1776,9 @@ test("the portfolio handoff documents the desktop and mobile behavior contract",
 test("the shared slip audit covers composition, recovery, submission, and responsive behavior", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const audit = sliceBetween(page, "const SLIP_SCENARIO_AUDIT", "function SharedSlipScenarioDocumentation");
+  const reviewPage = sliceBetween(page, "function SharedSlipScenarioDocumentation", "// See TradeTicket above");
+
+  assert.doesNotMatch(reviewPage, /slipAuditSummary/);
 
   for (const scenario of [
     "Empty",

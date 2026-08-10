@@ -11436,8 +11436,6 @@ const SLIP_SCENARIO_AUDIT = [
   { category: "Responsive", scenario: "Mobile collapsed / expanded", sports: "Bar + sheet", mentions: "Bar + sheet", crypto: "Bar + sheet", behavior: "Collapsed state summarizes count and payout; expanded state is a bottom sheet with a drag handle." },
 ] as const;
 
-const SLIP_SHARED_SCENARIO_COUNT = SLIP_SCENARIO_AUDIT.filter((row) => [row.sports, row.mentions, row.crypto].every((value) => String(value) !== "N/A")).length;
-
 function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const game = GAMES.find((item) => item.id === "kc-buf") ?? GAMES[0];
   return (
@@ -11445,7 +11443,6 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete sports, Mentions, and crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-coverage">Coverage</a><a href="#sports-slips">Sports</a><a href="#mentions-slips">Mentions</a><a href="#crypto-slips">Crypto</a><a href="#slip-composition">Composition</a><a href="#slip-recovery">Recovery</a><a href="#slip-eligibility">Eligibility</a><a href="#slip-accessibility">Accessibility</a><a href="#slip-messaging">Messaging</a></nav>
       <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>“All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
-        <div className="slipAuditSummary"><div><strong>{SLIP_SCENARIO_AUDIT.length}</strong><span>distinct scenarios</span></div><div><strong>{SLIP_SHARED_SCENARIO_COUNT}</strong><span>shared behaviors</span></div><div><strong>{SLIP_SCENARIO_AUDIT.length - SLIP_SHARED_SCENARIO_COUNT}</strong><span>domain exceptions</span></div></div>
         <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => <tr key={`${row.category}-${row.scenario}`}><td>{row.category}</td><th scope="row">{row.scenario}</th><td>{row.sports}</td><td>{row.mentions}</td><td>{row.crypto}</td><td>{row.behavior}</td></tr>)}</tbody></table></div>
       </section>
       <section className="slipScenarioSection" id="sports-slips"><div className="slipScenarioSection__head"><span>02</span><div><h2>Sports slip</h2><p>Review 0–9 picks, pricing and availability states, account and stake gates, submission, desktop containers, and the mobile launcher/bottom sheet.</p></div></div><SportsSlipVariantsSpecimen game={game} /></section>
