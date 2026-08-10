@@ -54,10 +54,10 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Mentions single Yes, single No, and combo across Live, Pending/Under review, Won, and Lost; phrase facts remain Mentioned/Not mentioned; mobile cards appear in the activity flow.
 - Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
-- Consolidated `#entries-scenarios` workspace with Sports, Mentions, and Crypto selected in turn; each capture shows three tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
-- Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, and every Crypto one/multiple-window composition; the selected row's `entriesDomain`, exact type, normalized query state, selected tab, and `#entries-scenarios` destination must agree.
+- Consolidated `#entries-scenarios` workspace with Sports, Mentions, Crypto, and Culture selected in turn; each capture shows four tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
+- Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, every Crypto one/multiple-window composition, and Culture binary/multi-outcome; the selected row's `entriesDomain`, exact type, normalized query state, selected tab, and `#entries-scenarios` destination must agree.
 - Desktop 1440px, intermediate 768px route reflow, and mobile 390px; separate No entries behavior; exact 1-entry and 9-entry endpoint density/overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
-- Mobile baselines show normal Sports/Crypto My entries tab content and the Mention activity flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
+- Mobile baselines show normal Sports/Crypto My entries tab content and the Mention/Culture event flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
 
 ### Portfolio scenarios
 

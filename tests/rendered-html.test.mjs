@@ -1382,7 +1382,11 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   }
   assert.match(portfolio, /data-panel="ulta"[^>]*data-min-phase="3"/);
   assert.match(portfolio, /data-panel="ulta-won"[^>]*data-min-phase="3"/);
+  assert.match(portfolio, /data-panel="ulta-lost"[^>]*data-min-phase="3"[^>]*data-doc-only/);
+  assert.match(portfolio, /data-panel="ulta-void"[^>]*data-min-phase="3"[^>]*data-doc-only/);
   assert.match(portfolio, /'ulta-won':\{ kind:'resolved'/);
+  assert.match(portfolio, /'ulta-lost':\{ kind:'resolved'/);
+  assert.match(portfolio, /'ulta-void':\{ kind:'resolved'/);
   assert.match(page, /\[3, 4, 7, 8, 10, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
 
   // The wider mention category is deferred, and the gate is honoured everywhere
@@ -1415,8 +1419,6 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
-  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
-  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2154,15 +2156,14 @@ test("single game-total panels place the selected outcome ahead of the linescore
   assert.match(portfolio, /\.pv-lead-outcome\{flex:none;margin:14px 0 2px\}/);
 });
 
-test("single game-total entries put the live outcome directly below the market title", async () => {
+test("single game-total entries keep the market and selected outcome on one header line", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
 
   assert.match(card, /const priorityProgress = !isCombo && single\?\.group === "total"/);
   assert.match(card, /entryCard--priorityProgress/);
-  assert.match(styles, /\.entryCard--priorityProgress \.entryCard__head \{ position: relative; min-height: 20px; \}/);
-  assert.match(styles, /\.entryCard--priorityProgress \.entryCard__stats \{ position: absolute; top: 0; right: 0; \}/);
+  assert.match(card, /priorityProgress && single \? `\$\{single\.detail\} · \$\{single\.label\}`/);
+  assert.match(card, /hideSelectionLabel=\{priorityProgress\}/);
 });
 
 test("X contest cards share the canonical badge asset", async () => {
@@ -2215,10 +2216,9 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       name: "My entries",
       functionName: "SharedEntriesScenarioDocumentation",
       sections: [
-        ["entries-scenarios", null],
-        ["entries-coverage", "01"],
+        ["entries-scenarios", "01"],
+        ["entries-coverage", "02"],
       ],
-      numberedSections: [["entries-coverage", "01"]],
       footer: false,
     },
     {
@@ -2253,18 +2253,13 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)"><div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
       .map((match) => [match[1], match[2]]);
     const expectedSections = contract.sections;
-    const expectedNumberedSections = contract.numberedSections ?? expectedSections;
     const coverageId = expectedSections.at(-1)[0];
     const coverageStart = documentation.indexOf(`<section className="slipScenarioSection" id="${coverageId}">`);
     const footerStart = documentation.indexOf('<footer className="slipScenarioFooter">');
     const endBoundary = footerStart >= 0 ? footerStart : documentation.lastIndexOf("</main>");
 
     assert.deepEqual(navTargets, expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
-    assert.deepEqual(numberedSections, expectedNumberedSections, `${contract.name} numbered sections must stay in DOM order`);
-    if (contract.name === "My entries") {
-      assert.match(documentation, /<section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">\s*<ScenarioDomainTabs/, "the entries workspace should lead directly with its domain tabs");
-      assert.doesNotMatch(documentation, /id="entries-scenarios"><div className="slipScenarioSection__head"/, "the redundant Entry scenarios intro block must stay removed");
-    }
+    assert.deepEqual(numberedSections, expectedSections, `${contract.name} sections must keep their visible 01.. numbering in DOM order`);
     assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
     assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
@@ -2432,7 +2427,7 @@ test("resolved Mentions portfolio results use factual Mentioned vocabulary", asy
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(page, /Detail shows Mentioned \/ Not mentioned/);
+  assert.match(page, /Mentioned \/ Not mentioned/);
   assert.match(page, /Results are Mentioned \/ Not mentioned by phrase/);
   assert.match(portfolio, /result:'Mentioned'/);
   assert.match(portfolio, /result:'Not mentioned'/);
@@ -2440,6 +2435,24 @@ test("resolved Mentions portfolio results use factual Mentioned vocabulary", asy
   assert.doesNotMatch(portfolio, /result:'Said'/);
   assert.doesNotMatch(portfolio, /result:'Not said'/);
   assert.doesNotMatch(page, /Placed before the call/);
+});
+
+test("resolved Mentions portfolio documents won, lost, and void outcomes", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const states = sliceBetween(page, "const EARNINGS_PORTFOLIO_STATES", "function EarningsPortfolioStateTabs");
+  const lost = sliceBetween(portfolio, "'ulta-lost':", "'ulta-void':");
+  const voided = sliceBetween(portfolio, "'ulta-void':", "'culture-bieber-won':");
+
+  for (const label of ["Won", "Lost", "Void"]) assert.match(states, new RegExp(`label: "${label}"`));
+  assert.match(lost, /Target • Yes', result:'Not mentioned'/);
+  assert.match(lost, /state:'miss'/);
+  assert.match(lost, /combined entry lost/);
+  assert.equal((voided.match(/state:'void'/g) ?? []).length, 8);
+  assert.equal((voided.match(/result:'Voided'/g) ?? []).length, 8);
+  assert.doesNotMatch(voided, /result:'(?:Mentioned|Not mentioned)'/);
+  assert.match(voided, /\['\$10','Returned'\]/);
+  assert.match(voided, /no phrase result was declared/);
 });
 
 test("portfolio fixtures include an ordinary settled sports single loss", async () => {
@@ -2655,15 +2668,19 @@ test("My entries documentation renders the shipping entry components in desktop 
   const sports = sliceTopLevelFunction(page, "SportsEntriesScenarioSpecimen");
   const mentions = sliceTopLevelFunction(page, "MentionsEntriesScenarioSpecimen");
   const crypto = sliceTopLevelFunction(page, "CryptoEntriesScenarioSpecimen");
+  const culture = sliceTopLevelFunction(page, "CultureEntriesScenarioSpecimen");
 
   assert.match(page, /import CryptoEntriesList from "\.\/crypto\/full\/components\/EntriesList\.jsx"/);
   assert.match(documentation, /<SportsEntriesScenarioSpecimen\b/);
   assert.match(documentation, /<MentionsEntriesScenarioSpecimen\b/);
   assert.match(documentation, /<CryptoEntriesScenarioSpecimen\b/);
+  assert.match(documentation, /<CultureEntriesScenarioSpecimen\b/);
   assert.match(documentation, /<EntriesScenarioPair\b/);
   assert.match(sports, /<SportsEntriesPanel\b/);
   assert.match(mentions, /<MentionEntriesPanel\b/);
   assert.match(crypto, /<CryptoEntriesList\b/);
+  assert.match(culture, /<MarketEntriesPanel\b/);
+  assert.doesNotMatch(culture, /<MentionEntriesPanel\b/);
   assert.match(cryptoEntries, /import LiveEntryCard from "\.\/LiveEntryCard\.jsx"/);
   assert.match(cryptoEntries, /<LiveEntryCard\b/);
 
@@ -2673,11 +2690,24 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
-  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
-test("My entries controls cover every requested sports, crypto, and Mention market shape", async () => {
+test("My entries Culture scenarios use the shipping general-market entry contract", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const culture = sliceTopLevelFunction(page, "CultureEntriesScenarioSpecimen");
+  const entry = sliceTopLevelFunction(page, "cultureEntryForDocumentation");
+
+  assert.match(culture, /more-bieber-baby/);
+  assert.match(culture, /more-awards-winners/);
+  assert.match(culture, /state === "active" \? "scheduled" : "resolved"/);
+  assert.match(culture, /<MarketEntriesPanel\b/);
+  assert.doesNotMatch(culture, /<MentionEntriesPanel\b/);
+  assert.match(entry, /category: "More"/);
+  assert.match(entry, /marketSettledSide\(contract\)/);
+});
+
+test("My entries controls cover every requested Sports, Mentions, Crypto, and Culture market shape", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
@@ -2688,6 +2718,7 @@ test("My entries controls cover every requested sports, crypto, and Mention mark
     "entriesSportsType", "entriesSportsState", "entriesSportsCount",
     "entriesMentionsType", "entriesMentionsState", "entriesMentionsCount",
     "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount",
+    "entriesCultureType", "entriesCultureState", "entriesCultureCount",
   ]) assert.match(documentation, new RegExp(`"${queryParameter}"`));
 
   for (const key of ["moneyline", "spread", "total-over", "total-under", "game-prop", "player-prop", "combo"]) {
@@ -2720,6 +2751,12 @@ test("My entries controls cover every requested sports, crypto, and Mention mark
     assert.match(page, pattern);
   }
 
+  for (const key of ["binary", "multi-outcome"]) {
+    assert.match(page, new RegExp(`key: ["']${key}["']`), `missing Culture entries market key: ${key}`);
+  }
+  assert.match(page, /Binary market/);
+  assert.match(page, /Multi-outcome market/);
+
   assert.match(counts, /Array\.from\(\{ length: 9 \}/);
   assert.match(counts, /key: String\(count\)/);
   assert.match(counts, /label: `\$\{count\} \$\{count === 1 \? "entry" : "entries"\}`/);
@@ -2748,8 +2785,9 @@ test("My entries controls cover every requested sports, crypto, and Mention mark
   assert.match(resultToggle, /aria-pressed=\{value\.key === item\.key\}/);
   assert.match(resultToggle, /aria-label=\{item\.label\}/);
   assert.match(resultToggle, /onClick=\{\(\) => onChange\(item\)\}/);
-  assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 3, "every Entries domain must use the same result toggle");
-  assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result)"/);
+  assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 4, "every Entries domain must use the same result toggle");
+  assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result|Entry and outcome result)"/);
+  assert.match(css, /\.entriesScenarioToggle\[data-option-count="3"\][\s\S]{0,120}repeat\(3,/);
   assert.match(css, /\.entriesScenarioToggle[\s\S]{0,260}repeat\(4,/);
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\][\s\S]{0,120}repeat\(5,/);
   assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"[\s\S]{0,100}repeat\(3,/);
@@ -2764,6 +2802,7 @@ test("My entries documentation explains won and lost entries through pick-level 
   assert.match(documentation, /label="Entry and pick result"/i);
   assert.match(documentation, /label="Call and entry result"/i);
   assert.match(documentation, /label="Entry and direction result"/i);
+  assert.match(documentation, /label="Entry and outcome result"/i);
   for (const result of ["In play", "Pending", "Settling", "Won", "Lost", "Voided", "Recalculated"]) {
     assert.match(page, new RegExp(result, "i"), `missing entry result: ${result}`);
   }
@@ -2785,12 +2824,21 @@ test("My entries documentation explains won and lost entries through pick-level 
   assert.match(documentation, /(?:Entry result|Overall result)/i);
 });
 
+test("live Mention entry cards omit the redundant Live status pill", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const card = sliceTopLevelFunction(page, "MentionEntryCard");
+
+  assert.match(card, /state === "pending" \? "Pending" : null/);
+  assert.match(card, /\{status && <span className=/);
+  assert.match(card, /state === "pending" \? "Under review" : "In play"/);
+});
+
 test("My entries scenario fixtures are deterministic and render every exact count from one through nine", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const counts = sliceBetween(page, "const ENTRIES_COUNT_OPTIONS", "const ENTRIES_SPORTS_TYPES");
 
-  for (const name of ["SportsEntriesScenarioSpecimen", "MentionsEntriesScenarioSpecimen", "CryptoEntriesScenarioSpecimen"]) {
+  for (const name of ["SportsEntriesScenarioSpecimen", "MentionsEntriesScenarioSpecimen", "CryptoEntriesScenarioSpecimen", "CultureEntriesScenarioSpecimen"]) {
     const specimen = sliceTopLevelFunction(page, name);
     assert.doesNotMatch(specimen, /Math\.random|Date\.now|new Date\(/, `${name} must use stable review fixtures`);
     assert.match(specimen, /count/);
@@ -2801,6 +2849,7 @@ test("My entries scenario fixtures are deterministic and render every exact coun
   assert.match(documentation, /entriesSportsCount/);
   assert.match(documentation, /entriesMentionsCount/);
   assert.match(documentation, /entriesCryptoCount/);
+  assert.match(documentation, /entriesCultureCount/);
   assert.match(counts, /Array\.from\(\{ length: 9 \}/);
   assert.match(counts, /key: String\(count\)/);
   assert.match(counts, /single: "1", multiple: "2"/);
@@ -2834,7 +2883,7 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   const domains = sliceBetween(page, "const ENTRIES_DOMAIN_OPTIONS", "const ENTRIES_VIEWPORT_OPTIONS");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
 
-  for (const [key, label] of [["sports", "Sports"], ["mentions", "Mentions"], ["crypto", "Crypto"]]) {
+  for (const [key, label] of [["sports", "Sports"], ["mentions", "Mentions"], ["crypto", "Crypto"], ["culture", "Culture"]]) {
     assert.match(domains, new RegExp(`key: "${key}", label: "${label}"`));
   }
   assert.match(documentation, /useSpecimenUrlState\("entriesDomain", ENTRIES_DOMAIN_OPTIONS\)/);
@@ -2848,7 +2897,8 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   assert.match(documentation, /domain\.key === "sports"[\s\S]{0,1200}ENTRIES_SPORTS_TYPES[\s\S]{0,1200}<SportsEntriesScenarioSpecimen/);
   assert.match(documentation, /domain\.key === "mentions"[\s\S]{0,1200}ENTRIES_MENTIONS_TYPES[\s\S]{0,1200}<MentionsEntriesScenarioSpecimen/);
   assert.match(documentation, /ENTRIES_CRYPTO_TYPES[\s\S]{0,1200}<CryptoEntriesScenarioSpecimen/);
-  assert.doesNotMatch(documentation, /id="entries-(?:sports|mentions|crypto)"/, "domain tabs replace the three former scenario sections");
+  assert.match(documentation, /ENTRIES_CULTURE_TYPES[\s\S]{0,1200}<CultureEntriesScenarioSpecimen/);
+  assert.doesNotMatch(documentation, /id="entries-(?:sports|mentions|crypto|culture)"/, "domain tabs replace the former repeated scenario sections");
   assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 1, "only coverage-row navigation may scroll; ordinary shared-tab changes must not");
 });
 
@@ -2889,8 +2939,10 @@ test("every My entries coverage row maps to one distinct scenario control", asyn
     ["Crypto", "crypto", "single-multiple", "entries-scenarios"],
     ["Crypto", "crypto", "multi-single", "entries-scenarios"],
     ["Crypto", "crypto", "multi-multiple", "entries-scenarios"],
+    ["Culture", "culture", "binary", "entries-scenarios"],
+    ["Culture", "culture", "multi-outcome", "entries-scenarios"],
   ]);
-  assert.equal(new Set(rows.map(({ domain, type }) => `${domain}:${type}`)).size, 14, "coverage rows must not collapse distinct scenario controls");
+  assert.equal(new Set(rows.map(({ domain, type }) => `${domain}:${type}`)).size, 16, "coverage rows must not collapse distinct scenario controls");
 
   const marketFor = (domain, type) => rows.find((row) => row.domain === domain && row.type === type)?.market ?? "";
   assert.match(marketFor("Sports", "total-over"), /Over/i);
@@ -2901,6 +2953,8 @@ test("every My entries coverage row maps to one distinct scenario control", asyn
   assert.match(marketFor("Crypto", "single-multiple"), /(?:multiple|many) windows/i);
   assert.match(marketFor("Crypto", "multi-single"), /(?:1|single) window/i);
   assert.match(marketFor("Crypto", "multi-multiple"), /(?:multiple|many) windows/i);
+  assert.match(marketFor("Culture", "binary"), /Binary/i);
+  assert.match(marketFor("Culture", "multi-outcome"), /Multi-outcome/i);
 });
 
 test("My entries matrix rows are keyboard-accessible navigators", async () => {
@@ -2919,10 +2973,10 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const handler = sliceBetween(documentation, "const openEntriesCoverageScenario", "return <main");
 
-  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState"]) {
+  for (const setter of ["setDomain", "setSportsType", "setSportsCount", "setSportsState", "setMentionsType", "setMentionsCount", "setCryptoType", "setCryptoCount", "setCryptoState", "setCultureType", "setCultureCount"]) {
     assert.match(handler, new RegExp(`\\b${setter}\\b`), `${setter} must be updated by matrix navigation`);
   }
-  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount"]) {
+  for (const parameter of ["entriesDomain", "entriesSportsType", "entriesSportsState", "entriesSportsCount", "entriesMentionsType", "entriesMentionsCount", "entriesCryptoType", "entriesCryptoState", "entriesCryptoCount", "entriesCultureType", "entriesCultureCount"]) {
     assert.match(handler, new RegExp(`"${parameter}"`), `${parameter} must be preserved in the navigated URL`);
   }
   assert.match(handler, /row\.domainKey/);
@@ -2934,6 +2988,7 @@ test("My entries coverage navigation updates controls, URL state, hash, scroll, 
     ["sportsCount", "setSportsCount", "entriesSportsCount"],
     ["mentionsCount", "setMentionsCount", "entriesMentionsCount"],
     ["cryptoCount", "setCryptoCount", "entriesCryptoCount"],
+    ["cultureCount", "setCultureCount", "entriesCultureCount"],
   ]) {
     assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) ${setter}\\(oneEntryCount\\)`));
     assert.match(handler, new RegExp(`if \\(${count}\\.key === "none"\\) url\\.searchParams\\.set\\("${parameter}", "1"\\)`));

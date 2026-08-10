@@ -39,10 +39,12 @@ The numbered page order is deliberately short and stable: **01 Portfolio scenari
 
 ### Earnings-call Mentions entries
 
-- Scheduled, live, closed, and resolved.
+- Scheduled, live, closed, won, lost, and void.
 - Live entries show mentioned and listening outcomes against the current transcript. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
+- Won and lost entries keep `Mentioned` / `Not mentioned` as phrase facts; the entry result follows from whether every submitted Yes/No prediction matches those facts.
+- A void does not infer phrase facts. Every prediction is marked `Voided`, the source invalidation is explained, and the submitted amount is returned.
 - Closed means the call ended but transcript certification or settlement is pending; it remains Active and does not show Won/Lost.
-- Resolved entries show mentioned/not-mentioned outcomes and the declared payout.
+- Won and lost entries show phrase facts plus the final combined result; void entries show the returned amount instead of a payout.
 - Operational market availability is expressed as `Temporarily unavailable` in the outcome/slip system. It is not an earnings-call lifecycle state.
 
 ### Crypto entries

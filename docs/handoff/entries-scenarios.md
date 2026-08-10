@@ -1,11 +1,11 @@
 # My entries sidepanel scenario contract
 
-The shared **My entries scenarios** section is the canonical review surface for submitted-entry tracking inside Sports, Mentions, and Crypto event experiences. Open it under Universal foundations with `?phase=0&section=entries`.
+The shared **My entries scenarios** section is the canonical review surface for submitted-entry tracking inside Sports, Mentions, Crypto, and Culture event experiences. Open it under Universal foundations with `?phase=0&section=entries`.
 
 This surface is deliberately separate from both adjacent systems:
 
 - A **slip** is an editable draft before submission. My entries contains submitted entries only.
-- **Portfolio** is the account-wide history and detail experience. Its desktop detail is a sidepanel and its mobile detail is a bottom sheet. My entries stays in the current event or market context: it is an embedded rail/panel on desktop, content inside the mobile **My entries** tab for Sports and Crypto, and part of the mobile activity flow for Mentions. It is never a Portfolio bottom sheet.
+- **Portfolio** is the account-wide history and detail experience. Its desktop detail is a sidepanel and its mobile detail is a bottom sheet. My entries stays in the current event or market context: it is an embedded rail/panel on desktop, content inside the mobile **My entries** tab for Sports and Crypto, and part of the mobile event/activity flow for Mentions and Culture. It is never a Portfolio bottom sheet.
 
 The review page must render the product implementations rather than redraw documentation cards:
 
@@ -14,6 +14,7 @@ The review page must render the product implementations rather than redraw docum
 | Sports | `SportsEntriesPanel` and its entry/pick rows | Use the same sports entry data and progress helpers as the event page. NFL establishes the contract; NBA and NHL supply league-specific terminology. |
 | Mentions | `MentionEntriesPanel` and `MentionEntryCard` | Use the same submitted selections, market lifecycle, and declared Mention results as the call detail rail. |
 | Crypto | `app/crypto/full/components/EntriesList.jsx` and `LiveEntryCard.jsx` | The integrated Crypto module is the rendered source of truth. The standalone `cryptomarket` source may be used to verify origin behavior, but must not become a second rendered implementation. |
+| Culture | `MarketEntriesPanel` and `MarketEntryCard` | Reuse the generic market-detail entry implementation with the binary Bieber and multi-outcome awards fixtures. Culture is stored internally as `More`, but customer-facing documentation remains Culture. |
 
 Documentation wrappers may choose deterministic fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior.
 
@@ -29,10 +30,10 @@ Entry-level and pick-level language must not be collapsed into one status:
 
 | Entry-level state | Required meaning | Pick-level evidence |
 | --- | --- | --- |
-| Live / In play | At least one required result is unresolved and no terminal result has been declared. | Sports: `In play`; Mentions: `Mentioned` or `In play`; Crypto: Upcoming/Live legs. |
+| Live / In play / Active | At least one required result is unresolved and no terminal result has been declared. | Sports: `In play`; Mentions: `Mentioned` or `In play`; Crypto: Upcoming/Live legs; Culture: `Open`. |
 | Pending / Settling | The event, call, or window ended, but an official result is still being verified. It is not a loss. | Sports: `Pending`; Mentions: `Under review`; Crypto: `Settling`. |
-| Won | Every non-void prediction required by the entry is correct and the result is official. | Sports: Hit; Mentions: the selected Yes/No agrees with `Mentioned`/`Not mentioned`; Crypto: Correct. |
-| Lost | At least one required prediction is officially wrong under the all-picks-must-win rule. | Sports: Miss; Mentions: the selected Yes/No disagrees with the phrase fact; Crypto: Wrong. Other unresolved legs remain visible. |
+| Won | Every non-void prediction required by the entry is correct and the result is official. | Sports: Hit; Mentions: the selected Yes/No agrees with `Mentioned`/`Not mentioned`; Crypto: Correct; Culture: every selected side agrees with `Resolved Yes`/`Resolved No`. |
+| Lost | At least one required prediction is officially wrong under the all-picks-must-win rule. | Sports: Miss; Mentions: the selected Yes/No disagrees with the phrase fact; Crypto: Wrong; Culture: at least one selected side differs from its factual result. Other unresolved legs remain visible where the domain supports them. |
 | Void / Refunded | No active pick remains. Return the stake and state the provider or event reason. | Every affected pick is Void; no pick is shown as a miss. |
 | Recalculated | One or more combo picks were voided while at least one valid pick remains. Recalculate multiplier and potential/final return from the remaining picks. | Voided picks remain labelled Void; remaining picks retain Hit, Miss, or Pending. |
 
@@ -44,7 +45,7 @@ Every non-empty implementation preserves this hierarchy where applicable:
 
 1. **My entries** heading and, when the shipping surface provides it, an accessible entry count.
 2. One card per submitted entry, ordered newest first.
-3. Entry identity: market/pick name for a single, pick count for a sports or Mention combo, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto.
+3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto.
 4. Entry-level lifecycle, multiplier, stake, and potential or settled return.
 5. One row per pick, phrase, asset leg, or timed window, with its own observable or declared result.
 6. Optional progress, close time, placed time, bonus-credit mark, or Portfolio footnote supplied by the shipping renderer.
@@ -62,7 +63,7 @@ Missing optional data removes its label, value, and divider together. The render
 
 ## Interactive market-coverage index
 
-The **Market-type coverage** matrix at the bottom of the rendered page is an interactive index and the page's final reference, not a static summary table. The consolidated workspace and its controls appear first so reviewers can begin with the product specimen. Every row is a direct route back to one valid, deterministic Sports, Mentions, or Crypto scenario in that workspace.
+The **Market-type coverage** matrix at the bottom of the rendered page is an interactive index and the page's final reference, not a static summary table. The consolidated workspace and its controls appear first so reviewers can begin with the product specimen. Every row is a direct route back to one valid, deterministic Sports, Mentions, Crypto, or Culture scenario in that workspace.
 
 The index exposes one row for every selectable market/composition variant. Do not merge variants that have different controls, labels, evidence, or settlement behavior:
 
@@ -71,32 +72,33 @@ The index exposes one row for every selectable market/composition variant. Do no
 | Sports | Moneyline/Winner; Spread/Puck line; Game total · Over; Game total · Under; Game prop; Player prop; Multi-pick combo | `entriesDomain=sports#entries-scenarios` |
 | Mentions | Single term · Yes; Single term · No; Multi-term combo | `entriesDomain=mentions#entries-scenarios` |
 | Crypto | Single asset · 1 window; Single asset · Multiple windows; BTC + ETH + SOL · 1 window; BTC + ETH + SOL · Multiple windows | `entriesDomain=crypto#entries-scenarios` |
+| Culture | Binary market; Multi-outcome market | `entriesDomain=culture#entries-scenarios` |
 
 Activating a row must perform one coordinated navigation:
 
-1. Select the row's domain through `entriesDomain=sports|mentions|crypto`, then change only that domain's type/composition control to the row's exact variant. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
+1. Select the row's domain through `entriesDomain=sports|mentions|crypto|culture`, then change only that domain's type/composition control to the row's exact variant. Preserve `entriesViewport`, that domain's current result and exact numeric count, and every other domain's controls.
 2. If that domain's count is `none`, promote it to `1` so navigation opens a visible specimen rather than an omitted-state explanation. Otherwise preserve its exact `1`–`9` value.
 3. Normalize an invalid preserved result after the type changes: Sports `partial` becomes `void` outside `combo`; Crypto `early-loss` becomes `lost` for `single-single` and `multi-single`. All other valid results remain unchanged.
-4. Write `entriesDomain`, the resulting normalized `entriesSports*`, `entriesMentions*`, or `entriesCrypto*` values, and `#entries-scenarios` to the URL. Preserve `phase=0`, `section=entries`, `entriesViewport`, and every unrelated domain's query values.
-5. Re-render the consolidated Entry scenarios tabpanel from that state, scroll to `#entries-scenarios`, and move keyboard focus to the selected domain tab (`entries-domain-tab-sports`, `entries-domain-tab-mentions`, or `entries-domain-tab-crypto`) after the selection is committed. Use smooth scrolling only when reduced motion is not requested. The matrix never mounts a second result card or documentation-only substitute.
-6. Leave the resulting URL shareable: opening or refreshing it restores the normalized type, result, count, and fragment, so a reviewer lands on the same Sports, Mentions, or Crypto example.
+4. Write `entriesDomain`, the resulting normalized `entriesSports*`, `entriesMentions*`, `entriesCrypto*`, or `entriesCulture*` values, and `#entries-scenarios` to the URL. Preserve `phase=0`, `section=entries`, `entriesViewport`, and every unrelated domain's query values.
+5. Re-render the consolidated Entry scenarios tabpanel from that state, scroll to `#entries-scenarios`, and move keyboard focus to the selected domain tab (`entries-domain-tab-sports`, `entries-domain-tab-mentions`, `entries-domain-tab-crypto`, or `entries-domain-tab-culture`) after the selection is committed. Use smooth scrolling only when reduced motion is not requested. The matrix never mounts a second result card or documentation-only substitute.
+6. Leave the resulting URL shareable: opening or refreshing it restores the normalized type, result, count, and fragment, so a reviewer lands on the same Sports, Mentions, Crypto, or Culture example.
 
 Each row contains one semantic link or button with a visible focus treatment and an accessible name that includes the domain and full market/composition label. The current row is visibly and programmatically identifiable. Enter, Space where appropriate, pointer, and touch trigger the same navigation. Do not make a bare `<tr>` the only interactive target, move focus to an unlabelled container, or replace browser history with a fragment that omits `entriesDomain` and the selected query values.
 
 ## Consolidated Entry scenarios workspace
 
-The rendered review page uses one URL-backed **Entry scenarios** section at `#entries-scenarios`. It does not render three long Sports, Mentions, and Crypto specimen sections in sequence.
+The rendered review page uses one URL-backed **Entry scenarios** section at `#entries-scenarios`. It does not render four long Sports, Mentions, Crypto, and Culture specimen sections in sequence.
 
-- A tablist contains exactly three tabs: **Sports**, **Mentions**, and **Crypto**. `entriesDomain=sports|mentions|crypto` selects the tab and is preserved in copied links.
+- A tablist contains exactly four tabs: **Sports**, **Mentions**, **Crypto**, and **Culture**. `entriesDomain=sports|mentions|crypto|culture` selects the tab and is preserved in copied links.
 - Exactly one tabpanel is visible and mounted as the review workspace. It contains the active domain's market/composition dropdown, a single-choice segmented result toggle, the shared 1–9 count range plus separate **No entries** control, and its `EntriesScenarioPair` desktop/mobile specimen.
-- Changing domains swaps those controls and the shipping specimen inside the same panel. Sports renders `SportsEntriesPanel`; Mentions renders `MentionEntriesPanel`; Crypto renders the integrated `EntriesList` / `LiveEntryCard` implementation.
-- Each domain retains its existing `entriesSports*`, `entriesMentions*`, or `entriesCrypto*` settings while inactive. Switching tabs never resets another domain's market, result, or count.
+- Changing domains swaps those controls and the shipping specimen inside the same panel. Sports renders `SportsEntriesPanel`; Mentions renders `MentionEntriesPanel`; Crypto renders the integrated `EntriesList` / `LiveEntryCard` implementation; Culture renders `MarketEntriesPanel` / `MarketEntryCard`.
+- Each domain retains its existing `entriesSports*`, `entriesMentions*`, `entriesCrypto*`, or `entriesCulture*` settings while inactive. Switching tabs never resets another domain's market, result, or count.
 - The shared `entriesViewport` setting remains outside or above the domain-specific panel and applies to whichever domain is active.
-- The shared viewport control is followed directly by the domain tabs and active scenario workspace; the redundant Entry scenarios heading block is omitted. **01 Market-type coverage** remains the final reference section.
+- The page sequence is **01 Entry scenarios** and **02 Market-type coverage**. The shared viewport control sits above the first specimen section. Navigation links and visible section numbers use this demo-first, reference-last order.
 
-The tablist follows the standard accessible tab pattern and has the accessible name **Entry scenario domains**. The tab ids are `entries-domain-tab-sports`, `entries-domain-tab-mentions`, and `entries-domain-tab-crypto`; each exposes `role="tab"`, `aria-selected`, roving keyboard focus, and `aria-controls="entries-scenarios-panel"`. The single visible panel uses `id="entries-scenarios-panel"`, `role="tabpanel"`, and `aria-labelledby` pointing to the selected tab. Arrow keys move between tabs, Enter/Space activate when activation is not automatic, and focus never lands in hidden domain controls. Ordinary tab clicks and Arrow-key changes update the URL and panel in place without moving page scroll; only coverage-matrix navigation performs the documented scroll and selected-tab focus.
+The tablist follows the standard accessible tab pattern and has the accessible name **Entry scenario domains**. The tab ids are `entries-domain-tab-sports`, `entries-domain-tab-mentions`, `entries-domain-tab-crypto`, and `entries-domain-tab-culture`; each exposes `role="tab"`, `aria-selected`, roving keyboard focus, and `aria-controls="entries-scenarios-panel"`. The single visible panel uses `id="entries-scenarios-panel"`, `role="tabpanel"`, and `aria-labelledby` pointing to the selected tab. Arrow keys move between tabs, Enter/Space activate when activation is not automatic, and focus never lands in hidden domain controls. Ordinary tab clicks and Arrow-key changes update the URL and panel in place without moving page scroll; only coverage-matrix navigation performs the documented scroll and selected-tab focus.
 
-The result control is a labelled pressed-state button group presented as a segmented toggle, never a dropdown. A standard Sports market exposes the four visible selections **Live**, **Won**, **Lost**, and **Voided** in one row; Mentions likewise exposes its four valid states. Market-specific exceptions remain reachable without changing semantics: Sports Combo adds **Recalculated**, Crypto single-window compositions show five valid results, and Crypto multiple-window compositions show six. Five- and six-option sets wrap into balanced rows when their container narrows rather than hiding or truncating a state. Each compact segment retains the full descriptive state as its accessible name, the selected segment exposes `aria-pressed="true"`, and the selected state's explanatory note labels the group. Tab and Shift+Tab reach every choice, Enter or Space selects it, and every segment has a visible focus treatment.
+The result control is a labelled pressed-state button group presented as a segmented toggle, never a dropdown. A standard Sports market exposes the four visible selections **Live**, **Won**, **Lost**, and **Voided** in one row; Mentions likewise exposes its four valid states. Culture exposes its three supported entry summaries—**Active**, **Won**, and **Lost**—without inventing Pending, Void, or Mention-specific states. Market-specific exceptions remain reachable without changing semantics: Sports Combo adds **Recalculated**, Crypto single-window compositions show five valid results, and Crypto multiple-window compositions show six. Three- and four-option sets remain balanced in one row; five- and six-option sets wrap into balanced rows when their container narrows rather than hiding or truncating a state. Each compact segment retains the full descriptive state as its accessible name, the selected segment exposes `aria-pressed="true"`, and the selected state's explanatory note labels the group. Tab and Shift+Tab reach every choice, Enter or Space selects it, and every segment has a visible focus treatment.
 
 ## Sports scenario family
 
@@ -140,13 +142,26 @@ Mention selection language and phrase-result language are intentionally differen
 
 The required Mention lifecycle is:
 
-- **Live:** entry-level Live; each phrase says `Mentioned` or `In play`.
+- **Live:** the entry remains in the Live state without repeating `Live` in a summary chip; each phrase says `Mentioned` or `In play`.
 - **Closed:** entry-level Pending; every unresolved phrase says `Under review`. Nothing is called won or lost before the declared result.
 - **Resolved won:** entry-level Won and every phrase shows the declared `Mentioned`/`Not mentioned` fact.
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.
 - **Void/refund:** provider or event invalidation returns the stake and never reports `Not mentioned` as a substitute for a void.
 
 The scheduled call keeps the actionable slip in the rail. Submitted entries and call-specific chat replace it once the call is Live, Closed, or Resolved. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel while preserving the event chat.
+
+## Culture scenario family
+
+Culture uses the generic market-entry renderer, not the Mention renderer. Its customer-facing market controls cover exactly two launched shapes:
+
+| Composition control | Required fixture | Open treatment | Resolved treatment |
+| --- | --- | --- | --- |
+| Binary market | `more-bieber-baby` with one explicit Yes/No selection | Entry summary is `Active`; the selected outcome fact is `Open`. Unknown event timing remains omitted. | Entry summary is `Won` or `Lost`; the outcome fact is `Resolved Yes` or `Resolved No`. |
+| Multi-outcome market | `more-awards-winners` with multiple independently resolving Yes/No selections | Every selected film remains a separate leg labelled `Open`; this is not a single-choice poll. | Entry summary is `Won` only when every selected side matches. Every film retains its own `Resolved Yes` or `Resolved No` fact in both winning and losing entries. |
+
+The required Culture entry states are **Active**, **Won**, and **Lost**. The market lifecycle itself is Open or Resolved; Culture uses only the general-market vocabulary above and never borrows call-domain result language. It also does not expose a generic Void state until the Culture product defines and ships one. The declared resolution source and market-specific fact determine the result. `Won` and `Lost` remain entry-summary language only.
+
+On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, the same entries-and-chat rail becomes part of the normal market flow while the trade ticket moves to its mobile treatment; Culture does not invent a My entries tab or reuse the Portfolio bottom sheet. With no submitted entries, omit the entry panel in both contexts while preserving the rest of the event experience.
 
 ## Crypto scenario family
 
@@ -186,6 +201,8 @@ The native count range must independently exercise every exact value from **1 en
 | Mentions mobile | Omit empty entry content; keep the call activity/chat flow available. | Render the same entry cards and facts inside the mobile activity flow; do not invent a My entries tab for Mentions. |
 | Crypto desktop | Omit the My entries panel from the co-movement row. | Render `EntriesList` with its title/count treatment beside the co-movement card. |
 | Crypto mobile | Keep the persistent My entries tab. Its shipping empty state reads `No entries yet`, explains that a placed entry will appear there, and offers `Make an entry`. | Render `EntriesList` with `bare` presentation and one full-width `LiveEntryCard` per entry. |
+| Culture desktop | Omit `MarketEntriesPanel`; preserve the market slip or resolved context and event chat. | Render `MarketEntriesPanel` in the event rail beside chat. |
+| Culture mobile | Omit the entry block while preserving the event flow and chat. | Render the same `MarketEntryCard` facts in the normal mobile market flow; do not invent a My entries tab or Portfolio sheet. |
 
 An omitted state is not a blank white-space reservation. An empty state is a deliberate rendered recovery surface. Documentation must demonstrate the Crypto mobile empty state and explain the omission rules for the other cases without fabricating generic empty cards.
 
@@ -193,31 +210,31 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 
 ### Desktop · 1440px
 
-- My entries is embedded in the current Sports/Mention rail or Crypto lower panel; it does not cover the page.
+- My entries is embedded in the current Sports, Mention, or Culture rail or the Crypto lower panel; it does not cover the page.
 - The list scrolls inside its allocated region when necessary and preserves card width, readable multipliers, and visible status copy.
-- Sports and Mentions may stack event chat beneath the entries list. The entry list must not absorb chat semantics or controls.
+- Sports, Mentions, and Culture may stack event chat beneath the entries list. The entry list must not absorb chat semantics or controls.
 - At every count from 1 through 9, entries remain individual cards; they are not merged into one large entry detail.
 
 ### Responsive · 768px
 
 - Exercise the actual intermediate breakpoint. Do not scale a desktop screenshot and do not force a phone-only bottom sheet.
 - Controls wrap without page-level horizontal overflow. Entry cards may stack with surrounding event content while retaining the same data and status language.
-- Four-result segmented toggles remain a single row when space permits; five- and six-result groups wrap to a balanced three-column grid.
+- Three- and four-result segmented toggles remain a single row when space permits; five- and six-result groups wrap to a balanced three-column grid.
 - Long player names, phrase labels, directions, multipliers, and payout values wrap or truncate according to the shipping renderer without hiding the result.
 
 ### Mobile · 390px
 
-- Sports and Crypto render My entries as a normal tab panel with full-width cards and page/tab scrolling. Mentions renders the same cards in its mobile activity flow.
+- Sports and Crypto render My entries as a normal tab panel with full-width cards and page/tab scrolling. Mentions and Culture render their shipping cards in the normal mobile event/activity flow.
 - Result toggles reflow to two columns so all choices keep readable labels and usable touch targets without horizontal scrolling.
 - The mobile entry surface is **not** a dialog, drawer, launcher, modal, or bottom sheet; it has no scrim, drag handle, focus trap, or dismiss action.
-- Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions neither invents a tab nor removes the surrounding activity/chat when entries are absent.
+- Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions and Culture neither invent a tab nor remove the surrounding activity/chat when entries are absent.
 - Entry facts, ordering, lifecycle, stake, multiplier, and return remain identical to desktop. Presentation changes, settlement meaning does not.
 - Respect the 16px page gutter and safe-area bottom padding. No card, progress rail, or amount may create horizontal page overflow.
 
 ## Accessibility and motion
 
 - The region is a labelled `<section>` with the accessible name **My entries**; the visible heading supplies that name where possible.
-- Sports and Crypto mobile tab controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Mentions entry cards remain a labelled region in the existing activity flow and do not claim tab semantics.
+- Sports and Crypto mobile tab controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Mentions and Culture entry cards remain labelled regions in their existing event/activity flows and do not claim tab semantics.
 - Each entry is a semantic article. Do not add `role="button"` unless the entire card performs an action. Crypto cards that open Share support Enter and Space and show a visible focus indicator.
 - Entry status and pick status use visible text in addition to color, check, X, ring, or live-dot icons. Decorative duplicate icons and asset artwork have empty alternative text.
 - Numeric progress exposes current value, target, unit, and state in one concise accessible name. Continuous feed ticks are not individually announced.
@@ -230,7 +247,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 ## Review controls and URL contract
 
 - `?phase=0&section=entries` opens the shared section from Universal foundations.
-- `entriesDomain=sports|mentions|crypto` selects the one visible domain tabpanel inside `#entries-scenarios`; the default is the documented Sports tab unless a valid URL value is present.
+- `entriesDomain=sports|mentions|crypto|culture` selects the one visible domain tabpanel inside `#entries-scenarios`; the default is the documented Sports tab unless a valid URL value is present.
 - `entriesViewport=both|desktop|mobile` selects the comparison shell. `both` is the default and places the desktop rail beside the domain-appropriate mobile presentation; `desktop` and `mobile` isolate one presentation. Responsive QA still renders the route at 768px rather than inventing an `entriesViewport=responsive` value.
 - `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` selects the sports market shape.
 - `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
@@ -241,26 +258,30 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - `entriesCryptoType=single-single|single-multiple|multi-single|multi-multiple` selects asset count first and window count second.
 - `entriesCryptoState=in-play|settling|early-loss|data-gap|won|lost` selects the Crypto lifecycle/result or recovery case. `early-loss` is offered only for a multiple-window composition because its purpose is to prove that a later window stays visible after an earlier confirmed Wrong leg; a copied single-window/early-loss combination normalizes to `lost`.
 - `entriesCryptoCount=none|1|2|3|4|5|6|7|8|9` selects the desktop omission/mobile empty state or the exact number of Crypto entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
+- `entriesCultureType=binary|multi-outcome` selects the binary Bieber market or the independently resolving awards market.
+- `entriesCultureState=active|won|lost` selects the Culture entry summary while the shipping renderer keeps pick facts as `Open`, `Resolved Yes`, or `Resolved No`.
+- `entriesCultureCount=none|1|2|3|4|5|6|7|8|9` selects omission or the exact number of Culture entry cards. Legacy `single` and `multiple` review links normalize to numeric values.
 - Copied review links preserve every family control so a particular market, entry result, pick result, count, and viewport can be reopened without manual setup.
 - Activating a Market-type coverage row writes `entriesDomain`, its type plus the preserved or normalized result/count, and `#entries-scenarios`; direct page load restores the selected tab, controls, and anchored workspace, while row activation also focuses the matching `entries-domain-tab-*` control after scrolling. Direct load does not manufacture a second focus move, and ordinary domain-tab interaction does not scroll.
 - Invalid combinations are removed or normalized instead of rendering misleading states. Examples: a single sports pick cannot be `Recalculated`; a resolved Mention cannot contain `In play`; a Crypto Won entry cannot contain a Wrong leg.
 
-`SharedEntriesScenarioDocumentation` owns the route-level matrix, domain tabs, and single tabpanel. `SportsEntriesScenarioSpecimen`, `MentionsEntriesScenarioSpecimen`, and `CryptoEntriesScenarioSpecimen` supply the deterministic family fixture swapped into that panel; `EntriesScenarioPair` supplies its desktop/mobile comparison shell. The exact query keys are also indexed in [Route and state matrix](./route-state-matrix.md). Adding or renaming a control requires updating that matrix, the rendered page, copied-link behavior, and this contract together.
+`SharedEntriesScenarioDocumentation` owns the route-level matrix, domain tabs, and single tabpanel. `SportsEntriesScenarioSpecimen`, `MentionsEntriesScenarioSpecimen`, `CryptoEntriesScenarioSpecimen`, and `CultureEntriesScenarioSpecimen` supply the deterministic family fixture swapped into that panel; `EntriesScenarioPair` supplies its desktop/mobile comparison shell. The exact query keys are also indexed in [Route and state matrix](./route-state-matrix.md). Adding or renaming a control requires updating that matrix, the rendered page, copied-link behavior, and this contract together.
 
 ## Acceptance checklist
 
 - Sports visibly covers moneyline/winner, spread/puck line, game total, game prop, player prop, and combo entries.
 - Crypto visibly covers single asset/single window, single asset/multiple windows, all three assets/single window, and all three assets/multiple windows, with both Up and Down legs represented.
 - Mentions visibly covers single-term Yes, single-term No, and multi-term Yes/No combos.
+- Culture visibly covers binary and independently resolving multi-outcome entries using `MarketEntriesPanel` / `MarketEntryCard`, with Active, Won, and Lost summaries plus `Open`, `Resolved Yes`, and `Resolved No` pick facts.
 - Every family distinguishes its applicable entry-level Live/In play, Pending/Settling, Early loss/Data gap, Won/Lost, and Void/Recalculated meaning from pick-level result facts.
 - Combo review includes all-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and settlement-pending cases where the domain supports them.
 - Every family is reviewable with the separate No entries state and every exact submitted-entry count from 1 through 9, using omission or the intentional Crypto mobile empty state as specified.
 - Omitted states and the Crypto mobile empty state follow the table above.
-- Desktop uses the embedded rail/panel; mobile uses Sports/Crypto My entries tab content or the Mention activity flow and never the Portfolio bottom sheet.
+- Desktop uses the embedded rail/panel; mobile uses Sports/Crypto My entries tab content or the Mention/Culture event flow and never the Portfolio bottom sheet.
 - Desktop, 768px responsive, and 390px mobile use the shipping renderers and the same deterministic data.
 - Status, multiplier, stake, potential/final return, and pick outcomes reconcile within every card and across viewports.
 - Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
-- The result control is a labelled segmented pressed-button group: the standard Sports and Mention views expose four selections, valid Combo/Crypto exceptions remain available, selected state and keyboard activation are programmatic, and focus is visible at desktop, 768px, and 390px.
+- The result control is a labelled segmented pressed-button group: the standard Sports and Mention views expose four selections, Culture exposes its three valid summaries, valid Combo/Crypto exceptions remain available, selected state and keyboard activation are programmatic, and focus is visible at desktop, 768px, and 390px.
 - The rendered scenario matrix, copied URL state, visual baselines, and this written contract are updated together whenever a new entry market or lifecycle state is added.
 - Every coverage-index row selects `entriesDomain` and its exact type/composition, preserves the exact 1–9 count except for `none` → `1` promotion and invalid-state normalization, updates the shareable query plus `#entries-scenarios`, scrolls to the consolidated workspace, and focuses the selected `entries-domain-tab-*` control; Over/Under, Yes/No, and one/multiple-window variants remain separate rows.
-- Sports, Mentions, and Crypto are three accessible tabs controlling one visible tabpanel; only the active domain's controls and desktop/mobile specimen are mounted, while every domain's query-backed settings survive tab switches.
+- Sports, Mentions, Crypto, and Culture are four accessible tabs controlling one visible tabpanel; only the active domain's controls and desktop/mobile specimen are mounted, while every domain's query-backed settings survive tab switches.

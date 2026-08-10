@@ -4710,19 +4710,18 @@ h1, h2, h3, p { margin: 0; }
    sits above the top rail, so the edges need room and a soft fade. */
 .entriesPanel__list {
   min-height: 0;
-  padding-block: 14px;
+  padding-block: 8px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   scrollbar-width: thin;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%);
 }
-/* The block padding is the scroll mask's fade zone, not spacing. A single entry
-   on a single market has nothing to scroll, so the card was sitting in 28px of
-   dead space to serve a fade that never ran. */
+/* A single entry does not need a scroll feather, but it keeps the shared list
+   inset so Sports, Mentions, and Culture align consistently. */
 .entriesPanel__list:has(.entryCard:only-child .entryCard__leg:only-child) {
-  padding-block: 0;
+  padding-block: 8px;
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -4753,13 +4752,6 @@ h1, h2, h3, p { margin: 0; }
 /* The figure a win actually returned is the one number worth colouring. */
 .entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
-/* A single game total has a live line to follow, unlike an outcome-only winner
-   or a multi-pick combo. Its selection belongs immediately under the market
-   title. Let the right-aligned multiplier/payout stack occupy its own space
-   rather than making the left-side outcome wait for that second line. */
-.entryCard--priorityProgress .entryCard__head { position: relative; min-height: 20px; }
-.entryCard--priorityProgress .entryCard__stats { position: absolute; top: 0; right: 0; }
-
 .entryCard__legs { display: flex; flex-direction: column; }
 /* 6px between the mark and the copy, not 10: the mark is a circle, so its own
    curve adds space the square-sided text does not, and at 10 the two read as
@@ -5438,8 +5430,12 @@ h1, h2, h3, p { margin: 0; }
    review controls and stable desktop/mobile stages. */
 .entriesScenarioViewport {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
+  grid-template-columns: auto auto minmax(180px, 1fr);
+}
+.entriesScenarioViewport > small {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
 }
 .scenarioDomainTabs {
   width: 100%;
@@ -5469,12 +5465,9 @@ h1, h2, h3, p { margin: 0; }
 .scenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent[hidden] { display: none; }
-.scenarioDomainIntro,
-.entriesScenarioDomainIntro { max-width: 800px; display: grid; gap: 4px; }
-.scenarioDomainIntro strong,
-.entriesScenarioDomainIntro strong { font-family: var(--font-brand); font-size: 20px; line-height: 26px; }
-.scenarioDomainIntro p,
-.entriesScenarioDomainIntro p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.scenarioDomainIntro { max-width: 800px; display: grid; gap: 4px; }
+.scenarioDomainIntro strong { font-family: var(--font-brand); font-size: 20px; line-height: 26px; }
+.scenarioDomainIntro p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .entriesScenarioControls {
   padding: 16px;
   display: grid;
@@ -5523,6 +5516,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--tab-track-radius);
   background: var(--color-surface-canvas);
 }
+.entriesScenarioToggle[data-option-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .entriesScenarioToggle[data-option-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .entriesScenarioToggle[data-option-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .entriesScenarioToggle button {
@@ -6024,7 +6018,7 @@ h1, h2, h3, p { margin: 0; }
   .portfolioAuditPane > header { align-items: flex-start; flex-direction: column; gap: 2px; }
   .portfolioAuditPane__frame { padding: 12px; }
   .entriesScenarioDomainTabs { width: 100%; }
-  .entriesScenarioDomainTabs button { min-width: 0; flex: 1 1 0; }
+  .entriesScenarioDomainTabs button { min-width: 0; min-height: 44px; padding-inline: 8px; flex: 1 1 0; }
   .entriesScenarioControls { padding: 14px; }
   .entriesScenarioPane--mobile { width: 100%; }
   .entriesScenarioPane__frame,
