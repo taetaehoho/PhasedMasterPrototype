@@ -22,6 +22,7 @@ export default function WindowGroup({
   large,
   isLive,
   assetIds,
+  disabled = false,
 }) {
   const assets = assetIds ? ASSETS.filter((a) => assetIds.includes(a.id)) : ASSETS;
   return (
@@ -38,6 +39,7 @@ export default function WindowGroup({
               className={styles.removeBtn}
               aria-label="Remove window"
               onClick={onRemove}
+              disabled={disabled}
             >
               <img className={styles.removeIcon} src={assetUrl(iconX)} alt="" />
             </button>
@@ -55,6 +57,7 @@ export default function WindowGroup({
               aria-pressed={dir === "up"}
               aria-label={`${a.symbol} up`}
               onClick={() => onToggle(a.id, "up")}
+              disabled={disabled}
             >
               Up
             </button>
@@ -66,6 +69,7 @@ export default function WindowGroup({
               aria-pressed={dir === "down"}
               aria-label={`${a.symbol} down`}
               onClick={() => onToggle(a.id, "down")}
+              disabled={disabled}
             >
               Down
             </button>

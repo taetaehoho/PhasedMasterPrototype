@@ -63,11 +63,19 @@ export default function ParlaySheet({
   onToggleBonus,
   placedAtMin,
   onSubmit,
+  embedded = false,
+  reviewNotice = /** @type {import("react").ReactNode} */ (null),
+  reviewActionLabel = null,
+  reviewActionDisabled = false,
+  reviewBusy = false,
+  reviewLocked = false,
+  reviewEntry = /** @type {any} */ (null),
+  bonusAvailable = BONUS_AVAILABLE,
 }) {
   const { phase, entry, submit, reset } = useSubmitFlow(onSubmit);
   const { windowIds, multiplier, payout, hasLegs } = computeSlip(legs, stake);
   const canSubmit = hasLegs && stake > 0;
-  const submitting = phase === "submitting";
+  const submitting = phase === "submitting" || reviewBusy;
   // Only windows that actually have picks (no empty "No picks yet" cards).
   const pickedWindowIds = windowIds.filter((wid) => Object.keys(legs[wid]).length > 0);
 
@@ -102,9 +110,9 @@ export default function ParlaySheet({
     onClose();
   };
   return (
-    <Sheet open={open} onClose={onClose} ariaLabel="Slip">
-      {phase === "done" && entry ? (
-        <EntryConfirmation entry={entry} onDone={handleDone} />
+    <Sheet open={open} onClose={onClose} ariaLabel="Slip" embedded={embedded}>
+      {reviewEntry || (phase === "done" && entry) ? (
+        <EntryConfirmation entry={reviewEntry || entry} onDone={handleDone} />
       ) : (
         <>
           <div className={styles.header}>
@@ -135,6 +143,7 @@ export default function ParlaySheet({
                     open={openWid === wid}
                     onOpen={() => setOpenWid(wid)}
                     onClose={() => setOpenWid(null)}
+                    disabled={reviewLocked}
                   />
                 ))}
               </div>
@@ -142,11 +151,12 @@ export default function ParlaySheet({
 
             {/* Capped at 3 windows — same rule as the desktop slip. */}
             {windowIds.length < 3 && (
-              <button type="button" className={styles.addLegs} onClick={onAddWindow}>
+              <button type="button" className={styles.addLegs} onClick={onAddWindow} disabled={reviewLocked}>
                 <img className={styles.addLegsIcon} src={assetUrl(iconPlus)} alt="" />
                 <span>Add more selections</span>
               </button>
             )}
+            {reviewNotice}
           </div>
 
           <div className={`${styles.footer} ${submitting ? styles.footerBusy : ""}`}>
@@ -168,6 +178,7 @@ export default function ParlaySheet({
                   type="button"
                   className={styles.quickAdd}
                   onClick={() => onAddStake(amt)}
+                  disabled={reviewLocked}
                 >
                   +${amt}
                 </button>
@@ -185,14 +196,15 @@ export default function ParlaySheet({
                   onStakeChange(Number.isNaN(v) ? 0 : v);
                 }}
                 aria-label="Stake amount"
+                disabled={reviewLocked}
               />
             </div>
           </div>
 
-          <div className={styles.bonusRow}>
+          {bonusAvailable > 0 && <div className={styles.bonusRow}>
             <div className={styles.bonusLabel}>
               <img className={styles.coinsIcon} src={assetUrl(iconCoins)} alt="" />
-              <p className={styles.bonusText}>Use bonus credits • ${BONUS_AVAILABLE} available</p>
+              <p className={styles.bonusText}>Use bonus credits • ${bonusAvailable} available</p>
             </div>
             <button
               type="button"
@@ -200,26 +212,27 @@ export default function ParlaySheet({
               aria-checked={useBonus}
               className={`${styles.switch} ${useBonus ? styles.switchOn : ""}`}
               onClick={onToggleBonus}
+              disabled={reviewLocked}
             >
               <span className={styles.switchKnob} />
             </button>
-          </div>
+          </div>}
 
           <button
             type="button"
-            className={`${styles.submit} ${!canSubmit ? styles.submitDisabled : ""} ${
+            className={`${styles.submit} ${!canSubmit || reviewActionDisabled ? styles.submitDisabled : ""} ${
               submitting ? styles.submitLoading : ""
             }`}
-            disabled={!canSubmit || submitting}
+            disabled={!canSubmit || submitting || reviewActionDisabled}
             onClick={handleSubmit}
           >
             {submitting ? (
               <>
                 <span className={styles.spinner} aria-hidden="true" />
-                Submitting
+                {reviewActionLabel || "Submitting"}
               </>
             ) : (
-              "Place entry"
+              reviewActionLabel || "Place entry"
             )}
           </button>
           </div>

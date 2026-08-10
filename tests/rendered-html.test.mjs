@@ -213,7 +213,7 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
 
   assert.match(detail, /const showMarketChat = market\.category !== "Mention"/);
   assert.match(detail, /detailTradeRail--market-chat/);
-  assert.match(detail, /<MarketSlip[\s\S]*?\{entries\.length > 0 && <MarketEntriesPanel/);
+  assert.match(detail, /<MarketSlip[\s\S]*?entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
   assert.match(detail, /aria-label=\{showMentionActivity \|\| showMarketActivity \? "Entries and chat" : isResolvedMarket \? "Chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
   assert.match(detail, /<EventChat[\s\S]*?seedMessages=\{marketChatMessagesFor\(market\)\}/);
   assert.match(messages, /lead\.chance/);
@@ -1559,6 +1559,7 @@ test("phase 1 exposes Featured contest card variants through one shared specimen
 
 test("sports specimens reuse the in-context component renderers and expose lifecycle states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   const sportsInventory = sliceBetween(specimen, "const nflComponents", "const leagueName");
   const leagueDeltas = sliceBetween(specimen, "const leagueDeltaComponents", "const actualCard");
@@ -1597,6 +1598,10 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(entry, /\["live", "won", "lost", "void", "partial"\]/);
   assert.match(entry, /<SportsEntriesPanel/);
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
+  assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
+  assert.match(css, /\.entryCard__pill--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
+  assert.match(page, /voidLeg \? "entryCard__mark entryCard__mark--void" : "entryCard__mark"/);
+  assert.match(css, /\.entryCard__mark--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
 
   const gameCard = sliceBetween(page, "function SportsGameCardSpecimen", "function SportsPropSpecimen");
   const prop = sliceBetween(page, "function SportsPropSpecimen", "function SportsLineupsSpecimen");
@@ -2258,9 +2263,8 @@ test("universal scenario documentation leads with demos and keeps each coverage 
         ["slip-recovery", "03"],
         ["slip-eligibility", "04"],
         ["slip-funding", "05"],
-        ["slip-accessibility", "06"],
-        ["slip-messaging", "07"],
-        ["slip-coverage", "08"],
+        ["slip-messaging", "06"],
+        ["slip-coverage", "07"],
       ],
     },
     {
@@ -2328,9 +2332,15 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /<CryptoSlipScenarioSpecimen initialState="ready" initialWindowCount=\{1\} focused \/>/);
   assert.doesNotMatch(page, /crossVerticalSpecimen__slip/);
   assert.doesNotMatch(page, /crossVerticalSpecimen__warning/);
-  assert.match(page, /<SlipRecoverySpecimen \/>/);
-  assert.match(page, /<SlipEligibilitySpecimen \/>/);
-  assert.match(page, /<SlipAccessibilityMatrix \/>/);
+  assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
+  assert.match(page, /function SlipRecoverySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" interruption=\{recovery\} focused \/>/);
+  assert.match(page, /interruption\?: SlipInterruptionPresentation/);
+  assert.match(page, /interruption[\s\S]*?<SlipProviderNotice tone=\{interruption\.tone\} title=\{interruption\.title\} body=\{interruption\.body\} \/>/);
+  assert.doesNotMatch(page, /slipRecoveryCard/);
+  assert.match(page, /<SlipEligibilitySpecimen game=\{game\} \/>/);
+  assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} focused \/>/);
+  assert.doesNotMatch(page, /slipEligibilityCard/);
+  assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
 });
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
@@ -2709,13 +2719,16 @@ test("the master slip surface documents crypto timed-window composition and sett
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const crypto = sliceBetween(page, "const CRYPTO_SLIP_WINDOWS", "const SLIP_SCENARIO_AUDIT");
 
-  assert.match(crypto, /BTC/);
-  assert.match(crypto, /ETH/);
-  assert.match(crypto, /SOL/);
+  assert.match(crypto, /"btc"/);
+  assert.match(crypto, /"eth"/);
+  assert.match(crypto, /"sol"/);
   assert.match(crypto, /Choose 1 asset or all 3/);
   assert.match(crypto, /Settling latest window/);
   assert.match(crypto, /Entry lost/);
   assert.match(crypto, /Mobile launcher \+ bottom sheet/);
+  assert.match(crypto, /<CryptoBetSlip/);
+  assert.match(crypto, /<CryptoParlaySheet/);
+  assert.doesNotMatch(crypto, /cryptoSlipDoc/);
 });
 
 test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", async () => {
@@ -3027,26 +3040,48 @@ test("My entries documentation explains won and lost entries through pick-level 
 
 test("Mention entry cards separate entry Pending from phrase-specific review", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
   const pendingResult = sliceTopLevelFunction(page, "pendingMentionPhraseResult");
   const fixture = sliceTopLevelFunction(page, "mentionEntryForDocumentation");
   const inContextFixture = sliceTopLevelFunction(page, "demoMentionEntries");
   const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
-  assert.match(card, /state === "pending" \? "Pending" : null/);
+  assert.match(card, /state === "pending" \? "Pending" : state === "upcoming" \? "Upcoming" : null/);
   assert.match(card, /\{status && <span className=/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, legs\[0\]\.contract\) : null/);
   assert.match(card, /state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null/);
-  assert.match(card, /\{result && <span className="entryCard__legResult"/);
+  assert.match(card, /result === "Under review" \? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"/);
+  assert.match(css, /\.entryCard__copy \.mentionEntrySingleResult--warning \{ color: var\(--color-warning-content\); \}/);
+  assert.match(css, /\.entryCard__legResult--warning \{ color: var\(--color-warning-content\); \}/);
   assert.match(pendingResult, /if \(!entry\.mentionPhraseResults\) return "Pending certification"/);
   assert.match(pendingResult, /entry\.mentionPhraseResults\[contract\.id\] \?\? "Under review"/);
   assert.match(fixture, /index === selections\.length - 1 \? "Under review" : contract \? mentionPhraseFact\(contract\) : "Pending certification"/);
   assert.match(fixture, /index < selectedContracts\.length - 1 \? result : liveSide/);
+  assert.match(fixture, /const selectedContracts = contracts\.slice\(0, Math\.min\(legCount, contracts\.length\)\)/);
+  assert.match(fixture, /const liveSide: TradeSide = \(index \+ offset\) % 2 === 0/);
   assert.match(inContextFixture, /index === selectedContracts\.length - 1 \? "Under review" : mentionPhraseFact\(contract\)/);
   assert.doesNotMatch(coverage, /Pending\/Under review/);
-  assert.match(coverage, /results: "Live · Pending · Won · Lost"/);
+  assert.match(coverage, /results: "Upcoming · Live · Pending · Won · Lost"/);
   assert.doesNotMatch(card, /state === "pending" \? "Under review"/);
   assert.doesNotMatch(card, /"In play"/);
+});
+
+test("Mention entries expose a scheduled pre-call state before transcript evidence exists", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const states = sliceBetween(page, "const ENTRIES_MENTIONS_STATES", "const ENTRIES_CRYPTO_TYPES");
+  const panel = sliceTopLevelFunction(page, "MentionEntriesPanel");
+  const card = sliceTopLevelFunction(page, "MentionEntryCard");
+  const specimen = sliceTopLevelFunction(page, "MentionsEntriesScenarioSpecimen");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
+
+  assert.match(states, /key: "upcoming"[\s\S]{0,100}controlLabel: "Upcoming"/);
+  assert.match(states, /no transcript results exist yet/);
+  assert.match(panel, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined \? "upcoming" : "live"/);
+  assert.match(card, /state: "upcoming" \| "live" \| "pending" \| "resolved"/);
+  assert.match(card, /state === "upcoming" \? "Upcoming" : null/);
+  assert.match(specimen, /state === "upcoming" \? "scheduled"/);
+  assert.match(detail, /isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{entries\} \/> : <MarketEntriesPanel/);
 });
 
 test("single Mention entry cards fold their result into the header without repeating the selection", async () => {
@@ -3055,6 +3090,9 @@ test("single Mention entry cards fold their result into the header without repea
 
   assert.match(card, /const singleResult = legs\.length === 1/);
   assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /const singlePredictionMatched = settled && legs\.length === 1/);
+  assert.match(card, /singleResult === "Under review" \? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"/);
+  assert.match(card, /<MentionEntryResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
 });
 
