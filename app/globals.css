@@ -6102,6 +6102,9 @@ h1, h2, h3, p { margin: 0; }
   scrollbar-width: none;
 }
 .phaseComponentReviewControlTabs::-webkit-scrollbar { display: none; }
+.phaseComponentLifecycleControls { padding-top: 12px; }
+.phaseComponentLifecycleTabs { width: min(100%, 660px); margin: 0; }
+.phaseComponentLifecycleTabs button { min-width: 132px; }
 .phaseComponentReviewViewport button,
 .phaseComponentReviewLink { min-height: 36px; padding: 0 12px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: var(--color-surface-canvas); color: var(--color-text-secondary); font-size: 12px; font-weight: 650; cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), border-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
 .phaseComponentReviewViewport button:hover,
@@ -6472,6 +6475,19 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-main { width: 100%; max-width: 848px; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
+.phaseMentionLifecycleUnavailable {
+  min-height: 220px;
+  padding: 32px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-16);
+  background: var(--color-surface-base);
+}
+.phaseMentionLifecycleUnavailable > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.phaseMentionLifecycleUnavailable > strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; line-height: 26px; }
+.phaseMentionLifecycleUnavailable > p { max-width: 620px; margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .phaseActualComponent--trade-ticket { width: 100%; max-width: 360px; }
 /* Component review should show the slip's real content rhythm, not preserve the
    production rail's 500px minimum height. That minimum keeps a sticky desktop

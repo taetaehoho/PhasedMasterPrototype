@@ -97,7 +97,7 @@ No decorative card shadows, third-party icon packages, inline SVG UI icons, or u
 
 ## Live call audio (2026-08-07)
 
-On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A price history of a call still in progress is the least useful thing on the page; the call itself is what settles the picks, so the audio takes that slot. It reverts to the chart in every other lifecycle state. A live transcript was built first and then deferred by request — the waveform is the whole widget for now.
+On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A price history of a call still in progress is the least useful thing on the page; the call itself is what settles the picks, so the audio takes that slot. The chart exists only before the call: settlement-pending and resolved views move from prediction history to transcript evidence and factual phrase results. A live transcript was built first and then deferred by request — the waveform is the whole widget for now.
 
 - The control is one Mute/Unmute button carrying the Icon Library `SpeakerHigh` / `SpeakerSlash` marks (`Fill=False`, nodes `1:1598` / `1:1639`), exported 2026-08-07 and recorded in `prototype-kit/ASSET_MANIFEST.md`. They are masked to `currentColor` so the mark follows the button through its hover state, rendered at 20×20 from a 32×32 source frame with `flex: none`.
 - The waveform is bars, not an icon: a status visualization of call audio, in the same category as the odds canvas. It is `--color-icon-primary` when unmuted and `--color-text-tertiary` when muted. **Not red** (decision 2026-08-07) — red stays gated to the live indicator itself, matching the contest-timeline precedent that a live-adjacent mark stays icon/primary.

@@ -97,7 +97,7 @@ as a single scroll with the slip or event activity in its own column.
 
 ## Earnings-call Mention event state matrix
 
-Lifecycle names are the shared market vocabulary — `scheduled`, `live`, `closed`, `resolved` — not a Mention-only set. The Phase 3 demo control uses those same four labels. (`suspended` also exists in the broader market vocabulary; on an earnings call it is a provider condition rather than a call lifecycle, so it appears only in unavailable-market and slip recovery coverage.)
+Lifecycle names in the product model are the shared market vocabulary — `scheduled`, `live`, `closed`, `resolved` — not a Mention-only set. The Phase 3 component-review control presents those stages as `Pre-call`, `Live`, `Settlement pending`, and `Resolved`, and stores the selection in `mentionsLifecycle`. (`suspended` also exists in the broader market vocabulary; on an earnings call it is a provider condition rather than a call lifecycle, so it appears only in unavailable-market and slip recovery coverage.)
 
 | Lifecycle | Outcome controls | Right rail | Entry rule |
 | --- | --- | --- | --- |

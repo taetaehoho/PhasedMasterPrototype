@@ -108,6 +108,22 @@ type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
 type PhaseFiveMentionState = "none" | "one" | "overflow";
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
+type MentionComponentLifecycleKey = "pre-call" | "live" | "settlement-pending" | "resolved";
+type MentionComponentLifecycleOption = {
+  key: MentionComponentLifecycleKey;
+  label: string;
+  marketLifecycle: MentionDemoCallState;
+};
+const MENTION_COMPONENT_LIFECYCLES: MentionComponentLifecycleOption[] = [
+  { key: "pre-call", label: "Pre-call", marketLifecycle: "scheduled" },
+  { key: "live", label: "Live", marketLifecycle: "live" },
+  { key: "settlement-pending", label: "Settlement pending", marketLifecycle: "closed" },
+  { key: "resolved", label: "Resolved", marketLifecycle: "resolved" },
+];
+const MENTION_COMPONENT_OUTCOME_VARIANTS = [
+  { key: "not-mentioned", label: "Not mentioned" },
+  { key: "mentioned", label: "Mentioned" },
+];
 type XLinkState = "unlinked" | "linked";
 type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" | "submitting" | "success";
 type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
@@ -11307,28 +11323,37 @@ function SportsPortfolioSidepanelSpecimen() {
 }
 
 const EARNINGS_PORTFOLIO_STATES = [
-  { key: "ulta", label: "Scheduled" },
+  { key: "ulta", label: "Pre-call" },
   { key: "ulta-live", label: "Live" },
-  { key: "ulta-closed", label: "Closed" },
+  { key: "ulta-closed", label: "Settlement pending" },
   { key: "ulta-won", label: "Resolved" },
 ];
+
+const EARNINGS_PORTFOLIO_STATE_BY_LIFECYCLE: Record<MentionComponentLifecycleKey, typeof EARNINGS_PORTFOLIO_STATES[number]> = {
+  "pre-call": EARNINGS_PORTFOLIO_STATES[0],
+  live: EARNINGS_PORTFOLIO_STATES[1],
+  "settlement-pending": EARNINGS_PORTFOLIO_STATES[2],
+  resolved: EARNINGS_PORTFOLIO_STATES[3],
+};
 
 function EarningsPortfolioStateTabs({ state, onSelect }: { state: typeof EARNINGS_PORTFOLIO_STATES[number]; onSelect: (next: typeof EARNINGS_PORTFOLIO_STATES[number]) => void }) {
   return <div className="phaseStateTabs" role="tablist" aria-label="Earnings entry lifecycle">{EARNINGS_PORTFOLIO_STATES.map((item) => <button key={item.key} type="button" role="tab" aria-selected={state.key === item.key} onClick={() => onSelect(item)}>{item.label}</button>)}</div>;
 }
 
-function EarningsPortfolioCardsSpecimen() {
-  const [state, setState] = useSpecimenUrlState("earningsPortfolioCard", EARNINGS_PORTFOLIO_STATES);
+function EarningsPortfolioCardsSpecimen({ lifecycle }: { lifecycle?: MentionComponentLifecycleOption }) {
+  const [localState, setLocalState] = useSpecimenUrlState("earningsPortfolioCard", EARNINGS_PORTFOLIO_STATES);
+  const state = lifecycle ? EARNINGS_PORTFOLIO_STATE_BY_LIFECYCLE[lifecycle.key] : localState;
   return <div className="phaseActualComponent sportsPortfolioSpecimen">
-    <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setState} /></div>
+    {!lifecycle && <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setLocalState} /></div>}
     <PortfolioSpecimenFrame specimen={state.key} phase={3} label={`Earnings Portfolio entry, ${state.label}`} />
   </div>;
 }
 
-function EarningsPortfolioDetailSpecimen() {
-  const [state, setState] = useSpecimenUrlState("earningsPortfolioPanel", EARNINGS_PORTFOLIO_STATES);
+function EarningsPortfolioDetailSpecimen({ lifecycle }: { lifecycle?: MentionComponentLifecycleOption }) {
+  const [localState, setLocalState] = useSpecimenUrlState("earningsPortfolioPanel", EARNINGS_PORTFOLIO_STATES);
+  const state = lifecycle ? EARNINGS_PORTFOLIO_STATE_BY_LIFECYCLE[lifecycle.key] : localState;
   return <div className="phaseActualComponent sportsPortfolioSidepanelSpecimen">
-    <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setState} /></div>
+    {!lifecycle && <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setLocalState} /></div>}
     <PortfolioSpecimenFrame specimen={`panel:${state.key}`} phase={3} label={`Earnings Portfolio detail, ${state.label}`} mobile />
   </div>;
 }
@@ -11532,44 +11557,72 @@ function phaseMarketFor(section: "mentions" | "more", variant: "single" | "multi
   return markets.find((market) => variant === "multi" ? market.contracts.length > 1 : market.contracts.length === 1) ?? markets[0] ?? DETAIL_MARKETS[0];
 }
 
-function PhaseMarketCardSpecimen({ section, variant }: { section: "mentions" | "more"; variant: "single" | "multi" }) {
-  const market = phaseMarketFor(section, variant);
+function MentionComponentLifecycleUnavailable({ component, lifecycle, reason }: { component: string; lifecycle: MentionComponentLifecycleOption; reason: string }) {
+  return <div className="phaseActualComponent phaseActualComponent--market-main phaseMentionLifecycleUnavailable" role="note" aria-label={`${component} lifecycle availability`}>
+    <span>Not applicable · {lifecycle.label}</span>
+    <strong>{component} is not shown in this lifecycle.</strong>
+    <p>{reason}</p>
+  </div>;
+}
+
+function PhaseMarketCardSpecimen({ section, variant, lifecycle }: { section: "mentions" | "more"; variant: "single" | "multi"; lifecycle?: MentionComponentLifecycleOption }) {
+  const sourceMarket = phaseMarketFor(section, variant);
+  if (section === "mentions" && lifecycle && lifecycle.key !== "pre-call") {
+    return <MentionComponentLifecycleUnavailable component="Earnings market card" lifecycle={lifecycle} reason="The discovery card belongs to the open pre-call market. Once the call begins, tracking moves to the event detail and submitted entries." />;
+  }
+  const market = lifecycle ? { ...sourceMarket, lifecycle: lifecycle.marketLifecycle } : sourceMarket;
   return <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} onOpen={() => {}} />}</div>;
 }
 
-function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {
-  const [state, setState] = useState<MarketLifecycle>("scheduled");
+function PhaseMarketHeaderSpecimen({ section, lifecycle }: { section: "mentions" | "more"; lifecycle?: MentionComponentLifecycleOption }) {
+  const [localState, setLocalState] = useState<MarketLifecycle>("scheduled");
+  const state = lifecycle?.marketLifecycle ?? localState;
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
   return <div className="phaseActualComponent phaseActualComponent--market-main">
-    <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
+    {!lifecycle && <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item}</button>)}</div>}
     <MarketDetailHeader market={market} demoPhase={SECTION_LAUNCH_PHASE[section]} />
   </div>;
 }
 
-function PhaseMentionLiveAudioSpecimen() {
+function PhaseMentionLiveAudioSpecimen({ lifecycle }: { lifecycle?: MentionComponentLifecycleOption }) {
+  if (lifecycle && lifecycle.key !== "live") {
+    const reason = lifecycle.key === "pre-call"
+      ? "Before the call, the probability chart occupies this position."
+      : "When the call ends, the live audio panel leaves and transcript verification or confirmed results take over.";
+    return <MentionComponentLifecycleUnavailable component="Embedded live transcript audio" lifecycle={lifecycle} reason={reason} />;
+  }
   return <div className="phaseActualComponent phaseActualComponent--market-main"><MentionLiveAudio /></div>;
 }
 
-function PhaseMarketChartSpecimen({ section, variant }: { section: "mentions" | "more"; variant: "single" | "multi" }) {
-  const market = phaseMarketFor(section, variant);
+function PhaseMarketChartSpecimen({ section, variant, lifecycle }: { section: "mentions" | "more"; variant: "single" | "multi"; lifecycle?: MentionComponentLifecycleOption }) {
+  const sourceMarket = phaseMarketFor(section, variant);
+  if (section === "mentions" && lifecycle && lifecycle.key !== "pre-call") {
+    const reason = lifecycle.key === "live"
+      ? "The live transcript audio replaces probability history while the call is running."
+      : "After the call, the page moves from prediction history to transcript verification and factual phrase results.";
+    return <MentionComponentLifecycleUnavailable component="Earnings odds chart" lifecycle={lifecycle} reason={reason} />;
+  }
+  const market = lifecycle ? { ...sourceMarket, lifecycle: lifecycle.marketLifecycle } : sourceMarket;
   const contract = market.contracts[0];
   return <div className="phaseActualComponent phaseActualComponent--market-main">{variant === "multi" ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} /> : <OddsLineChart marketId={`${market.id}-${contract.id}`} chance={contract.chance} label={contract.label} />}</div>;
 }
 
-function PhaseMarketContractRowSpecimen({ section }: { section: "mentions" | "more" }) {
-  const [state, setState] = useState<MarketLifecycle>("scheduled");
+function PhaseMarketContractRowSpecimen({ section, lifecycle, mentioned: controlledMentioned }: { section: "mentions" | "more"; lifecycle?: MentionComponentLifecycleOption; mentioned?: boolean }) {
+  const [localState, setLocalState] = useState<MarketLifecycle>("scheduled");
+  const state = lifecycle?.marketLifecycle ?? localState;
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
-  const [mentioned, setMentioned] = useState(false);
+  const [localMentioned, setLocalMentioned] = useState(false);
+  const mentioned = controlledMentioned ?? localMentioned;
   const contract = section === "mentions" && state === "resolved"
     ? market.contracts.find((item) => mentionSettledSide(item) === (mentioned ? "yes" : "no")) ?? market.contracts[0]
     : market.contracts[0];
   const [selection, setSelection] = useState<TradeSelection | null>(null);
   const showMentionVariant = section === "mentions" && (state === "live" || state === "resolved");
   return <div className="phaseActualComponent phaseActualComponent--market-main">
-    <div className="phaseStateTabs" role="tablist" aria-label="Outcome lifecycle">{MARKET_OUTCOME_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => { setState(item); setSelection(null); }}>{item}</button>)}</div>
-    {showMentionVariant && <div className="phaseStateTabs phaseStateTabs--variants" role="tablist" aria-label={state === "live" ? "Live mention state" : "Resolved mention result"}>
-      <button type="button" role="tab" aria-selected={!mentioned} onClick={() => setMentioned(false)}>{state === "live" ? "Not mentioned yet" : "Not mentioned"}</button>
-      <button type="button" role="tab" aria-selected={mentioned} onClick={() => setMentioned(true)}>Mentioned</button>
+    {!lifecycle && <div className="phaseStateTabs" role="tablist" aria-label="Outcome lifecycle">{MARKET_OUTCOME_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => { setLocalState(item); setSelection(null); }}>{item}</button>)}</div>}
+    {showMentionVariant && controlledMentioned === undefined && <div className="phaseStateTabs phaseStateTabs--variants" role="tablist" aria-label={state === "live" ? "Live mention state" : "Resolved mention result"}>
+      <button type="button" role="tab" aria-selected={!mentioned} onClick={() => setLocalMentioned(false)}>{state === "live" ? "Not mentioned yet" : "Not mentioned"}</button>
+      <button type="button" role="tab" aria-selected={mentioned} onClick={() => setLocalMentioned(true)}>Mentioned</button>
     </div>}
     <div className="contractRows"><MarketContractRow market={market} contract={contract} selection={selection} onTrade={(marketId, contractId, side) => setSelection({ marketId, contractId, side })} said={state === "live" && mentioned} /></div>
   </div>;
@@ -11584,7 +11637,7 @@ function PhaseRelatedMarketSpecimen({ section }: { section: "mentions" | "more" 
   return <div className="phaseActualComponent phaseActualComponent--market-main"><section className="relatedMarkets"><div><RelatedMarketRow market={phaseMarketFor(section, section === "mentions" ? "multi" : "single")} onOpen={() => {}} /></div></section></div>;
 }
 
-function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
+function PhaseSlipSpecimen({ section, lifecycle }: { section: "mentions" | "more"; lifecycle?: MentionComponentLifecycleOption }) {
   // Mention slips answer whether a specific term was said. Keep this specimen
   // on a phrase outcome, rather than borrowing a count-threshold market.
   const market = section === "mentions"
@@ -11598,6 +11651,9 @@ function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
   const [stake, setStake] = useState(10);
   const chooseState = (next: typeof state) => { setState(next); setSelection(next === "empty" ? null : { marketId: market.id, contractId: selectedContract.id, side: "yes" }); setStake(next === "zero-stake" ? 0 : 10); };
   const ticketState: TradeTicketState = state === "selected" || state === "empty" || state === "logged-out" || state === "zero-stake" ? "ready" : state;
+  if (section === "mentions" && lifecycle && lifecycle.key !== "pre-call") {
+    return <MentionComponentLifecycleUnavailable component="Slip" lifecycle={lifecycle} reason="Once the call starts, the submitted-entry activity rail replaces the actionable slip. Post-call states keep the entry and its transcript result, not a new-entry control." />;
+  }
   return (
     <div className="phaseActualComponent phaseActualComponent--trade-ticket">
       <div className="phaseStateTabs" role="tablist" aria-label="Slip state">{(["empty", "selected", "logged-out", "zero-stake", "price-changed", "unavailable", "suspended", "submitting", "success"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{section === "mentions" && item === "suspended" ? "temporarily unavailable" : item.replaceAll("-", " ")}</button>)}</div>
@@ -12733,6 +12789,19 @@ function PhaseAnalyticsCard({ recommendation }: { recommendation: PhaseAnalytics
   );
 }
 
+const MENTION_COMPONENT_APPLICABILITY: Record<string, MentionComponentLifecycleKey[]> = {
+  "Earnings market card": ["pre-call"],
+  "Earnings detail header": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Embedded live transcript audio": ["live"],
+  "Earnings odds chart": ["pre-call"],
+  "Earnings outcome row": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Rules panel": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Related market row": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Slip": ["pre-call"],
+  "Earnings Portfolio card": ["pre-call", "live", "settlement-pending", "resolved"],
+  "Earnings Portfolio detail": ["pre-call", "live", "settlement-pending", "resolved"],
+};
+
 function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; embedded?: boolean }) {
   const [activeComponentIndex, setActiveComponentIndex] = useState(() => {
     if (typeof window === "undefined") return 0;
@@ -12786,6 +12855,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
+  const [mentionsLifecycleReview, setMentionsLifecycleReview] = useSpecimenUrlState("mentionsLifecycle", MENTION_COMPONENT_LIFECYCLES);
+  const [mentionsOutcomeReview, setMentionsOutcomeReview] = useSpecimenUrlState("mentionOutcome", MENTION_COMPONENT_OUTCOME_VARIANTS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 8;
@@ -12931,16 +13002,16 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 3 ? <>
-    {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone and count-threshold Mention cards arrive with the wider taxonomy in Phase 11.")}
-    {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
-    {actualCard("Embedded live transcript audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
-    {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line history and term legend for one earnings call.")}
-    {actualCard("Earnings outcome row", <PhaseMarketContractRowSpecimen section="mentions" />, "The selectable Yes and No outcome row for a word or phrase on the call.")}
+    {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" lifecycle={mentionsLifecycleReview} />, "The exact multi-term company earnings-call card used at launch. Standalone and count-threshold Mention cards arrive with the wider taxonomy in Phase 11.")}
+    {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" lifecycle={mentionsLifecycleReview} />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
+    {actualCard("Embedded live transcript audio", <PhaseMentionLiveAudioSpecimen lifecycle={mentionsLifecycleReview} />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
+    {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" lifecycle={mentionsLifecycleReview} />, "The interactive multi-line history and term legend for one earnings call.")}
+    {actualCard("Earnings outcome row", <PhaseMarketContractRowSpecimen section="mentions" lifecycle={mentionsLifecycleReview} mentioned={mentionsOutcomeReview.key === "mentioned"} />, "The selectable Yes and No outcome row for a word or phrase on the call.")}
     {actualCard("Rules panel", <PhaseMarketInfoSpecimen section="mentions" />, "The exact-match resolution rules and company investor-relations source used on an earnings market.")}
     {actualCard("Related market row", <PhaseRelatedMarketSpecimen section="mentions" />, "The compact related-market navigation row.")}
-    {actualCard("Slip", <PhaseSlipSpecimen section="mentions" />, "The shared entry slip with empty and selected states.")}
-    {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card in scheduled and resolved states, launched with the earnings market rather than added later.")}
-    {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled and resolved earnings entry.")}
+    {actualCard("Slip", <PhaseSlipSpecimen section="mentions" lifecycle={mentionsLifecycleReview} />, "The shared entry slip with empty and selected states.")}
+    {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen lifecycle={mentionsLifecycleReview} />, "The shipping Portfolio entry card in scheduled and resolved states, launched with the earnings market rather than added later.")}
+    {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen lifecycle={mentionsLifecycleReview} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled and resolved earnings entry.")}
   </> : phase === 9 ? <>
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen />, "The visitor-profile identity bar and shared Follow/Following control used above another user’s portfolio.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
@@ -13021,17 +13092,21 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      cards whose controls the phone frame hides, so a silent miss here means a
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
-  const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 6 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
+  const componentLabel = componentLabels[selectedComponentIndex] ?? "";
+  const normalizedComponentLabel = componentLabel.toLowerCase();
+  const mentionComponentApplicability = MENTION_COMPONENT_APPLICABILITY[componentLabel];
+  const isMentionsLifecycleReview = phase === 3 && Boolean(mentionComponentApplicability);
+  const isMentionOutcomeVariantReview = normalizedComponentLabel === "earnings outcome row" && (mentionsLifecycleReview.key === "live" || mentionsLifecycleReview.key === "resolved");
+  const isWinnerCardReview = phase === 6 && ["combo winner card", "single winner card", "winner detail modal"].includes(normalizedComponentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
   // viewport space.
-  const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
-  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
-  const isEntryPanelReview = componentLabel.includes("live and settled entry");
-  const isPortfolioCardReview = componentLabel === "nfl portfolio cards";
-  const isPortfolioPanelReview = componentLabel === "nfl portfolio sidepanel";
+  const isSlipReview = normalizedComponentLabel === "slip" || normalizedComponentLabel.endsWith("slip states");
+  const isBottomSheetReview = normalizedComponentLabel === "matchup stats overlay" || isSlipReview;
+  const isEntryPanelReview = normalizedComponentLabel.includes("live and settled entry");
+  const isPortfolioCardReview = normalizedComponentLabel === "nfl portfolio cards";
+  const isPortfolioPanelReview = normalizedComponentLabel === "nfl portfolio sidepanel";
   const portfolioReviewState = isPortfolioCardReview ? portfolioCardReview : portfolioPanelReview;
   const selectPortfolioReview = isPortfolioCardReview ? setPortfolioCardReview : setPortfolioPanelReview;
   const portfolioReviewType = portfolioEntryType(portfolioReviewState);
@@ -13058,7 +13133,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     if (embedded || typeof window === "undefined") return;
     const url = componentReviewUrl(phase, selectedComponentIndex, reviewViewport, false, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview);
     if (url) window.history.replaceState({}, "", url);
-  }, [embedded, phase, reviewViewport, selectedComponentIndex, streaksReviewAuth, isScoreboardReview, scoreboardReviewState, isHeroBlockReview, heroReviewVariant, isFeaturedContestCardReview, contestCardReviewView, contestCardReviewVariant, phaseThreeStateForReview]);
+  }, [embedded, phase, reviewViewport, selectedComponentIndex, streaksReviewAuth, isScoreboardReview, scoreboardReviewState, isHeroBlockReview, heroReviewVariant, isFeaturedContestCardReview, contestCardReviewView, contestCardReviewVariant, phaseThreeStateForReview, mentionsLifecycleReview.key, mentionsOutcomeReview.key]);
 
   const copyReviewLink = async () => {
     const url = componentReviewUrl(phase, selectedComponentIndex, reviewViewport, false, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview);
@@ -13128,6 +13203,32 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             <button type="button" aria-pressed={reviewViewport === "desktop"} onClick={() => setReviewViewport("desktop")}>Desktop</button>
             <button type="button" aria-pressed={reviewViewport === "responsive"} onClick={() => setReviewViewport("responsive")}>Responsive • 768px</button>
             <button type="button" aria-pressed={reviewViewport === "mobile"} onClick={() => setReviewViewport("mobile")}>Mobile • 390px</button>
+            {isMentionsLifecycleReview && <div className="phaseComponentReviewContestControls phaseComponentLifecycleControls">
+              <div className="phaseComponentReviewControlRow">
+                <span>Lifecycle</span>
+                <ScenarioDomainTabs
+                  ariaLabel="Earnings component lifecycle"
+                  options={MENTION_COMPONENT_LIFECYCLES}
+                  value={mentionsLifecycleReview}
+                  onChange={setMentionsLifecycleReview}
+                  tabIdPrefix="earnings-component-lifecycle"
+                  panelId={`phase-${phase}-component-panel`}
+                  className="phaseComponentLifecycleTabs"
+                />
+              </div>
+              {isMentionOutcomeVariantReview && <div className="phaseComponentReviewControlRow">
+                <span>Phrase result</span>
+                <ScenarioDomainTabs
+                  ariaLabel="Mention outcome variant"
+                  options={MENTION_COMPONENT_OUTCOME_VARIANTS}
+                  value={mentionsOutcomeReview}
+                  onChange={setMentionsOutcomeReview}
+                  tabIdPrefix="earnings-component-outcome"
+                  panelId={`phase-${phase}-component-panel`}
+                  className="phaseComponentLifecycleTabs"
+                />
+              </div>}
+            </div>}
             {isFramedComponentReview(reviewViewport) && phase === 1 && selectedComponentIndex === 0 && <>
               <span className="phaseComponentReviewStateLabel">Banner state</span>
               <button type="button" aria-pressed={!streaksReviewLoggedOut} onClick={() => setStreaksReviewLoggedOut(false)}>Logged in</button>
@@ -13276,7 +13377,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${mentionsLifecycleReview.key}-${mentionsOutcomeReview.key}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}`}
               src={componentReviewUrl(phase, selectedComponentIndex, reviewViewport, true, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview)}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />

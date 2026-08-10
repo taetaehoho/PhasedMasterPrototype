@@ -274,9 +274,9 @@ test("the mobile review bar owns every specimen control, and the phone frame own
 
   // Gated on the label, not the index: the index map already drifted once when
   // a card was inserted ahead of the entry specimen.
-  assert.match(browser, /componentLabel\.includes\("live and settled entry"\)/);
-  assert.match(browser, /componentLabel === "nfl portfolio cards"/);
-  assert.match(browser, /componentLabel === "nfl portfolio sidepanel"/);
+  assert.match(browser, /normalizedComponentLabel\.includes\("live and settled entry"\)/);
+  assert.match(browser, /normalizedComponentLabel === "nfl portfolio cards"/);
+  assert.match(browser, /normalizedComponentLabel === "nfl portfolio sidepanel"/);
 
   // Every control reaches the frame through the URL, so each must re-key it.
   assert.match(browser, /portfolioCardReview\.key\}-\$\{portfolioPanelReview\.key\}/);
@@ -598,7 +598,7 @@ test("mobile overlay reviews stage sheets by default", async () => {
 
   assert.match(statsSpecimen, /useState<"closed" \| "open">\("open"\)/);
   assert.match(browser, /4: \[\{ key: "open", label: "Open" \}, \{ key: "closed", label: "Closed" \}\]/);
-  assert.match(browser, /const isBottomSheetReview = componentLabel === "matchup stats overlay" \|\| isSlipReview;/);
+  assert.match(browser, /const isBottomSheetReview = normalizedComponentLabel === "matchup stats overlay" \|\| isSlipReview;/);
   assert.match(browser, /phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
   assert.match(statsSpecimen, /defaultOpen=\{state === "open"\}/);
@@ -959,7 +959,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
   assert.match(componentBrowser, /aria-label="Winner market type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
-  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
+  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(normalizedComponentLabel\)/);
   assert.doesNotMatch(phaseSix, /<RecentSportsWins\b/, "Phase 6 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
@@ -1163,6 +1163,64 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   for (const state of ["empty", "selected", "logged-out", "zero-stake", "price-changed", "unavailable", "suspended", "submitting", "success"]) {
     assert.match(ticketSpecimen, new RegExp(`"${state}"`), `Slips must expose ${state}`);
   }
+});
+
+test("Phase 3 component review shares one accessible, URL-backed earnings lifecycle", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
+
+  // The review vocabulary is customer-facing, while each option also carries
+  // the underlying market lifecycle consumed by the shipping renderers.
+  for (const [key, label, marketLifecycle] of [
+    ["pre-call", "Pre-call", "scheduled"],
+    ["live", "Live", "live"],
+    ["settlement-pending", "Settlement pending", "closed"],
+    ["resolved", "Resolved", "resolved"],
+  ]) {
+    assert.match(
+      page,
+      new RegExp(`key: "${key}", label: "${label}", marketLifecycle: "${marketLifecycle}"`),
+      `${label} must map to the shipping ${marketLifecycle} lifecycle`,
+    );
+  }
+  assert.match(specimen, /useSpecimenUrlState\("mentionsLifecycle", MENTION_COMPONENT_LIFECYCLES\)/, "copied and reloaded review URLs must restore the selected lifecycle");
+
+  // Reuse the shared tab contract so the lifecycle is named, associated with
+  // the specimen panel, roving-focus keyboard operable, and not just a row of
+  // visually selected buttons.
+  assert.match(specimen, /<ScenarioDomainTabs[\s\S]*?ariaLabel="Earnings component lifecycle"[\s\S]*?options=\{MENTION_COMPONENT_LIFECYCLES\}[\s\S]*?value=\{mentionsLifecycleReview\}/);
+  const tabs = sliceBetween(page, "function ScenarioDomainTabs", "type ScenarioDomainOption");
+  for (const key of ["ArrowRight", "ArrowLeft", "Home", "End"]) assert.match(tabs, new RegExp(`event\\.key === "${key}"`));
+  assert.match(tabs, /role="tablist" aria-label=\{ariaLabel\}/);
+  assert.match(tabs, /role="tab" aria-selected=\{value\.key === item\.key\} aria-controls=\{panelIdFor\(item\)\} tabIndex=\{value\.key === item\.key \? 0 : -1\}/);
+});
+
+test("Phase 3 component lifecycle declares applicability instead of showing stale specimens", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
+
+  // Every Phase 3 component is deliberately assigned to its real lifecycle.
+  // These focused assertions preserve the important boundaries: discovery,
+  // charts and drafting stop before the call; audio exists only while live;
+  // header/outcome/rules/related and Portfolio span the full progression.
+  const applicability = sliceBetween(page, "const MENTION_COMPONENT_APPLICABILITY", "function PhaseComponentSpecimen");
+  const allStates = /\["pre-call", "live", "settlement-pending", "resolved"\]/;
+  for (const label of ["Earnings detail header", "Earnings outcome row", "Rules panel", "Related market row", "Earnings Portfolio card", "Earnings Portfolio detail"]) {
+    assert.match(applicability, new RegExp(`"${label}": ${allStates.source}`), `${label} must follow the whole lifecycle`);
+  }
+  for (const [label, states] of [
+    ["Earnings market card", '["pre-call"]'],
+    ["Embedded live transcript audio", '["live"]'],
+    ["Earnings odds chart", '["pre-call"]'],
+    ["Slip", '["pre-call"]'],
+  ]) {
+    assert.match(applicability, new RegExp(`"${label}": ${states.replaceAll("[", "\\[").replaceAll("]", "\\]")}`), `${label} must not appear outside ${states}`);
+  }
+
+  assert.match(specimen, /MENTION_COMPONENT_APPLICABILITY\[[^\]]+\]/, "applicability must follow the selected component rather than its fragile numeric index");
+  const unavailable = sliceBetween(page, "function MentionComponentLifecycleUnavailable", "function PhaseMarketCardSpecimen");
+  assert.match(unavailable, /role="note" aria-label=\{`\$\{component\} lifecycle availability`\}/);
+  assert.match(unavailable, /Not applicable · \{lifecycle\.label\}/, "an inapplicable state needs an explicit explanation, not a stale component");
 });
 
 /* The component index drifted for two days without anything noticing: it listed
