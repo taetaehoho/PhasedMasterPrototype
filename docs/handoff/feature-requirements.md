@@ -168,11 +168,11 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 **Change type:** staged non-sports expansion.
 
-- Multi-term earnings-call markets launch first in Phase 3. Standalone/count-threshold cards plus scheduled speech, press-conference, and broadcast mention markets follow in Phase 4.
+- Multi-term earnings-call markets launch first in Phase 3. Standalone phrase cards plus scheduled speech, press-conference, and broadcast mention markets follow in Phase 4. Count-threshold Mention markets are unsupported.
 - Novel/Culture launches in Phase 4 with the general yes/no and multi-outcome detail templates.
 - Use specific event, person, location, topic, and timing copy when that timing is knowable; avoid vague titles and invented dates. Culture timing is optional: omit an unknown future date from collection cards, related rows, event headers, chat, Search, and active Portfolio entries rather than substituting a proxy deadline. Once the outcome is confirmed, a factual resolution date may appear in resolved surfaces.
 - Keep event-header context short, direct, and conversational. Put the full qualifying criteria in Rules instead of repeating them in a dense header paragraph.
-- Earnings-specific identity, word/phrase outcomes, settlement, related markets, Portfolio rows, and winner content remain hidden before Phase 3. Standalone and count-threshold Mention variants remain hidden before Phase 4. Mention Search results remain hidden until Search launches.
+- Earnings-specific identity, word/phrase outcomes, settlement, related markets, Portfolio rows, and winner content remain hidden before Phase 3. Standalone Mention variants remain hidden before Phase 4. Count-threshold Mention markets do not ship. Mention Search results remain hidden until Search launches.
 - Normalize detail breadcrumbs, share placement, chart treatment, and slip with sports detail patterns.
 - Sports, single-series, and multi-series probability charts share one entrance and inspection treatment: open charts draw left-to-right over 700ms, endpoint dots fade in near the end, pointer hover or touch-equivalent input reveals the date and value, keyboard focus starts at Today, and Left/Right steps through the history with an announced value. Reduced motion and resolved charts render the final static frame immediately.
 - Compact single-series charts omit the always-visible `30 days ago` / `Today` scale row. Time and value remain available through pointer, touch, and keyboard inspection without reserving a redundant strip beneath the plot.

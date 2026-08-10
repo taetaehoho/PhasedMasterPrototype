@@ -78,7 +78,7 @@ broadcasts move to Phase 4.
 - The surface is labelled **Mentions** from Phase 3, even while its first inventory is earnings calls only. The wider mention category arrives in Phase 4.
 - Discovery carries no earnings-call schedule block. Superseded 2026-08-06; the schedule and its busy-day / Nebius Q2 2026 / no-calls demo control were cut.
 - Earnings calls use concrete company, quarter, timing, and word/phrase copy, and resolve to the company's investor relations.
-- Phase 3 catalogues only the multi-term earnings-call shape. Standalone single-term and count-threshold cards are excluded until the wider Mention taxonomy launches in Phase 4.
+- Phase 3 catalogues only the multi-term earnings-call shape. Standalone single-term cards are excluded until the wider Mention taxonomy launches in Phase 4; count-threshold Mention markets are unsupported.
 - Phase 3 Components includes the shipping embedded live audio panel. It starts muted, exposes elapsed call time and mute/unmute behavior, animates its waveform only while audible, and replaces the pre-live odds chart for a live call.
 - Phase 3 Components includes the shipping Portfolio entry card and detail presentation in Scheduled, Live, Closed/settlement-pending, Won, Lost, and Void states. The detail is a desktop sidepanel and a mobile bottom sheet, both rendered by the Portfolio implementation rather than a documentation replica.
 - Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 3; the remaining mention markets stay absent before Phase 4.

@@ -69,7 +69,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - The isolated header specimen groups that lifecycle into **Pre-call**, **Live**, and **Post-call** because Closed and Resolved have identical header anatomy; outcome and in-context demos keep all four states.
 - Desktop exposes the current component lifecycle controls. Responsive/mobile lifecycle evidence remains open until the same state can be selected outside the frame and restored from the copied URL.
 - Outcome variants independently cover live mentioned/not mentioned and resolved mentioned/not mentioned.
-- Single-term and count-threshold Mention discovery belong to the wider Phase 4 taxonomy; Phase 3 discovery is multi-term earnings calls.
+- Single-term Mention discovery belongs to the wider Phase 4 taxonomy; Phase 3 discovery is multi-term earnings calls. Count-threshold Mention markets are unsupported.
 
 ### Phase 4 — Novel and culture
 
