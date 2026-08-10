@@ -33,7 +33,7 @@ The visible section order is fixed so demos and controls remain ahead of referen
 | Number | Anchor | Section |
 | --- | --- | --- |
 | 01 | `#slip-scenarios` | Tabbed Sports, Mentions, Culture, and Crypto slip specimens |
-| 02 | `#slip-composition` | Separate slips by market |
+| 02 | `#slip-composition` | Cross-market conflicts |
 | 03 | `#slip-recovery` | Connection and submission recovery |
 | 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
 | 05 | `#slip-funding` | Wallet funding and bonus credits |
@@ -135,21 +135,18 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
 - After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
 
-## Separate slips by market
+## Cross-market conflicts
 
-Sports, Mentions, Culture, and Crypto use one slip system, but they do not coexist in one submitted entry. The active vertical owns the current draft.
+Sports, Mentions, Culture, and Crypto use one slip system, but incompatible market types cannot coexist in one submitted entry. A cross-market conflict follows the same resolution pattern as contradictory Sports picks.
 
-- Attempting to add an NFL, NBA, or NHL pick to a Mentions, Culture, or Crypto draft does not mutate the existing selections.
-- Attempting to add a Mention, Culture, or Crypto prediction to a Sports draft follows the same rule.
-- Render the current draft with its shipping domain slip, not a summary facsimile. Keep its selection rows, multiplier and payout, stake presets and input, eligible bonus control, removal, and submit action available.
-- The incoming selection remains outside the slip because the composition check rejected it before insertion.
-- Show the current draft summary, identify the incoming market, and use the shared warning **These picks need separate slips** with the action **Start [market] slip**. The current draft stays unchanged.
-- Starting the separate slip preserves the prior draft for later recovery; it does not silently clear it or combine unrelated settlement models.
-- Analytics record the source vertical, destination vertical, existing pick count, and whether the customer started or canceled the separate slip.
+- Insert the attempted selection into the shipping slip beside the existing selection so the customer can see the exact conflict.
+- Highlight both affected legs and keep their own remove controls available.
+- Use the shared warning **These picks can’t be combined** with **Keep one and remove the rest.** Do not introduce a separate warning type.
+- Do not show a **Start [market] slip** action. The slip footer remains the only primary action and reads **Resolve conflicting pick** while the conflict remains.
+- Block submission until the customer removes either incompatible pick. Removing one returns the remaining selection, multiplier, payout, wager controls, bonus control, and submit action to the normal state.
+- Render this state through the real shipping slip shell, never as an attempted-selection card or a documentation facsimile.
 
-This is a composition boundary, not a visual fork. Counts, stake controls, bottom-sheet behavior, and submission states still use the shared slip contract.
-
-This warning is intentionally separate from **These picks can’t be combined**. Same-market conflicts require removing picks; cross-market conflicts preserve the current draft and offer a separate slip.
+This is a composition rule, not a new slip flow. It reuses the same conflict marker, warning, removal behavior, and disabled submission contract already used by contradictory Sports combo picks.
 
 ## Recovery and submission certainty
 
@@ -242,9 +239,9 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.
-- Sections remain ordered 01 through 08, and the coverage matrix is the final section immediately before the footer.
+- Sections remain ordered 01 through 07, and the coverage matrix is the final section immediately before the footer.
 - Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above; every Ready specimen starts with one selection.
-- Picks from different verticals never silently combine; the separate-slip decision preserves the current draft.
+- Picks from incompatible verticals use the real slip conflict state and cannot submit until one is removed.
 - Every represented event, call, or timed window has a visible group header.
 - Counts match actual selections in empty, ready, error, and submitted states.
 - Collapsed mobile reflects price change and repricing; submitting cannot be collapsed.

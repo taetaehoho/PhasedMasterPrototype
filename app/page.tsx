@@ -114,7 +114,7 @@ type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" |
 type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
 const SLIP_DEMO_STATES: Array<{ id: SlipDemoState; label: string; summary: string }> = [
   { id: "normal", label: "Normal", summary: "Current price is available and the entry can be submitted." },
-  { id: "cannot-combine", label: "Cannot combine", summary: "Identifies the conflicting pick and offers remove or replace actions." },
+  { id: "cannot-combine", label: "Cannot combine", summary: "Highlights the conflicting picks and blocks submission until one is removed." },
   { id: "price-unavailable", label: "Price unavailable", summary: "Treats missing pricing as temporary and offers retry or alternatives." },
   { id: "price-changed", label: "Price changed", summary: "Shows the updated multiplier and requires acceptance before submission." },
   { id: "suspended", label: "Suspended / locked", summary: "Preserves the affected pick while submission remains unavailable." },
@@ -11067,8 +11067,7 @@ function SportsSlipSpecimen({ game, providerStates = false, variant = "panel" }:
    list above it already shows. */
 const SLIP_NOTICE_SPECIMENS: Array<{ id: string; tone: SlipNoticeTone; title: string; body: string; trigger: string }> = [
   { id: "one-game", tone: "warning", title: "One game per combo", body: "Remove picks until they’re all from the same game.", trigger: "Picks span more than one fixture. The count is left out: the leg list already groups by game." },
-  { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Picks in the same market conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
-  { id: "separate-slips", tone: "warning", title: "These picks need separate slips", body: "Start a separate slip to keep your current picks.", trigger: "The incoming pick belongs to a different market domain. Preserve the current draft and offer the incoming pick in a separate slip." },
+  { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Selected picks conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
   { id: "price-unavailable", tone: "warning", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly.", trigger: "The provider returned no price for the combo." },
   { id: "suspended", tone: "warning", title: "Market suspended", body: "There’s a pick in this slip you can’t submit while its market is suspended.", trigger: "One pick's market is suspended. The copy neither promises nor rules out a reopen." },
   { id: "price-changed", tone: "warning", title: "Your price changed", body: "Accept the new multiplier to submit.", trigger: "The multiplier moved before submission. A warning like the rest: the primary button reads Accept new price and will not submit until it is pressed. Accepting clears the message entirely - the button and the payout row carry the result." },
@@ -13011,39 +13010,90 @@ function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount
 type CrossVerticalScenario = "sports-mentions" | "mentions-crypto" | "culture-sports" | "crypto-sports";
 
 const CROSS_VERTICAL_SCENARIOS = {
-  "sports-mentions": { current: "Sports", attempted: "Mentions", attemptedPick: "AI · Yes" },
-  "mentions-crypto": { current: "Mentions", attempted: "Crypto", attemptedPick: "BTC Up · 10:00–10:05" },
-  "culture-sports": { current: "Culture", attempted: "Sports", attemptedPick: "Chiefs moneyline" },
-  "crypto-sports": { current: "Crypto", attempted: "Sports", attemptedPick: "49ers moneyline" },
+  "sports-mentions": {
+    current: "Sports",
+    attempted: "Mentions",
+    currentPick: { label: "Chiefs to win", multiplier: 1.7 },
+    attemptedPick: { label: "AI · Yes", multiplier: 1.04 },
+  },
+  "mentions-crypto": {
+    current: "Mentions",
+    attempted: "Crypto",
+    currentPick: { label: "AI · Yes", multiplier: 1.04 },
+    attemptedPick: { label: "BTC Up · 10:00–10:05", multiplier: 1.5 },
+  },
+  "culture-sports": {
+    current: "Culture",
+    attempted: "Sports",
+    currentPick: { label: "Next child is a boy · Yes", multiplier: 1.74 },
+    attemptedPick: { label: "Chiefs to win", multiplier: 1.7 },
+  },
+  "crypto-sports": {
+    current: "Crypto",
+    attempted: "Sports",
+    currentPick: { label: "BTC Up · 10:00–10:05", multiplier: 1.5 },
+    attemptedPick: { label: "49ers to win", multiplier: 1.83 },
+  },
 } as const;
 
-function CrossVerticalSlipSpecimen({ game }: { game: Game }) {
-  const [scenario, setScenario] = useState<CrossVerticalScenario>("sports-mentions");
+function crossVerticalConflictSelections(scenario: CrossVerticalScenario): Selection[] {
   const data = CROSS_VERTICAL_SCENARIOS[scenario];
-  const currentSlip = data.current === "Sports"
-    ? <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="2" focused />
-    : data.current === "Mentions"
-      ? <MentionsSlipScenarioSpecimen initialState="ready" initialCount={2} focused />
-      : data.current === "Culture"
-        ? <CultureSlipScenarioSpecimen initialState="ready" initialCount={1} focused />
-        : <CryptoSlipScenarioSpecimen initialState="ready" initialWindowCount={1} focused />;
+  return [
+    {
+      id: "cross-market-current",
+      gameId: "cross-market-conflict",
+      league: "NFL",
+      group: "Cross-market conflict",
+      label: data.currentPick.label,
+      detail: `${data.current} pick`,
+      multiplier: data.currentPick.multiplier,
+      blockedWith: ["cross-market-attempted"],
+    },
+    {
+      id: "cross-market-attempted",
+      gameId: "cross-market-conflict",
+      league: "NFL",
+      group: "Cross-market conflict",
+      label: data.attemptedPick.label,
+      detail: `${data.attempted} pick`,
+      multiplier: data.attemptedPick.multiplier,
+      blockedWith: ["cross-market-current"],
+    },
+  ];
+}
+
+function CrossVerticalConflictSlip({ scenario }: { scenario: CrossVerticalScenario }) {
+  const [selections, setSelections] = useState<Selection[]>(() => crossVerticalConflictSelections(scenario));
+  const [stake, setStake] = useState(10);
+  const multiplier = multiplierFor(selections);
+  return <div className="phaseActualComponent phaseActualComponent--slip crossVerticalSpecimen__slip">
+    <Slip
+      selections={selections}
+      stake={stake}
+      setStake={setStake}
+      onRemove={(id) => setSelections((current) => current.filter((selection) => selection.id !== id))}
+      onClear={() => setSelections([])}
+      multiplier={multiplier}
+      payout={stake * multiplier}
+      submitted={false}
+      authState="logged-in"
+      demoState={selections.length > 1 ? "cannot-combine" : "normal"}
+      onAuth={() => {}}
+      onSubmit={() => {}}
+    />
+  </div>;
+}
+
+function CrossVerticalSlipSpecimen() {
+  const [scenario, setScenario] = useState<CrossVerticalScenario>("sports-mentions");
   return <div className="crossVerticalSpecimen">
     <div className="phaseStateTabs" role="tablist" aria-label="Cross-vertical attempt">
-      {(Object.keys(CROSS_VERTICAL_SCENARIOS) as CrossVerticalScenario[]).map((key) => <button key={key} type="button" role="tab" aria-selected={scenario === key} onClick={() => setScenario(key)}>{key.replace("-", " + ")}</button>)}
+      {(Object.keys(CROSS_VERTICAL_SCENARIOS) as CrossVerticalScenario[]).map((key) => {
+        const option = CROSS_VERTICAL_SCENARIOS[key];
+        return <button key={key} type="button" role="tab" aria-selected={scenario === key} onClick={() => setScenario(key)}>{option.current} + {option.attempted}</button>;
+      })}
     </div>
-    <div className="crossVerticalSpecimen__stage">
-      <section className="crossVerticalSpecimen__current">
-        <header><strong>Current {data.current} slip</strong><span>Preserved</span></header>
-        {currentSlip}
-      </section>
-      <section className="crossVerticalSpecimen__decision">
-        <div className="crossVerticalSpecimen__attempt"><span>Attempted selection</span><strong>{data.attemptedPick}</strong><small>{data.attempted}</small></div>
-        <div className="crossVerticalSpecimen__resolution">
-          <SlipProviderNotice tone="warning" title="These picks need separate slips" body={`${data.current} and ${data.attempted} picks can’t be combined.`} />
-          <button type="button">Start {data.attempted} slip</button>
-        </div>
-      </section>
-    </div>
+    <CrossVerticalConflictSlip key={scenario} scenario={scenario} />
   </div>;
 }
 
@@ -13231,7 +13281,7 @@ const SLIP_SCENARIO_AUDIT_BASE = [
   { category: "Rules", scenario: "Mutually exclusive picks", sports: "Cannot combine", mentions: "Replace side", crypto: "Replace direction", behavior: "Use a conflict only when both picks cannot coexist; otherwise replace the prior Yes/No or Up/Down selection." },
   { category: "Rules", scenario: "Partial timed-window combo", sports: "N/A", mentions: "N/A", crypto: "Invalid", behavior: "A crypto window may contain one asset or the complete BTC + ETH + SOL set, never two of three." },
   { category: "Rules", scenario: "Maximum composition", sports: "9 picks", mentions: "All phrases", crypto: "3 windows", behavior: "Stop adding at the product limit and remove the Add more action." },
-  { category: "Rules", scenario: "Mixed vertical attempt", sports: "Separate slip", mentions: "Separate slip", crypto: "Separate slip", behavior: "Do not combine picks across verticals. Preserve the existing slip, reject the attempted pick, and offer to start a separate domain slip." },
+  { category: "Rules", scenario: "Mixed vertical attempt", sports: "Remove one", mentions: "Remove one", crypto: "Remove one", behavior: "Keep both incompatible picks visible in the slip, highlight the conflict, and block submission until one is removed." },
   { category: "Account", scenario: "Logged out", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the configured slip and route the primary action through account creation." },
   { category: "Account", scenario: "Session expired", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the populated slip through authentication and restore it after sign-in." },
   { category: "Eligibility", scenario: "Insufficient balance", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep picks and stake visible, disable submission, and provide the deposit path." },
@@ -13296,7 +13346,6 @@ const SLIP_SCENARIO_DOMAIN_LABELS: Record<SlipScenarioDomain, string> = {
 };
 
 const SHARED_SCENARIO_EXAMPLES = new Set<string>([
-  "Mixed vertical attempt",
   "Session expired",
   "Insufficient balance",
   "Location / identity restriction",
@@ -13307,7 +13356,6 @@ const SHARED_SCENARIO_EXAMPLES = new Set<string>([
 ]);
 
 function sharedScenarioAction(scenario: string) {
-  if (scenario === "Mixed vertical attempt") return "Start separate slip";
   if (scenario === "Logged out") return "Sign up to submit";
   if (scenario === "Session expired") return "Sign in";
   if (scenario === "Insufficient balance") return "Add funds";
@@ -13327,17 +13375,17 @@ function sharedScenarioInterruption(row: SlipScenarioAuditRow, domain: SlipScena
   if (!isShared && !cryptoGap && !settlementGap) return undefined;
   const busy = ["Repricing", "Reconnecting", "Submission result unknown"].includes(row.scenario);
   const disabled = busy || ["Awaiting settlement", "Early combo loss"].includes(row.scenario);
-  const warning = ["Mixed vertical attempt", "Insufficient balance", "Location / identity restriction", "Responsible-play limit", "Price changed", "Price unavailable", "Market unavailable"].includes(row.scenario);
+  const warning = ["Insufficient balance", "Location / identity restriction", "Responsible-play limit", "Price changed", "Price unavailable", "Market unavailable"].includes(row.scenario);
   return {
     tone: warning ? "warning" : "status",
-    title: row.scenario === "Mixed vertical attempt" ? "These picks need separate slips" : row.scenario,
+    title: row.scenario,
     body: row.behavior,
     actionLabel: sharedScenarioAction(row.scenario),
     busy,
     actionDisabled: disabled,
-    lockEditing: row.scenario !== "Mixed vertical attempt",
-    lockStake: row.scenario !== "Mixed vertical attempt",
-    lockBonus: row.scenario !== "Mixed vertical attempt",
+    lockEditing: true,
+    lockStake: true,
+    lockBonus: true,
   };
 }
 
@@ -13407,7 +13455,15 @@ function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAud
   const walletScenario = WALLET_AUDIT_SCENARIOS[row.scenario];
   const interruption = sharedScenarioInterruption(row, domain);
   let renderer: ReactNode;
-  if (walletScenario) {
+  if (row.scenario === "Mixed vertical attempt") {
+    const crossVerticalScenario: Record<SlipScenarioDomain, CrossVerticalScenario> = {
+      sports: "sports-mentions",
+      mentions: "mentions-crypto",
+      culture: "culture-sports",
+      crypto: "crypto-sports",
+    };
+    renderer = <CrossVerticalConflictSlip scenario={crossVerticalScenario[domain]} />;
+  } else if (walletScenario) {
     renderer = <WalletFundingScenarioSpecimen game={game} initialScenario={walletScenario} compact domain={domain} />;
   } else if (domain === "sports") {
     const config = sportsScenarioConfig(row.scenario);
@@ -13460,7 +13516,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
           </div>)}
         </div>
       </section>
-      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Separate slips by market</h2><p>When a pick belongs in another market, keep the current slip and start a separate one.</p></div></div><CrossVerticalSlipSpecimen game={game} /></section>
+      <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Cross-market conflicts</h2><p>Incompatible picks use the same remove-one resolution as contradictory Sports combo picks.</p></div></div><CrossVerticalSlipSpecimen /></section>
       <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>03</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>04</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>05</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen game={game} /></section>

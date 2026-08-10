@@ -2432,15 +2432,13 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(documentation, /<div className="scenarioDomainIntro"><strong>\{item\.label\} slip<\/strong>/);
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
   assert.match(page, /<SportsSlipWarningsSpecimen \/>/);
-  assert.match(page, /<CrossVerticalSlipSpecimen game=\{game\} \/>/);
-  assert.match(page, /id: "separate-slips"[\s\S]*?title: "These picks need separate slips"[\s\S]*?body: "Start a separate slip to keep your current picks\."/);
-  assert.match(page, /<SlipProviderNotice tone="warning" title="These picks need separate slips" body=\{`\$\{data\.current\} and \$\{data\.attempted\} picks can’t be combined\.`\} \/>/);
-  assert.match(page, /data\.current === "Sports"[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="2" focused \/>/);
-  assert.match(page, /data\.current === "Mentions"[\s\S]*?<MentionsSlipScenarioSpecimen initialState="ready" initialCount=\{2\} focused \/>/);
-  assert.match(page, /data\.current === "Culture"[\s\S]*?<CultureSlipScenarioSpecimen initialState="ready" initialCount=\{1\} focused \/>/);
-  assert.match(page, /<CryptoSlipScenarioSpecimen initialState="ready" initialWindowCount=\{1\} focused \/>/);
-  assert.doesNotMatch(page, /crossVerticalSpecimen__slip/);
-  assert.doesNotMatch(page, /crossVerticalSpecimen__warning/);
+  assert.match(page, /<CrossVerticalSlipSpecimen \/>/);
+  assert.match(page, /function CrossVerticalConflictSlip[\s\S]*?<Slip[\s\S]*?demoState=\{selections\.length > 1 \? "cannot-combine" : "normal"\}/);
+  assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
+  assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);
+  assert.match(page, /crossVerticalSpecimen__slip/);
+  assert.doesNotMatch(page, /These picks need separate slips/);
+  assert.doesNotMatch(page, /Start \{data\.attempted\} slip/);
   assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
   assert.match(page, /function SlipRecoverySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" interruption=\{recovery\} focused \/>/);
   assert.match(page, /interruption\?: SlipInterruptionPresentation/);
@@ -2879,8 +2877,9 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.match(handoff, /## Mentions rules/);
   assert.match(handoff, /## Culture rules/);
   assert.match(handoff, /## Crypto rules/);
-  assert.match(handoff, /## Separate slips by market/);
-  assert.match(handoff, /These picks need separate slips/);
+  assert.match(handoff, /## Cross-market conflicts/);
+  assert.match(handoff, /These picks can’t be combined/);
+  assert.match(handoff, /Resolve conflicting pick/);
   assert.match(handoff, /## Recovery and submission certainty/);
   assert.match(handoff, /## Eligibility and account restrictions/);
   assert.match(handoff, /partial two-of-three windows are invalid/);
@@ -2914,7 +2913,7 @@ test("all slip domains use a one-selection Ready default and Culture is document
   assert.match(crypto, /initialState = "ready", initialWindowCount = 1/);
   assert.match(page, /type SlipDomainKey = "sports" \| "mentions" \| "culture" \| "crypto"/);
   assert.match(page, /\{ key: "culture", label: "Culture"/);
-  assert.match(page, /"culture-sports": \{ current: "Culture"/);
+  assert.match(page, /"culture-sports": \{[\s\S]{0,80}?current: "Culture"/);
 });
 
 test("mentions use operational availability language instead of sports suspension language", async () => {

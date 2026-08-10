@@ -3736,10 +3736,11 @@ h1, h2, h3, p { margin: 0; }
   gap: 10px;
   border-radius: var(--radius-pill);
 }
-.collectionContractAction > span:not(.srOnly) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 400; }
-.collectionContractAction > strong { flex: none; color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 600; }
-.collectionContractAction.outcomeSelector--selected > span:not(.srOnly),
-.collectionContractAction.outcomeSelector--selected > strong { color: var(--color-text-inverse); }
+/* Culture changes only the selector's horizontal composition. Typography,
+   colour, weight, and selected-state hierarchy stay owned by the universal
+   OutcomeSelectorButton rules above. */
+.collectionContractAction > span:not(.srOnly) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collectionContractAction > strong { flex: none; }
 .collectionCard__more {
   position: relative;
   z-index: 1;
@@ -5777,20 +5778,7 @@ h1, h2, h3, p { margin: 0; }
 .crossVerticalSpecimen > .phaseStateTabs,
 .slipRecoverySpecimen > .phaseStateTabs,
 .slipEligibilitySpecimen > .phaseStateTabs { margin: 0; }
-.crossVerticalSpecimen__stage { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 360px); gap: 24px; align-items: start; }
-.crossVerticalSpecimen__current,
-.crossVerticalSpecimen__decision { min-width: 0; display: grid; gap: 12px; align-content: start; }
-.crossVerticalSpecimen__current > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.crossVerticalSpecimen__current > header span { color: var(--color-text-tertiary); font-size: 12px; }
-.crossVerticalSpecimen__current .slipScenarioFocusedRenderer { width: 100%; max-width: none; }
-.crossVerticalSpecimen__attempt { min-width: 0; padding: 20px; display: grid; gap: 16px; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
-.crossVerticalSpecimen__attempt > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.crossVerticalSpecimen__attempt header span { color: var(--color-text-tertiary); font-size: 12px; }
-.crossVerticalSpecimen__attempt > div { padding: 14px 0; display: grid; gap: 4px; border-block: 1px solid var(--color-border-default); }
-.crossVerticalSpecimen__attempt small { color: var(--color-text-secondary); font-size: 12px; }
-.crossVerticalSpecimen__resolution { min-width: 0; display: grid; gap: 12px; }
-.crossVerticalSpecimen__resolution .slipProviderState { width: 100%; margin: 0; }
-.crossVerticalSpecimen__resolution > button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--color-text-primary); color: var(--color-surface-canvas); font-weight: 700; }
+.crossVerticalSpecimen__slip { width: 100%; max-width: 360px; }
 
 /* Wallet funding parity. The surrounding specimen owns review controls; the
    card itself keeps the production slip hierarchy so every legacy wallet state
@@ -5852,7 +5840,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPair,
   .entriesScenarioPair--desktop,
   .entriesScenarioPair--mobile { grid-template-columns: minmax(0, 1fr); }
-  .crossVerticalSpecimen__stage { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -5914,7 +5901,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
   .entriesScenarioPane > header { min-height: 0; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .crossVerticalSpecimen__attempt { padding: 16px; border-radius: var(--radius-16); }
 }
 
 .phaseSpecimen__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
