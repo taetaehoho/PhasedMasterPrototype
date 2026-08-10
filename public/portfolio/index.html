@@ -9,6 +9,8 @@ const embeddedPortfolioParams=new URLSearchParams(location.search);
 const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'17');
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.get('viewport')==='mobile')document.documentElement.classList.add('mobile-preview');
+if(embeddedPortfolioParams.get('viewport')==='responsive')document.documentElement.classList.add('responsive-preview','sidepanel-preview');
+if(embeddedPortfolioParams.get('viewport')==='desktop')document.documentElement.classList.add('desktop-preview','sidepanel-preview');
 /* The height the sheet may take, resolved by the review frame that hosts it:
    this document is sized by the height it reports back, so it cannot measure
    the phone it is standing in. */
@@ -115,6 +117,7 @@ html.specimen.specimen-panel .scrim{display:none}
 html.specimen .brag,html.specimen .brag-scrim,html.specimen .scrim,
 html.specimen .toast,html.specimen .sheet,html.specimen .sp-menu{display:none !important}
 html.specimen.specimen-panel .panel{border:1px solid var(--border-subtle)}
+html.sidepanel-preview.specimen-panel .panel{width:480px;max-width:92vw;margin-left:auto}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
 .ic{display:inline-block;vertical-align:middle;flex-shrink:0}
@@ -2476,6 +2479,45 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <!-- Documentation-only earnings-call loss. The call resolves normally, but
+         one factual phrase result disagrees with the submitted prediction. -->
+    <div class="card rrow" data-cat="market" data-panel="ulta-lost" data-min-phase="3" data-doc-only>
+      <div class="fid">
+        <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
+        <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Settled</div></div>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Picks</span><span class="mv">7 / 8</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Result</span><span class="mv">Lost</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-tertiary" onclick="openPanel('ulta-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentation-only source invalidation. No phrase fact is inferred;
+         each prediction voids and the submitted amount is returned. -->
+    <div class="card rrow" data-cat="market" data-panel="ulta-void" data-min-phase="3" data-doc-only>
+      <div class="fid">
+        <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
+        <div><div class="ft">Ulta earnings-call terms</div><div class="fs">May 30 • Refunded</div></div>
+        <span class="tag void">Void</span>
+      </div>
+      <div class="rdetails">
+        <div class="rmetrics">
+          <div class="metric"><span class="mk">Picks</span><span class="mv">8</span></div>
+          <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Returned</span><span class="mv">$10</span></div>
+        </div>
+        <div class="rbtns">
+          <button class="btn btn-tertiary" onclick="openPanel('ulta-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
     <div class="card rrow" data-cat="market" data-panel="culture-bieber-won" data-min-phase="11">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
@@ -4078,6 +4120,38 @@ const TPL = {
       {state:'done', label:'New store formats • No', result:'Not mentioned'}
     ],
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+
+  'ulta-lost':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Lost',null,1), shareLabel:'Ulta earnings mentions',
+    metrics:[['7 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$0','Returned']],
+    listHead:['Your predictions','Result'], listType:'mentions',
+    rows:[
+      {state:'done', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Mentioned'},
+      {state:'done', label:'Space NK • Yes', result:'Mentioned'},
+      {state:'done', label:'Rare Beauty • Yes', result:'Mentioned'},
+      {state:'miss', label:'Target • Yes', result:'Not mentioned'},
+      {state:'done', label:'Loyalty members • Yes', result:'Mentioned'},
+      {state:'done', label:'E.l.f. • No', result:'Not mentioned'},
+      {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
+      {state:'done', label:'New store formats • No', result:'Not mentioned'}
+    ],
+    note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call transcript. That prediction missed, so the combined entry lost.'},
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+
+  'ulta-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1), shareLabel:'Ulta earnings mentions',
+    metrics:[['8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$10','Returned']],
+    listHead:['Your predictions','Settlement'], listType:'mentions',
+    rows:[
+      {state:'void', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Voided'},
+      {state:'void', label:'Space NK • Yes', result:'Voided'},
+      {state:'void', label:'Rare Beauty • Yes', result:'Voided'},
+      {state:'void', label:'Target • Yes', result:'Voided'},
+      {state:'void', label:'Loyalty members • Yes', result:'Voided'},
+      {state:'void', label:'E.l.f. • No', result:'Voided'},
+      {state:'void', label:'Same-store sales • Yes', result:'Voided'},
+      {state:'void', label:'New store formats • No', result:'Voided'}
+    ],
+    note:{after:7, cls:'muted', text:'The official call recording was invalidated, so no phrase result was declared. Every prediction was voided and your $10 was returned.'},
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
   'culture-bieber-won':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Won','won',1), shareLabel:'Justin Bieber baby market',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$17.40','Won','won']],

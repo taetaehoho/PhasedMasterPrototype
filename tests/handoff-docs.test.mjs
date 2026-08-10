@@ -113,7 +113,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
-  for (const term of ["Sports", "Mentions", "Crypto", "cross-vertical", "idempotency", "session expired", "responsible-play", "desktop", "mobile"]) {
+  for (const term of ["Sports", "Mentions", "Crypto", "separate slips", "idempotency", "session expired", "responsible-play", "desktop", "mobile"]) {
     assert.match(docs.slips, new RegExp(term, "i"));
   }
 
@@ -186,7 +186,7 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
     ["unresolved picks", /(?:unresolved picks|every pick unresolved)/i],
   ]) assert.match(docs.entries, pattern, `missing combo explanation: ${scenario}`);
 
-  assert.match(docs.entries, /1–9 (?:entries|submitted entries)/i);
+  assert.match(docs.entries, /(?:leg count: 1–9|any positive submitted-entry count|no maximum)/i);
   assert.match(docs.entries, /No entries/i);
   assert.match(docs.entries, /(?:overall )?entry result/i);
   assert.match(docs.entries, /(?:individual )?pick result/i);
@@ -195,6 +195,37 @@ test("My entries handoff distinguishes market shape, entry result, and pick resu
   assert.match(docs.entries, /standard Sports[\s\S]{0,120}four visible selections/i);
   assert.match(docs.entries, /Sports Combo[\s\S]{0,80}Recalculated/i);
   assert.match(docs.entries, /Crypto multiple-window compositions show six/i);
+});
+
+test("My entries handoff distinguishes phrase ambiguity from call-wide certification", () => {
+  assert.match(docs.entries, /clear phrases retain[^\n]*`Mentioned` or `Not mentioned`/i);
+  assert.match(docs.entries, /only a genuinely ambiguous phrase says `Under review`/i);
+  assert.match(docs.entries, /every phrase says `Pending certification`/i);
+  assert.match(docs.entries, /Do not label every phrase `Under review`/i);
+  assert.match(docs.entries, /exactly one phrase `Under review`/i);
+  assert.match(docs.entries, /2–9 legs · multi-term combo/i);
+
+  for (const parameter of ["entriesSportsCount", "entriesMentionsCount", "entriesCryptoCount", "entriesCultureCount"]) {
+    assert.match(docs.entries, new RegExp(`${parameter}=none\\|<positive integer>`));
+    assert.doesNotMatch(docs.entries, new RegExp(`${parameter}=none\\|1\\|2\\|3\\|4\\|5\\|6\\|7\\|8\\|9`));
+  }
+
+  for (const [name, source] of [
+    ["README", docs.readme],
+    ["component index", docs.componentIndex],
+    ["component manifest", docs.manifest],
+    ["feature requirements", docs.features],
+    ["shared-components contract", docs.sharedComponents],
+    ["route matrix", docs.routes],
+    ["acceptance checklist", docs.acceptance],
+    ["accessibility verification", docs.accessibility],
+    ["visual-regression matrix", docs.visualRegression],
+  ]) {
+    assert.match(source, /Mentioned/i, `${name} must retain known Mention facts`);
+    assert.match(source, /Not mentioned/i, `${name} must retain known non-Mention facts`);
+    assert.match(source, /Under review/i, `${name} must distinguish phrase ambiguity`);
+    assert.match(source, /Pending certification/i, `${name} must distinguish call-wide unavailable evidence`);
+  }
 });
 
 test("My entries handoff defines the responsive product contract and canonical review route", () => {
@@ -215,6 +246,9 @@ test("My entries handoff defines the responsive product contract and canonical r
     ["shared-components contract", docs.sharedComponents],
     ["Phase 0 coverage", docs.coverage],
     ["acceptance checklist", docs.acceptance],
+    ["accessibility verification", docs.accessibility],
+    ["scope and sequencing", docs.scope],
+    ["component state manifest", docs.manifest],
     ["visual-regression matrix", docs.visualRegression],
   ]) {
     assert.match(source, /entries-scenarios\.md/, `${name} must link the canonical My entries handoff`);
@@ -224,23 +258,24 @@ test("My entries handoff defines the responsive product contract and canonical r
 test("My entries handoff defines the coverage matrix as an accessible scenario index", () => {
   assert.match(docs.entries, /Market-type coverage[\s\S]{0,200}interactive index/i);
   assert.match(docs.entries, /Every row is a direct route/i);
-  assert.match(docs.entries, /entriesDomain=sports\|mentions\|crypto/);
-  assert.match(docs.entries, /Change only (?:the selected|that) domain's type\/composition control/i);
+  assert.match(docs.entries, /entriesDomain=sports\|mentions\|crypto\|culture/);
+  assert.match(docs.entries, /Change only (?:the selected|that) domain's (?:type\/composition control|composition controls)/i);
   assert.match(docs.entries, /Write `entriesDomain`[\s\S]{0,200}#entries-scenarios[\s\S]{0,80}URL/i);
   assert.match(docs.entries, /scroll[\s\S]{0,120}#entries-scenarios[\s\S]{0,160}(?:selected|matching) domain tab/i);
   assert.match(docs.entries, /Over(?: and |\/)Under[\s\S]{0,160}separate rows/i);
   assert.match(docs.entries, /Yes(?: and |\/)No[\s\S]{0,160}separate rows/i);
   assert.match(docs.entries, /(?:single-window and multiple-window|one\/multiple-window)[\s\S]{0,160}separate rows/i);
+  assert.match(docs.entries, /Culture[\s\S]{0,120}binary[\s\S]{0,120}multi-outcome/i);
   assert.match(docs.entries, /partial[\s\S]{0,100}(?:normalizes to|becomes) `void`/i);
   assert.match(docs.entries, /early-loss[\s\S]{0,160}(?:normalizes to|becomes) `lost`/i);
 });
 
 test("My entries handoff defines one accessible tabbed scenario workspace", () => {
   assert.match(docs.entries, /one URL-backed \*\*Entry scenarios\*\* section at `#entries-scenarios`/i);
-  assert.match(docs.entries, /does not render three long Sports, Mentions, and Crypto specimen sections/i);
-  assert.match(docs.entries, /tablist contains exactly three tabs:[\s\S]{0,100}\*\*Sports\*\*[\s\S]{0,60}\*\*Mentions\*\*[\s\S]{0,60}\*\*Crypto\*\*/i);
+  assert.match(docs.entries, /does not render four long Sports, Mentions, Crypto, and Culture specimen sections/i);
+  assert.match(docs.entries, /tablist contains exactly four tabs:[\s\S]{0,100}\*\*Sports\*\*[\s\S]{0,60}\*\*Mentions\*\*[\s\S]{0,60}\*\*Crypto\*\*[\s\S]{0,60}\*\*Culture\*\*/i);
   assert.match(docs.entries, /Exactly one tabpanel is visible and mounted/i);
-  assert.match(docs.entries, /retains? its existing `entriesSports\*`, `entriesMentions\*`, or `entriesCrypto\*` settings while inactive/i);
+  assert.match(docs.entries, /retains? its existing `entriesSports\*`, `entriesMentions\*`, `entriesCrypto\*`, or `entriesCulture\*` settings while inactive/i);
   assert.match(docs.entries, /Arrow keys move between tabs/i);
   assert.match(docs.entries, /roving keyboard focus/i);
 
@@ -252,8 +287,24 @@ test("My entries handoff defines one accessible tabbed scenario workspace", () =
     ["shared-components contract", docs.sharedComponents],
     ["acceptance checklist", docs.acceptance],
   ]) {
-    assert.doesNotMatch(source, /#entries-(?:sports|mentions|crypto)\b/, `${name} must point to the consolidated #entries-scenarios workspace`);
+    assert.doesNotMatch(source, /#entries-(?:sports|mentions|crypto|culture)\b/, `${name} must point to the consolidated #entries-scenarios workspace`);
   }
+});
+
+test("My entries handoff documents Culture with general-market semantics", () => {
+  const culture = docs.entries.split("## Culture scenario family")[1]?.split("## Crypto scenario family")[0] ?? "";
+
+  assert.match(culture, /MarketEntriesPanel/);
+  assert.match(culture, /MarketEntryCard/);
+  assert.match(culture, /binary/i);
+  assert.match(culture, /multi-outcome/i);
+  assert.match(culture, /Active/);
+  assert.match(culture, /Won/);
+  assert.match(culture, /Lost/);
+  assert.match(culture, /Open/);
+  assert.match(culture, /Resolved Yes/);
+  assert.match(culture, /Resolved No/);
+  assert.doesNotMatch(culture, /\b(?:Mentioned|Not mentioned|listening|transcript)\b/i);
 });
 
 test("Slip handoff defines one shared tabbed scenario workspace", () => {
@@ -297,7 +348,17 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests/);
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
+  assert.match(docs.portfolio, /scenario workspace begins directly with its domain tabs and active controls/i);
+  assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
+  assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.portfolio, /actual 768px CSS width/i);
+  assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
+  assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
+  assert.match(docs.routes, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.routes, /768px state uses responsive card reflow and a right sidepanel/i);
+  assert.match(docs.acceptance, /true 1200px desktop, 768px responsive, and 390px mobile product widths/i);
+  assert.match(docs.visualRegression, /portfolioViewport=desktop\|responsive\|mobile/);
 
   for (const [name, source] of [
     ["canonical Portfolio contract", docs.portfolio],
