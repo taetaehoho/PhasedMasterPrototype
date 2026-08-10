@@ -62,7 +62,7 @@ Missing optional data removes its label, value, and divider together. The render
 
 ## Interactive market-coverage index
 
-The **Market-type coverage** matrix at the top of the rendered page is an interactive index, not a static summary table. Every row is a direct route to one valid, deterministic Sports, Mentions, or Crypto scenario inside the consolidated workspace below.
+The **Market-type coverage** matrix at the bottom of the rendered page is an interactive index and the page's final reference, not a static summary table. The consolidated workspace and its controls appear first so reviewers can begin with the product specimen. Every row is a direct route back to one valid, deterministic Sports, Mentions, or Crypto scenario in that workspace.
 
 The index exposes one row for every selectable market/composition variant. Do not merge variants that have different controls, labels, evidence, or settlement behavior:
 
@@ -92,7 +92,7 @@ The rendered review page uses one URL-backed **Entry scenarios** section at `#en
 - Changing domains swaps those controls and the shipping specimen inside the same panel. Sports renders `SportsEntriesPanel`; Mentions renders `MentionEntriesPanel`; Crypto renders the integrated `EntriesList` / `LiveEntryCard` implementation.
 - Each domain retains its existing `entriesSports*`, `entriesMentions*`, or `entriesCrypto*` settings while inactive. Switching tabs never resets another domain's market, result, or count.
 - The shared `entriesViewport` setting remains outside or above the domain-specific panel and applies to whichever domain is active.
-- The page sequence is **01 Market-type coverage**, **02 Entry scenarios**, **03 Entry result versus pick result**, and **04 Responsive and accessibility contract**. Navigation links and visible section numbers use this consolidated order.
+- The page sequence is **01 Entry scenarios**, **02 Entry result versus pick result**, **03 Responsive and accessibility contract**, and **04 Market-type coverage**. The shared viewport control sits above the first specimen section. Navigation links and visible section numbers use this demo-first, reference-last order.
 
 The tablist follows the standard accessible tab pattern and has the accessible name **Entry scenario domains**. The tab ids are `entries-domain-tab-sports`, `entries-domain-tab-mentions`, and `entries-domain-tab-crypto`; each exposes `role="tab"`, `aria-selected`, roving keyboard focus, and `aria-controls="entries-scenarios-panel"`. The single visible panel uses `id="entries-scenarios-panel"`, `role="tabpanel"`, and `aria-labelledby` pointing to the selected tab. Arrow keys move between tabs, Enter/Space activate when activation is not automatic, and focus never lands in hidden domain controls. Ordinary tab clicks and Arrow-key changes update the URL and panel in place without moving page scroll; only coverage-matrix navigation performs the documented scroll and selected-tab focus.
 

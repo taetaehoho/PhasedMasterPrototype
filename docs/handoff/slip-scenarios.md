@@ -2,7 +2,7 @@
 
 This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-Every row in the rendered coverage matrix is interactive. Selecting a scenario expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
+The rendered review page is demo-first: Sports, Mentions, and Crypto specimens and their controls appear before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`; focused examples reuse the Sports and Mentions slip renderers, and Crypto examples reuse the source `WindowGroup` and `WindowSummary` components, while shared recovery and eligibility contracts use the same state card across domains.
 
 Funding rows reuse one interactive wallet specimen across Sports, Mentions, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
 

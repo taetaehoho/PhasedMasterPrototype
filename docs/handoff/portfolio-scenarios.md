@@ -4,6 +4,8 @@ The shared **Portfolio scenarios** section is the canonical review surface for P
 
 It renders the shipping Portfolio document rather than redrawn catalogue stand-ins. Each scenario can be reviewed as a desktop card and right-hand sidepanel or as a mobile card and bottom sheet.
 
+The rendered page leads with the shared viewport control and the Sports, Mentions, Crypto, Culture, and Contest scenario selectors and specimens. Responsive behavior follows those demonstrations, and the coverage matrix closes the page as the final reference section.
+
 ## Scenario families
 
 ### Sports single entries

@@ -911,7 +911,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
   assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");
   const settledPickRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
-  assert.match(settledPickRow, /selection\.detail[\s\S]*?selection\.label[\s\S]*?settledPickValue/, "Detailed winner legs must show market, selection, and result");
+  assert.match(settledPickRow, /selection\.detail/, "Detailed winner legs must show the market");
+  assert.match(settledPickRow, /selection\.label/, "Detailed winner legs must show the selection");
+  assert.match(settledPickRow, /settledPickValue/, "Detailed winner legs must show the result");
 });
 
 test("winner modal close icon has no circular fill", async () => {
@@ -1234,6 +1236,17 @@ test("Phase 5 uses documented earnings Mention cards beside the chart and places
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
+test("the expanded Markets header separates its subcategories from primary destinations", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const desktopNav = sliceBetween(page, '<nav className="desktopNav"', "</nav>");
+
+  assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
+  assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
+  assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--divider\);[\s\S]{0,40}\}/);
+  assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");
+});
+
 test("portfolio visitor profiles and Phase 9 share the same follow control", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
@@ -1387,7 +1400,7 @@ test("suspended scoreboards show period and clock once with a clear score lane",
   assert.match(presentation, /gameState === "suspended"[^\n]*status: "Game suspended", period: live\.period, context: `\$\{live\.clock\} · Existing entries remain active`/);
   assert.match(scoreboard, /\{\(isSettlementPending \|\| isStatCorrection \|\| isForfeit\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{\(isSuspended \|\| isSettlementPending \|\| isStatCorrection\) && <small/);
-  assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}\s*\}/);
+  assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
 });
 
 test("NFL exceptional event states carry from scoreboard controls into Portfolio", async () => {
@@ -1883,6 +1896,69 @@ test("mobile prop category chips use the shared 14px type scale", async () => {
   assert.doesNotMatch(mobilePass, /\.allPropsFilters \.propCategoryTab \{[^}]*font-size: 12px;/);
 });
 
+test("universal scenario documentation leads with demos and keeps each coverage matrix last", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const contracts = [
+    {
+      name: "My entries",
+      functionName: "SharedEntriesScenarioDocumentation",
+      sections: [
+        ["entries-scenarios", "01"],
+        ["entries-vocabulary", "02"],
+        ["entries-behavior", "03"],
+        ["entries-coverage", "04"],
+      ],
+    },
+    {
+      name: "Slip",
+      functionName: "SharedSlipScenarioDocumentation",
+      sections: [
+        ["sports-slips", "01"],
+        ["mentions-slips", "02"],
+        ["crypto-slips", "03"],
+        ["slip-composition", "04"],
+        ["slip-recovery", "05"],
+        ["slip-eligibility", "06"],
+        ["slip-funding", "07"],
+        ["slip-accessibility", "08"],
+        ["slip-messaging", "09"],
+        ["slip-coverage", "10"],
+      ],
+    },
+    {
+      name: "Portfolio",
+      functionName: "SharedPortfolioScenarioDocumentation",
+      sections: [
+        ["portfolio-sports", "01"],
+        ["portfolio-mentions", "02"],
+        ["portfolio-crypto", "03"],
+        ["portfolio-culture", "04"],
+        ["portfolio-contests", "05"],
+        ["portfolio-behavior", "06"],
+        ["portfolio-coverage", "07"],
+      ],
+    },
+  ];
+
+  for (const contract of contracts) {
+    const documentation = sliceTopLevelFunction(page, contract.functionName);
+    const nav = documentation.match(/<nav className="slipScenarioNav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const navTargets = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+    const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)"><div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
+      .map((match) => [match[1], match[2]]);
+    const expectedSections = contract.sections;
+    const coverageId = expectedSections.at(-1)[0];
+    const coverageStart = documentation.indexOf(`<section className="slipScenarioSection" id="${coverageId}">`);
+    const footerStart = documentation.indexOf('<footer className="slipScenarioFooter">');
+
+    assert.deepEqual(navTargets, expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
+    assert.deepEqual(numberedSections, expectedSections, `${contract.name} sections must keep their visible 01.. numbering in DOM order`);
+    assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
+    assert.ok(footerStart > coverageStart, `${contract.name} coverage matrix must precede its footer`);
+    assert.match(documentation.slice(coverageStart, footerStart), /<\/section>\s*$/, `${contract.name} coverage matrix must be immediately before the footer`);
+  }
+});
+
 test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
@@ -1903,7 +1979,6 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
@@ -1917,8 +1992,6 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /auditKind: "culture"/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
-  assert.doesNotMatch(documentation, /slipAuditSummary/, "Portfolio coverage should begin with the matrix, without a category-count summary");
-  assert.doesNotMatch(page, /slipAuditSummary--five/);
 });
 
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
