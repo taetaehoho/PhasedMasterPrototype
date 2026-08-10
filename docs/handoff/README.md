@@ -4,27 +4,43 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
+- [Phase coverage and parity matrix](./phase-coverage-matrix.md): the all-phase completeness ledger connecting Components, In Context, shared scenarios, states, and viewports.
 - [Scope and sequencing](./scope-and-sequencing.md): launch order, dependencies, exclusions, and cumulative demo behavior.
 - [Route and state matrix](./route-state-matrix.md): route availability, authentication, lifecycle, and feature gating by phase.
 - [Feature requirements](./feature-requirements.md): acceptance criteria organized by product surface.
 - [Shared components](./shared-components.md): reusable component contracts, variants, states, and ownership.
+- [Master slip scenarios](./slip-scenarios.md): canonical sports, Mentions, and crypto composition, validation, responsive, submission, and settlement behavior.
+- [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md): league-specific states, responsive hierarchy, probability motion, and downstream market/slip/Portfolio behavior.
 - [Component specimen index](./component-index.md): Components-tab card → specimen wrapper → product renderer → data source → states.
+- [Portfolio scenario contract](./portfolio-scenarios.md): sports, Mentions, Crypto, Culture, and contest card/detail scenarios with desktop sidepanel and mobile bottom-sheet behavior.
+- [Accessibility verification](./accessibility-verification.md): live announcements, transcript and price updates, sheet focus, reduced motion, and recovery-state checks.
+- [Visual regression matrix](./visual-regression-matrix.md): required desktop, responsive, and mobile screenshot baselines across phase and shared-scenario routes.
 - [Acceptance and handoff checklist](./acceptance-and-handoff.md): definition of ready/done, phase release gates, and required QA evidence.
+
+## Current handoff status
+
+The phase ownership, Mentions lifecycle, completion terminology, Slip behavior, Portfolio behavior, and desktop/responsive/mobile contracts are reconciled across the handoff set. Known verification or remediation items are recorded explicitly in the acceptance, accessibility, and visual-regression documents; they must not be interpreted as accepted alternate behavior.
+
+The prototype exposes a shared **Slip scenarios** review section under Phase 0 • Universal foundations (`?phase=0&section=slips`). It is the canonical cross-market audit surface for composition, account, stake, provider, submission, settlement, removal, desktop, and mobile states across sports, Mentions, and crypto. Phase-specific Components cards remain the detailed product specimens; the shared section keeps their shared behavior aligned while documenting domain-specific grouping and settlement rules. The complete written contract is in [Master slip scenarios](./slip-scenarios.md).
+
+Phase 0 also exposes a shared **Portfolio scenarios** review section (`?phase=0&section=portfolio`). It audits sports singles and combos, earnings-call Mentions, Crypto single- and multi-window lifecycles, an explicit Culture lifecycle, contests with one or multiple entries, operational event exceptions, and resolved outcomes. Every specimen uses the shipping Portfolio card and detail implementation in both desktop and mobile shells; the complete contract is in [Portfolio scenario contract](./portfolio-scenarios.md).
+
+Every Components review has three shareable viewport modes: **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. The responsive and mobile modes re-mount the product specimen inside the selected width so component state, layout, overflow, and copied review links are tested against the real breakpoint behavior. Phone-only overlays remain bottom sheets at 390px; the 768px mode shows the product's intermediate responsive composition rather than pretending to be a phone.
 
 ## Baseline assumptions
 
-- Contests is the current default landing page. Home does not exist in the baseline product and launches as Home Lobby in Phase 6.
+- Contests is the current default landing page. Home does not exist in the baseline product and launches as Home Lobby in Phase 5.
 - The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
 - The existing crypto slip must be extended to new market types and correlation/provider errors as part of each compatible market launch, beginning with the NFL event phase rather than as a standalone phase.
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
-- NFL launches first as a complete Markets vertical slice: visible top-level NFL discovery, NFL event routes, NFL slip support, and NFL Portfolio lifecycle support. The parent Sports filter appears with NHL in Phase 8, when the hierarchy has more than one supported league; NBA follows in Phase 10 using the same complete-slice contract.
-- Earnings-call markets launch in Phase 4. The wider mention category, plus novel and culture markets, launch in Phase 11.
+- Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live transcript audio, and Portfolio lifecycle support.
+- NFL launches in Phase 4 as a complete Markets vertical slice: visible top-level NFL discovery, NFL event routes, NFL slip support, and NFL Portfolio lifecycle support. The parent Sports filter appears with NHL in Phase 8, when the hierarchy has more than one supported league; NBA follows in Phase 10 using the same complete-slice contract. The wider mention category, plus novel and culture markets, launch in Phase 11.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 7 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Popular players is the six-line highest-action section introduced in Phase 14 on Home and the Markets lobby. Pick Back Up is the personalized Home section that follows in Phase 15.
+- Phase 14 introduces two companion player-prop sections on Home and the Markets lobby: Popular players contains the six highest-action open lines, and On a hot streak contains qualifying 4-of-last-5 form. Pick Back Up is the personalized Home section that follows in Phase 15.
 
 ## Required feature-spec format
 

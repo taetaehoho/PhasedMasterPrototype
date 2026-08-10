@@ -28,7 +28,7 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - Copy, icons, surfaces, typography, spacing, and terminology use shared tokens/contracts rather than page-local approximations.
 - Analytics and logging contain no sensitive account, wallet, or personally identifiable payloads.
 - Demo controls reproduce the required states without becoming production navigation or altering customer analytics.
-- Components review supports a direct, shareable URL for every card and state. The URL encodes the phase, Components section, card index, and desktop or 390px-mobile viewport; mobile QA uses the real responsive viewport rather than a scaled desktop preview.
+- Components review supports a direct, shareable URL for every card and state. The URL encodes the phase, Components section, card index, and `desktop`, `responsive`, or `mobile` viewport. QA uses real 768px and 390px renderings rather than scaled desktop previews.
 
 ## Phase-specific release gates
 
@@ -68,7 +68,24 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - The whole address row copies the address; its “My address” eyebrow stays fixed, its secondary Copy icon becomes Check on success, and “Link copied” is announced.
 - On mobile, Notifications and Account share one stable bottom-sheet height; switching tabs never resizes or shifts the sheet.
 
-### NFL market launch — Phase 3
+### Earnings-call Mentions — Phase 3
+
+Revised 2026-08-06: Phase 3 launches earnings calls only; speeches, press conferences and
+broadcasts move to Phase 11.
+
+- Earnings discovery, detail routes, multi-term outcomes, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
+- The surface is labelled **Mentions** from Phase 3, even while its first inventory is earnings calls only. The wider mention category arrives in Phase 11.
+- Discovery carries no earnings-call schedule block. Superseded 2026-08-06; the schedule and its busy-day / Nebius Q2 2026 / no-calls demo control were cut.
+- Earnings calls use concrete company, quarter, timing, and word/phrase copy, and resolve to the company's investor relations.
+- Phase 3 catalogues only the multi-term earnings-call shape. Standalone single-term and count-threshold cards are excluded until the wider Mention taxonomy launches in Phase 11.
+- Phase 3 Components includes the shipping embedded live transcript audio panel. It starts muted, exposes elapsed call time and mute/unmute behavior, animates its waveform only while audible, and replaces the pre-live odds chart for a live call.
+- Phase 3 Components includes the shipping Portfolio entry card and detail presentation in scheduled and resolved states. The detail is a desktop sidepanel and a mobile bottom sheet, both rendered by the Portfolio implementation rather than a documentation replica.
+- Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 3; the remaining mention markets stay absent before Phase 11.
+- Scheduled, live, closed, and resolved call states are reviewable in the earnings header. `Suspended` is not an earnings-call lifecycle; feed or pricing failures appear as temporary unavailability in outcome and slip coverage. The actionable draft slip exists only while the call is Scheduled. Switching to Live, Closed, or Resolved clears any stale draft, closes an open mobile slip sheet, locks outcome controls, and replaces the desktop slip rail with submitted entries and call-specific chat. Resolved states settle those entries using declared fixtures rather than displayed odds. A drafted, unsubmitted selection never appears as an entry.
+- The Phase 3 outcome-row specimen covers both live variants (`Not mentioned yet`, `Mentioned`) and both resolved results (`Not mentioned`, `Mentioned`). Mentioned live terms resolve their sparkline to 100%; resolved variants use the declared fixture to select the actual phrase result. Phrase rows and entry legs never say `Won` / `Lost`; those labels are reserved for the entry-level settlement and payout summary.
+- Mobile Mention detail uses the 24px title role, has no extra right inset, and keeps the odds chart free of an added background or inset padding.
+
+### NFL market launch — Phase 4
 
 - Markets exposes NFL discovery as a nav sub-link, and dense NFL matchup/market cards, in the same phase as the NFL event routes; it does not expose a parent Sports filter while NFL is the only available league. The topic-pill row is suppressed at this phase — a row offering NFL and Crypto is a choice between one league and one topic, not a filter — so mobile reaches NFL through the drawer rather than a pill.
 - Every NFL card destination is available and working; the phase contains no orphan event route that cannot be discovered from Markets.
@@ -93,17 +110,18 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - The slip never shows two messages at once: with several conditions true it shows the highest-ranked (composition, then leg, then price) and reveals the next as each is fixed.
 - An entry whose every pick has cleared its line reads as won while the game is still running — pill, treatment and payout — without waiting for the whistle. An entry holding a pick that cannot be decided from a stat line, such as a winner or a spread, waits for settlement.
 - A busted leg's rail is a spent grey, never the warning yellow: yellow means something to act on, and a lost leg is over.
-- The Slip specimen can be built at any combo size from 2 to 9 picks, assembled so no two picks conflict.
+- The Slip specimen can be built at any valid size from 1 to 9 picks, assembled so no two picks conflict; cannot-combine intentionally starts at 2.
 - A leg carrying a state ring takes clearance from the leg above it, so a conflicting pair never reads as one double-struck box.
 - Win-probability endpoint rings breathe, with the series held still, no clipping at the canvas edge, and a single static frame under reduced motion.
 - Resolved Portfolio detail panels drop a `1 / 1` Picks column and a zero `Returned`, show the settled date as their fourth metric, and carry a box score when the entry took a winner, spread or game total.
 - The box score is not settled-only: a live entry on a core market shows it too, scoring the periods already played and dashing the rest, with the totals matching the running score in the header above.
 - Every Components-tab card states the surfaces its component ships on — surface, position, viewport, and the phase when that surface arrives later than the one being reviewed.
-- On the mobile review viewport the phone frame holds the component and nothing else: every specimen's state controls appear in the review bar around it, never inside it. No control is reachable on desktop but not on mobile.
-- The Components tab catalogues an entry as a lifecycle rather than a disconnected state list. Phase 3 Portfolio specimens cover market entries only — single and combo; contest remains in contest-owned documentation. A single runs pregame to settled and splits prop from core market wherever the box score does. A partially voided combo is labelled `1 pick voided`, with the remaining multiplier recalculated; an all-void combo is `Refunded`. The event-page entries panel covers the same market shapes minus pregame, because the slip holds that column until kickoff.
+- On the responsive and mobile review viewports the frame holds the component and nothing else: every specimen's state controls appear in the review bar around it, never inside it. No control is reachable on desktop but not at 768px or 390px.
+- The Components tab catalogues an entry as a lifecycle rather than a disconnected state list. Phase 4 Portfolio specimens cover market entries only — single and combo; contest remains in contest-owned documentation. A single runs pregame to settled and splits prop from core market wherever the box score does. A partially voided combo is labelled `1 pick voided`, with the remaining multiplier recalculated; an all-void combo is `Refunded`. The event-page entries panel covers the same market shapes minus pregame, because the slip holds that column until kickoff.
 - Nothing a customer reads says "leg."
 - Slip legs remove inline on pointer and by swipe-to-delete on touch, never both; the minimized desktop launcher shows a count badge and multiplier only.
 - The mobile slip launcher always reflects the current selection count and price lifecycle. Empty is `0 picks`; price-changed and repricing states are visible while collapsed; submitting forces the bottom sheet open and cannot collapse.
+- The shared `Slip scenarios` section is reviewable under Phase 0 • Universal foundations and covers sports, Mentions, and crypto: empty/one/multiple/all-selected composition; cross-game and mutually exclusive rules; Mention side replacement; crypto single/full-window composition and partial two-of-three validation; separate drafts rather than mixed NFL + Mentions + Crypto entries; logged-out and zero-stake states; balance, stake, bonus, location, KYC, and responsible-play gates; stale/disconnected/reconnecting/session-expired/unknown-result recovery with duplicate-submit prevention; price changed, repricing, unavailable, and temporarily unavailable provider states; submitting/submitted/settling/resolved; pointer and touch removal; desktop embedded/drawer; mobile launcher/bottom sheet; live announcements, focus return, and reduced motion. Mentions never expose `Market suspended` as an earnings-call lifecycle or customer label. [Master slip scenarios](./slip-scenarios.md) is the release checklist.
 - Scroll feathers describe real overflow only: the top edge feathers after the pick list has scrolled, the bottom edge feathers only while more content remains, and neither edge stays feathered at its boundary.
 - Sports money omits a trailing `.00` for whole-dollar values and keeps grouping separators for large values.
 - Adding a selection from a lobby surface leaves the desktop slip minimized; adding from an event page leaves its inline slip in place.
@@ -114,40 +132,28 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - No Markets-specific full-width CTA, proof row, or alternate internal layout is introduced; component QA includes visual regression coverage for each placement.
 - Live review fixtures advance on a readable cadence rather than replaying from an origin frame: the base simulation updates every eight seconds with staggered dependent motion, resolved transitions do not pulse, and reduced motion remains static.
 
-### Earnings-call markets — Phase 4
+### Home Lobby — Phase 5
 
-Revised 2026-08-06: Phase 4 launches earnings calls only; speeches, press conferences and
-broadcasts move to Phase 11.
+- Home is absent through Phase 4, then becomes both a working navigation destination and the default route.
+- Home is the first product-navigation item; the right action group remains anchored regardless of Search visibility.
+- Home works logged in and logged out without fabricating personal activity.
+- Recent Winners remains absent until Phase 6, when one shared implementation appears on Home and Markets.
+- The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3; Novel/Culture fixtures remain gated until Phase 11.
+- Phase 5 Components may use launched Crypto and Mention market fixtures, but must not use Culture fixture data.
+- Home combo modules reuse the shared Phase 4 combo card with no route-specific markup or styling fork.
+- The Home leaderboard is one tabbed contest surface with two independently reviewable conditions: highest weekly PnL and highest winning-combo multiplier. Switching tabs updates the criteria copy, columns, and rankings; mobile retains descriptive tab labels and prioritizes the active condition's PnL or multiplier metric.
+- Deposit Match is integrated from the upstream project and is not locally forked.
+- NHL, Social, NBA, Novel/Culture, Search, and Pick Back Up remain absent until their phases.
 
-- Earnings discovery, detail routes, thresholds, settlement rules, compatible slip behavior, Portfolio entries, and winner content launch together.
-- The surface is labelled **Mentions** from Phase 4, even while its first inventory is earnings calls only. The wider mention category arrives in Phase 11.
-- Discovery carries no earnings-call schedule block. Superseded 2026-08-06; the schedule and its busy-day / Nebius Q2 2026 / no-calls demo control were cut.
-- Earnings calls use concrete company, quarter, timing, and threshold copy, and resolve to the company's investor relations.
-- Earnings markets remain absent from filters, footer, Portfolio, winners, and detail routing before Phase 4; the remaining mention markets stay absent before Phase 11.
-- Pre-live, live, and settled call states are reviewable. Live locks outcome controls and replaces the slip with submitted entries and call-specific chat; settled resolves those entries using declared fixtures rather than displayed odds. A drafted, unsubmitted selection never appears as an entry.
-- Mobile Mention detail uses the 24px title role, has no extra right inset, and keeps the odds chart free of an added background or inset padding.
-
-### Recent winners section — Phase 5
+### Recent winners section — Phase 6
 
 - The crypto chart uses the full Markets width when no live Mention cards exist. One or two cards occupy the adjacent rail; only additional cards continue below as overflow.
-- The Markets surface reuses the shared winner-card presentation and shows market winners only; contest winners remain excluded.
+- Markets and Home reuse one shared winner-card presentation and show market winners only; contest winners remain excluded.
+- Before Phase 9, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 10.
 - Cards cover single, combo, numerical-prop, Crypto, and other launched market outcomes without exposing a later-phase taxonomy.
 - Cards have no internal hairline dividers, use normalized surface tokens, and preserve readable payout hierarchy at mobile widths.
 - Any copy action uses the filled copy icon, exposes an accessible label, and confirms success without shifting the card layout.
 - The section and its leaderboard destination remain fully operable by pointer, keyboard, and touch before Search or Community Picks exists.
-
-### Home Lobby — Phase 6
-
-- Home is absent through Phase 5, then becomes both a working navigation destination and the default route.
-- Home is the first product-navigation item; the right action group remains anchored regardless of Search visibility.
-- Home works logged in and logged out without fabricating personal activity.
-- Recent Winners reuses the shared Phase 5 implementation.
-- Before Phase 9, Home Recent Winners has no public-profile or Follow controls. Its market-winner fixtures are limited to launched leagues; NBA winners first appear in Phase 10.
-- The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 4; Novel/Culture fixtures remain gated until Phase 11.
-- Phase 6 Components may use launched Crypto and Mention market fixtures, but must not use Culture fixture data.
-- Home combo modules reuse the shared Phase 3 combo card with no route-specific markup or styling fork.
-- Deposit Match is integrated from the upstream project and is not locally forked.
-- NHL, Social, NBA, Novel/Culture, Search, and Pick Back Up remain absent until their phases.
 
 ### Settings UI refresh (Can pick up whenever) — Phase 7
 
@@ -161,7 +167,10 @@ broadcasts move to Phase 11.
 
 - NHL adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NHL reuses the NFL event and shared-slip contract with sport-appropriate data and language.
-- Pregame, live, final, and exceptional event lifecycle headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
+- Pregame, even-strength live, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime, shootout, Final/Final OT/Final SO, and exceptional-event headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
+- NHL never shows football possession, down-and-distance, field position, or timeout bars. Manpower, power-play team and countdown, independent penalty clocks, empty-net status, overtime mode, and shootout own one dedicated context row. Shots on goal are expanded-only.
+- Desktop and 390px mobile demonstrate expanded and collapsed scoreboards. The compact state preserves score, clock, lifecycle, and NHL context but removes the probability plot and supporting statistics.
+- NHL probability motion is event-driven and asynchronous, pauses during intermission, preserves its complete history at final, and never pulses in final or settled states.
 - Live score is inline and the Matchup stats trigger is hidden in the live header.
 - Game props are distinct from winner/spread/total, alt lines expand correctly, and no visible filter is empty.
 - Player rows use one prop per player, aligned L5 label/bars, sequential animation, hover/focus details, and at least one DNP example.
@@ -180,10 +189,14 @@ broadcasts move to Phase 11.
 
 - NBA adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NBA reuses the shared sports event and slip contracts with sport-appropriate data and language.
-- Pregame, live, final, and exceptional event lifecycle headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
+- Pregame, live, low-shot-clock, bonus, both-in-bonus, end-of-quarter, end-of-third, halftime, OT, 2OT, Final/Final OT/Final 2OT, and exceptional-event headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
+- NBA uses basketball possession and numeric timeouts, never football possession art or timeout bars. Shot clock, bonus, period-break, halftime, and overtime copy own a dedicated context row. Team fouls are expanded-only and overtime fixtures demonstrate the reset.
+- Desktop and 390px mobile demonstrate expanded and collapsed scoreboards. The compact state preserves score, clock, lifecycle, and NBA context but removes the probability plot and supporting statistics.
+- NBA probability motion uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves its complete history at final, and never pulses in final or settled states.
 - Player rows preserve the shared one-prop-per-player and aligned L5 behavior.
 - NBA omits obvious indoor-weather language.
 - NBA Portfolio coverage ships with the league launch.
+- The full NHL and NBA acceptance matrix, including market, slip, and Portfolio consequences, is [scoreboard-scenarios.md](./scoreboard-scenarios.md).
 
 ### Novel and culture markets — Phase 11
 
@@ -193,36 +206,71 @@ broadcasts move to Phase 11.
 
 ### Markets and topics — Phases 3, 4, 8, 10, and 11
 
-- Phase 3 contains existing Crypto plus a visible top-level NFL entry point and working NFL destinations.
-- Recent Winners appears before Search/Community and contains only market winners on Markets.
+- Phase 3 contains existing Crypto plus a visible top-level Mentions entry point and working earnings-call destinations.
+- Recent Winners appears before Search/Community and contains only market winners, using one shared implementation on Markets and Home.
 - NHL and NBA sections appear only with their event routes.
-- Mentions launch in Phase 4, before Novel/Culture in Phase 11; each remains absent from filters, discovery, Portfolio, and winners until its own launch.
+- NFL launches in Phase 4, after Mentions in Phase 3. Novel/Culture follows in Phase 11; each remains absent from filters, discovery, Portfolio, and winners until its own launch.
 - Topic icons and copy are specific, recognizable, and consistent across lobby/detail surfaces.
 - Each new topic type extends the shared slip in its own launch phase, on a compatible detail surface.
 - Each new topic type also extends Portfolio data and presentation in its own launch phase; no taxonomy waits for a later Portfolio catch-up phase.
 
-### Search — Phases 12–13
+### Search foundation — Phase 12
 
 - Search is completely absent before Phase 12.
 - Foundation covers the overlay, recent and suggested searches, results for launched leagues, markets, contests, and topics, semantic icons, keyboard navigation, and useful no-result recovery.
 - Foundation results open concrete destinations: filtered league markets, a specific market or matchup, the contest lobby, or a filtered topic list.
+- Default, focused, typeahead, completed-query, keyboard-highlighted, aggregate-entry and no-result states are independently reviewable at desktop, 768px and 390px.
+- Search indexes only content that has launched by the selected cumulative phase.
+
+### Advanced search — Phase 13
+
 - Advanced predictive text works while typing and Enter opens the expected destination or aggregated result view.
 - Winner, Moneyline, Passing yards, player, team, and profile queries return only available content.
 - Player results open a player page with all open props and thresholds, the next matchup, team/position context, and current injury or availability status.
 - Out players and teams without games explain the condition and recommend a relevant alternative rather than ending the flow.
+- Profile follow/following, team scheduled/recommended-alternative, player available/questionable/out, selected-prop, aggregate-group and aggregate-empty states are independently reviewable at all three widths.
 
 ### Portfolio inclusion — Phases 3, 4, 8, 10, and 11
 
 - Existing Crypto rows and lifecycle behavior pass regression unchanged.
 - Every launched selection taxonomy can render active, live, resolved-win, resolved-loss, void, suspended, and error/partial states as applicable before its launch phase is accepted.
 - Numerical props show current progress against target; details use “Combo,” never “SGP.”
-- Markets and Portfolio are both reviewable from the demo controls at phases 3, 7, 8, 10, and 11.
+- The shared `section=portfolio` audit covers sports singles and combos, Mentions, Culture, Crypto single-/multi-window entries, and contests with one/multiple entries. Crypto demonstrates Active, Settling, Won, Lost, and Voided; Culture demonstrates live and resolved tracking through the reused Mention contract.
+- Each selected scenario is reviewable as a desktop card/right-hand sidepanel and a mobile card/bottom sheet, with identical lifecycle and financial meaning.
+- The shared Portfolio scenario audit is reviewable from the Phase 0 foundation controls; product Markets and Portfolio surfaces remain reviewable in their owning launch phases.
+
+### Accessibility and visual verification — all phases
+
+- Live scores, transcripts, odds, slip counts, provider/recovery states, and submission certainty use appropriately scoped and debounced announcements; decorative chart motion is never the only status signal.
+- Mobile sheets trap focus, provide an accessible close path, and return focus to the launcher or triggering control. Pointer and touch dismissal paths are verified separately.
+- `prefers-reduced-motion` removes nonessential pulse, count-roll, price-flash, and sheet travel while preserving state changes and progress meaning.
+- Screenshot regression coverage uses the canonical 1440px desktop, 768px responsive, and 390px mobile viewports across Components and In Context. Bottom sheets are captured open and immediately visible, not below the review fold.
+- The release evidence and manual checks are maintained in [Accessibility verification](./accessibility-verification.md) and [Visual regression matrix](./visual-regression-matrix.md).
+
+### Current open verification and remediation
+
+- Mentions mobile slip sheets are not ready to sign off until initial focus, focus trapping, Escape dismissal, and focus return to the launcher are implemented and retested.
+- Compact Mention outcome and “more” controls must meet the universal 44 × 44px minimum touch-target requirement.
+- The master Slip scenarios documentation route must not create page-level horizontal overflow at the canonical 768px responsive viewport.
+- These are current release blockers, not additions to the product model. The documented Mentions lifecycle, completion semantics, mobile bottom-sheet pattern, and accessibility contract remain authoritative.
+
+### Popular players — Phase 14
+
+- Components documentation includes both **Popular players** and **On a hot streak**; neither rail is represented only by Analytics & metrics.
+- Popular players contains the six highest-action player lines across the currently open launched-league slate.
+- On a hot streak contains only players whose fixture supports the stated 4-of-last-5 form. It does not masquerade as the same ranking as Popular players.
+- Both rails reuse the launched player-prop renderer, preserve the same selection and slip behavior, and expose default and selected specimens.
+- Closed, suspended, unavailable, stale, or unlaunched-league lines do not appear as playable inventory. Empty data collapses the affected rail without leaving an empty card shell.
+- Home and Markets show the same ordered inventory and selection state. Desktop, 768px and 390px prove density, overflow, touch targets and the downstream slip update.
 
 ### Pick Back Up (Personalized home section) — Phase 15
 
 - Pick Back Up distinguishes active contests, live market positions, previously visited items, and logged-out alternatives.
 - The section does not fabricate personal activity for logged-out users.
 - Community Picks remains part of the Phase 9 Social increment and is not duplicated here.
+- Contest live/settled, Crypto position live/closed/won/lost, sports selected/unselected, and logged-out recovery are independently reviewable in Components and In Context.
+- The logged-out alternative is a first-class specimen, not a contract-only note, and its action enters the existing authentication flow.
+- Desktop, 768px and 390px preserve destination, status and financial meaning without turning the personalized rail into a second Portfolio.
 
 ### Final — Phase 16
 

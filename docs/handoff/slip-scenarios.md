@@ -1,0 +1,162 @@
+# Master slip scenarios
+
+This is the canonical product contract for Longshot slips across sports, Mentions, and crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
+
+## One system, three composition models
+
+| Contract | Sports | Mentions | Crypto |
+| --- | --- | --- | --- |
+| Selection | Team, total, spread, player prop, or milestone | Whether a phrase or term is mentioned during one earnings call | Whether BTC, ETH, or SOL is Up or Down when a timed window closes |
+| Primary grouping | Matchup | Earnings call | Timed prediction window |
+| Valid composition | One or more compatible picks; up to nine in the documented prototype | One Yes or No side per phrase; multiple phrases from the same call may combine | A window contains either one asset or the complete BTC + ETH + SOL set; partial two-of-three windows are invalid |
+| Expanded count | Picks | Picks | Legs, grouped beneath window headers |
+| Collapsed mobile count | Picks | Picks | Windows, with the leg count and multiplier in supporting copy |
+| Direction language | Market-specific labels such as Over/Under or team name | Yes/No | Up/Down |
+| Price behavior | Market price can change, suspend, or reprice | Mention side can change, close, or become temporarily unavailable | Each leg is 1.5x in this prototype; combined multiplier is `1.5 ^ legs` |
+| Settlement | Event and stat-provider result | Transcript/resolution-provider result | Price-window close, followed by a short settling interval |
+
+## Universal anatomy
+
+Every non-empty slip uses the same hierarchy:
+
+1. Pick count and clear action.
+2. Group header when selections share an event, call, or timed window.
+3. Removable selection rows with label, supporting context, and multiplier.
+4. Inline validation or provider status immediately after the affected selections.
+5. Combined multiplier and estimated payout.
+6. Quick-add stake controls and editable stake.
+7. Bonus-credit control when eligible.
+8. One primary submission action.
+
+The submitted state replaces editing controls with a receipt summary. It must show wager, multiplier, and potential return without redundant `.00` decimals.
+
+## Shared state contract
+
+| State | Required behavior |
+| --- | --- |
+| Empty | No fabricated count. Explain how to add the first selection. Do not render stake or submission controls. |
+| Ready | Valid selections and a positive stake. Show multiplier, estimated payout, and enabled submit action. |
+| Logged out | Preserve selections. Replace submit with a concise sign-up/sign-in action; do not add explanatory duplicate copy. |
+| No stake | Preserve selections and multiplier. Disable submit until the stake is positive. |
+| Cannot combine | Identify the conflicting selections and tell the user what to remove. Do not silently remove a pick. |
+| Price unavailable | Preserve the affected row and show that its price is temporarily unavailable. Disable submission. |
+| Price changed | Animate and identify the changed value in both expanded and collapsed mobile states. Require acknowledgement only when product rules require it. |
+| Repricing | Preserve selection identity, show progress in both expanded and collapsed mobile states, and prevent submission until complete. |
+| Suspended / temporarily unavailable | Preserve selections and stake. Use domain-appropriate language; Mentions uses “Temporarily unavailable,” not sports lifecycle language. |
+| Submitting | Mobile must be expanded. Disable dismissal and duplicate submission while the request is pending. |
+| Submitted | Replace the editable slip with confirmation and share actions. |
+| Settling | Preserve the entry and show that the outcome is being calculated. Never present it as lost merely because settlement is incomplete. |
+| Won / lost / voided | Show the final result, return or refund, and any provider explanation required by the domain. |
+
+## Sports rules
+
+- Group selections under matchup headers. Every matchup represented in the slip receives its own header.
+- Mutually exclusive outcomes from the same market are not combinable.
+- “One game per combo” warnings sit directly after the final conflicting selection, with no extra top margin.
+- A spread does not use a live progress bar because an in-game swing can imply premature settlement.
+- Player names use first initial plus last name when horizontal space is constrained.
+- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+
+## Mentions rules
+
+- A selection predicts whether a specific word or phrase will be mentioned, not how many times it will be repeated unless the market explicitly says so.
+- The row reads `Phrase · Yes` or `Phrase · No` on one line when space allows.
+- Selecting the opposite side replaces the existing side for that phrase.
+- When every available phrase on the page has been selected, hide “Add more selections.”
+- A single selected row has no divider beneath it unless more content follows.
+- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+- Market context is not part of the Mentions slip.
+
+## Crypto rules
+
+- Group selections by timed window, and label each group with its close time.
+- Each asset has exactly one direction: Up or Down. Selecting the opposite direction replaces the existing direction for that asset and window.
+- A timed window may contain one asset or all three documented assets: BTC, ETH, and SOL.
+- Two-of-three is invalid. Show an inline “Complete this window” message and disable submission until the user adds the third asset or removes one.
+- The prototype supports up to three timed windows in one slip. Hitting the maximum must not obscure removal.
+- Expanded totals use the leg count; the mobile launcher leads with the window count so the grouped composition is understandable at a glance.
+- Each leg is 1.5x in the source crypto prototype. The combined multiplier is `1.5 ^ total legs`.
+- Window cards are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
+- After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
+
+## Cross-vertical composition policy
+
+Sports, Mentions, and Crypto use one slip system, but they do not coexist in one submitted entry. The active vertical owns the current draft.
+
+- Attempting to add an NFL, NBA, or NHL pick to a Mentions or Crypto draft does not mutate the existing selections.
+- Attempting to add a Mention or Crypto prediction to a sports draft follows the same rule.
+- Show the current draft summary, identify the incoming vertical, and offer **Start separate slip**. The secondary action returns to the current draft unchanged.
+- Starting the separate slip preserves the prior draft for later recovery; it does not silently clear it or combine unrelated settlement models.
+- Analytics record the source vertical, destination vertical, existing pick count, and whether the customer started or canceled the separate slip.
+
+This is a composition boundary, not a visual fork. Counts, stake controls, bottom-sheet behavior, and submission states still use the shared slip contract.
+
+## Recovery and submission certainty
+
+| Condition | Customer treatment | Submission rule |
+| --- | --- | --- |
+| Stale live data | Keep the draft visible, mark the affected data as delayed, and show the last successful update time. | Block only selections whose current price or availability cannot be verified. |
+| Disconnected | Preserve selections, stake, scroll position, and expanded/collapsed state. Show **Connection lost** with a retry action. | Disable submit until the connection and prices are confirmed. |
+| Reconnecting | Keep the same draft and show restrained inline progress; do not repeatedly announce every retry. | Keep submit disabled while validation is incomplete. |
+| Session expired with a populated slip | Preserve the draft and open sign-in as a recovery step. Return to the same slip and focus the prior action after authentication. | Never require the customer to reconstruct the entry. |
+| Submission result unknown | Keep the sheet expanded and show **Checking submission status**. Do not show Submitted or invite another submission until the server resolves the original request. | Reuse the original idempotency key when checking or safely retrying. Duplicate taps and reconnects must not create a second entry. |
+
+The client must distinguish a known failure from an unknown result. A known failure may expose **Try again**; an unknown result exposes status recovery first.
+
+## Eligibility and account restrictions
+
+Eligibility failures preserve selections and stake so the customer can repair the issue without rebuilding the slip.
+
+| Gate | Required behavior |
+| --- | --- |
+| Insufficient balance | Show available balance and the shortfall. Offer the product-approved funding path without changing the stake automatically. |
+| Minimum or maximum stake | Name the allowed value or range next to the stake field and keep focus on the field after correction. |
+| Bonus-credit eligibility | Explain which picks or stake portion are ineligible. Turning credits off must restore an otherwise valid cash submission. |
+| Location restriction | Explain that entries cannot be submitted from the current location and provide the approved verification/retry path. |
+| Identity/KYC restriction | Preserve the draft while account verification completes; do not expose sensitive verification details inside the slip. |
+| Responsible-play limit | State the active limit and the earliest allowed recovery. Do not offer a control that bypasses the limit. |
+
+These gates are blocking submission states, not selection-removal states. Their notices sit above the primary action, receive focus only when necessary, and use plain customer language.
+
+## Responsive behavior
+
+### Desktop
+
+- Event pages may use an embedded rail; other pages may use a floating drawer.
+- The selection list scrolls independently when it exceeds the available height.
+- Top and bottom feathering reflects actual scroll position: top only after scrolling down, bottom only while more content remains.
+
+### Mobile
+
+- A non-empty slip first appears as a floating launcher with a smooth reveal and count update.
+- Opening the launcher presents a bottom sheet with a drag handle, page scrim, and internal scrolling.
+- Swipe-to-delete is available on selection or window groups without making a separate delete control the only path.
+- Submission, confirmation, and blocking error states remain expanded.
+- The sheet respects safe-area insets and keeps the primary action visible without covering content.
+
+## Accessibility and motion
+
+- The launcher announces its count, total, and expanded state through one debounced update rather than separate competing announcements.
+- Selection rows expose a concise accessible name containing selection, side/direction, and multiplier.
+- Validation notices use `role="alert"` when they appear after an interaction.
+- Live score and transcript changes use polite, debounced announcements. Transcript updates never move focus, and the customer can pause or mute their announcements independently of the audio stream.
+- Odds, multiplier, and payout changes pair visible previous/new values with a concise announcement. A blocking price acknowledgement receives `role="alert"`; passive movement does not.
+- An expanded bottom sheet uses dialog semantics, traps focus, supports Escape/backdrop/supported gesture dismissal, and returns focus to the launcher or invoking selection.
+- Price and count motion supplements visible text; it never communicates the state alone.
+- Reduced-motion mode removes pulses, slides, and count scaling while preserving the final visual state.
+- Unknown submission state announces that status is being checked and keeps the submit control unavailable, preventing accidental double submission.
+
+## Acceptance checklist
+
+- Sports, Mentions, and crypto use the shared state names and anatomy above.
+- Picks from different verticals never silently combine; the separate-slip decision preserves the current draft.
+- Every represented event, call, or timed window has a visible group header.
+- Counts match actual selections in empty, ready, error, and submitted states.
+- Collapsed mobile reflects price change and repricing; submitting cannot be collapsed.
+- Mobile expanded states are bottom sheets with swipe removal.
+- Validation copy identifies the repair action and sits adjacent to the cause.
+- Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
+- Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.
+- Balance, stake, bonus-credit, location/KYC, and responsible-play gates are independently reviewable with a repair path.
+- Keyboard, screen-reader, focus-return, live-announcement, and reduced-motion behavior are verified against [Accessibility verification](./accessibility-verification.md).
+- The rendered scenario matrix and this written contract are updated together whenever a new slip state is added.

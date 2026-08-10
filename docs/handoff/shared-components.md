@@ -136,10 +136,12 @@ type MarketSelectionProps = {
 ```
 
 - Available selectors use the shared dark tertiary surface.
+- NFL milestone/O-U outcomes and **scheduled** Mention Yes/No offers render through the same `OutcomeSelectorButton` foundation. Geometry, inverse selection, focus, pressed, disabled, and operationally unavailable behavior are shared; only the contextual labels change. After an earnings call starts, Mention rows stop behaving like selectors: live rows report observed progress, closed rows report transcript review, and resolved rows report the factual result as `Mentioned` or `Not mentioned`. `Won` and `Lost` are reserved for entry-level settlement, never phrase-level results.
 - Suspended selectors use the darker disabled system surface. Locked is not a selector state (decision 2026-08-04): slip conflicts surface in the slip's cannot-combine flow, not on the buttons.
 - A suspended selector replaces its label and multiplier with the Icon Library `LockSimple` mark at 16px in `text/disabled` (decision 2026-08-04). It is a lock, not a close, cross, or check-circle glyph. `suspendedReason` carries the reason through `title` and `aria-label`, and through visually hidden text where the selector has no other label.
 - The lock applies wherever a selector is suspended: matchup market cells, player prop buttons, and L5 milestone rails all use the same mark.
 - `repricing` and `submitting` show their spinner inside the submit button rather than in a provider-state card (decision 2026-08-04). `aria-busy` does not announce, so both states also render a visually hidden `role="status" aria-live="polite"` region next to the button, keeping the polite announcement the lifecycle contract requires.
+- Both busy states also set `disabled` (fixed 2026-08-07). `pointer-events: none` alone stopped the mouse but left the focused button firing on Enter/Space, so a keyboard customer could submit twice. The loading rule is matched on `:disabled` as well so the treatment is unchanged — same fill, same label colour — with `cursor: progress`, because the action is in flight rather than refused.
 - Do not use accent green as a generic probability/price color.
 - Entire selector is clickable when available.
 - Hover, focus, pressed, and selected treatment covers the full selector surface, not only its text or icon.
@@ -190,12 +192,24 @@ type PlayerPropRowProps = {
 
 ```ts
 type MatchupHeaderProps = {
-  gameState: GameState;
+  league: "NFL" | "NHL" | "NBA";
+  gameState: GameLifecycleState;
   teams: [TeamSummary, TeamSummary];
   schedule?: string;
   score?: [number, number];
   clock?: string;
   period?: string;
+  context?: {
+    possessionTeam?: string;
+    manpower?: string;
+    penaltyClocks?: string[];
+    emptyNetTeam?: string;
+    shotClock?: number;
+    bonusTeams?: string[];
+    timeouts?: [number, number];
+    teamFouls?: [number, number];
+    shotsOnGoal?: [number, number];
+  };
   coverage?: string;
   weather?: { temperature: string; icon: string };
 };
@@ -208,7 +222,11 @@ type MatchupHeaderProps = {
 - Mobile live and final states use fixed 76px team lanes so each score is evenly spaced between its team mark and the centred flexible state lane.
 - Delayed, rescheduled, postponed, canceled, and no-contest use the neutral pregame team layout without records. The center lane becomes the status plus timing or settlement consequence; score, clock, possession, timeouts, form stats, coverage, probability chart, and pulse are omitted. Suspended preserves the live score, quarter, clock, possession, and timeouts but freezes simulation and endpoint motion. Settlement pending, stat correction, and forfeit retain final-score anatomy and never pulse.
 - In a live mobile header, the possession indicator sits visually centred beside the team mark toward its score, rather than below the mark.
-- Live mobile timeout bars span the same 52px width as the team mark above them.
+- NFL live mobile timeout bars span the same 52px width as the team mark above them. NHL never renders possession or timeouts. NBA renders numeric timeouts and a basketball possession mark; it never inherits the NFL bars.
+- NHL uses period and clock in the center lane, then a dedicated context row for manpower, power-play team and clock, multiple penalty clocks, empty-net status, intermission, overtime, or shootout. Shots on goal are expanded-only supporting data.
+- NBA uses quarter and clock in the center lane, then a dedicated context row for possession, shot-clock urgency, bonus, quarter end, halftime, or overtime. Timeouts are numeric under team identity; team fouls are expanded-only supporting data and reset with overtime fixtures.
+- Expanded and collapsed scoreboard presentations are explicit review states. Collapsing removes the probability plot and expanded-only supporting facts, but preserves teams, score, clock, lifecycle status, and the league-specific context row.
+- NHL and NBA lifecycle, responsive, probability-motion, market, slip, and Portfolio consequences are canonical in [scoreboard-scenarios.md](./scoreboard-scenarios.md).
 - Chart endpoint rings pulse only while an event or market is still active. They are static (without a halo) in sports final and Mention resolved states at every viewport.
 - Hide the Matchup stats trigger in live state. It is the only route into the L5 record, so it is present in every other state at every width — on mobile it sits directly below the schedule in the scoreboard's centre column as a compact metadata pair, while retaining a 44px tap target.
 - Weather icon uses secondary icon tone and no bullet between temperature and icon.
@@ -235,6 +253,7 @@ type SlipProps = {
 ```
 
 - Extend the existing Crypto implementation instead of creating a parallel sports slip.
+- The canonical prototype audit surface is `?phase=0&section=slips` under Universal foundations. It is a shared review section, not another slip implementation: its sports and Mention examples call `Slip` and `MarketSlip` directly, and its warning examples call `SlipProviderNotice` directly.
 - Desktop sidebar, floating drawer, and mobile bottom sheet use the same state contract. A mobile slip never renders as an inline card: it opens from the compact launcher into a bottom-anchored sheet with a scrim, a top grab handle, top corner radius only, and safe-area bottom padding. Component documentation must render this sheet presentation at 390px rather than centring or inlining the desktop card.
 - The mobile launcher derives its badge and summary from the selected state: empty renders `0`, every chosen combo size renders its real count, and price-changed or repricing feedback remains visible while collapsed. Submitting is an expanded-only state and forces the sheet open.
 - When the first pick appears, the mobile launcher rises and settles as one surface; its count badge and copy follow in a short stagger. Later additions or removals roll the digit in the correct direction with a restrained badge response. Reduced motion collapses the sequence to an immediate state change.
@@ -251,9 +270,36 @@ type SlipProps = {
 - Money is grouped to thousands wherever it renders. A long-odds combo payout runs to seven figures and is unreadable ungrouped.
 - Whole-dollar values omit `.00`; cents remain only when the value is not an exact dollar.
 
+### Required slip scenario coverage
+
+The shared review section is the parity checklist for sports, Mentions, and crypto. A state is complete only when the real renderer, its recovery action, and its responsive presentation can all be reviewed there. [Master slip scenarios](./slip-scenarios.md) is the canonical written contract.
+
+| Dimension | Required scenarios | Cross-market rule |
+| --- | --- | --- |
+| Composition | Empty, one pick, multiple compatible picks, every available Mention selected, one to three crypto windows | Count, multiplier, payout, clear/remove controls, and Add more selections derive from the current selection set. Crypto windows contain either one asset or the complete BTC + ETH + SOL set. |
+| Combination rules | Picks spanning fixtures; mutually exclusive picks within a fixture; partial two-of-three crypto window | Preserve picks, block submission, show one highest-priority notice, and make recovery explicit. Mentions currently have no cross-fixture combo rule. |
+| Cross-vertical composition | Attempt to add NFL + Mentions + Crypto selections | A submitted entry contains one vertical only. Keep the active draft intact, explain that the new pick needs a separate slip, and offer to switch/create that draft without silently clearing either set. |
+| Account | Logged in; logged out | Logged out preserves the draft and changes the primary action to sign up/sign in without redundant explanatory copy. |
+| Stake | Positive amount; zero stake | Zero stake disables submission and keeps the stake control in view. |
+| Eligibility | Insufficient balance, below minimum, above maximum, bonus ineligible, location restricted, KYC required, responsible-play limit | Preserve selections and stake where permitted, block submission, state the exact gate, and route to the existing deposit, verification, location, or limit flow. |
+| Price/provider | Price changed, repricing, price unavailable, temporarily unavailable | Preserve picks. Changed price needs acknowledgement; repricing shows progress; unavailable states block. Sports may identify a suspended market; Mentions say `Temporarily unavailable` and do not imply the earnings call itself is suspended. |
+| Recovery | Stale live data, disconnected, reconnecting, session expired with a populated slip, unknown submission result | Preserve the draft and last confirmed prices. Unknown-result blocks resubmission, reuses the original idempotency key, and resolves status before any retry is offered. |
+| Submission | Ready, submitting, submitted, crypto settling | Submitting is expanded-only on mobile. Submitted uses the shared confirmation component across domains; crypto then exposes its short window-settlement interval. |
+| Removal | Pointer remove; touch swipe-to-delete | Never render both affordances together. Removing the final pick returns to the empty state and removes the sheet/launcher payload. |
+| Desktop presentation | Event-page embedded panel; lobby floating drawer and minimized launcher | Same state contract and selection data; only the shell changes. |
+| Mobile presentation | Compact launcher; expanded bottom sheet | Launcher count and price lifecycle stay synchronized. Expanded content is always a bottom sheet, never an inline documentation card. |
+
+Mention-specific content rules are part of the same contract: a pick is `Term • Yes/No`, supporting values use 14px type, a one-pick list has no trailing hairline, and **Add more selections** is absent when every outcome on the page is already selected.
+
+Crypto-specific rules are also part of the contract: selections group beneath timed-window headers, Up/Down replaces Yes/No, partial two-of-three asset groups are invalid, and the mobile launcher counts windows while expanded totals disclose the complete leg count.
+
+## Portfolio card and detail scenarios
+
+`?phase=0&section=portfolio` is the canonical cross-vertical audit surface under Universal foundations. It renders shipping Portfolio cards beside their matching details for sports singles and combos, earnings-call Mentions, explicit Culture reuse, Crypto single-window and multi-window entries, and contests with one or multiple entries. Crypto must demonstrate Active, Settling, Won, Lost, and Voided for both composition shapes; Culture must explicitly demonstrate at least live and resolved tracking through the reused Mention contract. Desktop details use the right-hand sidepanel; mobile details use the shared bottom sheet. State names, money, selected contest entry, and recovery copy must remain identical across both presentations. See [Portfolio scenario contract](./portfolio-scenarios.md) for the complete inventory and review-link parameters.
+
 ## Sports entry and Portfolio detail
 
-- Phase 3 documents market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
+- Phase 4 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
 - `1 pick voided` is the customer-facing label for a combo whose remaining picks are repriced; `Refunded` is reserved for an all-void combo. Do not expose `Recalculated` as a standalone outcome label.
 - Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation and repeated scheduled-start metrics.
 - The summary divider is conditional: omit it when there is no detail below. When a core-market box score exists, place it directly below the divider and before the picks; render team names, periods and totals at 14px.
@@ -274,20 +320,20 @@ type SlipProviderNoticeProps = {
 ```
 
 - One renderer for every message the slip raises. The slip and the Components-tab catalogue both go through it, so the catalogue cannot drift from the shipped treatment; only the copy is supplied per call, because live copy counts games and names the affected leg.
-- `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted — the primary button reads `Accept new price` and will not submit until it is pressed.
+- `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted — the action reads `Accept new price` and will not submit until it is pressed. That action takes the **secondary** treatment (confirmed 2026-08-07): accepting is a confirmation of someone else's change, not the entry itself, so the filled button stays reserved for the submit that follows it.
 - One mark for the whole family (decision 2026-08-06). Per-case glyphs were reviewed against the Icon Library — `LockSimple` for suspended, `CloudSlash` for an unavailable price, `ArrowsSplit` for a multi-fixture slip — and rejected: the tint already carries the severity, and five different marks would leave none of them reading as *warning*.
 - `status` keeps the neutral surface with a primary-tone title and secondary-tone body, announces as `role="status"`, and carries no mark. **No slip message currently uses it.** A notice exists only while submission is blocked; once it is unblocked the notice is removed rather than restated in a calmer tone. Accepting a price change is the case that proved it — the button already flips to `Submit entry` and the payout row already carries the new figure, so a `New price accepted` card said the same thing a third time. The acceptance is announced through the visually hidden live region beside the button instead. The tone stays in the component for a future message that genuinely does not block.
 - **One message at a time.** Several conditions can be true at once, but the slip shows only the highest-ranked; fixing it reveals the next. Stacking them asked the customer to hold several fixes at once, and the lower ones were usually moot — there is no point pricing a combo that is not yet a legal combo. The ranking, most blocking first, is composition → leg → price:
   1. `One game per combo` — picks span more than one fixture
   2. `These picks can't be combined` — picks conflict inside one fixture
-  3. `Market suspended` — one pick is holding up the rest
+  3. `Market suspended` — one sports pick is holding up the rest; in Mentions this customer-facing title is `Temporarily unavailable`
   4. `Price unavailable` — no price came back
   5. `Your price changed` — a price came back and needs accepting
 - Copy is one line: the title carries the rule, the body carries the fix, and neither restates what the leg list above already shows. No counts (`picks from 2 games`) — the list groups by game. Phrase conflicts for any number of picks: `Keep one and remove the rest`, not `Remove one to continue`, because three mutually exclusive picks need two removed.
 - The mark sits outside the copy and centres against the whole message; it does not ride the title line.
 - The warning treatment is the Deposit & Withdraw project's `.warn` callout at the slip's scale: `--color-warning-bg` fill, whole message in `--color-warning-content`, mark outside the copy — run at 12/16 with a 16px mark because the slip column is 320px wide, where the callout's 14/20 and 20px mark suit its 432px sheet. Keep the two in step if either moves.
 - Suspension copy must not promise the market reopens.
-- Customer-facing slip language is **Slip**, **pick**, **Entry amount**, and **Submit entry**. Do not surface the implementation names “trade ticket” or “leg.” A single selected Mention outcome is formatted as `Term • Yes/No` rather than as stacked label and side copy.
+- Customer-facing slip language is **Slip**, **pick**, **Entry amount**, and **Submit entry**. Do not surface the implementation names “trade ticket” or “leg.” A single selected Mention outcome is formatted as `Term • Yes/No` rather than as stacked label and side copy. Supporting pick values such as Yes/No use the shared 14px slip-row type rather than the 12px caption scale.
 
 ## Invite-count badge
 
@@ -373,7 +419,7 @@ type RecentWinnerCardProps = {
 - Markets filters to `kind: "market"`.
 - Home may show the configured mix when it launches.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 5 for reuse by Home in Phase 6, before Social in Phase 9 and Search in Phase 12.
+- Build in Phase 6 for reuse on Markets and the existing Home Lobby, before Social in Phase 9 and Search in Phase 12.
 
 ## Player search destination
 
