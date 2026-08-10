@@ -112,6 +112,30 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
+test("Culture collection cards reuse the shared outcome selector without nested controls", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const card = sliceBetween(page, "function CollectionMarketCard", "function MarketCollectionLobby");
+  const lobby = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
+  const specimen = sliceBetween(page, "function PhaseMarketCardSpecimen", "function PhaseMarketHeaderSpecimen");
+
+  assert.match(card, /<article className="collectionCard">/);
+  assert.match(card, /<button type="button" className="collectionCard__open"/);
+  assert.doesNotMatch(card, /<button className="collectionCard"|collectionContractPreview/);
+  assert.match(card, /role="group" aria-label=\{`\$\{market\.title\} outcomes`\}/);
+  assert.match(card, /<OutcomeSelectorButton className="collectionContractAction" label="Yes"/);
+  assert.match(card, /<OutcomeSelectorButton className="collectionContractAction" label="No"/);
+  assert.match(card, /className="collectionContractAction" label=\{contract\.label\}[\s\S]*?onSelect=\{\(\) => onPick\(contract\.id, "yes"\)\}/);
+  assert.match(card, /selected=\{isSelected\(/);
+  assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
+  assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
+  assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
+  assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
+  assert.match(css, /\.collectionContractAction \{[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
+  assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
+});
+
 test("single generic outcome sections omit redundant helper copy", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");

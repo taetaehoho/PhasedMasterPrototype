@@ -60,6 +60,7 @@ With `prefers-reduced-motion: reduce`:
 
 - Tabs use tab semantics only when they control a corresponding panel; segmented buttons otherwise remain buttons with pressed state.
 - Pick, outcome, and direction buttons expose selection, side, multiplier, disabled reason, and pressed/selected state.
+- Culture collection cards expose one card-open button followed by independently focusable shared outcome buttons and, when needed, a `+N more` button. The controls are siblings rather than nested buttons; keyboard order follows that visual order. Multi-outcome shortcuts include their implicit Yes side in the accessible name, and activation opens detail with the same contract and side selected.
 - Team marks, asset marks, and decorative icons do not repeat adjacent visible labels.
 - Financial summaries distinguish wager/amount, multiplier, potential payout, won, and refunded.
 - Lifecycle labels are domain-correct: Mentions does not announce a suspended earnings call when only a market is temporarily unavailable.

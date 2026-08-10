@@ -126,7 +126,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 11 • Novel and culture markets
 
-- Binary and multi-outcome culture collection cards (the CollectionMarketCard family this phase introduces).
+- Binary and multi-outcome culture collection cards (the `CollectionMarketCard` composition this phase introduces). Their interactive rows are compact variants of the existing `OutcomeSelectorButton`, not a Culture-only control family; the specimen demonstrates default and pressed states.
 - The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 11 culture fixtures — in-context only, per the hard rule.
 
 ### 12 • Search foundation

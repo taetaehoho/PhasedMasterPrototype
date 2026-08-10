@@ -115,7 +115,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 ### Phase 11 — Novel and culture
 
-- Components documentation owns only the two net-new collection-card forms.
+- Components documentation owns only the two net-new collection-card compositions. Their binary Yes/No and multi-outcome quick-pick controls reuse `OutcomeSelectorButton`; the card-open target and each outcome remain separate keyboard controls, and activating an outcome opens detail with that exact side selected.
 - In Context deliberately reuses the shared detail, selection, rules, related-market and slip foundations with Culture data; multi-outcome guidance says **Choose one or more.**
 - Unknown Culture event timing is omitted, while factual resolved dates remain available after confirmation. Submitted Culture selections persist into the event detail's **My entries** rail.
 - The Open/Resolved state control applies in Phase 11 and every later cumulative phase. Four shipping Portfolio fixtures cover binary and multi-outcome Open/Resolved, and the shared Recent Winners feed adds a settled Culture entry.

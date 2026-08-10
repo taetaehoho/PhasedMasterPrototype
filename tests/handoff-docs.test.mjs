@@ -96,6 +96,16 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
 });
 
+test("Culture discovery reuses the universal outcome selector contract", () => {
+  assert.match(docs.sharedComponents, /Culture collection\/detail outcomes render through the same `OutcomeSelectorButton` foundation/);
+  assert.match(docs.features, /direct Yes quick pick/);
+  assert.match(docs.features, /exactly that side selected/);
+  assert.match(docs.features, /never nested buttons/);
+  assert.match(docs.acceptance, /exactly one matching contract\/side prefilled/);
+  assert.match(docs.acceptance, /labelled group/);
+  assert.match(docs.acceptance, /never nested buttons/);
+});
+
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. NFL market launch[\s\S]*5\. Home Lobby[\s\S]*6\. Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);

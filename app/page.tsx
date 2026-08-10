@@ -7247,7 +7247,7 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
           {market.closes && <small className="collectionCard__date">{market.closes}</small>}
         </span>
       </button>
-      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ""}`} aria-label={`${market.title} outcomes`}>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ""}`} role="group" aria-label={`${market.title} outcomes`}>
         {market.contracts.length === 1 ? <>
           <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
