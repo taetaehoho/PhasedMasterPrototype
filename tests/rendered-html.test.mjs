@@ -150,7 +150,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   const lobby = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
   const specimen = sliceBetween(page, "function PhaseMarketCardSpecimen", "function PhaseMarketHeaderSpecimen");
 
-  assert.match(card, /<article className="collectionCard">/);
+  assert.match(card, /<article className=\{market\.closes \? "collectionCard" : "collectionCard collectionCard--undated"\}>/);
   assert.match(card, /<button type="button" className="collectionCard__open"/);
   assert.doesNotMatch(card, /<button className="collectionCard"|collectionContractPreview/);
   assert.match(card, /role="group" aria-label=\{`\$\{market\.title\} outcomes`\}/);
@@ -163,7 +163,8 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
-  assert.match(css, /\.collectionContractAction \{[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture \.collectionCard--undated \.collectionCard__copy \{ padding-bottom: 24px; \}/);
   assert.match(css, /\.outcomeSelector > span:not\(\.srOnly\) \{[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 600;/);
   assert.match(css, /\.outcomeSelector > strong \{[^}]*color: var\(--color-text-secondary\);[^}]*font-weight: 400;/);
   assert.doesNotMatch(css, /\.collectionContractAction > span:not\(\.srOnly\) \{[^}]*(?:color|font-size|font-weight):/);
