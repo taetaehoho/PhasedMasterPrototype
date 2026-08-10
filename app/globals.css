@@ -3566,6 +3566,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
+.collectionGrid--culture {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .mentionCollectionCard {
   position: relative;
   min-width: 0;

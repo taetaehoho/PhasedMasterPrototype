@@ -160,6 +160,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /selected=\{isSelected\(/);
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
+  assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
@@ -169,6 +170,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(css, /\.collectionContractAction > strong \{[^}]*(?:color|font-size|font-weight):/);
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
+  assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
 });
 
 test("single generic outcome sections omit redundant helper copy", async () => {
