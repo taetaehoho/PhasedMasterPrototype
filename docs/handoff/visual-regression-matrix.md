@@ -61,7 +61,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Portfolio scenarios
 
-- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
+- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, grouped pressed-button scenario controls, and the correct card/detail pair. Sports captures must include the visible Single/Combo/Operations row plus the Moneyline, Spread/Puck line, Total, Game props, and Player props selection-type row; no scenario dropdown appears.
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
 - Mentions: Scheduled, Live, Closed, and Resolved.

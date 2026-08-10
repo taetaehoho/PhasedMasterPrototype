@@ -4,7 +4,7 @@ The shared **Portfolio scenarios** section is the canonical review surface for P
 
 The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto may remain an explicitly labelled local lifecycle audit until its standalone shipping fixture is integrated; that exception must not be described as a shipping Portfolio card. Each scenario is reviewed at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet.
 
-The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
+The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the grouped scenario controls, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
 The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The remaining numbered reference sections are **01 Responsive behavior contract** and **02 Coverage matrix**. The demonstrations therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
 
@@ -17,13 +17,15 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Contests. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
 - Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs remain horizontally scrollable at narrow widths rather than squeezing their labels.
 - `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
+- Scenario controls are visible labelled pressed-button groups, not native dropdowns. Sports first separates **Single**, **Combo**, and **Operations**. A Single then exposes **Moneyline**, **Spread / puck line**, **Total**, **Game props**, and **Player props** before showing only the applicable lifecycle or example choices. Combo and Operations skip the irrelevant market row and show their own contextual choices.
+- Other families use the same button treatment at the axes they need: Crypto chooses window structure then lifecycle, Culture chooses market type then lifecycle, Contests chooses entry count then lifecycle, and Mentions chooses lifecycle directly. Buttons wrap without horizontal page overflow, retain 44px targets, and use `aria-pressed`; they are filters, not tablists.
 
 ## Scenario families
 
 ### Sports single entries
 
 - Pregame/scheduled, live, won, lost, push, and void.
-- Moneyline, spread, total, and player prop examples.
+- Moneyline, spread/puck line, full-game total, event-level game prop, player prop, and combo examples. The documentation-only first-half game-prop fixture uses the production Portfolio card and panel templates while remaining out of the ordinary feed.
 - NFL is the base contract; NBA and NHL specimens verify league-specific labels and data without forking the Portfolio shell.
 - Operational event cases: delayed, suspended, rescheduled, postponed, canceled, no contest, forfeit, final awaiting settlement, and stat correction.
 - Delayed, suspended, rescheduled, postponed, and settlement-pending entries remain Active until the provider declares a terminal outcome.
@@ -110,7 +112,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
 - `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
 - `portfolioViewport=desktop|responsive|mobile` changes both the card and detail presentation. The selected viewport persists while domain and scenario controls change.
-- `portfolioSports=<scenario-key>` selects a sports single, combo, or operational edge case.
+- `portfolioSports=<scenario-key>` remains the sole source of truth for the selected sports example. Entry type, selection type, and lifecycle are derived from that value, so older copied links remain valid and impossible type/scenario combinations are not introduced.
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
 - `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
@@ -123,6 +125,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - One URL-backed tabbed workspace renders exactly one active family panel; separate per-family documentation sections are not reintroduced.
 - The selected domain, shared viewport, and all five family scenario selections survive direct load and refresh.
 - The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
+- The Portfolio scenario panel contains no scenario dropdown. Sports visibly exposes Single/Combo/Operations and every supported selection type; its contextual example buttons update the existing `portfolioSports` value and matching card/detail pair.
 - Every terminal state has unambiguous customer language and the correct financial result.
 - Every nonterminal exception explains whether the entry remains Active and whether the schedule changed.
 - Desktop and responsive details are sidepanels; mobile details are bottom sheets.

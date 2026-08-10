@@ -12300,6 +12300,9 @@ type PortfolioAuditOption = {
   specimen: string;
   label: string;
   note: string;
+  groupKey?: string;
+  groupLabel?: string;
+  choiceLabel?: string;
   comboSize?: number;
   auditKind?: "crypto" | "culture";
   lifecycle?: "active" | "settling" | "won" | "lost" | "voided";
@@ -12307,47 +12310,64 @@ type PortfolioAuditOption = {
 };
 
 const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
-  { key: "nfl-single-pregame", specimen: "phi-ml-pre", label: "NFL single · Pregame", note: "Card shows the scheduled matchup and potential payout; detail carries the full pick definition and pregame timing." },
-  { key: "nfl-single-live", specimen: "chiefs-winner-single", label: "NFL single · Live", note: "Card adds live score/status. Detail adds the box score and only the progress treatment that is meaningful for the market." },
-  { key: "nfl-single-won", specimen: "chiefs-winner-resolved", label: "NFL single · Won", note: "Resolved card leads with the return; detail explains the official result and settlement." },
-  { key: "nfl-single-lost", specimen: "ravens-winner-lost", label: "NFL single · Lost", note: "The card names the settled loss without implying a refund; detail anchors the result to the official final score." },
-  { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL single · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
-  { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL single · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
-  { key: "nfl-delayed", specimen: "phi-ml-delayed", label: "NFL · Delayed", note: "The entry remains active while the new or pending start time is communicated." },
-  { key: "nfl-suspended", specimen: "phi-ml-suspended", label: "NFL · Game suspended", note: "Preserve score, quarter, and clock. Existing entries remain active while new picks are unavailable." },
-  { key: "nfl-rescheduled", specimen: "phi-ml-rescheduled", label: "NFL · Rescheduled", note: "Show the new date and whether the original pick carries over." },
-  { key: "nfl-postponed", specimen: "phi-ml-postponed", label: "NFL · Postponed", note: "Keep the entry active until an official schedule or settlement decision is available." },
-  { key: "nfl-settlement", specimen: "phi-ml-settlement-pending", label: "NFL · Final, settlement pending", note: "The scoreboard is final, but Portfolio stays active until the result is certified." },
-  { key: "nfl-correction", specimen: "phi-stat-correction", label: "NFL · Stat corrected", note: "Show the recalculated return and explain which official correction affected the entry." },
-  { key: "nfl-no-contest", specimen: "phi-ml-no-contest", label: "NFL · No contest", note: "Affected picks void and the stake returns." },
-  { key: "nfl-forfeit", specimen: "phi-ml-forfeit", label: "NFL · Forfeit", note: "Settle from explicit market rules rather than treating every market like a normal final." },
-  { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL · Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
-  { key: "nba-single", specimen: "nba-total-single", label: "NBA single · Total", note: "Uses the shared entry contract with basketball scoring and period context." },
-  { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL single · Puck line", note: "Uses the shared entry contract with hockey-specific score and status context." },
-  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live · 2 picks", note: "The card summarizes one combined entry; detail preserves every leg and its individual live state.", comboSize: 2 },
-  { key: "nfl-combo-nine", specimen: "sgp-kc-buf", label: "NFL combo · Live · 9 picks", note: "Dense combos keep the card concise and make the complete, scrollable leg list available in detail.", comboSize: 9 },
-  { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", note: "All legs resolve together and the combined return remains the primary result." },
-  { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
-  { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
-  { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
+  { key: "nfl-single-pregame", specimen: "phi-ml-pre", label: "NFL moneyline · Pregame", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Pregame", note: "Card shows the scheduled matchup and potential payout; detail carries the full pick definition and pregame timing." },
+  { key: "nfl-single-live", specimen: "chiefs-winner-single", label: "NFL moneyline · Live", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Live", note: "Card adds live score/status. Detail adds the box score and only the progress treatment that is meaningful for the market." },
+  { key: "nfl-single-won", specimen: "chiefs-winner-resolved", label: "NFL moneyline · Won", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Won", note: "Resolved card leads with the return; detail explains the official result and settlement." },
+  { key: "nfl-single-lost", specimen: "ravens-winner-lost", label: "NFL moneyline · Lost", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Lost", note: "The card names the settled loss without implying a refund; detail anchors the result to the official final score." },
+
+  { key: "nfl-spread-pregame", specimen: "sf-spread-pre", label: "NFL spread · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Pregame", note: "The scheduled card carries the selected line and matchup time without implying live progress." },
+  { key: "nfl-spread-live", specimen: "kc-spread-single", label: "NFL spread · Live", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Live", note: "A live spread keeps the official score and selected line together without showing a premature result rail." },
+  { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL spread · Push", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
+  { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL puck line · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NHL · Pregame", note: "Uses the shared entry contract with hockey-specific puck-line, score, and status context." },
+
+  { key: "nfl-total-pregame", specimen: "sf-total-under", label: "NFL total · Pregame", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Pregame", note: "The scheduled total keeps its Over/Under side, line, matchup, and potential payout visible." },
+  { key: "nfl-total-live", specimen: "kc-total-single", label: "NFL total · Live", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Live", note: "A live total may show numeric score progress while the final Over/Under result remains unsettled." },
+  { key: "nfl-total-won", specimen: "min-total-won", label: "NFL total · Won", groupKey: "total", groupLabel: "Total", choiceLabel: "NFL · Won", note: "The settled total pairs the official final score with the winning Over selection and return." },
+  { key: "nba-single", specimen: "nba-total-single", label: "NBA total · Pregame", groupKey: "total", groupLabel: "Total", choiceLabel: "NBA · Pregame", note: "Uses the shared entry contract with basketball scoring and period context." },
+
+  { key: "nfl-game-prop-pregame", specimen: "first-half-total-pre", label: "NFL game prop · Pregame", groupKey: "game-prop", groupLabel: "Game props", choiceLabel: "First-half total", note: "An event-level prop stays distinct from the full-game total and settles from first-half scoring evidence." },
+
+  { key: "nfl-prop-pregame", specimen: "phi-atd-pre", label: "NFL player prop · Pregame", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Pregame", note: "A scheduled anytime-touchdown selection shows the player, matchup, and potential payout without a progress treatment." },
+  { key: "nfl-prop-live-atd", specimen: "kelce-atd-single", label: "NFL player prop · Live touchdown", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Live", note: "The touchdown prop stays live until the player scores or the market can no longer win." },
+  { key: "nfl-prop-live-passing", specimen: "mahomes-passing-single", label: "NFL player prop · Live passing yards", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Passing yards · Live", note: "A countable passing-yards prop can show current progress toward the selected threshold." },
+  { key: "nfl-prop-live-under", specimen: "cook-rush-under", label: "NFL player prop · Live rushing under", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Rushing yards · Under", note: "An Under is a ceiling, not a target; it stays active only while the final result can still change." },
+  { key: "nfl-prop-lost", specimen: "kelce-rec-under", label: "NFL player prop · Lost", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Lost", note: "A live Under that has already crossed its line settles as lost instead of continuing to look in play." },
+  { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL player prop · Void", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
+
+  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live · 2 picks", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live · 2 picks", note: "The card summarizes one combined entry; detail preserves every leg and its individual live state.", comboSize: 2 },
+  { key: "nfl-combo-nine", specimen: "sgp-kc-buf", label: "NFL combo · Live · 9 picks", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live · 9 picks", note: "Dense combos keep the card concise and make the complete, scrollable leg list available in detail.", comboSize: 9 },
+  { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Won", note: "All legs resolve together and the combined return remains the primary result." },
+  { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
+  { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
+  { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
+
+  { key: "nfl-delayed", specimen: "phi-ml-delayed", label: "NFL operation · Delayed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Delayed", note: "The entry remains active while the new or pending start time is communicated." },
+  { key: "nfl-suspended", specimen: "phi-ml-suspended", label: "NFL operation · Game suspended", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Game suspended", note: "Preserve score, quarter, and clock. Existing entries remain active while new picks are unavailable." },
+  { key: "nfl-rescheduled", specimen: "phi-ml-rescheduled", label: "NFL operation · Rescheduled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Rescheduled", note: "Show the new date and whether the original pick carries over." },
+  { key: "nfl-postponed", specimen: "phi-ml-postponed", label: "NFL operation · Postponed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Postponed", note: "Keep the entry active until an official schedule or settlement decision is available." },
+  { key: "nfl-settlement", specimen: "phi-ml-settlement-pending", label: "NFL operation · Settlement pending", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Settlement pending", note: "The scoreboard is final, but Portfolio stays active until the result is certified." },
+  { key: "nfl-correction", specimen: "phi-stat-correction", label: "NFL operation · Stat corrected", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Stat corrected", note: "Show the recalculated return and explain which official correction affected the entry." },
+  { key: "nfl-no-contest", specimen: "phi-ml-no-contest", label: "NFL operation · No contest", groupKey: "operations", groupLabel: "Operations", choiceLabel: "No contest", note: "Affected picks void and the stake returns." },
+  { key: "nfl-forfeit", specimen: "phi-ml-forfeit", label: "NFL operation · Forfeit", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Forfeit", note: "Settle from explicit market rules rather than treating every market like a normal final." },
+  { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL operation · Canceled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
 ];
 
 const PORTFOLIO_AUDIT_MENTIONS: PortfolioAuditOption[] = [
-  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
-  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
-  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
-  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
-  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
-  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
+  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
+  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
+  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Closed / pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
+  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
+  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
+  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Void", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
 ];
 
 const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
-  { key: "contest-scheduled-one", specimen: "roster-nfl-sched-1", label: "Contest · Scheduled · 1 entry", note: "Card shows lock time, amount, and prize context; detail shows the submitted roster." },
-  { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
-  { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
-  { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", note: "Detail preserves the selected entry and makes switching among entries explicit." },
-  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", note: "Card leads with final placement or prize; detail shows the final roster result." },
-  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
+  { key: "contest-scheduled-one", specimen: "roster-nfl-sched-1", label: "Contest · Scheduled · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Scheduled", note: "Card shows lock time, amount, and prize context; detail shows the submitted roster." },
+  { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Live", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
+  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Resolved", note: "Card leads with final placement or prize; detail shows the final roster result." },
+  { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Scheduled", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
+  { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Live", note: "Detail preserves the selected entry and makes switching among entries explicit." },
+  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Resolved", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
 ];
 
 const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi-window"] as const).flatMap((composition) =>
@@ -12355,6 +12375,9 @@ const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi
     key: `crypto-${composition}-${lifecycle}`,
     specimen: `crypto-${composition}-${lifecycle}`,
     label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
+    groupKey: composition,
+    groupLabel: composition === "single-window" ? "Single window" : "Multiple windows",
+    choiceLabel: `${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
     note: lifecycle === "active"
       ? "Preserve each asset direction and timed-window boundary while the position is active."
       : lifecycle === "settling"
@@ -12369,14 +12392,14 @@ const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi
 );
 
 const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
-  { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Open", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
-  { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
-  { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Open", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
-  { key: "culture-awards-resolved", specimen: "culture-awards-won", label: "Culture · Multi-outcome · Resolved", note: "Every selected side is paired with its official award result in the shipping panel." },
+  { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Open", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Open", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
+  { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
+  { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Open", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Open", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
+  { key: "culture-awards-resolved", specimen: "culture-awards-won", label: "Culture · Multi-outcome · Resolved", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Resolved", note: "Every selected side is paired with its official award result in the shipping panel." },
 ];
 
 const PORTFOLIO_SCENARIO_AUDIT = [
-  { family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", responsive: "Reflowed card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props." },
+  { family: "Sports single", coverage: "Moneyline, spread/puck line, total, game prop, player prop; pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", responsive: "Reflowed card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props." },
   { family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", responsive: "Same status in reflowed card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone." },
   { family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", responsive: "Stacked card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain." },
   { family: "Mentions", coverage: "Scheduled, live, closed/pending, resolved", desktop: "Phrase bundle card → right sidepanel", responsive: "Reflowed phrase card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase; operational unavailability is not an earnings-call lifecycle." },
@@ -12385,8 +12408,52 @@ const PORTFOLIO_SCENARIO_AUDIT = [
   { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", responsive: "Reflowed card → sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
 ] as const;
 
-function PortfolioAuditSelect({ label, options, value, onChange }: { label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
-  return <label className="portfolioAuditSelect"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+function PortfolioAuditButtonGroup({ label, options, value, onChange }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void }) {
+  return <fieldset className="portfolioAuditPicker__group"><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
+}
+
+function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value, onChange }: { label: string; groupLegend: string; choiceLegend: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+  const noteId = `portfolio-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-note`;
+  const groups = options.reduce<{ key: string; label: string; options: PortfolioAuditOption[] }[]>((result, option) => {
+    const key = option.groupKey ?? "all";
+    const existing = result.find((group) => group.key === key);
+    if (existing) existing.options.push(option);
+    else result.push({ key, label: option.groupLabel ?? label, options: [option] });
+    return result;
+  }, []);
+  const activeGroup = groups.find((group) => group.key === (value.groupKey ?? "all")) ?? groups[0];
+  return <div className="portfolioAuditPicker" aria-label={label} aria-describedby={noteId}>
+    <span className="portfolioAuditPicker__label">{label}</span>
+    {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
+    <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} />
+    <p className="portfolioAuditPicker__note" id={noteId}>{value.note}</p>
+  </div>;
+}
+
+function SportsPortfolioAuditPicker({ options, value, onChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
+  const entryTypeFor = (option: PortfolioAuditOption) => option.groupKey === "combo" ? "combo" : option.groupKey === "operations" ? "operations" : "single";
+  const entryTypes = [
+    { key: "single", label: "Single" },
+    { key: "combo", label: "Combo" },
+    { key: "operations", label: "Operations" },
+  ];
+  const entryType = entryTypeFor(value);
+  const singleGroups = options.filter((option) => entryTypeFor(option) === "single").reduce<{ key: string; label: string; options: PortfolioAuditOption[] }[]>((result, option) => {
+    const key = option.groupKey ?? "single";
+    const existing = result.find((group) => group.key === key);
+    if (existing) existing.options.push(option);
+    else result.push({ key, label: option.groupLabel ?? option.label, options: [option] });
+    return result;
+  }, []);
+  const activeSingleGroup = singleGroups.find((group) => group.key === value.groupKey) ?? singleGroups[0];
+  const activeOptions = entryType === "single" ? activeSingleGroup.options : options.filter((option) => entryTypeFor(option) === entryType);
+  return <div className="portfolioAuditPicker portfolioAuditPicker--sports" aria-label="Sports scenario" aria-describedby="portfolio-sports-scenario-note">
+    <span className="portfolioAuditPicker__label">Sports scenario</span>
+    <PortfolioAuditButtonGroup label="Entry type" options={entryTypes.map((item) => ({ ...item, option: options.find((option) => entryTypeFor(option) === item.key) ?? options[0] }))} value={entryType} onChange={onChange} />
+    {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
+    <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} />
+    <p className="portfolioAuditPicker__note" id="portfolio-sports-scenario-note">{value.note}</p>
+  </div>;
 }
 
 function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number }) {
@@ -12438,11 +12505,11 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
   const activeDomain = {
-    sports: { label: "Sports scenario", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
-    mentions: { label: "Mentions scenario", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
-    crypto: { label: "Crypto scenario", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
-    culture: { label: "Culture scenario", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
-    contests: { label: "Contest scenario", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+    sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
+    mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
+    crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
+    culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
+    contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
   }[domain.key];
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
@@ -12452,7 +12519,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
-        <PortfolioAuditSelect label={activeDomain.label} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />
+        {domain.key === "sports" ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} /> : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />}
         <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} />
       </div>
     </section>

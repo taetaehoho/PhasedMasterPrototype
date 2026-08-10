@@ -2336,6 +2336,9 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
   const cultureAudit = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "const PORTFOLIO_SCENARIO_AUDIT");
   const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
+  const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
+  const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
+  const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
   assert.match(page, /c • Portfolio scenarios/);
@@ -2343,7 +2346,12 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS\)/);
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario domains"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
   assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
-  assert.match(documentation, /<PortfolioAuditSelect label=\{activeDomain\.label\} options=\{activeDomain\.options\} value=\{activeDomain\.value\} onChange=\{activeDomain\.onChange\} \/>/);
+  assert.match(documentation, /domain\.key === "sports" \? <SportsPortfolioAuditPicker options=\{PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} \/> : <PortfolioAuditPicker/);
+  assert.match(sportsPicker, /label="Entry type"/);
+  assert.match(sportsPicker, /label="Selection type"/);
+  assert.match(sportsPicker, /"single"[\s\S]*"combo"[\s\S]*"operations"/);
+  assert.match(buttonGroup, /aria-pressed=\{item\.key === value\}/);
+  assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /<section className="slipScenarioSection" id="portfolio-scenarios"><div className="slipScenarioSection__head">/);
@@ -2398,23 +2406,34 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
   const audit = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "function SharedPortfolioScenarioDocumentation");
 
   for (const scenario of [
-    "NFL single · Pregame",
-    "NFL single · Live",
-    "NFL single · Won",
-    "NFL single · Lost",
-    "NFL single · Push",
-    "NFL single · Void",
-    "NFL · Delayed",
-    "NFL · Game suspended",
-    "NFL · Rescheduled",
-    "NFL · Postponed",
-    "NFL · Final, settlement pending",
-    "NFL · Stat corrected",
-    "NFL · No contest",
-    "NFL · Forfeit",
-    "NFL · Canceled",
-    "NBA single · Total",
-    "NHL single · Puck line",
+    "NFL moneyline · Pregame",
+    "NFL moneyline · Live",
+    "NFL moneyline · Won",
+    "NFL moneyline · Lost",
+    "NFL spread · Pregame",
+    "NFL spread · Live",
+    "NFL spread · Push",
+    "NHL puck line · Pregame",
+    "NFL total · Pregame",
+    "NFL total · Live",
+    "NFL total · Won",
+    "NBA total · Pregame",
+    "NFL game prop · Pregame",
+    "NFL player prop · Pregame",
+    "NFL player prop · Live touchdown",
+    "NFL player prop · Live passing yards",
+    "NFL player prop · Live rushing under",
+    "NFL player prop · Lost",
+    "NFL player prop · Void",
+    "NFL operation · Delayed",
+    "NFL operation · Game suspended",
+    "NFL operation · Rescheduled",
+    "NFL operation · Postponed",
+    "NFL operation · Settlement pending",
+    "NFL operation · Stat corrected",
+    "NFL operation · No contest",
+    "NFL operation · Forfeit",
+    "NFL operation · Canceled",
     "NFL combo · Live · 2 picks",
     "NFL combo · Live · 9 picks",
     "NFL combo · Won",
@@ -2446,6 +2465,32 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
   assert.match(audit, /Desktop sidepanel/);
   assert.match(audit, /Mobile bottom sheet/);
   assert.match(audit, /multiple submissions are entries within its detail/);
+});
+
+test("Portfolio Sports exposes market type, entry type, and contextual examples without a giant dropdown", async () => {
+  const [page, css, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+  const sports = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "const PORTFOLIO_AUDIT_MENTIONS");
+  const picker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
+
+  for (const market of ["Moneyline", "Spread / puck line", "Total", "Game props", "Player props", "Combo", "Operations"]) {
+    assert.match(sports, new RegExp(`groupLabel: "${market.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}"`), `missing visible Portfolio Sports group: ${market}`);
+  }
+  for (const specimen of ["phi-ml-pre", "sf-spread-pre", "kc-spread-single", "sf-total-under", "kc-total-single", "min-total-won", "first-half-total-pre", "phi-atd-pre", "mahomes-passing-single", "cook-rush-under", "kelce-rec-under", "sgp-kc-buf"]) {
+    assert.match(sports, new RegExp(`specimen: "${specimen}"`), `missing grouped Portfolio Sports specimen: ${specimen}`);
+  }
+  assert.match(picker, /label="Entry type"/);
+  assert.match(picker, /label="Selection type"/);
+  assert.match(picker, /aria-describedby="portfolio-sports-scenario-note"/);
+  assert.match(portfolio, /data-panel="first-half-total-pre"[^>]*data-doc-only/);
+  assert.match(portfolio, /'first-half-total-pre':\{ kind:'active'/);
+  assert.match(portfolio, /First-half total points · Over 24\.5/);
+  assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,180}min-height: 44px;/);
+  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(144px, 1fr\)\); \}/);
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {

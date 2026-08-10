@@ -1894,6 +1894,26 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <!-- Documentation-only Sports game prop. It uses the production Portfolio
+         card and detail templates while keeping the full-game Total taxonomy
+         distinct from an event-level first-half result. -->
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="first-half-total-pre" data-min-phase="4" data-doc-only>
+      <div class="fhead">
+        <div class="fid">
+          <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
+          <div><div class="ft">First-half total points · Over 24.5</div><div class="fs">SF @ PHI • 3:25pm</div></div>
+        </div>
+        <div class="fmeta">
+          <div class="fmoney">
+            <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.88x</span></div>
+            <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+            <div class="metric"><span class="mk">Payout</span><span class="mv">$18.80</span></div>
+          </div>
+          <button class="btn btn-tertiary" onclick="openPanel('first-half-total-pre')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
     <!-- Sports anytime touchdown • single market position -->
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="kelce-atd-single" data-min-phase="4">
       <div class="fhead">
@@ -3822,6 +3842,11 @@ const TPL = {
     listHead:['Your pick','Status'], listType:'mentions',
     linescore:{period:'Q', rows:[['<span class="tri">NYJ</span> Jets',[7,7,10,null]],['<span class="tri">WAS</span> Commanders',[3,7,7,null]]]},
     rows:[{state:'live', label:'NYJ @ WAS • Game total', result:'41 points', progress:{current:41,target:43.5,unit:'points'}}],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'first-half-total-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','First-half total points · Over 24.5','SF @ PHI • 3:25pm'), shareLabel:'SF @ PHI first-half total over 24.5',
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['3:25pm','Starts']],
+    listHead:['Your pick','Status'], listType:'mentions',
+    rows:[{state:'pending', label:'SF @ PHI • First-half total points', result:'Over 24.5 • Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
     metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['0 TDs','Live result']],
