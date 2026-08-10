@@ -1419,6 +1419,8 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
+  assert.doesNotMatch(audio, />Live transcript<\/span>/, "the audio panel status should not repeat the transcript context");
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -2216,9 +2218,10 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       name: "My entries",
       functionName: "SharedEntriesScenarioDocumentation",
       sections: [
-        ["entries-scenarios", "01"],
-        ["entries-coverage", "02"],
+        ["entries-scenarios", null],
+        ["entries-coverage", "01"],
       ],
+      numberedSections: [["entries-coverage", "01"]],
       footer: false,
     },
     {
@@ -2253,13 +2256,19 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)"><div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
       .map((match) => [match[1], match[2]]);
     const expectedSections = contract.sections;
+    const expectedNumberedSections = contract.numberedSections ?? expectedSections;
     const coverageId = expectedSections.at(-1)[0];
     const coverageStart = documentation.indexOf(`<section className="slipScenarioSection" id="${coverageId}">`);
     const footerStart = documentation.indexOf('<footer className="slipScenarioFooter">');
     const endBoundary = footerStart >= 0 ? footerStart : documentation.lastIndexOf("</main>");
 
     assert.deepEqual(navTargets, expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
-    assert.deepEqual(numberedSections, expectedSections, `${contract.name} sections must keep their visible 01.. numbering in DOM order`);
+    assert.deepEqual(numberedSections, expectedNumberedSections, `${contract.name} numbered sections must stay in DOM order`);
+    if (contract.name === "My entries") {
+      assert.match(documentation, /<section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">\s*<ScenarioDomainTabs/, "the entries workspace should lead directly with its domain tabs");
+      assert.doesNotMatch(documentation, /id="entries-scenarios"><div className="slipScenarioSection__head"/, "the redundant Entry scenarios intro block must stay removed");
+      assert.doesNotMatch(documentation, /className="entriesScenarioDomainIntro"/, "the selected tab already names the active domain");
+    }
     assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
     assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
@@ -2354,7 +2363,9 @@ test("the portfolio audit covers sports, mentions, contests, and responsive deta
     "Mentions · Scheduled",
     "Mentions · Live",
     "Mentions · Closed, settlement pending",
-    "Mentions · Resolved",
+    "Mentions · Won",
+    "Mentions · Lost",
+    "Mentions · Void",
     "Contest · Scheduled · 1 entry",
     "Contest · Scheduled · Multiple entries",
     "Contest · Live · 1 entry",
@@ -2690,6 +2701,8 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);
   assert.match(documentation, /mobile/);
+  assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/, "the viewport choices should not include a redundant helper sentence");
+  assert.doesNotMatch(documentation, /className="entriesScenarioDomainIntro"/, "the active tab should not be followed by another domain heading");
   assert.match(crypto, /bare=\{true\}|\bbare\b/, "the mobile crypto specimen must use EntriesList's bare tab presentation");
 });
 
