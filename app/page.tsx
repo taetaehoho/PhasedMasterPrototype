@@ -11379,7 +11379,7 @@ function EntriesScenarioToggle({ id, label, options, value, onChange }: { id: st
   return <div className="entriesScenarioControl entriesScenarioToggleControl">
     <span id={labelId}>{label}</span>
     <div className="entriesScenarioToggle" role="group" aria-labelledby={labelId} aria-describedby={noteId} data-option-count={options.length}>
-      {options.map((item) => <button key={item.key} type="button" aria-label={item.label} aria-pressed={value.key === item.key} title={item.label} onClick={() => onChange(item)}>{item.controlLabel ?? item.label}</button>)}
+      {options.map((item) => <button key={item.key} type="button" aria-label={item.label} aria-pressed={value.key === item.key} onClick={() => onChange(item)}>{item.controlLabel ?? item.label}</button>)}
     </div>
     <small id={noteId}>{value.note}</small>
   </div>;

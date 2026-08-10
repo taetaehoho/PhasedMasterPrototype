@@ -2959,13 +2959,16 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(resultToggle, /<button[^>]*type="button"/);
   assert.match(resultToggle, /aria-pressed=\{value\.key === item\.key\}/);
   assert.match(resultToggle, /aria-label=\{item\.label\}/);
+  assert.doesNotMatch(resultToggle, /title=\{item\.label\}/);
   assert.match(resultToggle, /onClick=\{\(\) => onChange\(item\)\}/);
   assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 4, "every Entries domain must use the same result toggle");
   assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result|Entry and outcome result)"/);
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="3"\][\s\S]{0,120}repeat\(3,/);
   assert.match(css, /\.entriesScenarioToggle[\s\S]{0,260}repeat\(4,/);
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\][\s\S]{0,120}repeat\(5,/);
-  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"[\s\S]{0,100}repeat\(3,/);
+  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,240}data-option-count="6"[\s\S]{0,100}font-size: 11px/);
+  assert.doesNotMatch(css, /data-option-count="5"\] > button/);
+  assert.doesNotMatch(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"\][\s\S]{0,100}grid-template-columns/);
   assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);
   assert.match(css, /\.entriesScenarioToggle button:focus-visible/);
 
