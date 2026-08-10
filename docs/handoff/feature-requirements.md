@@ -4,19 +4,19 @@
 
 **Change type:** phased refresh.
 
-- Keep Contests as the default landing page until Home Lobby launches in Phase 6.
+- Keep Contests as the default landing page until Home Lobby launches in Phase 5.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- In signed-in product context for Phases 1–6, keep one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
-- Keep Home visible but disabled before Phase 6. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 6, enable Home and make it the default route.
-- At Phase 7, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
+- In signed-in product context for Phases 1–5, keep one flat desktop row in this exact order: `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home visible but disabled before Phase 5. Keep Mentions and Culture visible but disabled before Phases 3 and 4. A disabled label must not expose its route or content. At Phase 5, enable Home and make it the default route.
+- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability-gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 5 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability-gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 6 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
 
 ## Contest lobby
 
@@ -117,7 +117,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 ## Sports event pages
 
-**Change type:** net-new event experience, staged NFL (Phase 5) → NHL (Phase 9) → NBA (Phase 11).
+**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 9) → NBA (Phase 11).
 
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
@@ -156,8 +156,8 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Launch NFL as a top-level Markets filter in the same phase as the first NFL event route. Do not introduce a parent Sports filter while NFL is the only supported sport; introduce it when NHL creates a true multi-league hierarchy.
 - Initially show existing Crypto plus launched NFL discovery and destinations only.
 - Add NHL and NBA sections with their event phases.
-- Add earnings-call Mentions in Phase 3, Novel/Culture in Phase 4, and NFL in Phase 5.
-- Use the shared combo-card implementation for Markets, league previews, and later Home. The Home-approved compact visual contract is the source of truth even while the Home route is still phase-gated.
+- Add earnings-call Mentions in Phase 3, Novel/Culture in Phase 4, and NFL in Phase 6.
+- Use the shared combo-card implementation for Markets, league previews, and the already-launched Home beginning with the NFL phase. The Home-approved compact visual contract remains the source of truth even though Home launches one phase earlier without NFL inventory.
 - Do not fork combo-card markup or introduce a Markets-specific full-width CTA, proof row, typography scale, spacing model, or interaction treatment.
 - Recent Winners launches before Search; Markets contains market winners only.
 - Keep topic icons consistent with the Search topic icon system.
@@ -234,9 +234,9 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Consolidate Sports, Mentions, Crypto, Culture, and Contests inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests` controls five accessible tabs and one visible panel through the shared tab primitive. Preserve the shared viewport and all per-family scenario query values across tab changes; keep the coverage matrix at the bottom.
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
-- Establish the shared row density, details, sticky summary, terminology, and active/live/resolved presentation with Mentions in Phase 3, extend it to Culture in Phase 4, then to NFL in Phase 5 and later leagues.
+- Establish the shared row density, details, sticky summary, terminology, and active/live/resolved presentation with Mentions in Phase 3, extend it to Culture in Phase 4, then to NFL in Phase 6 and later leagues.
 - Phase 3 component documentation includes the shipping multi-term earnings Portfolio card and detail in Scheduled, Live, Closed/settlement-pending, Won, Lost, and Void states; the mobile detail is the same bottom sheet used in context.
-- Phase 5 component documentation covers sports market entries only — single and combo. Contest examples belong to the contest documentation and are not a Phase 5 Portfolio state.
+- Phase 6 component documentation covers sports market entries only — single and combo. Contest examples belong to the contest documentation and are not a Phase 6 Portfolio state.
 - Support Active, Settling or settlement-pending, Won, Lost, and Voided/Refunded states wherever the market lifecycle permits them.
 - Crypto is explicitly covered as single-window and multi-window entries across Active, Settling, Won, Lost, and Voided states. Group windows by asset and time, preserve their settlement delay, and explain which window changed the result.
 - Culture is backed by four real fixtures in the shipping Portfolio document: binary Open and Resolved, plus multi-outcome Open and Resolved. The active binary fixture omits unknown timing; resolved fixtures may show factual settlement dates. Picks remain explicit Yes/No selections, resolved rows report market-specific `Resolved Yes` / `Resolved No` facts, and only the entry summary uses `Won` / `Lost`.
@@ -268,14 +268,14 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 ## Home
 
-**Change type:** net-new route at Phase 6.
+**Change type:** net-new route at Phase 5.
 
-- Home appears first in the Phase 1–6 flat desktop shell but stays disabled before Phase 6. Its route, modules, and default-route behavior remain unavailable until Phase 6.
-- Core launch modules include contests, sports, markets, Crypto, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions.
+- Home appears first in the Phase 1–5 flat desktop shell but stays disabled before Phase 5. Its route, modules, and default-route behavior remain unavailable until Phase 5.
+- Core launch modules include Contests, Crypto, Mentions, Culture, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions. NFL and all sports-dependent modules remain absent at launch.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.
-- Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 6 launch.
-- Combo modules reuse the same shared combo-card implementation introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
+- Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
+- NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
 - Following profiles and Community Picks launch together in Phase 10. Pick Back Up remains a separate personalized section in Phase 15, after Popular players in Phase 14.
 - Logged-out Home must not fabricate personal activity.
 

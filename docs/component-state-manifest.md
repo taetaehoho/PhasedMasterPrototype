@@ -7,7 +7,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Component pages show components and molecules, not recreated destination pages.
 - The Components-tab implementation panel identifies the production renderer, fixture/data source, and state owner. It must never display an illustrative substitute for a child component; the rendered product component is the sole visual source of truth.
 - Specimen wrappers may own prototype-only state tabs, but the visible product UI must delegate to the same renderer used in context. Shared fixture factories must build any derived renderer data; cards must not hand-roll parallel data shapes or empty-state markup.
-- HARD RULE: a phase catalogs a component only if that phase introduces it or materially changes it. Reuse of an unchanged component on a new surface — including its placement on Home — is demonstrated in context, never re-cataloged. (Enforced 2026-08-04: unchanged reuse entries were removed from the NFL and Recent Winners phases, now Phases 5 and 7.)
+- HARD RULE: a phase catalogs a component only if that phase introduces it or materially changes it. Reuse of an unchanged component on a new surface — including its placement on Home — is demonstrated in context, never re-cataloged. (Enforced 2026-08-04: unchanged reuse entries were removed from the NFL and Recent Winners phases, now Phases 6 and 7.)
 - NBA and NHL pages catalog differences from the NFL foundation rather than duplicating it.
 - Meaningful visual states belong inside the component tab as state controls.
 - Analytics & metrics tabs begin with Phase 2. They name the recommended events and triggers, required properties, primary success metrics, and guardrails for each later feature phase.
@@ -66,7 +66,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 4 Culture fixtures — in-context only, per the hard rule.
 - Culture winner data ships with this taxonomy, but the customer-facing winner card first appears when the shared Recent Winners module launches in Phase 7.
 
-### 5 • NFL markets
+### 5 • Home Lobby
+
+- Featured contests without destination CTAs (the action-free variant is the Phase 5 change).
+- Deposit Match offer, Refer & Earn banner, and the tabbed leaderboard contest — the modules Home introduces. The leaderboard preserves both weekly conditions in one shared surface: highest PnL and highest winning-combo multiplier, each with its own criteria, columns, rankings, and responsive tab labels.
+- Reused unchanged on Home and therefore in-context only, per the hard rule: earnings-call fixtures (Phase 3), wider Mention and Culture fixtures (Phase 4), and the baseline crypto chart/featured-market cards. NFL matchup and combo modules remain absent until the Phase 6 NFL launch. Recent Winners is absent until Phase 7.
+
+### 6 • NFL markets
 
 - Featured-combo cards.
 - Compact matchup card (Featured matchups rail) with bottom-pinned moneyline selectors.
@@ -83,17 +89,12 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Event-entry coverage includes moneyline/winner, spread/puck line, Over and Under game totals, game props, player props, and combos. Entry-level live/won/lost/void/recalculated states remain distinct from pick-level hit/miss/void/pending evidence; mixed and all-hit combos are independently reviewable.
 - Event chat: feed, reply, reactions, composer, and the logged-out sign-in gate.
 - Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
-
-### 6 • Home Lobby
-
-- Featured contests without destination CTAs (the action-free variant is the Phase 6 change).
-- Deposit Match offer, Refer & Earn banner, and the tabbed leaderboard contest — the modules Home introduces. The leaderboard preserves both weekly conditions in one shared surface: highest PnL and highest winning-combo multiplier, each with its own criteria, columns, rankings, and responsive tab labels.
-- Reused unchanged on Home and therefore in-context only, per the hard rule: earnings-call fixtures (Phase 3), wider Mention and Culture fixtures (Phase 4), matchup and combo cards (Phase 5), and the baseline crypto chart/featured-market cards. Recent Winners is absent until Phase 7.
+- The compact matchup and combo modules join the already-launched Home in context in this phase; their shipping renderers remain the same ones used by NFL Markets rather than Home-specific forks.
 
 ### 7 • Recent winners
 
-- Matchup discovery card, first surfaced after the Phase 5 NFL launch.
 - Single-market and multi-pick winner cards plus the full-entry winner modal, all shared by Markets and Home. **Sports**, **Mentions**, **Crypto**, and **Culture** are URL-backed `winnerCategory` subfilters for those three component specimens; they are not additional top-level component tabs. Crypto variants preserve the product’s timed-window data and compact `BTC ▲` / `ETH ▼` / `SOL ▲` chips with their time ranges.
+- The combined Markets lobby reuses the Phase 6 matchup discovery card in context; it is not re-cataloged here.
 - The shared in-context feed can now surface the settled Culture winner whose data launched in Phase 4.
 - The winner modal puts **Multiplier** and **Payout** at the top, uses a bare 44×44px close target with no circular fill, and does not repeat payout below the picks. Sports wins resolve `selectionIds` through the shipping selection model and reuse `SportsSettledPickRow`, so every leg shows identity, market, selected line, win mark, and recorded result inside the scrollable detail. The nine-leg fixture title is exactly **9 pick combo**.
 
@@ -113,7 +114,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 5 sports renderers, but Phase 9.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 9.a exposes them with NHL data and terminology for acceptance.
 
 ### 10 • Social
 
@@ -129,7 +130,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 5 sports renderers, but Phase 11.a exposes them with NBA data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 11.a exposes them with NBA data and terminology for acceptance.
 
 ### 12 • Search foundation
 

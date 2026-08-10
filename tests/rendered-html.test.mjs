@@ -52,8 +52,8 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [2, "Referral invite count sidepanel card"],
     [3, "Earnings mentions"],
     [4, "Novel and culture markets"],
-    [5, "NFL market launch • Sep 9"],
-    [6, "Home Lobby"],
+    [5, "Home Lobby"],
+    [6, "NFL market launch • Sep 9"],
     [7, "Market lobby + Recent winners section"],
     [8, "Settings UI refresh (Can pick up whenever)"],
     [9, "NHL market launch • Sep 29"],
@@ -1091,7 +1091,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15]) {
     assert.match(specimen, new RegExp(`phase === ${phase} \\?`), `Phase ${phase} must own an explicit component branch`);
   }
-  assert.match(specimen, /phase === 5 \? nflComponents/);
+  assert.match(specimen, /phase === 6 \? nflComponents/);
   assert.match(specimen, /\[9, 11\]\.includes\(phase\) \? leagueDeltaComponents/, "NHL and NBA must use a delta-only component contract");
 
   const phaseThree = sliceBetween(specimen, ": phase === 3 ? <>", ": phase === 10 ? <>");
@@ -1146,7 +1146,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(appShell, /<GlobalSearchEmptyState\b/);
   assert.doesNotMatch(appShell, /<div className="globalSearchField"/, "The app shell must not maintain a second search-field implementation");
 
-  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 6 ? <>");
+  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
   const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
@@ -1292,26 +1292,27 @@ test("component specimen hosts preserve their in-context widths", async () => {
   assert.doesNotMatch(css, /\.phaseActualComponent--page > \.settingsContent,[\s\S]*?max-width: none/);
 });
 
-test("Recent-winners component tabs isolate the same discovery and winner molecules used in context", async () => {
+test("Recent-winners component tabs isolate the winner molecules introduced in that phase", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const preview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
-  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 6 ? <>");
+  const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>");
 
   assert.match(preview, /featuredPrebuilt === undefined \? PREBUILTS\[league\]\?\.\[0\] : featuredPrebuilt/);
   assert.match(preview, /homeSportsGrid--no-parlay/);
   assert.match(preview, /homeSportsGrid--single-matchup/);
   assert.match(preview, /homeMatchupRail--single/);
-  assert.match(phaseSeven, /<PhaseHomeMatchupSpecimen\b/);
+  assert.doesNotMatch(phaseSeven, /<PhaseHomeMatchupSpecimen\b/, "Phase 7 must reuse Phase 6 matchup discovery in context instead of re-cataloging it");
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen\b/);
   assert.doesNotMatch(phaseSeven, /<SportsLeaguePreview\b/, "Components must not recreate the assembled league section");
 });
 
 test("Home component tabs isolate the shared feature molecules", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const phaseSix = sliceBetween(page, ": phase === 6 ? <>", ": phase === 8 ? <>");
+  const phaseFive = sliceBetween(page, ": phase === 5 ? <>", ": phase === 8 ? <>");
 
-  for (const renderer of ["PhaseContestFeaturedSpecimen", "HomeDepositOffer", "HomeReferralBanner", "PhaseHomeLeaderboardSpecimen", "PhaseHomeMatchupSpecimen"]) assert.match(phaseSix, new RegExp(`<${renderer}\\b`));
-  assert.doesNotMatch(phaseSix, /<HomeOverview\b/, "The component page must not show the assembled Home page");
+  for (const renderer of ["PhaseContestFeaturedSpecimen", "HomeDepositOffer", "HomeReferralBanner", "PhaseHomeLeaderboardSpecimen"]) assert.match(phaseFive, new RegExp(`<${renderer}\\b`));
+  assert.doesNotMatch(phaseFive, /<PhaseHomeMatchupSpecimen\b/, "Phase 5 Home documentation must not leak the Phase 6 NFL module");
+  assert.doesNotMatch(phaseFive, /<HomeOverview\b/, "The component page must not show the assembled Home page");
 });
 
 test("Home leaderboard preserves both contest conditions in one responsive tabbed module", async () => {
@@ -1405,9 +1406,9 @@ test("the component index and built specimen lists stay reconciled across every 
     2: cardTitles(sliceBetween(page, "phase === 2 ? <>", "</>")),
     3: cardTitles(sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>")),
     4: cardTitles(sliceBetween(page, ": phase === 4 ? <>", ": phase === 12 ? <>")),
-    5: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
-    6: cardTitles(sliceBetween(page, ": phase === 6 ? <>", ": phase === 8 ? <>")),
-    7: cardTitles(sliceBetween(page, ": phase === 7 ? <>", ": phase === 6 ? <>")),
+    5: cardTitles(sliceBetween(page, ": phase === 5 ? <>", ": phase === 8 ? <>")),
+    6: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
+    7: cardTitles(sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>")),
     8: cardTitles(sliceBetween(page, ": phase === 8 ? <>", ": phase === 3 ? <>")),
     10: cardTitles(sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>")),
     12: cardTitles(sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>")),
@@ -1499,7 +1500,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(portfolio, /'ulta-won':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-lost':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-void':\{ kind:'resolved'/);
-  assert.match(page, /\[3, 4, 5, 8, 9, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
+  assert.match(page, /\[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
 
   // The wider mention category is deferred, and the gate is honoured everywhere
   // a market can be reached - related markets was the site filtering on category alone.
@@ -1543,7 +1544,7 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
 });
 
-test("Phase 6 uses documented earnings Mention cards beside the chart and places overflow below winners", async () => {
+test("the combined Markets lobby uses documented earnings Mention cards and places overflow below winners", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
@@ -1572,7 +1573,7 @@ test("Phase 6 uses documented earnings Mention cards beside the chart and places
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
-test("Phases 1 through 6 use the exact flat desktop navigation and gate future destinations", async () => {
+test("Phases 1 through 5 use the exact flat desktop navigation and gate future destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
@@ -1582,15 +1583,15 @@ test("Phases 1 through 6 use the exact flat desktop navigation and gate future d
   assert.deepEqual(
     [...earlyItems[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]),
     ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"],
-    "the signed-in Phase 1–6 header must preserve the approved one-line order",
+    "the signed-in Phase 1–5 header must preserve the approved one-line order",
   );
-  assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 6;/);
+  assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
   assert.match(desktopNav, /className=\{usesEarlyFlatNav \? "desktopNav desktopNav--earlyFlat" : "desktopNav"\}/);
   assert.match(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/);
-  assert.match(page, /if \(item === "Home"\) return demoPhase >= 6;/);
+  assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return demoPhase >= 4;/);
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
@@ -1599,21 +1600,42 @@ test("Phases 1 through 6 use the exact flat desktop navigation and gate future d
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "all seven early links must remain visible at narrower desktop widths");
 });
 
-test("Phase 7 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
+test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
 
-  assert.match(page, /const usesInlineMarketNav = demoPhase >= 7 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
+  assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
-  assert.match(desktopNav, /\{demoPhase >= 5 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 5 and use the category label once NHL launches");
+  assert.match(desktopNav, /\{demoPhase >= 6 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 6 and use the category label once NHL launches");
   assert.match(desktopNav, /\{demoPhase >= 4 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "Phase 4 should add Culture to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
   assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--divider\);[\s\S]{0,40}\}/);
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");
+});
+
+test("Phase 5 defaults to Home before Phase 6 unlocks the NFL vertical slice", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const phaseSelection = sliceBetween(page, "const selectDemoPhase =", "const selectDemoSection =");
+  const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
+  const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
+  const footer = page.slice(page.indexOf("function LobbyFooter"));
+
+  assert.match(phaseSelection, /if \(nextPhase === 6 \|\| nextPhase === 9 \|\| nextPhase === 11\)/);
+  assert.match(phaseSelection, /const league = nextPhase === 6 \? "NFL" : nextPhase === 9 \? "NHL" : "NBA"/);
+  assert.match(phaseSelection, /else if \(nextPhase === 5\) \{\s*setActivePage\("Home"\);/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeFeaturedContests\b/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeDepositOffer\b/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeMarketsFeature\b/);
+  assert.match(home, /\{!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner\b/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeLeaderboard\b/);
+  assert.match(home, /\{demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home"/, "NFL must not leak onto Home before its own phase");
+  assert.match(allMarkets, /league === "NFL" \? demoPhase >= 6/);
+  assert.match(allMarkets, /market\.category !== "Sports" \|\| demoPhase >= 6/);
+  assert.match(footer, /\{ label: demoPhase === 6 \? "NFL" : "Sports", minPhase: 6, action: \(\) => onMarketSection\("sports"\) \}/);
 });
 
 test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropriately", async () => {
@@ -1765,13 +1787,17 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(slip, /setStake\(next === "zero-stake" \? 0 : 10\)/);
 });
 
-test("Phase 5 portfolio documentation covers market entries, not contests", async () => {
+test("Phase 6 portfolio documentation covers market entries, not contests", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolioStates = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
-  const phaseFive = sliceBetween(page, "const nflComponents =", "const leagueName =");
+  const phaseSix = sliceBetween(page, "const nflComponents =", "const leagueName =");
+  const cards = sliceBetween(page, "function SportsPortfolioCardsSpecimen", "function SportsPortfolioSidepanelSpecimen");
+  const panel = sliceBetween(page, "function SportsPortfolioSidepanelSpecimen", "const EARNINGS_PORTFOLIO_STATES");
 
   assert.doesNotMatch(portfolioStates, /key: "contest"/);
-  assert.doesNotMatch(phaseFive, /scheduled roster contests|multi-entry contests/);
+  assert.doesNotMatch(phaseSix, /scheduled roster contests|multi-entry contests/);
+  assert.match(cards, /<PortfolioSpecimenFrame[^>]*phase=\{6\}/, "NFL Portfolio cards must frame the Phase 6 shipping inventory");
+  assert.match(panel, /<PortfolioSpecimenFrame[^>]*phase=\{6\}/, "NFL Portfolio sidepanels must frame the Phase 6 shipping inventory");
 });
 
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
@@ -2017,6 +2043,9 @@ test("sport-specific market copy stays inside the correct league taxonomy", asyn
 test("Portfolio positions unlock in the phase that introduces their market", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const expectedGates = new Map([
+    ["sgp-kc-buf", 6],
+    ["chiefs-winner-resolved", 6],
+    ["ravens-winner-lost", 6],
     ["nba-total-single", 11],
     ["nhl-spread-single", 9],
     ["nvidia-ai-mention-single", 4],
@@ -2030,6 +2059,15 @@ test("Portfolio positions unlock in the phase that introduces their market", asy
     assert.match(portfolio, new RegExp(`data-panel="${panel}"[^>]*data-min-phase="${phase}"`), `${panel} must unlock in Phase ${phase}`);
   }
 
+  assert.doesNotMatch(portfolio, /data-min-phase="5"/, "Home launches no Portfolio-only market fixtures before the Phase 6 NFL slice");
+  const panelGate = sliceBetween(portfolio, "function panelAvailableInPhase", "function panelKeysInOrder");
+  const panelOrder = sliceBetween(portfolio, "function panelKeysInOrder", "function panelGo");
+  const panelOpen = sliceBetween(portfolio, "function openPanel", "/* QA deep-link");
+  const specimenMode = sliceBetween(portfolio, "/* Specimen mode for the component catalogue.", "/* The catalogue frames this page");
+  assert.match(panelGate, /minPhase<=portfolioDemoPhase/, "Portfolio detail availability must compare the fixture's launch phase to the active review phase");
+  assert.match(panelOrder, /panelAvailableInPhase\(key\)/, "Portfolio detail navigation must skip fixtures that have not launched");
+  assert.match(panelOpen, /!panelAvailableInPhase\(key\)/, "direct panel links must not bypass market launch phases");
+  assert.match(specimenMode, /!panelAvailableInPhase\(specimenKey\)/, "component specimen links must not bypass market launch phases");
   assert.match(portfolio, /data-panel="ulta"[^>]*data-min-phase="3"[^>]*>[\s\S]{0,800}What will Ulta say during their next earnings call\?/, "The Ulta multi-term earnings position must unlock with earnings markets");
 });
 

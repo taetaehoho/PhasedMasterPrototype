@@ -29,9 +29,9 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 2 | Referral invite count in the account panel | Invite row and address-copy row | Existing account sidepanel | None | Positive count, zero/unavailable omission, default/copied address; desktop panel and responsive/mobile account treatment |
 | 3 | Earnings-call Mentions vertical slice | Market card, detail header, scheduled odds chart, live audio, outcome row, rules, related market, slip, Portfolio card and detail | Mentions discovery and earnings-call detail | Phase 0 Slip, My entries, and Portfolio contracts apply | Product lifecycle Scheduled → Live → Closed → Resolved; header specimen Pre-call/Live/Post-call; phrase facts separate from Won/Lost; probability history appears only while scheduled, live swaps to audio, and closed/resolved omit prediction charts; desktop lifecycle controls work, while matching 768/mobile lifecycle evidence remains blocked until outer controls are wired |
 | 4 | Novel and culture markets | Binary and multi-outcome Culture collection cards only | Wider Mention and Culture discovery/detail, persistent event entries, and shipping Portfolio fixtures; the settled Culture winner fixture is prepared for Phase 7 | Master Slip and Portfolio scenarios | Optional timing; Open/Resolved in every cumulative phase at or after 4; one-or-more independent selections; factual Yes/No settlement; binary/multi Open+Resolved Portfolio; all widths |
-| 5 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details | NFL lobby and event pages | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
-| 6 | Home Lobby | Featured contest, Deposit Match, referral, tabbed PnL/Combo leaderboard contest and matchup discovery | New Home route using launched contest, Crypto, Mentions, Culture, and NFL modules | Existing product contracts are reused | Logged in/out where personalized, both leaderboard conditions, selector states and cumulative content gating; all widths |
-| 7 | Recent Winners | Matchup discovery; combo and single winner cards; winner modal; Sports, Mentions, Crypto, and Culture subfilters | One shared Recent Winners module on Home and Markets, including the launched Culture winner fixture | Crypto timed-window selection semantics; settled My Entries/Portfolio sports-leg rows | Single/combo across launched market categories; top multiplier/payout; detailed scrollable Sports results; launched-league filtering, browse-only before Social, no contest winners; all widths |
+| 5 | Home Lobby | Featured contest, Deposit Match, referral, and tabbed PnL/Combo leaderboard contest | New Home route using launched Contest, Crypto, Mentions, and Culture modules; no NFL inventory | Existing product contracts are reused | Logged in/out where personalized, both leaderboard conditions, selector states and cumulative content gating; all widths |
+| 6 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details, and NFL additions to Home | NFL lobby and event pages plus compact NFL matchup/combo modules on the existing Home | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
+| 7 | Recent Winners | Combo and single winner cards; winner modal; Sports, Mentions, Crypto, and Culture subfilters | One shared Recent Winners module on Home and Markets, including the launched Culture winner fixture; the combined lobby reuses Phase 6 matchup discovery in context | Crypto timed-window selection semantics; settled My Entries/Portfolio sports-leg rows | Single/combo across launched market categories; top multiplier/payout; detailed scrollable Sports results; launched-league filtering, browse-only before Social, no contest winners; all widths |
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
 | 9 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
 | 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Community feed, public profile and Home social modules | Shared profile and slip-copy behavior | Follow/following, collapsed/expanded/copied, no reactions, empty recovery; logged in/out and all widths |
@@ -53,7 +53,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 1 — Contest lobby
 
 - Owns the Streaks banner, featured contest variants and directory row density/lifecycle treatment.
-- Keeps Contest as the default landing route until Home launches in Phase 6.
+- Keeps Contest as the default landing route until Home launches in Phase 5.
 - Contest Portfolio entries are documented in the shared Portfolio contract; they are not relabelled as sports entries.
 
 ### Phase 2 — Referral count
@@ -80,17 +80,18 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - The settled Culture winner fixture belongs to the Phase 4 data set but first appears in customer UI when the shared Recent Winners feed launches in Phase 7.
 - This reuse model is required parity, not missing Components-page coverage.
 
-### Phase 5 — NFL
+### Phase 5 — Home
+
+- Introduces the Home route and changes the default landing destination.
+- Reuses launched Contest, Crypto, Mentions, and Culture components; it does not clone them into new Home-only renderers or expose NFL before its launch.
+- Recent Winners, NFL, Social, NBA, Search, Popular Players and Pick Back Up remain hidden until their phases.
+
+### Phase 6 — NFL
 
 - Owns the shared sports foundations later specialized by NHL and NBA.
 - Scoreboard exceptions explicitly drive market availability, slip behavior and Portfolio consequences.
 - Mobile slips, matchup stats and Portfolio details use bottom sheets. Component previews must make those sheets visible without page scrolling.
-
-### Phase 6 — Home
-
-- Introduces the Home route and changes the default landing destination.
-- Reuses launched contest, Crypto, Mentions, Culture, and NFL components; it does not clone them into new Home-only renderers.
-- Recent Winners, Social, NBA, Search, Popular Players and Pick Back Up remain hidden until their phases.
+- Adds compact NFL matchup and combo modules to the already-launched Home without creating Home-only sports renderers.
 
 ### Phase 7 — Recent Winners
 
