@@ -1698,7 +1698,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- BTC • 5 minute window • 8 legs (node 4002:1512) • live crypto rank 1 -->
-    <div class="card fcard" data-cat="market" data-priority="1">
+    <div class="card fcard" data-cat="market" data-priority="1" data-panel="btc">
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" src="assets/figma/topic-bitcoin.svg" alt="" />
@@ -1891,6 +1891,26 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
             <div class="metric"><span class="mk">Payout</span><span class="mv">$28.20</span></div>
           </div>
           <button class="btn btn-tertiary" onclick="openPanel('kc-total-single')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentation-only Sports game prop. It uses the production Portfolio
+         card and detail templates while keeping the full-game Total taxonomy
+         distinct from an event-level first-half result. -->
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="first-half-total-pre" data-min-phase="4" data-doc-only>
+      <div class="fhead">
+        <div class="fid">
+          <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
+          <div><div class="ft">First-half total points · Over 24.5</div><div class="fs">SF @ PHI • 3:25pm</div></div>
+        </div>
+        <div class="fmeta">
+          <div class="fmoney">
+            <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.88x</span></div>
+            <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
+            <div class="metric"><span class="mk">Payout</span><span class="mv">$18.80</span></div>
+          </div>
+          <button class="btn btn-tertiary" onclick="openPanel('first-half-total-pre')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
     </div>
@@ -3177,7 +3197,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 12. BTC • 5 minute window • won 8/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-panel="won">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -3197,7 +3217,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 13. BTC • 5 minute window • lost 6/8 -->
-    <div class="card rrow" data-cat="market">
+    <div class="card rrow" data-cat="market" data-panel="lost">
       <div class="fid">
         <img class="topicimg coin48" src="assets/figma/topic-bitcoin.svg" alt="" />
         <div class="ft">BTC entry</div>
@@ -3844,6 +3864,11 @@ const TPL = {
     linescore:{period:'Q', rows:[['<span class="tri">NYJ</span> Jets',[7,7,10,null]],['<span class="tri">WAS</span> Commanders',[3,7,7,null]]]},
     rows:[{state:'live', label:'NYJ @ WAS • Game total', result:'41 points', progress:{current:41,target:43.5,unit:'points'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'first-half-total-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','First-half total points · Over 24.5','SF @ PHI • 3:25pm'), shareLabel:'SF @ PHI first-half total over 24.5',
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['3:25pm','Starts']],
+    listHead:['Your pick','Status'], listType:'mentions',
+    rows:[{state:'pending', label:'SF @ PHI • First-half total points', result:'Over 24.5 • Pending'}],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
     metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['0 TDs','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
@@ -4111,7 +4136,7 @@ const TPL = {
     ],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
-  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','May 30 • Closed • Settlement pending',null,1), shareLabel:'Ulta earnings mentions',
+  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Closed • settlement pending',null,1), shareLabel:'Ulta earnings mentions',
     metrics:[['8 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
     listHead:['Your predictions','Result'], listType:'mentions',
     rows:[
@@ -4124,7 +4149,7 @@ const TPL = {
       {state:'pending', label:'Same-store sales • Yes', result:'Pending'},
       {state:'pending', label:'New store formats • No', result:'Pending'}
     ],
-    note:{after:7, cls:'muted', text:'The call has ended. Results remain active while the transcript is certified.'},
+    note:{after:7, cls:'muted', text:'The call has ended. Results remain active while the official call record is certified.'},
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
   'ulta-won':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won','won',1), shareLabel:'Ulta earnings mentions',
@@ -4155,7 +4180,7 @@ const TPL = {
       {state:'done', label:'Same-store sales • Yes', result:'Mentioned'},
       {state:'done', label:'New store formats • No', result:'Not mentioned'}
     ],
-    note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call transcript. That prediction missed, so the combined entry lost.'},
+    note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call record. That prediction missed, so the combined entry lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
   'ulta-partial-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won • recalculated','won',1), shareLabel:'Ulta earnings mentions',
@@ -5303,57 +5328,224 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
   var btn=row.querySelector('.rbtns button[onclick^="openPanel("]');
   if(btn) btn.click();
 });
-/* Combo size, for the component catalogue: ?comboSize=2..9 rebuilds the live
-   combo at that many picks. The nine-pick fixture is the source and the rest are
-   slices of it, so every size shows real picks with a multiplier that is the
-   product of the ones present rather than a figure inherited from a longer
-   combo. Card and panel are rewritten together - the card's chips and count and
-   the panel's rows come from the same slice. */
+/* Portfolio component controls use one count contract for every multi-pick
+   specimen. `legCount` is canonical; `comboSize` remains a compatibility alias
+   for older review links. The specimen key decides which domain/lifecycle is
+   resized, so a count intended for one iframe can never alter another fixture. */
+const PORTFOLIO_MENTION_KEYS=['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-void'];
+const PORTFOLIO_SPORTS_COMBO_KEYS=['sgp-kc-buf','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'];
 const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
-function applyComboSize(n){
-  const full=TPL['sgp-kc-buf-9']; const target=TPL['sgp-kc-buf'];
-  if(!full||!target)return;
-  const rows=full.rows.slice(0,n);
-  const mult=rows.reduce((m,r)=>m*(r.odds||1),1);
-  const stake=20, payout=stake*mult;
-  /* House money format: group thousands, and drop the cents when there are none. */
-  const cash=v=>'$'+(Math.round(v*100)%100===0?Math.round(v).toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
-  /* The box score belongs to the core markets - a scoreline says nothing about a
-     receptions line - so it comes and goes with the slice. Below five picks the
-     combo is all player props and there is nothing for it to explain. */
-  const core=/(^|\s)(−|\+)\d|game total|to win/i;
-  target.linescore=rows.some(r=>core.test(r.label))?LIVE_KC_BUF_LINESCORE:undefined;
-  const done=rows.filter(r=>r.state==='done').length;
-  /* Every pick in and the combo is not "in progress" any more — it is won, and
-     the number at the end is money you have rather than money you might get.
-     Same shape every other resolved entry in this file uses: Picks instead of
-     Progress, Won instead of Potential payout, and the third tuple element that
-     turns the value accent-green. */
-  const settled=done===n;
-  const money=settled
-    ? [[`${done} / ${n}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[cash(stake),'Amount'],[cash(payout),'Won','won']]
-    : [[`${done} / ${n}`,'Progress'],[`${mult.toFixed(1)}x`,'Multiplier'],[cash(stake),'Amount'],[cash(payout),'Potential payout']];
-  target.rows=rows; target.metrics=money;
-  /* The header follows: the live dot and the clock are describing a game that,
-     for this entry, is over. Rebuilt through pteam so it keeps the same tile and
-     title, with the resolved chip the other won entries carry. */
-  target.kind=settled?'resolved':'active';
-  target.brand=settled
-    ? pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','Won','won')
-    : pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12');
-  const card=document.querySelector('.card[data-panel="sgp-kc-buf"]');
+
+/* Keep a ninth, authored Ulta phrase available to the 1–9 control while the
+   normal feed remains its original eight-pick fixture when no count is passed. */
+const PORTFOLIO_MENTION_NINTH_ROWS={
+  ulta:{state:'pending',label:'Gross margin • Yes'},
+  'ulta-live':{state:'pending',label:'Gross margin • Yes',result:'Listening'},
+  'ulta-closed':{state:'pending',label:'Gross margin • Yes',result:'Pending'},
+  'ulta-won':{state:'done',label:'Gross margin • Yes',result:'Mentioned'},
+  'ulta-lost':{state:'done',label:'Gross margin • Yes',result:'Mentioned'},
+  'ulta-void':{state:'void',label:'Gross margin • Yes',result:'Voided'}
+};
+const PORTFOLIO_MENTION_FULL_ROWS={};
+PORTFOLIO_MENTION_KEYS.forEach(key=>{
+  PORTFOLIO_MENTION_FULL_ROWS[key]=TPL[key].rows.concat(PORTFOLIO_MENTION_NINTH_ROWS[key]).map(row=>({...row}));
+});
+
+/* Resolved sports examples need enough authored legs to retain their settlement
+   meaning at every supported count. Odds live with each row so multipliers and
+   payouts are always recalculated from the exact rows shown. */
+const PORTFOLIO_SPORTS_ROWS={
+  'sgp-buf-kc-won':[
+    {state:'done',label:'KC Chiefs −3.5',result:'Won by 7',odds:1.55},
+    {state:'done',label:'Over 47.5 game total',result:'51 points',progress:{current:51,target:47.5,unit:'points',settled:1},odds:1.5},
+    {state:'done',label:'Travis Kelce 5+ receptions',result:'7 receptions',progress:{current:7,target:5,unit:'receptions',settled:1},odds:2},
+    {state:'done',label:'Josh Allen 250+ passing yds',result:'287 yards',progress:{current:287,target:250,unit:'yds',settled:1},odds:2.02},
+    {state:'done',label:'Patrick Mahomes 2+ passing TDs',result:'3 TDs',progress:{current:3,target:2,unit:'TDs',settled:1},odds:1.45},
+    {state:'done',label:'Rashee Rice 5+ receptions',result:'6 receptions',progress:{current:6,target:5,unit:'receptions',settled:1},odds:1.62},
+    {state:'done',label:'James Cook 40+ rushing yds',result:'68 yards',progress:{current:68,target:40,unit:'yds',settled:1},odds:1.48},
+    {state:'done',label:'Khalil Shakir 30+ receiving yds',result:'43 yards',progress:{current:43,target:30,unit:'yds',settled:1},odds:1.52},
+    {state:'done',label:'Travis Kelce anytime TD',result:'1 TD',progress:{current:1,target:1,unit:'TDs',settled:1},odds:1.7}
+  ],
+  'sgp-cross-lost':[
+    {state:'done',label:'Bijan Robinson 60+ rushing yds',result:'84 yards',progress:{current:84,target:60,unit:'yds',settled:1},odds:1.7},
+    {state:'done',label:'CeeDee Lamb 5+ receptions',result:'7 receptions',progress:{current:7,target:5,unit:'receptions',settled:1},odds:2},
+    {state:'done',label:'Bears +6.5',result:'Lost by 3',odds:1.55},
+    {state:'done',label:'Dak Prescott 225+ passing yds',result:'264 yards',progress:{current:264,target:225,unit:'yds',settled:1},odds:1.48},
+    {state:'done',label:'DJ Moore 50+ receiving yds',result:'72 yards',progress:{current:72,target:50,unit:'yds',settled:1},odds:1.6},
+    {state:'done',label:'Falcons moneyline',result:'Won 27–20',odds:1.65},
+    {state:'done',label:'Tony Pollard 40+ rushing yds',result:'58 yards',progress:{current:58,target:40,unit:'yds',settled:1},odds:1.5},
+    {state:'done',label:'Under 51.5 Cowboys total',result:'44 points',odds:1.56},
+    {state:'miss',label:'Over 44.5 game total',result:'41 points',odds:2}
+  ],
+  'sgp-recalc':[
+    {state:'done',label:'Justin Jefferson 70+ receiving yds',result:'96 yards',progress:{current:96,target:70,unit:'yds',settled:1},odds:1.55},
+    {state:'done',label:'Tyreek Hill 5+ receptions',result:'6 receptions',progress:{current:6,target:5,unit:'receptions',settled:1},odds:2},
+    {state:'done',label:'Vikings +3.5',result:'Won by 4',odds:1.52},
+    {state:'done',label:'Over 42.5 game total',result:'47 points',progress:{current:47,target:42.5,unit:'points',settled:1},odds:1.58},
+    {state:'done',label:'Tua Tagovailoa 225+ passing yds',result:'251 yards',progress:{current:251,target:225,unit:'yds',settled:1},odds:1.47},
+    {state:'done',label:'Jordan Addison 40+ receiving yds',result:'63 yards',progress:{current:63,target:40,unit:'yds',settled:1},odds:1.62},
+    {state:'done',label:'Aaron Jones 40+ rushing yds',result:'57 yards',progress:{current:57,target:40,unit:'yds',settled:1},odds:1.5},
+    {state:'done',label:'Jaylen Waddle 4+ receptions',result:'5 receptions',progress:{current:5,target:4,unit:'receptions',settled:1},odds:1.56},
+    {state:'void',label:'De’Von Achane rushing yds',result:'Inactive • pick voided',odds:1.75}
+  ],
+  'sgp-kelce-void':[
+    {state:'void',label:'Travis Kelce 5+ receptions',result:'Did not play',odds:2},
+    {state:'void',label:'Travis Kelce anytime TD',result:'Did not play',odds:2.15},
+    {state:'void',label:'Travis Kelce 50+ receiving yds',result:'Did not play',odds:1.65},
+    {state:'void',label:'Travis Kelce first reception',result:'Did not play',odds:1.5},
+    {state:'void',label:'Travis Kelce 6+ targets',result:'Did not play',odds:1.55},
+    {state:'void',label:'Travis Kelce longest reception over 18.5 yds',result:'Did not play',odds:1.75},
+    {state:'void',label:'Travis Kelce 3+ first-half receptions',result:'Did not play',odds:1.7},
+    {state:'void',label:'Travis Kelce 20+ first-quarter receiving yds',result:'Did not play',odds:1.8},
+    {state:'void',label:'Travis Kelce 2+ red-zone targets',result:'Did not play',odds:1.6}
+  ]
+};
+
+const portfolioCloneRows=rows=>rows.map(row=>({...row,progress:row.progress?{...row.progress}:undefined}));
+const portfolioCash=value=>'$'+(Math.round(value*100)%100===0
+  ?Math.round(value).toLocaleString('en-US')
+  :value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const portfolioSportsMultiplier=rows=>rows.reduce((total,row)=>total*(row.odds||1),1);
+const portfolioPickLabel=count=>`${count} ${count===1?'pick':'picks'}`;
+function portfolioRowsWithRequiredState(rows,count,state){
+  const source=portfolioCloneRows(rows);
+  const requiredIndex=source.findIndex(row=>row.state===state);
+  if(requiredIndex<0)return source.slice(0,count);
+  const required=source.splice(requiredIndex,1)[0];
+  return source.slice(0,count-1).concat(required);
+}
+function portfolioWriteCardMetrics(card,metrics){
   if(!card)return;
-  const count=card.querySelector('.fs'); if(count)count.textContent=`${n} picks`;
-  const cells=[...card.querySelectorAll('.fmoney .metric')];
-  const cardMoney=[[`${mult.toFixed(1)}x`],[cash(stake)],[cash(payout)]];
-  cells.forEach((cell,i)=>{ const v=cell.querySelector('.mv'); if(v&&cardMoney[i])v.textContent=cardMoney[i][0]; });
+  const box=card.querySelector(card.classList.contains('rrow')?'.rmetrics':'.fmoney');
+  if(!box)return;
+  const firstWasLeft=!!box.querySelector('.metric:first-child.left');
+  box.innerHTML=metrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
+}
+function portfolioWriteCardChips(card,rows){
+  if(!card)return;
   const chips=card.querySelector('.optrow');
-  if(chips)chips.innerHTML=rows.map(r=>`<span class="optchip">${r.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':''}${r.label}</span>`).join('');
+  if(!chips)return;
+  chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':''}${row.label}</span>`).join('');
+}
+function portfolioFinishCard(card){
+  if(!card)return;
   hydrate(card);
   if(typeof collapseChips==='function')collapseChips();
 }
-const _qaComboSize=Number(new URLSearchParams(location.search).get('comboSize'));
-if(_qaComboSize>=2&&_qaComboSize<=9)applyComboSize(_qaComboSize);
+
+function applySportsComboSize(key,count){
+  const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
+  if(!target||!card)return;
+  let rows,metrics,cardMetrics,mult,stake,payout,subtitle,title;
+  if(key==='sgp-kc-buf'){
+    rows=portfolioRowsWithRequiredState(TPL['sgp-kc-buf-9'].rows,count,'live');
+    mult=portfolioSportsMultiplier(rows); stake=20; payout=stake*mult;
+    const done=rows.filter(row=>row.state==='done').length;
+    metrics=[[`${done} / ${count}`,'Progress'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Potential payout']];
+    cardMetrics=metrics.slice(1); subtitle=portfolioPickLabel(count);
+    target.kind='active';
+    target.brand=pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12');
+    const core=/(^|\s)(−|\+)\d|game total|to win/i;
+    target.linescore=rows.some(row=>core.test(row.label))?LIVE_KC_BUF_LINESCORE:undefined;
+    portfolioWriteCardChips(card,rows);
+  }else if(key==='sgp-buf-kc-won'){
+    rows=portfolioCloneRows(PORTFOLIO_SPORTS_ROWS[key].slice(0,count));
+    mult=portfolioSportsMultiplier(rows); stake=20; payout=stake*mult;
+    metrics=[[`${count} / ${count}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
+    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13`;
+    target.brand=pteam(['BUF','KC'],'nfl','Bills @ Chiefs Combo','Won','won');
+  }else if(key==='sgp-cross-lost'){
+    rows=portfolioRowsWithRequiredState(PORTFOLIO_SPORTS_ROWS[key],count,'miss');
+    mult=portfolioSportsMultiplier(rows); stake=15;
+    const correct=rows.filter(row=>row.state==='done').length;
+    metrics=[[`${correct} / ${count}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],['$0','Payout']];
+    cardMetrics=metrics; title=`Sunday ${count}-pick Combo`; subtitle='Sep 13';
+    target.brand=pteam(['DAL','CHI'],'nfl',title,'Lost');
+  }else if(key==='sgp-recalc'){
+    rows=portfolioRowsWithRequiredState(PORTFOLIO_SPORTS_ROWS[key],count,'void');
+    const priced=rows.filter(row=>row.state!=='void');
+    mult=portfolioSportsMultiplier(priced); stake=10; payout=stake*mult;
+    metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
+    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13`;
+    target.brand=pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won','won');
+    target.note={after:count-1,cls:'muted',text:`One of the ${count} submitted picks voided. The remaining ${priced.length} ${priced.length===1?'pick was':'picks were'} repriced to ${mult.toFixed(1)}x and won.`};
+  }else{
+    rows=portfolioCloneRows(PORTFOLIO_SPORTS_ROWS[key].slice(0,count));
+    mult=portfolioSportsMultiplier(rows); stake=25;
+    metrics=[[`${count} / ${count}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
+    cardMetrics=metrics; title=`Chiefs ${count}-pick Combo`; subtitle='Sep 13';
+    target.brand=pteam(['BUF','KC'],'nfl',title,'Void');
+    target.note={after:count-1,cls:'muted',text:`Travis Kelce was ruled out before kickoff. All ${count} picks were markets on him, so the combo had nothing left to price and your ${portfolioCash(stake)} was returned.`};
+  }
+  target.rows=rows; target.metrics=metrics;
+  const cardTitle=card.querySelector('.fid .ft'); if(title&&cardTitle)cardTitle.textContent=title;
+  const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
+  portfolioWriteCardMetrics(card,cardMetrics);
+  portfolioFinishCard(card);
+}
+/* Kept for old console snippets and review harnesses that called the original
+   live-only helper directly. New links should use `legCount`. */
+function applyComboSize(count){applySportsComboSize('sgp-kc-buf',count);}
+
+function applyMentionLegCount(key,count){
+  const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
+  if(!target||!card)return;
+  const source=PORTFOLIO_MENTION_FULL_ROWS[key];
+  const requiredState=key==='ulta-live'?'live':key==='ulta-lost'?'miss':null;
+  const rows=requiredState?portfolioRowsWithRequiredState(source,count,requiredState):portfolioCloneRows(source.slice(0,count));
+  const multiplier=Number(Math.pow(1.058,count).toFixed(2));
+  const multiplierLabel=`${multiplier.toFixed(2)}x`, stake=10, payout=stake*multiplier;
+  let metrics,cardMetrics,subtitle;
+  if(key==='ulta'){
+    metrics=[[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Potential payout'],['May 30, 5pm','Scheduled']];
+    cardMetrics=metrics.slice(0,3); subtitle=portfolioPickLabel(count);
+    target.brand=pbrand('assets/figma/topic-ulta.png','What will Ulta say during their next earnings call?',subtitle,null,1);
+  }else if(key==='ulta-live'){
+    const mentioned=rows.filter(row=>row.state==='done').length;
+    metrics=[[`${mentioned} / ${count}`,'Mentioned'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Potential payout']];
+    cardMetrics=metrics.slice(1); subtitle=portfolioPickLabel(count);
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Live','live',1);
+  }else if(key==='ulta-closed'){
+    metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['Pending','Settlement']];
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`Closed • Settlement pending • ${portfolioPickLabel(count)}`;
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Closed • ${portfolioPickLabel(count)} • settlement pending`,null,1);
+    if(target.note)target.note.after=count-1;
+  }else if(key==='ulta-won'){
+    metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Settled`;
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won','won',1);
+  }else if(key==='ulta-lost'){
+    const correct=rows.filter(row=>row.state==='done').length;
+    metrics=[[`${correct} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['$0','Payout']];
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Settled`;
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Lost',null,1);
+    if(target.note)target.note.after=count-1;
+  }else{
+    metrics=[[String(count),'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Refunded`;
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1);
+    if(target.note)target.note.after=count-1;
+  }
+  target.rows=rows; target.metrics=metrics;
+  const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
+  portfolioWriteCardMetrics(card,cardMetrics);
+  if(key==='ulta'||key==='ulta-live')portfolioWriteCardChips(card,rows);
+  portfolioFinishCard(card);
+}
+
+const _portfolioCountParams=new URLSearchParams(location.search);
+const _portfolioCountRaw=_portfolioCountParams.has('legCount')
+  ?_portfolioCountParams.get('legCount'):_portfolioCountParams.get('comboSize');
+const _portfolioLegCount=Number(_portfolioCountRaw);
+const _portfolioSpecimenRaw=_portfolioCountParams.get('specimen')||_portfolioCountParams.get('panel')||'';
+const _portfolioSpecimenNormalized=_portfolioSpecimenRaw.replace(/^panel:/,'');
+if(Number.isInteger(_portfolioLegCount)){
+  if(PORTFOLIO_SPORTS_COMBO_KEYS.includes(_portfolioSpecimenNormalized)&&_portfolioLegCount>=2&&_portfolioLegCount<=9){
+    applySportsComboSize(_portfolioSpecimenNormalized,_portfolioLegCount);
+  }else if(PORTFOLIO_MENTION_KEYS.includes(_portfolioSpecimenNormalized)&&_portfolioLegCount>=1&&_portfolioLegCount<=9){
+    applyMentionLegCount(_portfolioSpecimenNormalized,_portfolioLegCount);
+  }
+}
 
 /* QA deep-link: ?panel=<key> opens a panel on load */
 const _qaPanel=new URLSearchParams(location.search).get('panel');

@@ -61,14 +61,15 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Portfolio scenarios
 
-- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, and the correct scenario selector/card/detail pair.
+- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, grouped pressed-button scenario controls, and the correct card/detail pair. Sports captures include the visible Single/Combo/Operations row plus Moneyline, Spread/Puck line, Full-game total, Game props, and Player props; no scenario dropdown appears.
 - Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
-- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded.
-- Mentions: Scheduled, Live, Closed, and Resolved.
-- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided.
-- Culture binary Active and Resolved plus multi-outcome Active and Resolved; capture an active fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
+- Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded. Capture **Picks in entry** at the 2- and 9-pick Combo endpoints, confirm Single and Operations remain fixed at one without the control, and verify card/detail pick identity and count match.
+- Mentions: Scheduled, Live, Closed, and Resolved. Capture **Picks in entry** at the 1- and 9-pick endpoints in at least one nonterminal and one terminal lifecycle, with singular/plural copy and matching card/detail fixtures.
+- Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided. Supported shipping Active/terminal captures must include the live and settled graphs; labelled local lifecycle fallbacks remain separate baselines.
+- Culture binary Open and Resolved plus multi-outcome Open and Resolved; capture an open fixture with unknown timing omitted, a resolved fixture with its factual date, and factual Yes/No outcome rows distinct from entry-level Won/Lost settlement.
 - Contest one-entry and multiple-entry: Scheduled, Live, and Resolved.
 - Capture `portfolioViewport=desktop|responsive|mobile` at true 1200px, 768px, and 390px product widths. Desktop uses the card plus 480px sidepanel; Responsive proves native card/metric/control reflow while retaining that sidepanel and omitting phone-only sheet anatomy; Mobile uses the card plus bottom sheet.
+- Restore canonical `portfolioSportsPicks` and `portfolioMentionsPicks` links at their range endpoints, restore one legacy `comboSize` Sports link, and reject/normalize zero or out-of-range values without ever rendering a zero-pick Portfolio entry.
 
 ### Recent Winners — Phase 6
 
@@ -85,12 +86,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Collapsed and expanded mobile scoreboard treatments.
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
-- Mentions scheduled/live/closed/resolved header, embedded transcript audio, and listening/mentioned outcomes.
+- Mentions header visual moments Pre-call/Live/Post-call; full scheduled/live/closed/resolved outcome lifecycle; embedded live audio; and listening/mentioned outcomes.
+- Phase 3 Components lifecycle baselines at 768px and 390px remain blocked because header/outcome/slip controls are hidden in the frame and not mirrored in the outer toolbar; Earnings Portfolio state is URL-backed but its selector is likewise hidden. Do not establish lifecycle baselines from implicit defaults.
 - At 390px, capture NHL Live, Power play, Intermission, OT, Playoff 2OT, Shootout, Canceled, and No contest. Eligible states retain the Markets tab beside My entries; paused/closed states use their documented availability. Canceled and No contest with Multiple entries show only Void cards, returned stakes, and voided picks.
 - At 390px, capture an NHL `1+ point` entry through its initial frozen frame and one deterministic update. The value stays on a hockey scale, advances by one, and does not inherit the NBA `21 points` fixture. Pregame alternate lines show Puck line/goals terminology throughout.
 - At 390px, capture NBA Live, Low shot clock, Both in bonus, End 1st, End 3rd, Halftime, OT, 2OT, Final OT, and Final 2OT. Period-break and overtime screenshots use distinct, state-coherent scores and clocks; eligible live states retain Markets.
 - Capture the Chat section for one NFL, NHL, and NBA event at 390px. Each feed names only its own league or matchup context; NHL and NBA baselines reject NFL-only player, kickoff, spread, and total copy.
-- Capture the actual Mention detail flow—not the Phase 0 component documentation—at 390px for Scheduled/Placed, Live/Placed, Closed/Multiple, Resolved/Multiple, and Live/No entry. The order is outcomes, visible My entries when present, visible Chat, rules/context, then More mention markets. No-entry omits only My entries, and inactive desktop/mobile duplicates are absent from the accessibility tree.
+- Capture the actual Mention detail flow—not the Phase 0 component documentation—at 390px for Scheduled/Placed (showing an Upcoming entry), Live/Placed, Closed/Multiple, Resolved/Multiple, and Live/No entry. The order is outcomes, visible My entries when present, visible Chat, rules/context, then More mention markets. No-entry omits only My entries, and inactive desktop/mobile duplicates are absent from the accessibility tree.
 
 ## Diff policy
 

@@ -350,6 +350,20 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
   assert.match(docs.portfolio, /scenario workspace begins directly with its domain tabs and active controls/i);
   assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
+  assert.match(docs.portfolio, /visible labelled pressed-button groups, not native dropdowns/i);
+  assert.match(docs.portfolio, /\*\*Scenario family\*\* group first separates \*\*Single\*\*, \*\*Combo\*\*, and \*\*Operations\*\*/i);
+  assert.match(docs.portfolio, /\*\*Scenario family\*\*/i);
+  for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props"]) {
+    assert.match(docs.portfolio, new RegExp(market.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&"), "i"), `Portfolio handoff is missing the grouped Sports market: ${market}`);
+  }
+  assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*source of truth/i);
+  assert.match(docs.portfolio, /preserves the current lifecycle/i);
+  assert.match(docs.portfolio, /Picks in entry[\s\S]*Sports Combo exposes 2–9 picks[\s\S]*Mentions exposes 1–9 picks/i);
+  assert.match(docs.portfolio, /portfolioSportsPicks=2\|3\|4\|5\|6\|7\|8\|9/);
+  assert.match(docs.portfolio, /portfolioMentionsPicks=1\|2\|3\|4\|5\|6\|7\|8\|9/);
+  assert.match(docs.portfolio, /zero picks is never a valid state/i);
+  assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
+  assert.match(docs.routes, /portfolioSportsPicks=2\.\.9[\s\S]*portfolioMentionsPicks=1\.\.9/);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /actual 768px CSS width/i);
@@ -378,12 +392,12 @@ test("Portfolio handoff documents shipping Culture fixtures with general-market 
   assert.match(docs.portfolio, /shipping Portfolio (?:document|renderer)/i);
   assert.match(culture, /binary/i);
   assert.match(culture, /multi-outcome/i);
-  assert.match(culture, /active/i);
+  assert.match(culture, /open/i);
   assert.match(culture, /resolved/i);
   assert.match(culture, /Yes\/No/i);
   assert.match(culture, /official (?:result|outcome)|market-specific fact/i);
   assert.doesNotMatch(culture, /Mention-derived|Culture (?:entries|details)[^\n]*(?:use|show)[^\n]*(?:listening|mentioned|transcript|phrases?)/i);
   assert.match(docs.portfolio, /timing[^\n]{0,80}(?:unknown|no reliable)|no reliable (?:future )?event date|unknowable date/i);
   assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
-  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Active\/Resolved[^\n]+multi-outcome Active\/Resolved[^\n]+shipping fixtures/i);
+  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Open\/Resolved[^\n]+multi-outcome Open\/Resolved[^\n]+shipping fixtures/i);
 });

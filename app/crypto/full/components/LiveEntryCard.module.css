@@ -136,13 +136,12 @@
 }
 /* Live indicator dot — sits right before the time range on a live window. */
 .liveDot {
-  display: inline-block;
+  display: block;
   width: 6px;
   height: 6px;
-  margin-right: 6px;
+  flex: none;
   border-radius: 50%;
   background: var(--color-live-content);
-  vertical-align: middle;
 }
 /* Closed, waiting on the oracle: pulsing dot. */
 .dotSettling {
@@ -193,7 +192,6 @@
   mask-position: center;
 }
 .settlingTag {
-  margin-right: 6px; /* precedes the right-aligned time range */
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -202,6 +200,10 @@
 }
 .winLabel {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
   margin-left: auto; /* picks sit left; the time range right-aligns */
   text-align: right;
   white-space: nowrap;

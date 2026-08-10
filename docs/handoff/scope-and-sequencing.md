@@ -66,19 +66,23 @@ from the lobby.
   content. Earnings markets resolve to the company's investor relations, not Longshot.
 - Extend the shared slip and Portfolio with earnings outcomes and active/live/resolved
   states.
-- The earnings header lifecycle is `Scheduled → Live → Closed → Resolved`. Do not expose
-  `Suspended` as a call state; show feed or pricing interruptions as temporary unavailability
-  on the affected outcomes and slip instead.
-- Keep call-specific chat visible in the scheduled state beneath the market detail while the actionable slip owns the rail. At live and settled states, move that chat into the rail with submitted entries and replace the pre-live slip. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
+- The product lifecycle is `Scheduled → Live → Closed → Resolved`. The isolated header
+  specimen uses the three visual moments `Pre-call → Live → Post-call` because Closed and
+  Resolved share the same completed-header anatomy. Do not expose `Suspended` as a call state;
+  show feed or pricing interruptions as temporary unavailability on the affected outcomes and slip instead.
+- Keep call-specific chat visible in the scheduled state beneath the market detail while the actionable slip owns the rail. A submitted pre-call entry appears as Upcoming beneath that slip, with every locked Yes/No side intact and no call result yet. At live and settled states, move chat and submitted entries into the activity rail and replace the pre-live slip. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
 - Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
 - Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
   surfaces only now; earnings calls are its only inventory until Phase 11.
-- `3.a Components`: multi-term earnings-call card, detail header, embedded live transcript audio,
-  scheduled term outcome selector, live observation row, closed transcript-review row, resolved
+- `3.a Components`: multi-term earnings-call card, detail header, embedded live audio,
+  scheduled term outcome selector, live observation row, closed result-review row, resolved
   mentioned/not-mentioned fact row, multi-outcome pre-call chart, rules, related market, slip, and
   shipping Portfolio card/detail in scheduled, live, closed/settlement-pending, and resolved states.
   The live audio replaces the pre-call chart while the call is running; closed and resolved remove
   probability history entirely. Mobile Portfolio detail uses the shipping bottom sheet.
+- Phase 3 Components state controls are not yet fully shareable: header, outcome, and slip state
+  are desktop-local, and the URL-backed Earnings Portfolio selector is hidden in framed review.
+  Responsive/mobile lifecycle approval remains blocked until outer review controls are wired.
 - `3.b In context`: earnings discovery, detail, slip, and Portfolio slice.
 
 ### Phase 4 — NFL market launch • September 9, 2026
@@ -160,7 +164,7 @@ from the lobby.
 - Treat Culture timing as optional. Omit an unknown event date from discovery, detail, chat, Search, and active entries; retain a factual resolution date once the event is confirmed. Do not turn a proxy market deadline into a claimed event schedule.
 - Extend the shared slip and event-entry data with Novel/Culture outcomes without forking their renderers. A submitted Culture selection persists into **My entries** on the same detail page, and the Open/Resolved review lifecycle remains available in every cumulative phase at or after Phase 11.
 - Multi-outcome Culture markets say **Choose one or more.** and preserve each selected Yes/No side. Outcome rows resolve to factual `Resolved Yes` / `Resolved No`; only the enclosing entry settles as `Won` / `Lost`.
-- Add four shipping Portfolio fixtures—binary Active/Resolved and multi-outcome Active/Resolved—plus a settled Culture winner in the shared Recent Winners module.
+- Add four shipping Portfolio fixtures—binary Open/Resolved and multi-outcome Open/Resolved—plus a settled Culture winner in the shared Recent Winners module.
 - `11.a Components`: only the net-new binary and multi-outcome Novel/Culture collection cards. Outcome selectors, detail, related markets, slip, and Portfolio are unchanged Phase 3 foundations and are therefore demonstrated with culture fixtures in context rather than re-cataloged.
 - `11.b In context`: Novel/Culture discovery, detail, slip, and Portfolio slice.
 
@@ -203,7 +207,7 @@ from the lobby.
 ### Phase 16 — Final
 
 - Complete responsive, accessibility, keyboard, touch, reduced-motion, lifecycle, analytics, error, and regression validation.
-- Use the shareable Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. The intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
+- Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. This is a release requirement, not a claim of current completeness: Phase 3 lifecycle parity remains open until its applicable states are URL-backed and reachable outside the frame. The intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
 ## Shell and cumulative-phase rules
@@ -213,8 +217,8 @@ from the lobby.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
 - Footer destinations are capability-gated and named for what has launched: Crypto is baseline; Mentions appears at Phase 3 under that name and keeps it as later mention types arrive; NFL appears at Phase 4 and becomes Sports at Phase 8; Novel/Culture appears at Phase 11.
 - Customer-facing phases expose logged-in/logged-out controls whenever authentication changes the experience.
-- Demo-only controls are contextual: featured Contest variants live only in Demo Controls; NFL slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
-- Market-launch phases provide a Markets/Portfolio switch. Social does not use that market-surface switch.
+- Demo-only controls are contextual: featured Contest variants live only in Demo Controls; the current sports/league slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
+- Context phases 3, 4, 7, 8, 10, and 11 provide a Markets/Portfolio switch. Social does not use that market-surface switch.
 - Demo fixtures follow phase gates. Do not inject sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase.
 - Mobile product surfaces use 16px left/right margins. Tap targets are at least 44×44px.
 

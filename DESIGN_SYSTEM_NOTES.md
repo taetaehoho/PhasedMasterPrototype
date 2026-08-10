@@ -97,7 +97,7 @@ No decorative card shadows, third-party icon packages, inline SVG UI icons, or u
 
 ## Live call audio (2026-08-07)
 
-On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A price history of a call still in progress is the least useful thing on the page; the call itself is what settles the picks, so the audio takes that slot. It reverts to the chart in every other lifecycle state. A live transcript was built first and then deferred by request — the waveform is the whole widget for now.
+On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A price history of a call still in progress is the least useful thing on the page; the call itself is what settles the picks, so the audio takes that slot. Probability history appears only while Scheduled; Closed and Resolved omit the chart. A live text feed was explored and then deferred by request—the waveform is the whole widget for now.
 
 - The control is one Mute/Unmute button carrying the Icon Library `SpeakerHigh` / `SpeakerSlash` marks (`Fill=False`, nodes `1:1598` / `1:1639`), exported 2026-08-07 and recorded in `prototype-kit/ASSET_MANIFEST.md`. They are masked to `currentColor` so the mark follows the button through its hover state, rendered at 20×20 from a 32×32 source frame with `flex: none`.
 - The waveform is bars, not an icon: a status visualization of call audio, in the same category as the odds canvas. It is `--color-icon-primary` when unmuted and `--color-text-tertiary` when muted. **Not red** (decision 2026-08-07) — red stays gated to the live indicator itself, matching the contest-timeline precedent that a live-adjacent mark stays icon/primary.
@@ -133,7 +133,7 @@ Live outcome rows (2026-08-07):
 
 Live-panel revisions (2026-08-07):
 
-- The panel label is `Live transcript` with a stopwatch showing elapsed call time, using the Icon Library `Timer` (`Fill=False`, node `1:1885`). Figures are tabular so the seconds tick without shifting the label. It starts at 08:12 rather than zero — a demo should open on a call in progress, not one that just began.
+- The visible panel label is `Live`. Elapsed call time is plain text with tabular figures so the seconds tick without shifting adjacent content. It starts mid-call rather than at zero—a demo should open on a call in progress, not one that just began.
 - The live dot's ring expands and fades outward continuously instead of swelling and retracting. The old keyframes ran a box-shadow out and back, which reads as a blink; the ring is now a pseudo-element that scales from 1 to 3.2 while fading.
 - The waveform fills the width between the label and the button, clipping from the left the way a rolling meter does, with 72 generated bars so nothing repeats on a short cycle.
 - Percentages roll up into place when they change, keyed on the value so a change replays the animation. A number that changes silently on a live page is easy to miss.

@@ -1204,7 +1204,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "earn-vera-rubin", label: "Vera Rubin", chance: 71, yes: 1.39, no: 2.50, volume: "$5K" },
       { id: "earn-clickhouse", label: "ClickHouse / Click House", chance: 66, yes: 1.52, no: 2.86, volume: "$5K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Nebius Group N.V. representative, including the operator, during the next Nebius Group N.V. earnings call, including the Q&A.", "The official call video is the primary resolution source; an approved transcript is used if the video cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Nebius Group N.V. representative, including the operator, during the next Nebius Group N.V. earnings call, including the Q&A.", "The official call video is the primary resolution source; an approved written record is used if the video cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Nebius has scheduled its Q2 2026 earnings call for Aug 12 at 8:00 AM ET.",
     resolutionSource: "Nebius investor relations",
   },
@@ -1229,7 +1229,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "ddog-kubernetes", label: "Kubernetes", chance: 68, yes: 1.47, no: 3.13, volume: "$7K" },
       { id: "ddog-margin", label: "Gross margin", chance: 61, yes: 1.64, no: 2.56, volume: "$7K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Datadog representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved transcript is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Datadog representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved written record is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Datadog named observability and AI products on every call in the last four quarters.",
     resolutionSource: "Datadog investor relations",
   },
@@ -1253,7 +1253,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
       { id: "ceg-pjm", label: "PJM", chance: 66, yes: 1.52, no: 2.94, volume: "$6K" },
       { id: "ceg-capacity", label: "Capacity auction", chance: 58, yes: 1.72, no: 2.38, volume: "$5K" },
     ],
-    rules: ["Each term resolves Yes if it is said by a Constellation Energy representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved transcript is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
+    rules: ["Each term resolves Yes if it is said by a Constellation Energy representative, including the operator, during the Q2 2026 earnings call, including the Q&A.", "The official call audio is the primary resolution source; an approved written record is used if the audio cannot establish a result.", "The exact word or phrase, plus plural and possessive forms, qualifies. Other grammatical or tense variations do not."],
     context: "Data-center demand led the prepared remarks on the previous two calls.",
     resolutionSource: "Constellation Energy investor relations",
   },
@@ -8369,7 +8369,7 @@ function MentionLiveAudio() {
   const elapsed = useCallElapsed(true);
   return (
     <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live transcript</span></h2>
+      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live call</span></h2>
       <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
@@ -8500,7 +8500,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className="marketResolution marketResolution--pending">Reviewing transcript</span>
+        <span className="marketResolution marketResolution--pending">Reviewing results</span>
       </article>
     );
   }
@@ -8591,9 +8591,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showMarketChat = market.category !== "Mention";
   const showMarketActivity = market.category !== "Mention" && entries.length > 0;
   const outcomeHelper = isClosedMention
-    ? "Results are being verified against the final transcript."
+    ? "Results are being verified against the official call record."
     : isResolvedMention
-      ? "Confirmed against the final call transcript."
+      ? "Confirmed against the official call record."
       : isResolvedMarket
         ? "Final result confirmed against the declared resolution source."
       : market.category === "Mention"
@@ -9842,16 +9842,16 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   }
   if (market.lifecycle === "closed") {
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for transcript verification.` },
-      { handle: "linewatcher", when: "now", body: `${firstTerm} and ${secondTerm} are being checked against the final transcript.` },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Waiting for result verification.` },
+      { handle: "linewatcher", when: "now", body: `${firstTerm} and ${secondTerm} are being checked against the official call record.` },
       { handle: "bobcombos", when: "now", body: "A few phrases are still under review." },
       { handle: "combopapi", when: "now", body: "Entries remain active until the results are confirmed." },
     ];
   }
   if (market.lifecycle === "resolved") {
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call is complete. The final transcript is posted.` },
-      { handle: "linewatcher", when: "now", body: "Mention results have been confirmed against the transcript." },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call is complete. The official call record is posted.` },
+      { handle: "linewatcher", when: "now", body: "Mention results have been confirmed against the official call record." },
       { handle: "bobcombos", when: "now", body: "Entry results and payouts are now final." },
       { handle: "combopapi", when: "now", body: "The resolved page now reflects confirmed call facts." },
     ];
@@ -9860,7 +9860,7 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.` },
     { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.` },
     { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes." },
-    { handle: "combopapi", when: "1m", body: "Transcript is going to matter for the close calls." },
+    { handle: "combopapi", when: "1m", body: "The official call record will matter for the close calls." },
   ];
 }
 
@@ -11293,7 +11293,7 @@ const PORTFOLIO_VIEWPORT_OPTIONS: { key: PortfolioReviewViewport; label: string 
   { key: "mobile", label: "Mobile · 390px" },
 ];
 
-function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioReviewViewport; comboSize?: number; phase?: number }) {
+function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, legCount, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioReviewViewport; comboSize?: number; legCount?: number; phase?: number }) {
   const [height, setHeight] = useState(220);
   const frameRef = useRef<HTMLIFrameElement>(null);
   // The mobile catalogue is itself rendered in an iframe. Its URL is already
@@ -11324,7 +11324,7 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
       ref={frameRef}
       className={frameViewport ? `portfolioSpecimenFrame portfolioSpecimenFrame--${frameViewport}` : "portfolioSpecimenFrame"}
       style={{ height }}
-      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}`}
+      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}${legCount ? `&legCount=${legCount}` : ""}`}
       title={label}
     />
   );
@@ -11346,6 +11346,25 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     url.searchParams.set(param, next.key);
+    window.history.replaceState({}, "", url.toString());
+  };
+  return [state, select] as const;
+}
+
+function usePortfolioPickCountUrlState<T extends { key: string }>(param: string, states: T[], defaultKey: string, legacyParam?: string) {
+  const [state, setState] = useState(() => {
+    const fallback = states.find((item) => item.key === defaultKey) ?? states[0];
+    if (typeof window === "undefined") return fallback;
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get(param) ?? (legacyParam ? params.get(legacyParam) : null);
+    return states.find((item) => item.key === requested) ?? fallback;
+  });
+  const select = (next: T) => {
+    setState(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(param, next.key);
+    if (legacyParam) url.searchParams.delete(legacyParam);
     window.history.replaceState({}, "", url.toString());
   };
   return [state, select] as const;
@@ -11501,8 +11520,8 @@ function entriesMentionLegNumber(value: string) {
 }
 
 const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
-  { key: "upcoming", label: "Upcoming · call not started", controlLabel: "Upcoming", note: "The entry was submitted before the call. Picks are locked and no transcript results exist yet." },
-  { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the transcript supplies evidence." },
+  { key: "upcoming", label: "Upcoming · call not started", controlLabel: "Upcoming", note: "The entry was submitted before the call. Picks are locked and no call results exist yet." },
+  { key: "live", label: "Live · listening", controlLabel: "Live", note: "The call is underway. Phrase legs remain In play until the call supplies evidence." },
   { key: "pending", label: "Closed · results pending", controlLabel: "Pending", note: "The call ended. Clear phrase facts remain visible; one ambiguous phrase is Under review, so the entry stays Pending." },
   { key: "won", label: "Won · prediction matched", controlLabel: "Won", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one Yes/No prediction differs from the phrase's factual result." },
@@ -11564,7 +11583,7 @@ function EntriesScenarioToggle({ id, label, options, value, onChange }: { id: st
   return <div className="entriesScenarioControl entriesScenarioToggleControl">
     <span id={labelId}>{label}</span>
     <div className="entriesScenarioToggle" role="group" aria-labelledby={labelId} aria-describedby={noteId} data-option-count={options.length}>
-      {options.map((item) => <button key={item.key} type="button" aria-label={item.label} aria-pressed={value.key === item.key} title={item.label} onClick={() => onChange(item)}>{item.controlLabel ?? item.label}</button>)}
+      {options.map((item) => <button key={item.key} type="button" aria-label={item.label} aria-pressed={value.key === item.key} onClick={() => onChange(item)}>{item.controlLabel ?? item.label}</button>)}
     </div>
     <small id={noteId}>{value.note}</small>
   </div>;
@@ -12340,8 +12359,16 @@ const SECTION_LAUNCH_PHASE: Record<"mentions" | "more", number> = { mentions: 3,
 const MARKET_HEADER_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   // An earnings call itself is never "suspended". Feed or pricing problems are
   // operational availability states and stay documented on outcomes and slips.
-  mentions: ["scheduled", "live", "closed", "resolved"],
+  // Closed and resolved have the same detail-header anatomy. Keep the component
+  // review focused on the three visual moments while the in-context lifecycle
+  // and outcome-row demos retain the distinct settlement-pending state.
+  mentions: ["scheduled", "live", "resolved"],
   more: ["scheduled", "live", "suspended", "closed", "resolved"],
+};
+const MARKET_HEADER_LIFECYCLE_LABELS: Partial<Record<MarketLifecycle, string>> = {
+  scheduled: "Pre-call",
+  live: "Live",
+  resolved: "Post-call",
 };
 const MARKET_OUTCOME_LIFECYCLES: Record<"mentions" | "more", readonly MarketLifecycle[]> = {
   mentions: ["scheduled", "live", "closed", "resolved"],
@@ -12364,7 +12391,7 @@ function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }
   const [state, setState] = useState<MarketLifecycle>("scheduled");
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
   return <div className="phaseActualComponent phaseActualComponent--market-main">
-    <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{section === "mentions" ? MARKET_HEADER_LIFECYCLE_LABELS[item] ?? item : item}</button>)}</div>
     <MarketDetailHeader market={market} demoPhase={SECTION_LAUNCH_PHASE[section]} />
   </div>;
 }
@@ -12568,80 +12595,111 @@ type PortfolioAuditOption = {
   specimen: string;
   label: string;
   note: string;
-  comboSize?: number;
+  groupKey?: string;
+  groupLabel?: string;
+  choiceLabel?: string;
   auditKind?: "crypto" | "culture";
   lifecycle?: "active" | "settling" | "won" | "lost" | "voided";
   composition?: "single-window" | "multi-window";
 };
 
 const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
-  { key: "nfl-single-pregame", specimen: "phi-ml-pre", label: "NFL single · Pregame", note: "Card shows the scheduled matchup and potential payout; detail carries the full pick definition and pregame timing." },
-  { key: "nfl-single-live", specimen: "chiefs-winner-single", label: "NFL single · Live", note: "Card adds live score/status. Detail adds the box score and only the progress treatment that is meaningful for the market." },
-  { key: "nfl-single-won", specimen: "chiefs-winner-resolved", label: "NFL single · Won", note: "Resolved card leads with the return; detail explains the official result and settlement." },
-  { key: "nfl-single-lost", specimen: "ravens-winner-lost", label: "NFL single · Lost", note: "The card names the settled loss without implying a refund; detail anchors the result to the official final score." },
-  { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL single · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
-  { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL single · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
-  { key: "nfl-delayed", specimen: "phi-ml-delayed", label: "NFL · Delayed", note: "The entry remains active while the new or pending start time is communicated." },
-  { key: "nfl-suspended", specimen: "phi-ml-suspended", label: "NFL · Game suspended", note: "Preserve score, quarter, and clock. Existing entries remain active while new picks are unavailable." },
-  { key: "nfl-rescheduled", specimen: "phi-ml-rescheduled", label: "NFL · Rescheduled", note: "Show the new date and whether the original pick carries over." },
-  { key: "nfl-postponed", specimen: "phi-ml-postponed", label: "NFL · Postponed", note: "Keep the entry active until an official schedule or settlement decision is available." },
-  { key: "nfl-settlement", specimen: "phi-ml-settlement-pending", label: "NFL · Final, settlement pending", note: "The scoreboard is final, but Portfolio stays active until the result is certified." },
-  { key: "nfl-correction", specimen: "phi-stat-correction", label: "NFL · Stat corrected", note: "Show the recalculated return and explain which official correction affected the entry." },
-  { key: "nfl-no-contest", specimen: "phi-ml-no-contest", label: "NFL · No contest", note: "Affected picks void and the stake returns." },
-  { key: "nfl-forfeit", specimen: "phi-ml-forfeit", label: "NFL · Forfeit", note: "Settle from explicit market rules rather than treating every market like a normal final." },
-  { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL · Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
-  { key: "nba-single", specimen: "nba-total-single", label: "NBA single · Total", note: "Uses the shared entry contract with basketball scoring and period context." },
-  { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL single · Puck line", note: "Uses the shared entry contract with hockey-specific score and status context." },
-  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live · 2 picks", note: "The card summarizes one combined entry; detail preserves every leg and its individual live state.", comboSize: 2 },
-  { key: "nfl-combo-nine", specimen: "sgp-kc-buf", label: "NFL combo · Live · 9 picks", note: "Dense combos keep the card concise and make the complete, scrollable leg list available in detail.", comboSize: 9 },
-  { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", note: "All legs resolve together and the combined return remains the primary result." },
-  { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
-  { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
-  { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
+  { key: "nfl-single-pregame", specimen: "phi-ml-pre", label: "NFL moneyline · Pregame", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Pregame", note: "Card shows the scheduled matchup and potential payout; detail carries the full pick definition and pregame timing." },
+  { key: "nfl-single-live", specimen: "chiefs-winner-single", label: "NFL moneyline · Live", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Live", note: "Card adds live score/status. Detail adds the box score and only the progress treatment that is meaningful for the market." },
+  { key: "nfl-single-won", specimen: "chiefs-winner-resolved", label: "NFL moneyline · Won", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Won", note: "Resolved card leads with the return; detail explains the official result and settlement." },
+  { key: "nfl-single-lost", specimen: "ravens-winner-lost", label: "NFL moneyline · Lost", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Lost", note: "The card names the settled loss without implying a refund; detail anchors the result to the official final score." },
+
+  { key: "nfl-spread-pregame", specimen: "sf-spread-pre", label: "NFL spread · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Pregame", note: "The scheduled card carries the selected line and matchup time without implying live progress." },
+  { key: "nfl-spread-live", specimen: "kc-spread-single", label: "NFL spread · Live", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Live", note: "A live spread keeps the official score and selected line together without showing a premature result rail." },
+  { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL spread · Push", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
+  { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL puck line · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NHL · Pregame", note: "Uses the shared entry contract with hockey-specific puck-line, score, and status context." },
+
+  { key: "nfl-total-pregame", specimen: "sf-total-under", label: "NFL total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Pregame", note: "The scheduled total keeps its Over/Under side, line, matchup, and potential payout visible." },
+  { key: "nfl-total-live", specimen: "kc-total-single", label: "NFL total · Live", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Live", note: "A live total may show numeric score progress while the final Over/Under result remains unsettled." },
+  { key: "nfl-total-won", specimen: "min-total-won", label: "NFL total · Won", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Won", note: "The settled total pairs the official final score with the winning Over selection and return." },
+  { key: "nba-single", specimen: "nba-total-single", label: "NBA total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NBA · Pregame", note: "Uses the shared entry contract with basketball scoring and period context." },
+
+  { key: "nfl-game-prop-pregame", specimen: "first-half-total-pre", label: "NFL game prop · Pregame", groupKey: "game-prop", groupLabel: "Game props", choiceLabel: "First-half total · Pregame", note: "An event-level prop stays distinct from the full-game total and settles from first-half scoring evidence." },
+
+  { key: "nfl-prop-pregame", specimen: "phi-atd-pre", label: "NFL player prop · Pregame", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Pregame", note: "A scheduled anytime-touchdown selection shows the player, matchup, and potential payout without a progress treatment." },
+  { key: "nfl-prop-live-atd", specimen: "kelce-atd-single", label: "NFL player prop · Live touchdown", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Live", note: "The touchdown prop stays live until the player scores or the market can no longer win." },
+  { key: "nfl-prop-live-passing", specimen: "mahomes-passing-single", label: "NFL player prop · Live passing yards", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Passing yards · Live", note: "A countable passing-yards prop can show current progress toward the selected threshold." },
+  { key: "nfl-prop-live-under", specimen: "cook-rush-under", label: "NFL player prop · Live rushing under", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Rushing yards · Under", note: "An Under is a ceiling, not a target; it stays active only while the final result can still change." },
+  { key: "nfl-prop-lost", specimen: "kelce-rec-under", label: "NFL player prop · Lost", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Lost", note: "A live Under that has already crossed its line settles as lost instead of continuing to look in play." },
+  { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL player prop · Void", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
+
+  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live", note: "The card summarizes one combined entry; detail preserves every pick and its individual live state, including dense 9-pick examples." },
+  { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Won", note: "All legs resolve together and the combined return remains the primary result." },
+  { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
+  { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
+  { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
+
+  { key: "nfl-delayed", specimen: "phi-ml-delayed", label: "NFL operation · Delayed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Delayed", note: "The entry remains active while the new or pending start time is communicated." },
+  { key: "nfl-suspended", specimen: "phi-ml-suspended", label: "NFL operation · Game suspended", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Game suspended", note: "Preserve score, quarter, and clock. Existing entries remain active while new picks are unavailable." },
+  { key: "nfl-rescheduled", specimen: "phi-ml-rescheduled", label: "NFL operation · Rescheduled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Rescheduled", note: "Show the new date and whether the original pick carries over." },
+  { key: "nfl-postponed", specimen: "phi-ml-postponed", label: "NFL operation · Postponed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Postponed", note: "Keep the entry active until an official schedule or settlement decision is available." },
+  { key: "nfl-settlement", specimen: "phi-ml-settlement-pending", label: "NFL operation · Settlement pending", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Settlement pending", note: "The scoreboard is final, but Portfolio stays active until the result is certified." },
+  { key: "nfl-correction", specimen: "phi-stat-correction", label: "NFL operation · Stat corrected", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Stat corrected", note: "Show the recalculated return and explain which official correction affected the entry." },
+  { key: "nfl-no-contest", specimen: "phi-ml-no-contest", label: "NFL operation · No contest", groupKey: "operations", groupLabel: "Operations", choiceLabel: "No contest", note: "Affected picks void and the stake returns." },
+  { key: "nfl-forfeit", specimen: "phi-ml-forfeit", label: "NFL operation · Forfeit", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Forfeit", note: "Settle from explicit market rules rather than treating every market like a normal final." },
+  { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL operation · Canceled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
 ];
 
 const PORTFOLIO_AUDIT_MENTIONS: PortfolioAuditOption[] = [
-  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
-  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
-  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
-  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
-  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
-  { key: "mentions-partial-void", specimen: "ulta-partial-void", label: "Mentions · One selection voided", note: "Void only the prediction that cannot be certified; keep the other phrase results and recalculate the multiplier and payout." },
-  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Full entry void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
+  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
+  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
+  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Closed / pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
+  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
+  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
+  { key: "mentions-partial-void", specimen: "ulta-partial-void", label: "Mentions · One selection voided", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "One selection voided", note: "Void only the prediction that cannot be certified; keep the other phrase results and recalculate the multiplier and payout." },
+  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Full entry void", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Full entry void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
 ];
 
 const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
-  { key: "contest-scheduled-one", specimen: "roster-nfl-sched-1", label: "Contest · Scheduled · 1 entry", note: "Card shows lock time, amount, and prize context; detail shows the submitted roster." },
-  { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
-  { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
-  { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", note: "Detail preserves the selected entry and makes switching among entries explicit." },
-  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", note: "Card leads with final placement or prize; detail shows the final roster result." },
-  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
+  { key: "contest-scheduled-one", specimen: "roster-nfl-sched-1", label: "Contest · Scheduled · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Scheduled", note: "Card shows lock time, amount, and prize context; detail shows the submitted roster." },
+  { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Live", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
+  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Resolved", note: "Card leads with final placement or prize; detail shows the final roster result." },
+  { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Scheduled", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
+  { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Live", note: "Detail preserves the selected entry and makes switching among entries explicit." },
+  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Resolved", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
 ];
 
+const CRYPTO_SHIPPING_SPECIMENS: Partial<Record<`${"single-window" | "multi-window"}-${"active" | "settling" | "won" | "lost" | "voided"}`, string>> = {
+  "single-window-active": "btc",
+  "single-window-won": "won",
+  "single-window-lost": "lost",
+  "multi-window-active": "multi-parlay",
+  "multi-window-won": "multi-parlay-won",
+};
 const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi-window"] as const).flatMap((composition) =>
-  (["active", "settling", "won", "lost", "voided"] as const).map((lifecycle) => ({
-    key: `crypto-${composition}-${lifecycle}`,
-    specimen: `crypto-${composition}-${lifecycle}`,
-    label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
-    note: lifecycle === "active"
-      ? "Preserve each asset direction and timed-window boundary while the position is active."
-      : lifecycle === "settling"
-        ? "Freeze submitted directions while the reference prices are verified; do not imply a win or loss yet."
-        : lifecycle === "voided"
-          ? "Name the unavailable price window and return the affected stake without styling the entry as lost."
-          : `Show the official closing-price outcome for every ${composition === "single-window" ? "asset" : "window"} and the final ${lifecycle} result.`,
-    auditKind: "crypto" as const,
-    lifecycle,
-    composition,
-  })),
+  (["active", "settling", "won", "lost", "voided"] as const).map((lifecycle) => {
+    const shippingSpecimen = CRYPTO_SHIPPING_SPECIMENS[`${composition}-${lifecycle}`];
+    return {
+      key: `crypto-${composition}-${lifecycle}`,
+      specimen: shippingSpecimen ?? `crypto-${composition}-${lifecycle}`,
+      label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
+      groupKey: composition,
+      groupLabel: composition === "single-window" ? "Single window" : "Multiple windows",
+      choiceLabel: `${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
+      note: lifecycle === "active"
+        ? "Preserve each asset direction and timed-window boundary while the position is active."
+        : lifecycle === "settling"
+          ? "Freeze submitted directions while the reference prices are verified; do not imply a win or loss yet."
+          : lifecycle === "voided"
+            ? "Name the unavailable price window and return the affected stake without styling the entry as lost."
+            : `Show the official closing-price outcome for every ${composition === "single-window" ? "asset" : "window"} and the final ${lifecycle} result.`,
+      auditKind: shippingSpecimen ? undefined : "crypto" as const,
+      lifecycle,
+      composition,
+    };
+  }),
 );
 
 const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
-  { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Active", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
-  { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
-  { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Active", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
-  { key: "culture-awards-resolved", specimen: "culture-awards-won", label: "Culture · Multi-outcome · Resolved", note: "Every selected side is paired with its official award result in the shipping panel." },
+  { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Open", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Open", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
+  { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
+  { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Open", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Open", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
+  { key: "culture-awards-resolved", specimen: "culture-awards-won", label: "Culture · Multi-outcome · Resolved", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Resolved", note: "Every selected side is paired with its official award result in the shipping panel." },
 ];
 
 const PORTFOLIO_SCENARIO_AUDIT = [
@@ -12654,21 +12712,89 @@ const PORTFOLIO_SCENARIO_AUDIT = [
   { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", responsive: "Reflowed card → sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
 ] as const;
 
-function PortfolioAuditSelect({ label, options, value, onChange }: { label: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void }) {
-  return <label className="portfolioAuditSelect"><span>{label}</span><select value={value.key} onChange={(event) => onChange(options.find((item) => item.key === event.target.value) ?? options[0])}>{options.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}</select><small>{value.note}</small></label>;
+type PortfolioPickCountOption = { key: string; label: string };
+const PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = COMBO_SIZE_OPTIONS;
+const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = Array.from(
+  { length: 9 },
+  (_, index) => ({ key: String(index + 1), label: String(index + 1) }),
+);
+
+function PortfolioAuditButtonGroup({ label, options, value, onChange, descriptionId }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void; descriptionId?: string }) {
+  return <fieldset className="portfolioAuditPicker__group" aria-describedby={descriptionId}><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
 }
 
-function PortfolioAuditPair({ option, viewport, phase }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number }) {
+function PortfolioPickCountControl({ domain, options, value, onChange }: { domain: string; options: PortfolioPickCountOption[]; value: PortfolioPickCountOption; onChange: (next: PortfolioPickCountOption) => void }) {
+  const count = Number(value.key);
+  return <fieldset className="portfolioAuditPicker__group portfolioAuditPicker__count">
+    <legend>Picks in entry</legend>
+    <div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value.key} onClick={() => onChange(item)}>{item.label}</button>)}</div>
+    <output className="srOnly" aria-live="polite">{count}-pick {domain} entry shown</output>
+  </fieldset>;
+}
+
+function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value, onChange, pickCount, pickCountOptions, onPickCountChange }: { label: string; groupLegend: string; choiceLegend: string; options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void; pickCount?: PortfolioPickCountOption; pickCountOptions?: PortfolioPickCountOption[]; onPickCountChange?: (next: PortfolioPickCountOption) => void }) {
+  const noteId = `portfolio-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-note`;
+  const groups = options.reduce<{ key: string; label: string; options: PortfolioAuditOption[] }[]>((result, option) => {
+    const key = option.groupKey ?? "all";
+    const existing = result.find((group) => group.key === key);
+    if (existing) existing.options.push(option);
+    else result.push({ key, label: option.groupLabel ?? label, options: [option] });
+    return result;
+  }, []);
+  const activeGroup = groups.find((group) => group.key === (value.groupKey ?? "all")) ?? groups[0];
+  return <div className="portfolioAuditPicker" role="group" aria-label={label}>
+    <span className="portfolioAuditPicker__label">{label}</span>
+    {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
+    {pickCount && pickCountOptions && onPickCountChange ? <PortfolioPickCountControl domain={label.replace(" scenario", "")} options={pickCountOptions} value={pickCount} onChange={onPickCountChange} /> : null}
+    <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId={noteId} />
+    <p className="portfolioAuditPicker__note" id={noteId}>{value.note}</p>
+  </div>;
+}
+
+function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPickCountChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void; pickCount: PortfolioPickCountOption; onPickCountChange: (next: PortfolioPickCountOption) => void }) {
+  const entryTypeFor = (option: PortfolioAuditOption) => option.groupKey === "combo" ? "combo" : option.groupKey === "operations" ? "operations" : "single";
+  const scenarioStageFor = (option: PortfolioAuditOption) => {
+    const text = `${option.choiceLabel ?? ""} ${option.label}`.toLowerCase();
+    return ["pregame", "live", "won", "lost", "push", "void", "pending", "resolved"].find((stage) => text.includes(stage)) ?? null;
+  };
+  const currentStage = scenarioStageFor(value);
+  const preferredOption = (candidates: PortfolioAuditOption[]) => candidates.find((option) => currentStage && scenarioStageFor(option) === currentStage) ?? candidates[0];
+  const entryTypes = [
+    { key: "single", label: "Single" },
+    { key: "combo", label: "Combo" },
+    { key: "operations", label: "Operations" },
+  ];
+  const entryType = entryTypeFor(value);
+  const singleGroups = options.filter((option) => entryTypeFor(option) === "single").reduce<{ key: string; label: string; options: PortfolioAuditOption[] }[]>((result, option) => {
+    const key = option.groupKey ?? "single";
+    const existing = result.find((group) => group.key === key);
+    if (existing) existing.options.push(option);
+    else result.push({ key, label: option.groupLabel ?? option.label, options: [option] });
+    return result;
+  }, []);
+  const activeSingleGroup = singleGroups.find((group) => group.key === value.groupKey) ?? singleGroups[0];
+  const activeOptions = entryType === "single" ? activeSingleGroup.options : options.filter((option) => entryTypeFor(option) === entryType);
+  return <div className="portfolioAuditPicker portfolioAuditPicker--sports" role="group" aria-label="Sports scenario">
+    <span className="portfolioAuditPicker__label">Sports scenario</span>
+    <PortfolioAuditButtonGroup label="Scenario family" options={entryTypes.map((item) => { const candidates = options.filter((option) => entryTypeFor(option) === item.key); return { ...item, option: preferredOption(candidates) }; })} value={entryType} onChange={onChange} />
+    {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: preferredOption(group.options) }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
+    {entryType === "combo" ? <PortfolioPickCountControl domain="Sports combo" options={PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}
+    <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId="portfolio-sports-scenario-note" />
+    <p className="portfolioAuditPicker__note" id="portfolio-sports-scenario-note">{value.note}</p>
+  </div>;
+}
+
+function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number; legCount?: number }) {
   const mobile = viewport === "mobile";
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Scan and compare</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} comboSize={option.comboSize} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
+    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} legCount={legCount} /></div></article>
   </div>;
 }
 
@@ -12702,31 +12828,38 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [domain, setDomain] = useSpecimenUrlState("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("portfolioViewport", PORTFOLIO_VIEWPORT_OPTIONS);
   const [sports, setSports] = useSpecimenUrlState("portfolioSports", PORTFOLIO_AUDIT_SPORTS);
+  const [sportsPickCount, setSportsPickCount] = usePortfolioPickCountUrlState("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize");
   const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", PORTFOLIO_AUDIT_MENTIONS);
+  const [mentionsPickCount, setMentionsPickCount] = usePortfolioPickCountUrlState("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8");
   const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", PORTFOLIO_AUDIT_CRYPTO);
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
   const activeDomain = {
-    sports: { label: "Sports scenario", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
-    mentions: { label: "Mentions scenario", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
-    crypto: { label: "Crypto scenario", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
-    culture: { label: "Culture scenario", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
-    contests: { label: "Contest scenario", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+    sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
+    mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
+    crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
+    culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
+    contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
   }[domain.key];
+  const activeLegCount = domain.key === "mentions"
+    ? Number(mentionsPickCount.key)
+    : domain.key === "sports" && sports.groupKey === "combo"
+      ? Number(sportsPickCount.key)
+      : undefined;
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
-    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-behavior">Behavior</a><a href="#portfolio-coverage">Coverage</a></nav>
+    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
-        <div className="scenarioDomainIntro"><strong>{domain.label} Portfolio</strong><p>{domain.note}</p></div>
-        <PortfolioAuditSelect label={activeDomain.label} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />
-        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} />
+        {domain.key === "sports"
+          ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
+          : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}
+        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} />
       </div>
     </section>
-    <section className="slipScenarioSection" id="portfolio-behavior"><div className="slipScenarioSection__head"><span>01</span><div><h2>Responsive behavior contract</h2><p>Layout changes by viewport; information hierarchy, state, and settlement meaning do not.</p></div></div><div className="portfolioBehaviorGrid"><article><strong>Desktop</strong><p>The 1200px product viewport keeps concise cards and a 480px right sidepanel. Detail preserves page context, traps focus, closes with Escape or the close action, and returns focus to the originating card.</p></article><article><strong>Responsive · 768px</strong><p>The real 768px product viewport exercises card, metric, and control reflow while detail remains a 480px right sidepanel. It does not add the phone-only handle, safe-area sheet, or hidden neighbour controls.</p></article><article><strong>Mobile · 390px</strong><p>Cards stack at full width. Detail opens a bottom sheet with a drag handle, safe-area padding, contained scrolling, and no desktop previous/next controls.</p></article><article><strong>Parity</strong><p>Card and detail use the same entry source. Missing data removes its row and divider; it never leaves an empty slot. Multi-entry selection and current state survive the viewport change.</p></article></div></section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipAuditSummary slipAuditSummary--five"><div><strong>{PORTFOLIO_AUDIT_SPORTS.length}</strong><span>sports</span></div><div><strong>{PORTFOLIO_AUDIT_MENTIONS.length}</strong><span>Mentions</span></div><div><strong>{PORTFOLIO_AUDIT_CRYPTO.length}</strong><span>Crypto</span></div><div><strong>{PORTFOLIO_AUDIT_CULTURE.length}</strong><span>Culture</span></div><div><strong>{PORTFOLIO_AUDIT_CONTESTS.length}</strong><span>contests</span></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
@@ -13824,7 +13957,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone and count-threshold Mention cards arrive with the wider taxonomy in Phase 11.")}
     {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
-    {actualCard("Embedded live transcript audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
+    {actualCard("Embedded live audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
     {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line history and term legend for one earnings call.")}
     {actualCard("Earnings outcome row", <PhaseMarketContractRowSpecimen section="mentions" />, "The selectable Yes and No outcome row for a word or phrase on the call.")}
     {actualCard("Rules panel", <PhaseMarketInfoSpecimen section="mentions" />, "The exact-match resolution rules and company investor-relations source used on an earnings market.")}
