@@ -212,7 +212,6 @@ export default function BetSlip({
               reviewActionLabel || "Submit entry"
             )}
           </button>
-          <p className={styles.caption}>Profit paid out as withdrawable USDC</p>
         </div>
       </div>
     </aside>

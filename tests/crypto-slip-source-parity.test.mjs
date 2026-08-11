@@ -35,7 +35,7 @@ test("the Crypto slip review renders the shipping desktop rail and mobile shell"
   }
 
   assert.match(parlaySheet, /No predictions yet\. Pick a direction on the chart\./);
-  assert.match(betSlip, /Profit paid out as withdrawable USDC/);
+  assert.doesNotMatch(betSlip, /Profit paid out as withdrawable USDC/);
   assert.match(mobileSlipBar, /hasLegs \? "Windows" : "Add a selection"/);
   assert.match(mobileSlipBar, /pays ~\{money\(payout\)\}/);
   assert.match(windowSummaryCss, /@media \(max-width: 420px\)/);
