@@ -5376,6 +5376,13 @@ h1, h2, h3, p { margin: 0; }
 }
 .slipScenarioSection__head h2 { margin: 0; font-family: var(--font-brand); font-size: 28px; line-height: 34px; }
 .slipScenarioSection__head p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.slipSupportWorkspace { min-width: 0; display: grid; gap: 24px; }
+.slipSupportWorkspace > .scenarioDomainTabs { margin: 0; }
+.slipSupportPanel { min-width: 0; display: grid; gap: 24px; scroll-margin-top: 76px; }
+.slipSupportPanel[hidden] { display: none; }
+.slipSupportPanel > header { max-width: 760px; }
+.slipSupportPanel > header h3 { margin: 0; font-family: var(--font-brand); font-size: 22px; line-height: 28px; }
+.slipSupportPanel > header p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .slipScenarioTableWrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipScenarioTable { width: 100%; min-width: 980px; border-collapse: collapse; text-align: left; }
 .slipScenarioTable th,

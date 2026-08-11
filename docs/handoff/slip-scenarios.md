@@ -2,7 +2,7 @@
 
 This is the canonical product contract for Longshot slips across Sports, Mentions, Culture, and Crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs before the supporting composition, recovery, eligibility, funding, accessibility, and messaging demonstrations. **Domain** and the domain-specific composition control share the first row: **Leg count** for Sports, Mentions, and Culture; **Timed windows** for Crypto. **Scenario state** then wraps into a balanced grid above the desktop/mobile specimens. It does not render those domains as four separate documentation sections. The interactive coverage matrix closes the page as the final reference section. Selecting a row expands examples for each applicable domain and omits domains marked `N/A`.
+The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs; it does not render those domains as four separate documentation sections. A second tabbed **Slip states** workspace consolidates composition conflicts, connection/submission recovery, and eligibility checks because each preserves and repairs the same configured slip. Funding and messaging remain separate because they carry substantially broader policy and copy inventories. The interactive coverage matrix closes the page as the final reference section.
 
 Every rendered slip on this page is a shipping component. Sports uses `Slip`; Mentions and Culture use `MarketSlip`; Crypto uses `BetSlip`, `MobileSlipBar`, and `ParlaySheet`. Documentation controls may configure those components, and shared recovery or eligibility content may enter through their supported notice/action inputs, but the documentation must never recreate the header, selections, multiplier, stake controls, bonus row, submit action, receipt, launcher, or sheet as a lookalike card.
 
@@ -34,14 +34,12 @@ The visible section order is fixed so demos and controls remain ahead of referen
 | Number | Anchor | Section |
 | --- | --- | --- |
 | 01 | `#slip-scenarios` | Tabbed Sports, Mentions, Culture, and Crypto slip specimens |
-| 02 | `#slip-composition` | Cross-market conflicts |
-| 03 | `#slip-recovery` | Connection and submission recovery |
-| 04 | `#slip-eligibility` | Account, stake, and eligibility gates |
-| 05 | `#slip-funding` | Wallet funding and bonus credits |
-| 06 | `#slip-messaging` | Warnings and domain language |
-| 07 | `#slip-coverage` | Coverage matrix |
+| 02 | `#slip-states` | Tabbed conflicts, recovery, and eligibility states |
+| 03 | `#slip-funding` | Wallet funding and bonus credits |
+| 04 | `#slip-messaging` | Warnings and domain language |
+| 05 | `#slip-coverage` | Coverage matrix |
 
-The navigation follows this same order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
+The **Slip states** tabs retain `#slip-composition`, `#slip-recovery`, and `#slip-eligibility` as direct panel anchors for existing links. Opening one of those hashes selects its matching tab; selecting a tab updates the hash without navigating away from the workspace. The navigation follows the consolidated section order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
 
 Funding rows reuse one interactive wallet specimen across Sports, Mentions, Culture, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
 
@@ -245,7 +243,8 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.
-- Sections remain ordered 01 through 07, and the coverage matrix is the final section immediately before the footer.
+- Sections remain ordered 01 through 05, and the coverage matrix is the final section immediately before the footer.
+- Conflicts, recovery, and eligibility remain independently reviewable inside the shared **Slip states** section rather than appearing as three separate numbered sections.
 - Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above; every Ready specimen starts with one selection.
 - Picks from incompatible verticals use the real slip conflict state and cannot submit until one is removed.
 - Every represented event, call, or timed window has a visible group header.

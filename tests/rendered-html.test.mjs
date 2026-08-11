@@ -2676,12 +2676,10 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedSlipScenarioDocumentation",
       sections: [
         ["slip-scenarios", null],
-        ["slip-composition", "02"],
-        ["slip-recovery", "03"],
-        ["slip-eligibility", "04"],
-        ["slip-funding", "05"],
-        ["slip-messaging", "06"],
-        ["slip-coverage", "07"],
+        ["slip-states", "02"],
+        ["slip-funding", "03"],
+        ["slip-messaging", "04"],
+        ["slip-coverage", "05"],
       ],
     },
     {
@@ -2698,7 +2696,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const documentation = sliceTopLevelFunction(page, contract.functionName);
     const nav = documentation.match(/<nav className="slipScenarioNav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
     const navTargets = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-    const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)"><div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
+    const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)">\s*<div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
       .map((match) => [match[1], match[2]]);
     const expectedSections = contract.sections;
     const coverageId = expectedSections.at(-1)[0];
