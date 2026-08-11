@@ -3916,8 +3916,8 @@ h1, h2, h3, p { margin: 0; }
 .backButton:hover .backButton__arrow,
 .backButton:focus-visible .backButton__arrow { transform: translateX(-3px); }
 /* The event page opens on a back link, not a section heading, so it needs less
-   run-up than a lobby: the page's 24px top padding plus a 36px breadcrumb plus
-   its 20px margin put 80px between the nav and the scoreboard. */
+   run-up than a lobby. Desktop uses the shared 24px content rhythm beneath the
+   breadcrumb; responsive layouts retain the tighter existing gap. */
 .matchupDetailPage { display: block; margin-top: -8px; }
 /* The event slip sizes to its picks. The 500px floor gives the lobby drawer a
    presence while it fills, but beside a matchup it left a tall empty gap under
@@ -3927,6 +3927,9 @@ h1, h2, h3, p { margin: 0; }
 /* No top margin: the page container already clears the fixed nav with 24px of
    breath, and stacking another 24px here doubled the gap under the nav. */
 .matchupBreadcrumb { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
+@media (min-width: 901px) {
+  .matchupBreadcrumb { margin-bottom: 24px; }
+}
 .matchupBreadcrumb .backButton { min-height: 36px; align-self: center; display: inline-flex; align-items: center; gap: 4px; }
 .matchupBreadcrumb .matchupShare { align-self: center; display: flex; align-items: center; }
 

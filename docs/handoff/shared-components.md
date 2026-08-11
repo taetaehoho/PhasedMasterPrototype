@@ -16,7 +16,7 @@ Every selectable component must expose a visible focus state, a programmatic sel
 
 ## Page top spacing
 
-Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 24px) below the fixed nav, on top of `--nav-height`. This is the gap to the page's first element — the breadcrumb on detail routes, the section heading elsewhere — and the breadcrumb itself adds no top margin of its own. Mobile pages start flush under the nav and take their breath from the first element instead.
+Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 24px) below the fixed nav, on top of `--nav-height`. This is the gap to the page's first element — the breadcrumb on detail routes, the section heading elsewhere — and the breadcrumb itself adds no top margin of its own. Desktop detail breadcrumbs use 24px below the breadcrumb before event content; responsive and mobile detail layouts retain the tighter existing 20px gap. Mobile pages start flush under the nav and take their breath from the first element instead.
 
 ## Section header
 

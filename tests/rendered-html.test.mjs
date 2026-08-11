@@ -303,6 +303,15 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
 });
 
+test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.matchupBreadcrumb \{[^}]*margin: 0 0 20px;/, "responsive event pages should retain their existing compact gap");
+  assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupBreadcrumb \{ margin-bottom: 24px; \}\s*\}/, "every shared desktop event breadcrumb should use 24px below it");
+  assert.match(sharedComponents, /Desktop detail breadcrumbs use 24px below the breadcrumb before event content/);
+});
+
 test("Phase 4 Novel and Culture markets expose a complete resolved event state", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
