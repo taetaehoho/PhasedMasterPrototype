@@ -17,7 +17,7 @@ type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
 type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
-type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Settings";
+type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Leaderboard" | "Settings";
 const EARLY_PHASE_NAV_ITEMS = ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"] as const;
 type EarlyPhaseNavItem = (typeof EARLY_PHASE_NAV_ITEMS)[number];
 type DetailCategory = "Crypto" | "Mention" | "More";
@@ -3467,7 +3467,7 @@ export default function Home() {
     /* Refer and Earn is the odd one out below it — everything above is somewhere
        in the product, that is a way out of it — so the rule closes the list of
        destinations rather than floating between two of them. */
-    { label: "Leaderboard", active: false, divider: true, onSelect: () => setDrawerOpen(false) },
+    { label: "Leaderboard", active: activePage === "Leaderboard", divider: true, onSelect: () => navigatePrimary("Leaderboard") },
     ...(!isLoggedOut
       ? [{
           label: "Refer and Earn",
@@ -3983,6 +3983,16 @@ export default function Home() {
       setTradeSelections([]);
       setDrawerOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (item === "Leaderboard") {
+      clearEntry();
+      setActivePage("Leaderboard");
+      setDetailMarketId(null);
+      setSportsDetailGameId(null);
+      setTradeSelections([]);
+      setDrawerOpen(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -4269,7 +4279,7 @@ export default function Home() {
         </nav>
       )}
 
-      <main className={activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Settings" ? "page settingsPage" : "page lobbyPage"}>
+      <main className={activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : "page lobbyPage"}>
         {demoPhase === 0 ? (
           demoSection === "slips" ? (
             <SharedSlipScenarioDocumentation key="slips-foundations" phase={demoPhase} />
@@ -4292,6 +4302,7 @@ export default function Home() {
             onDiscoverPeople={() => { setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 0); }}
             onOpenActivity={() => navigatePrimary("Portfolio")}
             onOpenContests={() => navigatePrimary("Contests")}
+            onOpenLeaderboard={() => navigatePrimary("Leaderboard")}
             onOpenMarkets={() => navigatePrimary("Markets")}
             onOpenCrypto={() => selectMarketSection("crypto")}
             onOpenSports={() => selectMarketSection("sports")}
@@ -4318,6 +4329,8 @@ export default function Home() {
           ) : (
             <iframe className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"} src={`/portfolio/index.html?embed&phase=${demoPhase}`} title="Portfolio" />
           )
+        ) : activePage === "Leaderboard" ? (
+          <iframe className="leaderboardFrame" src="/leaderboard/leaderboard.html?embed&criteria=both#weekly" title="Leaderboard" />
         ) : activePage === "Settings" ? (
           <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
         ) : <>
@@ -6967,7 +6980,7 @@ function HomeLeaderboardRow({ leader, index }: { leader: HomeLeaderboardRowData;
   return <div className="lb-row"><div className="lb-row__left"><span className="lb-row__rank">{leader.rank}</span><div className="lb-row__identity"><span className="leaderboardAvatar"><img src={PROFILE_AVATARS[index % PROFILE_AVATARS.length]} alt="" /></span><span className="lb-row__name">{leader.name}</span></div></div><div className="lb-row__right">{leader.cells.map((cell, cellIndex) => <span className="lb-row__cell" key={`${leader.rank}-${cellIndex}`}>{cell}</span>)}</div></div>;
 }
 
-function HomeLeaderboardModule() {
+function HomeLeaderboardModule({ onOpenLeaderboard }: { onOpenLeaderboard?: () => void } = {}) {
   const [condition, setCondition] = useState<HomeLeaderboardCondition>("pnl");
   const dataset = HOME_LEADERBOARD_CONDITIONS[condition];
   return (
@@ -6977,7 +6990,7 @@ function HomeLeaderboardModule() {
         <div className="contest-tabs" data-active={condition} role="tablist" aria-label="Leaderboard contest type">
           {(["pnl", "combo"] as const).map((item) => <button className="contest-tab" type="button" role="tab" aria-selected={condition === item} key={item} onClick={() => setCondition(item)}><span className="contest-tab__short">{item === "pnl" ? "PnL" : "Combo"}</span><span className="contest-tab__long">{item === "pnl" ? "Highest weekly PnL" : "Highest weekly combo"}</span></button>)}
         </div>
-        <button type="button" className="home-lb__link" aria-label="Open full weekly leaderboard"><span>Full leaderboard</span><LibraryIcon name="ArrowRight" className="link-arrow" /></button>
+        <button type="button" className="home-lb__link" aria-label="Open full weekly leaderboard" onClick={onOpenLeaderboard}><span>Full leaderboard</span><LibraryIcon name="ArrowRight" className="link-arrow" /></button>
       </div>
       <div className="home-lb__table home-lb__table--reveal" key={condition} role="tabpanel" aria-label={`${condition === "pnl" ? "PnL" : "Combo multiplier"} leaderboard`}>
         <div className="lb-toolbar lb-toolbar--preview"><span className="lb-cols__cell lb-cols__cell--rank">Rank</span><div className="lb-toolbar__spacer" /><div className="lb-cols">{dataset.columns.map((column) => <span className="lb-cols__cell" key={column}>{column}</span>)}</div></div>
@@ -6987,8 +7000,8 @@ function HomeLeaderboardModule() {
   );
 }
 
-function HomeLeaderboard() {
-  return <HomeLeaderboardModule />;
+function HomeLeaderboard({ onOpenLeaderboard }: { onOpenLeaderboard: () => void }) {
+  return <HomeLeaderboardModule onOpenLeaderboard={onOpenLeaderboard} />;
 }
 
 function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, demoPhase }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; demoPhase: number }) {
@@ -7005,6 +7018,7 @@ function HomeOverview({
   onDiscoverPeople,
   onOpenActivity,
   onOpenContests,
+  onOpenLeaderboard,
   onOpenMarkets,
   onOpenCrypto,
   onOpenSports,
@@ -7024,6 +7038,7 @@ function HomeOverview({
   onDiscoverPeople: () => void;
   onOpenActivity: () => void;
   onOpenContests: () => void;
+  onOpenLeaderboard: () => void;
   onOpenMarkets: () => void;
   onOpenCrypto: () => void;
   onOpenSports: () => void;
@@ -7048,7 +7063,7 @@ function HomeOverview({
       {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
       {demoPhase >= 10 ? (
-        <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenContests} demoPhase={demoPhase} />
+        <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
       ) : demoPhase >= 7 ? (
         <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories />
       ) : null}
@@ -7063,7 +7078,7 @@ function HomeOverview({
 
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 5 && <HomeLeaderboard />}
+      {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
 
       {demoPhase >= 9 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
     </div>

@@ -107,6 +107,8 @@ broadcasts move to Phase 4.
 
 - Home is absent from the Phase 1–4 flat desktop header and exposes no route or content. Phase 5 introduces it as both the first working destination and the default route.
 - With open Mention inventory, the signed-in Phase 3 header uses `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. At zero open Mention markets, Mentions is absent from desktop, mobile, inline-category, and footer navigation. The right action group remains anchored regardless of Search visibility.
+- Leaderboard is no longer a placeholder label: desktop navigation, the mobile drawer, Recent Winners, and the Home **Full leaderboard** action all open the embedded supplied destination. The shared header remains the only navigation inside that route, Weekly is the default state, and PnL/Combo plus Daily/Weekly/Monthly controls remain functional.
+- At 1440px and below the supplied Leaderboard geometry and breakpoints remain unchanged. On wider monitors its independent document reaches the same 1760px outer cap and 1560px maximum content width as the application shell, with a 100px internal gutter.
 - Home works logged in and logged out without fabricating personal activity.
 - Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
 - The Home featured-market rail can use Mention fixtures at launch because Mentions ship in Phase 3 and Culture fixtures because Culture ships in Phase 4.

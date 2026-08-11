@@ -1462,7 +1462,7 @@ test("Home component tabs isolate the shared feature molecules", async () => {
 
 test("Home leaderboard preserves both contest conditions in one responsive tabbed module", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const leaderboardModule = sliceBetween(page, "function HomeLeaderboardModule", "function HomeLeaderboard()");
+  const leaderboardModule = sliceBetween(page, "function HomeLeaderboardModule", "function HomeLeaderboard(");
 
   assert.match(page, /HOME_LEADERBOARD_CONDITIONS/);
   assert.match(leaderboardModule, /role="tablist"/);
