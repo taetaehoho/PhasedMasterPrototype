@@ -8616,10 +8616,8 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
   if (isLiveMention) {
     return (
       <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
-        {/* The chip sits with the term it belongs to, not in a column of its
-            own: it is a fact about that word, and nothing when it has not
-            happened yet. */}
-        <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
+        <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong></span>
+        {said && <span className="mentionSaidChip">Mentioned</span>}
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
