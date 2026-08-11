@@ -4372,13 +4372,13 @@ h1, h2, h3, p { margin: 0; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 /* Live Mention row: no selector, because there is nothing to select once the
-   call is running. Term, its probability trend, the number, and whether it has
-   landed yet. */
+   call is running. Unresolved terms retain a probability trend and number;
+   confirmed terms retain only the factual Mentioned result. */
 /* Probability history is a compact supporting signal, not a second primary
    column. Keep every line on a consistent measure instead of stretching it
    through all remaining desktop space. */
 .contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 160px 64px; }
-.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr) 64px; }
+.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr); }
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
 .mentionTermSparkline { width: 160px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
@@ -4405,6 +4405,7 @@ h1, h2, h3, p { margin: 0; }
   /* The generic mobile row reserves 132px for the Yes/No pair on its own line.
      This row has no selector, so it takes none of that. */
   .contractRow.contractRow--mentionLive { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px; }
+  .contractRow.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr); }
   .contractRow--mentionLive .mentionTermSparkline { display: none; }
   .contractRow.contractRow--mentionPending,
   .contractRow.contractRow--mentionResolved,

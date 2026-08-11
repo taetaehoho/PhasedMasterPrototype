@@ -945,10 +945,13 @@ test("live Mention probability sparklines use a contained desktop column", async
   const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
   const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
-  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) 64px; \}/);
+  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
   assert.match(rows, /\{!said && <MentionTermSparkline marketId=\{market\.id\} contract=\{contract\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed 100% Mention must remove its probability sparkline");
+  assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key="live">\{contract\.chance\}%<\/strong>\}/, "a confirmed Mention must remove its redundant 100% probability");
+  assert.doesNotMatch(rows, /said \? 100 : contract\.chance/);
+  assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });

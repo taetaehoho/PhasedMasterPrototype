@@ -8563,10 +8563,9 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             happened yet. */}
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
         {!said && <MentionTermSparkline marketId={market.id} contract={contract} delayMs={rowIndex * 70} />}
-        {/* Keyed on the value so a change remounts the span and replays the
-            roll — a number that changes silently on a live page is easy to
-            miss. */}
-        <strong className="contractChance contractChance--ticker" key={said ? "said" : "live"}>{said ? 100 : contract.chance}%</strong>
+        {/* A live probability remains useful only until the factual result is
+            known. Once Mentioned appears, 100% would restate the same fact. */}
+        {!said && <strong className="contractChance contractChance--ticker" key="live">{contract.chance}%</strong>}
       </article>
     );
   }
