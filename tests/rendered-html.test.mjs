@@ -3543,6 +3543,8 @@ test("My entries control grids use the number of controls shown by each domain",
   assert.match(page, /entriesScenarioControls entriesScenarioControls--\$\{domain\.key\}/);
   assert.match(css, /\.entriesScenarioControls \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);[^}]*align-items: start;/s);
   assert.match(css, /\.entriesScenarioControls--sports \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.entriesScenarioControls--mentions \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1\.35fr\) minmax\(0, \.85fr\); \}/);
+  assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.entriesScenarioToggle\[data-option-count="5"\] \{ flex-wrap: nowrap; \}[\s\S]*?padding-inline: 10px;/);
 });
 
 test("entry combo counts use unhyphenated customer labels", async () => {

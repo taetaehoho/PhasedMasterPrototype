@@ -5686,6 +5686,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 .entriesScenarioControls--sports { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.entriesScenarioControls--mentions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, .85fr); }
 .entriesScenarioControls > .entriesScenarioDomainTabs {
   grid-column: 1 / -1;
   margin: 0 0 4px;
@@ -5753,6 +5754,10 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioToggle button:hover { color: var(--color-text-primary); }
 .entriesScenarioToggle button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .entriesScenarioToggle button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; }
+@media (min-width: 601px) {
+  .entriesScenarioToggle[data-option-count="5"] { flex-wrap: nowrap; }
+  .entriesScenarioToggle[data-option-count="5"] button { padding-inline: 10px; }
+}
 .entriesScenarioControl small {
   color: var(--color-text-tertiary);
   font-size: 12px;
