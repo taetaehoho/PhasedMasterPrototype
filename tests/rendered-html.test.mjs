@@ -2399,6 +2399,16 @@ test("Portfolio positions unlock in the phase that introduces their market", asy
   assert.match(portfolio, /data-panel="ulta"[^>]*data-min-phase="3"[^>]*>[\s\S]{0,800}What will Ulta say during their next earnings call\?/, "The Ulta multi-term earnings position must unlock with earnings markets");
 });
 
+test("Portfolio puts each phase's newest available entries first in both lifecycle tabs", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const ordering = sliceBetween(portfolio, "function sortPortfolioCards", "sortPortfolioCards();");
+
+  assert.match(ordering, /\['screen-active','screen-resolved'\]/, "Active and Resolved must share the phase-aware ordering rule");
+  assert.match(ordering, /const latestPhase=Math\.max\(0,\.\.\.cards\.map\(launchPhase\)\)/, "each lifecycle tab should identify its newest available launch cohort");
+  assert.match(ordering, /phase<=portfolioDemoPhase\?phase:0/, "future-phase entries must never influence the current phase's ordering");
+  assert.match(ordering, /launchPhase\(a\)===latestPhase\?0:1[\s\S]{0,180}phaseRankA-phaseRankB\|\|priority\(a\)-priority\(b\)/, "newly included entries should lead while preserving the established priority within each cohort");
+});
+
 test("every phase component specimen stays on the shared production renderers", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
