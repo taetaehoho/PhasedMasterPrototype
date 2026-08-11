@@ -1202,7 +1202,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 ::-webkit-scrollbar-thumb{background:var(--surface-inset);border-radius:8px;border:3px solid var(--surface-base)}
 
 /* ---------- responsive ---------- */
-@media (max-width:1024px){
+/* Collapse the analytics rail at the same 1099px boundary as the shared nav.
+   Keeping the two-column desktop rail for the 1025–1099px sliver left entry
+   cards with too little room for their identity and metric columns. */
+@media (max-width:1099px){
   .main-grid{grid-template-columns:1fr;gap:16px}
   .summary{position:static;display:none}    /* hide desktop sticky summary; mobile clone shows above tabs */
   .mobile-summary{display:block;margin-bottom:20px}
