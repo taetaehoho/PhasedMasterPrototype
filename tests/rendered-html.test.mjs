@@ -327,12 +327,21 @@ test("Culture submissions persist as More entries with generic official-result s
   const detailState = sliceBetween(page, "const detailMarket = DETAIL_MARKETS", "const tradeMultiplier");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
   const genericCard = sliceBetween(page, "function MarketEntryCard", "function MentionEventRail");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+  const entryHandler = sliceBetween(page, "const selectCultureEntryDemoState", "const removeTradeSelection");
 
+  assert.match(page, /type CultureDemoEntryState = "none" \| "placed";/);
+  assert.match(page, /useState<CultureDemoEntryState>\("none"\)/);
   assert.match(entryType, /category: "Mention" \| "More"/);
+  assert.match(page, /function demoCultureEntries\(market: DetailMarket, state: CultureDemoEntryState\): MarketEntry\[\][\s\S]{0,420}category: "More"[\s\S]{0,180}side: "yes"/);
   assert.match(submit, /detailMarket\.category === "Mention" \|\| detailMarket\.category === "More"/);
   assert.match(submit, /category: detailMarket\.category/);
   assert.match(submit, /setMarketEntries\(\(entries\) => \[\.\.\.entries, submittedMarketEntry\]\)/);
+  assert.match(submit, /submittedMarketEntry\.category === "More"\) setCultureEntryDemoState\("placed"\)/, "a real Culture submission should activate its entry rail state");
   assert.match(detailState, /marketEntries\.filter\(\(entry\) => entry\.marketId === detailMarket\.id && entry\.category === detailMarket\.category\)/);
+  assert.match(detailState, /displayedDetailMarket\?\.category === "More" && cultureEntryDemoState === "placed"[\s\S]{0,180}submittedMarketEntries\.length > 0 \? submittedMarketEntries : demoCultureEntries/, "real Culture entries should win over the seeded review fixture");
+  assert.match(entryHandler, /state === "none" && detailMarket\?\.category === "More"[\s\S]{0,180}setMarketEntries/, "No entry must clear a previously submitted Culture fixture");
+  assert.match(controls, /phase >= 4 && authState === "logged-in" && showMoreMarketState[\s\S]{0,220}\["none", "placed"\] as CultureDemoEntryState\[\]/, "Culture detail controls should expose No entry and Placed states");
   assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && visibleEntries\.length > 0/);
   assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{visibleEntries\}/);
   assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel market=\{market\} entries=\{visibleEntries\}/);
@@ -1875,7 +1884,7 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.doesNotMatch(detail, /entries=\{entries\}/, "no desktop or mobile market rail may bypass the logged-out entry filter");
   assert.match(detail, /entries=\{visibleEntries\}/, "all entry-capable market rails must consume the filtered collection");
 
-  for (const reset of ["setPlacedEntry(null)", "setMarketEntries([])", 'setMentionEntryDemoState("none")', "setFollowing([])", "setRecentSearchIds([])"]) {
+  for (const reset of ["setPlacedEntry(null)", "setMarketEntries([])", 'setMentionEntryDemoState("none")', 'setCultureEntryDemoState("none")', "setFollowing([])", "setRecentSearchIds([])"]) {
     assert.match(logout, new RegExp(reset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `${reset} must run when the experience becomes logged out`);
   }
   assert.match(controls, /phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled"/, "placed Mention entry fixtures must not be offered while logged out");
