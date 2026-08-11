@@ -133,7 +133,7 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.features, exactOrder);
   assert.match(docs.scope, exactOrder);
   assert.match(docs.acceptance, exactOrder);
-  assert.match(docs.routes, /Mentions stays visible but disabled before Phase 3; Culture is absent before Phase 4/);
+  assert.match(docs.routes, /Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4/);
   assert.match(docs.features, /Phase 0 remains a private component catalogue with no product header/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
