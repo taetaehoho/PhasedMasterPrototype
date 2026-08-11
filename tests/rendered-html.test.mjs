@@ -159,11 +159,14 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /className="collectionContractAction" label=\{contract\.label\}[\s\S]*?onSelect=\{\(\) => onPick\(contract\.id, "yes"\)\}/);
   assert.match(card, /selected=\{isSelected\(/);
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
+  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
   assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /\.collectionContractActions--multi \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 8px; \}/);
+  assert.match(css, /\.collectionContractActions--multi \.collectionCard__more \{[\s\S]{0,220}margin-top: 0;[\s\S]{0,220}background: var\(--color-surface-raised\);/);
   assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture \.collectionCard--undated \.collectionCard__copy \{ padding-bottom: 24px; \}/);
   assert.match(css, /\.outcomeSelector > span:not\(\.srOnly\) \{[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 600;/);
   assert.match(css, /\.outcomeSelector > strong \{[^}]*color: var\(--color-text-secondary\);[^}]*font-weight: 400;/);
@@ -172,6 +175,8 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
+  assert.match(css, /\.collectionCard \{[\s\S]{0,120}min-height: 272px;/);
+  assert.match(css, /\.phaseActualComponent--market-card-more \{ min-height: 272px; \}/);
 });
 
 test("single generic outcome sections omit redundant helper copy", async () => {
@@ -285,6 +290,8 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(messages, /market\.resolutionSource/);
   assert.match(messages, /market\.closes/);
   assert.match(css, /\.detailTradeRail \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: 24px;[^}]*\}/);
+  assert.match(css, /\.detailTradeRail \{[^}]*max-height: calc\(100dvh - var\(--nav-height\) - 48px\);[^}]*overflow-y: auto;[^}]*scrollbar-width: thin;[^}]*\}/, "a tall sticky desktop rail must scroll within the visible viewport");
+  assert.match(css, /\.detailTradeRail \{ max-height: none; display: none; overflow: visible; \}/, "mobile must keep the rail out of the nested desktop scroll treatment");
   assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}/);
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
 });
@@ -1608,7 +1615,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(desktopNav, /item === "Crypto" \? " navLink--marketGroupStart"/);
   assert.match(desktopNav, /item === earlyMarketGroupEnd \? " navLink--marketGroupEnd"/);
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
-  assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,160}background: var\(--color-border-subtle\);/);
+  assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,100}height: 24px;[\s\S]{0,100}background: var\(--color-border-default\);[\s\S]{0,60}opacity: \.45;/);
 });
 
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
