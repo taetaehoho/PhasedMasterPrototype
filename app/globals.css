@@ -1831,7 +1831,7 @@ h1, h2, h3, p { margin: 0; }
    16px mark - because the slip column is 320px and the callout's 14/20 at 20px
    pushed every message onto a third line. */
 .slipProviderState {
-  margin: 0 0 16px;
+  margin: 12px 0 16px;
   padding: 12px;
   display: flex;
   align-items: center;
@@ -5905,10 +5905,11 @@ h1, h2, h3, p { margin: 0; }
 .crossVerticalSpecimen,
 .slipRecoverySpecimen,
 .slipEligibilitySpecimen { display: grid; gap: 20px; }
+.crossVerticalSpecimen { width: min(100%, 800px); }
 .crossVerticalSpecimen > .phaseStateTabs,
 .slipRecoverySpecimen > .phaseStateTabs,
 .slipEligibilitySpecimen > .phaseStateTabs { margin: 0; }
-.crossVerticalSpecimen__slip { width: 100%; max-width: 360px; }
+.crossVerticalSpecimen__slip { width: 100%; max-width: 360px; justify-self: center; }
 
 /* Wallet funding parity. The surrounding specimen owns review controls; the
    card itself keeps the production slip hierarchy so every legacy wallet state

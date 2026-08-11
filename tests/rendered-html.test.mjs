@@ -2646,6 +2646,10 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
   assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);
   assert.match(page, /crossVerticalSpecimen__slip/);
+  assert.match(page, /demoState === "cannot-combine"[\s\S]{0,100}"Remove picks to continue"/);
+  assert.match(css, /\.crossVerticalSpecimen \{ width: min\(100%, 800px\); \}/);
+  assert.match(css, /\.crossVerticalSpecimen__slip \{[^}]*max-width: 360px;[^}]*justify-self: center;/);
+  assert.match(css, /\.slipProviderState \{[\s\S]{0,80}margin: 12px 0 16px;/);
   assert.doesNotMatch(page, /These picks need separate slips/);
   assert.doesNotMatch(page, /Start \{data\.attempted\} slip/);
   assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
@@ -3088,7 +3092,7 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.match(handoff, /## Crypto rules/);
   assert.match(handoff, /## Cross-market conflicts/);
   assert.match(handoff, /These picks can’t be combined/);
-  assert.match(handoff, /Resolve conflicting pick/);
+  assert.match(handoff, /Remove picks to continue/);
   assert.match(handoff, /## Recovery and submission certainty/);
   assert.match(handoff, /## Eligibility and account restrictions/);
   assert.match(handoff, /partial two-of-three windows are invalid/);

@@ -45,7 +45,7 @@ At minimum, every phase includes:
 - Consolidated `#slip-scenarios` workspace with Sports, Mentions, Culture, and Crypto selected in turn; each capture shows four tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
 - Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|culture|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
 - Sports, Mentions, Culture, and Crypto Ready states, each starting with one selection; Culture includes the baby-gender market.
-- Cross-market conflict in the real slip shell, with both legs highlighted and **Resolve conflicting pick** in the footer.
+- Cross-market conflict in the real slip shell, with both legs highlighted, 12px separation before the warning, and **Remove picks to continue** in the footer.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
 - Stale, disconnected, reconnecting, session expired, and submission-result-unknown recovery.
 - Insufficient balance, min/max stake, bonus ineligible, location/KYC, and responsible-play limits.

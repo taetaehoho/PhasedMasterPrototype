@@ -5596,7 +5596,7 @@ function Slip({
     : demoState === "repricing"
       ? "Checking price…"
       : demoState === "cannot-combine"
-        ? "Resolve conflicting pick"
+        ? "Remove picks to continue"
         : demoState === "price-unavailable"
           ? "Price unavailable"
           : demoState === "suspended"
