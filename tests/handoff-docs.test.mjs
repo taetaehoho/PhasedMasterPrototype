@@ -23,6 +23,7 @@ const docs = {
   acceptance: read("docs/handoff/acceptance-and-handoff.md"),
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
+  cryptoTokens: read("app/crypto/full/styles/tokens.css"),
   designNotes: read("DESIGN_SYSTEM_NOTES.md"),
   designTokens: read("app/design-tokens.css"),
   entries: read("docs/handoff/entries-scenarios.md"),
@@ -41,6 +42,7 @@ const docs = {
 
 test("wide desktop shell stays aligned across implementation and handoff docs", () => {
   assert.match(docs.designTokens, /--page-max:\s*1760px;/);
+  assert.match(docs.cryptoTokens, /--page-max:\s*1760px;/);
   assert.match(docs.designNotes, /1760px `--page-max`/);
   assert.match(docs.features, /shared product shell expands through a 1760px maximum/i);
   assert.match(docs.manifest, /targeted 1962px wide-desktop shared-shell baseline/i);

@@ -219,7 +219,9 @@
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Pattern constants from the top-nav source pattern. */
-  --page-max: 1440px;
+  /* Keep the embedded Crypto surface aligned with the shared wide-desktop
+     shell instead of resetting every route to the legacy 1440px cap. */
+  --page-max: 1760px;
   --gutter: var(--space-layout-gutter-desktop);
   --content: calc(var(--page-max) - (var(--gutter) * 2));
   --nav-height: 80px;
