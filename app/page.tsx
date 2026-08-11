@@ -141,7 +141,11 @@ const PHASE_FIVE_MENTION_STATES: Array<{ id: PhaseFiveMentionState; label: strin
   { id: "none", label: "0", count: 0, summary: "No Mention markets are available yet." },
   { id: "one", label: "1", count: 1, summary: "One Mention market is available." },
   { id: "two", label: "2", count: 2, summary: "Two Mention markets are available." },
+<<<<<<< HEAD
   { id: "overflow", label: "3+", count: 3, summary: "Three or more Mention markets are available." },
+=======
+  { id: "overflow", label: "3", count: 3, summary: "Three Mention markets are available." },
+>>>>>>> sites/main
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -3277,10 +3281,14 @@ export default function Home() {
     const contract = detailMarket.contracts.find((item) => item.id === selection.contractId);
     return contract ? [{ contract, selection }] : [];
   }) : [];
-  // Real submissions win; the demo state only fills in when there are none, so
-  // placing an entry from the slip still shows your own entry.
+  // Scheduled keeps the entry a reviewer actually submits from the open slip.
+  // Once the Phase 3 lifecycle control moves the call to Live, Closed, or
+  // Resolved, its Entry control owns the rail. Otherwise a real one-entry
+  // submission masks No entry / Placed / Multiple and makes that control look
+  // broken for the rest of the review.
   const submittedMarketEntries = detailMarket ? marketEntries.filter((entry) => entry.marketId === detailMarket.id && entry.category === detailMarket.category) : [];
-  const detailMarketEntries = displayedDetailMarket?.category === "Mention" && submittedMarketEntries.length === 0
+  const detailMarketEntries = displayedDetailMarket?.category === "Mention"
+    && (submittedMarketEntries.length === 0 || (demoPhase === 3 && mentionDemoCallState !== "scheduled"))
     ? demoMentionEntries(displayedDetailMarket, mentionEntryDemoState)
     : submittedMarketEntries;
   const tradeMultiplier = detailTradeLegs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
@@ -7331,7 +7339,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
         title={isMentions ? "Mentions" : "Culture markets"}
         description={isMentions ? "Predict the words and phrases that get said." : "Markets on what’s new, noteworthy, and making headlines."}
       />
-      <section className={`collectionGrid${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
+      <section className={`collectionGrid${markets.length === 2 ? " collectionGrid--twoCards" : ""}${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
         {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
@@ -8443,9 +8451,11 @@ function MentionLiveAudio() {
   const [on, setOn] = useState(false);
   const elapsed = useCallElapsed(true);
   return (
-    <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-icon-primary">
-      <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
-      <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
+    <section className="mentionLiveAudio" aria-labelledby="mention-audio-title" data-token-inspector-label="Live call audio" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Live mark: --color-live-content; Waveform: --color-audio-waveform">
+      <div className="mentionLiveAudio__meta">
+        <h2 id="mention-audio-title" className="mentionLiveAudio__copy"><span className="detailLiveStatus"><i aria-hidden="true" />Live</span></h2>
+        <span className="mentionLiveAudio__elapsed" aria-label={`Call running for ${elapsed}`}>{elapsed}</span>
+      </div>
       {/* Nothing while muted: a flat row of dots is a waveform of silence, which
           is just noise next to a button that already says Unmute. */}
       {on && <span className="mentionWaveform" aria-hidden="true">
@@ -8500,6 +8510,7 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
     return () => window.clearInterval(timer);
   }, [active, order.length]);
   return useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, count) : []), [active, completed, order, closedOrder, count]);
+<<<<<<< HEAD
 }
 
 function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryContract, tick: number) {
@@ -8521,6 +8532,14 @@ function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryCo
     chart, not an icon. The parent supplies the same advancing history used by
     the percentage, so the two signals cannot drift apart. */
 function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; delayMs?: number }) {
+=======
+}
+
+/** Per-term probability history for a live call. Inline SVG because this is a
+    chart, not an icon — same shape as MatchupOddsSparkline, same generator as
+    the detail chart, so a term's line matches the chart it replaced. */
+function MentionTermSparkline({ marketId, contract, delayMs = 0 }: { marketId: string; contract: BinaryContract; delayMs?: number }) {
+>>>>>>> sites/main
   // The viewBox tracks the rendered width so user units are pixels. A fixed
   // viewBox stretched by preserveAspectRatio="none" scales the dash pattern
   // too, which turns the draw-in animation into a dotted line.
@@ -8544,6 +8563,10 @@ function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; del
   }, []);
   const H = 28;
   const PAD = 3;
+<<<<<<< HEAD
+=======
+  const history = useMemo(() => buildOddsHistory(`${marketId}-${contract.id}`, contract.chance), [marketId, contract.id, contract.chance]);
+>>>>>>> sites/main
   const low = Math.min(...history);
   const high = Math.max(...history);
   const span = Math.max(1, high - low);
@@ -8590,11 +8613,18 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             own: it is a fact about that word, and nothing when it has not
             happened yet. */}
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
+<<<<<<< HEAD
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
             miss. */}
         <strong className="contractChance contractChance--ticker" key={said ? "said" : `live-${liveChance}`}>{said ? 100 : liveChance}%</strong>
+=======
+        {!said && <MentionTermSparkline marketId={market.id} contract={contract} delayMs={rowIndex * 70} />}
+        {/* A live probability remains useful only until the factual result is
+            known. Once Mentioned appears, 100% would restate the same fact. */}
+        {!said && <strong className="contractChance contractChance--ticker" key="live">{contract.chance}%</strong>}
+>>>>>>> sites/main
       </article>
     );
   }
@@ -8788,7 +8818,8 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
-        return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
+        const correct = resolved ? selection.side === marketSettledSide(contract) : null;
+        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
       })}</div>
     </article>
   );
@@ -8866,13 +8897,13 @@ function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
 
-// Settled Mention predictions use the same check/miss language as Sports. The
-// factual phrase result still stays visible, so the mark explains whether the
-// submitted Yes/No side agreed with that fact rather than replacing it.
-function MentionEntryResultMark({ correct }: { correct: boolean }) {
+// Every sidepanel uses one hit/miss treatment for resolved legs. The supplied
+// miss asset is intentionally shared across products so a lost leg never drifts
+// back to a generic icon-library X.
+function EntryLegResultMark({ correct }: { correct: boolean }) {
   return correct
     ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
-    : <span className="entryCard__mark"><LibraryIcon name="X" /></span>;
+    : <img className="entryCard__resultIcon" src="/portfolio/assets/figma/miss.svg" alt="Miss" />;
 }
 
 function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entry: MarketEntry; state: "upcoming" | "live" | "pending" | "resolved"; confirmedMentionIds?: ReadonlySet<string> }) {
@@ -8894,13 +8925,13 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <MentionEntryResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
+        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
         const result = phraseResults[index];
         const predictionMatched = predictionMatches[index];
-        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <MentionEntryResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
+        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
   );
@@ -10408,13 +10439,13 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   const liveBusted = !settled && Boolean(progress) && state.busted;
   const cleared = Boolean(progress) && (settled ? !lostLeg && !voidLeg : state.hit);
   const mark = cleared
-    ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
+    ? <EntryLegResultMark correct />
     : settled && (lostLeg || voidLeg)
-      ? <span className={voidLeg ? "entryCard__mark entryCard__mark--void" : "entryCard__mark"}><LibraryIcon name={lostLeg ? "X" : "Minus"} /></span>
+      ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" /></span>
       : liveBusted
-        ? <span className="entryCard__mark"><LibraryIcon name="X" /></span>
+        ? <EntryLegResultMark correct={false} />
       : settled && !progress
-        ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
+        ? <EntryLegResultMark correct />
         : null;
   const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg ? "Pick void" : null) : null;
   /* The running value lives in this leg's hook, so the card above can only know

@@ -8,7 +8,7 @@ The requirements in this document are the release contract; they are not, by the
 
 - Mobile slip sheets implement initial focus, modal focus trapping, Escape dismissal, and focus return to their launcher.
 - Compact Mention outcome and “more” controls use a minimum 44 × 44px touch target.
-- Phase 3 header, outcome, slip, and Earnings Portfolio states are reachable from the outer 768px and 390px review toolbar and persist in copied review links.
+- Phase 3 header, outcome, slip, and Earnings Portfolio outer-toolbar reachability remains an open verification exception. Do not mark those 768px/390px lifecycle states complete until their controls and copied links are confirmed in the evidence ledger.
 - Keyboard and screen-reader rows remain explicitly pending until a named reviewer records browser/assistive-technology results; pending evidence is not an accepted alternate behavior.
 
 ## Verification viewports and inputs
@@ -21,7 +21,7 @@ Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each r
 | --- | --- | --- |
 | Live scoreboard | Score, clock, period, possession, and provider state update independently. | Announce meaningful scoring, period, delay, suspension, and final changes through one polite, debounced live region. Do not announce every clock tick. |
 | Win-probability chart | Lines and endpoint labels show the current values; motion is decorative. | Provide a text summary containing both teams and current probabilities. The canvas/SVG path is hidden from the accessibility tree when the summary is present. |
-| Mentions transcript/audio | New transcript rows appear without moving the reader's position. Audio may be muted independently. | Announce confirmed mentions and important feed status politely. Continuous transcript narration is opt-in or pausable and never steals focus. |
+| Mentions live audio/outcomes | Audio starts muted, the waveform is absent while muted, and confirmed phrase facts appear without moving the reader's position. | The Mute/Unmute button exposes pressed state and a stable name. Announce confirmed mentions and important feed status politely; decorative waveform bars stay outside the accessibility tree. Transcript text is deferred. |
 | Odds and price changes | Previous/new value or a clear changed-state label remains visible. | Passive changes are polite and debounced. A price change that blocks submission uses an alert and identifies the affected pick plus repair action. |
 | Submission status | Submitting, checking status, submitted, and known failure are visibly distinct. | Announce each transition once. An unknown result says status is being checked and keeps the submit action unavailable. |
 
@@ -43,6 +43,7 @@ The complete visual and state contract is maintained in [My entries sidepanel sc
 - The entry summary announces `Pending` once at entry level. Phrase rows announce their own evidence separately as `Mentioned`, `Not mentioned`, or `Under review`; a call-wide evidence outage announces `Pending certification` on the affected phrase rows without turning that phrase label into the entry result.
 - The standard Pending Mention fixture contains exactly one `Under review` phrase and keeps known phrase facts in reading order. The entry is not announced as Won or Lost before settlement.
 - Live Mention entries do not repeat `Live` or `In play` on every row. Confirmed live phrase evidence remains available in the call outcome stream.
+- A single Mention entry exposes phrase plus submitted Yes/No side as one coherent name even though the side is visually secondary. Non-scheduled No entry, Placed, and Multiple review states remain programmatically distinct after an in-session Scheduled submission.
 - The Sports, Mentions, Crypto, and Culture domain selector follows the tab pattern with roving focus and one labelled tabpanel. Result choices are pressed-state buttons, not tabs; each exposes its full accessible name and `aria-pressed` state.
 - My entries content is ordinary page content. It never inherits the Portfolio sheet's dialog role, focus trap, scrim, handle, dismissal action, or focus-return behavior.
 
@@ -50,7 +51,7 @@ The complete visual and state contract is maintained in [My entries sidepanel sc
 
 With `prefers-reduced-motion: reduce`:
 
-- count rolls, radial pulses, endpoint broadcasts, sheet springs, price flashes, and chart drawing stop;
+- count rolls, radial pulses, live-dot blinking, endpoint broadcasts, sheet springs, price flashes, waveform motion, and chart drawing stop;
 - the final state remains visible immediately;
 - no content is withheld until an animation completes;
 - live simulations hold a stable representative frame for review; and

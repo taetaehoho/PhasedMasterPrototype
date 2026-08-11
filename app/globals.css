@@ -1629,7 +1629,7 @@ h1, h2, h3, p { margin: 0; }
 .slipLauncher__copy small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .slip { display: flex; flex-direction: column; min-height: 500px; max-height: min(746px, calc(100vh - 128px)); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .slip__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.slip__head h2 { font-family: Inter, sans-serif; font-size: 16px; line-height: 20px; font-weight: 600; }
+.slip__head h2 { font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
 .clearButton { padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
 .clearButton:hover { color: var(--color-text-secondary); }
 
@@ -3635,6 +3635,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
+.collectionGrid--twoCards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .collectionGrid--culture {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -4005,26 +4009,24 @@ h1, h2, h3, p { margin: 0; }
 .matchupShare { position: relative; z-index: 6; margin: 0; }
 @keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .detailHeader .detailDeadline { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; }
-/* The ring expands and fades outward continuously rather than swelling and
-   retracting — the old keyframes ran the shadow out and back, which reads as a
-   blink rather than a pulse. */
-.detailLiveStatus > i { position: relative; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
-.detailLiveStatus > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; animation: detail-live-pulse 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
-@keyframes detail-live-pulse {
-  0% { transform: scale(1); opacity: .55; }
-  70% { transform: scale(3.2); opacity: 0; }
-  100% { transform: scale(3.2); opacity: 0; }
+.detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; line-height: 20px; }
+/* A live signal should stay calm at reading distance. The dot now breathes by
+   opacity only; no expanding ring or scale motion competes with the timer. */
+.detailLiveStatus > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: detail-live-blink 2.4s ease-in-out infinite; }
+@keyframes detail-live-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
 }
 
 /* Live call audio — takes the odds-chart slot while a Mention call is running,
    so it carries the same shell: surface-base, radius-24. Transcript deferred. */
 .mentionLiveAudio { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.mentionLiveAudio__meta { min-width: 0; flex: none; display: inline-flex; align-items: center; gap: 20px; }
 /* The label carries these itself — it used to be an h2 inside this element, so
    a descendant selector worked; now it is the element, and the heading would
    otherwise fall back to the global h2 size in default ink. */
-.mentionLiveAudio__copy { min-width: 0; flex: none; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
-.mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mentionLiveAudio__copy { min-width: 0; height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
+.mentionLiveAudio__elapsed { height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
 /* Fallback because --color-border-focus is referenced across this prototype but
@@ -4043,7 +4045,7 @@ h1, h2, h3, p { margin: 0; }
 /* Fills the space between the label and the button rather than sitting as a
    small block beside it — the bars spread to whatever width is going spare. */
 .mentionWaveform { height: 24px; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; gap: 3px; transform-origin: center; animation: mention-waveform-phrase 7300ms var(--ease-standard) infinite; }
-.mentionWaveform > i { width: 3px; flex: none; height: calc(4px + (20px * var(--peak))); border-radius: 999px; background: var(--color-icon-primary); transform-origin: center; animation: mention-waveform var(--bar-duration) var(--ease-standard) infinite alternate; animation-delay: var(--bar-delay); }
+.mentionWaveform > i { width: 3px; flex: none; height: calc(4px + (20px * var(--peak))); border-radius: 999px; background: var(--color-audio-waveform); transform-origin: center; animation: mention-waveform var(--bar-duration) var(--ease-standard) infinite alternate; animation-delay: var(--bar-delay); }
 /* Uneven stops rather than a straight from/to: a syllable attacks fast and
    trails off, it does not glide symmetrically. */
 @keyframes mention-waveform {
@@ -4079,13 +4081,12 @@ h1, h2, h3, p { margin: 0; }
      and push Mute beyond the review viewport. */
   .mentionLiveAudio {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "status elapsed toggle"
-      "waveform waveform waveform";
+      "meta toggle"
+      "waveform waveform";
   }
-  .mentionLiveAudio__copy { grid-area: status; }
-  .mentionLiveAudio__elapsed { grid-area: elapsed; }
+  .mentionLiveAudio__meta { grid-area: meta; gap: 12px; }
   .mentionLiveAudio__toggle { grid-area: toggle; margin-left: 0; }
   .mentionWaveform { grid-area: waveform; width: 100%; }
 }
@@ -4095,7 +4096,7 @@ h1, h2, h3, p { margin: 0; }
   .mentionWaveform > i { animation: none; transform: scaleY(.7); }
   .mentionTermSparkline polyline { animation: none; stroke-dashoffset: 0; }
   .contractChance--ticker { animation: none; }
-  .detailLiveStatus > i::after { animation: none; opacity: 0; }
+  .detailLiveStatus > i { animation: none; opacity: 1; }
 }
 
 .oddsLineChart {
@@ -4392,13 +4393,17 @@ h1, h2, h3, p { margin: 0; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 /* Live Mention row: no selector, because there is nothing to select once the
-   call is running. Term, its probability trend, the number, and whether it has
-   landed yet. */
+   call is running. Unresolved terms retain a probability trend and number;
+   confirmed terms retain only the factual Mentioned result. */
 /* Probability history is a compact supporting signal, not a second primary
    column. Keep every line on a consistent measure instead of stretching it
    through all remaining desktop space. */
 .contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 160px 64px; }
+<<<<<<< HEAD
 .contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr) 64px; }
+=======
+.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr); }
+>>>>>>> sites/main
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
 .mentionTermSparkline { width: 160px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
@@ -4425,6 +4430,7 @@ h1, h2, h3, p { margin: 0; }
   /* The generic mobile row reserves 132px for the Yes/No pair on its own line.
      This row has no selector, so it takes none of that. */
   .contractRow.contractRow--mentionLive { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px; }
+  .contractRow.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr); }
   .contractRow--mentionLive .mentionTermSparkline { display: none; }
   .contractRow.contractRow--mentionPending,
   .contractRow.contractRow--mentionResolved,
@@ -4511,7 +4517,6 @@ h1, h2, h3, p { margin: 0; }
 .mentionEventActivityMobile { display: none; }
 .tradeTicket { min-height: 500px; }
 .tradeTicket.slip--empty { min-height: 0; }
-.tradeTicket header h2 { font-family: Inter, sans-serif; font-size: 16px; font-weight: 600; line-height: 20px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
