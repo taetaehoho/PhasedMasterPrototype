@@ -1541,6 +1541,8 @@ test("live Mention audio keeps elapsed time unadorned and removes trailing dead 
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
+  assert.doesNotMatch(audio, />Live call<\/span>/);
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
@@ -1590,6 +1592,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
     "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
+  assert.match(page, /const earlyMarketGroupEnd = demoPhase >= 4 \? "Culture" : "Mentions";/, "Phase 3 must close the market group after Mentions before Culture launches");
   assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,140}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,100}\(item !== "Culture" \|\| demoPhase >= 4\)/, "Home and Culture must remain absent until their launch phases");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
@@ -1603,7 +1606,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
   assert.match(desktopNav, /item === "Crypto" \? " navLink--marketGroupStart"/);
-  assert.match(desktopNav, /item === "Culture" \? " navLink--marketGroupEnd"/);
+  assert.match(desktopNav, /item === earlyMarketGroupEnd \? " navLink--marketGroupEnd"/);
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
   assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,160}background: var\(--color-border-subtle\);/);
 });
@@ -3367,17 +3370,18 @@ test("Mention detail and documentation share the compact entry card without repe
   assert.match(card, /const singleResult = legs\.length === 1/);
   assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /const singlePredictionMatched = legs\.length === 1 \? predictionMatches\[0\] : null/);
-  assert.match(card, /legs\.length === 1 \? `\$\{legs\[0\]\.contract\.label\} • \$\{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}`/);
+  assert.match(card, /legs\.length === 1 \? <>\{legs\[0\]\.contract\.label\}<span className="entryCard__legChoice"> • \{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/>/);
   assert.match(card, /singleResult === "Under review" \? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"/);
   assert.match(card, /<MentionEntryResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
   assert.doesNotMatch(card, /"Active"/, "live Mention entries should not add the generic Active/Open row beneath the compact heading");
 });
-test("multi-term Mention entry rows keep the selected side on the phrase line", async () => {
+test("Mention entry selections stay subdued beside the phrase label", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
 
+  assert.match(card, /legs\.length === 1 \? <>\{legs\[0\]\.contract\.label\}<span className="entryCard__legChoice"> • \{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/>/);
   assert.match(card, /<strong>\{contract\.label\}<span className="entryCard__legChoice"> • \{selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/strong>/);
   assert.match(css, /\.entryCard__legChoice \{ color: var\(--color-text-secondary\); font-weight: 400; \}/);
 });
