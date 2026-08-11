@@ -3825,24 +3825,23 @@ test("league-specific scoreboard states own explicit coherent score snapshots", 
   assert.match(page, /sportsScenarioFor\(game, gameState\)/);
 });
 
-test("mobile Mention activity leads related content and keeps visible section headings", async () => {
+test("mobile Mention and Culture event pages share the sports-style section tabs", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
-  const rail = sliceTopLevelFunction(page, "MentionEventRail");
-  const outcomesIndex = detail.indexOf('id="market-outcomes"');
-  const activityIndex = detail.indexOf('className="mentionEventActivityMobile"');
-  const infoIndex = detail.indexOf("<MarketInfoPanel");
-  const relatedIndex = detail.indexOf('className="relatedMarkets"');
 
-  assert.ok(outcomesIndex >= 0 && activityIndex > outcomesIndex, "Mention mobile activity must follow the call outcomes");
-  assert.ok(infoIndex > activityIndex && relatedIndex > infoIndex, "Mention entries and chat must precede rules/context and related markets");
-  assert.match(detail, /\{isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail[^>]*presentation="mobile-flow"/);
-  assert.equal((detail.match(/className="mentionEventActivityMobile"/g) ?? []).length, 1, "the old trailing mobile activity copy must be removed");
-  assert.match(rail, /presentation[^\n]*"mobile-flow"/);
-  assert.match(rail, /authState === "logged-in" && entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
-  assert.match(rail, /hideHeading=\{!mobileFlow\}/);
-  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventChatPre \{ display: none; \}/);
-  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventActivityMobile \{ display: flex;/);
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.mentionEventActivityMobile \.mentionEntriesPanel \{[^}]*gap: 12px;/);
+  assert.match(detail, /useState<MarketEventSectionKey>\("markets"\)/);
+  assert.match(detail, /key: "markets"[\s\S]{0,180}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
+  assert.match(detail, /className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"/);
+  assert.match(detail, /className="marketEventSection" data-section="markets"/);
+  assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);
+  assert.match(detail, /className="marketEventSection" data-section="info"/);
+  assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="chat"/);
+  assert.match(detail, /isMentionMarket \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
+  assert.match(detail, /isMentionMarket \? mentionChatMessagesFor\(market\) : marketChatMessagesFor\(market\)/);
+  assert.doesNotMatch(detail, /mentionEventActivityMobile/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.genericMarketDetail > \.marketEventSectionTabs \{[\s\S]*?top: var\(--nav-height-mobile\);/);
+  assert.match(css, /\.genericMarketDetail\[data-event-section="markets"\] \.marketEventSection\[data-section="markets"\]/);
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\]/);
+  assert.match(css, /\.marketEventSection--mobile \.mentionEntriesPanel \{ gap: 12px; \}/);
 });
