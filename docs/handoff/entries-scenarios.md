@@ -174,7 +174,7 @@ Culture uses the generic market-entry renderer, not the Mention renderer. Its cu
 
 The required Culture entry states are **Active**, **Won**, and **Lost**. The market lifecycle itself is Open or Resolved; Culture uses only the general-market vocabulary above and never borrows call-domain result language. It also does not expose a generic Void state until the Culture product defines and ships one. The declared resolution source and market-specific fact determine the result. `Won` and `Lost` remain entry-summary language only.
 
-On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, Culture uses the same **Markets/Results · My entries · Info · Chat** event-section tabs as the other event families while the trade ticket stays in its separate mobile sheet. It never reuses the Portfolio bottom sheet for entries. With no submitted entries, omit both the entry panel and its tab while preserving the rest of the event experience.
+On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, Culture uses the same **Culture/Results · My entries · Info · Chat** event-section tabs as the other event families while the trade ticket stays in its separate mobile sheet. It never reuses the Portfolio bottom sheet for entries. With no submitted entries, omit both the entry panel and its tab while preserving the rest of the event experience.
 
 ## Crypto scenario family
 
@@ -211,11 +211,11 @@ The native numeric stepper accepts any positive integer and deliberately has no 
 | Sports desktop | Omit the My entries panel. The appropriate slip, chat, sign-in, or event content keeps the rail. | Render `SportsEntriesPanel` in the event rail. |
 | Sports mobile | Omit the My entries tab for an authenticated customer. A post-start signed-out recovery tab may remain as a separate auth contract. | Show the My entries tab and one full-width card per entry; selecting it displays inline tab content. |
 | Mentions desktop | Omit `MentionEntriesPanel`; keep call-specific chat. | Render the entries panel above the same chat in the event rail. |
-| Mentions mobile | Omit empty entry content; keep the call activity/chat flow available. | Render the same entry cards and facts inside the mobile activity flow; do not invent a My entries tab for Mentions. |
+| Mentions mobile | Omit empty entry content and its tab; keep Mentions/Results, Info, and Chat available. | Render the same entry cards and facts in the optional My entries tab without repeating its heading. |
 | Crypto desktop | Omit the My entries panel from the co-movement row. | Render `EntriesList` with its title/count treatment beside the co-movement card. |
 | Crypto mobile | Keep the persistent My entries tab. Its shipping empty state reads `No entries yet`, explains that a placed entry will appear there, and offers `Make an entry`. | Render `EntriesList` with `bare` presentation and one full-width `LiveEntryCard` per entry. |
 | Culture desktop | Omit `MarketEntriesPanel`; preserve the market slip or resolved context and event chat. | Render `MarketEntriesPanel` in the event rail beside chat. |
-| Culture mobile | Omit the entry block while preserving the event flow and chat. | Render the same `MarketEntryCard` facts in the normal mobile market flow; do not invent a My entries tab or Portfolio sheet. |
+| Culture mobile | Omit the entry block and its tab while preserving Culture/Results, Info, and Chat. | Render the same `MarketEntryCard` facts in the optional My entries tab without repeating its heading or using a Portfolio sheet. |
 
 An omitted state is not a blank white-space reservation. An empty state is a deliberate rendered recovery surface. Documentation must demonstrate the Crypto mobile empty state and explain the omission rules for the other cases without fabricating generic empty cards.
 

@@ -8656,8 +8656,9 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
   }
   const locked = lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved";
   const isScheduledMention = market.category === "Mention" && lifecycle === "scheduled";
+  const isOpenCulture = market.category === "More" && lifecycle === "scheduled";
   return (
-    <article className={`contractRow contractRow--${lifecycle}${isScheduledMention ? " contractRow--mentionScheduled" : ""}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
+    <article className={`contractRow contractRow--${lifecycle}${isScheduledMention ? " contractRow--mentionScheduled" : ""}${isOpenCulture ? " contractRow--cultureOpen" : ""}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
       <span className="contractCopy"><strong>{contract.label}</strong></span>
       <strong className="contractChance">{contract.chance}%</strong>
       <div className="contractActions">
@@ -8718,6 +8719,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     .sort((a, b) => (a.closesAt ? Date.parse(a.closesAt) : Infinity) - (b.closesAt ? Date.parse(b.closesAt) : Infinity))
     .slice(0, 3);
   const isMentionMarket = market.category === "Mention";
+  const isCultureMarket = market.category === "More";
   const isScheduledMention = isMentionMarket && (market.lifecycle === "scheduled" || market.lifecycle === undefined);
   const showMentionActivity = market.category === "Mention" && (market.lifecycle === "live" || market.lifecycle === "closed" || market.lifecycle === "resolved");
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
@@ -8746,7 +8748,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const [mobileSection, setMobileSection] = useState<MarketEventSectionKey>("markets");
   const showEntriesTab = visibleEntries.length > 0;
   const marketEventSections: Array<{ key: MarketEventSectionKey; label: string; count?: number }> = [
-    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : "Markets" },
+    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : isCultureMarket ? "Culture" : "Markets" },
     ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
     { key: "info", label: "Info" },
     { key: "chat", label: "Chat" },

@@ -154,9 +154,9 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(mentionSelector, /isScheduledMention \? " contractRow--mentionScheduled" : ""/);
   assert.match(css, /\.outcomeSelector--selected \{ background: var\(--color-text-primary\); \}/);
   assert.match(css, /\.mentionResolution--pending \{ color: var\(--color-warning-content\); \}/);
-  assert.match(css, /\.contractRow\.contractRow--mentionScheduled \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;[\s\S]*?\}/);
-  assert.match(css, /\.contractRow--mentionScheduled \.contractChance \{ display: none; \}/);
-  assert.match(css, /\.contractRow--mentionScheduled \.contractActions \{[\s\S]*?width: 152px;[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;[\s\S]*?\}/);
+  assert.match(css, /\.contractRow\.contractRow--mentionScheduled,\s*\.contractRow\.contractRow--cultureOpen \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;[\s\S]*?\}/);
+  assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractChance \{ display: none; \}/);
+  assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractActions \{[\s\S]*?width: 152px;[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;[\s\S]*?\}/);
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
@@ -3860,8 +3860,8 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
 
   assert.match(detail, /useState<MarketEventSectionKey>\("markets"\)/);
-  assert.match(detail, /key: "markets"[\s\S]{0,180}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
-  assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : "Markets"/);
+  assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
+  assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Culture" : "Markets"/);
   assert.match(detail, /className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"/);
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);
@@ -3878,4 +3878,21 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__panel \{[\s\S]*?height: auto;[\s\S]*?border-radius: 0;[\s\S]*?background: none;[\s\S]*?overflow: visible;/, "mobile chat should sit directly on the page instead of inside a nested card");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/, "every mobile event chat should keep its composer reachable at the viewport edge");
   assert.match(css, /\.appShell:has\(:is\(\.matchupDetail, \.genericMarketDetail\):not\(\[data-event-section="markets"\]\)\) \.mobileSlipBar \{ display: none; \}/, "the mobile slip launcher should not compete with Chat, Info, or My entries");
+});
+
+test("Culture mobile outcomes follow the compact Mention tab treatment without Mention semantics", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
+  const cultureResolved = sliceBetween(rows, 'if (market.category !== "Mention"', "const locked");
+
+  assert.match(rows, /const isOpenCulture = market\.category === "More" && lifecycle === "scheduled"/);
+  assert.match(rows, /isOpenCulture \? " contractRow--cultureOpen" : ""/);
+  assert.match(css, /\.contractRow\.contractRow--mentionScheduled,\s*\.contractRow\.contractRow--cultureOpen \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;/);
+  assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractChance \{ display: none; \}/);
+  assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractActions \{[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;/);
+  assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"[\s\S]*?"Resolved Yes" : "Resolved No"/);
+  assert.match(css, /\.marketResolution \{[^}]*justify-self: end;[^}]*font-weight: 500;[^}]*text-align: right;/);
+  assert.doesNotMatch(css, /\.marketResolution \{[^}]*border-radius|\.marketResolution \{[^}]*background:/, "Culture facts should be plain result text, not chips");
+  assert.doesNotMatch(cultureResolved, /Mentioned|Not mentioned/, "Culture must retain its own factual result language");
 });
