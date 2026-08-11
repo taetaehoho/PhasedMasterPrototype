@@ -2,7 +2,7 @@
 
 ## Outcome
 
-Tuesday's reviewed responsive updates are implemented, verified, and ready for a GitHub update. This handoff covers the shared wide-screen shell, featured Contest cards, Portfolio responsiveness, and the integrated Leaderboard destination. It supplements the detailed feature and acceptance contracts; it does not replace them.
+Tuesday's reviewed responsive and follow-on product updates are implemented, verified, and ready for a GitHub update. This handoff covers the shared wide-screen shell, featured Contest cards, Portfolio responsiveness, the integrated Leaderboard destination, and the subsequent Culture, chat, and slip refinements. It supplements the detailed feature and acceptance contracts; it does not replace them.
 
 ## Included updates
 
@@ -33,11 +33,19 @@ Tuesday's reviewed responsive updates are implemented, verified, and ready for a
 - Embedded mode uses the shared application navigation rather than rendering a duplicate header.
 - Wide desktop follows the shared `1760px` shell, while the original `1440px` and smaller Leaderboard breakpoints remain intact.
 
+### Culture, chat, and slips
+
+- Culture collection-card icons, selector actions, and supporting copy now follow the shared alignment and neutral-icon treatments.
+- Culture navigation is inventory-backed across desktop, responsive, mobile, inline-category, and footer entry points; the zero-card review state removes the destination and returns an open Culture surface to the next available category.
+- Resolved Culture retains its historical probability chart and one concise **Final result** heading on desktop. On mobile, the selected **Results** tab already names the region, so the content begins directly with resolved facts while retaining an accessible region label.
+- Event-chat composers use the same finite-panel and state treatment across supported market families.
+- Short slips hug their content instead of stretching vertically, while long combinations retain their established contained scrolling limits.
+
 ## Verification
 
 - Production build: passed.
-- Rendered HTML and handoff documentation checks: `230` passed.
-- Latest reviewed private prototype: [version 265](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=265).
+- Rendered HTML and handoff documentation checks: `239` passed.
+- Latest reviewed private prototype: [version 273](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=273).
 
 Recommended visual checks before release:
 
@@ -45,6 +53,8 @@ Recommended visual checks before release:
 2. Portfolio at `1029px`: analytics summary above the feed with no text or action collisions.
 3. Portfolio at `768px` and `390px`: existing responsive cards and mobile sheet behavior.
 4. Leaderboard at wide desktop and mobile: shared navigation, controls, rankings, and no duplicate header.
+5. Resolved Culture at desktop and `390px`: retained probability chart, one desktop **Final result** heading, and no repeated heading beneath the mobile **Results** tab.
+6. Short and long slips plus event chat: content-hugging short states, contained long combinations, and a visible composer beneath the scrolling feed.
 
 ## Commit map
 
@@ -55,6 +65,14 @@ Recommended visual checks before release:
 - `a8ef9f4` — fix the Portfolio compact-desktop breakpoint.
 - `4691785` — fix featured Contest card identity spacing.
 - `4f1663f` — keep active Crypto time ranges on one line at wide desktop.
+- `43b2416` — publish the latest Culture and design-system reconciliation.
+- `84d2d6d` — refine Culture card icon and action alignment.
+- `ec84915` — let short slips hug their content.
+- `d5a7d32` — simplify the resolved Culture result heading.
+- `998ce13` — normalize chat composer states.
+- `e3b4309` — restore resolved Culture probability charts.
+- `c2de6d5` — remove the redundant mobile Culture result heading.
+- `9ce401c` — hide Culture navigation whenever its open inventory reaches zero.
 
 ## GitHub state
 
