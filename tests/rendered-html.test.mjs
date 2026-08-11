@@ -388,8 +388,8 @@ test("logged-out event side panels omit private entries", async () => {
   const mentionRail = sliceTopLevelFunction(page, "MentionEventRail");
   const marketRail = sliceTopLevelFunction(page, "MarketEventRail");
 
-  assert.match(detail, /const canShowEntries = authState === "logged-in";/);
-  assert.match(detail, /canShowEntries && entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel/);
+  assert.match(detail, /const visibleEntries = authState === "logged-out" \? \[\] : entries;/);
+  assert.match(detail, /visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel/);
   assert.match(detail, /aria-label=\{showEntryActivity \? "Entries and chat" : isResolvedMarket \|\| showMentionActivity \? "Chat"/);
   assert.match(mentionRail, /authState === "logged-in" && entries\.length > 0 && <MentionEntriesPanel/);
   assert.match(marketRail, /authState === "logged-in" && entries\.length > 0 && <MarketEntriesPanel/);
