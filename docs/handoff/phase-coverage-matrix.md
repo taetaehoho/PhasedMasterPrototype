@@ -27,7 +27,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 0 | Universal foundations | Tokens, typography, controls, tabs, cards, accordions, navigation, focus and disabled primitives | No customer product route; foundations only | Master Slip, My entries, and Portfolio scenarios, each using the same URL-backed domain-tab primitive and one visible panel with Coverage last | Focus, hover, selected, disabled, open/closed; Arrow/Home/End domain-tab behavior; state preservation across domains; cross-market conflict resolution; desktop rail/mobile tab-or-activity distinction; all three review widths |
 | 1 | Denser Contest lobby | Streaks banner, featured contest card, contest directory row | Contest lobby and contest-detail destinations | Contest Portfolio behavior where applicable | Contest lifecycles, logged in/out, entered/not entered, completed/empty streak slots; all widths |
 | 2 | Referral invite count in the account panel | Invite row and address-copy row | Existing account sidepanel | None | Positive count, zero/unavailable omission, default/copied address; desktop panel and responsive/mobile account treatment |
-| 3 | Earnings-call Mentions vertical slice | Market card, detail header, scheduled odds chart, live audio, outcome row, rules, related market, slip, Portfolio card and detail | Mentions discovery and earnings-call detail | Phase 0 Slip, My entries, and Portfolio contracts apply | Product lifecycle Scheduled → Live → Closed → Resolved; header specimen Pre-call/Live/Post-call; phrase facts separate from Won/Lost; probability history appears only while scheduled, live swaps to audio, and closed/resolved omit prediction charts; desktop lifecycle controls work, while matching 768/mobile lifecycle evidence remains blocked until outer controls are wired |
+| 3 | Earnings-call Mentions vertical slice | Market card, detail header, scheduled odds chart, live audio, outcome row, rules, related market, slip, Portfolio card and detail | Mentions discovery and earnings-call detail | Phase 0 Slip, My entries, and Portfolio contracts apply | Product lifecycle Scheduled → Live → Closed → Resolved; header specimen Pre-call/Live/Post-call; phrase facts separate from Won/Lost; probability history appears only while scheduled, live swaps to audio, and closed/resolved omit prediction charts; mirrored URL-backed controls expose the same states at 768px and 390px |
 | 4 | Novel and culture markets | Binary and multi-outcome Culture collection cards only | Wider Mention and Culture discovery/detail, persistent event entries, and shipping Portfolio fixtures; the settled Culture winner fixture is prepared for Phase 7 | Master Slip and Portfolio scenarios | Optional timing; Open/Resolved in every cumulative phase at or after 4; one-or-more independent selections; factual Yes/No settlement; binary/multi Open+Resolved Portfolio; all widths |
 | 5 | Home Lobby | Featured contest, Deposit Match, referral, and tabbed PnL/Combo leaderboard contest | New Home route using launched Contest, Crypto, Mentions, and Culture modules; no NFL inventory | Existing product contracts are reused | Logged in/out where personalized, both leaderboard conditions, selector states and cumulative content gating; all widths |
 | 6 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details, and NFL additions to Home | NFL lobby and event pages plus compact NFL matchup/combo modules on the existing Home | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
@@ -40,7 +40,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 13 | Advanced search | Predictive completion, complete profile and aggregate-query inventories, player/team rows and recovery, player identity/injury, next matchup, available props, aggregate header/group/empty | Predictive search, player page and aggregate results | Search destination matrix | Completion, follow/following, scheduled/recommended matchup, available/questionable/out, selected props, aggregate/empty; all widths |
 | 14 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
 | 15 | Pick Back Up | Contest, crypto position, recently viewed matchup and logged-out alternative cards | Personalized Home section | Existing contest, Crypto and sports route contracts | Contest live/settled, position live/closed/won/lost, sports selected/unselected, logged-out recovery without fabricated activity; all widths |
-| 16 | Final validation | No new component inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
+| 16 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
 
 ## Phase ownership notes
 
@@ -67,7 +67,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Owns the complete earnings-call slice, including live audio and Portfolio lifecycle support.
 - Customer lifecycle is **Scheduled → Live → Closed → Resolved**. Audio/feed/provider failure is **Temporarily unavailable**, not a fifth earnings-call lifecycle.
 - The isolated header specimen groups that lifecycle into **Pre-call**, **Live**, and **Post-call** because Closed and Resolved have identical header anatomy; outcome and in-context demos keep all four states.
-- Desktop exposes the current component lifecycle controls. Responsive/mobile lifecycle evidence remains open until the same state can be selected outside the frame and restored from the copied URL.
+- Desktop exposes the component lifecycle controls in the specimen. Responsive/mobile mirrors framed controls in the outer toolbar and restores the selected state from the copied URL.
 - Outcome variants independently cover live mentioned/not mentioned and resolved mentioned/not mentioned.
 - Single-term Mention discovery belongs to the wider Phase 4 taxonomy; Phase 3 discovery is multi-term earnings calls. Count-threshold Mention markets are unsupported.
 
@@ -115,7 +115,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 10 — Social
 
 - Launches Following profiles and Community Picks together.
-- Reactions are intentionally absent. Copying a pick uses the shared slip contract and reports incompatibility there.
+- Reactions are included on Community Pick cards, including the explicit no-reactions state. Copying a pick uses the shared slip contract and reports incompatibility there.
 - Pick Back Up is later personalization and is not part of this phase.
 
 ### Phase 11 — NBA
@@ -150,7 +150,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 16 — Final
 
 - Adds no new product components.
-- Requires reconciled handoff documents and proof across the cumulative route/state matrix, all three viewport modes, accessibility, analytics, provider failure and rollback behavior.
+- `section=components` renders the release-readiness audit used to organize proof across the cumulative route/state matrix, all three viewport modes, accessibility, analytics, provider failure and rollback behavior.
 
 ## Audit rule
 

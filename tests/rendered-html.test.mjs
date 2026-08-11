@@ -1091,7 +1091,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
 
-  for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15]) {
+  for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16]) {
     assert.match(specimen, new RegExp(`phase === ${phase} \\?`), `Phase ${phase} must own an explicit component branch`);
   }
   assert.match(specimen, /phase === 6 \? nflComponents/);
@@ -1100,7 +1100,8 @@ test("keeps every phase component page wired to in-context renderers", async () 
   const phaseThree = sliceBetween(specimen, ": phase === 3 ? <>", ": phase === 10 ? <>");
   const phaseEight = sliceBetween(specimen, ": phase === 8 ? <>", ": phase === 3 ? <>");
   const phaseFourteen = sliceBetween(specimen, ": phase === 14 ? <>", ": phase === 15 ? <>");
-  const phaseFifteen = sliceBetween(specimen, ": phase === 15 ? <>", ": null;");
+  const phaseFifteen = sliceBetween(specimen, ": phase === 15 ? <>", ": phase === 16 ? <>");
+  const phaseSixteen = sliceBetween(specimen, ": phase === 16 ? <>", ": null;");
   for (const renderer of ["PhaseMarketCardSpecimen", "PhaseMarketHeaderSpecimen", "PhaseMentionLiveAudioSpecimen", "PhaseMarketChartSpecimen", "PhaseMarketContractRowSpecimen", "PhaseMarketInfoSpecimen", "PhaseRelatedMarketSpecimen", "PhaseSlipSpecimen", "EarningsPortfolioCardsSpecimen", "EarningsPortfolioDetailSpecimen"]) {
     assert.match(phaseThree, new RegExp(`<${renderer}\\b`), `Phase 3 must render ${renderer}`);
   }
@@ -1113,6 +1114,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const renderer of ["PhasePickBackUpContestSpecimen", "PhasePickBackUpPositionSpecimen", "PhasePickBackUpSportsSpecimen", "PhasePickBackUpLoggedOutSpecimen"]) {
     assert.match(phaseFifteen, new RegExp(`<${renderer}\\b`), `Phase 15 must render ${renderer}`);
   }
+  assert.match(phaseSixteen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 16 must render the cumulative release-readiness audit");
 
   const legacyReplicaClasses = [
     "phaseStreakPreview", "phaseContestPreview", "phaseInviteRow", "phaseWinnerCard",
@@ -1417,7 +1419,8 @@ test("the component index and built specimen lists stay reconciled across every 
     12: cardTitles(sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>")),
     13: cardTitles(sliceBetween(page, ": phase === 13 ? <>", ": phase === 14 ? <>")),
     14: cardTitles(sliceBetween(page, ": phase === 14 ? <>", ": phase === 15 ? <>")),
-    15: cardTitles(sliceBetween(page, ": phase === 15 ? <>", ": null;")),
+    15: cardTitles(sliceBetween(page, ": phase === 15 ? <>", ": phase === 16 ? <>")),
+    16: cardTitles(sliceBetween(page, ": phase === 16 ? <>", ": null;")),
   };
 
   const groupedIndexPhases = new Set([9, 11, 12, 13]);
@@ -1740,10 +1743,10 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(sportsInventory, /<SportsSlipWarningsSpecimen/);
   assert.doesNotMatch(sportsInventory, /phaseMatchupCard|phaseComboCard|phaseScoreboard|phaseGameMatrix|phasePropRow|phaseLineupCard/, "Sports specimens must not use parallel mock renderers");
 
-  for (const sharedRenderer of ["HomeMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipSpecimen", "SportsEntryStateSpecimen"]) {
+  for (const sharedRenderer of ["HomeMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
     assert.match(leagueDeltas, new RegExp(`<${sharedRenderer}\\b`), `${sharedRenderer} must render the NHL and NBA difference`);
   }
-  assert.match(leagueDeltas, /<SportsSlipSpecimen game=\{specimenGame\} providerStates/);
+  assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
   assert.match(leagueDeltas, /NHL-compatible picks/);
   assert.match(leagueDeltas, /NBA-compatible picks/);
   assert.match(leagueDeltas, /Portfolio lifecycle outcomes/);
@@ -2108,7 +2111,7 @@ test("every phase component specimen stays on the shared production renderers", 
   assert.match(specimen, /const actualCard =/);
   assert.match(sportsInventory, /<SportsSlipVariantsSpecimen\b/);
   assert.match(sportsInventory, /<SportsEntryStateSpecimen\b/);
-  assert.match(leagueDeltas, /<SportsSlipSpecimen\b/);
+  assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen\b/);
   assert.match(leagueDeltas, /<SportsEntryStateSpecimen\b/);
   assert.doesNotMatch(specimen, /phaseSharedParts|sharedSubcomponentsFor|PhaseSharedSubcomponents/);
 });
@@ -2118,10 +2121,10 @@ test("the handoff index maps every phase card to its renderer and data source", 
   const readme = await readFile(new URL("../docs/handoff/README.md", import.meta.url), "utf8");
 
   assert.match(index, /Components-tab card \| Specimen wrapper \| Product renderer\(s\) \| Fixture\/data source \| States exposed in the card \| Fidelity/);
-  for (const phase of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
+  for (const phase of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) {
     assert.match(index, new RegExp(`\\| [^|\\n]*\\b${phase}\\b[^|\\n]*\\|`), `The component index must cover Phase ${phase}`);
   }
-  for (const symbol of ["PhaseSettingsProfileSpecimen", "SportsSlipSpecimen", "SportsEntryStateSpecimen", "teamSearchResultForGame", "PlayerNoUpcomingMatchup"]) {
+  for (const symbol of ["PhaseSettingsProfileSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen", "PhaseReleaseReadinessSpecimen", "teamSearchResultForGame", "PlayerNoUpcomingMatchup"]) {
     assert.match(index, new RegExp(`\\b${symbol}\\b`), `The component index must point engineers to ${symbol}`);
   }
   assert.match(index, /Phase…Specimen.*prototype-only controls/);
@@ -2237,7 +2240,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
 test("Pick Back Up components are granular shared cards with lifecycle variants", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const section = sliceBetween(page, "function PickBackUpSection", "type ContestLobbyState");
-  const phaseFifteen = sliceBetween(page, ": phase === 15 ? <>", ": null;");
+  const phaseFifteen = sliceBetween(page, ": phase === 15 ? <>", ": phase === 16 ? <>");
   const specimens = sliceBetween(page, "function PhasePickBackUpContestSpecimen", "type WinnerCategoryReview");
 
   for (const component of ["PickBackUpContestCard", "PickBackUpPositionCard", "PickBackUpSportsCard"]) {
@@ -3251,7 +3254,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="3"\][\s\S]{0,120}repeat\(3,/);
   assert.match(css, /\.entriesScenarioToggle[\s\S]{0,260}repeat\(4,/);
   assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\][\s\S]{0,120}repeat\(5,/);
-  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,240}data-option-count="6"[\s\S]{0,100}font-size: 11px/);
+  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,240}data-option-count="6"[\s\S]{0,100}font-size: 12px/);
   assert.doesNotMatch(css, /data-option-count="5"\] > button/);
   assert.doesNotMatch(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"\][\s\S]{0,100}grid-template-columns/);
   assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);

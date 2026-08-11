@@ -23,13 +23,13 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - Every interactive control is operable with pointer, keyboard, and touch where applicable, and has a visible focus state.
 - Loading, empty, partial, error, disabled/locked, and retry states do not cause layout collapse or dead ends.
 - Motion has a reduced-motion equivalent and does not block task completion.
-- Responsive QA covers narrow mobile, wide mobile, tablet, standard desktop, and wide desktop without collision or horizontal page overflow.
+- Required responsive QA uses the three canonical review modes—390px mobile, 768px responsive, and 1440px desktop—without collision or horizontal page overflow. Additional widths remain exploratory checks rather than unrecorded release gates.
 - Mobile product content uses 16px left/right margins and all interactive tap targets are at least 44×44px.
 - Copy, icons, surfaces, typography, spacing, and terminology use shared tokens/contracts rather than page-local approximations.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and omits `:00` on whole hours (`7pm`, `7:20pm`, `11:59pm`). Ranges use one suffix (`10–10:05am`), date/time metadata uses ` • ` (`Mar 8 • 7pm`), and required zones follow the compact time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 - Analytics and logging contain no sensitive account, wallet, or personally identifiable payloads.
 - Demo controls reproduce the required states without becoming production navigation or altering customer analytics.
-- Components review must support a direct, shareable URL for every card and inspectable state. The URL encodes the phase, Components section, card index, and `desktop`, `responsive`, or `mobile` viewport. QA uses real 768px and 390px renderings rather than scaled desktop previews. Current exception: Phase 3 header, outcome, and slip state controls are desktop-local and hidden in framed reviews; Earnings Portfolio state is URL-backed but its selector is also hidden. Responsive lifecycle verification remains open until those states are reachable from the outer review toolbar.
+- Components review supports a direct, shareable URL for every card and inspectable state. The URL encodes the phase, Components section, card index, `desktop`, `responsive`, or `mobile` viewport, and the active framed-review state. QA uses real 768px and 390px renderings rather than scaled desktop previews. State controls that would otherwise be hidden inside a frame are mirrored in the outer review toolbar.
 
 ## Phase-specific release gates
 
@@ -256,7 +256,7 @@ broadcasts move to Phase 4.
 - Out players and teams without games explain the condition and recommend a relevant alternative rather than ending the flow.
 - Predictive completion, profile follow/following, team scheduled/recommended-alternative, player-row available/questionable/out, unavailable-player/team recovery, selected-prop, aggregate-query/group and aggregate-empty states are independently reviewable at all three widths.
 
-### Portfolio inclusion — Phases 3, 4, 5, 9, and 11
+### Portfolio inclusion — Phases 3, 4, 6, 9, and 11
 
 - Existing Crypto rows and lifecycle behavior pass regression unchanged.
 - Every launched selection taxonomy can render active, live, resolved-win, resolved-loss, void, suspended, and error/partial states as applicable before its launch phase is accepted.
@@ -293,12 +293,12 @@ broadcasts move to Phase 4.
 - Screenshot regression coverage uses the canonical 1440px desktop, 768px responsive, and 390px mobile viewports across Components and In Context. Bottom sheets are captured open and immediately visible, not below the review fold.
 - The release evidence and manual checks are maintained in [Accessibility verification](./accessibility-verification.md) and [Visual regression matrix](./visual-regression-matrix.md).
 
-### Current open verification and remediation
+### Verification status carried into final audit
 
-- Mentions mobile slip sheets are not ready to sign off until initial focus, focus trapping, Escape dismissal, and focus return to the launcher are implemented and retested.
-- Compact Mention outcome and “more” controls must meet the universal 44 × 44px minimum touch-target requirement.
-- The master Slip scenarios documentation route must not create page-level horizontal overflow at the canonical 768px responsive viewport.
-- These are current release blockers, not additions to the product model. The documented Mentions lifecycle, completion semantics, mobile bottom-sheet pattern, and accessibility contract remain authoritative.
+- Mentions mobile slip focus entry, trapping, Escape dismissal, and launcher focus return are implemented and remain part of the manual keyboard/assistive-technology regression pass.
+- Compact Mention outcome and “more” controls use the universal 44 × 44px minimum touch target.
+- The master Slip scenarios behavior matrix is contained in an intentional local scroller at 768px and does not create page-level horizontal overflow.
+- The dated verification ledger records automated results separately from manual assistive-technology checks; an unchecked manual row is never treated as a product exception.
 
 ### Popular players — Phase 14
 
@@ -320,6 +320,7 @@ broadcasts move to Phase 4.
 
 ### Final — Phase 16
 
+- `?phase=16&section=components` renders the release-readiness audit at desktop, 768px responsive, and 390px mobile. It introduces no customer-facing component inventory.
 - Route/state matrix, feature flags, analytics, accessibility, supported browsers, responsive layouts, live/resolved lifecycles, and provider failures have release evidence.
 - No earlier phase leaks a later phase when selected in the demo control.
 - Rollback behavior returns users to the last complete phase without broken links or incompatible persisted slip/portfolio state.

@@ -199,7 +199,7 @@ function readComponentReviewLocation() {
   const requestedPhase = Number(params.get("phase"));
   const phase = DEMO_PHASES.some((item) => item.id === requestedPhase) ? requestedPhase : FINAL_DEMO_PHASE;
   const requestedSection = params.get("section");
-  const section: DemoSection = requestedSection === "components" && phase < FINAL_DEMO_PHASE
+  const section: DemoSection = requestedSection === "components" && phase <= FINAL_DEMO_PHASE
     ? "components"
     : requestedSection === "slips" && phase === 0
       ? "slips"
@@ -3217,7 +3217,7 @@ export default function Home() {
     if (!componentReviewRouteResolved || isComponentReviewEmbed || typeof window === "undefined") return;
     const url = new URL(window.location.href);
     url.searchParams.set("phase", String(demoPhase));
-    const isRoutableReviewSection = demoSection === "components" && demoPhase < FINAL_DEMO_PHASE
+    const isRoutableReviewSection = demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE
       || demoPhase === 0 && (demoSection === "slips" || demoSection === "portfolio" || demoSection === "entries");
     if (isRoutableReviewSection) {
       url.searchParams.set("section", demoSection);
@@ -4092,7 +4092,7 @@ export default function Home() {
   // Phase 0 foundations and every n.a component catalog review system material
   // in isolation, so the product nav stays out of frame; the demo controls
   // remain the way back to the in-context views.
-  const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase < FINAL_DEMO_PHASE);
+  const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
 
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
@@ -4248,11 +4248,12 @@ export default function Home() {
           ) : (
             <DemoPhaseSpecimen />
           )
-        ) : demoSection === "components" && demoPhase < FINAL_DEMO_PHASE ? (
+        ) : demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE ? (
           <PhaseComponentSpecimen key={demoPhase} phase={demoPhase} embedded={isComponentReviewEmbed} />
         ) : activePage === "Home" ? (
           <HomeOverview
             isLoggedOut={isLoggedOut}
+            onSignIn={() => selectSportsDemoAuthState("logged-in")}
             following={following}
             onToggleFollow={toggleFollow}
             onOpenProfile={openProfile}
@@ -4379,7 +4380,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} onOpenCrypto={() => selectMarketSection("crypto")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -5969,18 +5970,20 @@ function PickBackUpLoggedOutCard({ onSignIn }: { onSignIn: () => void }) {
   );
 }
 
-function PickBackUpSection({ onOpenActivity, onOpenContests, onOpenCrypto, onOpenSportsGame, onSelect, selected }: { onOpenActivity: () => void; onOpenContests: () => void; onOpenCrypto: () => void; onOpenSportsGame: (id: string) => void; onSelect: (selection: Selection) => void; selected: Selection[] }) {
+function PickBackUpSection({ isLoggedOut = false, onSignIn, onOpenActivity, onOpenContests, onOpenCrypto, onOpenSportsGame, onSelect, selected }: { isLoggedOut?: boolean; onSignIn?: () => void; onOpenActivity: () => void; onOpenContests: () => void; onOpenCrypto: () => void; onOpenSportsGame: (id: string) => void; onSelect: (selection: Selection) => void; selected: Selection[] }) {
   const matchup = GAMES.find((game) => game.id === "kc-buf")!;
   return (
     <section className="pickBackUp" aria-labelledby="pick-back-up-title">
-      <header className="pickBackUp__head pickBackUp__head--link" onClick={onOpenActivity}>
+      <header className={isLoggedOut ? "pickBackUp__head" : "pickBackUp__head pickBackUp__head--link"} onClick={isLoggedOut ? undefined : onOpenActivity}>
         <div><h2 id="pick-back-up-title">Pick back up</h2></div>
-        <button type="button" className="sectionArrowLink" onClick={onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>
+        {!isLoggedOut && <button type="button" className="sectionArrowLink" onClick={onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>}
       </header>
       <div className="pickBackUp__grid">
-        <PickBackUpContestCard onOpen={onOpenContests} />
-        <PickBackUpPositionCard onOpen={onOpenCrypto} />
-        <PickBackUpSportsCard matchup={matchup} selected={selected} onSelect={onSelect} onOpen={() => onOpenSportsGame(matchup.id)} />
+        {isLoggedOut ? <PickBackUpLoggedOutCard onSignIn={onSignIn ?? (() => {})} /> : <>
+          <PickBackUpContestCard onOpen={onOpenContests} />
+          <PickBackUpPositionCard onOpen={onOpenCrypto} />
+          <PickBackUpSportsCard matchup={matchup} selected={selected} onSelect={onSelect} onOpen={() => onOpenSportsGame(matchup.id)} />
+        </>}
       </div>
     </section>
   );
@@ -6956,6 +6959,7 @@ function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, demoPhase }: { onOpenC
 
 function HomeOverview({
   isLoggedOut,
+  onSignIn,
   following,
   onToggleFollow,
   onOpenProfile,
@@ -6974,6 +6978,7 @@ function HomeOverview({
   demoPhase,
 }: {
   isLoggedOut: boolean;
+  onSignIn: () => void;
   following: string[];
   onToggleFollow: (handle: string) => void;
   onOpenProfile: (profile: Person) => void;
@@ -6993,13 +6998,15 @@ function HomeOverview({
 }) {
   return (
     <div className="homeOverview">
-      {!isLoggedOut && demoPhase >= 15 && <PickBackUpSection onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenSportsGame={onOpenSportsGame} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 15 && <PickBackUpSection isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenSportsGame={onOpenSportsGame} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+
+      {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenContests} demoPhase={demoPhase} />
@@ -7083,7 +7090,7 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
   </button>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; onOpenCrypto: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 9 : demoPhase >= 11);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -7120,7 +7127,9 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, onOpenCrypto, onOpe
         <div className="collectionGrid">{overflowMentionMarkets.map((market) => <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} />)}</div>
       </section>}
 
-      {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={[]} reasonFor={() => ""} onSelect={(selection) => { const game = GAMES.find((item) => item.selections.concat(item.props).some((option) => option.id === selection.id)); if (game) onOpenSportsGame(game.id); }} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
+      {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
+
+      {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
       {launchedMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="browse-markets-title">
         <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2></div></div>
@@ -7299,15 +7308,17 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
           {market.closes && <small className="collectionCard__date">{market.closes}</small>}
         </span>
       </button>
-      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ""}`} role="group" aria-label={`${market.title} outcomes`}>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : " collectionContractActions--multi"}`} role="group" aria-label={`${market.title} outcomes`}>
         {market.contracts.length === 1 ? <>
           <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
-        </> : previewContracts.map((contract) => (
-          <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
-        ))}
+        </> : <>
+          {previewContracts.map((contract) => (
+            <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
+          ))}
+          {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
+        </>}
       </div>
-      {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
     </article>
   );
 }
@@ -10854,9 +10865,10 @@ function PhaseTabFoundation() {
   );
 }
 
-function SportsScoreboardSpecimen({ game, state, onStateChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void }) {
+function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
-  const [presentation, setPresentation] = useState<"expanded" | "collapsed">("expanded");
+  const [localPresentation, setPresentation] = useState<"expanded" | "collapsed">("expanded");
+  const presentation = reviewPresentation === "collapsed" || reviewPresentation === "expanded" ? reviewPresentation : localPresentation;
   const gameState = state ?? localGameState;
   const setGameState = onStateChange ?? setLocalGameState;
   const demoScores = useDemoGameScores(game, gameState);
@@ -11017,13 +11029,15 @@ function SportsPropSpotlightSpecimen({ game, reviewState }: { game: Game; review
 }
 
 function SportsHotStreaksSpecimen({ league }: { league: LeagueId }) {
-  const [selected, setSelected] = useState<Selection[]>([]);
+  const first = GAMES.filter((game) => game.league === league).flatMap((game) => game.props).find((selection) => /^over/i.test(selection.label));
+  const [selected, setSelected] = useState<Selection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" && first ? [first] : []);
   const toggleSelection = (selection: Selection) => setSelected((current) => nextSportsSelection(current, selection));
   return <div className="phaseActualComponent phaseActualComponent--page"><PlayerHotStreaks games={GAMES.filter((game) => game.league === league)} slip={selected} reasonFor={() => ""} onSelect={toggleSelection} onViewAll={() => {}} /></div>;
 }
 
 function SportsPopularPlayersSpecimen({ league }: { league: LeagueId }) {
-  const [selected, setSelected] = useState<Selection[]>([]);
+  const first = GAMES.filter((game) => game.league === league).flatMap((game) => game.props)[0];
+  const [selected, setSelected] = useState<Selection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" && first ? [first] : []);
   const toggleSelection = (selection: Selection) => setSelected((current) => nextSportsSelection(current, selection));
   return <div className="phaseActualComponent phaseActualComponent--page"><PopularPlayers games={GAMES.filter((game) => game.league === league)} slip={selected} reasonFor={() => ""} onSelect={toggleSelection} onViewAll={() => {}} surface="markets" /></div>;
 }
@@ -11403,10 +11417,11 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
 // 390px frame built from the current URL. URL-backed review controls preserve
 // a copied review link; each specimen also keeps its own state controls visible
 // in the frame so desktop and mobile documentation expose the same states.
-function useSpecimenUrlState<T extends { key: string }>(param: string, states: T[], aliases: Record<string, string> = {}) {
+function useSpecimenUrlState<T extends { key: string }>(param: string, states: T[], aliases: Record<string, string> = {}, fallbackParam?: string) {
   const [state, setState] = useState(() => {
     if (typeof window === "undefined") return states[0];
-    const rawRequested = new URLSearchParams(window.location.search).get(param);
+    const params = new URLSearchParams(window.location.search);
+    const rawRequested = params.get(param) ?? (fallbackParam ? params.get(fallbackParam) : null);
     const requested = rawRequested ? aliases[rawRequested] ?? rawRequested : null;
     return states.find((item) => item.key === requested) ?? states[0];
   });
@@ -12233,7 +12248,7 @@ function EarningsPortfolioStateTabs({ state, onSelect }: { state: typeof EARNING
 }
 
 function EarningsPortfolioCardsSpecimen() {
-  const [state, setState] = useSpecimenUrlState("earningsPortfolioCard", EARNINGS_PORTFOLIO_STATES);
+  const [state, setState] = useSpecimenUrlState("earningsPortfolioCard", EARNINGS_PORTFOLIO_STATES, {}, "componentState");
   return <div className="phaseActualComponent sportsPortfolioSpecimen">
     <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setState} /></div>
     <PortfolioSpecimenFrame specimen={state.key} phase={3} label={`Earnings Portfolio entry, ${state.label}`} />
@@ -12241,7 +12256,7 @@ function EarningsPortfolioCardsSpecimen() {
 }
 
 function EarningsPortfolioDetailSpecimen() {
-  const [state, setState] = useSpecimenUrlState("earningsPortfolioPanel", EARNINGS_PORTFOLIO_STATES);
+  const [state, setState] = useSpecimenUrlState("earningsPortfolioPanel", EARNINGS_PORTFOLIO_STATES, {}, "componentState");
   return <div className="phaseActualComponent sportsPortfolioSidepanelSpecimen">
     <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setState} /></div>
     <PortfolioSpecimenFrame specimen={`panel:${state.key}`} phase={3} label={`Earnings Portfolio detail, ${state.label}`} mobile />
@@ -12263,6 +12278,12 @@ function PhaseAccountAddressSpecimen() {
   );
 }
 
+function initialComponentState<T extends string>(valid: readonly T[], fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  const requested = new URLSearchParams(window.location.search).get("componentState");
+  return valid.includes(requested as T) ? requested as T : fallback;
+}
+
 function PhaseStreaksBannerSpecimen() {
   const [loggedOut, setLoggedOut] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("streaksAuth") === "logged-out");
   return (
@@ -12276,7 +12297,7 @@ function PhaseStreaksBannerSpecimen() {
 }
 
 function PhaseContestDirectoryRowSpecimen() {
-  const [state, setState] = useState<ContestLobbyState>("open");
+  const [state, setState] = useState<ContestLobbyState>(() => initialComponentState(["open", "live", "settled"], "open"));
   const contest = CONTEST_LOBBY_ITEMS.find((item) => item.state === state)!;
   return (
     <div className={`phaseActualComponent phaseActualComponent--directory-row contestDirectory contestDirectory--${state}`}>
@@ -12353,10 +12374,11 @@ function PhaseHomeLeaderboardSpecimen() {
 }
 
 function PhaseSettingsProfileSpecimen() {
-  const [state, setState] = useState<"default" | "edited" | "invalid" | "saved">("default");
-  const [displayName, setDisplayName] = useState("gambloor");
+  const initialState = initialComponentState(["default", "edited", "invalid", "saved"] as const, "default");
+  const [state, setState] = useState<"default" | "edited" | "invalid" | "saved">(initialState);
+  const [displayName, setDisplayName] = useState(initialState === "edited" ? "Gambloor Picks" : initialState === "invalid" ? "" : "gambloor");
   const [savedName, setSavedName] = useState("gambloor");
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(initialState === "saved");
   const [handle, setHandle] = useState("gambloor");
   const dirty = displayName.trim() !== savedName;
   const chooseState = (next: typeof state) => { setState(next); setSaved(next === "saved"); setSavedName("gambloor"); setDisplayName(next === "edited" ? "Gambloor Picks" : next === "invalid" ? "" : "gambloor"); };
@@ -12377,14 +12399,14 @@ function PhaseSettingsProfileSpecimen() {
 }
 
 function PhaseSettingsConnectedAccountSpecimen() {
-  const [state, setState] = useState<"disconnected" | "connecting" | "connected">("disconnected");
+  const [state, setState] = useState<"disconnected" | "connecting" | "connected">(() => initialComponentState(["disconnected", "connecting", "connected"], "disconnected"));
   return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Connected account state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><SettingsConnectedAccountRow handle="gambloor" connected={state === "connected"} busy={state === "connecting"} onToggle={() => setState((current) => current === "connected" ? "disconnected" : "connected")} /></div>;
 }
 
 const NOTIFICATION_STATE_TAB_LABELS: Record<NotificationDemoState, string> = { default: "Off", granted: "On", "denied-browser": "Blocked (tab)", "denied-app": "Blocked (app)", install: "Not installed" };
 
 function PhaseSettingsNotificationSpecimen() {
-  const [state, setState] = useState<NotificationDemoState>("default");
+  const [state, setState] = useState<NotificationDemoState>(() => initialComponentState(Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[], "default"));
   const push = NOTIFICATION_DEMO_STATES[state];
   return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Notification state">{(Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{NOTIFICATION_STATE_TAB_LABELS[item]}</button>)}</div><SettingsNotificationRow status={push.status} standalone={push.standalone} onToggle={() => setState((current) => current === "granted" ? "default" : "granted")} /></div>;
 }
@@ -12395,16 +12417,18 @@ function PhaseSettingsAccountFieldSpecimen({ variant }: { variant: "email" | "ad
 }
 
 function PhaseSettingsHandleDialogSpecimen() {
-  const [state, setState] = useState<"default" | "invalid" | "valid">("default");
-  const [value, setValue] = useState("gambloor");
+  const initialState = initialComponentState(["default", "invalid", "valid"] as const, "default");
+  const [state, setState] = useState<"default" | "invalid" | "valid">(initialState);
+  const [value, setValue] = useState(initialState === "invalid" ? "ab" : initialState === "valid" ? "gambloor_picks" : "gambloor");
   const chooseState = (next: typeof state) => { setState(next); setValue(next === "invalid" ? "ab" : next === "valid" ? "gambloor_picks" : "gambloor"); };
   return <div className="phaseActualComponent phaseActualComponent--settings-dialog"><div className="phaseStateTabs" role="tablist" aria-label="Handle dialog state">{(["default", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div><SettingsHandleDialog value={value} onChange={setValue} onCancel={() => chooseState("default")} onSave={() => {}} /></div>;
 }
 
 function PhaseCommunityPickCardSpecimen() {
-  const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">("collapsed");
+  const initialState = initialComponentState(["collapsed", "expanded", "copied", "no-reactions"] as const, "collapsed");
+  const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">(initialState);
   const [following, setFollowing] = useState(false);
-  const [selected, setSelected] = useState<Selection[]>([]);
+  const [selected, setSelected] = useState<Selection[]>(() => initialState === "copied" ? (FOLLOW_FEED.find((item) => item.id === "feed-hurts")?.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] ?? []) : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
   const entry = FOLLOW_FEED.find((item) => item.id === (state === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!;
   const chooseState = (next: typeof state) => { const nextEntry = FOLLOW_FEED.find((item) => item.id === (next === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!; setState(next); setSelected(next === "copied" ? nextEntry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []); };
@@ -12420,7 +12444,7 @@ function PhaseCommunityEmptySpecimen() {
 
 function PhasePortfolioFollowSpecimen() {
   const profile = personFor("bobcombos");
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useState(() => initialComponentState(["follow", "following"] as const, "follow") === "following");
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} onToggleFollow={() => setFollowing((value) => !value)} /></div>;
 }
 
@@ -12457,13 +12481,13 @@ function phaseMarketFor(section: "mentions" | "more", variant: "single" | "multi
 
 function PhaseMarketCardSpecimen({ section, variant }: { section: "mentions" | "more"; variant: "single" | "multi" }) {
   const market = phaseMarketFor(section, variant);
-  const [selections, setSelections] = useState<TradeSelection[]>([]);
+  const [selections, setSelections] = useState<TradeSelection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" ? [{ marketId: market.id, contractId: market.contracts[0].id, side: "yes" }] : []);
   const chooseCultureOutcome = (contractId: string, side: TradeSide) => setSelections((current) => nextTradeSelections(current, { marketId: market.id, contractId, side }));
   return <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} selections={selections} onOpen={() => {}} onPick={chooseCultureOutcome} />}</div>;
 }
 
 function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {
-  const [state, setState] = useState<MarketLifecycle>("scheduled");
+  const [state, setState] = useState<MarketLifecycle>(() => initialComponentState(MARKET_HEADER_LIFECYCLES[section], "scheduled"));
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
   return <div className="phaseActualComponent phaseActualComponent--market-main">
     <div className="phaseStateTabs" role="tablist" aria-label="Market lifecycle">{MARKET_HEADER_LIFECYCLES[section].map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{section === "mentions" ? MARKET_HEADER_LIFECYCLE_LABELS[item] ?? item : item}</button>)}</div>
@@ -12482,7 +12506,7 @@ function PhaseMarketChartSpecimen({ section, variant }: { section: "mentions" | 
 }
 
 function PhaseMarketContractRowSpecimen({ section }: { section: "mentions" | "more" }) {
-  const [state, setState] = useState<MarketLifecycle>("scheduled");
+  const [state, setState] = useState<MarketLifecycle>(() => initialComponentState(MARKET_OUTCOME_LIFECYCLES[section], "scheduled"));
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
   const [mentioned, setMentioned] = useState(false);
   const contract = section === "mentions" && state === "resolved"
@@ -12518,14 +12542,15 @@ function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
   const selectedContract = section === "mentions"
     ? market.contracts.find((contract) => contract.id === "ddog-bits") ?? market.contracts[0]
     : market.contracts[0];
-  const [state, setState] = useState<"empty" | "selected" | "logged-out" | "zero-stake" | TradeTicketState>("selected");
-  const [selection, setSelection] = useState<TradeSelection | null>({ marketId: market.id, contractId: selectedContract.id, side: "yes" });
-  const [stake, setStake] = useState(10);
+  const initialState = initialComponentState(["empty", "selected", "logged-out", "zero-stake", "price-changed", "repricing", "unavailable", "suspended", "submitting", "success"] as const, "selected");
+  const [state, setState] = useState<"empty" | "selected" | "logged-out" | "zero-stake" | TradeTicketState>(initialState);
+  const [selection, setSelection] = useState<TradeSelection | null>(initialState === "empty" ? null : { marketId: market.id, contractId: selectedContract.id, side: "yes" });
+  const [stake, setStake] = useState(initialState === "zero-stake" ? 0 : 10);
   const chooseState = (next: typeof state) => { setState(next); setSelection(next === "empty" ? null : { marketId: market.id, contractId: selectedContract.id, side: "yes" }); setStake(next === "zero-stake" ? 0 : 10); };
   const ticketState: TradeTicketState = state === "selected" || state === "empty" || state === "logged-out" || state === "zero-stake" ? "ready" : state;
   return (
     <div className="phaseActualComponent phaseActualComponent--trade-ticket">
-      <div className="phaseStateTabs" role="tablist" aria-label="Slip state">{(["empty", "selected", "logged-out", "zero-stake", "price-changed", "unavailable", "suspended", "submitting", "success"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{section === "mentions" && item === "suspended" ? "temporarily unavailable" : item.replaceAll("-", " ")}</button>)}</div>
+      <div className="phaseStateTabs" role="tablist" aria-label="Slip state">{(["empty", "selected", "logged-out", "zero-stake", "price-changed", "repricing", "unavailable", "suspended", "submitting", "success"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{section === "mentions" && item === "suspended" ? "temporarily unavailable" : item.replaceAll("-", " ")}</button>)}</div>
       <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Slip">
         <MobileSheetHandle onDismiss={() => {}} />
         <MarketSlip market={market} selections={selection ? [selection] : []} stake={stake} setStake={setStake} authState={state === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseState("empty")} onRemove={() => chooseState("empty")} onSubmit={() => setState("success")} />
@@ -13754,7 +13779,7 @@ function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {})
 }
 
 function PhasePickBackUpContestSpecimen() {
-  const [state, setState] = useState<PickBackUpContestState>("live");
+  const [state, setState] = useState<PickBackUpContestState>(() => initialComponentState(["live", "settled"], "live"));
   return <div className="phaseActualComponent phaseActualComponent--pickup-card">
     <div className="phaseStateTabs" role="tablist" aria-label="Contest pickup state">{(["live", "settled"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
     <PickBackUpContestCard state={state} onOpen={() => {}} />
@@ -13762,7 +13787,7 @@ function PhasePickBackUpContestSpecimen() {
 }
 
 function PhasePickBackUpPositionSpecimen() {
-  const [state, setState] = useState<PickBackUpPositionState>("live");
+  const [state, setState] = useState<PickBackUpPositionState>(() => initialComponentState(["live", "closed", "won", "lost"], "live"));
   return <div className="phaseActualComponent phaseActualComponent--pickup-card">
     <div className="phaseStateTabs" role="tablist" aria-label="Position pickup state">{(["live", "closed", "won", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
     <PickBackUpPositionCard state={state} onOpen={() => {}} />
@@ -13770,14 +13795,38 @@ function PhasePickBackUpPositionSpecimen() {
 }
 
 function PhasePickBackUpSportsSpecimen() {
-  const [selected, setSelected] = useState<Selection[]>([]);
-  const toggle = (selection: Selection) => setSelected((current) => current.some((item) => item.id === selection.id) ? current.filter((item) => item.id !== selection.id) : [...current, selection]);
   const matchup = GAMES.find((game) => game.id === "kc-buf")!;
+  const [selected, setSelected] = useState<Selection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" ? matchup.selections.slice(0, 1) : []);
+  const toggle = (selection: Selection) => setSelected((current) => current.some((item) => item.id === selection.id) ? current.filter((item) => item.id !== selection.id) : [...current, selection]);
   return <div className="phaseActualComponent phaseActualComponent--pickup-card"><PickBackUpSportsCard matchup={matchup} selected={selected} onSelect={toggle} onOpen={() => {}} /></div>;
 }
 
 function PhasePickBackUpLoggedOutSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--pickup-card"><PickBackUpLoggedOutCard onSignIn={() => {}} /></div>;
+}
+
+function PhaseReleaseReadinessSpecimen() {
+  const checks = [
+    ["Desktop", "1440px", "Global shell, component anatomy, lifecycle and overflow"],
+    ["Responsive", "768px", "Reflow, preserved state, sidepanel and navigation behavior"],
+    ["Mobile", "390px", "Touch targets, sheets, launchers, safe areas and focus return"],
+  ];
+  return <div className="phaseActualComponent phaseReleaseReadiness" aria-label="Final release-readiness audit">
+    <div className="phaseReleaseReadiness__summary">
+      <strong>Release evidence</strong>
+      <span>Implementation, documentation, automated checks, and manual review use the same shareable routes.</span>
+    </div>
+    <div className="phaseReleaseReadiness__grid">
+      {checks.map(([label, width, scope]) => <article key={label}>
+        <span>{label}</span><strong>{width}</strong><p>{scope}</p>
+      </article>)}
+    </div>
+    <ul>
+      <li>Lifecycle and component states remain URL-backed in framed reviews.</li>
+      <li>Visual baselines and accessibility results are recorded in the handoff evidence ledger.</li>
+      <li>Phase 16 adds no product inventory; it audits the cumulative prototype.</li>
+    </ul>
+  </div>;
 }
 
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
@@ -13984,7 +14033,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
-        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} />
+        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -14055,12 +14104,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} scoreboard states</strong>
-        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} />
+        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>{isNhlPhase ? "Complete NHL coverage: pregame, even strength, power play, multiple penalties, empty net, intermission, regular/playoff overtime, shootout, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NHL never inherits football possession or timeout bars." : "Complete NBA coverage: pregame, live, low shot clock, bonus, period breaks, halftime, OT/2OT, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NBA uses basketball possession and numeric timeouts, never football possession art or timeout bars."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} slip states</strong>
-        <SportsSlipSpecimen game={specimenGame} providerStates />
+        <SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} />
         <small>{isNhlPhase ? "Acceptance coverage for NHL-compatible picks, hockey market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission." : "Acceptance coverage for NBA-compatible picks, basketball market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -14156,6 +14205,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Crypto position pickup card", <PhasePickBackUpPositionSpecimen />, "The shared position card in live, closed, won, and lost states.")}
     {actualCard("Recently viewed matchup card", <PhasePickBackUpSportsSpecimen />, "The shared sports pickup card with unselected and selected market actions.")}
     {actualCard("Logged-out alternative", <PhasePickBackUpLoggedOutSpecimen />, "The explicit signed-out recovery state. It replaces personalized activity with a sign-in action and does not expose account history.")}
+  </> : phase === 16 ? <>
+    {actualCard("Release-readiness audit", <PhaseReleaseReadinessSpecimen />, "The final phase audits cumulative behavior at the canonical desktop, responsive, and mobile viewports without introducing another product component.")}
   </> : null;
 
   const analyticsRecommendation = PHASE_ANALYTICS[phase];
@@ -14207,7 +14258,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   // viewport space.
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
   const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
-  const isEntryPanelReview = componentLabel.includes("live and settled entry");
+  const isEntryPanelReview = componentLabel.includes("live and settled entry") || componentLabel === "event page entry panel";
   const isPortfolioCardReview = componentLabel === "nfl portfolio cards";
   const isPortfolioPanelReview = componentLabel === "nfl portfolio sidepanel";
   const portfolioReviewState = isPortfolioCardReview ? portfolioCardReview : portfolioPanelReview;
@@ -14216,6 +14267,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const phaseThreeStateOptions = phase === 6 ? ({
     0: [{ key: "empty", label: "Empty" }, { key: "combo-added", label: "Combo added" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+    3: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     4: [{ key: "open", label: "Open" }, { key: "closed", label: "Closed" }],
     5: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }, { key: "suspended", label: "Suspended" }],
     6: [{ key: "default", label: "Default" }, { key: "alternate", label: "Alternate line" }, { key: "selected", label: "Selected" }],
@@ -14227,6 +14279,29 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
        pointing at it, so the entry card's lifecycle buttons rendered over a
        specimen that has no lifecycle and the entry card got none. */
     12: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
+  }[selectedComponentIndex] ?? []) : phase === 1 ? ({
+    2: [{ key: "open", label: "Open" }, { key: "live", label: "Live" }, { key: "settled", label: "Settled" }],
+  }[selectedComponentIndex] ?? []) : phase === 3 ? ({
+    1: MARKET_HEADER_LIFECYCLES.mentions.map((state) => ({ key: state, label: MARKET_HEADER_LIFECYCLE_LABELS[state] ?? state })),
+    4: MARKET_OUTCOME_LIFECYCLES.mentions.map((state) => ({ key: state, label: state })),
+    7: (["empty", "selected", "logged-out", "zero-stake", "price-changed", "repricing", "unavailable", "suspended", "submitting", "success"] as const).map((state) => ({ key: state, label: state.replaceAll("-", " ") })),
+    8: EARNINGS_PORTFOLIO_STATES,
+    9: EARNINGS_PORTFOLIO_STATES,
+  }[selectedComponentIndex] ?? []) : phase === 4 ? ({
+    0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+    1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+  }[selectedComponentIndex] ?? []) : phase === 8 ? ({
+    0: [{ key: "default", label: "Default" }, { key: "edited", label: "Edited" }, { key: "invalid", label: "Invalid" }, { key: "saved", label: "Saved" }],
+    1: [{ key: "disconnected", label: "Disconnected" }, { key: "connecting", label: "Connecting" }, { key: "connected", label: "Connected" }],
+    2: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
+    5: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
+  }[selectedComponentIndex] ?? []) : [9, 11].includes(phase) ? ({
+    4: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
+    5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
+    6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
+  }[selectedComponentIndex] ?? []) : phase === 10 ? ({
+    0: [{ key: "follow", label: "Follow" }, { key: "following", label: "Following" }],
+    1: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
   }[selectedComponentIndex] ?? []) : phase === 13 ? ({
     1: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
     3: [{ key: "next-matchup", label: "Next matchup" }, { key: "recommended-alternative", label: "Recommended alternative" }],
@@ -14236,6 +14311,13 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     8: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
     9: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
     10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
+  }[selectedComponentIndex] ?? []) : phase === 14 ? ({
+    0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+    1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+  }[selectedComponentIndex] ?? []) : phase === 15 ? ({
+    0: [{ key: "live", label: "Live" }, { key: "settled", label: "Settled" }],
+    1: [{ key: "live", label: "Live" }, { key: "closed", label: "Closed" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }],
+    2: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
   }[selectedComponentIndex] ?? []) : [];
   const phaseThreeStateForReview = phaseThreeStateOptions.some((state) => state.key === phaseThreeReviewState)
     ? phaseThreeReviewState

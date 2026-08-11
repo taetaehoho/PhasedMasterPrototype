@@ -8,7 +8,7 @@
 | `viewport=responsive` | 768px | Tablet and narrow-desktop reflow, collision, and density QA | Framed responsive page; no forced phone-only bottom sheet |
 | `viewport=mobile` | 390px | Phone layout, touch targets, fixed launchers, and sheets | Framed phone page; expanded slips and entry details use bottom sheets where specified |
 
-The viewport query is part of every copied Components review link and must preserve the selected component and state.
+The viewport query is part of every copied Components review link and preserves the selected component. Framed controls mirror their active state into `componentState` or the component-specific query key so responsive and mobile links restore the same review.
 
 ## Phase-gated routes and destinations
 
@@ -31,6 +31,7 @@ The viewport query is part of every copied Components review link and must prese
 | People in Search | Net new | 13 | Searches Phase 10 profiles by name or handle | No change |
 | Popular players | Net new Home and Markets section | 14 | Six highest-action player lines across the open slate | No change |
 | Pick Back Up | Net new Home section | 15 | Personalized Home content with logged-out alternative | No change |
+| Final release-readiness audit | Validation-only Components route | 16 | `?phase=16&section=components`; no customer navigation entry | No change |
 | Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
 
 ## Shared shell gating

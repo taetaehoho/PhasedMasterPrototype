@@ -7,6 +7,58 @@
   font-display: swap;
 }
 
+.phaseReleaseReadiness {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+}
+
+.phaseReleaseReadiness__summary {
+  display: grid;
+  gap: 6px;
+}
+
+.phaseReleaseReadiness__summary > span,
+.phaseReleaseReadiness article p,
+.phaseReleaseReadiness li {
+  color: var(--text-muted);
+}
+
+.phaseReleaseReadiness__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.phaseReleaseReadiness article {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.phaseReleaseReadiness article > span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.phaseReleaseReadiness article p {
+  margin: 0;
+}
+
+.phaseReleaseReadiness ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+@media (max-width: 720px) {
+  .phaseReleaseReadiness__grid { grid-template-columns: 1fr; }
+}
+
 @font-face {
   font-family: "Steradian";
   src: url("/assets/fonts/Steradian-Md.otf") format("opentype");
@@ -5585,7 +5637,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioToggle button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; }
 @container (max-width: 460px) {
   .entriesScenarioToggle[data-option-count="5"] button,
-  .entriesScenarioToggle[data-option-count="6"] button { padding-inline: 4px; font-size: 11px; }
+  .entriesScenarioToggle[data-option-count="6"] button { padding-inline: 4px; font-size: 12px; }
 }
 .entriesScenarioControl small {
   color: var(--color-text-tertiary);

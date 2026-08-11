@@ -12,15 +12,15 @@ This matrix defines screenshot coverage for the phased prototype. Rendered-page 
 
 ## Current baseline status
 
-- Mentions product surfaces have been reviewed at desktop and mobile without unexpected page-level overflow or runtime failures.
-- The master Slip scenarios documentation route still needs responsive remediation at 768px: its wide behavior matrix can create page-level horizontal overflow. Do not accept or rebaseline that route until the matrix reflows or is contained within an intentional local scroller.
-- This is a documentation-route exception, not an alternate Mentions product breakpoint. The 768px no-overflow requirement remains unchanged.
+- The canonical evidence set and dated results live in [Verification evidence](./evidence/verification-ledger.md); baseline files use the route/state/viewport naming convention documented there.
+- The master Slip scenarios behavior matrix is contained in an intentional local scroller at 768px and does not create page-level horizontal overflow.
+- Missing manual or visual evidence stays marked Pending in the ledger rather than being described as an accepted breakpoint exception.
 
 Use a stable viewport height, deterministic fixture time, reduced motion, loaded local fonts, and disabled caret/cursor capture. Dynamic clock, transcript, price, and chart fixtures must be frozen at the named scenario frame.
 
 ## Route coverage
 
-For Phases 0–15, capture both `section=components` and `section=context` at each supported viewport. Phase 16 is validation-only and captures its audit surface rather than inventing a new component inventory.
+Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–15 capture both `section=components` and `section=context` at each supported viewport. Phase 16 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory.
 
 At minimum, every phase includes:
 
@@ -94,7 +94,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Possession/power-play/bonus/timeout/overtime distinctions.
 - Probability charts at frozen live and final frames with reduced motion.
 - Mentions header visual moments Pre-call/Live/Post-call; full scheduled/live/closed/resolved outcome lifecycle; embedded live audio; and listening/mentioned outcomes.
-- Phase 3 Components lifecycle baselines at 768px and 390px remain blocked because header/outcome/slip controls are hidden in the frame and not mirrored in the outer toolbar; Earnings Portfolio state is URL-backed but its selector is likewise hidden. Do not establish lifecycle baselines from implicit defaults.
+- Phase 3 Components lifecycle baselines at 768px and 390px use the mirrored outer state controls for header, outcome, slip, and Earnings Portfolio. Every capture must include the matching `componentState` in its copied URL rather than inheriting an implicit default.
 - At 390px, capture NHL Live, Power play, Intermission, OT, Playoff 2OT, Shootout, Canceled, and No contest. Eligible states retain the Markets tab beside My entries; paused/closed states use their documented availability. Canceled and No contest with Multiple entries show only Void cards, returned stakes, and voided picks.
 - At 390px, capture an NHL `1+ point` entry through its initial frozen frame and one deterministic update. The value stays on a hockey scale, advances by one, and does not inherit the NBA `21 points` fixture. Pregame alternate lines show Puck line/goals terminology throughout.
 - At 390px, capture NBA Live, Low shot clock, Both in bonus, End 1st, End 3rd, Halftime, OT, 2OT, Final OT, and Final 2OT. Period-break and overtime screenshots use distinct, state-coherent scores and clocks; eligible live states retain Markets.
@@ -117,3 +117,4 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Motion is captured at a deterministic end frame and again under reduced motion when behavior differs.
 - Screenshots run after rendered-page tests and a production build so visual evidence corresponds to a technically healthy artifact.
 - Manual review confirms no unexpected diffs before a release candidate is handed off.
+- The verification ledger links the exact baseline artifact or records a named pending manual check; prose requirements alone are not counted as evidence.

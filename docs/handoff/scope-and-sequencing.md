@@ -82,7 +82,7 @@ from the lobby.
   probability history entirely. Mobile Portfolio detail uses the shipping bottom sheet.
 - Phase 3 Components state controls are not yet fully shareable: header, outcome, and slip state
   are desktop-local, and the URL-backed Earnings Portfolio selector is hidden in framed review.
-  Responsive/mobile lifecycle approval remains blocked until outer review controls are wired.
+  Responsive/mobile lifecycle approval uses the mirrored outer review controls and shareable component-state URL.
 - `3.b In context`: earnings discovery, detail, slip, and Portfolio slice.
 
 ### Phase 4 — Novel and culture markets
@@ -208,7 +208,8 @@ from the lobby.
 ### Phase 16 — Final
 
 - Complete responsive, accessibility, keyboard, touch, reduced-motion, lifecycle, analytics, error, and regression validation.
-- Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. This is a release requirement, not a claim of current completeness: Phase 3 lifecycle parity remains open until its applicable states are URL-backed and reachable outside the frame. The intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
+- Expose the release-readiness audit at `?phase=16&section=components`; it organizes cumulative evidence and adds no customer-facing inventory.
+- Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. Framed states are URL-backed and reachable from the outer toolbar; the intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
 ## Shell and cumulative-phase rules

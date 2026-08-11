@@ -4,16 +4,16 @@ This is the manual and automated accessibility contract for the phased prototype
 
 ## Current verification status
 
-The requirements in this document are the release contract; they are not, by themselves, evidence that every behavior is complete. The current prototype audit leaves these Mentions items open for remediation and retest:
+The requirements in this document are the release contract; they are not, by themselves, evidence that every behavior is complete. Implementation inspection confirms the following remediations; the dated evidence ledger records the remaining manual retest:
 
-- The mobile slip bottom sheet must establish initial focus, trap focus while open, close with Escape, and return focus to its launcher.
-- Mention outcome controls, including the compact outcome option and “more” control, must provide a minimum 44 × 44px touch target.
-- Phase 3 Components cannot complete responsive keyboard/touch verification until header, outcome, slip, and Earnings Portfolio state controls are reachable outside the 768px and 390px frames. The first three are desktop-local; Portfolio state is URL-backed but its selector is hidden in framed review.
-- These are release exceptions, not accepted alternative behaviors. The intended keyboard, screen-reader, touch, and reduced-motion behavior below remains the source of truth.
+- Mobile slip sheets implement initial focus, modal focus trapping, Escape dismissal, and focus return to their launcher.
+- Compact Mention outcome and “more” controls use a minimum 44 × 44px touch target.
+- Phase 3 header, outcome, slip, and Earnings Portfolio states are reachable from the outer 768px and 390px review toolbar and persist in copied review links.
+- Keyboard and screen-reader rows remain explicitly pending until a named reviewer records browser/assistive-technology results; pending evidence is not an accepted alternate behavior.
 
 ## Verification viewports and inputs
 
-Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each reachable interactive specimen is verified with keyboard, pointer, and touch-equivalent input; the Phase 3 control-reachability exception above blocks approval rather than silently inheriting the default state. Mobile bottom sheets and horizontally scrolling controls must remain usable at 200% browser zoom and with enlarged platform text.
+Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each reachable interactive specimen is verified with keyboard, pointer, and touch-equivalent input. Mobile bottom sheets and horizontally scrolling controls must remain usable at 200% browser zoom and with enlarged platform text.
 
 ## Live information and announcements
 
@@ -75,4 +75,4 @@ With `prefers-reduced-motion: reduce`:
 6. Verify stale/disconnected, session-expired, unknown-result, balance, stake, bonus, location/KYC, and responsible-play notices with a screen reader.
 7. Confirm all actions meet the product target-size standard and reflow without horizontal page scrolling at the three review widths.
 
-Release evidence names the route, phase, state, viewport, assistive technology/browser, result, and any accepted exception. A screenshot alone is not evidence for announcements or focus behavior.
+Release evidence names the route, phase, state, viewport, assistive technology/browser, result, and any accepted exception. A screenshot alone is not evidence for announcements or focus behavior. Record results in [Verification evidence](./evidence/verification-ledger.md).
