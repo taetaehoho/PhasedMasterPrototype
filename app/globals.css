@@ -4452,16 +4452,9 @@ h1, h2, h3, p { margin: 0; }
    draws any line shape left to right. Staggered down the list, one-shot. */
 .mentionTermSparkline polyline { stroke-dasharray: var(--spark-length, 400); animation: mention-spark-draw 800ms var(--ease-standard) both; animation-delay: var(--spark-delay, 0ms); }
 @keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
-/* Neutral, per the settled-outcome rule: the copy carries the result, not
-   colour. Sits beside its term, so it stays quiet against the row. */
-.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
-.mentionSaidChip--new { transform-origin: right center; animation: mention-confirmed-in 640ms var(--ease-standard) both; }
-@keyframes mention-confirmed-in {
-  0% { opacity: .6; transform: translateY(3px) scale(.92); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-  45% { opacity: 1; transform: translateY(-1px) scale(1.06); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-  100% { opacity: 1; transform: translateY(0) scale(1); background: var(--color-surface-subtle); color: var(--color-text-secondary); }
-}
-@media (prefers-reduced-motion: reduce) { .mentionSaidChip--new { animation: none; } }
+/* A confirmed live result uses the same static inverse treatment as a selected
+   selector. It never flashes success green: Mentioned is a fact, not a win. */
+.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; }
 .contractRow--mentionPending,
 .contractRow--mentionResolved,
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }

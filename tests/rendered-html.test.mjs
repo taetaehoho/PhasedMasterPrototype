@@ -1019,11 +1019,10 @@ test("live Mention probability sparklines use a contained desktop column and adv
   assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed Mention must remove its probability sparkline");
   assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key=\{`live-\$\{liveChance\}`\}>\{liveChance\}%<\/strong>\}/, "the displayed unresolved probability must use the sparkline's latest point");
   assert.doesNotMatch(rows, /said \? 100/, "a confirmed Mention must remove its redundant 100% probability");
-  assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className=\{justMentioned \? "mentionSaidChip mentionSaidChip--new" : "mentionSaidChip"\}>Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
-  assert.match(css, /\.mentionSaidChip \{[^}]*justify-self: end;/);
-  assert.match(rows, /const newlyMentioned = said && !wasSaid\.current;/, "the chip animation should run only when a term changes from unresolved to mentioned");
-  assert.match(css, /\.mentionSaidChip--new \{[^}]*animation: mention-confirmed-in 640ms/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.mentionSaidChip--new \{ animation: none; \} \}/);
+  assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className="mentionSaidChip">Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
+  assert.match(css, /\.mentionSaidChip \{[^}]*justify-self: end;[^}]*background: var\(--color-text-primary\);[^}]*color: var\(--color-text-inverse\);/);
+  assert.doesNotMatch(rows, /justMentioned|newlyMentioned|wasSaid/, "a confirmed live result should not maintain animation state");
+  assert.doesNotMatch(css, /mentionSaidChip--new|mention-confirmed-in/, "the inverse Mentioned result must remain static");
   assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
   assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);

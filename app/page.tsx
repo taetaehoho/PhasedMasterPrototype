@@ -8617,19 +8617,6 @@ function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; del
 function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0, liveProbabilityTick = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number; liveProbabilityTick?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
-  const wasSaid = useRef(said);
-  const [justMentioned, setJustMentioned] = useState(false);
-  useEffect(() => {
-    const newlyMentioned = said && !wasSaid.current;
-    wasSaid.current = said;
-    if (!newlyMentioned) {
-      setJustMentioned(false);
-      return undefined;
-    }
-    setJustMentioned(true);
-    const timer = window.setTimeout(() => setJustMentioned(false), 700);
-    return () => window.clearTimeout(timer);
-  }, [said]);
   const liveProbabilityHistory = useMemo(
     () => buildMentionLiveProbabilityHistory(market.id, contract, liveProbabilityTick),
     [market.id, contract, liveProbabilityTick],
@@ -8642,7 +8629,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong></span>
-        {said && <span className={justMentioned ? "mentionSaidChip mentionSaidChip--new" : "mentionSaidChip"}>Mentioned</span>}
+        {said && <span className="mentionSaidChip">Mentioned</span>}
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
