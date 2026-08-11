@@ -263,9 +263,9 @@ test("Culture submissions persist as More entries with generic official-result s
   assert.match(submit, /category: detailMarket\.category/);
   assert.match(submit, /setMarketEntries\(\(entries\) => \[\.\.\.entries, submittedMarketEntry\]\)/);
   assert.match(detailState, /marketEntries\.filter\(\(entry\) => entry\.marketId === detailMarket\.id && entry\.category === detailMarket\.category\)/);
-  assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && canShowEntries && entries\.length > 0/);
-  assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{entries\}/);
-  assert.match(detail, /<MarketSlip[\s\S]*?canShowEntries && entries\.length > 0 &&[\s\S]*?<MarketEntriesPanel market=\{market\} entries=\{entries\}/);
+  assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && visibleEntries\.length > 0/);
+  assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{visibleEntries\}/);
+  assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel market=\{market\} entries=\{visibleEntries\}/);
   assert.match(genericCard, /marketSettledSide\(contract\)/);
   assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : "Active"/);
   assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
@@ -290,7 +290,7 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
 
   assert.match(detail, /const showMarketChat = market\.category !== "Mention"/);
   assert.match(detail, /detailTradeRail--market-chat/);
-  assert.match(detail, /<MarketSlip[\s\S]*?canShowEntries && entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
+  assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
   assert.match(detail, /aria-label=\{showEntryActivity \? "Entries and chat" : isResolvedMarket \|\| showMentionActivity \? "Chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
   assert.match(detail, /<EventChat[\s\S]*?seedMessages=\{marketChatMessagesFor\(market\)\}/);
   assert.match(messages, /lead\.chance/);
@@ -388,8 +388,8 @@ test("logged-out event side panels omit private entries", async () => {
   const mentionRail = sliceTopLevelFunction(page, "MentionEventRail");
   const marketRail = sliceTopLevelFunction(page, "MarketEventRail");
 
-  assert.match(detail, /const canShowEntries = authState === "logged-in";/);
-  assert.match(detail, /canShowEntries && entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel/);
+  assert.match(detail, /const visibleEntries = authState === "logged-out" \? \[\] : entries;/);
+  assert.match(detail, /visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel/);
   assert.match(detail, /aria-label=\{showEntryActivity \? "Entries and chat" : isResolvedMarket \|\| showMentionActivity \? "Chat"/);
   assert.match(mentionRail, /authState === "logged-in" && entries\.length > 0 && <MentionEntriesPanel/);
   assert.match(marketRail, /authState === "logged-in" && entries\.length > 0 && <MarketEntriesPanel/);
@@ -979,15 +979,18 @@ test("live Mention probability sparklines use a contained desktop column and adv
   const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
   const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
-  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
-  assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 1800;/);
+  assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 60_000;/);
   assert.match(page, /window\.setInterval\(\(\) => setTick\(\(current\) => current \+ 1\), MENTION_PROBABILITY_TICK_MS\)/);
   assert.match(rows, /buildMentionLiveProbabilityHistory\(market\.id, contract, liveProbabilityTick\)/, "the row must derive one live history for both signals");
   assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed Mention must remove its probability sparkline");
   assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key=\{`live-\$\{liveChance\}`\}>\{liveChance\}%<\/strong>\}/, "the displayed unresolved probability must use the sparkline's latest point");
   assert.doesNotMatch(rows, /said \? 100/, "a confirmed Mention must remove its redundant 100% probability");
+  assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className="mentionSaidChip">Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
+  assert.match(css, /\.mentionSaidChip \{[^}]*justify-self: end;/);
+  assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
   assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });
@@ -1707,6 +1710,34 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(desktopNav, /item === earlyMarketGroupEnd \? " navLink--marketGroupEnd"/);
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
   assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,100}height: 24px;[\s\S]{0,100}background: var\(--color-border-default\);[\s\S]{0,60}opacity: \.45;/);
+});
+
+test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const logout = sliceBetween(page, "const selectSportsDemoAuthState", "const toggleLeague");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+  const footer = sliceTopLevelFunction(page, "LobbyFooter");
+  const eventChat = sliceTopLevelFunction(page, "EventChat");
+  const reactions = sliceTopLevelFunction(page, "Reactions");
+
+  assert.match(detail, /const visibleEntries = authState === "logged-out" \? \[\] : entries;/, "shared market detail must enforce the private-entry boundary itself");
+  assert.doesNotMatch(detail, /entries=\{entries\}/, "no desktop or mobile market rail may bypass the logged-out entry filter");
+  assert.match(detail, /entries=\{visibleEntries\}/, "all entry-capable market rails must consume the filtered collection");
+
+  for (const reset of ["setPlacedEntry(null)", "setMarketEntries([])", 'setMentionEntryDemoState("none")', "setFollowing([])", "setRecentSearchIds([])"]) {
+    assert.match(logout, new RegExp(reset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `${reset} must run when the experience becomes logged out`);
+  }
+  assert.match(controls, /phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled"/, "placed Mention entry fixtures must not be offered while logged out");
+  assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only");
+  assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
+  assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
+  assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
+  assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}setSportsDemoAuthState\("logged-in"\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
+  assert.match(eventChat, /const react = \(index: number, emoji: string\) => \{[\s\S]{0,100}if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out chat reactions must authenticate before mutation");
+  assert.match(eventChat, /if \(isLoggedOut\) \{ onAuth\(\); return; \} setReplyTo/, "logged-out chat replies must authenticate before opening a composer");
+  assert.match(reactions, /if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out community reactions must authenticate before mutation");
+  assert.match(reactions, /reaction\.mine \? \{ \.\.\.reaction, count: reaction\.count - 1, mine: false \}/, "logged-out feeds must not reveal the current account's prior reactions");
 });
 
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
@@ -3453,7 +3484,7 @@ test("Mention entries expose a scheduled pre-call state before call evidence exi
   assert.match(card, /state: "upcoming" \| "live" \| "pending" \| "resolved"/);
   assert.doesNotMatch(card, /"Upcoming"/, "The pre-call entry state must not repeat itself as a card badge");
   assert.match(specimen, /state === "upcoming" \? "scheduled"/);
-  assert.match(detail, /isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{entries\} \/> : <MarketEntriesPanel/);
+  assert.match(detail, /isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{visibleEntries\} \/> : <MarketEntriesPanel/);
 });
 
 test("Mention detail and documentation share the compact entry card without repeating a single selection", async () => {
@@ -3464,7 +3495,7 @@ test("Mention detail and documentation share the compact entry card without repe
   const panel = sliceTopLevelFunction(page, "MentionEntriesPanel");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
 
-  assert.match(detail, /entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{entries\} \/> : <MarketEntriesPanel/);
+  assert.match(detail, /visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel market=\{market\} entries=\{visibleEntries\} \/> : <MarketEntriesPanel/);
   assert.match(activityRail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
   assert.match(documentation, /<MentionEntriesPanel market=\{market\} entries=\{entries\} \/>/);
   assert.match(panel, /entries\.map\(\(entry\) => <MentionEntryCard/);

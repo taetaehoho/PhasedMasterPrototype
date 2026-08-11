@@ -3138,7 +3138,6 @@ export default function Home() {
   // after hydration so saved searches cannot change the rendered tree mid-hydrate.
   const [recentSearchIds, setRecentSearchIds] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(DEFAULT_FOLLOWING);
-  const toggleFollow = (handle: string) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountClosing, setAccountClosing] = useState(false);
   const [accountTab, setAccountTab] = useState<"notifications" | "account">("account");
@@ -3152,6 +3151,13 @@ export default function Home() {
      moneyline, press Done, and the panel showed a player prop. */
   const [placedEntry, setPlacedEntry] = useState<PlacedSportsEntry | null>(null);
   const [sportsDemoAuthState, setSportsDemoAuthState] = useState<SportsDemoAuthState>("logged-in");
+  const toggleFollow = (handle: string) => {
+    if (sportsDemoAuthState === "logged-out") {
+      setSportsDemoAuthState("logged-in");
+      return;
+    }
+    setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
+  };
   const [sportsDemoGameState, setSportsDemoGameState] = useState<SportsDemoGameState>("pregame");
   const [sportsDemoEntryState, setSportsDemoEntryState] = useState<SportsDemoEntryState>("none");
   // Default-Surface Treatment experiment. Off reproduces the current build.
@@ -3449,14 +3455,16 @@ export default function Home() {
        in the product, that is a way out of it — so the rule closes the list of
        destinations rather than floating between two of them. */
     { label: "Leaderboard", active: false, divider: true, onSelect: () => setDrawerOpen(false) },
-    {
-      label: "Refer and Earn",
-      active: false,
-      onSelect: () => {
-        setDrawerOpen(false);
-        window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3");
-      },
-    },
+    ...(!isLoggedOut
+      ? [{
+          label: "Refer and Earn",
+          active: false,
+          onSelect: () => {
+            setDrawerOpen(false);
+            window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3");
+          },
+        }]
+      : []),
   ];
 
   useEffect(() => {
@@ -3736,12 +3744,21 @@ export default function Home() {
     if (state === "logged-out") {
       setSlipDemoState("normal");
       setSportsDemoEntryState("none");
+      setMentionEntryDemoState("none");
       setPlacedEntry(null);
+      setMarketEntries([]);
       setSlip([]);
       setSubmitted(false);
       setDesktopSlipOpen(false);
       setMobileSlipOpen(false);
       setPendingSelection(null);
+      setFollowing([]);
+      setRecentSearchIds([]);
+      setAccountOpen(false);
+      setAccountClosing(false);
+      if (activePage === "Settings") {
+        setActivePage("Home");
+      }
       if (activePage === "Portfolio" && !portfolioProfile) {
         setActivePage("Home");
       }
@@ -4451,7 +4468,7 @@ export default function Home() {
         </>}
       </main>
 
-      {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
+      {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
       {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Slip">
@@ -4541,7 +4558,7 @@ export default function Home() {
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} />}
 
-      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} moreMarketState={moreDemoMarketState} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
+      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} moreMarketState={moreDemoMarketState} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
       {detailMarket && detailTradeLegs.length > 0 && displayedMarketAcceptsTrades && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
@@ -6349,7 +6366,7 @@ type ReactionState = { emoji: string; count: number; mine: boolean };
 
 // Self-contained reaction cluster modelled on the chat prototype's reaction
 // chips: tap a chip to toggle your reaction, or use "+" to pick a new emoji.
-function Reactions({ initial }: { initial: ReactionState[] }) {
+function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initial: ReactionState[]; isLoggedOut?: boolean; onAuth?: () => void }) {
   const [reactions, setReactions] = useState<ReactionState[]>(initial);
   const [pickerOpen, setPickerOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -6364,6 +6381,10 @@ function Reactions({ initial }: { initial: ReactionState[] }) {
   }, [pickerOpen]);
 
   const toggle = (emoji: string) => {
+    if (isLoggedOut) {
+      onAuth();
+      return;
+    }
     setReactions((current) => {
       const existing = current.find((reaction) => reaction.emoji === emoji);
       if (existing) {
@@ -6374,10 +6395,13 @@ function Reactions({ initial }: { initial: ReactionState[] }) {
       return [...current, { emoji, count: 1, mine: true }];
     });
   };
+  const visibleReactions = isLoggedOut
+    ? reactions.map((reaction) => reaction.mine ? { ...reaction, count: reaction.count - 1, mine: false } : reaction).filter((reaction) => reaction.count > 0)
+    : reactions;
 
   return (
     <div className="reactionsRow" ref={rootRef}>
-      {reactions.map((reaction) => (
+      {visibleReactions.map((reaction) => (
         <button type="button" key={reaction.emoji} className={reaction.mine ? "reactionChip reactionChip--mine" : "reactionChip"} aria-pressed={reaction.mine} onClick={() => toggle(reaction.emoji)}>
           <span className="reactionChip__emoji">{reaction.emoji}</span>
           <span className="reactionChip__count">{reaction.count}</span>
@@ -6497,7 +6521,7 @@ function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void
   return <div className="tailFadeEmpty"><strong>No community picks right now</strong><p>New entries will show up here as they&rsquo;re shared.</p><button type="button" className="secondaryButton" onClick={onDiscoverPeople}>Find people to follow</button></div>;
 }
 
-function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; initialExpanded?: boolean }) {
+function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean }) {
   const [expanded, setExpanded] = useState(initialExpanded);
   const person = personFor(entry.handle);
   const legs = entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
@@ -6524,12 +6548,12 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-expanded={expanded} onClick={() => setExpanded(true)}>+{hiddenCount} more {hiddenCount === 1 ? "pick" : "picks"}</button>}
         {expanded && legs.length > 3 && <button type="button" className="feedEntry__more" onClick={() => setExpanded(false)}>Show less</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplierFor(legs))}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplierFor(legs))}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplierFor(legs))}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplierFor(legs))}</button></div></div>
     </article>
   );
 }
 
-function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, onDiscoverPeople }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; onDiscoverPeople: () => void }) {
+function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, onDiscoverPeople, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; onDiscoverPeople: () => void; isLoggedOut: boolean; onAuth: () => void }) {
   const entries = FOLLOW_FEED.slice(0, 4);
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
@@ -6543,7 +6567,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
         <CommunityFeedEmpty onDiscoverPeople={onDiscoverPeople} />
       ) : (
         <div className="tailFadeList">
-          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} />)}
+          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
         </div>
       )}
     </section>
@@ -7021,7 +7045,7 @@ function HomeOverview({
 
       {demoPhase >= 11 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} onDiscoverPeople={onDiscoverPeople} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} onDiscoverPeople={onDiscoverPeople} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} />}
 
@@ -8468,11 +8492,11 @@ function MentionLiveAudio() {
 }
 
 const MENTION_SAID_TICK_MS = 5200;
-const MENTION_PROBABILITY_TICK_MS = 1800;
+const MENTION_PROBABILITY_TICK_MS = 60_000;
 
 /** One call-wide clock keeps every unresolved percentage and its sparkline on
-    the same beat. The history is deterministic so review captures remain
-    repeatable even though the live state visibly advances. */
+    the same once-per-minute beat. The history is deterministic so review
+    captures remain repeatable without making the live state feel twitchy. */
 function useMentionLiveProbabilityTick(active: boolean) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -8592,10 +8616,8 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
   if (isLiveMention) {
     return (
       <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
-        {/* The chip sits with the term it belongs to, not in a column of its
-            own: it is a fact about that word, and nothing when it has not
-            happened yet. */}
-        <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
+        <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong></span>
+        {said && <span className="mentionSaidChip">Mentioned</span>}
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
@@ -8699,10 +8721,12 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
   const isResolvedMention = market.category === "Mention" && market.lifecycle === "resolved";
-  const canShowEntries = authState === "logged-in";
+  // Submitted entries are private account data. Keep the auth boundary here at
+  // the shared detail renderer so every desktop and mobile rail inherits it.
+  const visibleEntries = authState === "logged-out" ? [] : entries;
   const showMarketChat = market.category !== "Mention";
-  const showMarketActivity = market.category !== "Mention" && canShowEntries && entries.length > 0;
-  const showEntryActivity = canShowEntries && entries.length > 0 && (showMentionActivity || showMarketActivity);
+  const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
+  const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
@@ -8739,7 +8763,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           </div>
         </section>
 
-        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={entries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
+        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
 
         <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
 
@@ -8748,12 +8772,12 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={entries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" />
+          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" />
           : isResolvedMarket
-            ? <MarketEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} />
+            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} />
           : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
-              {canShowEntries && entries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={entries} /> : <MarketEntriesPanel market={market} entries={entries} />)}
+              {visibleEntries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={visibleEntries} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />)}
               {showMarketChat && <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}
             </>}
       </aside>
@@ -10030,6 +10054,10 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
   };
 
   const react = (index: number, emoji: string) => {
+    if (isLoggedOut) {
+      onAuth();
+      return;
+    }
     setReactions((current) => ({
       ...current,
       [index]: { ...current[index], [emoji]: (current[index]?.[emoji] ?? 0) + 1 },
@@ -10060,7 +10088,7 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
                       <button type="button" className="eventChatReaction" onClick={() => react(index, emoji)} key={emoji}>{emoji}<span>{count}</span></button>
                     ))}
                     <button type="button" className="eventChatAction" onClick={() => react(index, "👍")} aria-label={`React to ${person.handle}`}><LibraryIcon name="Plus" /></button>
-                    <button type="button" className="eventChatAction eventChatAction--reply" onClick={() => { setReplyTo(person.handle); setPicker(null); }}>
+                    <button type="button" className="eventChatAction eventChatAction--reply" onClick={() => { if (isLoggedOut) { onAuth(); return; } setReplyTo(person.handle); setPicker(null); }}>
                       Reply
                     </button>
                   </div>
@@ -10698,7 +10726,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
-        {section === "context" && phase === 8 && <div className="sportsDemoControls__scenario">
+        {section === "context" && phase === 8 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-x-linkage">X linkage</label>
           <select id="demo-x-linkage" value={xLinkState} onChange={(event) => onXLinkState(event.target.value as XLinkState)}>
             <option value="unlinked">Not linked</option>
@@ -10706,7 +10734,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           </select>
           <p>{xLinkState === "linked" ? `Your profile now uses @${LINKED_X_ACCOUNT.handle}’s X picture and identity. Disconnect is intentionally unavailable.` : "Connect X from Settings to add an X identity to your profile."}</p>
         </div>}
-        {section === "context" && phase === 8 && <div className="sportsDemoControls__scenario">
+        {section === "context" && phase === 8 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-push-state">Push notifications</label>
           <select id="demo-push-state" value={pushState} onChange={(event) => onPushState(event.target.value as NotificationDemoState)}>
             {(Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => <option key={state} value={state}>{NOTIFICATION_DEMO_STATES[state].label}</option>)}
@@ -10736,12 +10764,12 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         {section === "context" && phase === 3 && showMentionCallState && <div className="sportsDemoControls__row"><span>Earnings call</span><div>{(["scheduled", "live", "closed", "resolved"] as MentionDemoCallState[]).map((state) => <button key={state} aria-pressed={mentionCallState === state} onClick={() => onMentionCallState(state)}>{state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
         {/* The entry rail only appears once the call is live, by which point the
             market has locked — so seeding entries needs its own control. */}
-        {section === "context" && phase === 3 && showMentionCallState && mentionCallState !== "scheduled" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
+        {section === "context" && phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{(["scheduled", "resolved"] as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : "Resolved"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && [6, 13].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
         {section === "context" && phase === 13 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
-        {section === "context" && [3, 4, 6, 8, 9, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
+        {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 9, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
         {section === "context" && [6, 9, 11].includes(phase) && activePage === "Markets" && !showSportsStates && <div className="sportsDemoControls__scenario">
           <strong>{phaseLeague} event states</strong>
           <p>Open a matchup to review the full {phaseLeague} scoreboard lifecycle, including league-specific live conditions, overtime, final, and operational exceptions.</p>
@@ -14944,7 +14972,7 @@ function FooterHat() {
   );
 }
 
-function LobbyFooter({ demoPhase, mentionMarketsAvailable, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
+function LobbyFooter({ demoPhase, mentionMarketsAvailable, isLoggedOut, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; isLoggedOut: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
   const columns = [
     { title: "Contests", links: [
       { label: "All contests", minPhase: 1, action: () => onNavigate("Contests") },
@@ -14977,7 +15005,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, onNavigate, onMarketS
             {columns.map((column) => (
               <div className="lobbyFooter__column" key={column.title}>
                 <strong>{column.title}</strong>
-                {column.links.filter((link) => demoPhase >= link.minPhase).map((link) => <button key={link.label} onClick={link.action}>{link.label}</button>)}
+                {column.links.filter((link) => demoPhase >= link.minPhase && (!isLoggedOut || !["Portfolio", "Vault", "Refer & Earn"].includes(link.label))).map((link) => <button key={link.label} onClick={link.action}>{link.label}</button>)}
               </div>
             ))}
           </div>
