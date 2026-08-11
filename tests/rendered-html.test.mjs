@@ -1579,7 +1579,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.doesNotMatch(phaseThree, /PhaseEarningsScheduleSpecimen/);
 });
 
-test("live Mention audio baseline-aligns its metadata and uses a calm status blink", async () => {
+test("live Mention audio center-aligns its metadata and uses a calm status blink", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
@@ -1589,7 +1589,9 @@ test("live Mention audio baseline-aligns its metadata and uses a calm status bli
   assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
   assert.doesNotMatch(audio, />Live call<\/span>/);
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
-  assert.match(css, /\.mentionLiveAudio__meta \{[^}]*display: inline-flex;[^}]*align-items: baseline;[^}]*\}/);
+  assert.match(css, /\.mentionLiveAudio__meta \{[^}]*display: inline-flex;[^}]*align-items: center;[^}]*\}/);
+  assert.match(css, /\.mentionLiveAudio__copy \{[^}]*height: 20px;[^}]*display: inline-flex;[^}]*align-items: center;[^}]*line-height: 20px;/);
+  assert.match(css, /\.mentionLiveAudio__elapsed \{[^}]*height: 20px;[^}]*display: inline-flex;[^}]*align-items: center;[^}]*line-height: 20px;/);
   assert.match(css, /\.detailLiveStatus > i \{[^}]*animation: detail-live-blink 2\.4s ease-in-out infinite;[^}]*\}/);
   assert.doesNotMatch(css, /detail-live-pulse|\.detailLiveStatus > i::after/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);

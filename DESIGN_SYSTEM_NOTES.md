@@ -104,7 +104,7 @@ On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A pri
 - The waveform is bars, not an icon: a status visualization of call audio, in the same category as the odds canvas. It uses the dedicated mid-dark grey `--color-audio-waveform` while unmuted; muted hides the waveform entirely. **Not red** (decision 2026-08-07) — red stays gated to the live indicator itself.
 - Audio starts muted. Audio that begins on its own is hostile, and browsers block unmuted autoplay regardless.
 - Muted renders no waveform at all (revised 2026-08-07). A flat row of dots is a waveform of silence, and it read as noise beside a button already labelled Unmute.
-- At or below 720px the Live label and elapsed time remain baseline-aligned as one metadata group beside the audio toggle; an active waveform takes the bounded row below.
+- The Live label and elapsed time use matching 20px line boxes and share one visual centerline. At or below 720px that centered metadata group remains beside the audio toggle; an active waveform takes the bounded row below.
 
 Open design-system items this raised:
 

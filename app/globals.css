@@ -4015,12 +4015,12 @@ h1, h2, h3, p { margin: 0; }
 /* Live call audio — takes the odds-chart slot while a Mention call is running,
    so it carries the same shell: surface-base, radius-24. Transcript deferred. */
 .mentionLiveAudio { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.mentionLiveAudio__meta { min-width: 0; flex: none; display: inline-flex; align-items: baseline; gap: 20px; }
+.mentionLiveAudio__meta { min-width: 0; flex: none; display: inline-flex; align-items: center; gap: 20px; }
 /* The label carries these itself — it used to be an h2 inside this element, so
    a descendant selector worked; now it is the element, and the heading would
    otherwise fall back to the global h2 size in default ink. */
-.mentionLiveAudio__copy { min-width: 0; flex: none; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
-.mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: baseline; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mentionLiveAudio__copy { min-width: 0; height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
+.mentionLiveAudio__elapsed { height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
 /* Fallback because --color-border-focus is referenced across this prototype but
