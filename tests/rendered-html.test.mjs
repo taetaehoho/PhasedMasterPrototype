@@ -982,7 +982,7 @@ test("live Mention probability sparklines use a contained desktop column and adv
   assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
-  assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 1800;/);
+  assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 60_000;/);
   assert.match(page, /window\.setInterval\(\(\) => setTick\(\(current\) => current \+ 1\), MENTION_PROBABILITY_TICK_MS\)/);
   assert.match(rows, /buildMentionLiveProbabilityHistory\(market\.id, contract, liveProbabilityTick\)/, "the row must derive one live history for both signals");
   assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed Mention must remove its probability sparkline");

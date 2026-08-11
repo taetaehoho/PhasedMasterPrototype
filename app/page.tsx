@@ -8492,11 +8492,11 @@ function MentionLiveAudio() {
 }
 
 const MENTION_SAID_TICK_MS = 5200;
-const MENTION_PROBABILITY_TICK_MS = 1800;
+const MENTION_PROBABILITY_TICK_MS = 60_000;
 
 /** One call-wide clock keeps every unresolved percentage and its sparkline on
-    the same beat. The history is deterministic so review captures remain
-    repeatable even though the live state visibly advances. */
+    the same once-per-minute beat. The history is deterministic so review
+    captures remain repeatable without making the live state feel twitchy. */
 function useMentionLiveProbabilityTick(active: boolean) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
