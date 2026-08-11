@@ -23,6 +23,7 @@ Tuesday's reviewed responsive updates are implemented, verified, and ready for a
 
 - The desktop analytics rail now stacks above the tabs and entry feed at `1099px` and below, matching the compact navigation boundary.
 - This prevents the feed columns, entry metadata, and Details actions from colliding around the reviewed `1029px` viewport.
+- Active Crypto time ranges now keep a `112px` non-wrapping rail instead of splitting into two lines on wide desktop.
 - The established `768px` card reflow and `600px`-and-below mobile bottom sheet remain intact.
 
 ### Leaderboard

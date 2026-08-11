@@ -2894,6 +2894,7 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
   assert.match(portfolio, /const collapsed=w<1100/);
+  assert.match(portfolio, /\.fleg-time\{width:112px;white-space:nowrap;flex:none;/, "wide Portfolio window ranges should stay on one line");
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.main-grid\{grid-template-columns:1fr;gap:16px\}/);
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.summary\{position:static;display:none\}/);
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;margin-bottom:20px\}/);
