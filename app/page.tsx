@@ -141,11 +141,7 @@ const PHASE_FIVE_MENTION_STATES: Array<{ id: PhaseFiveMentionState; label: strin
   { id: "none", label: "0", count: 0, summary: "No Mention markets are available yet." },
   { id: "one", label: "1", count: 1, summary: "One Mention market is available." },
   { id: "two", label: "2", count: 2, summary: "Two Mention markets are available." },
-<<<<<<< HEAD
-  { id: "overflow", label: "3+", count: 3, summary: "Three or more Mention markets are available." },
-=======
   { id: "overflow", label: "3", count: 3, summary: "Three Mention markets are available." },
->>>>>>> sites/main
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -8510,7 +8506,6 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
     return () => window.clearInterval(timer);
   }, [active, order.length]);
   return useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, count) : []), [active, completed, order, closedOrder, count]);
-<<<<<<< HEAD
 }
 
 function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryContract, tick: number) {
@@ -8532,14 +8527,6 @@ function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryCo
     chart, not an icon. The parent supplies the same advancing history used by
     the percentage, so the two signals cannot drift apart. */
 function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; delayMs?: number }) {
-=======
-}
-
-/** Per-term probability history for a live call. Inline SVG because this is a
-    chart, not an icon — same shape as MatchupOddsSparkline, same generator as
-    the detail chart, so a term's line matches the chart it replaced. */
-function MentionTermSparkline({ marketId, contract, delayMs = 0 }: { marketId: string; contract: BinaryContract; delayMs?: number }) {
->>>>>>> sites/main
   // The viewBox tracks the rendered width so user units are pixels. A fixed
   // viewBox stretched by preserveAspectRatio="none" scales the dash pattern
   // too, which turns the draw-in animation into a dotted line.
@@ -8563,10 +8550,6 @@ function MentionTermSparkline({ marketId, contract, delayMs = 0 }: { marketId: s
   }, []);
   const H = 28;
   const PAD = 3;
-<<<<<<< HEAD
-=======
-  const history = useMemo(() => buildOddsHistory(`${marketId}-${contract.id}`, contract.chance), [marketId, contract.id, contract.chance]);
->>>>>>> sites/main
   const low = Math.min(...history);
   const high = Math.max(...history);
   const span = Math.max(1, high - low);
@@ -8613,18 +8596,11 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             own: it is a fact about that word, and nothing when it has not
             happened yet. */}
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
-<<<<<<< HEAD
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
             miss. */}
-        <strong className="contractChance contractChance--ticker" key={said ? "said" : `live-${liveChance}`}>{said ? 100 : liveChance}%</strong>
-=======
-        {!said && <MentionTermSparkline marketId={market.id} contract={contract} delayMs={rowIndex * 70} />}
-        {/* A live probability remains useful only until the factual result is
-            known. Once Mentioned appears, 100% would restate the same fact. */}
-        {!said && <strong className="contractChance contractChance--ticker" key="live">{contract.chance}%</strong>}
->>>>>>> sites/main
+        {!said && <strong className="contractChance contractChance--ticker" key={`live-${liveChance}`}>{liveChance}%</strong>}
       </article>
     );
   }

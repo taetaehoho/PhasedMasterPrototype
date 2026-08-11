@@ -4399,11 +4399,7 @@ h1, h2, h3, p { margin: 0; }
    column. Keep every line on a consistent measure instead of stretching it
    through all remaining desktop space. */
 .contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 160px 64px; }
-<<<<<<< HEAD
-.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr) 64px; }
-=======
 .contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr); }
->>>>>>> sites/main
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
 .mentionTermSparkline { width: 160px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
