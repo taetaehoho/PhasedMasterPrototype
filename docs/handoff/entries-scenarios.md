@@ -44,7 +44,7 @@ Customer-facing cards may use the compact pill `Win` while the lifecycle control
 
 Every non-empty implementation preserves this hierarchy where applicable:
 
-1. **My entries** heading and, when the shipping surface provides it, an accessible entry count.
+1. **My entries** heading on desktop and, when the shipping surface provides it, an accessible entry count. Mobile tab content omits the redundant visible heading because the selected tab already names the region.
 2. One card per submitted entry, ordered newest first.
 3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto.
 4. Entry-level lifecycle, multiplier, stake, and potential or settled return.
@@ -241,13 +241,13 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Result toggles reflow to two columns so all choices keep readable labels and usable touch targets without horizontal scrolling.
 - The mobile entry surface is **not** a dialog, drawer, launcher, modal, or bottom sheet; it has no scrim, drag handle, focus trap, or dismiss action.
 - Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions and Culture neither invent a tab nor remove the surrounding activity/chat when entries are absent.
-- A Mention call places its mobile activity directly after the outcome rows. When entries exist, one visible **My entries** heading precedes them; one visible **Chat** heading follows them. Rules/context and More mention markets come afterward. With no entries, My entries is omitted but Chat remains in that same position.
+- A Mention call places entries in the mobile **My entries** tab when submissions exist. The tab content starts directly with entry cards and does not repeat a visible heading; **Chat** owns its separate tab. With no entries, both the entry destination and its content are omitted while Chat remains available.
 - Entry facts, ordering, lifecycle, stake, multiplier, and return remain identical to desktop. Presentation changes, settlement meaning does not.
 - Respect the 16px page gutter and safe-area bottom padding. No card, progress rail, or amount may create horizontal page overflow.
 
 ## Accessibility and motion
 
-- The region is a labelled `<section>` with the accessible name **My entries**; the visible heading supplies that name where possible.
+- The region is a labelled `<section>` with the accessible name **My entries**. Desktop may supply that name through its visible heading; mobile tab content keeps the accessible name while omitting the redundant heading.
 - Sports and Crypto mobile tab controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Mentions and Culture entry cards remain labelled regions in their existing event/activity flows and do not claim tab semantics.
 - Each entry is a semantic article. Do not add `role="button"` unless the entire card performs an action. Crypto cards that open Share support Enter and Space and show a visible focus indicator.
 - Entry status and pick status use visible text in addition to color, check, X, ring, or live-dot icons. Decorative duplicate icons and asset artwork have empty alternative text.
