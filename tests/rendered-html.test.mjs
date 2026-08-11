@@ -2911,6 +2911,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
 test("phase 0 exposes one canonical portfolio-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const mentionsAudit = sliceBetween(page, "const PORTFOLIO_AUDIT_MENTIONS", "const PORTFOLIO_AUDIT_CONTESTS");
   const cultureAudit = sliceBetween(page, "const PORTFOLIO_AUDIT_CULTURE", "const PORTFOLIO_SCENARIO_AUDIT");
   const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
   const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
@@ -2943,6 +2944,8 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /if \(option\.auditKind\)[\s\S]*?<PortfolioLifecycleAuditSpecimen option=\{option\}/);
   assert.match(page, /auditKind\?: "crypto"/);
   assert.match(page, /const PORTFOLIO_AUDIT_CULTURE/);
+  assert.match(mentionsAudit, /specimen: "nvidia-ai-mention-single"[\s\S]{0,240}groupLabel: "Single selection"/, "Phase 0 must expose the shipping single-selection Mention card and panel");
+  assert.match(cultureAudit, /specimen: "ai-launch-no-single"[\s\S]{0,240}groupLabel: "Standalone Yes \/ No"/, "Phase 0 must expose the shipping standalone Yes/No card and panel");
   for (const specimen of ["culture-bieber-active", "culture-bieber-won", "culture-awards-active", "culture-awards-won"]) {
     assert.match(cultureAudit, new RegExp(`specimen: "${specimen}"`), `${specimen} must be a selectable shipping Portfolio fixture`);
   }

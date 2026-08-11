@@ -43,6 +43,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Earnings-call Mentions entries
 
+- A selectable **Single selection** scenario renders the shipping Nvidia Yes card and detail, proving the same selected-title plus Multiplier, Amount, and Payout anatomy used by NFL singles.
 - **Picks in entry** varies every Scheduled, Live, Closed, Won, Lost, and Void fixture from one through nine submitted predictions. One pick uses singular language; two through nine preserve the multi-selection anatomy.
 - Scheduled, live, closed, won, lost, and void.
 - Live entries show mentioned and listening outcomes against the current call evidence. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
@@ -65,6 +66,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 ### Culture entries
 
+- The **Culture / general** domain begins with a selectable standalone Yes/No Technology entry using the submitted No proposition. It renders the shipping card and detail and does not reintroduce a Pick metric column.
 - Four fixtures in the shipping Portfolio document prove both Culture shapes: binary Open and Resolved, plus independently resolving multi-outcome Open and Resolved.
 - The Portfolio tab supplies the active entry state. Active Culture cards and detail identities name the domain without repeating `Active`; documentation controls may still use `Active` to identify the selected fixture.
 - The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its resolved card and detail may show the factual confirmation/settlement date after the outcome exists.

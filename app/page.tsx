@@ -13049,13 +13049,14 @@ const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
 ];
 
 const PORTFOLIO_AUDIT_MENTIONS: PortfolioAuditOption[] = [
-  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
-  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
-  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Closed / pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
-  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
-  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
-  { key: "mentions-partial-void", specimen: "ulta-partial-void", label: "Mentions · One selection voided", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "One selection voided", note: "Void only the prediction that cannot be certified; keep the other phrase results and recalculate the multiplier and payout." },
-  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Full entry void", groupKey: "mentions", groupLabel: "Mentions", choiceLabel: "Full entry void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
+  { key: "mentions-single-active", specimen: "nvidia-ai-mention-single", label: "Mentions · Single selection · Active", groupKey: "single", groupLabel: "Single selection", choiceLabel: "Active", note: "The shipping single-entry card puts the selected proposition in the title and uses the shared Multiplier, Amount, and Payout metric rail." },
+  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
+  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
+  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Closed / pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
+  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
+  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
+  { key: "mentions-partial-void", specimen: "ulta-partial-void", label: "Mentions · One selection voided", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "One selection voided", note: "Void only the prediction that cannot be certified; keep the other phrase results and recalculate the multiplier and payout." },
+  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Full entry void", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Full entry void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
 ];
 
 const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
@@ -13099,6 +13100,7 @@ const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi
 );
 
 const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
+  { key: "general-binary-no-active", specimen: "ai-launch-no-single", label: "General market · Standalone Yes / No · Open", groupKey: "general-binary", groupLabel: "Standalone Yes / No", choiceLabel: "Open · No", note: "The shipping single-entry card leads with the selected No proposition and keeps its odds under Multiplier rather than adding a redundant Pick column." },
   { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Open", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Open", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
   { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
   { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Open", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Open", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
@@ -13223,7 +13225,7 @@ const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
   { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
   { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
   { key: "crypto", label: "Crypto", note: "Single- and multi-window entries preserve every timed direction through active, settling, won, lost, and voided states." },
-  { key: "culture", label: "Culture", note: "Binary and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
+  { key: "culture", label: "Culture / general", note: "Standalone Yes/No, Culture binary, and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
   { key: "contests", label: "Contests", note: "One Portfolio object owns one or multiple submissions, with entry switching contained inside its shared detail surface." },
 ];
 
