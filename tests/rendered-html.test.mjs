@@ -1030,6 +1030,7 @@ test("live Mention probability sparklines use a contained desktop column and adv
   assert.doesNotMatch(rows, /said \? 100/, "a confirmed Mention must remove its redundant 100% probability");
   assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className="mentionSaidChip">Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
   assert.match(css, /\.mentionSaidChip \{[^}]*justify-self: end;[^}]*background: var\(--color-text-primary\);[^}]*color: var\(--color-text-inverse\);/);
+  assert.match(css, /\.mentionSaidChip \{[^}]*animation: none !important;[^}]*transition: none !important;[^}]*box-shadow: none;[^}]*filter: none;/, "confirmed Mentioned facts must never inherit a green flash, motion, glow, or filter");
   assert.doesNotMatch(rows, /justMentioned|newlyMentioned|wasSaid/, "a confirmed live result should not maintain animation state");
   assert.doesNotMatch(css, /mentionSaidChip--new|mention-confirmed-in/, "the inverse Mentioned result must remain static");
   assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
