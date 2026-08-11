@@ -139,6 +139,8 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 
 Sports, Mentions, Culture, and Crypto use one slip system, but incompatible market types cannot coexist in one submitted entry. A cross-market conflict follows the same resolution pattern as contradictory Sports picks.
 
+The documentation renders one canonical **Sports + Mentions** conflict. Because every incompatible vertical pairing uses the same warning, highlighted-leg treatment, removal controls, and blocked footer, repeating the equivalent Mentions + Crypto, Culture + Sports, and Crypto + Sports fixtures adds no behavioral coverage.
+
 - Insert the attempted selection into the shipping slip beside the existing selection so the customer can see the exact conflict.
 - Highlight both affected legs and keep their own remove controls available.
 - Use the shared warning **These picks can’t be combined** with **Keep one and remove the rest.** Do not introduce a separate warning type.

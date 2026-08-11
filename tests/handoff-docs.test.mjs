@@ -155,7 +155,8 @@ test("shared scenario documents cover their full domain and responsive contracts
   }
 
   assert.match(docs.acceptance, /both incompatible picks remain visible and removable/i);
-  assert.match(docs.routes, /both incompatible cross-market picks render in the shipping slip/i);
+  assert.match(docs.routes, /canonical Sports \+ Mentions pairing/i);
+  assert.match(docs.routes, /both incompatible picks render in the shipping slip/i);
   assert.doesNotMatch(docs.acceptance, /separate drafts rather than mixed-vertical entries/i);
 
   for (const term of ["Sports", "Mentions", "Crypto", "Culture", "Contest", "Settling", "Voided", "desktop", "mobile", "bottom sheet", "sidepanel"]) {

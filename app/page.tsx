@@ -13253,15 +13253,8 @@ function CrossVerticalConflictSlip({ scenario }: { scenario: CrossVerticalScenar
 }
 
 function CrossVerticalSlipSpecimen() {
-  const [scenario, setScenario] = useState<CrossVerticalScenario>("sports-mentions");
   return <div className="crossVerticalSpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Cross-vertical attempt">
-      {(Object.keys(CROSS_VERTICAL_SCENARIOS) as CrossVerticalScenario[]).map((key) => {
-        const option = CROSS_VERTICAL_SCENARIOS[key];
-        return <button key={key} type="button" role="tab" aria-selected={scenario === key} onClick={() => setScenario(key)}>{option.current} + {option.attempted}</button>;
-      })}
-    </div>
-    <CrossVerticalConflictSlip key={scenario} scenario={scenario} />
+    <CrossVerticalConflictSlip scenario="sports-mentions" />
   </div>;
 }
 

@@ -2654,6 +2654,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedSlipScenarioDocumentation");
+  const conflictSpecimen = sliceBetween(page, "function CrossVerticalSlipSpecimen", "type SlipRecoveryState");
 
   assert.match(page, /type DemoSection = "components" \| "context" \| "slips" \| "portfolio" \| "entries";/);
   assert.match(page, /requestedSection === "slips"/);
@@ -2676,6 +2677,8 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
   assert.match(page, /<SportsSlipWarningsSpecimen \/>/);
   assert.match(page, /<CrossVerticalSlipSpecimen \/>/);
+  assert.match(conflictSpecimen, /<CrossVerticalConflictSlip scenario="sports-mentions" \/>/);
+  assert.doesNotMatch(conflictSpecimen, /phaseStateTabs|tablist|CROSS_VERTICAL_SCENARIOS\.map|Object\.keys\(CROSS_VERTICAL_SCENARIOS\)/);
   assert.match(page, /function CrossVerticalConflictSlip[\s\S]*?<Slip[\s\S]*?demoState=\{selections\.length > 1 \? "cannot-combine" : "normal"\}/);
   assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
   assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);

@@ -5908,7 +5908,6 @@ h1, h2, h3, p { margin: 0; }
 .slipRecoverySpecimen,
 .slipEligibilitySpecimen { display: grid; gap: 20px; }
 .crossVerticalSpecimen { width: min(100%, 800px); }
-.crossVerticalSpecimen > .phaseStateTabs,
 .slipRecoverySpecimen > .phaseStateTabs,
 .slipEligibilitySpecimen > .phaseStateTabs { margin: 0; }
 .crossVerticalSpecimen__slip { width: 100%; max-width: 360px; justify-self: center; }
