@@ -11322,7 +11322,7 @@ h1, h2, h3, p { margin: 0; }
      Fixed, not sticky — nothing between here and the document scrolls, so a
      sticky bottom would pin to the chat panel's own end, which is exactly where
      the composer already was. */
-  .matchupDetail .eventChat__composerWrap {
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__composerWrap {
     position: fixed;
     left: 0;
     right: 0;
@@ -11343,11 +11343,11 @@ h1, h2, h3, p { margin: 0; }
      to provide — enough to hold its edge against a message scrolling under it.
      Its inline margin is already zeroed in the 900px block below; only the 12px
      block margins survive, which is the air above the pill. */
-  .matchupDetail .eventChat__composer { box-shadow: 0 8px 24px rgba(0, 0, 0, .42); }
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__composer { box-shadow: 0 8px 24px rgba(0, 0, 0, .42); }
   /* The last message would otherwise sit under the floating field. 44px pill
      plus its 12px margins, the 4px the wrap now stands clear, plus a step of
      air. */
-  .matchupDetail[data-event-section="chat"] .eventChat { padding-bottom: 80px; }
+  :is(.matchupDetail, .genericMarketDetail)[data-event-section="chat"] .eventChat { padding-bottom: 80px; }
   /* The slip bar used to be lifted over by the composer, because the two could
      coexist: you could be reading chat with picks standing. They cannot any
      more — the bar is scoped to Markets below — so the composer keeps the
@@ -11360,7 +11360,7 @@ h1, h2, h3, p { margin: 0; }
      while [data-event-section] lives on .matchupDetail several levels inside it
      — the same direction the composer rule above already reaches. Both
      reference prototypes scope their slip surface to the predict tab this way. */
-  .appShell:has(.matchupDetail:not([data-event-section="markets"])) .mobileSlipBar { display: none; }
+  .appShell:has(:is(.matchupDetail, .genericMarketDetail):not([data-event-section="markets"])) .mobileSlipBar { display: none; }
 
   /* The pill rail is already the tab set for this section, and the surface
      switcher under it made a second one — a treatment choice reading as two more
@@ -12418,7 +12418,7 @@ h1, h2, h3, p { margin: 0; }
 
   /* The heading repeats the tab that opened the section. It stays in the tree
      as the region's accessible name. */
-  .matchupDetail .eventChat > .marketListHead {
+  :is(.matchupDetail, .genericMarketDetail) .eventChat > .marketListHead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -12432,7 +12432,7 @@ h1, h2, h3, p { margin: 0; }
   /* Chat is the page here, not a card sitting on it. Dropping the panel also
      drops the overflow that was clipping the GIF and emoji pickers, which is
      why tapping either did nothing on a phone. */
-  .matchupDetail .eventChat__panel {
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__panel {
     height: auto;
     margin-top: 0;
     border-radius: 0;
@@ -12440,11 +12440,11 @@ h1, h2, h3, p { margin: 0; }
     overflow: visible;
   }
 
-  .matchupDetail .eventChat__feed { max-height: 60vh; padding: 0; }
-  .matchupDetail .eventChat__composer { margin-inline: 0; }
-  .matchupDetail .eventChat__composer--loggedOut { width: 100%; }
-  .matchupDetail .eventChatPicker { right: 0; }
-  .matchupDetail .eventChatPicker--emoji { left: 0; }
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__feed { max-height: 60vh; padding: 0; }
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__composer { margin-inline: 0; }
+  :is(.matchupDetail, .genericMarketDetail) .eventChat__composer--loggedOut { width: 100%; }
+  :is(.matchupDetail, .genericMarketDetail) .eventChatPicker { right: 0; }
+  :is(.matchupDetail, .genericMarketDetail) .eventChatPicker--emoji { left: 0; }
 
   /* The trigger was dropped when the scoreboard compacted to one row. It is the
      only way into the L5 record, so it comes back under the date - one small
