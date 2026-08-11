@@ -3189,10 +3189,11 @@ export default function Home() {
   const availableMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   const [featuredContestSet, setFeaturedContestSet] = useState<FeaturedContestSet>("crypto-culture");
   const [demoPhase, setDemoPhase] = useState(FINAL_DEMO_PHASE);
-  // Mentions is an inventory-backed destination, not a permanent shell label.
-  // Keep every entry point on the same gate so zero open markets removes the
-  // nav/footer destination instead of leaving behind a disabled or empty route.
+  // Mentions and Culture are inventory-backed destinations, not permanent shell
+  // labels. Keep every entry point on the same gate so zero open markets removes
+  // the destination instead of leaving behind a disabled or empty route.
   const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;
+  const cultureMarketsAvailable = demoPhase >= 4 && cultureMarketCount > 0;
   const [demoSection, setDemoSection] = useState<DemoSection>("context");
   const [isComponentReviewEmbed, setIsComponentReviewEmbed] = useState(false);
   const [componentReviewRouteResolved, setComponentReviewRouteResolved] = useState(false);
@@ -3377,12 +3378,12 @@ export default function Home() {
     ? mobileSlipOpen && slip.length > 0
     : sportsDetailShowsSlip || (!sportsDetailGame && desktopSlipOpen && slip.length > 0);
   const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;
-  const earlyMarketGroupEnd = demoPhase >= 4 ? "Culture" : mentionMarketsAvailable ? "Mentions" : "Crypto";
+  const earlyMarketGroupEnd = cultureMarketsAvailable ? "Culture" : mentionMarketsAvailable ? "Mentions" : "Crypto";
   const primaryNavItems = (usesEarlyFlatNav
     ? EARLY_PHASE_NAV_ITEMS.filter((item) =>
         (item !== "Home" || demoPhase >= 5)
         && (item !== "Mentions" || mentionMarketsAvailable)
-        && (item !== "Culture" || demoPhase >= 4),
+        && (item !== "Culture" || cultureMarketsAvailable),
       )
     : [
         ...(demoPhase >= 5 ? ["Home"] : []),
@@ -3448,7 +3449,7 @@ export default function Home() {
               },
             }]
           : []),
-        ...(demoPhase >= 4
+        ...(cultureMarketsAvailable
           ? [{
               label: "Culture markets",
               active: activePage === "Markets" && marketSection === "more",
@@ -3607,24 +3608,34 @@ export default function Home() {
     if (demoPhase === 3 && marketSection === "all") {
       setMarketSection(mentionMarketsAvailable ? "mentions" : "crypto");
     } else if (demoPhase === 4 && marketSection === "all") {
-      setMarketSection("more");
+      setMarketSection(cultureMarketsAvailable ? "more" : mentionMarketsAvailable ? "mentions" : "crypto");
     } else if (demoPhase === 6 && marketSection === "all") {
       setMarketSection("sports");
       setSelectedLeagues(["NFL"]);
     }
-  }, [demoPhase, marketSection, mentionMarketsAvailable]);
+  }, [cultureMarketsAvailable, demoPhase, marketSection, mentionMarketsAvailable]);
 
   useEffect(() => {
     if (!mentionMarketsAvailable && marketSection === "mentions") {
-      setMarketSection(demoPhase >= 6 ? "sports" : demoPhase >= 4 ? "more" : "crypto");
+      setMarketSection(demoPhase >= 6 ? "sports" : cultureMarketsAvailable ? "more" : "crypto");
       if (demoPhase >= 6) setSelectedLeagues(["NFL"]);
       setDetailMarketId(null);
       setTradeSelections([]);
     }
-  }, [demoPhase, marketSection, mentionMarketsAvailable]);
+  }, [cultureMarketsAvailable, demoPhase, marketSection, mentionMarketsAvailable]);
+
+  useEffect(() => {
+    if (!cultureMarketsAvailable && marketSection === "more") {
+      setMarketSection(demoPhase >= 6 ? "sports" : mentionMarketsAvailable ? "mentions" : "crypto");
+      if (demoPhase >= 6) setSelectedLeagues(["NFL"]);
+      setDetailMarketId(null);
+      setTradeSelections([]);
+    }
+  }, [cultureMarketsAvailable, demoPhase, marketSection, mentionMarketsAvailable]);
 
   const selectMarketSection = (section: MarketSection) => {
     if (section === "mentions" && !mentionMarketsAvailable) return;
+    if (section === "more" && !cultureMarketsAvailable) return;
     setActivePage("Markets");
     setAggregateSearchId(null);
     setPlayerSearchTarget(null);
@@ -3644,6 +3655,7 @@ export default function Home() {
     const market = DETAIL_MARKETS.find((item) => item.id === id);
     if (!market) return;
     if (market.category === "Mention" && !mentionMarketsAvailable) return;
+    if (market.category === "More" && !cultureMarketsAvailable) return;
     setActivePage("Markets");
     setAggregateSearchId(null);
     setPlayerSearchTarget(null);
@@ -3999,7 +4011,7 @@ export default function Home() {
   const earlyPhaseNavItemAvailable = (item: EarlyPhaseNavItem) => {
     if (item === "Home") return demoPhase >= 5;
     if (item === "Mentions") return demoPhase >= 3 && mentionMarketsAvailable;
-    if (item === "Culture") return demoPhase >= 4;
+    if (item === "Culture") return cultureMarketsAvailable;
     return true;
   };
 
@@ -4073,7 +4085,7 @@ export default function Home() {
       setMarketSection("mentions");
     } else if (nextPhase === 4) {
       setActivePage("Markets");
-      setMarketSection("more");
+      setMarketSection(cultureMarketCount > 0 ? "more" : availableMentionCount > 0 ? "mentions" : "crypto");
     } else if (nextPhase === 5) {
       setActivePage("Home");
     } else if (nextPhase === 7) {
@@ -4184,7 +4196,7 @@ export default function Home() {
                           {demoPhase >= 6 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "sports"} className={marketSection === "sports" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues(demoPhase >= 9 ? availableLeagues : ["NFL"]); }}>{demoPhase >= 9 ? "Sports" : "NFL"}</button>}
                           <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "crypto"} className={marketSection === "crypto" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("crypto")}>Crypto</button>
                           {demoPhase >= 3 && mentionMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "mentions"} className={marketSection === "mentions" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("mentions")}>{mentionSectionLabel(demoPhase)}</button>}
-                          {demoPhase >= 4 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Culture</button>}
+                          {cultureMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Culture</button>}
                         </div>
                       </div>
                     );
@@ -4370,7 +4382,7 @@ export default function Home() {
               {([
                 ["crypto", "Crypto", 1],
                 ["mentions", mentionSectionLabel(demoPhase), 3, mentionMarketsAvailable],
-                ["more", "Culture", 4],
+                ["more", "Culture", 4, cultureMarketsAvailable],
               ] as [MarketSection, string, number, boolean?][]).filter(([, , phase, available = true]) => demoPhase >= phase && available).map(([id, label]) => (
                 <div key={id} className={marketSection === id ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                   <button role="tab" aria-selected={marketSection === id} className="marketTopicButton" onClick={() => selectMarketSection(id)}>{label}</button>
@@ -4401,7 +4413,9 @@ export default function Home() {
             onOpenGame={openSportsDetail}
             onBack={() => { setAggregateSearchId(null); setMarketSection("all"); }}
           />
-        ) : displayedDetailMarket && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable) ? (
+        ) : displayedDetailMarket
+          && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
+          && (displayedDetailMarket.category !== "More" || cultureMarketsAvailable) ? (
           <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} demoPhase={demoPhase} />
         ) : sportsDetailGame ? (
           <div className="matchupDetailPage">
@@ -4430,7 +4444,7 @@ export default function Home() {
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
           <MarketCollectionLobby section="mentions" markets={DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, availableMentionCount)} onOpenMarket={openDetailMarket} />
-        ) : marketSection === "more" ? (
+        ) : marketSection === "more" && cultureMarketsAvailable ? (
           <MarketCollectionLobby section="more" markets={DETAIL_MARKETS.filter((market) => market.category === "More").slice(0, cultureMarketCount)} onOpenMarket={openDetailMarket} />
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
@@ -4493,7 +4507,7 @@ export default function Home() {
         </>}
       </main>
 
-      {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
+      {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
       {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Slip">
@@ -15149,7 +15163,7 @@ function FooterHat() {
   );
 }
 
-function LobbyFooter({ demoPhase, mentionMarketsAvailable, isLoggedOut, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; isLoggedOut: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
+function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailable, isLoggedOut, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean; isLoggedOut: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
   const columns = [
     { title: "Contests", links: [
       { label: "All contests", minPhase: 1, action: () => onNavigate("Contests") },
@@ -15160,7 +15174,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, isLoggedOut, onNaviga
       { label: demoPhase === 6 ? "NFL" : "Sports", minPhase: 6, action: () => onMarketSection("sports") },
       { label: "Crypto", minPhase: 0, action: () => onMarketSection("crypto") },
       ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(demoPhase), minPhase: 3, action: () => onMarketSection("mentions") }] : []),
-      { label: "Culture", minPhase: 4, action: () => onMarketSection("more") },
+      ...(cultureMarketsAvailable ? [{ label: "Culture", minPhase: 4, action: () => onMarketSection("more") }] : []),
     ] },
     { title: "Platform", links: [
       { label: "Portfolio", minPhase: 0, action: () => onNavigate("Portfolio") },

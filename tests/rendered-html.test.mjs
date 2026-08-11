@@ -1800,9 +1800,14 @@ test("the Culture lobby demo control exposes every supported visible-card count"
   assert.match(page, /type CultureMarketCount = 0 \| 1 \| 2 \| 3 \| 4;/);
   assert.match(page, /const CULTURE_MARKET_COUNTS:[\s\S]*?count: 0[\s\S]*?count: 1[\s\S]*?count: 2[\s\S]*?count: 3[\s\S]*?count: 4/);
   assert.match(page, /useState<CultureMarketCount>\(4\)/, "the shipping Culture lobby should still default to all four markets");
+  assert.match(page, /const cultureMarketsAvailable = demoPhase >= 4 && cultureMarketCount > 0;/, "Culture navigation must require at least one open market");
   assert.match(page, /market\.category === "More"\)\.slice\(0, cultureMarketCount\)/, "the review control must limit only the rendered Culture collection");
-  assert.match(phaseFourSelection, /setActivePage\("Markets"\);\s*setMarketSection\("more"\);/, "selecting Phase 4 should land on the Culture lobby");
+  assert.match(phaseFourSelection, /setActivePage\("Markets"\);\s*setMarketSection\(cultureMarketCount > 0 \? "more" : availableMentionCount > 0 \? "mentions" : "crypto"\);/, "selecting Phase 4 should land on Culture only when inventory exists");
   assert.doesNotMatch(phaseFourSelection, /openDetailMarket|more-bieber-baby|category === "More"/, "the Phase 4 selector should not open a specific Culture event");
+  assert.match(page, /if \(!cultureMarketsAvailable && marketSection === "more"\)[\s\S]{0,240}setMarketSection\(demoPhase >= 6 \? "sports" : mentionMarketsAvailable \? "mentions" : "crypto"\)/, "an emptied Culture lobby must return to the next valid destination");
+  assert.match(page, /if \(section === "more" && !cultureMarketsAvailable\) return;/, "direct Culture navigation must share the inventory gate");
+  assert.match(page, /if \(market\.category === "More" && !cultureMarketsAvailable\) return;/, "Culture detail routes must share the inventory gate");
+  assert.match(page, /\.\.\.\(cultureMarketsAvailable\s*\? \[\{\s*label: "Culture markets"/, "the mobile drawer must omit Culture when its inventory is empty");
   assert.match(controls, /section === "context" && phase === 4/);
   assert.match(controls, /Available Culture markets/);
   assert.match(controls, /id="demo-culture-market-count"/);
@@ -1823,8 +1828,8 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
     "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
-  assert.match(page, /const earlyMarketGroupEnd = demoPhase >= 4 \? "Culture" : mentionMarketsAvailable \? "Mentions" : "Crypto";/, "the market-group hairline must follow the last available early market destination");
-  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,180}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,120}\(item !== "Mentions" \|\| mentionMarketsAvailable\)[\s\S]{0,120}\(item !== "Culture" \|\| demoPhase >= 4\)/, "Home, Mentions, and Culture must remain absent until their routes are available");
+  assert.match(page, /const earlyMarketGroupEnd = cultureMarketsAvailable \? "Culture" : mentionMarketsAvailable \? "Mentions" : "Crypto";/, "the market-group hairline must follow the last available early market destination");
+  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,180}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,120}\(item !== "Mentions" \|\| mentionMarketsAvailable\)[\s\S]{0,120}\(item !== "Culture" \|\| cultureMarketsAvailable\)/, "Home, Mentions, and Culture must remain absent until their routes are available");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
@@ -1832,8 +1837,9 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
-  assert.match(page, /if \(item === "Culture"\) return demoPhase >= 4;/);
+  assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
+  assert.match(page, /const cultureMarketsAvailable = demoPhase >= 4 && cultureMarketCount > 0;/, "Culture navigation must require at least one open market");
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
@@ -1883,7 +1889,7 @@ test("Phase 6 restores the Markets parent and inline category hierarchy through 
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
   assert.match(desktopNav, /\{demoPhase >= 6 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 6 and use the category label once NHL launches");
-  assert.match(desktopNav, /\{demoPhase >= 4 && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "Phase 4 should add Culture to the one-line Markets group");
+  assert.match(desktopNav, /\{cultureMarketsAvailable && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "available Phase 4 inventory should add Culture to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
@@ -1919,13 +1925,13 @@ test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropria
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
   const footer = page.slice(page.indexOf("function LobbyFooter"));
 
-  assert.match(page, /\["more", "Culture", 4\]/, "the responsive Markets navigation should use Culture");
+  assert.match(page, /\["more", "Culture", 4, cultureMarketsAvailable\]/, "the responsive Markets navigation should use inventory-gated Culture");
   assert.match(page, /marketSection === "more" \? "Culture markets"/, "the page-level accessible heading should use Culture");
   assert.match(collection, /title=\{isMentions \? "Mentions" : "Culture markets"\}/);
   assert.match(collection, /description=\{isMentions \? "Predict the words and phrases that get said\." : "Markets on what’s new, noteworthy, and making headlines\."\}/);
   assert.match(collection, /isMentions \? "Mention" : "Culture"/);
   assert.match(detail, /market\.category === "More" \? "more"/, "the breadcrumb should use the natural Back to more markets label");
-  assert.match(footer, /\{ label: "Culture", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}/);
+  assert.match(footer, /\.\.\.\(cultureMarketsAvailable \? \[\{ label: "Culture", minPhase: 4, action: \(\) => onMarketSection\("more"\) \}\] : \[\]\)/);
   assert.doesNotMatch(collection, /"More markets"/);
   assert.doesNotMatch(footer, /"Culture & more"/);
 });
