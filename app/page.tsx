@@ -13315,7 +13315,7 @@ function SlipRecoverySpecimen({ game }: { game: Game }) {
   </div>;
 }
 
-type SlipEligibilityState = "insufficient" | "minimum" | "maximum" | "bonus" | "location" | "kyc" | "responsible-play";
+type SlipEligibilityState = "insufficient" | "minimum" | "maximum" | "bonus";
 
 type SlipEligibilityPresentation = Omit<SlipInterruptionPresentation, "onAction"> & { stake: number };
 
@@ -13324,9 +13324,6 @@ const SLIP_ELIGIBILITY_STATES: Record<SlipEligibilityState, SlipEligibilityPrese
   minimum: { title: "Minimum stake is $1", body: "Enter at least $1 to submit this entry.", actionLabel: "Set stake to $1", tone: "warning", stake: 0 },
   maximum: { title: "Maximum stake is $500", body: "Lower your stake to $500 or less.", actionLabel: "Set stake to $500", tone: "warning", stake: 600 },
   bonus: { title: "Bonus credits not eligible", body: "Use your cash balance to submit this entry.", actionLabel: "Use cash balance", tone: "warning", stake: 10, lockBonus: true },
-  location: { title: "Location verification required", body: "Verify your location to submit this entry.", actionLabel: "Verify location", tone: "warning", stake: 10 },
-  kyc: { title: "Identity verification required", body: "Verify your identity to submit this entry.", actionLabel: "Verify identity", tone: "warning", stake: 10 },
-  "responsible-play": { title: "Play limit reached", body: "You’ve reached your play limit. Review your limits for more details.", actionLabel: "View limits", tone: "warning", stake: 10, lockStake: true, lockBonus: true },
 };
 
 function SlipEligibilitySpecimen({ game }: { game: Game }) {
@@ -13351,7 +13348,7 @@ function SlipEligibilitySpecimen({ game }: { game: Game }) {
     },
   };
   return <div className="slipEligibilitySpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Account and eligibility state">{(Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item === "kyc" ? "KYC" : item.replaceAll("-", " ")}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{(Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
     <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="3" reviewStake={reviewStake} interruption={interruption} focused />
   </div>;
 }
@@ -13479,8 +13476,6 @@ const SLIP_SCENARIO_AUDIT_BASE = [
   { category: "Account", scenario: "Logged out", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the configured slip and route the primary action through account creation." },
   { category: "Account", scenario: "Session expired", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the populated slip through authentication and restore it after sign-in." },
   { category: "Eligibility", scenario: "Insufficient balance", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep picks and stake visible, disable submission, and provide the deposit path." },
-  { category: "Eligibility", scenario: "Location / identity restriction", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Preserve the slip while verification completes; clearly distinguish blocked from submitted." },
-  { category: "Eligibility", scenario: "Responsible-play limit", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Block further stake and link to limits without using urgency or loss-chasing language." },
   { category: "Funding", scenario: "No funds", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Hide the bonus-credit control when both balances are zero and replace submission with the approved add-funds path." },
   { category: "Stake", scenario: "No stake", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep the slip editable and disable submission until an amount is entered." },
   { category: "Stake", scenario: "Minimum wager", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Keep a sub-minimum amount visible, identify the $1 fixture minimum beside the field, and disable submission without silently correcting it." },
@@ -13542,8 +13537,6 @@ const SLIP_SCENARIO_DOMAIN_LABELS: Record<SlipScenarioDomain, string> = {
 const SHARED_SCENARIO_EXAMPLES = new Set<string>([
   "Session expired",
   "Insufficient balance",
-  "Location / identity restriction",
-  "Responsible-play limit",
   "Stale / disconnected data",
   "Reconnecting",
   "Submission result unknown",
@@ -13553,8 +13546,6 @@ function sharedScenarioAction(scenario: string) {
   if (scenario === "Logged out") return "Sign up to submit";
   if (scenario === "Session expired") return "Sign in";
   if (scenario === "Insufficient balance") return "Add funds";
-  if (scenario === "Location / identity restriction") return "Verify eligibility";
-  if (scenario === "Responsible-play limit") return "View limits";
   if (scenario === "Price changed") return "Accept new price";
   if (scenario === "Price unavailable" || scenario === "Market unavailable") return "View alternatives";
   if (scenario === "Stale / disconnected data") return "Refresh prices";
@@ -13569,7 +13560,7 @@ function sharedScenarioInterruption(row: SlipScenarioAuditRow, domain: SlipScena
   if (!isShared && !cryptoGap && !settlementGap) return undefined;
   const busy = ["Repricing", "Reconnecting", "Submission result unknown"].includes(row.scenario);
   const disabled = busy || ["Awaiting settlement", "Early combo loss"].includes(row.scenario);
-  const warning = ["Insufficient balance", "Location / identity restriction", "Responsible-play limit", "Price changed", "Price unavailable", "Market unavailable"].includes(row.scenario);
+  const warning = ["Insufficient balance", "Price changed", "Price unavailable", "Market unavailable"].includes(row.scenario);
   return {
     tone: warning ? "warning" : "status",
     title: row.scenario,
@@ -13712,7 +13703,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       </section>
       <section className="slipScenarioSection" id="slip-composition"><div className="slipScenarioSection__head"><span>02</span><div><h2>Cross-market conflicts</h2><p>Incompatible picks use the same remove-one resolution as contradictory Sports combo picks.</p></div></div><CrossVerticalSlipSpecimen /></section>
       <section className="slipScenarioSection" id="slip-recovery"><div className="slipScenarioSection__head"><span>03</span><div><h2>Connection and submission recovery</h2><p>Stale data, disconnection, authentication expiry, and unknown submission results preserve the user’s configured entry while preventing duplicate action.</p></div></div><SlipRecoverySpecimen game={game} /></section>
-      <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>04</span><div><h2>Account, stake, and eligibility gates</h2><p>These states are included when applicable to product scope. They preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen game={game} /></section>
+      <section className="slipScenarioSection" id="slip-eligibility"><div className="slipScenarioSection__head"><span>04</span><div><h2>Balance, amount, and bonus checks</h2><p>These four slip-level checks preserve picks and give one direct remediation path.</p></div></div><SlipEligibilitySpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>05</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>06</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /></section>
       <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>07</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>

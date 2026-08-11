@@ -2711,6 +2711,9 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(page, /slipRecoveryCard/);
   assert.match(page, /<SlipEligibilitySpecimen game=\{game\} \/>/);
   assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} focused \/>/);
+  const eligibilityStates = sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen");
+  for (const state of ["insufficient", "minimum", "maximum", "bonus"]) assert.match(eligibilityStates, new RegExp(`\\b${state}:`));
+  assert.doesNotMatch(eligibilityStates, /location|kyc|responsible-play/i);
   assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
 });
@@ -3111,8 +3114,6 @@ test("the shared slip audit covers composition, recovery, submission, and respon
     "Mixed vertical attempt",
     "Session expired",
     "Insufficient balance",
-    "Location / identity restriction",
-    "Responsible-play limit",
     "Stale / disconnected data",
     "Reconnecting",
     "Submission result unknown",
@@ -3146,7 +3147,8 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.match(handoff, /These picks can’t be combined/);
   assert.match(handoff, /Remove picks to continue/);
   assert.match(handoff, /## Recovery and submission certainty/);
-  assert.match(handoff, /## Eligibility and account restrictions/);
+  assert.match(handoff, /## Balance, amount, and bonus checks/);
+  assert.doesNotMatch(handoff, /Location restriction|Identity\/KYC restriction|Responsible-play limit/);
   assert.match(handoff, /partial two-of-three windows are invalid/);
   assert.match(handoff, /up to three timed windows/);
   assert.match(handoff, /mobile bottom sheet/);

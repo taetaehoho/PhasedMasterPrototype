@@ -73,7 +73,7 @@ With `prefers-reduced-motion: reduce`:
 3. Trigger score, transcript, count, odds, reconnecting, and submission updates; confirm each meaningful change is announced once and noisy ticks are suppressed.
 4. Open and close every mobile sheet; confirm focus trap, Escape behavior, return target, and background scroll lock.
 5. Repeat with reduced motion and verify the complete final state remains understandable.
-6. Verify stale/disconnected, session-expired, unknown-result, balance, stake, bonus, location/KYC, and responsible-play notices with a screen reader.
+6. Verify stale/disconnected, session-expired, unknown-result, insufficient-balance, minimum-amount, maximum-amount, and bonus notices with a screen reader.
 7. Confirm all actions meet the product target-size standard and reflow without horizontal page scrolling at the three review widths.
 
 Release evidence names the route, phase, state, viewport, assistive technology/browser, result, and any accepted exception. A screenshot alone is not evidence for announcements or focus behavior. Record results in [Verification evidence](./evidence/verification-ledger.md).

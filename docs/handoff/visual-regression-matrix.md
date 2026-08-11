@@ -48,7 +48,7 @@ At minimum, every phase includes:
 - Canonical Sports + Mentions cross-market conflict in the real slip shell, with no redundant pairing selector, both legs highlighted, 12px separation before the warning, and **Remove picks to continue** in the footer.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
 - Stale, disconnected, reconnecting, session expired, and submission-result-unknown recovery.
-- Insufficient balance, min/max stake, bonus ineligible, location/KYC, and responsible-play limits.
+- Insufficient balance, minimum amount, maximum amount, and bonus ineligible.
 - Desktop embedded/floating, responsive, mobile launcher, and expanded bottom sheet.
 
 ### My entries scenarios

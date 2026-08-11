@@ -86,7 +86,7 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 - “Repricing” briefly locks submission while validating the complete combo.
 - Preserve populated slips through stale or disconnected live data, reconnecting, and session expiry. Restore the same picks, stake, and recovery focus after the connection or session returns.
 - An unknown submission result is not a retryable empty state. Keep the sheet expanded, block duplicate submission, show **Checking submission status**, and resolve the original request with its idempotency key before offering another submit action.
-- Eligibility and account restrictions are explicit blocking states: insufficient balance, min/max stake, bonus-credit eligibility, location/KYC restrictions, and responsible-play limits preserve the draft and explain the single corrective action.
+- Slip-level balance, amount, and bonus checks are explicit blocking states: insufficient balance, minimum amount, maximum amount, and bonus-credit eligibility preserve the draft and explain the single corrective action.
 - Live announcements, transcript updates, odds changes, sheet focus trapping/return, and reduced-motion fallbacks follow [Accessibility verification](./accessibility-verification.md).
 - Use “Combo,” not “SGP.”
 - Removing a leg follows the input: a pointer surface keeps the inline remove control, and a touch surface uses swipe-to-delete — tap or swipe reveals a trash behind the leg and a second tap confirms. The two are never rendered together, and revealing one leg closes any other.

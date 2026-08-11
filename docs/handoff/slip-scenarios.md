@@ -166,18 +166,15 @@ Recovery states render inside the shipping slip, not in a separate summary card.
 
 The client must distinguish a known failure from an unknown result. A known failure may expose **Try again**; an unknown result exposes status recovery first.
 
-## Eligibility and account restrictions
+## Balance, amount, and bonus checks
 
-Eligibility failures render inside the shipping slip and preserve selections and stake so the customer can repair the issue without rebuilding it. The real selection rows, multiplier and payout, quick wager buttons, stake field, bonus control, and footer action remain visible. Only controls that the active gate makes unsafe are locked.
+These four checks render inside the shipping slip and preserve the configured entry so the customer can repair the issue without rebuilding it. The real selection rows, multiplier and payout, quick wager buttons, amount field, bonus control, and footer action remain visible. Only controls that the active check makes unsafe are locked.
 
 | Gate | Required behavior |
 | --- | --- |
 | Insufficient balance | Show available balance and the shortfall. Offer the product-approved funding path without changing the stake automatically. |
 | Minimum or maximum stake | Name the allowed value or range next to the stake field and keep focus on the field after correction. |
 | Bonus-credit eligibility | Explain which picks or stake portion are ineligible. Turning credits off must restore an otherwise valid cash submission. |
-| Location restriction | Explain that entries cannot be submitted from the current location and provide the approved verification/retry path. |
-| Identity/KYC restriction | Preserve the draft while account verification completes; do not expose sensitive verification details inside the slip. |
-| Responsible-play limit | State the active limit and the earliest allowed recovery. Do not offer a control that bypasses the limit. |
 
 These gates are blocking submission states, not selection-removal states. Their notices sit above the primary action, receive focus only when necessary, and use plain customer language.
 
@@ -253,7 +250,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Validation copy identifies the repair action and sits adjacent to the cause.
 - Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
 - Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.
-- Balance, stake, bonus-credit, location/KYC, and responsible-play gates are independently reviewable with a repair path.
+- Balance, minimum amount, maximum amount, and bonus-credit checks are independently reviewable with a repair path.
 - All sixteen earlier wallet funding states are selectable, and funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
 - A zero credit balance removes the bonus control; toggling available credits off restores cash behavior; mixed funding discloses the credit and cash portions when policy permits it.
 - Keyboard, screen-reader, focus-return, live-announcement, and reduced-motion behavior are verified against [Accessibility verification](./accessibility-verification.md).

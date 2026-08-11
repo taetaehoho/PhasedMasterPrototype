@@ -150,7 +150,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
-  for (const term of ["Sports", "Mentions", "Crypto", "cross-market conflicts", "Remove picks to continue", "idempotency", "session expired", "responsible-play", "desktop", "mobile"]) {
+  for (const term of ["Sports", "Mentions", "Crypto", "cross-market conflicts", "Remove picks to continue", "idempotency", "session expired", "desktop", "mobile"]) {
     assert.match(docs.slips, new RegExp(term, "i"));
   }
 
