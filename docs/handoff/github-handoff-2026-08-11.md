@@ -37,7 +37,7 @@ Tuesday's reviewed responsive updates are implemented, verified, and ready for a
 
 - Production build: passed.
 - Rendered HTML and handoff documentation checks: `230` passed.
-- Latest reviewed private prototype: [version 264](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=264).
+- Latest reviewed private prototype: [version 265](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=265).
 
 Recommended visual checks before release:
 
@@ -54,6 +54,7 @@ Recommended visual checks before release:
 - `8a81f56` — add the responsive Leaderboard destination.
 - `a8ef9f4` — fix the Portfolio compact-desktop breakpoint.
 - `4691785` — fix featured Contest card identity spacing.
+- `4f1663f` — keep active Crypto time ranges on one line at wide desktop.
 
 ## GitHub state
 

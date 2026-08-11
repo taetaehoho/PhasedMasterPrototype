@@ -56,10 +56,11 @@ test("Tuesday GitHub handoff records the reviewed responsive release", () => {
   assert.match(docs.githubHandoff, /1560px/);
   assert.match(docs.githubHandoff, /1962px/);
   assert.match(docs.githubHandoff, /12px/);
+  assert.match(docs.githubHandoff, /112px/);
   assert.match(docs.githubHandoff, /1099px/);
   assert.match(docs.githubHandoff, /Leaderboard/);
-  assert.match(docs.githubHandoff, /prototypeVersion=264/);
-  for (const commit of ["9e96d2a", "6935451", "631c447", "8a81f56", "a8ef9f4", "4691785"]) {
+  assert.match(docs.githubHandoff, /prototypeVersion=265/);
+  for (const commit of ["9e96d2a", "6935451", "631c447", "8a81f56", "a8ef9f4", "4691785", "4f1663f"]) {
     assert.match(docs.githubHandoff, new RegExp(commit));
   }
   assert.match(docs.rootReadme, /github-handoff-2026-08-11\.md/);
