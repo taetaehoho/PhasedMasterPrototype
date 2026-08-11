@@ -6,9 +6,10 @@ This matrix defines screenshot coverage for the phased prototype. Rendered-page 
 
 | Name | Width | Purpose |
 | --- | ---: | --- |
+| Wide desktop | 1962px | Supplemental shared-shell baseline: 1760px cap, aligned 100px nav/page gutters, expanded dense rails and directories, and independently bounded readable text. |
 | Desktop | 1440px | Full navigation, rails, embedded slips, sidepanels, multi-column discovery, and desktop component specimens. |
 | Responsive | 768px | Intermediate composition, wrapped controls, reduced columns, and breakpoint behavior that is neither desktop nor phone. |
-| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, My entries tab/activity content, launchers, bottom sheets where specified, safe-area treatment, and touch-only affordances. |
+| Mobile | 390px | Drawer navigation, horizontal rails, compact cards, My entries tab content, launchers, bottom sheets where specified, safe-area treatment, and touch-only affordances. |
 
 ## Current baseline status
 
@@ -20,7 +21,7 @@ Use a stable viewport height, deterministic fixture time, reduced motion, loaded
 
 ## Route coverage
 
-Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–15 capture both `section=components` and `section=context` at each supported viewport. Phase 16 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory.
+Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–15 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 16 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
 
 At minimum, every phase includes:
 
@@ -35,6 +36,7 @@ At minimum, every phase includes:
 
 ### Product header
 
+- At 1962px, capture the signed-in latest cumulative shell on Home and Contests. The nav and page content share the 1760px cap and 100px gutter, putting the content edge 201px from either viewport edge and leaving 1560px usable. The wider canvas must not stretch readable prose, introduce page-level horizontal overflow, or leave dense grids pinned to their former 1240px content width.
 - At 1440px, capture signed-in product context in Phases 1, 3, 4, and 5. Phase 1 omits Mentions; Phase 3 uses **Contests / Crypto / Mentions / Portfolio / Leaderboard** when inventory is open; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home. The early flat header brackets the available market group with hairlines: Crypto starts it, Mentions ends it in Phase 3 when available, and Culture ends it in Phases 4–5. No capture has a Markets parent, NFL/Sports item, second tier, wrapping, collision, or horizontal overflow.
 - Phase 1 proves Home, Mentions, and Culture are absent. Phase 3 captures both inventory states: at one or more open markets, Mentions is enabled while Home and Culture remain absent; at zero, Mentions is removed from desktop and mobile navigation and the closing hairline moves to Crypto. Phase 4 proves Culture appears enabled while Home remains absent; Phase 5 proves Home appears first and active by default and no NFL content leaks into the product.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
@@ -55,16 +57,16 @@ At minimum, every phase includes:
 
 The canonical state inventory and responsive rules are in [My entries sidepanel scenario contract](./entries-scenarios.md).
 
-- Default `entriesViewport=both` comparison proving the desktop rail and domain-appropriate mobile tab/activity surface use identical entry data.
+- Default `entriesViewport=both` comparison proving the desktop rail and the active domain's mobile My entries tab use identical entry data.
 - Sports moneyline, spread/puck line, total Over, total Under, game prop, player prop, and combo across Live, Won, Lost, Void, and Recalculated as applicable.
 - Sports combo all-hit, mixed hit/pending, one-miss, one-void/recalculated, and all-void/refunded evidence; one and multiple entries.
-- Mentions single Yes, single No, and combo across Upcoming, Live, Pending, Won, and Lost. Upcoming preserves every submitted side without transcript evidence in both the desktop rail and mobile activity flow, and the card carries no redundant Upcoming badge. The standard Pending combo shows the same clear Mentioned/Not mentioned facts plus only one Under review phrase in the same order. The exceptional call-wide Pending certification fallback remains contract and automated-regression coverage rather than a Phase 0 visual baseline until it has its own evidence-scope control.
+- Mentions single Yes, single No, and combo across Upcoming, Live, Pending, Won, and Lost. Upcoming preserves every submitted side without transcript evidence in both the desktop rail and mobile My entries tab, and the card carries no redundant Upcoming badge. The standard Pending combo shows the same clear Mentioned/Not mentioned facts plus only one Under review phrase in the same order. The exceptional call-wide Pending certification fallback remains contract and automated-regression coverage rather than a Phase 0 visual baseline until it has its own evidence-scope control.
 - Crypto single asset/single window, single asset/multiple windows, three assets/single window, and three assets/multiple windows across In play, Settling, Early loss, Data gap, Won, and Lost with mixed Up/Down legs.
 - Omitted Sports/Mention/Crypto desktop empty surfaces and the visible Crypto mobile `No entries yet` / `Make an entry` state.
 - Consolidated `#entries-scenarios` workspace with Sports, Mentions, Crypto, and Culture selected in turn; each capture shows four tabs, one selected tab, exactly one visible tabpanel, the active domain's controls/specimen, and preserved settings after switching away and back.
 - Interactive coverage-index default, keyboard-focus, and current-row states; separate rows for total Over/Under, Mention Yes/No, every Crypto one/multiple-window composition, and Culture binary/multi-outcome; the selected row's `entriesDomain`, exact type, normalized query state, selected tab, and `#entries-scenarios` destination must agree.
 - Desktop 1440px, intermediate 768px route reflow, and mobile 390px; separate No entries behavior; exact 1-entry and 9-entry endpoint density/overflow; long player/phrase labels; wide multipliers and returns; reduced motion.
-- Mobile baselines show normal Sports/Crypto My entries tab content and the Mention/Culture event flow without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
+- Mobile baselines show normal My entries tab content for Sports, Mentions, Crypto, and Culture without a Portfolio scrim, grab handle, dialog shell, or clipped safe-area content.
 
 ### Portfolio scenarios
 

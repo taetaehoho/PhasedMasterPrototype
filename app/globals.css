@@ -2472,7 +2472,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .navSubLink:hover, .navSubLink--active { color: var(--text-primary); }
 @media (min-width: 1100px) {
-  .desktopNav--earlyFlat { gap: clamp(14px, 1.4vw, 24px); }
+  .desktopNav--earlyFlat { gap: clamp(20px, 1.8vw, 32px); }
   .desktopNav.desktopNav--earlyFlat > .navLink { display: block; }
   .desktopNav--earlyFlat .navLink--marketGroupStart,
   .desktopNav--earlyFlat .navLink--marketGroupEnd { position: relative; }
@@ -2487,8 +2487,8 @@ h1, h2, h3, p { margin: 0; }
     opacity: .45;
     transform: translateY(-50%);
   }
-  .desktopNav--earlyFlat .navLink--marketGroupStart::before { left: calc(clamp(14px, 1.4vw, 24px) / -2); }
-  .desktopNav--earlyFlat .navLink--marketGroupEnd::after { right: calc(clamp(14px, 1.4vw, 24px) / -2); }
+  .desktopNav--earlyFlat .navLink--marketGroupStart::before { left: calc(clamp(20px, 1.8vw, 32px) / -2); }
+  .desktopNav--earlyFlat .navLink--marketGroupEnd::after { right: calc(clamp(20px, 1.8vw, 32px) / -2); }
 }
 @media (min-width: 1100px) { .marketNavigation--desktopInline { display: none; } }
 @media (max-width: 1099px) { .navSubLinks { display: none; } }
@@ -4424,9 +4424,6 @@ h1, h2, h3, p { margin: 0; }
 /* The section header owns the handoff to its list. Keeping this at zero avoids
    a second, component-specific gap beneath every market-list heading. */
 .contractRows { margin-top: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
-/* A Closed Mention can explain an Under review result to the left of the
-   trigger. Let that tooltip escape the rounded list instead of clipping it. */
-.contractRows--reviewable { overflow: visible; }
 .contractRow { min-height: 92px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(230px, 300px); align-items: center; gap: 16px; }
 .contractRow + .contractRow { border-top: 1px solid var(--divider); }
 .contractCopy { min-width: 0; display: flex; flex-direction: column; }
@@ -4457,21 +4454,21 @@ h1, h2, h3, p { margin: 0; }
 @keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
 /* A confirmed live result uses the same static inverse treatment as a selected
    selector. It never flashes success green: Mentioned is a fact, not a win. */
-.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; animation: none !important; transition: none !important; box-shadow: none; filter: none; }
+.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; }
 .contractRow--mentionPending,
 .contractRow--mentionResolved,
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
 .mentionResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .mentionResolution--pending { color: var(--color-warning-content); }
-.mentionReviewControl { position: relative; z-index: 3; justify-self: end; display: inline-flex; align-items: center; }
+.mentionReviewControl { position: relative; justify-self: end; display: inline-flex; align-items: center; }
 .mentionReviewTrigger { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: help; }
 .mentionReviewTrigger:hover,
 .mentionReviewTrigger:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .mentionReviewTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
-.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; visibility: hidden; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard), visibility 0s linear var(--motion-micro); }
+.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 .mentionReviewTooltip::after { content: ""; position: absolute; top: 50%; left: 100%; border: 6px solid transparent; border-left-color: var(--color-surface-overlay); transform: translateY(-50%); }
 .mentionReviewControl:hover .mentionReviewTooltip,
-.mentionReviewControl:focus-within .mentionReviewTooltip { visibility: visible; opacity: 1; transform: translate(0, -50%); transition-delay: 0s; }
+.mentionReviewControl:focus-within .mentionReviewTooltip { opacity: 1; transform: translate(0, -50%); }
 .mentionReviewLayer { z-index: 90; }
 .mentionReviewSheet__content { padding: 24px 20px max(28px, env(safe-area-inset-bottom)); }
 .mentionReviewSheet__eyebrow { display: block; color: var(--color-warning-content); font-size: 13px; line-height: 18px; font-weight: 600; }
@@ -5007,12 +5004,12 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__leg > .liveStatusDot { justify-self: center; }
 .entryCard__mark { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
 .entryCard__mark--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
+/* A correct leg is the Icon Library CheckCircle at 16px in accent. The ring is
+   part of the glyph so it needs no disc behind it - and background IS the paint
+   for a masked icon, so it carries the accent rather than being cleared. */
+.entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
-/* Hit and miss share one box, source viewBox, mask sizing, and alignment. Only
-   their semantic color differs, so neither ring reads larger than the other. */
-.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
-.entryCard__resultIcon--hit { color: var(--color-text-accent); }
-.entryCard__resultIcon--miss { color: var(--color-text-primary); }
+.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }
@@ -5554,12 +5551,14 @@ h1, h2, h3, p { margin: 0; }
    iframe specimens from the standalone Portfolio prototype; this layer only
    provides the audit controls and exact-width review stages. */
 .portfolioAuditViewport {
-  min-width: 0;
-  padding: 0;
+  margin-top: -32px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
+  gap: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-16);
+  background: var(--color-surface-base);
 }
 .portfolioAuditViewport > span,
 .portfolioAuditSelect > span { color: var(--color-text-secondary); font-size: 14px; font-weight: 600; }
@@ -5579,58 +5578,11 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
   cursor: pointer;
 }
-.portfolioScenarioPage { gap: 48px; }
-.portfolioScenarioPage > header { margin-bottom: -8px; }
-.portfolioScenarioToolbar {
-  min-width: 0;
-  padding-block: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border-block: 1px solid var(--color-border-default);
-}
-.portfolioScenarioToolbar .slipScenarioNav {
-  position: static;
-  width: auto;
-  padding: 0;
-  gap: 20px;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.portfolioScenarioToolbar .slipScenarioNav a {
-  min-height: 36px;
-  padding: 0;
-  border-radius: 0;
-  font-size: 13px;
-}
-.portfolioScenarioToolbar .slipScenarioNav a:hover { background: transparent; }
-.portfolioScenarioPage #portfolio-scenarios { gap: 32px; }
-.portfolioScenarioPage #portfolio-scenarios > .scenarioDomainTabs { margin: 0; }
-.portfolioScenarioWorkspace {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.portfolioScenarioControls {
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-20);
-  background: var(--color-surface-base);
-}
-.portfolioAuditPicker { min-width: 0; display: grid; gap: 24px; }
 .portfolioAuditPicker__label { color: var(--color-text-primary); font-size: 14px; font-weight: 700; }
 .portfolioAuditPicker__group { min-width: 0; margin: 0; padding: 0; display: grid; gap: 8px; border: 0; }
 .portfolioAuditPicker__group legend { padding: 0; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
-.portfolioAuditPicker__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: start; }
+.portfolioAuditPicker__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 220px)); justify-content: start; }
 .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons button { width: 100%; }
 .portfolioAuditPicker__buttons button {
   min-height: 44px;
@@ -5644,17 +5596,12 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 600;
   cursor: pointer;
 }
-.portfolioAuditPicker__count .portfolioAuditPicker__buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .portfolioAuditPicker__count .portfolioAuditPicker__buttons button { min-width: 44px; padding-inline: 12px; }
 .portfolioAuditPicker__buttons button[aria-pressed="true"] { border-color: var(--color-surface-strong); background: var(--color-surface-strong); }
 .portfolioAuditPicker__buttons button:hover { border-color: var(--color-text-tertiary); }
 .portfolioAuditPicker__buttons button[aria-pressed="true"]:hover { border-color: var(--color-surface-strong); }
 .portfolioAuditPicker__buttons button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 2px; }
 .portfolioAuditPicker__note { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.portfolioScenarioPreview { min-width: 0; display: grid; gap: 12px; }
-.portfolioScenarioPreview > header { min-height: 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.portfolioScenarioPreview > header span { color: var(--color-text-primary); font-size: 14px; font-weight: 700; }
-.portfolioScenarioPreview > header strong { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
 .portfolioAuditPair { display: grid; gap: 24px; align-items: start; }
 .portfolioAuditPane { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-canvas); }
 .portfolioAuditPane > header { padding: 16px 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
@@ -5893,9 +5840,9 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioPane {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-20);
   background: var(--color-surface-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
 }
 .entriesScenarioPane > header {
   min-height: 65px;
@@ -5920,7 +5867,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .entriesScenarioPane__frame {
   min-height: 320px;
-  padding: 20px;
+  padding: 0;
   overflow: auto;
   background: var(--color-surface-canvas);
 }
@@ -6102,8 +6049,6 @@ h1, h2, h3, p { margin: 0; }
   #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
-  .portfolioScenarioWorkspace { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .portfolioScenarioControls { padding: 20px; }
   .entriesScenarioViewport { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .entriesScenarioControls { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioPair,
@@ -6146,12 +6091,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioTable th:nth-child(4) { width: 22%; }
   .entriesScenarioTable th:nth-child(5) { width: 12%; }
   .entriesScenarioTable th:nth-child(6) { width: 13%; }
-  .portfolioScenarioTable th:nth-child(1) { width: 11%; }
-  .portfolioScenarioTable th:nth-child(2) { width: 18%; }
-  .portfolioScenarioTable th:nth-child(3) { width: 14%; }
-  .portfolioScenarioTable th:nth-child(4) { width: 15%; }
-  .portfolioScenarioTable th:nth-child(5) { width: 14%; }
-  .portfolioScenarioTable th:nth-child(6) { width: 28%; }
 }
 
 @media (max-width: 600px) {
@@ -6161,14 +6100,7 @@ h1, h2, h3, p { margin: 0; }
   .slipScenarioExamples { padding: 20px; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 1fr); }
   .slipScenarioMobileStage { min-height: 600px; }
-  .portfolioScenarioPage { gap: 40px; }
-  .portfolioScenarioToolbar { padding-block: 12px; align-items: flex-start; flex-direction: column; gap: 12px; }
-  .portfolioAuditViewport { width: 100%; align-items: flex-start; justify-content: flex-start; flex-direction: column; gap: 8px; }
-  .portfolioAuditViewport .phaseStateTabs { width: 100%; }
-  .portfolioAuditViewport .phaseStateTabs button { flex: 1 0 auto; }
-  .portfolioScenarioControls { padding: 18px; }
-  .portfolioAuditPicker { gap: 20px; }
-  .portfolioAuditPicker__buttons,
+  .portfolioAuditViewport { margin-top: -20px; align-items: flex-start; flex-direction: column; }
   .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portfolioAuditPair--mobile { grid-template-columns: minmax(0, 1fr); }
   .portfolioAuditPair--mobile .portfolioAuditPane { width: 100%; }
@@ -6178,8 +6110,8 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioDomainTabs button { min-width: 0; min-height: 44px; padding-inline: 14px; flex: 0 0 auto; }
   .entriesScenarioControls { padding: 14px; }
   .entriesScenarioPane--mobile { width: 100%; }
-  .entriesScenarioPane__frame,
-  .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 12px; }
+  .entriesScenarioPane__frame { padding: 0; }
+  .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 16px; }
   .entriesScenarioPane > header { min-height: 0; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

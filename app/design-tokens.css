@@ -221,7 +221,11 @@
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Pattern constants from the top-nav source pattern. */
-  --page-max: 1440px;
+  /* Wide desktop stops at 1760px: dense rails, directories, and card grids can
+     use a modern monitor without stretching indefinitely. Because the shell is
+     width: 100%, this changes only viewports wider than the existing 1440px
+     desktop baseline. Readable text blocks keep their own narrower measures. */
+  --page-max: 1760px;
   /* The shell gutter every page container and the fixed nav share, so the nav
      never detaches from the content it sits above. It ramps with the viewport
      rather than snapping, then floors at the mobile gutter. */

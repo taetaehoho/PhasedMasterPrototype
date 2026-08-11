@@ -23,6 +23,8 @@ const docs = {
   acceptance: read("docs/handoff/acceptance-and-handoff.md"),
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
+  designNotes: read("DESIGN_SYSTEM_NOTES.md"),
+  designTokens: read("app/design-tokens.css"),
   entries: read("docs/handoff/entries-scenarios.md"),
   features: read("docs/handoff/feature-requirements.md"),
   manifest: read("docs/component-state-manifest.md"),
@@ -36,6 +38,15 @@ const docs = {
   slips: read("docs/handoff/slip-scenarios.md"),
   visualRegression: read("docs/handoff/visual-regression-matrix.md"),
 };
+
+test("wide desktop shell stays aligned across implementation and handoff docs", () => {
+  assert.match(docs.designTokens, /--page-max:\s*1760px;/);
+  assert.match(docs.designNotes, /1760px `--page-max`/);
+  assert.match(docs.features, /shared product shell expands through a 1760px maximum/i);
+  assert.match(docs.manifest, /targeted 1962px wide-desktop shared-shell baseline/i);
+  assert.match(docs.visualRegression, /^\| Wide desktop \| 1962px \|/m);
+  assert.match(docs.visualRegression, /1560px usable/);
+});
 
 test("all handoff links resolve to files that exist", () => {
   const markdownFiles = [
@@ -135,6 +146,8 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.acceptance, exactOrder);
   assert.match(docs.routes, /Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4/);
   assert.match(docs.features, /Phase 0 remains a private component catalogue with no product header/);
+  assert.match(docs.features, /clamp\(20px, 1\.8vw, 32px\)/);
+  assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
 });

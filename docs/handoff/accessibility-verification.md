@@ -38,7 +38,7 @@ Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each r
 
 ## My entries status hierarchy
 
-The complete visual and state contract is maintained in [My entries sidepanel scenario contract](./entries-scenarios.md). Accessibility verification must preserve the same hierarchy in the desktop rail and the mobile tab/activity flow:
+The complete visual and state contract is maintained in [My entries sidepanel scenario contract](./entries-scenarios.md). Accessibility verification must preserve the same hierarchy in the desktop rail and the mobile My entries tab:
 
 - The entry summary announces `Pending` once at entry level. Phrase rows announce their own evidence separately as `Mentioned`, `Not mentioned`, or `Under review`; a call-wide evidence outage announces `Pending certification` on the affected phrase rows without turning that phrase label into the entry result.
 - The standard Pending Mention fixture contains exactly one `Under review` phrase and keeps known phrase facts in reading order. The entry is not announced as Won or Lost before settlement.
