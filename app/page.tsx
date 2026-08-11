@@ -469,7 +469,7 @@ function TopicIcon({ topic }: { topic: string }) {
   }
 
   if (normalizedTopic.includes("weather")) {
-    return <img className="topicIcon" src="/assets/icons/CloudSun.svg" alt="" aria-hidden="true" />;
+    return maskedIcon("/assets/icons/CloudSun.svg");
   }
 
   if (normalizedTopic.includes("film")) {

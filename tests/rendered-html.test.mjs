@@ -210,6 +210,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
+  assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture:not\(\.collectionGrid--oneMarket\) \.collectionContractActions--binary \{ margin-top: auto; \}/, "binary Culture selectors should align with the final row of a multi-outcome card beside them");
   assert.match(css, /\.collectionContractActions--multi \.collectionContractAction \{ pointer-events: auto; \}/, "outcome shortcuts must stay interactive while overflow text falls through to the card-open target");
   assert.match(css, /\.collectionCard__overflow \{[^}]*min-height: 44px;[^}]*color: var\(--color-text-tertiary\);/);
   assert.doesNotMatch(css, /\.collectionCard__overflow \{[^}]*background:/, "the overflow count should not render a pill surface");
@@ -227,6 +228,16 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__copy > strong \{\s*font-size: 20px;\s*line-height: 26px;/);
   assert.match(css, /\.collectionCard \{[\s\S]{0,120}min-height: 272px;/);
   assert.match(css, /\.phaseActualComponent--market-card-more \{ min-height: 272px; \}/);
+});
+
+test("topic chip icons share the same neutral color treatment", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const topicIcon = sliceBetween(page, "function TopicIcon", "function LibraryIcon");
+
+  assert.match(topicIcon, /normalizedTopic\.includes\("weather"\)[\s\S]*?return maskedIcon\("\/assets\/icons\/CloudSun\.svg"\)/, "Weather should inherit the topic chip's neutral text color like Film and Technology");
+  assert.doesNotMatch(topicIcon, /normalizedTopic\.includes\("weather"\)[\s\S]{0,180}<img className="topicIcon"/, "Weather must not retain the SVG's hard-coded fill");
+  assert.match(css, /\.topicIcon--mask \{[\s\S]*?background: currentColor;/);
 });
 
 test("single generic outcome sections omit redundant helper copy", async () => {

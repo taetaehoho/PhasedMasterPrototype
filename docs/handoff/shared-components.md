@@ -43,7 +43,7 @@ type TopicIconProps = {
 ```
 
 - Use semantic, non-star icons for topics.
-- Topic icons use the secondary icon tone unless the icon is identity imagery such as a user avatar.
+- Topic icons use the secondary icon tone unless the icon is identity imagery such as a user avatar. Weather uses the same current-color mask treatment as Film and Technology rather than exposing the source SVG's hard-coded fill.
 - Crypto must use a recognizable crypto/Bitcoin glyph, not a blank circle.
 - Search, lobby cards, and topic filters share the same mapping.
 
