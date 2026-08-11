@@ -1732,6 +1732,22 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
 });
 
+test("the Culture lobby demo control exposes every supported visible-card count", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+
+  assert.match(page, /type CultureMarketCount = 0 \| 1 \| 2 \| 3 \| 4;/);
+  assert.match(page, /const CULTURE_MARKET_COUNTS:[\s\S]*?count: 0[\s\S]*?count: 1[\s\S]*?count: 2[\s\S]*?count: 3[\s\S]*?count: 4/);
+  assert.match(page, /useState<CultureMarketCount>\(4\)/, "the shipping Culture lobby should still default to all four markets");
+  assert.match(page, /market\.category === "More"\)\.slice\(0, cultureMarketCount\)/, "the review control must limit only the rendered Culture collection");
+  assert.match(controls, /section === "context" && phase === 4/);
+  assert.match(controls, /Available Culture markets/);
+  assert.match(controls, /id="demo-culture-market-count"/);
+  assert.match(controls, /onCultureMarketCount\(CULTURE_MARKET_COUNTS\[Number\(event\.target\.value\)\]\?\.count \?\? 0\)/);
+  assert.match(css, /\.mentionMarketSlider--culture \.mentionMarketSlider__labels \{ grid-template-columns: repeat\(5, minmax\(0, 1fr\)\); \}/);
+});
+
 test("Phases 1 through 5 use the flat desktop navigation and gate future destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
