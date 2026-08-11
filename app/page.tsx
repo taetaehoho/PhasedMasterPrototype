@@ -108,7 +108,7 @@ type SportsDemoEntryState = "none" | "placed" | "multiple";
 type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
-type PhaseFiveMentionState = "none" | "one" | "overflow";
+type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
 type MoreDemoMarketState = "scheduled" | "resolved";
 type XLinkState = "unlinked" | "linked";
@@ -140,10 +140,8 @@ const SLIP_SPECIMEN_STATES: Array<{ id: SlipSpecimenState; label: string }> = [
 const PHASE_FIVE_MENTION_STATES: Array<{ id: PhaseFiveMentionState; label: string; count: number; summary: string }> = [
   { id: "none", label: "0", count: 0, summary: "No Mention markets are available yet." },
   { id: "one", label: "1", count: 1, summary: "One Mention market is available." },
-  // 2+ renders three, so the demo shows the many-markets layout rather than the
-  // exact boundary. Two and three never rendered differently — the count is a
-  // slice limit — so the extra stop was a step with nothing behind it.
-  { id: "overflow", label: "2+", count: 3, summary: "Three Mention markets are available." },
+  { id: "two", label: "2", count: 2, summary: "Two Mention markets are available." },
+  { id: "overflow", label: "3", count: 3, summary: "Three Mention markets are available." },
 ];
 
 const LINKED_X_ACCOUNT = {

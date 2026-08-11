@@ -1610,8 +1610,7 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
 
-  for (const state of ["none", "one", "overflow"]) assert.match(page, new RegExp(`id: "${state}"`));
-  assert.doesNotMatch(page, /id: "two"/);
+  for (const state of ["none", "one", "two", "overflow"]) assert.match(page, new RegExp(`id: "${state}"`));
   assert.match(allMarkets, /DETAIL_MARKETS\.filter\(\(market\) => market\.category === "Mention" && marketAvailable\(market, demoPhase\)\)/);
   assert.doesNotMatch(allMarkets, /MIXED_MARKETS\.filter\(\(market\) => market\.category === "Mention"\)/);
   assert.match(allMarkets, /const railMentionMarkets = availableMentionMarkets\.slice\(0, 2\);/);
@@ -1628,6 +1627,9 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   const moreMentionsIndex = allMarkets.indexOf('id="more-mentions-title"');
   assert.ok(recentWinnersIndex >= 0 && moreMentionsIndex > recentWinnersIndex, "Recent winners should render before the overflow Mention market section");
   assert.match(controls, /demo-phase-five-mentions/);
+  assert.match(page, /type PhaseFiveMentionState = "none" \| "one" \| "two" \| "overflow";/);
+  assert.match(page, /\{ id: "two", label: "2", count: 2, summary: "Two Mention markets are available\." \}/);
+  assert.match(page, /\{ id: "overflow", label: "3", count: 3, summary: "Three Mention markets are available\." \}/);
   assert.match(css, /\.breadthHero--cryptoOnly \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.liveMentionRail--two \{ grid-template-rows: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /\.liveMentionRail--two \.mentionCollectionCard \{ min-height: 0; height: 100%; \}/);
