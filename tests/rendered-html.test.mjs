@@ -169,7 +169,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
-  assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
+  assert.match(lobby, /className=\{`collectionGrid\$\{markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
@@ -1397,6 +1397,7 @@ test("Settings components are catalogued individually and assembled by the page"
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
   const phaseFour = sliceBetween(page, ": phase === 4 ? <>", ": phase === 12 ? <>");
   const collection = sliceBetween(page, "function MarketCollectionLobby", "function buildOddsHistory");
@@ -1410,6 +1411,8 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   }
   assert.match(collection, /<MentionMarketCard\b/);
   assert.match(collection, /<CollectionMarketCard\b/);
+  assert.match(collection, /markets\.length === 2 \? " collectionGrid--twoCards"/, "two-card lobbies must expand across the full collection width");
+  assert.match(css, /\.collectionGrid--twoCards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "two-card lobbies must use two equal full-width columns");
   for (const component of ["MarketDetailHeader", "MarketContractRow", "MarketInfoPanel", "RelatedMarketRow"]) {
     assert.match(detail, new RegExp(`<${component}\\b`), `GenericMarketDetail must assemble ${component}`);
   }
