@@ -45,7 +45,7 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 ### Contest lobby UI refresh (denser UI) — Phase 1
 
 - The existing lobby route, contest destinations, and Open/Live/Settled behavior still work.
-- Dense Streaks, featured cards, 24px headings, 24px card padding, 12px chips, free treatment, and whole-card activation match the requirements.
+- Dense Streaks, featured cards, 24px headings, 24px card padding, 12px chips, free treatment, and whole-card activation match the requirements. Featured-card titles remain directly adjacent to their medallions at the standard 12px gap, while their metadata chips sit beneath and align with the same title block at every desktop width.
 - Featured examples cover the Roster/Survivor, Crypto, and other Featured contest card variants without flattening their distinct mechanics into one generic card.
 - The customer-facing featured section renders no more than two cards; a Demo Controls selector switches among the full card-set family and never appears in customer UI.
 - Logged-in Crypto Daily exposes a usable slider/input and updates its prediction CTA; logged-out Crypto Daily removes both non-actionable prediction controls and presents the prize with one full-width **Sign up to enter** action. Outcast shows the crowd/outcast state without an input or slider.

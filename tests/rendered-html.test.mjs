@@ -1951,6 +1951,7 @@ test("phase 1 exposes Featured contest card variants through one shared specimen
   for (const variant of ["core-roster", "core-survivor", "crypto-prediction", "crypto-outcast", "culture-tweet", "culture-mentions"]) assert.match(variants, new RegExp(`card: "${variant}"`));
   assert.match(css, /\.homeContestCard__titles \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--space-12\);/s, "Wide featured-card chips should remain beneath the title block");
   assert.match(css, /\.homeContestCard__chips \{[^}]*justify-content: flex-start;/s, "Wide featured-card chips should stay left-aligned with the title");
+  assert.match(css, /\.homeContestCard__titles > div:first-child \{[^}]*align-self: stretch;/s, "Wide featured-card titles should stay adjacent to their medallions instead of centering in the remaining width");
 });
 
 test("sports specimens reuse the in-context component renderers and expose lifecycle states", async () => {

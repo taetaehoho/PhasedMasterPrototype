@@ -9561,7 +9561,10 @@ h1, h2, h3, p { margin: 0; }
 
 .homeContestCard__titles > div:first-child {
   min-width: 0;
-  align-self: center;
+  /* This wrapper became a flex child when chips moved beneath the title.
+     `center` now means horizontal centering—not the old grid-row alignment—
+     and creates a large false gap after the medallion on wide cards. */
+  align-self: stretch;
 }
 
 .homeContestCard h3 {
