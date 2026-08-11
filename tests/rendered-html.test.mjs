@@ -348,7 +348,9 @@ test("Culture submissions persist as More entries with generic official-result s
   assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{visibleEntries\}/);
   assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel market=\{market\} entries=\{visibleEntries\}/);
   assert.match(genericCard, /marketSettledSide\(contract\)/);
-  assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : "Active"/);
+  assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : null/);
+  assert.match(genericCard, /\{status && <span className=\{won \? "entryCard__pill entryCard__pill--win" : "entryCard__pill"\}>\{status\}<\/span>\}/);
+  assert.doesNotMatch(genericCard, /"Active"/, "an open sidepanel entry should not repeat its state in an Active chip");
   assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
   assert.doesNotMatch(genericCard, /mentionSettledSide|Mentioned|Not mentioned|transcript|phrase/i);
 });

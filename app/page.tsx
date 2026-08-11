@@ -8989,12 +8989,14 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
   const resolved = market.lifecycle === "resolved";
   const won = resolved && legs.length > 0 && legs.every(({ contract, selection }) => selection.side === marketSettledSide(contract));
   const payout = resolved ? won ? entry.stake * multiplier : 0 : entry.stake * multiplier;
-  const status = resolved ? won ? "Won" : "Lost" : "Active";
+  // Open entry rows already say Open, so an Active summary chip repeats the
+  // same state without adding information. Reserve summary chips for results.
+  const status = resolved ? won ? "Won" : "Lost" : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
         <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span>
-        <span className="entryCard__stats"><span className="entryCard__statLine"><span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
+        <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";

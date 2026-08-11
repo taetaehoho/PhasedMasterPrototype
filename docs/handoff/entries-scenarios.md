@@ -169,10 +169,10 @@ Culture uses the generic market-entry renderer, not the Mention renderer. Its cu
 
 | Composition control | Required fixture | Open treatment | Resolved treatment |
 | --- | --- | --- | --- |
-| Binary market | `more-bieber-baby` with one explicit Yes/No selection | Entry summary is `Active`; the selected outcome fact is `Open`. Unknown event timing remains omitted. | Entry summary is `Won` or `Lost`; the outcome fact is `Resolved Yes` or `Resolved No`. |
+| Binary market | `more-bieber-baby` with one explicit Yes/No selection | No redundant `Active` summary chip; the selected outcome fact is `Open`. Unknown event timing remains omitted. | Entry summary is `Won` or `Lost`; the outcome fact is `Resolved Yes` or `Resolved No`. |
 | Multi-outcome market | `more-awards-winners` with multiple independently resolving Yes/No selections | Every selected film remains a separate leg labelled `Open`; this is not a single-choice poll. | Entry summary is `Won` only when every selected side matches. Every film retains its own `Resolved Yes` or `Resolved No` fact in both winning and losing entries. |
 
-The required Culture entry states are **Active**, **Won**, and **Lost**. The market lifecycle itself is Open or Resolved; Culture uses only the general-market vocabulary above and never borrows call-domain result language. It also does not expose a generic Void state until the Culture product defines and ships one. The declared resolution source and market-specific fact determine the result. `Won` and `Lost` remain entry-summary language only.
+The required Culture entry states are **Active**, **Won**, and **Lost**, but Active is a review state rather than a customer-facing chip. Open rows and the potential return already communicate that the entry is unresolved. The market lifecycle itself is Open or Resolved; Culture uses only the general-market vocabulary above and never borrows call-domain result language. It also does not expose a generic Void state until the Culture product defines and ships one. The declared resolution source and market-specific fact determine the result. `Won` and `Lost` remain entry-summary language only.
 
 On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, Culture uses the same **Culture/Results · My entries · Info · Chat** event-section tabs as the other event families while the trade ticket stays in its separate mobile sheet. It never reuses the Portfolio bottom sheet for entries. With no submitted entries, omit both the entry panel and its tab while preserving the rest of the event experience.
 
@@ -289,7 +289,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Sports visibly covers moneyline/winner, spread/puck line, game total, game prop, player prop, and combo entries.
 - Crypto visibly covers single asset/single window, single asset/multiple windows, all three assets/single window, and all three assets/multiple windows, with both Up and Down legs represented.
 - Mentions visibly covers single-term Yes, single-term No, and multi-term Yes/No combos.
-- Culture visibly covers binary and independently resolving multi-outcome entries using `MarketEntriesPanel` / `MarketEntryCard`, with Active, Won, and Lost summaries plus `Open`, `Resolved Yes`, and `Resolved No` pick facts.
+- Culture visibly covers binary and independently resolving multi-outcome entries using `MarketEntriesPanel` / `MarketEntryCard`, with an unbadged Active state, Won and Lost summaries, plus `Open`, `Resolved Yes`, and `Resolved No` pick facts.
 - Every family distinguishes its applicable entry-level Live/In play, Pending/Settling, Early loss/Data gap, Won/Lost, and Void/Recalculated meaning from pick-level result facts.
 - Combo review includes all-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and settlement-pending cases where the domain supports them.
 - Every family is reviewable with the separate No entries state and any positive submitted-entry count, using omission or the intentional Crypto mobile empty state as specified.
