@@ -5241,7 +5241,11 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
 }
 .sportsDemoControls__phaseCopy { padding: 10px 12px; border-radius: var(--radius-12); background: var(--color-surface-base); }
+.sportsDemoControls__phaseCopyHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sportsDemoControls__phaseCopy strong { display: block; color: var(--color-text-primary); font-size: 12px; }
+.sportsDemoControls__phaseStatus { flex: none; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); font-size: 9px; line-height: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.sportsDemoControls__phaseStatus--complete { color: var(--color-accent-default); }
+.sportsDemoControls__phaseStatus--wip { color: var(--color-warning-content); }
 .sportsDemoControls__phaseCopy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 10px; line-height: 15px; }
 .sportsDemoControls__phaseActions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sportsDemoControls__phaseActions button { min-height: 32px; border-radius: var(--radius-pill); background: var(--color-surface-base); color: var(--color-text-secondary); font-size: 10px; font-weight: 600; cursor: pointer; }

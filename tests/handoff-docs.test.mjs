@@ -97,6 +97,12 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.readme, /phase-coverage-matrix\.md/);
 });
 
+test("phase coverage records the current engineering status without inferring unreported phases", () => {
+  assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch\./);
+  assert.match(docs.coverage, /All other phases remain unmarked/);
+});
+
 test("canonical handoff documents enforce compact wall-clock formatting", () => {
   for (const document of [docs.features, docs.acceptance]) {
     assert.match(document, /lowercase compact meridiem/);

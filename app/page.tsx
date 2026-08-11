@@ -153,6 +153,7 @@ type DemoPhase = {
   id: number;
   name: string;
   summary: string;
+  status?: "Complete" | "WIP";
 };
 
 type PhaseAnalyticsEvent = {
@@ -170,14 +171,14 @@ type PhaseAnalyticsRecommendation = {
 
 const DEMO_PHASES: DemoPhase[] = [
   { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip, My entries, and Portfolio contracts live here." },
-  { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling." },
-  { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable." },
-  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together." },
-  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together." },
+  { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling.", status: "Complete" },
+  { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete" },
+  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "WIP" },
+  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "WIP" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules." },
-  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice." },
+  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "WIP" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks." },
-  { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher." },
+  { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together." },
   { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together." },
   { id: 11, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together." },
@@ -10745,10 +10746,13 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         <div className="sportsDemoControls__phase">
           <label htmlFor="demo-phase">Cumulative build</label>
           <select id="demo-phase" value={phase} onChange={(event) => onPhase(Number(event.target.value))}>
-            {phases.map((item) => <option key={item.id} value={item.id}>{item.id} • {item.name}</option>)}
+            {phases.map((item) => <option key={item.id} value={item.id}>{item.id} • {item.name}{item.status ? ` — ${item.status}` : ""}</option>)}
           </select>
           <div className="sportsDemoControls__phaseCopy">
-            <strong>{currentPhase.name}</strong>
+            <div className="sportsDemoControls__phaseCopyHead">
+              <strong>{currentPhase.name}</strong>
+              {currentPhase.status && <span className={`sportsDemoControls__phaseStatus sportsDemoControls__phaseStatus--${currentPhase.status.toLowerCase()}`}>{currentPhase.status}</span>}
+            </div>
             <p>{currentPhase.summary}</p>
           </div>
           <div className="sportsDemoControls__phaseActions">

@@ -4,13 +4,19 @@ This is the completeness ledger for the phased prototype. It connects each cumul
 
 Use this matrix with the [component specimen index](./component-index.md) for renderer-level ownership and the [route and state matrix](./route-state-matrix.md) for route gating. A phase is documentation-complete only when all three agree.
 
+## Engineering status · Aug 11, 2026
+
+- **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
+- **WIP:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch.
+- All other phases remain unmarked in this tracker until engineering provides a status.
+
 ## Evidence standard
 
 - **Components** proves the reusable component, its meaningful variants, and the product renderer behind it.
 - **In Context** proves the component in the cumulative product at that phase, without future-phase leakage.
 - **Shared scenarios** prove behavior that spans more than one phase or product vertical. They use shipping renderers and fixtures where those integrations exist and explicitly label any remaining local lifecycle audit, such as Crypto Portfolio coverage, rather than presenting it as shipping UI.
 - Every Components review supports **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Phone-only overlays render as bottom sheets at 390px; 768px demonstrates the intermediate responsive composition.
-- State controls, viewport controls, and copied review links must reproduce the same specimen. Phase 3 is not yet complete against this standard: header, outcome, and slip state controls are desktop-local, while Earnings Portfolio state is URL-backed but its selector is hidden at 768px/390px. Customer-facing lifecycles and operational/provider failures remain distinct.
+- State controls, viewport controls, and copied review links must reproduce the same specimen. Phase 3 remains WIP against this standard: header, outcome, and slip state controls are desktop-local, while Earnings Portfolio state is URL-backed but its selector is hidden at 768px/390px. Customer-facing lifecycles and operational/provider failures remain distinct.
 
 ## Shared master coverage
 

@@ -65,6 +65,21 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [15, "Pick Back Up (Personalized home section)"],
     [16, "Final"],
   ]);
+
+  assert.deepEqual(
+    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|WIP)" \}/g)]
+      .map(([, id, status]) => [Number(id), status]),
+    [
+      [1, "Complete"],
+      [2, "Complete"],
+      [3, "WIP"],
+      [4, "WIP"],
+      [6, "WIP"],
+      [8, "Complete"],
+    ],
+  );
+  assert.match(page, /item\.status \? ` — \$\{item\.status\}` : ""/);
+  assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhase\.status\.toLowerCase\(\)\}/);
 });
 
 test("Mention fixtures use phrase outcomes and exclude count-threshold markets", async () => {
