@@ -108,8 +108,8 @@ Lifecycle names are the shared market vocabulary — `scheduled`, `live`, `close
 | --- | --- | --- | --- |
 | `scheduled` | Selectable | Shared slip | A selection remains a draft until submitted. |
 | `live` | Locked | Submitted entries (if any) and call-specific chat | No new selections or submissions. |
-| `closed` | Read-only mix of confirmed `Mentioned` / `Not mentioned` facts and `Reviewing results` for unresolved phrases | Submitted entries and call-specific chat | The call has ended. The reference fixture includes a confirmed negative result before full settlement. Entries already fully decided by known phrase facts may be Won or Lost; only entries that still depend on unresolved phrases remain Pending. |
-| `resolved` | Read-only `Mentioned` / `Not mentioned` phrase facts | Resolved submitted entries and call-specific chat | Entry-level winners and payouts use the declared market result, not displayed odds. |
+| `closed` | Read-only mix of plain-text confirmed `Mentioned` / `Not mentioned` facts and warning-yellow `Under review` for unresolved phrases | Submitted entries and call-specific chat | The call has ended. The reference fixture includes a confirmed negative result before full settlement. Entries already fully decided by known phrase facts may be Won or Lost; only entries that still depend on unresolved phrases remain Pending. |
+| `resolved` | Read-only plain-text `Mentioned` / `Not mentioned` phrase facts | Resolved submitted entries and call-specific chat | Entry-level winners and payouts use the declared market result, not displayed odds. |
 
 ## Slip provider-state matrix
 

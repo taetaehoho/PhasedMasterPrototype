@@ -138,16 +138,19 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(sharedSelector, /LibraryIcon name="LockSimple"/);
   assert.match(propSelector, /<OutcomeSelectorButton/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "closed"/);
-  assert.match(mentionSelector, /const phraseResult = mentionClosedPhraseResult\(market, contract\)/);
-  assert.match(mentionSelector, /phraseResult === "Under review" \? "Reviewing results" : phraseResult/);
-  assert.match(mentionSelector, /className=\{pending \? "marketResolution marketResolution--pending" : "marketResolution"\}/);
+  assert.match(mentionSelector, /const result = mentionClosedPhraseResult\(market, contract\)/);
+  assert.match(mentionSelector, /const pending = result === "Under review"/);
+  assert.match(mentionSelector, /className=\{pending \? "mentionResolution mentionResolution--pending" : "mentionResolution"\}/);
+  assert.doesNotMatch(mentionSelector, /Reviewing results/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
   assert.match(mentionSelector, /const factualResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/);
+  assert.match(mentionSelector, /className="mentionResolution"/);
   assert.match(mentionSelector, /aria-label=\{`\$\{contract\.label\}: \$\{factualResult\}`\}/);
   assert.doesNotMatch(mentionSelector, /"Won"|"Lost"/, "resolved Mention market rows must use factual phrase results, not entry settlement language");
   assert.match(mentionSelector, /<OutcomeSelectorButton className="contractAction" label="Yes"/);
   assert.match(mentionSelector, /<OutcomeSelectorButton className="contractAction" label="No"/);
   assert.match(css, /\.outcomeSelector--selected \{ background: var\(--color-text-primary\); \}/);
+  assert.match(css, /\.mentionResolution--pending \{ color: var\(--color-warning-content\); \}/);
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
