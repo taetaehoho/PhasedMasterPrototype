@@ -4424,6 +4424,9 @@ h1, h2, h3, p { margin: 0; }
 /* The section header owns the handoff to its list. Keeping this at zero avoids
    a second, component-specific gap beneath every market-list heading. */
 .contractRows { margin-top: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+/* A Closed Mention can explain an Under review result to the left of the
+   trigger. Let that tooltip escape the rounded list instead of clipping it. */
+.contractRows--reviewable { overflow: visible; }
 .contractRow { min-height: 92px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(230px, 300px); align-items: center; gap: 16px; }
 .contractRow + .contractRow { border-top: 1px solid var(--divider); }
 .contractCopy { min-width: 0; display: flex; flex-direction: column; }
@@ -4460,15 +4463,15 @@ h1, h2, h3, p { margin: 0; }
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
 .mentionResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .mentionResolution--pending { color: var(--color-warning-content); }
-.mentionReviewControl { position: relative; justify-self: end; display: inline-flex; align-items: center; }
+.mentionReviewControl { position: relative; z-index: 3; justify-self: end; display: inline-flex; align-items: center; }
 .mentionReviewTrigger { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: help; }
 .mentionReviewTrigger:hover,
 .mentionReviewTrigger:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .mentionReviewTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
-.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
+.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; visibility: hidden; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard), visibility 0s linear var(--motion-micro); }
 .mentionReviewTooltip::after { content: ""; position: absolute; top: 50%; left: 100%; border: 6px solid transparent; border-left-color: var(--color-surface-overlay); transform: translateY(-50%); }
 .mentionReviewControl:hover .mentionReviewTooltip,
-.mentionReviewControl:focus-within .mentionReviewTooltip { opacity: 1; transform: translate(0, -50%); }
+.mentionReviewControl:focus-within .mentionReviewTooltip { visibility: visible; opacity: 1; transform: translate(0, -50%); transition-delay: 0s; }
 .mentionReviewLayer { z-index: 90; }
 .mentionReviewSheet__content { padding: 24px 20px max(28px, env(safe-area-inset-bottom)); }
 .mentionReviewSheet__eyebrow { display: block; color: var(--color-warning-content); font-size: 13px; line-height: 18px; font-weight: 600; }

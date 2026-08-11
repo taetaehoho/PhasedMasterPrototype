@@ -8853,7 +8853,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <div className="marketEventSection" data-section="markets">
           <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
             <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
-            <div className="contractRows">
+            <div className={isClosedMention ? "contractRows contractRows--reviewable" : "contractRows"}>
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} />)}
             </div>
           </section>
