@@ -3240,6 +3240,22 @@ test("mobile slip scenarios are demonstrated as a launcher and bottom sheet", as
   assert.match(styles, /\.slipScenarioMobileStage \.phaseMentionSlipSpecimen__sheet/);
 });
 
+test("all mobile slip families share the compact top inset", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const cryptoSheet = await readFile(new URL("../app/crypto/full/components/Sheet.module.css", import.meta.url), "utf8");
+  const handoff = await readFile(new URL("../docs/handoff/slip-scenarios.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.mobileSheet \{[^}]*padding-top: 12px;/s);
+  assert.match(css, /\.mobileSheet \.slip \{[^}]*padding: 8px 20px/s);
+  assert.match(css, /\.mobileTradeSheet \{ padding-top: 12px; \}/);
+  assert.match(css, /\.mobileTradeSheet \.tradeTicket \{[^}]*padding: 8px 20px/s);
+  assert.match(css, /\.slipScenarioMobileStage \.phaseMentionSlipSpecimen__sheet \{[^}]*padding-top: 12px;/s);
+  assert.match(css, /\.slipScenarioMobileStage \.phaseMentionSlipSpecimen__sheet \.slip \{[^}]*padding-top: 8px;/s);
+  assert.match(cryptoSheet, /\.grab \{[^}]*height: 20px;/s);
+  assert.match(cryptoSheet, /\.body \{[^}]*padding-top: 0;/s);
+  assert.match(handoff, /compact 20px top rhythm/);
+});
+
 test("Mentions expose repricing in both expanded and collapsed slip states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const ticket = sliceBetween(page, "function MarketSlip", "function propCategoryFor");

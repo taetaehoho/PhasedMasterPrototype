@@ -219,6 +219,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 
 - A non-empty slip first appears as a floating launcher with a smooth reveal and count update.
 - Opening the launcher presents a bottom sheet with a drag handle, page scrim, and internal scrolling.
+- Every expanded mobile slip uses the same compact 20px top rhythm: 12px reserved for the drag handle, then an 8px content inset. Sports, Mentions, Culture, and Crypto must not add another family-specific top pad.
 - Swipe-to-delete is available on selection or window groups without making a separate delete control the only path.
 - Submission, confirmation, and blocking error states remain expanded.
 - The sheet respects safe-area insets and keeps the primary action visible without covering content.

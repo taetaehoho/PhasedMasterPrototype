@@ -2324,8 +2324,11 @@ h1, h2, h3, p { margin: 0; }
 
   .sheetLayer { display: block; }
   .sheetScrim { border: 0; }
-  .mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; padding-top: 18px; border-radius: var(--radius-24) var(--radius-24) var(--radius-none) var(--radius-none); background: var(--color-surface-base); box-shadow: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
-  .mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 18px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 16px 20px max(24px, env(safe-area-inset-bottom)); }
+  /* The handle owns 12px and the slip owns the next 8px. Keeping one compact
+     20px top inset prevents every mobile slip family from independently
+     accumulating handle and content padding. */
+  .mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) var(--radius-none) var(--radius-none); background: var(--color-surface-base); box-shadow: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+  .mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 12px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 8px 20px max(24px, env(safe-area-inset-bottom)); }
   .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
   .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
   .mobileSheetClose { position: absolute; z-index: 1; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--color-text-primary); cursor: pointer; }
@@ -2333,8 +2336,8 @@ h1, h2, h3, p { margin: 0; }
   .mobileSheetClose:hover::before { background: var(--color-action-tertiary-bg-hover); }
   .mobileSheetClose .libraryIcon { position: relative; width: 16px; height: 16px; }
   .mobileSheetClose:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
-  /* top aligns the button's center with the slip header title's center
-     (18px sheet padding + 18px slip padding + 10px half line-height - 18px half button). */
+  /* The 8px top keeps the close button centered on the title after the shared
+     12px handle reserve and 8px content inset. */
   .mobileSheet .slip__head { padding-right: 34px; }
   .mobileSheet .slipLegs { max-height: 34dvh; }
   .mobileSheet .emptySlip { min-height: 300px; }
@@ -5437,9 +5440,9 @@ h1, h2, h3, p { margin: 0; }
 .slipScenarioVariants > section { min-width: 0; }
 .slipScenarioVariants h3 { margin: 0 0 12px; color: var(--color-text-secondary); font-size: 14px; font-weight: 600; line-height: 20px; }
 .slipScenarioMobileStage { position: relative; min-height: 640px; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-24); background: var(--color-surface-canvas); }
-.slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet { position: absolute; inset: auto 0 0; max-height: 620px; padding-top: 18px; overflow: hidden; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); }
+.slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet { position: absolute; inset: auto 0 0; max-height: 620px; padding-top: 12px; overflow: hidden; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); }
 .slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
-.slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet .slip { min-height: 0; max-height: 600px; padding-top: 18px; overflow-y: auto; border-radius: 0; }
+.slipScenarioMobileStage .phaseMentionSlipSpecimen__sheet .slip { min-height: 0; max-height: 600px; padding-top: 8px; overflow-y: auto; border-radius: 0; }
 .slipScenarioMobileStage .mobileSlipBar {
   position: absolute;
   inset: auto 16px 24px;
@@ -6545,8 +6548,8 @@ h1, h2, h3, p { margin: 0; }
 .appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); }
 .appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer { display: block; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 18px; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); box-shadow: none; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSheet .slip { min-height: 0; max-height: calc(100dvh - 34px); border-radius: 0; background: var(--color-surface-base); padding: 18px 20px 24px; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); box-shadow: none; }
+.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSheet .slip { min-height: 0; max-height: calc(100dvh - 20px); border-radius: 0; background: var(--color-surface-base); padding: 8px 20px 24px; }
 .appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
 .appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
 .phaseActualComponent--entry { width: 100%; max-width: 360px; }
@@ -8119,11 +8122,11 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto; }
-  .mobileTradeSheet { padding-top: 18px; }
+  .mobileTradeSheet { padding-top: 12px; }
   .mobileTradeSheet .tradeTicket {
-    min-height: min(620px, calc(92dvh - 18px));
-    max-height: calc(92dvh - 18px);
-    padding: 28px 20px max(24px, env(safe-area-inset-bottom));
+    min-height: min(620px, calc(92dvh - 12px));
+    max-height: calc(92dvh - 12px);
+    padding: 8px 20px max(24px, env(safe-area-inset-bottom));
     overflow-y: auto;
     border-radius: 0;
     background: var(--color-surface-base);
