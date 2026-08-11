@@ -231,6 +231,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
+  assert.match(css, /\.collectionGrid--culture\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/, "a single Culture card must override the ordinary two-column Culture grid");
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard \{\s*min-height: 0;\s*height: auto;/);
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__head \.detailIdentity \{[\s\S]{0,100}width: 72px;[\s\S]{0,100}height: 72px;/);
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__copy > strong \{\s*font-size: 20px;\s*line-height: 26px;/);
