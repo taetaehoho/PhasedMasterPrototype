@@ -25,7 +25,7 @@
 **Change type:** visual/UI refresh of an existing route.
 
 - Use the denser Streaks banner and 24px section headings.
-- Use compact featured contest cards with 24px card padding and 12px chip text. On desktop, keep the metadata chips beneath and left-aligned with the title/subtitle block; do not send them to the far-right edge as cards widen.
+- Use compact featured contest cards with 24px card padding and 12px chip text. Keep the medallion and title/subtitle as one compact identity group with the standard 12px gap. On desktop, keep the metadata chips beneath and left-aligned with that title/subtitle block; do not center the title inside the remaining card width or send chips to the far-right edge as cards widen.
 - Show no more than two featured cards in the customer-facing section.
 - Provide a Demo Controls selector to review Roster/Survivor, Crypto, and other Featured contest card variants without rendering the selector in customer UI or all variants at once.
 - Normalize prize copy to “$X to win” and card CTA copy.
