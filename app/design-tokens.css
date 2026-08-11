@@ -56,6 +56,7 @@
   --color-market-down-bg-pressed: #351918;
   --color-icon-primary: #f5f7fa;
   --color-icon-secondary: #8f98a4;
+  --color-audio-waveform: #626873;
   --color-icon-disabled: #5a5f68;
   --color-icon-inverse: #0c0c0e;
   --color-icon-brand: #009e7f;
@@ -124,6 +125,7 @@
   --market-down-bg-pressed: var(--color-market-down-bg-pressed);
   --icon-primary: var(--color-icon-primary);
   --icon-secondary: var(--color-icon-secondary);
+  --audio-waveform: var(--color-audio-waveform);
   --icon-disabled: var(--color-icon-disabled);
   --icon-inverse: var(--color-icon-inverse);
   --icon-brand: var(--color-icon-brand);
