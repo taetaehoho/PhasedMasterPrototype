@@ -69,8 +69,8 @@
 .closes {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--color-text-tertiary);
   white-space: nowrap;
 }
@@ -91,8 +91,8 @@
   border-radius: 8px;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   white-space: nowrap;
 }
 .chipUp {
@@ -105,8 +105,8 @@
 }
 .emptyChip {
   font-family: var(--font-ui);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--color-text-tertiary);
 }
 

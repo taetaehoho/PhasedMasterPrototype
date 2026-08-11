@@ -1962,7 +1962,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .slip--success h2 { font-family: Steradian, sans-serif; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.02em; }
 .slipSuccess__details { width: 100%; padding: 0 14px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.slipSuccess__details > div { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
+.slipSuccess__details > div { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .slipSuccess__details > div + div { border-top: 1px solid var(--divider); }
 .slipSuccess__details > div > span:last-child { color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); font-weight: 600; }
 .slipSuccess__share { width: 100%; padding: 14px 14px 0; }
@@ -3860,7 +3860,7 @@ h1, h2, h3, p { margin: 0; }
 .collectionCard__head small { color: var(--color-text-tertiary); font-size: 10px; font-weight: 400; }
 .collectionCard__copy { margin-top: 24px; display: flex; flex-direction: column; }
 .collectionCard__copy > strong { font-family: var(--font-brand); font-size: 16px; font-weight: 400; line-height: 21px; }
-.collectionCard__copy > span { margin-top: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
+.collectionCard__copy > span { margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .collectionCard__date { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 /* In the two-column Culture grid, an intentionally unknown date still needs
    the same visual slot as a known date so corresponding selector rows align.
@@ -3870,7 +3870,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .collectionContractActions { position: relative; z-index: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
 .collectionContractActions--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.collectionContractActions--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.collectionContractActions--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; pointer-events: none; }
 .collectionContractAction {
   width: 100%;
   height: 44px;
@@ -3881,39 +3881,21 @@ h1, h2, h3, p { margin: 0; }
   gap: 10px;
   border-radius: var(--radius-pill);
 }
-/* Culture changes only the selector's horizontal composition. Typography,
-   colour, weight, and selected-state hierarchy stay owned by the universal
-   OutcomeSelectorButton rules above. */
-.collectionContractAction > span:not(.srOnly) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Culture keeps the shared selector hierarchy but uses the compact card-label
+   size so multi-outcome names do not overpower the surrounding card copy. */
+.collectionContractAction > span:not(.srOnly) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; }
 .collectionContractAction > strong { flex: none; }
-.collectionCard__more {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  margin-top: auto;
-  padding: 16px 0 0;
-  border: 0;
-  align-self: flex-start;
-  background: transparent;
-  color: var(--color-text-tertiary);
-  font-size: 12px;
-  cursor: pointer;
-  transition: color var(--motion-micro) var(--ease-standard);
-}
-.collectionCard__more:hover { color: var(--color-text-primary); }
-.collectionCard__more:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.collectionContractActions--multi .collectionCard__more {
+.collectionContractActions--multi .collectionContractAction { pointer-events: auto; }
+.collectionCard__overflow {
   width: 100%;
   min-height: 44px;
-  margin-top: 0;
   padding: 0 14px;
   display: flex;
   align-items: center;
-  align-self: stretch;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
+  color: var(--color-text-tertiary);
+  font-size: var(--type-desktop-default-sm-font-size);
+  line-height: 20px;
 }
-.collectionContractActions--multi .collectionCard__more:hover { background: var(--color-action-tertiary-bg-hover); }
 
 .sectionArrowLink > span:last-child,
 .breadthFeature__head button > span:last-child,
@@ -4469,9 +4451,18 @@ h1, h2, h3, p { margin: 0; }
    draws any line shape left to right. Staggered down the list, one-shot. */
 .mentionTermSparkline polyline { stroke-dasharray: var(--spark-length, 400); animation: mention-spark-draw 800ms var(--ease-standard) both; animation-delay: var(--spark-delay, 0ms); }
 @keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
-/* A confirmed live result uses the same static inverse treatment as a selected
-   selector. It never flashes success green: Mentioned is a fact, not a win. */
-.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; }
+/* A confirmed live result settles to the neutral factual treatment. Only the
+   term that just landed gets the brief inverse flash; it never uses win green. */
+.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-surface-strong); color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 600; }
+.mentionSaidChip--new { animation: mention-confirmed-in 720ms var(--ease-standard); }
+@keyframes mention-confirmed-in {
+  0% { opacity: .45; transform: translateY(4px) scale(.94); background: var(--color-text-primary); color: var(--color-text-inverse); }
+  36% { opacity: 1; transform: translateY(0) scale(1.06); background: var(--color-text-primary); color: var(--color-text-inverse); }
+  100% { opacity: 1; transform: none; background: var(--color-surface-strong); color: var(--color-text-primary); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentionSaidChip--new { animation: none; }
+}
 .contractRow--mentionPending,
 .contractRow--mentionResolved,
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
@@ -4482,15 +4473,15 @@ h1, h2, h3, p { margin: 0; }
 .mentionReviewTrigger:hover,
 .mentionReviewTrigger:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .mentionReviewTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
-.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
+.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 14px; line-height: 20px; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 .mentionReviewTooltip::after { content: ""; position: absolute; top: 50%; left: 100%; border: 6px solid transparent; border-left-color: var(--color-surface-overlay); transform: translateY(-50%); }
 .mentionReviewControl:hover .mentionReviewTooltip,
 .mentionReviewControl:focus-within .mentionReviewTooltip { opacity: 1; transform: translate(0, -50%); }
 .mentionReviewLayer { z-index: 90; }
 .mentionReviewSheet__content { padding: 24px 20px max(28px, env(safe-area-inset-bottom)); }
-.mentionReviewSheet__eyebrow { display: block; color: var(--color-warning-content); font-size: 13px; line-height: 18px; font-weight: 600; }
+.mentionReviewSheet__eyebrow { display: block; color: var(--color-warning-content); font-size: 14px; line-height: 20px; font-weight: 600; }
 .mentionReviewSheet__content h2 { margin-top: 6px; padding-right: 36px; font-family: var(--font-brand); font-size: 22px; line-height: 28px; font-weight: 500; }
-.mentionReviewSheet__content p { margin-top: 12px; color: var(--color-text-secondary); font-size: 15px; line-height: 22px; }
+.mentionReviewSheet__content p { margin-top: 12px; color: var(--color-text-secondary); font-size: 16px; line-height: 24px; }
 .marketResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .marketResolution--pending { color: var(--color-warning-content); }
 
@@ -5312,7 +5303,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsDemoControls__phaseCopy { padding: 10px 12px; border-radius: var(--radius-12); background: var(--color-surface-base); }
 .sportsDemoControls__phaseCopyHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sportsDemoControls__phaseCopy strong { display: block; color: var(--color-text-primary); font-size: 12px; }
-.sportsDemoControls__phaseStatus { flex: none; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); font-size: 9px; line-height: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.sportsDemoControls__phaseStatus { flex: none; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .sportsDemoControls__phaseStatus--complete { color: var(--color-accent-default); }
 .sportsDemoControls__phaseStatus--wip { color: var(--color-warning-content); }
 .sportsDemoControls__phaseCopy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 10px; line-height: 15px; }
@@ -5827,7 +5818,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesCountControl__emptyToggle {
   width: max-content;
   min-height: 32px;
-  padding: 0 11px;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -5985,7 +5976,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioLifecycleAudit__metrics strong { font-size: 16px; }
 .portfolioLifecycleAudit__metrics small { color: var(--color-text-secondary); font-size: 12px; }
 .portfolioLifecycleAudit__rows { display: grid; border-top: 1px solid var(--color-border-default); }
-.portfolioLifecycleAudit__rows > div { min-width: 0; padding: 13px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
+.portfolioLifecycleAudit__rows > div { min-width: 0; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-border-default); }
 .portfolioLifecycleAudit__rows span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .portfolioLifecycleAudit__rows strong { flex: 0 0 auto; font-size: 12px; }
 .portfolioLifecycleAudit > p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
@@ -6384,7 +6375,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseComponentPagination > div { display: flex; gap: 8px; }
 .phaseComponentPagination button {
   min-height: 40px;
-  padding: 0 15px;
+  padding: 0 16px;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-pill);
   background: var(--color-surface-base);
@@ -6531,7 +6522,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseSharedPart__text small { color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; }
 .phaseSharedPart__button { min-height: 34px; max-width: 100%; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: var(--radius-pill); background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .phaseSharedPart__button .libraryIcon { width: 14px; height: 14px; }
-.phaseSharedPart__input { width: 100%; min-height: 36px; padding: 0 11px; display: flex; align-items: center; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); text-overflow: ellipsis; white-space: nowrap; }
+.phaseSharedPart__input { width: 100%; min-height: 36px; padding: 0 12px; display: flex; align-items: center; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); text-overflow: ellipsis; white-space: nowrap; }
 .phaseSharedPart__chart { width: 100%; height: 46px; display: flex; align-items: flex-end; gap: 5px; }
 .phaseSharedPart__chart i { flex: 1; border-radius: 4px 4px 1px 1px; background: var(--color-text-secondary); opacity: .78; }
 .phaseSharedPart__chart i:nth-child(1) { height: 28%; }
@@ -7036,7 +7027,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseCommunityStack > div b { color: var(--color-text-primary); }
 .phaseCommunityStack > button { min-height: 40px; align-self: flex-start; background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .phaseReactions { display: flex; flex-wrap: wrap; gap: 8px; }
-.phaseReactions button { min-height: 40px; padding: 0 13px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); cursor: pointer; }
+.phaseReactions button { min-height: 40px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); cursor: pointer; }
 .phaseActivityMetric { padding: 14px; display: flex; align-items: center; gap: 12px; border-radius: var(--radius-12); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 12px; }
 .phaseActivityMetric b { margin-left: auto; color: var(--color-text-primary); }
 .phaseActivityMetric em { color: var(--color-text-secondary); font-style: normal; }
@@ -7352,7 +7343,7 @@ h1, h2, h3, p { margin: 0; }
 .marketListHead--filters > .viewTabs--surface.viewTabs--second::before { transform: translateX(calc(100% + 4px)); }
 .propCategoryTab {
   min-height: 36px;
-  padding: 0 13px;
+  padding: 0 12px;
   flex: none;
   border: 1px solid var(--color-surface-subtle);
   border-radius: var(--radius-pill);
@@ -12345,7 +12336,7 @@ h1, h2, h3, p { margin: 0; }
      standalone .propCategoryTab treatment already exists for exactly this. */
   .allPropsFilters > .propCategoryRail { padding: 0; border: 0; border-radius: 0; gap: 8px; }
   .allPropsFilters .propCategoryTab {
-    padding: 0 13px;
+    padding: 0 12px;
     border: 1px solid var(--color-surface-subtle);
     border-radius: var(--radius-pill);
     font-weight: 600;

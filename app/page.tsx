@@ -4072,8 +4072,8 @@ export default function Home() {
       setActivePage("Markets");
       setMarketSection("mentions");
     } else if (nextPhase === 4) {
-      const market = DETAIL_MARKETS.find((item) => item.category === "More") ?? DETAIL_MARKETS[0];
-      if (market) openDetailMarket(market.id);
+      setActivePage("Markets");
+      setMarketSection("more");
     } else if (nextPhase === 5) {
       setActivePage("Home");
     } else if (nextPhase === 7) {
@@ -7370,7 +7370,7 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
           {previewContracts.map((contract) => (
             <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           ))}
-          {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
+          {market.contracts.length > 3 ? <span className="collectionCard__overflow">+{market.contracts.length - 3} more</span> : null}
         </>}
       </div>
     </article>
@@ -8520,6 +8520,7 @@ function MentionLiveAudio() {
 }
 
 const MENTION_SAID_TICK_MS = 5200;
+const MENTION_SAID_HIGHLIGHT_MS = 720;
 const MENTION_PROBABILITY_TICK_MS = 60_000;
 
 /** One call-wide clock keeps every unresolved percentage and its sparkline on
@@ -8550,14 +8551,30 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
   const closedOrder = useMemo(() => market.contracts
     .filter((contract) => mentionClosedPhraseResult(market, contract) === "Mentioned")
     .map((contract) => contract.id), [market]);
-  const [count, setCount] = useState(() => Math.min(2, order.length));
-  useEffect(() => setCount(Math.min(2, order.length)), [market.id, order.length]);
+  const [liveState, setLiveState] = useState<{ count: number; newlyMentionedTermId: string | null }>(() => ({
+    count: Math.min(2, order.length),
+    newlyMentionedTermId: null,
+  }));
+  useEffect(() => setLiveState({ count: Math.min(2, order.length), newlyMentionedTermId: null }), [market.id, order.length, active]);
   useEffect(() => {
     if (!active) return undefined;
-    const timer = window.setInterval(() => setCount((current) => Math.min(order.length, current + 1)), MENTION_SAID_TICK_MS);
+    const timer = window.setInterval(() => setLiveState((current) => {
+      const count = Math.min(order.length, current.count + 1);
+      if (count === current.count) return current;
+      return { count, newlyMentionedTermId: order[count - 1] ?? null };
+    }), MENTION_SAID_TICK_MS);
     return () => window.clearInterval(timer);
-  }, [active, order.length]);
-  return useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, count) : []), [active, completed, order, closedOrder, count]);
+  }, [active, order]);
+  useEffect(() => {
+    if (!liveState.newlyMentionedTermId) return undefined;
+    const highlightedId = liveState.newlyMentionedTermId;
+    const timer = window.setTimeout(() => setLiveState((current) => current.newlyMentionedTermId === highlightedId
+      ? { ...current, newlyMentionedTermId: null }
+      : current), MENTION_SAID_HIGHLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [liveState.newlyMentionedTermId]);
+  const saidTerms = useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, liveState.count) : []), [active, completed, order, closedOrder, liveState.count]);
+  return { saidTerms, newlyMentionedTermId: active ? liveState.newlyMentionedTermId : null };
 }
 
 function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryContract, tick: number) {
@@ -8679,7 +8696,7 @@ function MentionReviewExplanation({ market, contract }: { market: DetailMarket; 
   </>;
 }
 
-function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0, liveProbabilityTick = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number; liveProbabilityTick?: number }) {
+function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, justMentioned = false, rowIndex = 0, liveProbabilityTick = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; justMentioned?: boolean; rowIndex?: number; liveProbabilityTick?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
   const liveProbabilityHistory = useMemo(
@@ -8694,7 +8711,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong></span>
-        {said && <span className="mentionSaidChip">Mentioned</span>}
+        {said && <span className={`mentionSaidChip${justMentioned ? " mentionSaidChip--new" : ""}`}>Mentioned</span>}
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
@@ -8819,7 +8836,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         : market.contracts.length > 1
           ? "Choose one or more."
           : null;
-  const saidTerms = useMentionSaidTerms(market, isLiveMention, isClosedMention);
+  const { saidTerms, newlyMentionedTermId } = useMentionSaidTerms(market, isLiveMention, isClosedMention);
   const displayedContracts = useMemo(() => market.contracts
     .map((contract, sourceIndex) => ({ contract, sourceIndex }))
     .sort((a, b) => isLiveMention
@@ -8870,7 +8887,8 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
             <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
             <div className="contractRows">
-              {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} />)}
+              <span className="srOnly" role="status" aria-live="polite">{newlyMentionedTermId ? `${market.contracts.find((contract) => contract.id === newlyMentionedTermId)?.label ?? "Term"} mentioned` : ""}</span>
+              {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} />)}
             </div>
           </section>
         </div>
@@ -15135,7 +15153,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, isLoggedOut, onNaviga
       { label: "Streaks", minPhase: 1 },
     ] },
     { title: "Markets", links: [
-      { label: "All markets", minPhase: 3, action: () => onNavigate("Markets") },
+      { label: "All markets", minPhase: 6, action: () => onNavigate("Markets") },
       { label: demoPhase === 6 ? "NFL" : "Sports", minPhase: 6, action: () => onMarketSection("sports") },
       { label: "Crypto", minPhase: 0, action: () => onMarketSection("crypto") },
       ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(demoPhase), minPhase: 3, action: () => onMarketSection("mentions") }] : []),
