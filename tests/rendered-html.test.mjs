@@ -3896,6 +3896,10 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat > \.marketListHead \{[\s\S]*?position: absolute;[\s\S]*?clip: rect\(0, 0, 0, 0\);/, "the active Chat tab should be the only visible Chat label in every event family");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__panel \{[\s\S]*?height: auto;[\s\S]*?border-radius: 0;[\s\S]*?background: none;[\s\S]*?overflow: visible;/, "mobile chat should sit directly on the page instead of inside a nested card");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/, "every mobile event chat should keep its composer reachable at the viewport edge");
+  assert.match(css, /\.eventChatRow__actions--visible,[\s\S]*?max-height: 44px;/, "visible mobile reaction controls must not be clipped to the desktop chip height");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\] \{[\s\S]*?height: calc\(100dvh - var\(--nav-height-mobile\) - var\(--event-tabs-height\)\);[\s\S]*?overflow: hidden;/, "Mention and Culture Chat tabs must own the remaining mobile viewport");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{[\s\S]*?max-height: none;[\s\S]*?flex: 1;[\s\S]*?overflow-y: auto;/, "the mobile event feed must scroll without pushing out the composer");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap \{[\s\S]*?position: relative;[\s\S]*?width: 100%;[\s\S]*?safe-area-inset-bottom/, "the composer must retain a visible, safe-area-aware row beneath the feed");
   assert.match(css, /\.appShell:has\(:is\(\.matchupDetail, \.genericMarketDetail\):not\(\[data-event-section="markets"\]\)\) \.mobileSlipBar \{ display: none; \}/, "the mobile slip launcher should not compete with Chat, Info, or My entries");
 });
 
