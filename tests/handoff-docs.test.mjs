@@ -60,7 +60,7 @@ test("Tuesday GitHub handoff records the reviewed responsive release", () => {
   assert.match(docs.githubHandoff, /1099px/);
   assert.match(docs.githubHandoff, /Leaderboard/);
   assert.match(docs.githubHandoff, /239/);
-  assert.match(docs.githubHandoff, /prototypeVersion=273/);
+  assert.match(docs.githubHandoff, /prototypeVersion=275/);
   assert.match(docs.githubHandoff, /resolved Culture/i);
   assert.match(docs.githubHandoff, /Culture navigation is inventory-backed/i);
   assert.match(docs.githubHandoff, /chat composer/i);

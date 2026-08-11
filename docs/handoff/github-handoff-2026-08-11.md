@@ -45,7 +45,7 @@ Tuesday's reviewed responsive and follow-on product updates are implemented, ver
 
 - Production build: passed.
 - Rendered HTML and handoff documentation checks: `239` passed.
-- Latest reviewed private prototype: [version 273](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=273).
+- Latest reviewed private prototype: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275).
 
 Recommended visual checks before release:
 
