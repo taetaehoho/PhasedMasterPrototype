@@ -193,7 +193,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
-  assert.match(lobby, /className=\{`collectionGrid\$\{isMentions && markets\.length === 1 \? " collectionGrid--single" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
+  assert.match(lobby, /className=\{`collectionGrid\$\{isSingleMarket \? " collectionGrid--single collectionGrid--oneMarket" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(css, /\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
@@ -208,6 +208,9 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
+  assert.match(css, /\.collectionGrid--oneMarket \.collectionCard \{\s*min-height: 0;\s*height: auto;/);
+  assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__head \.detailIdentity \{[\s\S]{0,100}width: 72px;[\s\S]{0,100}height: 72px;/);
+  assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__copy > strong \{\s*font-size: 20px;\s*line-height: 26px;/);
   assert.match(css, /\.collectionCard \{[\s\S]{0,120}min-height: 272px;/);
   assert.match(css, /\.phaseActualComponent--market-card-more \{ min-height: 272px; \}/);
 });
@@ -1499,14 +1502,19 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   }
   assert.match(collection, /<MentionMarketCard\b/);
   assert.match(collection, /<CollectionMarketCard\b/);
-  assert.match(collection, /isMentions && markets\.length === 1 \? " collectionGrid--single"/, "single-card Mention lobbies must expand across the full collection width");
+  assert.match(collection, /isSingleMarket \? " collectionGrid--single collectionGrid--oneMarket"/, "single-card Mention and Culture lobbies must expand across the full collection width");
   assert.match(css, /\.collectionGrid--single \{[^}]*grid-template-columns: minmax\(0, 1fr\);/, "single-card lobbies must use the full collection width");
+  assert.match(css, /\.collectionGrid--oneMarket \.mentionCollectionCard,[\s\S]*?\.collectionGrid--oneMarket \.collectionCard \{[^}]*min-height: 0;[^}]*height: auto;/, "single-market cards must hug their content");
+  assert.match(css, /\.collectionGrid--oneMarket \.mentionCollectionCard__top \.detailIdentity,[\s\S]*?\.collectionGrid--oneMarket \.collectionCard__head \.detailIdentity \{[^}]*width: 72px;[^}]*height: 72px;/, "single-market cards must enlarge the event identity on wider viewports");
+  assert.match(css, /\.collectionGrid--oneMarket \.mentionCollectionCard__copy > strong,[\s\S]*?\.collectionGrid--oneMarket \.collectionCard__copy > strong \{[^}]*font-size: 20px;/, "single-market cards must enlarge the event heading on wider viewports");
   assert.match(collection, /markets\.length === 2 \? " collectionGrid--twoCards"/, "two-card lobbies must expand across the full collection width");
   assert.match(css, /\.collectionGrid--twoCards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "two-card lobbies must use two equal full-width columns");
   assert.match(css, /@media \(min-width: 601px\) and \(max-width: 900px\) \{\s*\.collectionGrid:not\(\.collectionGrid--single\)/, "tablet layout must preserve a single card's full-width span");
   for (const component of ["MarketDetailHeader", "MarketContractRow", "MarketInfoPanel", "RelatedMarketRow"]) {
     assert.match(detail, new RegExp(`<${component}\\b`), `GenericMarketDetail must assemble ${component}`);
   }
+  assert.match(phaseThree, /Single-market Earnings lobby card[\s\S]*?<PhaseMarketCardSpecimen section="mentions" variant="multi" singleMarket/);
+  assert.match(phaseFour, /Single-market Culture lobby card[\s\S]*?<PhaseMarketCardSpecimen section="more" variant="single" singleMarket/);
 
   const marketLifecycleSets = sliceBetween(page, "const MARKET_HEADER_LIFECYCLES", "function phaseMarketFor");
   const headerSpecimen = sliceBetween(page, "function PhaseMarketHeaderSpecimen", "function PhaseMarketChartSpecimen");

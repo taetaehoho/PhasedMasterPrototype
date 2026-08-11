@@ -7363,6 +7363,7 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
 
 function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "mentions" | "more"; markets: DetailMarket[]; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void }) {
   const isMentions = section === "mentions";
+  const isSingleMarket = markets.length === 1;
   return (
     <>
       <LobbyIntro
@@ -7370,7 +7371,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
         title={isMentions ? "Mentions" : "Culture markets"}
         description={isMentions ? "Predict the words and phrases that get said." : "Markets on what’s new, noteworthy, and making headlines."}
       />
-      <section className={`collectionGrid${isMentions && markets.length === 1 ? " collectionGrid--single" : markets.length === 2 ? " collectionGrid--twoCards" : ""}${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
+      <section className={`collectionGrid${isSingleMarket ? " collectionGrid--single collectionGrid--oneMarket" : markets.length === 2 ? " collectionGrid--twoCards" : ""}${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
         {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
@@ -12663,11 +12664,14 @@ function phaseMarketFor(section: "mentions" | "more", variant: "single" | "multi
   return markets.find((market) => variant === "multi" ? market.contracts.length > 1 : market.contracts.length === 1) ?? markets[0] ?? DETAIL_MARKETS[0];
 }
 
-function PhaseMarketCardSpecimen({ section, variant }: { section: "mentions" | "more"; variant: "single" | "multi" }) {
+function PhaseMarketCardSpecimen({ section, variant, singleMarket = false }: { section: "mentions" | "more"; variant: "single" | "multi"; singleMarket?: boolean }) {
   const market = phaseMarketFor(section, variant);
   const [selections, setSelections] = useState<TradeSelection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" ? [{ marketId: market.id, contractId: market.contracts[0].id, side: "yes" }] : []);
   const chooseCultureOutcome = (contractId: string, side: TradeSide) => setSelections((current) => nextTradeSelections(current, { marketId: market.id, contractId, side }));
-  return <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} selections={selections} onOpen={() => {}} onPick={chooseCultureOutcome} />}</div>;
+  const card = section === "mentions" ? <MentionMarketCard market={market} onOpen={() => {}} /> : <CollectionMarketCard market={market} selections={selections} onOpen={() => {}} onPick={chooseCultureOutcome} />;
+  return singleMarket
+    ? <div className="phaseActualComponent phaseActualComponent--single-market-card"><div className={`collectionGrid collectionGrid--single collectionGrid--oneMarket${section === "more" ? " collectionGrid--culture" : ""}`}>{card}</div></div>
+    : <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{card}</div>;
 }
 
 function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {
@@ -14352,6 +14356,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}
+    {actualCard("Single-market Earnings lobby card", <PhaseMarketCardSpecimen section="mentions" variant="multi" singleMarket />, "The content-hugging, full-width card treatment used when the Earnings mentions lobby has one event.")}
     {actualCard("Earnings detail header", <PhaseMarketHeaderSpecimen section="mentions" />, "The company identity, call timing, title, and description molecule used atop an earnings market.")}
     {actualCard("Embedded live audio", <PhaseMentionLiveAudioSpecimen />, "The shipping live-call panel that replaces the odds chart while an earnings call is running, including elapsed time, mute state, and waveform activity.")}
     {actualCard("Earnings odds chart", <PhaseMarketChartSpecimen section="mentions" variant="multi" />, "The interactive multi-line history and term legend for one earnings call.")}
@@ -14368,6 +14373,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
+    {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 12 ? <>
     {actualCard("Search input • default", <PhaseSearchFieldSpecimen state="default" />, "The resting global search field before it receives focus.")}
     {actualCard("Search input • focused", <PhaseSearchFieldSpecimen state="focused" />, "The empty field with active focus and the close control available.")}
