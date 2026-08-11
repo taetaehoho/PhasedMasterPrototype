@@ -1943,11 +1943,14 @@ test("Community components use shared cards and expose disclosure, copied, react
 
 test("phase 1 exposes Featured contest card variants through one shared specimen", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const phaseOne = sliceBetween(page, "const content = phase === 1 ? <>", ": phase === 2 ? <>");
   const variants = sliceBetween(page, "const FEATURED_CONTEST_COMPONENT_VARIANTS", "function PhaseFeaturedContestCardSpecimen");
 
   assert.match(phaseOne, /<PhaseFeaturedContestCardSpecimen\b/);
   for (const variant of ["core-roster", "core-survivor", "crypto-prediction", "crypto-outcast", "culture-tweet", "culture-mentions"]) assert.match(variants, new RegExp(`card: "${variant}"`));
+  assert.match(css, /\.homeContestCard__titles \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: var\(--space-12\);/s, "Wide featured-card chips should remain beneath the title block");
+  assert.match(css, /\.homeContestCard__chips \{[^}]*justify-content: flex-start;/s, "Wide featured-card chips should stay left-aligned with the title");
 });
 
 test("sports specimens reuse the in-context component renderers and expose lifecycle states", async () => {
