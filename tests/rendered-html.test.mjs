@@ -142,6 +142,7 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(mentionSelector, /const pending = result === "Under review"/);
   assert.match(mentionSelector, /className=\{pending \? "mentionResolution mentionResolution--pending" : "mentionResolution"\}/);
   assert.doesNotMatch(mentionSelector, /Reviewing results/);
+  assert.doesNotMatch(page, /Reviewing results/, "the obsolete review-state label must not return anywhere in the shipping page");
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
   assert.match(mentionSelector, /const factualResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/);
   assert.match(mentionSelector, /className="mentionResolution"/);
