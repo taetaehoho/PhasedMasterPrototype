@@ -3188,10 +3188,10 @@ export default function Home() {
   const availableMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   const [featuredContestSet, setFeaturedContestSet] = useState<FeaturedContestSet>("crypto-culture");
   const [demoPhase, setDemoPhase] = useState(FINAL_DEMO_PHASE);
-  // Phase 3 can demonstrate an empty earnings-market launch state. In that
-  // state Mentions is not a destination: every entry point and direct opening
-  // attempt shares this gate rather than rendering an empty collection.
-  const mentionMarketsAvailable = demoPhase !== 3 || availableMentionCount > 0;
+  // Mentions is an inventory-backed destination, not a permanent shell label.
+  // Keep every entry point on the same gate so zero open markets removes the
+  // nav/footer destination instead of leaving behind a disabled or empty route.
+  const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;
   const [demoSection, setDemoSection] = useState<DemoSection>("context");
   const [isComponentReviewEmbed, setIsComponentReviewEmbed] = useState(false);
   const [componentReviewRouteResolved, setComponentReviewRouteResolved] = useState(false);
@@ -3376,10 +3376,11 @@ export default function Home() {
     ? mobileSlipOpen && slip.length > 0
     : sportsDetailShowsSlip || (!sportsDetailGame && desktopSlipOpen && slip.length > 0);
   const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;
-  const earlyMarketGroupEnd = demoPhase >= 4 ? "Culture" : "Mentions";
+  const earlyMarketGroupEnd = demoPhase >= 4 ? "Culture" : mentionMarketsAvailable ? "Mentions" : "Crypto";
   const primaryNavItems = (usesEarlyFlatNav
     ? EARLY_PHASE_NAV_ITEMS.filter((item) =>
         (item !== "Home" || demoPhase >= 5)
+        && (item !== "Mentions" || mentionMarketsAvailable)
         && (item !== "Culture" || demoPhase >= 4),
       )
     : [
@@ -4147,7 +4148,6 @@ export default function Home() {
                       <button
                         key={item}
                         className={`navLink${active ? " navLink--active" : ""}${item === "Crypto" ? " navLink--marketGroupStart" : ""}${item === earlyMarketGroupEnd ? " navLink--marketGroupEnd" : ""}`}
-                        disabled={!earlyPhaseNavItemAvailable(item)}
                         onClick={() => navigateEarlyPhaseNavItem(item)}
                       >
                         {item}

@@ -7,8 +7,8 @@
 - Keep Contests as the default landing page until Home Lobby launches in Phase 5.
 - Phase 0 defines shell mechanics, refreshed styling, and interaction/component contracts in one private cumulative specimen.
 - Phase 1 applies the shared shell to the first product surface while preserving current routes.
-- In signed-in product context for Phases 1–5, keep one flat desktop row. Phases 1–3 use `Contests, Crypto, Mentions, Portfolio, Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
-- Keep Home absent before Phase 5. Keep Mentions visible but disabled before Phase 3; keep Culture absent before Phase 4. A disabled label must not expose its route or content. At Phase 5, introduce Home and make it the default route.
+- In signed-in product context for Phases 1–5, keep one flat desktop row. With open Mention inventory, Phase 3 uses `Contests, Crypto, Mentions, Portfolio, Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. Before Phase 3 or whenever zero Mention markets are open, omit Mentions and close the market-group hairline after Crypto. Phase 0 remains a private component catalogue with no product header; logged-out navigation preserves the order while omitting Portfolio.
+- Keep Home absent before Phase 5. Keep Mentions absent before Phase 3 and whenever zero Mention markets are open; keep Culture absent before Phase 4. The same open-inventory gate applies to desktop navigation, the mobile drawer, inline market categories, footer links, and direct opening attempts. At Phase 5, introduce Home and make it the default route.
 - At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
@@ -16,7 +16,7 @@
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability-gated and named for what has actually launched: Crypto at baseline, Mentions at Phase 3, Novel/Culture at Phase 4, and NFL at Phase 6 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label from launch even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture arrives at Phase 4; and NFL arrives at Phase 6 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata uses ` • ` (`Mar 8 • 7pm`), and a required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 
 ## Contest lobby

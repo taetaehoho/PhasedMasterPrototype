@@ -1778,16 +1778,17 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
     "the signed-in Phase 5 header must preserve the approved one-line order",
   );
   assert.match(page, /const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;/);
-  assert.match(page, /const earlyMarketGroupEnd = demoPhase >= 4 \? "Culture" : "Mentions";/, "Phase 3 must close the market group after Mentions before Culture launches");
-  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,140}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,100}\(item !== "Culture" \|\| demoPhase >= 4\)/, "Home and Culture must remain absent until their launch phases");
+  assert.match(page, /const earlyMarketGroupEnd = demoPhase >= 4 \? "Culture" : mentionMarketsAvailable \? "Mentions" : "Crypto";/, "the market-group hairline must follow the last available early market destination");
+  assert.match(page, /EARLY_PHASE_NAV_ITEMS\.filter\(\(item\) =>[\s\S]{0,180}\(item !== "Home" \|\| demoPhase >= 5\)[\s\S]{0,120}\(item !== "Mentions" \|\| mentionMarketsAvailable\)[\s\S]{0,120}\(item !== "Culture" \|\| demoPhase >= 4\)/, "Home, Mentions, and Culture must remain absent until their routes are available");
   assert.match(page, /const isComponentCatalogView = demoPhase === 0 \|\|/);
   assert.match(page, /\{!isComponentReviewEmbed && !isComponentCatalogView && <header/, "Phase 0 must keep the product header out of its private component catalogue");
   assert.match(page, /item !== "Portfolio" \|\| !isLoggedOut/, "logged-out navigation must retain the existing Portfolio omission");
   assert.match(desktopNav, /className=\{usesEarlyFlatNav \? "desktopNav desktopNav--earlyFlat" : "desktopNav"\}/);
-  assert.match(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/);
+  assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return demoPhase >= 4;/);
+  assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
   assert.match(page, /if \(item === "Crypto"\) return selectMarketSection\("crypto"\);/);
   assert.match(page, /if \(item === "Mentions"\) return selectMarketSection\("mentions"\);/);
   assert.match(page, /if \(item === "Culture"\) return selectMarketSection\("more"\);/);
