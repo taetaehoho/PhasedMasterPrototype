@@ -2695,6 +2695,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(css, /\.crossVerticalSpecimen \{ width: min\(100%, 800px\); \}/);
   assert.match(css, /\.crossVerticalSpecimen__slip \{[^}]*max-width: 360px;[^}]*justify-self: center;/);
   assert.match(css, /\.slipProviderState \{[\s\S]{0,80}margin: 12px 0 16px;/);
+  assert.match(css, /\.slipProviderState--warning \{[^}]*margin-top: 20px;[^}]*background: var\(--color-warning-bg\);/);
   assert.doesNotMatch(page, /These picks need separate slips/);
   assert.doesNotMatch(page, /Start \{data\.attempted\} slip/);
   assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
