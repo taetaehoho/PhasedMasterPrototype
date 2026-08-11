@@ -104,7 +104,7 @@ On a live Mention market the odds chart is replaced by `MentionLiveAudio`. A pri
 - The waveform is bars, not an icon: a status visualization of call audio, in the same category as the odds canvas. It is `--color-icon-primary` when unmuted and `--color-text-tertiary` when muted. **Not red** (decision 2026-08-07) — red stays gated to the live indicator itself, matching the contest-timeline precedent that a live-adjacent mark stays icon/primary.
 - Audio starts muted. Audio that begins on its own is hostile, and browsers block unmuted autoplay regardless.
 - Muted renders no waveform at all (revised 2026-08-07). A flat row of dots is a waveform of silence, and it read as noise beside a button already labelled Unmute.
-- At or below 900px the strip wraps: copy takes a full row, waveform and button share the next one.
+- At or below 720px the Live label and elapsed time remain baseline-aligned as one metadata group beside the audio toggle; an active waveform takes the bounded row below.
 
 Open design-system items this raised:
 
@@ -112,7 +112,7 @@ Open design-system items this raised:
 NEEDS DECISION: looping motion exception
 Needed for: the audio waveform, which animates while unmuted
 Missing: permission — DESIGN.md core motion rules say "Do not add decorative looping motion. Looping is reserved for loading/spinner states and the Streaks milestone hover halo."
-Temporary handling: built as requested. The loop is a status readout, not decoration — it is the only thing distinguishing unmuted from muted, it runs only while unmuted, and it stops under prefers-reduced-motion. Precedent already in this prototype: the live dot's detail-live-pulse loop.
+Temporary handling: built as requested. The loop is a status readout, not decoration — it is the only thing distinguishing unmuted from muted, it runs only while unmuted, and it stops under prefers-reduced-motion. Precedent already in this prototype: the live dot's restrained opacity blink.
 Resolve from: DESIGN.md motion rules — either add live-audio state to the reserved list or specify a non-looping treatment.
 ```
 
@@ -135,7 +135,7 @@ Live outcome rows (2026-08-07):
 Live-panel revisions (2026-08-07):
 
 - The visible panel label is `Live`. Elapsed call time is plain text with tabular figures so the seconds tick without shifting adjacent content. It starts mid-call rather than at zero—a demo should open on a call in progress, not one that just began.
-- The live dot's ring expands and fades outward continuously instead of swelling and retracting. The old keyframes ran a box-shadow out and back, which reads as a blink; the ring is now a pseudo-element that scales from 1 to 3.2 while fading.
+- The live dot uses a slow opacity-only blink. It has no ring, scale, ripple, or spatial motion, and reduced-motion mode leaves it steady.
 - The waveform fills the width between the label and the button, clipping from the left the way a rolling meter does, with 72 generated bars so nothing repeats on a short cycle.
 - Percentages roll up into place when they change, keyed on the value so a change replays the animation. A number that changes silently on a live page is easy to miss.
 - Sparklines size their viewBox to their rendered width. A fixed viewBox stretched by `preserveAspectRatio="none"` also scales the dash pattern, which turned the draw-in animation into a dotted line — and `pathLength` does not fix it, because the dash pattern is not normalised by it.
