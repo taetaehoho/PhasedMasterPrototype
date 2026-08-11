@@ -812,13 +812,13 @@ function demoMentionEntries(market: DetailMarket, state: SportsDemoEntryState): 
       mentionPhraseResults: Object.fromEntries(selectedContracts.map((contract, index) => [
         contract.id,
         market.lifecycle === "closed"
-          ? mentionSettledSide(contract) === "yes" ? "Mentioned" : "Under review"
+          ? mentionClosedPhraseResult(market, contract)
           : index === selectedContracts.length - 1 ? "Under review" : mentionPhraseFact(contract),
       ])),
     };
   };
   if (state === "placed") return [entry("single", [first], 25)];
-  const unresolved = market.contracts.find((contract) => mentionSettledSide(contract) === "no") ?? third;
+  const unresolved = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Under review") ?? third;
   return [entry("single", [first], 25), entry("combo", [second, unresolved], 10)];
 }
 
@@ -8467,7 +8467,8 @@ const MENTION_SAID_TICK_MS = 5200;
 
 /** Which terms have been said so far. The call opens in progress with its two
     clearest confirmed mentions already visible, then reveals the rest. Closed
-    retains every fact confirmed live instead of resetting the list to pending. */
+    retains every confirmed fact while leaving the explicitly uncertified term
+    out of the set. */
 function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: boolean) {
   const order = useMemo(() => {
     return market.contracts
@@ -8475,6 +8476,9 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
       .sort((a, b) => b.chance - a.chance)
       .map((contract) => contract.id);
   }, [market]);
+  const closedOrder = useMemo(() => market.contracts
+    .filter((contract) => mentionClosedPhraseResult(market, contract) === "Mentioned")
+    .map((contract) => contract.id), [market]);
   const [count, setCount] = useState(() => Math.min(2, order.length));
   useEffect(() => setCount(Math.min(2, order.length)), [market.id, order.length]);
   useEffect(() => {
@@ -8482,7 +8486,7 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
     const timer = window.setInterval(() => setCount((current) => Math.min(order.length, current + 1)), MENTION_SAID_TICK_MS);
     return () => window.clearInterval(timer);
   }, [active, order.length]);
-  return useMemo(() => new Set(completed ? order : active ? order.slice(0, count) : []), [active, completed, order, count]);
+  return useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, count) : []), [active, completed, order, closedOrder, count]);
 }
 
 /** Per-term probability history for a live call. Inline SVG because this is a
@@ -8568,11 +8572,13 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     );
   }
   if (market.category === "Mention" && lifecycle === "closed") {
-    const result = said ? "Mentioned" : "Reviewing results";
+    const phraseResult = mentionClosedPhraseResult(market, contract);
+    const result = phraseResult === "Under review" ? "Reviewing results" : phraseResult;
+    const pending = phraseResult === "Under review";
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className={said ? "marketResolution" : "marketResolution marketResolution--pending"} aria-label={`${contract.label}: ${result}`}>{result}</span>
+        <span className={pending ? "marketResolution marketResolution--pending" : "marketResolution"} aria-label={`${contract.label}: ${result}`}>{result}</span>
       </article>
     );
   }
@@ -8663,7 +8669,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showMarketChat = market.category !== "Mention";
   const showMarketActivity = market.category !== "Mention" && entries.length > 0;
   const outcomeHelper = isClosedMention
-    ? "Mentions confirmed during the call remain visible while the remaining results are verified."
+    ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
       ? "Confirmed against the official call record."
       : isResolvedMarket
@@ -8801,6 +8807,18 @@ function mentionSettledSide(contract: BinaryContract): TradeSide {
 
 function mentionPhraseFact(contract: BinaryContract): MentionPhraseResult {
   return mentionSettledSide(contract) === "yes" ? "Mentioned" : "Not mentioned";
+}
+
+/** The ended-call fixture intentionally shows all three useful certification
+    states at once: one confirmed negative result, confirmed positive results,
+    and one phrase still under review. This keeps Closed distinct from the fully
+    Resolved lifecycle without hiding a factual Not mentioned example. */
+function mentionClosedPhraseResult(market: DetailMarket, contract: BinaryContract): MentionPhraseResult {
+  const firstConfirmedNegative = market.contracts.find((item) => mentionSettledSide(item) === "no");
+  const phraseUnderReview = [...market.contracts].reverse().find((item) => mentionSettledSide(item) === "yes");
+  if (contract.id === firstConfirmedNegative?.id) return "Not mentioned";
+  if (contract.id === phraseUnderReview?.id || mentionSettledSide(contract) === "no") return "Under review";
+  return "Mentioned";
 }
 
 function pendingMentionPhraseResult(entry: MarketEntry, contract: BinaryContract): MentionPhraseResult {
@@ -9923,10 +9941,12 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     ];
   }
   if (market.lifecycle === "closed") {
+    const confirmedNegative = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Not mentioned")?.label ?? "One phrase";
+    const phraseUnderReview = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Under review")?.label ?? "A remaining phrase";
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Live-confirmed mentions remain visible.` },
-      { handle: "linewatcher", when: "now", body: "The remaining phrases are being checked against the official call record." },
-      { handle: "bobcombos", when: "now", body: "A few phrases are still under review." },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Confirmed results remain visible.` },
+      { handle: "linewatcher", when: "now", body: `${confirmedNegative} was not mentioned by the end of the call.` },
+      { handle: "bobcombos", when: "now", body: `${phraseUnderReview} is still being checked against the official call record.` },
       { handle: "combopapi", when: "now", body: "Undecided entries remain active until their remaining results are confirmed." },
     ];
   }
