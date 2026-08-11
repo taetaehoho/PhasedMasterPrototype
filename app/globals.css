@@ -11858,10 +11858,12 @@ h1, h2, h3, p { margin: 0; }
   .entryCard__head { align-items: flex-start; }
   .entryCard__ident,
   .entryCard__head > .entryCard__copy { align-self: center; }
-  /* Sports already names the region with its My entries tab. Mentions and
-     Culture live in normal page flow, so their local section heading remains
-     visible and prevents the cards reading as part of related markets. */
-  .sportsLiveEntryMobile .entriesPanel__head { display: none; }
+  /* The active tab already names this region. Sports, Mentions, and Culture
+     therefore omit the repeated visible heading while each section keeps its
+     accessible My entries name. Crypto follows the same rule through its
+     title-less bare EntriesList mobile presentation. */
+  .sportsLiveEntryMobile .entriesPanel__head,
+  .marketEventSection--mobile .entriesPanel__head { display: none; }
   .marketEventSection--mobile .mentionEntriesPanel { gap: 12px; }
   /* Each mobile entry is an independent scan unit. Remove the desktop panel
      surface and scroll-edge feather, then let every single or combo own its

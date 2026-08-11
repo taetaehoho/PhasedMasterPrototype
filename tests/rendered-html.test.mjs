@@ -782,12 +782,15 @@ test("collapsed live scoreboard reserves separate lanes for team marks and score
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--active \{\s*grid-template-columns: 52px auto minmax\(0, 1fr\) auto 52px;/);
 });
 
-test("mobile Sports entry tabs omit their redundant heading without hiding Mention activity headings", async () => {
+test("all mobile entry tabs omit the redundant My entries heading", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const crypto = await readFile(new URL("../app/crypto/full/App.jsx", import.meta.url), "utf8");
 
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.sportsLiveEntryMobile \.entriesPanel__head \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.sportsLiveEntryMobile \.entriesPanel__head,\s*\.marketEventSection--mobile \.entriesPanel__head \{ display: none; \}/);
   assert.match(css, /\.entriesScenarioSurface--mobile > \.entriesPanel \.entriesPanel__head \{ display: none; \}/);
-  assert.doesNotMatch(css, /@media \(max-width: 720px\)[\s\S]*?\n\s{2}\.entriesPanel__head \{ display: none; \}/, "the mobile rule must not erase the heading from Mention activity or other contextual entry regions");
+  assert.doesNotMatch(css, /@media \(max-width: 720px\)[\s\S]*?\n\s{2}\.entriesPanel__head \{ display: none; \}/, "the mobile rule must stay scoped to tab content");
+  assert.match(crypto, /mobileTab === "entries"[\s\S]{0,600}<EntriesList[\s\S]{0,600}\bbare\b/);
+  assert.doesNotMatch(crypto, /mobileTab === "entries"[\s\S]{0,600}<EntriesList[\s\S]{0,300}title="My entries"/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entriesPanel \{ padding: 0; gap: 0; border-radius: 0; background: transparent; \}/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entriesPanel__list \{[\s\S]*?gap: 12px;[\s\S]*?mask-image: none;[\s\S]*?\}/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard \{ padding: 20px; border-radius: var\(--radius-24\); background: var\(--color-surface-base\); \}/);
