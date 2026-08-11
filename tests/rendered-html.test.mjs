@@ -117,11 +117,16 @@ test("global slip pick counts use the restrained Steradian label style", async (
 });
 
 test("desktop slips hug short content without losing long-combo limits", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const marketSlip = sliceBetween(page, "function MarketSlip", "function propCategoryFor");
 
   assert.match(css, /\.slip \{[^}]*min-height: 0;[^}]*max-height: min\(746px, calc\(100vh - 128px\)\);/);
   assert.match(css, /\.slipLegs \{[^}]*max-height: 458px;[^}]*overflow-y: auto;/);
   assert.doesNotMatch(css, /\.tradeTicket \{[^}]*min-height: 500px;/);
+  assert.match(marketSlip, /const desktopPickCountRedundant = market\.contracts\.length === 1 && legs\.length === 1;/, "only a populated one-contract market should suppress the desktop count");
+  assert.match(marketSlip, /desktopPickCountRedundant \? "slip__head slip__head--single-market" : "slip__head"/);
+  assert.match(css, /@media \(min-width: 901px\) \{\s*\.tradeTicket \.slip__head--single-market \{ display: none; \}\s*\}/, "the one-pick header should remain available in mobile slips");
 });
 
 test("mobile prop-surface control uses destination-specific canonical icons", async () => {

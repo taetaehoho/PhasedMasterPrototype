@@ -9126,6 +9126,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   const blocked = isBusy || state === "unavailable" || state === "suspended" || Boolean(interruption?.actionDisabled);
   const isMentionMarket = market.category === "Mention";
   const isCultureMarket = market.category === "More";
+  const desktopPickCountRedundant = market.contracts.length === 1 && legs.length === 1;
   const submitLabel = interruption?.actionLabel ?? (authState === "logged-out" ? "Sign up to submit entry" : isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
   const handlePrimary = () => {
     if (interruption) {
@@ -9137,7 +9138,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   };
   return (
     <div className={`${isEmpty ? "slip tradeTicket slip--empty" : "slip tradeTicket"}${isBusy ? " slip--busy" : ""}`} data-token-inspector-label="Market slip" data-token-inspector="Shared slip shell: --color-surface-base; Radius: --radius-24; Padding: --space-20; Border/shadow: none">
-      <header className="slip__head"><h2>{legs.length} {legs.length === 1 ? "pick" : "picks"}</h2>{legs.length > 1 && <button className="clearButton" disabled={selectionLocked} onClick={onClear}>Clear all</button>}</header>
+      <header className={desktopPickCountRedundant ? "slip__head slip__head--single-market" : "slip__head"}><h2>{legs.length} {legs.length === 1 ? "pick" : "picks"}</h2>{legs.length > 1 && <button className="clearButton" disabled={selectionLocked} onClick={onClear}>Clear all</button>}</header>
       {isEmpty ? <div className="emptySlip"><button className="emptySlipAdd" type="button" onClick={() => document.getElementById("market-outcomes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}><LibraryIcon name="Plus" />Add a selection</button></div> : <>
         <div className="slipLegs tradeTicket__legs">
           {legs.map(({ contract, selection }) => (
