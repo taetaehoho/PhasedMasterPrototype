@@ -251,6 +251,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
 - In each cumulative demo phase, put the newest available launch cohort at the top of both Active and Resolved Portfolio lists so the phase's additions can be reviewed without searching through older entries. Preserve the established ordering within that cohort and keep future-phase entries excluded.
+- All single-selection Portfolio cards follow the NFL single-entry anatomy across domains: the selected proposition is the card title, event or category context is the subtitle, and the metric rail is Multiplier, Amount, and Payout. Do not add a redundant Pick column or combine Yes/No with the odds.
 - Establish the shared row density, details, sticky summary, terminology, and active/live/resolved presentation with Mentions in Phase 3, extend it to Culture in Phase 4, then to NFL in Phase 6 and later leagues.
 - Phase 3 component documentation includes the shipping multi-term earnings Portfolio card and detail in Scheduled, Live, Closed/settlement-pending, Won, Lost, and Void states; the mobile detail is the same bottom sheet used in context.
 - Phase 6 component documentation covers sports market entries only — single and combo. Contest examples belong to the contest documentation and are not a Phase 6 Portfolio state.

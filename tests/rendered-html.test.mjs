@@ -302,7 +302,7 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.match(chat, /market\.closes \? `Still open through \$\{market\.closes\}\.` : "No exact event date is known yet\./);
   assert.match(activeCard, /<div class="fs">Culture<\/div>/);
   assert.doesNotMatch(activeCard, /Culture • (?:Open|Active)/);
-  assert.match(activePanel, /'Will Justin Bieber’s next child be a boy\?',\s*'Culture'/);
+  assert.match(activePanel, /'Next child is a boy',\s*'Culture'/);
   assert.doesNotMatch(activeCard, /Dec 31|11:59|Scheduled|Resolves/);
   assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
 });
@@ -2407,6 +2407,22 @@ test("Portfolio puts each phase's newest available entries first in both lifecyc
   assert.match(ordering, /const latestPhase=Math\.max\(0,\.\.\.cards\.map\(launchPhase\)\)/, "each lifecycle tab should identify its newest available launch cohort");
   assert.match(ordering, /phase<=portfolioDemoPhase\?phase:0/, "future-phase entries must never influence the current phase's ordering");
   assert.match(ordering, /launchPhase\(a\)===latestPhase\?0:1[\s\S]{0,180}phaseRankA-phaseRankB\|\|priority\(a\)-priority\(b\)/, "newly included entries should lead while preserving the established priority within each cohort");
+});
+
+test("single Mention and Culture Portfolio cards reuse the NFL single-entry anatomy", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const cards = [
+    sliceBetween(portfolio, 'data-panel="nvidia-ai-mention-single"', 'data-panel="ai-launch-no-single"'),
+    sliceBetween(portfolio, 'data-panel="ai-launch-no-single"', 'data-panel="culture-bieber-active"'),
+    sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"'),
+  ];
+
+  for (const card of cards) {
+    assert.match(card, /<span class="mk">Multiplier<\/span><span class="mv">[\d.]+x<\/span>/);
+    assert.doesNotMatch(card, /<span class="mk">Pick<\/span>|(?:Yes|No) • [\d.]+x/, "the selected outcome belongs in the single-entry title, not a redundant metric column");
+  }
+  assert.match(cards[1], /<div class="ft">No new flagship AI model before October<\/div>/);
+  assert.match(cards[2], /<div class="ft">Next child is a boy<\/div>/);
 });
 
 test("every phase component specimen stays on the shared production renderers", async () => {
