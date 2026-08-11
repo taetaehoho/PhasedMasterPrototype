@@ -7299,15 +7299,17 @@ function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => 
           {market.closes && <small className="collectionCard__date">{market.closes}</small>}
         </span>
       </button>
-      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ""}`} role="group" aria-label={`${market.title} outcomes`}>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : " collectionContractActions--multi"}`} role="group" aria-label={`${market.title} outcomes`}>
         {market.contracts.length === 1 ? <>
           <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
-        </> : previewContracts.map((contract) => (
-          <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
-        ))}
+        </> : <>
+          {previewContracts.map((contract) => (
+            <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
+          ))}
+          {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
+        </>}
       </div>
-      {market.contracts.length > 3 ? <button type="button" className="collectionCard__more" onClick={onOpen}>+{market.contracts.length - 3} more</button> : null}
     </article>
   );
 }

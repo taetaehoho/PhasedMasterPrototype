@@ -159,11 +159,14 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /className="collectionContractAction" label=\{contract\.label\}[\s\S]*?onSelect=\{\(\) => onPick\(contract\.id, "yes"\)\}/);
   assert.match(card, /selected=\{isSelected\(/);
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
+  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
   assert.match(lobby, /className=\{`collectionGrid\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
+  assert.match(css, /\.collectionContractActions--multi \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 8px; \}/);
+  assert.match(css, /\.collectionContractActions--multi \.collectionCard__more \{[\s\S]{0,220}margin-top: 0;[\s\S]{0,220}background: var\(--color-surface-raised\);/);
   assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture \.collectionCard--undated \.collectionCard__copy \{ padding-bottom: 24px; \}/);
   assert.match(css, /\.outcomeSelector > span:not\(\.srOnly\) \{[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 600;/);
   assert.match(css, /\.outcomeSelector > strong \{[^}]*color: var\(--color-text-secondary\);[^}]*font-weight: 400;/);

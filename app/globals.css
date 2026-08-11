@@ -3758,6 +3758,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .collectionContractActions { position: relative; z-index: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
 .collectionContractActions--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.collectionContractActions--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .collectionContractAction {
   width: 100%;
   height: 44px;
@@ -3789,6 +3790,18 @@ h1, h2, h3, p { margin: 0; }
 }
 .collectionCard__more:hover { color: var(--color-text-primary); }
 .collectionCard__more:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.collectionContractActions--multi .collectionCard__more {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+}
+.collectionContractActions--multi .collectionCard__more:hover { background: var(--color-action-tertiary-bg-hover); }
 
 .sectionArrowLink > span:last-child,
 .breadthFeature__head button > span:last-child,
