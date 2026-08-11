@@ -304,6 +304,16 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
 });
 
+test("desktop event chat keeps its composer visible below a scrolling feed", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.eventChat__panel \{[\s\S]*?height: var\(--sports-support-panel-height, 380px\);[\s\S]*?display: flex;[\s\S]*?flex-direction: column;/, "every desktop chat panel needs a finite height for its feed to scroll");
+  assert.match(css, /\.eventChat__feed \{[^}]*flex: 1;[^}]*overflow-y: auto;/, "messages should scroll independently of the composer");
+  assert.match(css, /\.eventChat__composerWrap \{ position: sticky; bottom: 0; z-index: 2; flex: none; background: var\(--color-surface-base\); \}/, "the composer should stay pinned to the panel bottom");
+  assert.match(requirements, /On desktop, the composer stays pinned to the bottom of its finite chat panel while the feed scrolls independently/);
+});
+
 test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");

@@ -4200,7 +4200,10 @@ h1, h2, h3, p { margin: 0; }
 .eventChat > .marketListHead,
 .sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
-  height: var(--sports-support-panel-height);
+  /* Some rails do not name their own height token. The shared fallback keeps
+     their message list scrollable instead of letting it push the composer
+     below the visible event rail. */
+  height: var(--sports-support-panel-height, 380px);
   min-height: 0;
   flex: none;
   margin-top: 0;
@@ -4292,7 +4295,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .eventChatAction .libraryIcon { width: 12px; height: 12px; }
 .eventChatAction--reply { width: auto; padding: 4px 8px; color: var(--color-text-secondary); font-size: 14px; }
-.eventChat__composerWrap { position: relative; }
+.eventChat__composerWrap { position: sticky; bottom: 0; z-index: 2; flex: none; background: var(--color-surface-base); }
 .eventChat__replyPreview { min-height: 32px; padding: 7px 18px 0; display: flex; align-items: center; justify-content: space-between; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); }
 .eventChat__replyPreview strong { color: var(--color-text-secondary); }
 .eventChat__replyPreview button { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
