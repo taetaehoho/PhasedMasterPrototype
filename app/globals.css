@@ -5678,12 +5678,14 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioControls {
   padding: 16px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  align-items: start;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
 }
+.entriesScenarioControls--sports { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .entriesScenarioControls > .entriesScenarioDomainTabs {
   grid-column: 1 / -1;
   margin: 0 0 4px;

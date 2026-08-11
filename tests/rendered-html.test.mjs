@@ -3536,6 +3536,15 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(css, /\.entriesCountControl__ticks[^{]*\{[^}]*repeat\(9,/);
 });
 
+test("My entries control grids use the number of controls shown by each domain", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(page, /entriesScenarioControls entriesScenarioControls--\$\{domain\.key\}/);
+  assert.match(css, /\.entriesScenarioControls \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);[^}]*align-items: start;/s);
+  assert.match(css, /\.entriesScenarioControls--sports \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
+});
+
 test("My entries documentation explains won and lost entries through pick-level results", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
@@ -3726,7 +3735,7 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const domains = sliceBetween(page, "const ENTRIES_DOMAIN_OPTIONS", "const ENTRIES_VIEWPORT_OPTIONS");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
-  const controls = sliceBetween(documentation, '<div className="entriesScenarioControls">', '<div className="scenarioDomainPanel entriesScenarioDomainPanel"');
+  const controls = sliceBetween(documentation, '<div className={`entriesScenarioControls entriesScenarioControls--${domain.key}`}>', '<div className="scenarioDomainPanel entriesScenarioDomainPanel"');
   const panel = sliceBetween(documentation, '<div className="scenarioDomainPanel entriesScenarioDomainPanel"', '<section className="slipScenarioSection" id="entries-coverage">');
 
   for (const [key, label] of [["sports", "Sports"], ["mentions", "Mentions"], ["crypto", "Crypto"], ["culture", "Culture"]]) {
@@ -3736,8 +3745,8 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   assert.doesNotMatch(documentation, /<small>\{viewport\.note\}<\/small>/);
   assert.equal([...documentation.matchAll(/ariaLabel="Entry scenario domains"/g)].length, 1, "the consolidated scenario selector needs one labelled shared tablist");
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Entry scenario domains"[^>]*options=\{ENTRIES_DOMAIN_OPTIONS\}[^>]*value=\{domain\}[^>]*onChange=\{setDomain\}[^>]*tabIdPrefix="entries-domain"[^>]*panelId="entries-scenarios-panel"/);
-  assert.match(documentation, /<div className="entriesScenarioControls">\s*<ScenarioDomainTabs ariaLabel="Entry scenario domains"/);
-  assert.equal((documentation.match(/<div className="entriesScenarioControls">/g) ?? []).length, 1, "domain tabs and active controls should share one compact panel");
+  assert.match(documentation, /<div className=\{`entriesScenarioControls entriesScenarioControls--\$\{domain\.key\}`\}>\s*<ScenarioDomainTabs ariaLabel="Entry scenario domains"/);
+  assert.equal((documentation.match(/<div className=\{`entriesScenarioControls entriesScenarioControls--\$\{domain\.key\}`\}>/g) ?? []).length, 1, "domain tabs and active controls should share one compact panel");
   assert.doesNotMatch(documentation, /entriesScenarioDomainIntro/);
   assert.equal([...documentation.matchAll(/role="tabpanel"/g)].length, 1, "only the selected domain panel should be mounted");
   const panelTag = documentation.match(/<[^>]+id="entries-scenarios-panel"[^>]*>/)?.[0] ?? "";
