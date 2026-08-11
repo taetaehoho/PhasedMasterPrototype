@@ -63,9 +63,10 @@ test("Tuesday GitHub handoff records the reviewed responsive release", () => {
   assert.match(docs.githubHandoff, /prototypeVersion=275/);
   assert.match(docs.githubHandoff, /resolved Culture/i);
   assert.match(docs.githubHandoff, /Culture navigation is inventory-backed/i);
+  assert.match(docs.githubHandoff, /one-market Culture lobby expands/i);
   assert.match(docs.githubHandoff, /chat composer/i);
   assert.match(docs.githubHandoff, /short slips hug their content/i);
-  for (const commit of ["9e96d2a", "6935451", "631c447", "8a81f56", "a8ef9f4", "4691785", "4f1663f", "43b2416", "84d2d6d", "ec84915", "d5a7d32", "998ce13", "e3b4309", "c2de6d5", "9ce401c"]) {
+  for (const commit of ["9e96d2a", "6935451", "631c447", "8a81f56", "a8ef9f4", "4691785", "4f1663f", "43b2416", "84d2d6d", "ec84915", "d5a7d32", "998ce13", "e3b4309", "c2de6d5", "9ce401c", "07979cd"]) {
     assert.match(docs.githubHandoff, new RegExp(commit));
   }
   assert.match(docs.rootReadme, /github-handoff-2026-08-11\.md/);

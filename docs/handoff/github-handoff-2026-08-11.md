@@ -35,7 +35,7 @@ Tuesday's reviewed responsive and follow-on product updates are implemented, ver
 
 ### Culture, chat, and slips
 
-- Culture collection-card icons, selector actions, and supporting copy now follow the shared alignment and neutral-icon treatments.
+- Culture collection-card icons, selector actions, and supporting copy now follow the shared alignment and neutral-icon treatments; a one-market Culture lobby expands to the full collection width instead of leaving an empty second column.
 - Culture navigation is inventory-backed across desktop, responsive, mobile, inline-category, and footer entry points; the zero-card review state removes the destination and returns an open Culture surface to the next available category.
 - Resolved Culture retains its historical probability chart and one concise **Final result** heading on desktop. On mobile, the selected **Results** tab already names the region, so the content begins directly with resolved facts while retaining an accessible region label.
 - Event-chat composers use the same finite-panel and state treatment across supported market families.
@@ -73,6 +73,7 @@ Recommended visual checks before release:
 - `e3b4309` — restore resolved Culture probability charts.
 - `c2de6d5` — remove the redundant mobile Culture result heading.
 - `9ce401c` — hide Culture navigation whenever its open inventory reaches zero.
+- `07979cd` — expand a one-market Culture lobby to the full collection width.
 
 ## GitHub state
 
