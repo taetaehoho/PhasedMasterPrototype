@@ -386,8 +386,12 @@ test("logged-out event chat uses the restricted composer from Contests", async (
   assert.match(chat, /eventChat__tools eventChat__tools--loggedOut[\s\S]*?name="Gif"[\s\S]*?name="Smiley"[\s\S]*?name="PaperPlaneRight"/);
   assert.match(chat, /eventChat__composer--loggedOut" onClick=\{onAuth\}/, "the restricted composer should open authentication");
   assert.match(chat, /placeholder="Say something…"/, "the logged-in composer should remain unchanged");
-  assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 4px 0 16px;/);
+  assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 3px 0 18px;/, "the logged-out composer should share the signed-in shell padding");
   assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
+  assert.match(css, /\.eventChat__tools--loggedOut \{ color: var\(--color-icon-secondary\); \}/, "logged-out accessory icons should use the same neutral color as signed-in tools");
+  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \{ width: 38px; \}/);
+  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 38px; height: 21px; \}/, "the GIF mark should retain the signed-in optical size");
+  assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
 });
 
 test("desktop event breadcrumbs keep the shared 24px content gap", async () => {

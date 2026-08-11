@@ -328,7 +328,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 ## Event chat
 
 - Desktop event chat has a finite panel height (380px when a surface does not provide a more specific height). Its message feed scrolls independently and its composer stays pinned to the panel bottom, including when Chat follows My entries in the right rail.
-- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control.
+- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control. Logged-in and logged-out composers share the same pill height, margins, inline padding, accessory gaps, optical icon sizes, and 36px send disc; logged out changes only the prompt/lock content and disabled control colors.
 - Mobile keeps chat in its full-height event tab rather than inheriting the desktop card container. The message feed alone scrolls; a safe-area-aware composer row remains visible beneath it. Visible reaction controls retain their complete 44px targets without being clipped by the desktop chip-height animation. Logged-out visitors see the same feed with the sign-in gate in place of the composer.
 
 ## Sports entry and Portfolio detail
