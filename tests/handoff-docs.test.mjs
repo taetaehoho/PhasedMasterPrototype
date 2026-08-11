@@ -28,6 +28,7 @@ const docs = {
   designTokens: read("app/design-tokens.css"),
   entries: read("docs/handoff/entries-scenarios.md"),
   features: read("docs/handoff/feature-requirements.md"),
+  githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
   manifest: read("docs/component-state-manifest.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
@@ -48,6 +49,21 @@ test("wide desktop shell stays aligned across implementation and handoff docs", 
   assert.match(docs.manifest, /targeted 1962px wide-desktop shared-shell baseline/i);
   assert.match(docs.visualRegression, /^\| Wide desktop \| 1962px \|/m);
   assert.match(docs.visualRegression, /1560px usable/);
+});
+
+test("Tuesday GitHub handoff records the reviewed responsive release", () => {
+  assert.match(docs.githubHandoff, /1760px/);
+  assert.match(docs.githubHandoff, /1560px/);
+  assert.match(docs.githubHandoff, /1962px/);
+  assert.match(docs.githubHandoff, /12px/);
+  assert.match(docs.githubHandoff, /1099px/);
+  assert.match(docs.githubHandoff, /Leaderboard/);
+  assert.match(docs.githubHandoff, /prototypeVersion=264/);
+  for (const commit of ["9e96d2a", "6935451", "631c447", "8a81f56", "a8ef9f4", "4691785"]) {
+    assert.match(docs.githubHandoff, new RegExp(commit));
+  }
+  assert.match(docs.rootReadme, /github-handoff-2026-08-11\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-11\.md/);
 });
 
 test("all handoff links resolve to files that exist", () => {

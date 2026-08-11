@@ -1,0 +1,59 @@
+# GitHub handoff — 2026-08-11
+
+## Outcome
+
+Tuesday's reviewed responsive updates are implemented, verified, and ready for a GitHub update. This handoff covers the shared wide-screen shell, featured Contest cards, Portfolio responsiveness, and the integrated Leaderboard destination. It supplements the detailed feature and acceptance contracts; it does not replace them.
+
+## Included updates
+
+### Shared wide-screen shell
+
+- The shared product shell now expands through a `1760px` maximum width.
+- At the reviewed `1962px` viewport, the shell keeps `100px` outer gutters and provides `1560px` of usable content width.
+- The established `1440px` composition and narrower breakpoints remain unchanged.
+- Portfolio and the embedded Leaderboard use the same wide-screen alignment while retaining their own internal responsive layout rules.
+
+### Featured Contest cards
+
+- Featured-card metadata chips remain under the title and supporting copy at wide desktop sizes.
+- The medallion and title stay one left-aligned identity group with a `12px` gap; the title block no longer centers itself within the remaining card width.
+- Prize and action content remain anchored to the lower card row.
+
+### Portfolio
+
+- The desktop analytics rail now stacks above the tabs and entry feed at `1099px` and below, matching the compact navigation boundary.
+- This prevents the feed columns, entry metadata, and Details actions from colliding around the reviewed `1029px` viewport.
+- The established `768px` card reflow and `600px`-and-below mobile bottom sheet remain intact.
+
+### Leaderboard
+
+- The supplied Leaderboard is now a real prototype destination from desktop navigation, the mobile drawer, Home, and Recent Winners.
+- Weekly remains the default period; Daily, Weekly, Monthly, PnL, and Combo controls remain interactive.
+- Embedded mode uses the shared application navigation rather than rendering a duplicate header.
+- Wide desktop follows the shared `1760px` shell, while the original `1440px` and smaller Leaderboard breakpoints remain intact.
+
+## Verification
+
+- Production build: passed.
+- Rendered HTML and handoff documentation checks: `230` passed.
+- Latest reviewed private prototype: [version 264](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=264).
+
+Recommended visual checks before release:
+
+1. Contest lobby at `1962px`: shell width, title/medallion grouping, and chips below the title.
+2. Portfolio at `1029px`: analytics summary above the feed with no text or action collisions.
+3. Portfolio at `768px` and `390px`: existing responsive cards and mobile sheet behavior.
+4. Leaderboard at wide desktop and mobile: shared navigation, controls, rankings, and no duplicate header.
+
+## Commit map
+
+- `9e96d2a` — keep the shared wide-shell token consistent.
+- `6935451` — keep featured-card chips under titles.
+- `631c447` — align Portfolio with the wide shell.
+- `8a81f56` — add the responsive Leaderboard destination.
+- `a8ef9f4` — fix the Portfolio compact-desktop breakpoint.
+- `4691785` — fix featured Contest card identity spacing.
+
+## GitHub state
+
+The local `main` branch is clean and contains the changes above. This preparation does not push, merge, squash, or rewrite the GitHub remote; publishing remains a separate explicit action.

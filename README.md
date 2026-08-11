@@ -29,6 +29,7 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 The implementation handoff is the source of truth:
 
 - [Handoff overview](./docs/handoff/README.md)
+- [Tuesday GitHub handoff — 2026-08-11](./docs/handoff/github-handoff-2026-08-11.md)
 - [Scope and sequencing](./docs/handoff/scope-and-sequencing.md)
 - [Route and state matrix](./docs/handoff/route-state-matrix.md)
 - [Feature requirements](./docs/handoff/feature-requirements.md)
