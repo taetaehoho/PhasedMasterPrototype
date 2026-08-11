@@ -3638,6 +3638,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
+.collectionGrid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .collectionGrid--twoCards {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -4426,8 +4430,8 @@ h1, h2, h3, p { margin: 0; }
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
 .mentionResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .mentionResolution--pending { color: var(--color-warning-content); }
-.marketResolution { min-height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; }
-.marketResolution--pending { border: 1px solid var(--divider); background: transparent; color: var(--color-text-tertiary); }
+.marketResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
+.marketResolution--pending { color: var(--color-warning-content); }
 
 @media (max-width: 900px) {
   /* The generic mobile row reserves 132px for the Yes/No pair on its own line.
@@ -4438,7 +4442,6 @@ h1, h2, h3, p { margin: 0; }
   .contractRow.contractRow--mentionPending,
   .contractRow.contractRow--mentionResolved,
   .contractRow.contractRow--marketResolved { min-height: 64px; grid-template-columns: minmax(0, 1fr) auto; }
-  .marketResolution { min-height: 30px; padding: 0 10px; }
 }
 .contractAction { width: 100%; }
 
@@ -8249,11 +8252,10 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFooter__bottom span { flex: none; }
 }
 
-/* Tablet: two market cards across. The grid drops from three columns straight
-   to one at 900px, which left a single 868px-wide card - the same too-wide
-   single column the featured matchups had. */
+/* Tablet: multi-market collections stay two-up, while an intentional single
+   Earnings mentions card keeps its full-width treatment. */
 @media (min-width: 601px) and (max-width: 900px) {
-  .collectionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collectionGrid:not(.collectionGrid--single) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Tablet: the featured matchups fill the row two-up instead of running as a
@@ -11749,22 +11751,24 @@ h1, h2, h3, p { margin: 0; }
    Keep the full prototype on one 16px edge grid and give controls a reliable
    44px touch target without inflating the visible iconography. */
 @media (max-width: 720px) {
-  /* A scheduled Mention is a compact binary choice, not a chart row. On a
-     phone the term and its two 44px targets share one line; the probability
-     is omitted because the multipliers already communicate the price. */
-  .contractRow.contractRow--mentionScheduled {
+  /* A scheduled Mention or open Culture outcome is a compact binary choice,
+     not a chart row. On a phone the label and its two 44px targets share one
+     line; the probability is omitted because the multipliers already
+     communicate the price. */
+  .contractRow.contractRow--mentionScheduled,
+  .contractRow.contractRow--cultureOpen {
     min-height: 68px;
     grid-template-columns: minmax(0, 1fr) 152px;
     align-items: center;
     gap: 12px;
   }
-  .contractRow--mentionScheduled .contractChance { display: none; }
-  .contractRow--mentionScheduled .contractActions {
+  :is(.contractRow--mentionScheduled, .contractRow--cultureOpen) .contractChance { display: none; }
+  :is(.contractRow--mentionScheduled, .contractRow--cultureOpen) .contractActions {
     width: 152px;
     grid-column: 2;
     grid-row: 1;
   }
-  .contractRow--mentionScheduled .contractAction {
+  :is(.contractRow--mentionScheduled, .contractRow--cultureOpen) .contractAction {
     min-width: 0;
     height: 44px;
     min-height: 44px;
