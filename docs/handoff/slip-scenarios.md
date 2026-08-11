@@ -116,6 +116,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 ## Culture rules
 
 - Culture uses the production `MarketSlip` and the same Yes/No replacement behavior as other binary markets; it is not a Mentions-specific slip.
+- Culture slip selection rows are text-only. Event artwork remains available on discovery cards and event headers, but is not repeated as a thumbnail inside the slip.
 - The canonical binary example is **Will Justin Bieber’s next child be a boy?** with **Next child is a boy · Yes** selected. This proves that ordinary Culture markets are supported by the shared slip even when no sports league, earnings call, or timed window exists.
 - The awards example proves a multi-outcome Culture event. Each candidate is an independent Yes/No outcome, and compatible candidates may appear together under one event grouping.
 - Keep the customer-facing context factual and short. The baby-gender market says Justin and Hailey are expecting a baby later this summer; resolution rules belong on the market detail page, not inside every slip row.

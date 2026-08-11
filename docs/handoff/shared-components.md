@@ -154,7 +154,7 @@ type MarketSelectionProps = {
 - The live dot uses a calm 2.4-second opacity-only blink. It never grows, pulses a ring, or shifts surrounding content. Reduced motion leaves one fully visible static dot.
 - Waveform bars use the dedicated neutral `--color-audio-waveform` token. Red remains reserved for the live indicator, and general primary/secondary icon colors must not be substituted merely to increase prominence.
 - At mobile widths, status plus timer remain one metadata group, the toggle stays on that row, and the waveform takes its own full-width row without pushing the action out of view.
-- Mention outcome sparklines remain only for unresolved live phrases. Once a phrase is mentioned, both the sparkline and redundant 100% label leave; the factual **Mentioned** chip is the sole evidence. Closed and Resolved rows render no prediction sparkline.
+- Mention outcome sparklines remain only for unresolved live phrases. Once a phrase is mentioned, both the sparkline and redundant 100% label leave; the factual **Mentioned** chip is the sole evidence. Newly mentioned terms sort ahead of unresolved terms while preserving source order inside both groups, and the newly added chip gets one brief, reduced-motion-safe attention cue before settling. Closed and Resolved rows render no prediction sparkline.
 
 ## L5 visualization
 
