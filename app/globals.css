@@ -4428,6 +4428,13 @@ h1, h2, h3, p { margin: 0; }
 /* Neutral, per the settled-outcome rule: the copy carries the result, not
    colour. Sits beside its term, so it stays quiet against the row. */
 .mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
+.mentionSaidChip--new { transform-origin: right center; animation: mention-confirmed-in 640ms var(--ease-standard) both; }
+@keyframes mention-confirmed-in {
+  0% { opacity: .6; transform: translateY(3px) scale(.92); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+  45% { opacity: 1; transform: translateY(-1px) scale(1.06); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+  100% { opacity: 1; transform: translateY(0) scale(1); background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+}
+@media (prefers-reduced-motion: reduce) { .mentionSaidChip--new { animation: none; } }
 .contractRow--mentionPending,
 .contractRow--mentionResolved,
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }

@@ -1016,11 +1016,21 @@ test("live Mention probability sparklines use a contained desktop column and adv
   assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed Mention must remove its probability sparkline");
   assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key=\{`live-\$\{liveChance\}`\}>\{liveChance\}%<\/strong>\}/, "the displayed unresolved probability must use the sparkline's latest point");
   assert.doesNotMatch(rows, /said \? 100/, "a confirmed Mention must remove its redundant 100% probability");
-  assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className="mentionSaidChip">Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
+  assert.match(rows, /<span className="contractCopy contractCopy--mentionLive"><strong>\{contract\.label\}<\/strong><\/span>\s*\{said && <span className=\{justMentioned \? "mentionSaidChip mentionSaidChip--new" : "mentionSaidChip"\}>Mentioned<\/span>\}/, "the confirmed result chip must be a trailing grid item rather than inline with the term");
   assert.match(css, /\.mentionSaidChip \{[^}]*justify-self: end;/);
+  assert.match(rows, /const newlyMentioned = said && !wasSaid\.current;/, "the chip animation should run only when a term changes from unresolved to mentioned");
+  assert.match(css, /\.mentionSaidChip--new \{[^}]*animation: mention-confirmed-in 640ms/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.mentionSaidChip--new \{ animation: none; \} \}/);
   assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
   assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
+});
+
+test("live Mention results move confirmed terms to the top without disturbing either group's source order", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+  assert.match(detail, /const displayedContracts = useMemo\(\(\) => market\.contracts\s*\.map\(\(contract, sourceIndex\) => \(\{ contract, sourceIndex \}\)\)\s*\.sort\(\(a, b\) => isLiveMention\s*\? Number\(saidTerms\.has\(b\.contract\.id\)\) - Number\(saidTerms\.has\(a\.contract\.id\)\) \|\| a\.sourceIndex - b\.sourceIndex\s*: a\.sourceIndex - b\.sourceIndex\)/);
+  assert.match(detail, /displayedContracts\.map\(\(\{ contract, sourceIndex \}\) => <MarketContractRow[\s\S]*?rowIndex=\{sourceIndex\}/, "sparkline staggering should remain tied to source order after a confirmed row moves");
 });
 
 test("desktop demo controls widen without allowing control rows to escape", async () => {
