@@ -13,14 +13,14 @@ import assetUrl from "../utils/assetUrl.js";
 export default function MobileSlipBar({ multiplier, windowCount, stake, hasLegs, onOpen, embedded = false }) {
   const payout = stake * multiplier;
   return (
-    <button type="button" className={`${styles.bar} ${embedded ? styles.embedded : ""}`} onClick={onOpen} aria-label="Open slip">
+    <button type="button" className={`${styles.bar} ${embedded ? styles.embedded : ""}`} onClick={onOpen} aria-label="Open combo">
       <div className={styles.left}>
         <span className={styles.count}>{windowCount}</span>
         <div className={styles.copy}>
-          <span className={styles.title}>{hasLegs ? "Slip" : "Add a pick"}</span>
+          <span className={styles.title}>{hasLegs ? "Windows" : "Add a selection"}</span>
           {hasLegs && (
             <span className={styles.sub}>
-              ${fmtAmt(stake)} pays {money(payout)}
+              ${fmtAmt(stake)} pays ~{money(payout)}
             </span>
           )}
         </div>

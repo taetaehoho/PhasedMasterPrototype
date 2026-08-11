@@ -248,7 +248,7 @@
   color: var(--color-action-primary-text);
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: var(--type-desktop-default-md-font-size);
+  font-size: 15px;
   line-height: 20px;
 }
 .submit:hover {

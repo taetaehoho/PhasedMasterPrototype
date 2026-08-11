@@ -74,7 +74,19 @@ export default function BetSlip({
   return (
     <aside className={`${styles.slip} ${submitting ? styles.slipBusy : ""}`}>
       <header className={styles.header}>
-        <p className={styles.title}>Slip</p>
+        <p className={styles.title}>
+          {windowIds.length} window{windowIds.length === 1 ? "" : "s"}
+        </p>
+        {hasLegs && (
+          <button
+            type="button"
+            className={styles.clearAll}
+            onClick={onClearAll}
+            disabled={reviewLocked}
+          >
+            Clear all
+          </button>
+        )}
       </header>
 
       {/* Prediction list scrolls when it exceeds the slip's max height; the
@@ -83,7 +95,7 @@ export default function BetSlip({
         {windowIds.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyBody}>
-              Pick up or down on the chart, or add another window.
+              Tap Up or Down on the live chart, or add a window below, to build your combo.
             </p>
           </div>
         ) : (
@@ -125,10 +137,10 @@ export default function BetSlip({
 
       <div className={styles.footer}>
         <div className={styles.payoutRow}>
-          <p className={styles.multiplier}>{hasLegs ? fmtMult(multiplier) : "-"}</p>
+          <p className={styles.multiplier}>{hasLegs ? `≈${fmtMult(multiplier)}` : "—"}</p>
           <div className={styles.payout}>
             <p className={styles.payoutText}>
-              ${fmtAmt(stake)} pays {money(payout)}
+              ${fmtAmt(stake)} pays ~{money(payout)}
             </p>
             <img className={styles.gearIcon} src={assetUrl(iconGear)} alt="" />
           </div>
@@ -197,9 +209,10 @@ export default function BetSlip({
                 {reviewActionLabel || "Submitting"}
               </>
             ) : (
-              reviewActionLabel || "Place entry"
+              reviewActionLabel || "Submit entry"
             )}
           </button>
+          <p className={styles.caption}>Profit paid out as withdrawable USDC</p>
         </div>
       </div>
     </aside>

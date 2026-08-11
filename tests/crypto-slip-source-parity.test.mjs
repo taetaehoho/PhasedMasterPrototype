@@ -6,6 +6,8 @@ test("the Crypto slip review renders the shipping desktop rail and mobile shell"
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const betSlip = await readFile(new URL("../app/crypto/full/components/BetSlip.jsx", import.meta.url), "utf8");
   const parlaySheet = await readFile(new URL("../app/crypto/full/components/ParlaySheet.jsx", import.meta.url), "utf8");
+  const mobileSlipBar = await readFile(new URL("../app/crypto/full/components/MobileSlipBar.jsx", import.meta.url), "utf8");
+  const windowSummaryCss = await readFile(new URL("../app/crypto/full/components/WindowSummary.module.css", import.meta.url), "utf8");
   const sheet = await readFile(new URL("../app/crypto/full/components/Sheet.jsx", import.meta.url), "utf8");
   const start = page.indexOf("function CryptoSlipScenarioSpecimen");
   const end = page.indexOf("type CrossVerticalScenario", start);
@@ -23,4 +25,19 @@ test("the Crypto slip review renders the shipping desktop rail and mobile shell"
   assert.match(parlaySheet, /<Sheet[^>]*embedded=\{embedded\}/s);
   assert.match(sheet, /if \(!open \|\| embedded\) return;/);
   assert.match(sheet, /!embedded && <div/);
+
+  for (const expandedSlip of [betSlip, parlaySheet]) {
+    assert.match(expandedSlip, /window\{.*length === 1 \? "" : "s"\}/s);
+    assert.match(expandedSlip, />\s*Clear all\s*</s);
+    assert.match(expandedSlip, /`≈\$\{fmtMult\(multiplier\)\}`/);
+    assert.match(expandedSlip, /pays ~\{money\(payout\)\}/);
+    assert.match(expandedSlip, /reviewActionLabel \|\| "Submit entry"/);
+  }
+
+  assert.match(parlaySheet, /No predictions yet\. Pick a direction on the chart\./);
+  assert.match(betSlip, /Profit paid out as withdrawable USDC/);
+  assert.match(mobileSlipBar, /hasLegs \? "Windows" : "Add a selection"/);
+  assert.match(mobileSlipBar, /pays ~\{money\(payout\)\}/);
+  assert.match(windowSummaryCss, /@media \(max-width: 420px\)/);
+  assert.match(windowSummaryCss, /flex-direction: column/);
 });

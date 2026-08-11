@@ -110,18 +110,30 @@ export default function ParlaySheet({
     onClose();
   };
   return (
-    <Sheet open={open} onClose={onClose} ariaLabel="Slip" embedded={embedded}>
+    <Sheet open={open} onClose={onClose} ariaLabel="Your combo" embedded={embedded}>
       {reviewEntry || (phase === "done" && entry) ? (
         <EntryConfirmation entry={reviewEntry || entry} onDone={handleDone} />
       ) : (
         <>
           <div className={styles.header}>
-            <p className={styles.title}>Slip</p>
+            <p className={styles.title}>
+              {pickedWindowIds.length} window{pickedWindowIds.length === 1 ? "" : "s"}
+            </p>
+            {hasLegs && (
+              <button
+                type="button"
+                className={styles.clearAll}
+                onClick={onClearAll}
+                disabled={reviewLocked}
+              >
+                Clear all
+              </button>
+            )}
           </div>
 
           <div className={`${styles.scrollArea} ${submitting ? styles.busy : ""}`}>
             {pickedWindowIds.length === 0 ? (
-              <p className={styles.empty}>No picks yet. Pick up or down on the chart.</p>
+              <p className={styles.empty}>No predictions yet. Pick a direction on the chart.</p>
             ) : (
               <div className={styles.cards}>
                 {pickedWindowIds.map((wid) => (
@@ -161,10 +173,10 @@ export default function ParlaySheet({
 
           <div className={`${styles.footer} ${submitting ? styles.footerBusy : ""}`}>
           <div className={styles.payoutRow}>
-            <p className={styles.multiplier}>{hasLegs ? fmtMult(multiplier) : "-"}</p>
+            <p className={styles.multiplier}>{hasLegs ? `≈${fmtMult(multiplier)}` : "—"}</p>
             <div className={styles.payout}>
               <p className={styles.payoutText}>
-                ${fmtAmt(stake)} pays {money(payout)}
+                ${fmtAmt(stake)} pays ~{money(payout)}
               </p>
               <img className={styles.gearIcon} src={assetUrl(iconGear)} alt="" />
             </div>
@@ -232,7 +244,7 @@ export default function ParlaySheet({
                 {reviewActionLabel || "Submitting"}
               </>
             ) : (
-              reviewActionLabel || "Place entry"
+              reviewActionLabel || "Submit entry"
             )}
           </button>
           </div>

@@ -131,9 +131,12 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Two-of-three is invalid. Show an inline “Complete this window” message and disable submission until the user adds the third asset or removes one.
 - The prototype supports up to three timed windows in one slip. Hitting the maximum must not obscure removal.
 - Expanded totals use the leg count; the mobile launcher leads with the window count so the grouped composition is understandable at a glance.
+- Preserve the source Crypto slip vocabulary and controls: expanded headers state the selected window count and expose **Clear all** when populated; the collapsed launcher reads **Windows** or **Add a selection**; the primary action reads **Submit entry**.
+- Crypto multipliers and payouts retain their approximation marks (`≈` and `~`). The desktop rail retains the source **Profit paid out as withdrawable USDC** note.
 - Each leg is 1.5x in the source crypto prototype. The combined multiplier is `1.5 ^ total legs`.
 - Desktop windows are borderless editor groups: time label, remove icon, then BTC, ETH, and SOL Up/Down rows. Do not wrap a desktop window in a stroked or raised summary card.
-- Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window.
+- Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window. Keep the source single-row arrangement when it fits; below 421px, place the close time and range on a second line so a complete BTC + ETH + SOL window never clips horizontally.
+- Documentation and recovery states may pass supported embedded, notice, locking, action, and receipt inputs into the source Crypto components. They must not replace or rename the source header, launcher, payout, submit action, or window summary anatomy.
 - After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
 
 ## Cross-market conflicts

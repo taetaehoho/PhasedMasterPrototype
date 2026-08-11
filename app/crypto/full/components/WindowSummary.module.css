@@ -69,7 +69,7 @@
 .closes {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: var(--type-desktop-default-sm-font-size);
+  font-size: 13px;
   line-height: 18px;
   color: var(--color-text-tertiary);
   white-space: nowrap;
@@ -91,7 +91,7 @@
   border-radius: 8px;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: var(--type-desktop-default-sm-font-size);
+  font-size: 13px;
   line-height: 18px;
   white-space: nowrap;
 }
@@ -105,9 +105,29 @@
 }
 .emptyChip {
   font-family: var(--font-ui);
-  font-size: var(--type-desktop-default-sm-font-size);
+  font-size: 13px;
   line-height: 18px;
   color: var(--color-text-tertiary);
+}
+
+/* Preserve the source one-line summary whenever it fits. A complete three-asset
+   window needs a second line on narrow phones so its close time and range stay
+   visible rather than overflowing the sheet viewport. */
+@media (max-width: 420px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .chips {
+    min-width: 0;
+  }
+
+  .head {
+    justify-content: flex-end;
+  }
 }
 
 /* First-sessions education: the card auto-peeks the delete action twice so new
