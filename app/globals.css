@@ -8155,10 +8155,19 @@ h1, h2, h3, p { margin: 0; }
   .sportsProbabilityChart { min-height: 280px; padding: 20px; }
   .sportsProbabilityPlot { height: 180px; margin-top: 18px; }
 
-  /* The selected Results tab already names this mobile region. Keep the
-     desktop Final result heading, but move straight into the resolved facts on
-     the compact event flow without repeating the label. */
-  .contractSection--resolvedCulture > .marketListHead { display: none; }
+  /* The selected Mentions, Culture, or Results tab already names this mobile
+     region. Keep the desktop heading/helper block as the section's accessible
+     description, but move straight into the rows visually on compact events. */
+  .genericMarketDetail .marketEventSection[data-section="markets"] .contractSection > .marketListHead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 
   .contractRow {
     min-height: 132px;

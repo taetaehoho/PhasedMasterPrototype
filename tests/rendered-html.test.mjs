@@ -449,13 +449,24 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(detail, /className=\{isCultureMarket && isResolvedMarket \? "contractSection contractSection--resolvedCulture" : "contractSection"\}/, "resolved Culture should expose a mobile-only heading suppression hook");
   assert.match(detail, /aria-label=\{isCultureMarket && isResolvedMarket \? "Final result" : undefined\}/, "the resolved result region should retain its accessible name when the visible mobile heading is hidden");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.contractSection--resolvedCulture > \.marketListHead \{ display: none; \}/, "the redundant heading block should be hidden only in the mobile event flow");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractSection > \.marketListHead \{[\s\S]{0,260}clip: rect\(0, 0, 0, 0\);/, "generic market tabs should visually omit their redundant heading/helper block only in the mobile event flow");
   assert.match(detail, /isResolvedMarket[\s\S]*?"Result"/);
   assert.match(detail, /isResolvedMarket[\s\S]*?<EventChat/);
   assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"/);
   assert.match(rows, /"Resolved Yes" : "Resolved No"/);
   assert.match(page, /displayedMarketAcceptsTrades/);
   assert.match(requirements, /open event does not carry a redundant lifecycle chip/i);
+});
+
+test("mobile Mentions and Culture tabs do not repeat their section header block", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+
+  assert.match(detail, /label: market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Culture"/);
+  assert.match(detail, /<div className="marketEventSection" data-section="markets">[\s\S]{0,420}<div className="marketListHead">/);
+  assert.match(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractSection > \.marketListHead \{[\s\S]{0,260}position: absolute;[\s\S]{0,260}width: 1px;/);
+  assert.doesNotMatch(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\][^{]*\.marketListHead \{[^}]*display: none;/, "the heading should remain available as the section's accessible description");
 });
 
 test("Mention lifecycle removes an actionable draft slip after Scheduled", async () => {
