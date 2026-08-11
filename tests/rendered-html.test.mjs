@@ -244,6 +244,8 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__head \.detailIdentity \{[\s\S]{0,100}width: 72px;[\s\S]{0,100}height: 72px;/);
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard__copy > strong \{\s*font-size: 20px;\s*line-height: 26px;/);
   assert.match(css, /\.collectionCard \{[\s\S]{0,120}min-height: 272px;/);
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]{0,260}\.collectionGrid \.mentionCollectionCard,[\s\S]{0,100}\.collectionGrid \.collectionCard \{\s*min-height: 0;\s*height: auto;/, "one-column mobile Mention and Culture cards should hug their content");
+  assert.doesNotMatch(css, /@media \(max-width: 520px\) \{\s*\.collectionCard \{ min-height: 290px; \}/, "the old phone-only card height floor must not return");
   assert.match(css, /\.phaseActualComponent--market-card-more \{ min-height: 272px; \}/);
 });
 

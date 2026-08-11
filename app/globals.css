@@ -8480,10 +8480,17 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFooter__columns {
     grid-template-columns: 1fr;
   }
+
+  /* One-column lobby cards do not need a shared row height. Let Mention and
+     Culture cards end after their final visible outcome row. */
+  .collectionGrid .mentionCollectionCard,
+  .collectionGrid .collectionCard {
+    min-height: 0;
+    height: auto;
+  }
 }
 
 @media (max-width: 520px) {
-  .collectionCard { min-height: 290px; }
   .liveCryptoHeader__actions { align-items: flex-start; flex-direction: column; }
   .liveCryptoCard { height: 390px; }
   .cryptoLiveWindow { left: 32%; width: 34%; }
