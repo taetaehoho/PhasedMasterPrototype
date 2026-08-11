@@ -11729,6 +11729,27 @@ h1, h2, h3, p { margin: 0; }
    Keep the full prototype on one 16px edge grid and give controls a reliable
    44px touch target without inflating the visible iconography. */
 @media (max-width: 720px) {
+  /* A scheduled Mention is a compact binary choice, not a chart row. On a
+     phone the term and its two 44px targets share one line; the probability
+     is omitted because the multipliers already communicate the price. */
+  .contractRow.contractRow--mentionScheduled {
+    min-height: 68px;
+    grid-template-columns: minmax(0, 1fr) 152px;
+    align-items: center;
+    gap: 12px;
+  }
+  .contractRow--mentionScheduled .contractChance { display: none; }
+  .contractRow--mentionScheduled .contractActions {
+    width: 152px;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .contractRow--mentionScheduled .contractAction {
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+  }
+
   .popularPlayersGrid { grid-template-columns: minmax(0, 1fr); }
   html,
   body,

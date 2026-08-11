@@ -149,8 +149,13 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.doesNotMatch(mentionSelector, /"Won"|"Lost"/, "resolved Mention market rows must use factual phrase results, not entry settlement language");
   assert.match(mentionSelector, /<OutcomeSelectorButton className="contractAction" label="Yes"/);
   assert.match(mentionSelector, /<OutcomeSelectorButton className="contractAction" label="No"/);
+  assert.match(mentionSelector, /const isScheduledMention = market\.category === "Mention" && lifecycle === "scheduled"/);
+  assert.match(mentionSelector, /isScheduledMention \? " contractRow--mentionScheduled" : ""/);
   assert.match(css, /\.outcomeSelector--selected \{ background: var\(--color-text-primary\); \}/);
   assert.match(css, /\.mentionResolution--pending \{ color: var\(--color-warning-content\); \}/);
+  assert.match(css, /\.contractRow\.contractRow--mentionScheduled \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;[\s\S]*?\}/);
+  assert.match(css, /\.contractRow--mentionScheduled \.contractChance \{ display: none; \}/);
+  assert.match(css, /\.contractRow--mentionScheduled \.contractActions \{[\s\S]*?width: 152px;[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;[\s\S]*?\}/);
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
