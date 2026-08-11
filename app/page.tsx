@@ -8627,13 +8627,12 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     );
   }
   if (market.category === "Mention" && lifecycle === "closed") {
-    const phraseResult = mentionClosedPhraseResult(market, contract);
-    const result = phraseResult === "Under review" ? "Reviewing results" : phraseResult;
-    const pending = phraseResult === "Under review";
+    const result = mentionClosedPhraseResult(market, contract);
+    const pending = result === "Under review";
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className={pending ? "marketResolution marketResolution--pending" : "marketResolution"} aria-label={`${contract.label}: ${result}`}>{result}</span>
+        <span className={pending ? "mentionResolution mentionResolution--pending" : "mentionResolution"} aria-label={`${contract.label}: ${result}`}>{result}</span>
       </article>
     );
   }
@@ -8642,7 +8641,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className="contractRow contractRow--resolved contractRow--mentionResolved">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className="marketResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
+        <span className="mentionResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
       </article>
     );
   }
