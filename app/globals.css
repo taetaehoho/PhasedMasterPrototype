@@ -12537,6 +12537,56 @@ h1, h2, h3, p { margin: 0; }
   .appShell[data-event-detail="true"] .lobbyFooter { display: none; }
 }
 
+@media (max-width: 720px) {
+  /* Visible reactions use real 44px touch targets on phones. Their parent used
+     to stop at the 30px desktop chip height, so the added target area was
+     painted outside a clipped box. */
+  .eventChatRow__actions--visible,
+  .eventChatRow:hover .eventChatRow__actions,
+  .eventChatRow__actions:focus-within {
+    max-height: 44px;
+  }
+
+  /* Mentions and Culture make Chat a full mobile tab. Keep that tab to the
+     remaining viewport, let only its feed scroll, and reserve the last row for
+     the composer. This is more reliable than floating the composer relative to
+     the document, especially in a browser with dynamic mobile chrome. */
+  .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] {
+    height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height));
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .genericMarketDetail[data-event-section="chat"] .eventChat {
+    min-height: 0;
+    flex: 1;
+    padding-bottom: 0;
+  }
+  .genericMarketDetail[data-event-section="chat"] .eventChat__panel {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+    overflow: hidden;
+  }
+  .genericMarketDetail[data-event-section="chat"] .eventChat__feed {
+    min-height: 0;
+    max-height: none;
+    flex: 1;
+    padding-bottom: 8px;
+    overflow-y: auto;
+  }
+  .genericMarketDetail[data-event-section="chat"] .eventChat__composerWrap {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    padding: 0 0 max(12px, env(safe-area-inset-bottom));
+    background: transparent;
+  }
+  .genericMarketDetail[data-event-section="chat"] .eventChat__composer {
+    margin: 12px 0 0;
+  }
+}
+
 @media (max-width: 520px) {
   /* The 44px stats target centres its label below the schedule. Pull the
      transparent control up another 4px so those two pieces read as one compact
