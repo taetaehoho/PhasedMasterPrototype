@@ -3294,6 +3294,17 @@ test("all mobile slip families share the compact top inset", async () => {
   assert.match(handoff, /compact 20px top rhythm/);
 });
 
+test("crypto window summaries wrap from their card lane rather than the browser viewport", async () => {
+  const sheet = await readFile(new URL("../app/crypto/full/components/ParlaySheet.module.css", import.meta.url), "utf8");
+  const summary = await readFile(new URL("../app/crypto/full/components/WindowSummary.module.css", import.meta.url), "utf8");
+  const handoff = await readFile(new URL("../docs/handoff/slip-scenarios.md", import.meta.url), "utf8");
+
+  assert.match(sheet, /\.cards \{[^}]*container-type: inline-size;/s);
+  assert.match(summary, /@container \(max-width: 380px\) \{[\s\S]*?\.card \{[\s\S]*?flex-direction: column;/);
+  assert.match(summary, /@container \(max-width: 380px\)[\s\S]*?\.head \{[\s\S]*?justify-content: flex-end;/);
+  assert.match(handoff, /rule follows the component container, not the outer browser viewport/i);
+});
+
 test("Mentions expose repricing in both expanded and collapsed slip states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const ticket = sliceBetween(page, "function MarketSlip", "function propCategoryFor");
