@@ -8655,8 +8655,9 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     );
   }
   const locked = lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved";
+  const isScheduledMention = market.category === "Mention" && lifecycle === "scheduled";
   return (
-    <article className={`contractRow contractRow--${lifecycle}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
+    <article className={`contractRow contractRow--${lifecycle}${isScheduledMention ? " contractRow--mentionScheduled" : ""}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
       <span className="contractCopy"><strong>{contract.label}</strong></span>
       <strong className="contractChance">{contract.chance}%</strong>
       <div className="contractActions">
