@@ -3653,6 +3653,32 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* A one-event collection is a feature card, not a partially empty grid row.
+   Let its content establish the height and give the event identity and title
+   enough presence to match the wider surface. */
+.collectionGrid--oneMarket .mentionCollectionCard,
+.collectionGrid--oneMarket .collectionCard {
+  min-height: 0;
+  height: auto;
+}
+
+.collectionGrid--oneMarket .mentionCollectionCard__options { margin-top: 24px; }
+.collectionGrid--oneMarket.collectionGrid--culture .collectionCard--undated .collectionCard__copy { padding-bottom: 0; }
+
+@media (min-width: 601px) {
+  .collectionGrid--oneMarket .mentionCollectionCard__top .detailIdentity,
+  .collectionGrid--oneMarket .collectionCard__head .detailIdentity {
+    width: 72px;
+    height: 72px;
+  }
+
+  .collectionGrid--oneMarket .mentionCollectionCard__copy > strong,
+  .collectionGrid--oneMarket .collectionCard__copy > strong {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}
+
 .mentionCollectionCard {
   position: relative;
   min-width: 0;
@@ -6606,6 +6632,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--settings-dialog { width: 100%; max-width: 440px; }
 .phaseActualComponent--settings-dialog > .settingsDialog { width: 100%; }
 .phaseActualComponent--market-card { width: 100%; max-width: 403px; }
+.phaseActualComponent--single-market-card { width: 100%; }
 .phaseActualComponent--market-card-mentions { min-height: 292px; }
 .phaseActualComponent--market-card-more { min-height: 272px; }
 .phaseActualComponent--market-card > .mentionCollectionCard,
