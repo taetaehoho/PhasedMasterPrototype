@@ -1014,6 +1014,17 @@ test("desktop demo controls widen without allowing control rows to escape", asyn
   assert.match(css, /\.sportsDemoControls__row > div \{ width: 100%; min-width: 0;[^}]*flex-wrap: wrap;/);
 });
 
+test("documentation dropdown carets keep a comfortable right inset", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rule = sliceBetween(css, "/* Documentation selects use one inset caret", ".walletFundingSpecimen__controls label > small");
+
+  assert.match(rule, /\.portfolioAuditSelect select,[\s\S]*\.entriesScenarioControl select,[\s\S]*\.walletFundingSpecimen__controls select/);
+  assert.match(rule, /appearance: none/);
+  assert.match(rule, /padding-right: 48px/);
+  assert.match(rule, /background-position: right 20px center/);
+  assert.match(rule, /longshot-icon-CaretDown\.svg/);
+});
+
 test("server-renders the Longshot prototype", async () => {
   const response = await render();
   assert.equal(response.status, 200);

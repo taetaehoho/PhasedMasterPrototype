@@ -5935,7 +5935,7 @@ h1, h2, h3, p { margin: 0; }
 .walletFundingSpecimen__controls select {
   width: 100%;
   min-height: 46px;
-  padding: 0 42px 0 12px;
+  padding: 0 48px 0 12px;
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-12);
   background: var(--color-surface-raised);
@@ -5943,6 +5943,19 @@ h1, h2, h3, p { margin: 0; }
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+}
+/* Documentation selects use one inset caret instead of the browser-native edge position. */
+.portfolioAuditSelect select,
+.entriesScenarioControl select,
+.walletFundingSpecimen__controls select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  background-color: var(--color-surface-raised);
+  background-image: url("/assets/icons/longshot-icon-CaretDown.svg");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  background-size: 12px auto;
 }
 .walletFundingSpecimen__controls label > small,
 .walletFundingSpecimen__controls aside p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
