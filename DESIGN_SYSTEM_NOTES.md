@@ -126,9 +126,9 @@ Resolve from: Design System / Color — then drop the fallback and fix the other
 
 Live outcome rows (2026-08-07):
 
-- A live Mention row drops the Yes/No pair entirely rather than disabling it. A greyed selector still presents itself as an offer, and once the call is running there is nothing to select — the live question is which terms have landed. The row becomes term → sparkline → percentage → a `Mentioned` chip once the term lands. Terms not yet said carry nothing: absence already reads as not-yet, and a column of that label buries the ones that did land.
+- A live Mention row drops the Yes/No pair entirely rather than disabling it. A greyed selector still presents itself as an offer, and once the call is running there is nothing to select — the live question is which terms have landed. An unresolved row reads term → sparkline → percentage. Once the term lands at 100%, the sparkline leaves and a `Mentioned` chip becomes the factual evidence beside the term. Terms not yet said carry nothing: absence already reads as not-yet, and a column of that label buries the ones that did land.
 - `Mentioned` uses the neutral settled-outcome treatment (`surface/strong` + `text/primary`), not green. Only the copy carries the result, per the entry-outcome rule.
-- The sparkline is inline SVG, which the icon rules permit because it is a chart, not an icon. It follows `MatchupOddsSparkline`'s shape and shares `buildOddsHistory` with the detail chart, so a term's line is the same data the chart showed before the call started. A said term's line resolves to 100% — it is settled, not still drifting.
+- The sparkline is inline SVG, which the icon rules permit because it is a chart, not an icon. It follows `MatchupOddsSparkline`'s shape and shares `buildOddsHistory` with the detail chart, so an unresolved term's line is the same data the chart showed before the call started. A said term is settled, so its row removes the chart instead of spending space depicting certainty.
 - Which terms land is deterministic, seeded by market id, and capped at 60% of the terms. Marking every term eventually would make the state meaningless.
 - On mobile the sparkline is hidden and the row drops to 64px. The generic mobile contract row reserves 132px for the Yes/No pair on its own line; this row has no selector and takes none of it.
 

@@ -108,7 +108,7 @@ type SportsDemoEntryState = "none" | "placed" | "multiple";
 type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
-type PhaseFiveMentionState = "none" | "one" | "overflow";
+type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
 type MoreDemoMarketState = "scheduled" | "resolved";
 type XLinkState = "unlinked" | "linked";
@@ -140,10 +140,8 @@ const SLIP_SPECIMEN_STATES: Array<{ id: SlipSpecimenState; label: string }> = [
 const PHASE_FIVE_MENTION_STATES: Array<{ id: PhaseFiveMentionState; label: string; count: number; summary: string }> = [
   { id: "none", label: "0", count: 0, summary: "No Mention markets are available yet." },
   { id: "one", label: "1", count: 1, summary: "One Mention market is available." },
-  // 2+ renders three, so the demo shows the many-markets layout rather than the
-  // exact boundary. Two and three never rendered differently — the count is a
-  // slice limit — so the extra stop was a step with nothing behind it.
-  { id: "overflow", label: "2+", count: 3, summary: "Three Mention markets are available." },
+  { id: "two", label: "2", count: 2, summary: "Two Mention markets are available." },
+  { id: "overflow", label: "3+", count: 3, summary: "Three or more Mention markets are available." },
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -812,13 +810,13 @@ function demoMentionEntries(market: DetailMarket, state: SportsDemoEntryState): 
       mentionPhraseResults: Object.fromEntries(selectedContracts.map((contract, index) => [
         contract.id,
         market.lifecycle === "closed"
-          ? mentionSettledSide(contract) === "yes" ? "Mentioned" : "Under review"
+          ? mentionClosedPhraseResult(market, contract)
           : index === selectedContracts.length - 1 ? "Under review" : mentionPhraseFact(contract),
       ])),
     };
   };
   if (state === "placed") return [entry("single", [first], 25)];
-  const unresolved = market.contracts.find((contract) => mentionSettledSide(contract) === "no") ?? third;
+  const unresolved = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Under review") ?? third;
   return [entry("single", [first], 25), entry("combo", [second, unresolved], 10)];
 }
 
@@ -8464,10 +8462,26 @@ function MentionLiveAudio() {
 }
 
 const MENTION_SAID_TICK_MS = 5200;
+const MENTION_PROBABILITY_TICK_MS = 1800;
+
+/** One call-wide clock keeps every unresolved percentage and its sparkline on
+    the same beat. The history is deterministic so review captures remain
+    repeatable even though the live state visibly advances. */
+function useMentionLiveProbabilityTick(active: boolean) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    setTick(0);
+    if (!active) return undefined;
+    const timer = window.setInterval(() => setTick((current) => current + 1), MENTION_PROBABILITY_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return tick;
+}
 
 /** Which terms have been said so far. The call opens in progress with its two
     clearest confirmed mentions already visible, then reveals the rest. Closed
-    retains every fact confirmed live instead of resetting the list to pending. */
+    retains every confirmed fact while leaving the explicitly uncertified term
+    out of the set. */
 function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: boolean) {
   const order = useMemo(() => {
     return market.contracts
@@ -8475,6 +8489,9 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
       .sort((a, b) => b.chance - a.chance)
       .map((contract) => contract.id);
   }, [market]);
+  const closedOrder = useMemo(() => market.contracts
+    .filter((contract) => mentionClosedPhraseResult(market, contract) === "Mentioned")
+    .map((contract) => contract.id), [market]);
   const [count, setCount] = useState(() => Math.min(2, order.length));
   useEffect(() => setCount(Math.min(2, order.length)), [market.id, order.length]);
   useEffect(() => {
@@ -8482,13 +8499,28 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
     const timer = window.setInterval(() => setCount((current) => Math.min(order.length, current + 1)), MENTION_SAID_TICK_MS);
     return () => window.clearInterval(timer);
   }, [active, order.length]);
-  return useMemo(() => new Set(completed ? order : active ? order.slice(0, count) : []), [active, completed, order, count]);
+  return useMemo(() => new Set(completed ? closedOrder : active ? order.slice(0, count) : []), [active, completed, order, closedOrder, count]);
+}
+
+function buildMentionLiveProbabilityHistory(marketId: string, contract: BinaryContract, tick: number) {
+  const base = buildOddsHistory(`${marketId}-${contract.id}`, contract.chance);
+  const visibleLivePoints = Math.min(Math.max(0, tick), base.length);
+  if (visibleLivePoints === 0) return base;
+  const seed = `${marketId}-${contract.id}`.split("").reduce((total, character) => total + character.charCodeAt(0), 0) || 1;
+  const firstStep = tick - visibleLivePoints + 1;
+  const livePoints = Array.from({ length: visibleLivePoints }, (_, index) => {
+    const step = firstStep + index;
+    const primaryMove = Math.sin((seed + step) * 0.73) * 4;
+    const secondaryMove = Math.sin(seed * 0.37 + step * 0.29) * 2;
+    return Math.max(2, Math.min(98, Math.round(contract.chance + primaryMove + secondaryMove)));
+  });
+  return [...base.slice(visibleLivePoints), ...livePoints];
 }
 
 /** Per-term probability history for a live call. Inline SVG because this is a
-    chart, not an icon — same shape as MatchupOddsSparkline, same generator as
-    the detail chart, so a term's line matches the chart it replaced. */
-function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marketId: string; contract: BinaryContract; said: boolean; delayMs?: number }) {
+    chart, not an icon. The parent supplies the same advancing history used by
+    the percentage, so the two signals cannot drift apart. */
+function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; delayMs?: number }) {
   // The viewBox tracks the rendered width so user units are pixels. A fixed
   // viewBox stretched by preserveAspectRatio="none" scales the dash pattern
   // too, which turns the draw-in animation into a dotted line.
@@ -8512,12 +8544,6 @@ function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marke
   }, []);
   const H = 28;
   const PAD = 3;
-  const history = useMemo(() => {
-    const base = buildOddsHistory(`${marketId}-${contract.id}`, contract.chance);
-    // A said term is settled: the line resolves to certainty rather than
-    // drifting around a probability that no longer has anything to predict.
-    return said ? [...base, 100, 100] : base;
-  }, [marketId, contract.id, contract.chance, said]);
   const low = Math.min(...history);
   const high = Math.max(...history);
   const span = Math.max(1, high - low);
@@ -8535,20 +8561,25 @@ function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marke
     line.style.setProperty("--spark-length", `${length}`);
   }, [points]);
   return (
-    // The line draws itself in, staggered down the list, and redraws when the
-    // term lands so you watch it resolve to certainty. `key` on said forces the
-    // replay. One-shot, not a loop — it says "this just changed", then stops.
+    // The unresolved line draws itself in, staggered down the list. Once the
+    // term lands, the row removes the chart because certainty has no remaining
+    // probability history to explain.
     <span className="mentionTermSparkline" ref={wrapRef} style={{ "--spark-delay": `${delayMs}ms` } as CSSProperties}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
-        <polyline ref={lineRef} key={String(said)} points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline ref={lineRef} points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </span>
   );
 }
 
-function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number }) {
+function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0, liveProbabilityTick = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number; liveProbabilityTick?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
+  const liveProbabilityHistory = useMemo(
+    () => buildMentionLiveProbabilityHistory(market.id, contract, liveProbabilityTick),
+    [market.id, contract, liveProbabilityTick],
+  );
+  const liveChance = liveProbabilityHistory.at(-1) ?? contract.chance;
   // Once the call is running there is nothing to select, so the row stops
   // offering it: the live question is which terms have landed, not what you
   // would pay for them.
@@ -8559,20 +8590,22 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             own: it is a fact about that word, and nothing when it has not
             happened yet. */}
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
-        <MentionTermSparkline marketId={market.id} contract={contract} said={said} delayMs={rowIndex * 70} />
+        {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
             miss. */}
-        <strong className="contractChance contractChance--ticker" key={said ? "said" : "live"}>{said ? 100 : contract.chance}%</strong>
+        <strong className="contractChance contractChance--ticker" key={said ? "said" : `live-${liveChance}`}>{said ? 100 : liveChance}%</strong>
       </article>
     );
   }
   if (market.category === "Mention" && lifecycle === "closed") {
-    const result = said ? "Mentioned" : "Reviewing results";
+    const phraseResult = mentionClosedPhraseResult(market, contract);
+    const result = phraseResult === "Under review" ? "Reviewing results" : phraseResult;
+    const pending = phraseResult === "Under review";
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className={said ? "marketResolution" : "marketResolution marketResolution--pending"} aria-label={`${contract.label}: ${result}`}>{result}</span>
+        <span className={pending ? "marketResolution marketResolution--pending" : "marketResolution"} aria-label={`${contract.label}: ${result}`}>{result}</span>
       </article>
     );
   }
@@ -8660,10 +8693,12 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
   const isResolvedMention = market.category === "Mention" && market.lifecycle === "resolved";
+  const canShowEntries = authState === "logged-in";
   const showMarketChat = market.category !== "Mention";
-  const showMarketActivity = market.category !== "Mention" && entries.length > 0;
+  const showMarketActivity = market.category !== "Mention" && canShowEntries && entries.length > 0;
+  const showEntryActivity = canShowEntries && entries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
-    ? "Mentions confirmed during the call remain visible while the remaining results are verified."
+    ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
       ? "Confirmed against the official call record."
       : isResolvedMarket
@@ -8674,6 +8709,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           ? "Choose one or more."
           : null;
   const saidTerms = useMentionSaidTerms(market, isLiveMention, isClosedMention);
+  const liveProbabilityTick = useMentionLiveProbabilityTick(isLiveMention);
   const [hoveredContractId, setHoveredContractId] = useState<string | null>(null);
   return (
     <div className="detailLayout">
@@ -8693,7 +8729,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
           <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
           <div className="contractRows">
-            {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} />)}
+            {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} liveProbabilityTick={liveProbabilityTick} />)}
           </div>
         </section>
 
@@ -8704,14 +8740,14 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>}
         {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
       </div>
-      <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showMentionActivity || showMarketActivity ? "Entries and chat" : isResolvedMarket ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
+      <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
           ? <MentionEventRail market={market} entries={entries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" />
           : isResolvedMarket
             ? <MarketEventRail market={market} entries={entries} authState={authState} onAuth={onAuth} />
           : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
-              {entries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={entries} /> : <MarketEntriesPanel market={market} entries={entries} />)}
+              {canShowEntries && entries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={entries} /> : <MarketEntriesPanel market={market} entries={entries} />)}
               {showMarketChat && <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}
             </>}
       </aside>
@@ -8720,7 +8756,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 }
 
 function MarketEventRail({ market, entries, authState, onAuth }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void }) {
-  return <>{entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}<div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div></>;
+  return <>{authState === "logged-in" && entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}<div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div></>;
 }
 
 function MarketEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {
@@ -8762,7 +8798,7 @@ type MentionEventRailPresentation = "rail" | "mobile-flow";
 
 function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, presentation = "rail" }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation }) {
   const mobileFlow = presentation === "mobile-flow";
-  return <>{entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
+  return <>{authState === "logged-in" && entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
 }
 
 function MentionEntriesPanel({ market, entries, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string> }) {
@@ -8801,6 +8837,18 @@ function mentionSettledSide(contract: BinaryContract): TradeSide {
 
 function mentionPhraseFact(contract: BinaryContract): MentionPhraseResult {
   return mentionSettledSide(contract) === "yes" ? "Mentioned" : "Not mentioned";
+}
+
+/** The ended-call fixture intentionally shows all three useful certification
+    states at once: one confirmed negative result, confirmed positive results,
+    and one phrase still under review. This keeps Closed distinct from the fully
+    Resolved lifecycle without hiding a factual Not mentioned example. */
+function mentionClosedPhraseResult(market: DetailMarket, contract: BinaryContract): MentionPhraseResult {
+  const firstConfirmedNegative = market.contracts.find((item) => mentionSettledSide(item) === "no");
+  const phraseUnderReview = [...market.contracts].reverse().find((item) => mentionSettledSide(item) === "yes");
+  if (contract.id === firstConfirmedNegative?.id) return "Not mentioned";
+  if (contract.id === phraseUnderReview?.id || mentionSettledSide(contract) === "no") return "Under review";
+  return "Mentioned";
 }
 
 function pendingMentionPhraseResult(entry: MarketEntry, contract: BinaryContract): MentionPhraseResult {
@@ -9923,10 +9971,12 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     ];
   }
   if (market.lifecycle === "closed") {
+    const confirmedNegative = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Not mentioned")?.label ?? "One phrase";
+    const phraseUnderReview = market.contracts.find((contract) => mentionClosedPhraseResult(market, contract) === "Under review")?.label ?? "A remaining phrase";
     return [
-      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Live-confirmed mentions remain visible.` },
-      { handle: "linewatcher", when: "now", body: "The remaining phrases are being checked against the official call record." },
-      { handle: "bobcombos", when: "now", body: "A few phrases are still under review." },
+      { handle: "earningswire", when: "now", body: `${market.identity?.symbol ?? "The"} call has ended. Confirmed results remain visible.` },
+      { handle: "linewatcher", when: "now", body: `${confirmedNegative} was not mentioned by the end of the call.` },
+      { handle: "bobcombos", when: "now", body: `${phraseUnderReview} is still being checked against the official call record.` },
       { handle: "combopapi", when: "now", body: "Undecided entries remain active until their remaining results are confirmed." },
     ];
   }
@@ -10013,7 +10063,16 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
           })}
         </div>
         {isLoggedOut ? (
-          <button type="button" className="eventChat__gate" onClick={onAuth}>Sign up to join the chat</button>
+          <div className="eventChat__composerWrap">
+            <button type="button" className="eventChat__composer eventChat__composer--loggedOut" onClick={onAuth} aria-label="Log in to say something">
+              <span className="eventChat__loginPrompt"><LibraryIcon name="LockSimple" /><span>Log in to say something</span></span>
+              <span className="eventChat__tools eventChat__tools--loggedOut" aria-hidden="true">
+                <span><LibraryIcon name="Gif" /></span>
+                <span><LibraryIcon name="Smiley" /></span>
+                <span className="eventChat__send"><LibraryIcon name="PaperPlaneRight" /></span>
+              </span>
+            </button>
+          </div>
         ) : (
           <div className="eventChat__composerWrap">
             {replyTo && <div className="eventChat__replyPreview"><span>Replying to <strong>@{replyTo}</strong></span><button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply"><LibraryIcon name="X" /></button></div>}

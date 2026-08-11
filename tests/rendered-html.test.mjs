@@ -131,8 +131,9 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(sharedSelector, /LibraryIcon name="LockSimple"/);
   assert.match(propSelector, /<OutcomeSelectorButton/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "closed"/);
-  assert.match(mentionSelector, /const result = said \? "Mentioned" : "Reviewing results"/);
-  assert.match(mentionSelector, /className=\{said \? "marketResolution" : "marketResolution marketResolution--pending"\}/);
+  assert.match(mentionSelector, /const phraseResult = mentionClosedPhraseResult\(market, contract\)/);
+  assert.match(mentionSelector, /phraseResult === "Under review" \? "Reviewing results" : phraseResult/);
+  assert.match(mentionSelector, /className=\{pending \? "marketResolution marketResolution--pending" : "marketResolution"\}/);
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
   assert.match(mentionSelector, /const factualResult = mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/);
   assert.match(mentionSelector, /aria-label=\{`\$\{contract\.label\}: \$\{factualResult\}`\}/);
@@ -255,9 +256,9 @@ test("Culture submissions persist as More entries with generic official-result s
   assert.match(submit, /category: detailMarket\.category/);
   assert.match(submit, /setMarketEntries\(\(entries\) => \[\.\.\.entries, submittedMarketEntry\]\)/);
   assert.match(detailState, /marketEntries\.filter\(\(entry\) => entry\.marketId === detailMarket\.id && entry\.category === detailMarket\.category\)/);
-  assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && entries\.length > 0/);
+  assert.match(detail, /const showMarketActivity = market\.category !== "Mention" && canShowEntries && entries\.length > 0/);
   assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{entries\}/);
-  assert.match(detail, /<MarketSlip[\s\S]*?entries\.length > 0 && <MarketEntriesPanel market=\{market\} entries=\{entries\}/);
+  assert.match(detail, /<MarketSlip[\s\S]*?canShowEntries && entries\.length > 0 &&[\s\S]*?<MarketEntriesPanel market=\{market\} entries=\{entries\}/);
   assert.match(genericCard, /marketSettledSide\(contract\)/);
   assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : "Active"/);
   assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
@@ -282,8 +283,8 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
 
   assert.match(detail, /const showMarketChat = market\.category !== "Mention"/);
   assert.match(detail, /detailTradeRail--market-chat/);
-  assert.match(detail, /<MarketSlip[\s\S]*?entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
-  assert.match(detail, /aria-label=\{showMentionActivity \|\| showMarketActivity \? "Entries and chat" : isResolvedMarket \? "Chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
+  assert.match(detail, /<MarketSlip[\s\S]*?canShowEntries && entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
+  assert.match(detail, /aria-label=\{showEntryActivity \? "Entries and chat" : isResolvedMarket \|\| showMentionActivity \? "Chat" : showMarketChat \? "Slip and chat" : "Slip"\}/);
   assert.match(detail, /<EventChat[\s\S]*?seedMessages=\{marketChatMessagesFor\(market\)\}/);
   assert.match(messages, /lead\.chance/);
   assert.match(messages, /market\.context/);
@@ -294,6 +295,40 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(css, /\.detailTradeRail \{ max-height: none; display: none; overflow: visible; \}/, "mobile must keep the rail out of the nested desktop scroll treatment");
   assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}/);
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
+});
+
+test("desktop event chat keeps its composer visible below a scrolling feed", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.eventChat__panel \{[\s\S]*?height: var\(--sports-support-panel-height, 380px\);[\s\S]*?display: flex;[\s\S]*?flex-direction: column;/, "every desktop chat panel needs a finite height for its feed to scroll");
+  assert.match(css, /\.eventChat__feed \{[^}]*flex: 1;[^}]*overflow-y: auto;/, "messages should scroll independently of the composer");
+  assert.match(css, /\.eventChat__composerWrap \{ position: sticky; bottom: 0; z-index: 2; flex: none; background: var\(--color-surface-base\); \}/, "the composer should stay pinned to the panel bottom");
+  assert.match(requirements, /On desktop, the composer stays pinned to the bottom of its finite chat panel while the feed scrolls independently/);
+});
+
+test("logged-out event chat uses the restricted composer from Contests", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const chat = sliceBetween(page, "function EventChat", "type LiveLegProgress");
+
+  assert.match(chat, /isLoggedOut \? \([\s\S]*?eventChat__composer eventChat__composer--loggedOut/);
+  assert.match(chat, /aria-label="Log in to say something"/);
+  assert.match(chat, /<LibraryIcon name="LockSimple" \/><span>Log in to say something<\/span>/);
+  assert.match(chat, /eventChat__tools eventChat__tools--loggedOut[\s\S]*?name="Gif"[\s\S]*?name="Smiley"[\s\S]*?name="PaperPlaneRight"/);
+  assert.match(chat, /eventChat__composer--loggedOut" onClick=\{onAuth\}/, "the restricted composer should open authentication");
+  assert.match(chat, /placeholder="Say something…"/, "the logged-in composer should remain unchanged");
+  assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 4px 0 16px;/);
+  assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
+});
+
+test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.matchupBreadcrumb \{[^}]*margin: 0 0 20px;/, "responsive event pages should retain their existing compact gap");
+  assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupBreadcrumb \{ margin-bottom: 24px; \}\s*\}/, "every shared desktop event breadcrumb should use 24px below it");
+  assert.match(sharedComponents, /Desktop detail breadcrumbs use 24px below the breadcrumb before event content/);
 });
 
 test("Phase 4 Novel and Culture markets expose a complete resolved event state", async () => {
@@ -338,6 +373,19 @@ test("Mention lifecycle removes an actionable draft slip after Scheduled", async
   assert.match(detail, /market\.lifecycle === "live" \|\| market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved"/);
   assert.match(detail, /showMentionActivity\s*\?\s*<MentionEventRail/);
   assert.match(requirements, /The actionable slip is Scheduled-only/);
+});
+
+test("logged-out event side panels omit private entries", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
+  const mentionRail = sliceTopLevelFunction(page, "MentionEventRail");
+  const marketRail = sliceTopLevelFunction(page, "MarketEventRail");
+
+  assert.match(detail, /const canShowEntries = authState === "logged-in";/);
+  assert.match(detail, /canShowEntries && entries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel/);
+  assert.match(detail, /aria-label=\{showEntryActivity \? "Entries and chat" : isResolvedMarket \|\| showMentionActivity \? "Chat"/);
+  assert.match(mentionRail, /authState === "logged-in" && entries\.length > 0 && <MentionEntriesPanel/);
+  assert.match(marketRail, /authState === "logged-in" && entries\.length > 0 && <MarketEntriesPanel/);
 });
 
 test("scheduled Mention event pages keep call-specific chat alongside the actionable slip", async () => {
@@ -530,6 +578,12 @@ test("mobile submitting slips remain expanded", async () => {
   assert.match(specimen, /\{mobileSheetExpanded \? \(/);
   assert.match(specimen, /specimenState !== "submitting" && <button type="button" className="sheetScrim"/);
   assert.match(specimen, /forceSubmitting=\{specimenState === "submitting"\}/);
+});
+
+test("submitted slip check stays circular in height-constrained panels", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.slipSuccess__check \{[\s\S]*?width: 64px;[\s\S]*?height: 64px;[\s\S]*?flex: 0 0 64px;[\s\S]*?aspect-ratio: 1;/);
 });
 
 test("mobile pregame scoreboard uses the compact Stats label and spacing", async () => {
@@ -912,13 +966,21 @@ test("single-series odds charts expose the shared pointer, touch, and keyboard i
   assert.match(requirements, /Sports, single-series, and multi-series probability charts share one entrance and inspection treatment/);
 });
 
-test("live Mention probability sparklines use a contained desktop column", async () => {
+test("live Mention probability sparklines use a contained desktop column and advance with their percentage", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
+  const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
+  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) 64px; \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
+  assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 1800;/);
+  assert.match(page, /window\.setInterval\(\(\) => setTick\(\(current\) => current \+ 1\), MENTION_PROBABILITY_TICK_MS\)/);
+  assert.match(rows, /buildMentionLiveProbabilityHistory\(market\.id, contract, liveProbabilityTick\)/, "the row must derive one live history for both signals");
+  assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed 100% Mention must remove its probability sparkline");
+  assert.match(rows, /\{said \? 100 : liveChance\}%/, "the displayed probability must use the sparkline's latest point");
+  assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });
 
@@ -1522,12 +1584,14 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
   assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
   assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use embedded audio while closed and resolved calls omit the probability chart");
-  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}said \? "Mentioned" : "Reviewing results"/, "closed Mention rows must retain live-confirmed facts and review only unresolved phrases");
+  assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}mentionClosedPhraseResult\(market, contract\)/, "closed Mention rows must retain confirmed positive and negative facts while reviewing only unresolved phrases");
   assert.match(page, /useMentionSaidTerms\(market, isLiveMention, isClosedMention\)/, "closed calls must retain the facts confirmed during live play");
   assert.match(confirmedTerms, /filter\(\(contract\) => mentionSettledSide\(contract\) === "yes"\)/, "only phrases actually heard live should be confirmed before final review");
-  assert.match(confirmedTerms, /completed \? order : active \? order\.slice\(0, count\) : \[\]/, "closing the call must preserve every live-confirmed phrase instead of resetting them");
+  assert.match(confirmedTerms, /mentionClosedPhraseResult\(market, contract\) === "Mentioned"/, "the ended-call confirmed set must leave its explicitly uncertified phrase under review");
+  assert.match(confirmedTerms, /completed \? closedOrder : active \? order\.slice\(0, count\) : \[\]/, "closing the call must preserve confirmed phrases instead of resetting them");
   assert.match(detail, /confirmedMentionIds=\{saidTerms\}/, "the same confirmed facts must drive the entry rail");
   assert.match(page, /Undecided entries remain active until their remaining results are confirmed\./, "closed chat must acknowledge entries that have already settled from live facts");
+  assert.match(page, /was not mentioned by the end of the call\./, "closed chat must include a confirmed negative example");
   assert.match(page, /demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "closed in-context entries must receive the displayed lifecycle and its retained phrase facts");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
   assert.match(page, /function mentionPhraseFact\(contract: BinaryContract\): MentionPhraseResult \{[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/, "entry legs must report the phrase result separately from the entry win/loss");
@@ -1563,8 +1627,7 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
 
-  for (const state of ["none", "one", "overflow"]) assert.match(page, new RegExp(`id: "${state}"`));
-  assert.doesNotMatch(page, /id: "two"/);
+  for (const state of ["none", "one", "two", "overflow"]) assert.match(page, new RegExp(`id: "${state}"`));
   assert.match(allMarkets, /DETAIL_MARKETS\.filter\(\(market\) => market\.category === "Mention" && marketAvailable\(market, demoPhase\)\)/);
   assert.doesNotMatch(allMarkets, /MIXED_MARKETS\.filter\(\(market\) => market\.category === "Mention"\)/);
   assert.match(allMarkets, /const railMentionMarkets = availableMentionMarkets\.slice\(0, 2\);/);
@@ -3336,8 +3399,8 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   assert.match(fixture, /index < selectedContracts\.length - 1 \? result : liveSide/);
   assert.match(fixture, /const selectedContracts = contracts\.slice\(0, Math\.min\(legCount, contracts\.length\)\)/);
   assert.match(fixture, /const liveSide: TradeSide = \(index \+ offset\) % 2 === 0/);
-  assert.match(inContextFixture, /market\.lifecycle === "closed"[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Under review"/);
-  assert.match(inContextFixture, /const unresolved = market\.contracts\.find\(\(contract\) => mentionSettledSide\(contract\) === "no"\)/);
+  assert.match(inContextFixture, /market\.lifecycle === "closed"[\s\S]{0,120}mentionClosedPhraseResult\(market, contract\)/);
+  assert.match(inContextFixture, /const unresolved = market\.contracts\.find\(\(contract\) => mentionClosedPhraseResult\(market, contract\) === "Under review"\)/);
   assert.doesNotMatch(coverage, /Pending\/Under review/);
   assert.match(coverage, /results: "Upcoming · Live · Pending · Won · Lost"/);
   assert.doesNotMatch(card, /state === "pending" \? "Under review"/);
@@ -3701,7 +3764,7 @@ test("mobile Mention activity leads related content and keeps visible section he
   assert.match(detail, /\{isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail[^>]*presentation="mobile-flow"/);
   assert.equal((detail.match(/className="mentionEventActivityMobile"/g) ?? []).length, 1, "the old trailing mobile activity copy must be removed");
   assert.match(rail, /presentation[^\n]*"mobile-flow"/);
-  assert.match(rail, /entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
+  assert.match(rail, /authState === "logged-in" && entries\.length > 0 && <MentionEntriesPanel market=\{market\} entries=\{entries\} confirmedMentionIds=\{confirmedMentionIds\} \/>/);
   assert.match(rail, /hideHeading=\{!mobileFlow\}/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventChatPre \{ display: none; \}/);
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.mentionEventActivityMobile \{ display: flex;/);

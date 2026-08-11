@@ -1927,6 +1927,8 @@ h1, h2, h3, p { margin: 0; }
 .slipSuccess__check {
   width: 64px;
   height: 64px;
+  flex: 0 0 64px;
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3916,8 +3918,8 @@ h1, h2, h3, p { margin: 0; }
 .backButton:hover .backButton__arrow,
 .backButton:focus-visible .backButton__arrow { transform: translateX(-3px); }
 /* The event page opens on a back link, not a section heading, so it needs less
-   run-up than a lobby: the page's 24px top padding plus a 36px breadcrumb plus
-   its 20px margin put 80px between the nav and the scoreboard. */
+   run-up than a lobby. Desktop uses the shared 24px content rhythm beneath the
+   breadcrumb; responsive layouts retain the tighter existing gap. */
 .matchupDetailPage { display: block; margin-top: -8px; }
 /* The event slip sizes to its picks. The 500px floor gives the lobby drawer a
    presence while it fills, but beside a matchup it left a tall empty gap under
@@ -3927,6 +3929,9 @@ h1, h2, h3, p { margin: 0; }
 /* No top margin: the page container already clears the fixed nav with 24px of
    breath, and stacking another 24px here doubled the gap under the nav. */
 .matchupBreadcrumb { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
+@media (min-width: 901px) {
+  .matchupBreadcrumb { margin-bottom: 24px; }
+}
 .matchupBreadcrumb .backButton { min-height: 36px; align-self: center; display: inline-flex; align-items: center; gap: 4px; }
 .matchupBreadcrumb .matchupShare { align-self: center; display: flex; align-items: center; }
 
@@ -4200,7 +4205,10 @@ h1, h2, h3, p { margin: 0; }
 .eventChat > .marketListHead,
 .sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
-  height: var(--sports-support-panel-height);
+  /* Some rails do not name their own height token. The shared fallback keeps
+     their message list scrollable instead of letting it push the composer
+     below the visible event rail. */
+  height: var(--sports-support-panel-height, 380px);
   min-height: 0;
   flex: none;
   margin-top: 0;
@@ -4292,7 +4300,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .eventChatAction .libraryIcon { width: 12px; height: 12px; }
 .eventChatAction--reply { width: auto; padding: 4px 8px; color: var(--color-text-secondary); font-size: 14px; }
-.eventChat__composerWrap { position: relative; }
+.eventChat__composerWrap { position: sticky; bottom: 0; z-index: 2; flex: none; background: var(--color-surface-base); }
 .eventChat__replyPreview { min-height: 32px; padding: 7px 18px 0; display: flex; align-items: center; justify-content: space-between; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); }
 .eventChat__replyPreview strong { color: var(--color-text-secondary); }
 .eventChat__replyPreview button { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
@@ -4315,6 +4323,24 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
 .eventChat__tools > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
+.eventChat__composer--loggedOut {
+  width: calc(100% - 28px);
+  padding: 0 4px 0 16px;
+  border: 0;
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+.eventChat__composer--loggedOut:hover { background: var(--color-surface-overlay); }
+.eventChat__composer--loggedOut:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.eventChat__loginPrompt { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; line-height: 20px; }
+.eventChat__loginPrompt .libraryIcon { width: 16px; height: 16px; }
+.eventChat__tools--loggedOut { color: var(--color-action-disabled-content); }
+.eventChat__tools--loggedOut > span { width: 24px; height: 24px; display: grid; place-items: center; }
+.eventChat__tools--loggedOut > span .libraryIcon { width: 20px; height: 20px; }
+.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 24px; height: 24px; }
+.eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); }
+.eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .eventChatPicker { position: absolute; right: 14px; bottom: calc(100% - 2px); z-index: 3; padding: 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-12); background: var(--color-surface-overlay); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
 /* Emoji picker, following the chat prototype: a panel above the composer with a
    search pill, category spine and an 11-up grid. */
@@ -4355,9 +4381,6 @@ h1, h2, h3, p { margin: 0; }
 .eventChatPicker--gif { width: 220px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .eventChatPicker--gif button { min-height: 54px; padding: 8px; border-radius: var(--radius-8); background: linear-gradient(135deg, var(--color-surface-strong), var(--color-surface-raised)); color: var(--color-text-primary); font-size: var(--type-desktop-default-xs-font-size); cursor: pointer; }
 .eventChatPicker--gif button:hover { background: var(--color-surface-subtle); }
-.eventChat__gate { margin: 12px 14px; min-height: 44px; border-radius: var(--radius-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
-.eventChat__gate:hover { background: var(--color-action-tertiary-bg-hover); }
-
 /* The section header owns the handoff to its list. Keeping this at zero avoids
    a second, component-specific gap beneath every market-list heading. */
 .contractRows { margin-top: 0; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
@@ -4375,6 +4398,7 @@ h1, h2, h3, p { margin: 0; }
    column. Keep every line on a consistent measure instead of stretching it
    through all remaining desktop space. */
 .contractRow--mentionLive { min-height: 72px; grid-template-columns: minmax(0, 1fr) 160px 64px; }
+.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr) 64px; }
 .contractCopy--mentionLive { flex-direction: row; align-items: center; gap: 10px; }
 .mentionTermSparkline { width: 160px; max-width: 100%; height: 28px; display: block; overflow: hidden; color: var(--color-text-tertiary); }
 .mentionTermSparkline svg { display: block; }
@@ -4388,7 +4412,6 @@ h1, h2, h3, p { margin: 0; }
    draws any line shape left to right. Staggered down the list, one-shot. */
 .mentionTermSparkline polyline { stroke-dasharray: var(--spark-length, 400); animation: mention-spark-draw 800ms var(--ease-standard) both; animation-delay: var(--spark-delay, 0ms); }
 @keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
-.contractRow--said .mentionTermSparkline { color: var(--color-text-primary); }
 /* Neutral, per the settled-outcome rule: the copy carries the result, not
    colour. Sits beside its term, so it stays quiet against the row. */
 .mentionSaidChip { flex: none; min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
@@ -12372,8 +12395,8 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .matchupDetail .eventChat__feed { max-height: 60vh; padding: 0; }
-  .matchupDetail .eventChat__composer,
-  .matchupDetail .eventChat__gate { margin-inline: 0; }
+  .matchupDetail .eventChat__composer { margin-inline: 0; }
+  .matchupDetail .eventChat__composer--loggedOut { width: 100%; }
   .matchupDetail .eventChatPicker { right: 0; }
   .matchupDetail .eventChatPicker--emoji { left: 0; }
 
