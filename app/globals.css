@@ -4472,7 +4472,6 @@ h1, h2, h3, p { margin: 0; }
 .slipAddSelection__plus { font-size: var(--type-mobile-heading-xs-font-size); line-height: 1; }
 .tradeTicket__legs { margin-top: 12px; padding-right: 0; overflow: visible; }
 .tradeTicket__legs > :only-child .slipLeg { border-bottom: 0; }
-.tradeTicket__legs > .slipLegReveal + .slipLegReveal .slipLeg,
 .tradeTicket__legs > .slipLegSwipe + .slipLegSwipe { border-top: 1px solid var(--divider); }
 .tradeTicket__addMore { margin-top: 12px; }
 .tradeTicket__leg { min-height: 72px; }
