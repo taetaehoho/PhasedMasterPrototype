@@ -8142,6 +8142,11 @@ h1, h2, h3, p { margin: 0; }
   .sportsProbabilityChart { min-height: 280px; padding: 20px; }
   .sportsProbabilityPlot { height: 180px; margin-top: 18px; }
 
+  /* The selected Results tab already names this mobile region. Keep the
+     desktop Final result heading, but move straight into the resolved facts on
+     the compact event flow without repeating the label. */
+  .contractSection--resolvedCulture > .marketListHead { display: none; }
+
   .contractRow {
     min-height: 132px;
     grid-template-columns: minmax(0, 1fr) auto;

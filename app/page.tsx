@@ -8887,7 +8887,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         </nav>
 
         <div className="marketEventSection" data-section="markets">
-          <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
+          <section id="market-outcomes" className={isCultureMarket && isResolvedMarket ? "contractSection contractSection--resolvedCulture" : "contractSection"} aria-label={isCultureMarket && isResolvedMarket ? "Final result" : undefined} aria-labelledby={isCultureMarket && isResolvedMarket ? undefined : "contracts-title"}>
             <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isCultureMarket && isResolvedMarket ? "Final result" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
             <div className="contractRows">
               <span className="srOnly" role="status" aria-live="polite">{newlyMentionedTermId ? `${market.contracts.find((contract) => contract.id === newlyMentionedTermId)?.label ?? "Term"} mentioned` : ""}</span>

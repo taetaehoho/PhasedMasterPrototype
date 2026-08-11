@@ -427,6 +427,10 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(detail, /const pulseChartEndpoints = market\.lifecycle !== "resolved";/, "the settled chart endpoint should remain static");
   assert.match(detail, /isCultureMarket && isResolvedMarket\s*\? null/, "resolved Culture should omit the redundant result subtitle");
   assert.match(detail, /isCultureMarket && isResolvedMarket \? "Final result"/, "resolved Culture should use one concise final-result heading");
+  assert.match(detail, /className=\{isCultureMarket && isResolvedMarket \? "contractSection contractSection--resolvedCulture" : "contractSection"\}/, "resolved Culture should expose a mobile-only heading suppression hook");
+  assert.match(detail, /aria-label=\{isCultureMarket && isResolvedMarket \? "Final result" : undefined\}/, "the resolved result region should retain its accessible name when the visible mobile heading is hidden");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.contractSection--resolvedCulture > \.marketListHead \{ display: none; \}/, "the redundant heading block should be hidden only in the mobile event flow");
   assert.match(detail, /isResolvedMarket[\s\S]*?"Result"/);
   assert.match(detail, /isResolvedMarket[\s\S]*?<EventChat/);
   assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"/);
