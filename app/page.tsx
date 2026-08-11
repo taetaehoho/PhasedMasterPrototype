@@ -8614,22 +8614,58 @@ function MentionTermSparkline({ history, delayMs = 0 }: { history: number[]; del
   );
 }
 
+function MentionReviewExplanation({ market, contract }: { market: DetailMarket; contract: BinaryContract }) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheet = useBottomSheetFocus(sheetOpen, () => setSheetOpen(false));
+  const tooltipId = `mention-review-${market.id}-${contract.id}`;
+  const sheetTitleId = `${tooltipId}-title`;
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [sheetOpen]);
+
+  const explanation = `${contract.label} is still being checked against the official call recording and approved written record. It will update to Mentioned or Not mentioned when verification is complete.`;
+
+  return <>
+    <span className="mentionReviewControl">
+      <button
+        type="button"
+        className="mentionResolution mentionResolution--pending mentionReviewTrigger"
+        aria-describedby={tooltipId}
+        aria-haspopup="dialog"
+        aria-expanded={sheetOpen}
+        onClick={() => {
+          if (window.matchMedia("(max-width: 900px)").matches) setSheetOpen(true);
+        }}
+      >Under review</button>
+      <span className="mentionReviewTooltip" id={tooltipId} role="tooltip">Still being verified against the official call record.</span>
+    </span>
+    {sheetOpen && typeof document !== "undefined" && createPortal(
+      <div className="sheetLayer mentionReviewLayer" role="presentation">
+        <button type="button" className="sheetScrim" aria-label="Close review explanation" onClick={() => setSheetOpen(false)} />
+        <div ref={sheet.ref} className="mobileSheet mentionReviewSheet" role="dialog" aria-modal="true" aria-labelledby={sheetTitleId} tabIndex={-1} onKeyDown={sheet.onKeyDown}>
+          <button type="button" className="mobileSheetClose" aria-label="Close review explanation" onClick={() => setSheetOpen(false)}><LibraryIcon name="X" /></button>
+          <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
+          <div className="mentionReviewSheet__content">
+            <span className="mentionReviewSheet__eyebrow">Under review</span>
+            <h2 id={sheetTitleId}>Why this result is pending</h2>
+            <p>{explanation}</p>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    )}
+  </>;
+}
+
 function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, rowIndex = 0, liveProbabilityTick = 0 }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; rowIndex?: number; liveProbabilityTick?: number }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
-  const wasSaid = useRef(said);
-  const [justMentioned, setJustMentioned] = useState(false);
-  useEffect(() => {
-    const newlyMentioned = said && !wasSaid.current;
-    wasSaid.current = said;
-    if (!newlyMentioned) {
-      setJustMentioned(false);
-      return undefined;
-    }
-    setJustMentioned(true);
-    const timer = window.setTimeout(() => setJustMentioned(false), 700);
-    return () => window.clearTimeout(timer);
-  }, [said]);
   const liveProbabilityHistory = useMemo(
     () => buildMentionLiveProbabilityHistory(market.id, contract, liveProbabilityTick),
     [market.id, contract, liveProbabilityTick],
@@ -8642,7 +8678,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className={`contractRow contractRow--live contractRow--mentionLive${said ? " contractRow--said" : ""}`}>
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong></span>
-        {said && <span className={justMentioned ? "mentionSaidChip mentionSaidChip--new" : "mentionSaidChip"}>Mentioned</span>}
+        {said && <span className="mentionSaidChip">Mentioned</span>}
         {!said && <MentionTermSparkline history={liveProbabilityHistory} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
@@ -8657,7 +8693,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     return (
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
-        <span className={pending ? "mentionResolution mentionResolution--pending" : "mentionResolution"} aria-label={`${contract.label}: ${result}`}>{result}</span>
+        {pending ? <MentionReviewExplanation market={market} contract={contract} /> : <span className="mentionResolution" aria-label={`${contract.label}: ${result}`}>{result}</span>}
       </article>
     );
   }

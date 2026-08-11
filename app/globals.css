@@ -4452,21 +4452,28 @@ h1, h2, h3, p { margin: 0; }
    draws any line shape left to right. Staggered down the list, one-shot. */
 .mentionTermSparkline polyline { stroke-dasharray: var(--spark-length, 400); animation: mention-spark-draw 800ms var(--ease-standard) both; animation-delay: var(--spark-delay, 0ms); }
 @keyframes mention-spark-draw { from { stroke-dashoffset: var(--spark-length, 400); } to { stroke-dashoffset: 0; } }
-/* Neutral, per the settled-outcome rule: the copy carries the result, not
-   colour. Sits beside its term, so it stays quiet against the row. */
-.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
-.mentionSaidChip--new { transform-origin: right center; animation: mention-confirmed-in 640ms var(--ease-standard) both; }
-@keyframes mention-confirmed-in {
-  0% { opacity: .6; transform: translateY(3px) scale(.92); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-  45% { opacity: 1; transform: translateY(-1px) scale(1.06); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-  100% { opacity: 1; transform: translateY(0) scale(1); background: var(--color-surface-subtle); color: var(--color-text-secondary); }
-}
-@media (prefers-reduced-motion: reduce) { .mentionSaidChip--new { animation: none; } }
+/* A confirmed live result uses the same static inverse treatment as a selected
+   selector. It never flashes success green: Mentioned is a fact, not a win. */
+.mentionSaidChip { min-height: 22px; padding: 0 8px; display: inline-flex; align-items: center; justify-self: end; border-radius: var(--radius-control-pill); background: var(--color-text-primary); color: var(--color-text-inverse); font-size: 12px; line-height: 16px; font-weight: 600; }
 .contractRow--mentionPending,
 .contractRow--mentionResolved,
 .contractRow--marketResolved { min-height: 72px; grid-template-columns: minmax(0, 1fr) auto; }
 .mentionResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .mentionResolution--pending { color: var(--color-warning-content); }
+.mentionReviewControl { position: relative; justify-self: end; display: inline-flex; align-items: center; }
+.mentionReviewTrigger { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: help; }
+.mentionReviewTrigger:hover,
+.mentionReviewTrigger:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.mentionReviewTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
+.mentionReviewTooltip { position: absolute; z-index: 2; top: 50%; right: calc(100% + 12px); width: 268px; padding: 9px 12px; border-radius: var(--radius-8); background: var(--color-surface-overlay); color: var(--color-text-primary); box-shadow: 0 10px 28px rgb(0 0 0 / .34); font-size: 13px; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; opacity: 0; transform: translate(4px, -50%); transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
+.mentionReviewTooltip::after { content: ""; position: absolute; top: 50%; left: 100%; border: 6px solid transparent; border-left-color: var(--color-surface-overlay); transform: translateY(-50%); }
+.mentionReviewControl:hover .mentionReviewTooltip,
+.mentionReviewControl:focus-within .mentionReviewTooltip { opacity: 1; transform: translate(0, -50%); }
+.mentionReviewLayer { z-index: 90; }
+.mentionReviewSheet__content { padding: 24px 20px max(28px, env(safe-area-inset-bottom)); }
+.mentionReviewSheet__eyebrow { display: block; color: var(--color-warning-content); font-size: 13px; line-height: 18px; font-weight: 600; }
+.mentionReviewSheet__content h2 { margin-top: 6px; padding-right: 36px; font-family: var(--font-brand); font-size: 22px; line-height: 28px; font-weight: 500; }
+.mentionReviewSheet__content p { margin-top: 12px; color: var(--color-text-secondary); font-size: 15px; line-height: 22px; }
 .marketResolution { justify-self: end; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 500; text-align: right; white-space: nowrap; }
 .marketResolution--pending { color: var(--color-warning-content); }
 
@@ -4476,6 +4483,10 @@ h1, h2, h3, p { margin: 0; }
   .contractRow.contractRow--mentionLive { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px; }
   .contractRow.contractRow--mentionLive.contractRow--said { grid-template-columns: minmax(0, 1fr) auto; }
   .contractRow--mentionLive .mentionTermSparkline { display: none; }
+  .mentionReviewTrigger { cursor: pointer; }
+  .mentionReviewTooltip { display: none; }
+  .mentionReviewSheet.mobileSheet { padding-top: 12px; }
+  .mentionReviewSheet__content { padding-top: 32px; }
   .contractRow.contractRow--mentionPending,
   .contractRow.contractRow--mentionResolved,
   .contractRow.contractRow--marketResolved { min-height: 64px; grid-template-columns: minmax(0, 1fr) auto; }
