@@ -8800,20 +8800,21 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
   const pulseChartEndpoints = market.lifecycle !== "resolved";
+  const isMentionMarket = market.category === "Mention";
+  const isCultureMarket = market.category === "More";
   // Probability history is useful only while an earnings call still has an
   // unresolved future. Once the call closes, the product moves from prediction
-  // to verification/settlement, so the chart leaves the page in both Closed
-  // and Resolved states.
+  // to verification/settlement, so completed Mention calls drop the chart.
+  // Culture retains its settled probability path, matching sports results; its
+  // endpoint is static because pulseChartEndpoints is false after resolution.
   const isResolvedMarket = market.category !== "Mention" && market.lifecycle === "resolved";
-  const showMarketChart = !isResolvedMarket && (market.category !== "Mention" || market.lifecycle === "scheduled" || market.lifecycle === undefined);
+  const showMarketChart = (!isResolvedMarket || isCultureMarket) && (market.category !== "Mention" || market.lifecycle === "scheduled" || market.lifecycle === undefined);
   // Soonest first, so a list of scheduled events reads as a running order
   // rather than fixture order. Markets without a time keep their source order.
   const related = DETAIL_MARKETS
     .filter((item) => item.category === market.category && item.id !== market.id && marketAvailable(item, demoPhase))
     .sort((a, b) => (a.closesAt ? Date.parse(a.closesAt) : Infinity) - (b.closesAt ? Date.parse(b.closesAt) : Infinity))
     .slice(0, 3);
-  const isMentionMarket = market.category === "Mention";
-  const isCultureMarket = market.category === "More";
   const isScheduledMention = isMentionMarket && (market.lifecycle === "scheduled" || market.lifecycle === undefined);
   const showMentionActivity = market.category === "Mention" && (market.lifecycle === "live" || market.lifecycle === "closed" || market.lifecycle === "resolved");
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";

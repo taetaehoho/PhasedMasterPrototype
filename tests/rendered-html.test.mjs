@@ -423,7 +423,8 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
   assert.match(header, /Resolved •/);
   assert.match(header, /!isCompletedMention && !isResolvedMarket/);
-  assert.match(detail, /const showMarketChart = !isResolvedMarket/);
+  assert.match(detail, /const showMarketChart = \(!isResolvedMarket \|\| isCultureMarket\)/, "resolved Culture should retain the probability chart shown on sports results");
+  assert.match(detail, /const pulseChartEndpoints = market\.lifecycle !== "resolved";/, "the settled chart endpoint should remain static");
   assert.match(detail, /isCultureMarket && isResolvedMarket\s*\? null/, "resolved Culture should omit the redundant result subtitle");
   assert.match(detail, /isCultureMarket && isResolvedMarket \? "Final result"/, "resolved Culture should use one concise final-result heading");
   assert.match(detail, /isResolvedMarket[\s\S]*?"Result"/);
@@ -1701,7 +1702,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(mayorMarket, /minPhase: 4/);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEntriesPanel");
   assert.match(detail, /const related = [\s\S]{0,160}marketAvailable\(item, demoPhase\)/);
-  assert.match(detail, /const showMarketChart = !isResolvedMarket && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts must be limited to the scheduled state while resolved general markets omit prediction history too");
+  assert.match(detail, /const showMarketChart = \(!isResolvedMarket \|\| isCultureMarket\) && \(market\.category !== "Mention" \|\| market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined\)/, "earnings probability charts stay limited to Scheduled while resolved Culture retains its settled history");
   assert.match(detail, /isLiveMention[\s\S]*?<MentionLiveAudio \/>[\s\S]*?: showMarketChart[\s\S]*?: null/, "live calls use embedded audio while closed and resolved calls omit the probability chart");
   assert.match(page, /market\.category === "Mention" && lifecycle === "closed"[\s\S]{0,500}mentionClosedPhraseResult\(market, contract\)/, "closed Mention rows must retain confirmed positive and negative facts while reviewing only unresolved phrases");
   assert.match(page, /useMentionSaidTerms\(market, isLiveMention, isClosedMention\)/, "closed calls must retain the facts confirmed during live play");
