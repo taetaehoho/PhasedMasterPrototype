@@ -290,6 +290,8 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(messages, /market\.resolutionSource/);
   assert.match(messages, /market\.closes/);
   assert.match(css, /\.detailTradeRail \{[^}]*display: flex;[^}]*flex-direction: column;[^}]*gap: 24px;[^}]*\}/);
+  assert.match(css, /\.detailTradeRail \{[^}]*max-height: calc\(100dvh - var\(--nav-height\) - 48px\);[^}]*overflow-y: auto;[^}]*scrollbar-width: thin;[^}]*\}/, "a tall sticky desktop rail must scroll within the visible viewport");
+  assert.match(css, /\.detailTradeRail \{ max-height: none; display: none; overflow: visible; \}/, "mobile must keep the rail out of the nested desktop scroll treatment");
   assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}/);
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
 });

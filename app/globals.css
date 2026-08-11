@@ -4418,7 +4418,17 @@ h1, h2, h3, p { margin: 0; }
 .relatedMarkets button strong { font-family: var(--font-brand); font-size: 14px; font-weight: 400; }
 .relatedMarkets button small { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: var(--type-desktop-default-xs-line-height); }
 
-.detailTradeRail { position: sticky; top: calc(var(--nav-height) + 24px); display: flex; flex-direction: column; gap: 24px; }
+.detailTradeRail {
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+  max-height: calc(100vh - var(--nav-height) - 48px);
+  max-height: calc(100dvh - var(--nav-height) - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 .detailTradeRail--activity { gap: 16px; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
@@ -7931,7 +7941,7 @@ h1, h2, h3, p { margin: 0; }
   .collectionCard { min-height: 300px; }
 
   .detailLayout { display: block; }
-  .detailTradeRail { display: none; }
+  .detailTradeRail { max-height: none; display: none; overflow: visible; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   .mentionEventActivityMobile { display: flex; flex-direction: column; gap: 24px; }
