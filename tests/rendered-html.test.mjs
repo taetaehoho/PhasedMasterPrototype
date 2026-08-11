@@ -3845,6 +3845,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
 
   assert.match(detail, /useState<MarketEventSectionKey>\("markets"\)/);
   assert.match(detail, /key: "markets"[\s\S]{0,180}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
+  assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : "Markets"/);
   assert.match(detail, /className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"/);
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);

@@ -8746,7 +8746,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const [mobileSection, setMobileSection] = useState<MarketEventSectionKey>("markets");
   const showEntriesTab = visibleEntries.length > 0;
   const marketEventSections: Array<{ key: MarketEventSectionKey; label: string; count?: number }> = [
-    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : "Markets" },
+    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : "Markets" },
     ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
     { key: "info", label: "Info" },
     { key: "chat", label: "Chat" },

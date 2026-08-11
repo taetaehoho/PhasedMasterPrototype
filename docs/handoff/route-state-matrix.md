@@ -128,7 +128,7 @@ Supporting sections cover composition and warnings, recovery, eligibility, walle
 
 ## My entries scenario matrix
 
-The complete submitted-entry review route is `?phase=0&section=entries` under Universal foundations. `SharedEntriesScenarioDocumentation` delegates to the shipping Sports, Mentions, integrated Crypto, and Culture renderers. It audits the embedded desktop rail/panel against the shared mobile **My entries** tab treatment; Mention and Culture place that tab in the same Markets/Results, Info, and Chat section row used by sports event pages. No mobile specimen is the Portfolio detail bottom sheet.
+The complete submitted-entry review route is `?phase=0&section=entries` under Universal foundations. `SharedEntriesScenarioDocumentation` delegates to the shipping Sports, Mentions, integrated Crypto, and Culture renderers. It audits the embedded desktop rail/panel against the shared mobile **My entries** tab treatment; Mention and Culture place that tab in the same event-section row used by sports pages, with Mentions/Results on Mention events or Markets/Results on Culture events, followed by Info and Chat. No mobile specimen is the Portfolio detail bottom sheet.
 
 ### URL-backed controls
 
