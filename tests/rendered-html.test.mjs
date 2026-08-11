@@ -1795,6 +1795,9 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(desktopNav, /item === "Crypto" \? " navLink--marketGroupStart"/);
   assert.match(desktopNav, /item === earlyMarketGroupEnd \? " navLink--marketGroupEnd"/);
   assert.match(css, /\.desktopNav\.desktopNav--earlyFlat > \.navLink \{ display: block; \}/, "every rendered early link must remain visible at narrower desktop widths");
+  assert.match(css, /\.desktopNav--earlyFlat \{ gap: clamp\(20px, 1\.8vw, 32px\); \}/, "the early flat row must expand its spacing on wide desktop without changing breakpoints");
+  assert.match(css, /\.navLink--marketGroupStart::before \{ left: calc\(clamp\(20px, 1\.8vw, 32px\) \/ -2\); \}/);
+  assert.match(css, /\.navLink--marketGroupEnd::after \{ right: calc\(clamp\(20px, 1\.8vw, 32px\) \/ -2\); \}/);
   assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,100}height: 24px;[\s\S]{0,100}background: var\(--color-border-default\);[\s\S]{0,60}opacity: \.45;/);
 });
 
@@ -3360,9 +3363,11 @@ test("My entries documentation renders the shipping entry components in desktop 
   const sports = sliceTopLevelFunction(page, "SportsEntriesScenarioSpecimen");
   const mentions = sliceTopLevelFunction(page, "MentionsEntriesScenarioSpecimen");
   const crypto = sliceTopLevelFunction(page, "CryptoEntriesScenarioSpecimen");
+  const cryptoResolution = sliceTopLevelFunction(page, "cryptoResolutionForDocumentation");
   const culture = sliceTopLevelFunction(page, "CultureEntriesScenarioSpecimen");
 
   assert.match(page, /import CryptoEntriesList from "\.\/crypto\/full\/components\/EntriesList\.jsx"/);
+  assert.match(page, /import \{ resolveEntry as resolveCryptoEntry \} from "\.\/crypto\/full\/data\/settle\.js"/);
   assert.match(documentation, /<SportsEntriesScenarioSpecimen\b/);
   assert.match(documentation, /<MentionsEntriesScenarioSpecimen\b/);
   assert.match(documentation, /<CryptoEntriesScenarioSpecimen\b/);
@@ -3371,6 +3376,9 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.match(sports, /<SportsEntriesPanel\b/);
   assert.match(mentions, /<MentionEntriesPanel\b/);
   assert.match(crypto, /<CryptoEntriesList\b/);
+  assert.match(cryptoResolution, /resolveCryptoEntry\(/, "Crypto documentation must use the shipping settlement resolver");
+  assert.match(page, /buildCryptoEntrySnapshot\(cryptoLegsForDocumentation/, "Crypto documentation must use the shipping submitted-entry snapshot builder");
+  assert.doesNotMatch(cryptoResolution, /status\s*=\s*state ===|windowState\s*=/, "Crypto documentation must not recreate production settlement states");
   assert.match(culture, /<MarketEntriesPanel\b/);
   assert.doesNotMatch(culture, /<MentionEntriesPanel\b/);
   assert.match(cryptoEntries, /import LiveEntryCard from "\.\/LiveEntryCard\.jsx"/);
@@ -3396,6 +3404,8 @@ test("Crypto entry documentation preserves the desktop panel width and a collisi
   assert.match(pair, /entriesScenarioPair--wide-desktop/);
   assert.match(documentation, /domain\.key === "crypto"[\s\S]*?<EntriesScenarioPair\b[^>]*\bwideDesktop\b/);
   assert.match(documentationStyles, /\.entriesScenarioPair--wide-desktop\s*\{[^}]*grid-template-columns:\s*minmax\(420px,\s*480px\)/s);
+  assert.match(documentationStyles, /\.entriesScenarioPane__frame\s*\{[^}]*padding:\s*0;/s, "desktop specimens must not inset an already padded shipping panel");
+  assert.match(documentationStyles, /\.entriesScenarioPane--mobile \.entriesScenarioPane__frame\s*\{[^}]*padding:\s*16px;/s, "mobile specimens retain the product page gutter");
 
   assert.match(entryStyles, /\.winRow\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\) auto;/s);
   assert.match(entryStyles, /\.chips\s*\{[^}]*flex-wrap:\s*wrap;/s);

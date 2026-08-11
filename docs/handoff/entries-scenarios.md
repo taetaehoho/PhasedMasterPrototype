@@ -5,7 +5,7 @@ The shared **My entries scenarios** section is the canonical review surface for 
 This surface is deliberately separate from both adjacent systems:
 
 - A **slip** is an editable draft before submission. My entries contains submitted entries only.
-- **Portfolio** is the account-wide history and detail experience. Its desktop detail is a sidepanel and its mobile detail is a bottom sheet. My entries stays in the current event or market context: it is an embedded rail/panel on desktop, content inside the mobile **My entries** tab for Sports and Crypto, and part of the mobile event/activity flow for Mentions and Culture. It is never a Portfolio bottom sheet.
+- **Portfolio** is the account-wide history and detail experience. Its desktop detail is a sidepanel and its mobile detail is a bottom sheet. My entries stays in the current event or market context: it is an embedded rail/panel on desktop and content inside the mobile **My entries** tab for Sports, Mentions, Crypto, and Culture. It is never a Portfolio bottom sheet.
 
 The review page must render the product implementations rather than redraw documentation cards:
 
@@ -16,7 +16,7 @@ The review page must render the product implementations rather than redraw docum
 | Crypto | `app/crypto/full/components/EntriesList.jsx` and `LiveEntryCard.jsx` | The integrated Crypto module is the rendered source of truth. The standalone `cryptomarket` source may be used to verify origin behavior, but must not become a second rendered implementation. |
 | Culture | `MarketEntriesPanel` and `MarketEntryCard` | Reuse the generic market-detail entry implementation with the binary Bieber and multi-outcome awards fixtures. Culture is stored internally as `More`, but customer-facing documentation remains Culture. |
 
-Documentation wrappers may choose deterministic fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior.
+Documentation wrappers may choose deterministic source fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior. Derived entry values must come from the shipping helpers: Crypto documentation builds snapshots with `buildEntrySnapshot` and resolves them with `resolveEntry`; Sports uses `multiplierFor` and the shipping entry renderer; Mentions and Culture use the same declared-result helpers as their event pages.
 
 ## Terms and outcome hierarchy
 
@@ -159,7 +159,7 @@ The required Mention lifecycle is:
 - **Resolved lost:** entry-level Lost and every phrase still shows its factual result, including correct legs in a losing combo.
 - **Void/refund:** provider or event invalidation returns the stake and never reports `Not mentioned` as a substitute for a void.
 
-The scheduled call keeps the actionable slip in the rail. Once an entry is submitted, its pre-call card appears beneath that slip on desktop and in the mobile event flow without an Upcoming badge; the customer can distinguish the locked entry from the editable draft. Live, Closed, and Resolved calls move submitted entries into the call activity rail. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel while preserving the event chat.
+The scheduled call keeps the actionable slip in the rail. Once an entry is submitted, its pre-call card appears beneath that slip on desktop and in the mobile **My entries** tab without an Upcoming badge; the customer can distinguish the locked entry from the editable draft. Live, Closed, and Resolved calls keep submitted entries in the desktop call activity rail and the mobile **My entries** tab. A draft selection is never promoted into My entries. When there are no submitted Mention entries, omit the entries panel and its tab while preserving the event chat.
 In the Phase 3 review surface, Scheduled intentionally preserves a real in-session submission from that actionable slip. Once the lifecycle control moves to Live, Closed, or Resolved, the separate Entry control becomes authoritative so **No entry**, **Placed**, and **Multiple** remain inspectable even after a prior Scheduled submission. Multiple produces two distinct deterministic entry cards; it does not merge them into one combo or leave the previous submission masking the selected review state.
 On mobile, Scheduled, Live, Closed, and Resolved calls use the shared event-section tabs. **Mentions** becomes **Results** after the call; **My entries** appears only when a submitted entry exists; **Info** contains rules and related markets; **Chat** contains the call-specific feed. The header and scheduled chart or live audio remain above the tab row. Desktop retains its existing slip or activity rail and must not acquire a duplicate mobile copy in the accessibility tree.
 
@@ -237,10 +237,10 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 
 ### Mobile · 390px
 
-- Sports and Crypto render My entries as a normal tab panel with full-width cards and page/tab scrolling. Mentions and Culture render their shipping cards in the normal mobile event/activity flow.
+- Sports, Mentions, Crypto, and Culture render My entries as a normal tab panel with full-width cards and page/tab scrolling.
 - Result toggles reflow to two columns so all choices keep readable labels and usable touch targets without horizontal scrolling.
 - The mobile entry surface is **not** a dialog, drawer, launcher, modal, or bottom sheet; it has no scrim, drag handle, focus trap, or dismiss action.
-- Sports exposes the tab when entries exist; Crypto keeps the tab so its empty recovery remains reachable. Mentions and Culture neither invent a tab nor remove the surrounding activity/chat when entries are absent.
+- Sports, Mentions, and Culture expose the tab when entries exist and omit it when there is nothing to track. Crypto keeps the tab so its empty recovery remains reachable. Omitting an entry tab never removes the surrounding Results/Markets, Info, or Chat destinations.
 - A Mention call places entries in the mobile **My entries** tab when submissions exist. The tab content starts directly with entry cards and does not repeat a visible heading; **Chat** owns its separate tab. With no entries, both the entry destination and its content are omitted while Chat remains available.
 - Entry facts, ordering, lifecycle, stake, multiplier, and return remain identical to desktop. Presentation changes, settlement meaning does not.
 - Respect the 16px page gutter and safe-area bottom padding. No card, progress rail, or amount may create horizontal page overflow.
@@ -248,13 +248,13 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 ## Accessibility and motion
 
 - The region is a labelled `<section>` with the accessible name **My entries**. Desktop may supply that name through its visible heading; mobile tab content keeps the accessible name while omitting the redundant heading.
-- Sports and Crypto mobile tab controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Mentions and Culture entry cards remain labelled regions in their existing event/activity flows and do not claim tab semantics.
+- All four mobile My entries controls expose `role="tab"`, selected state, and the associated tab panel. A count badge is included in the tab's accessible name without being announced twice. Entry cards remain labelled regions inside that panel and do not claim tab semantics themselves.
 - Each entry is a semantic article. Do not add `role="button"` unless the entire card performs an action. Crypto cards that open Share support Enter and Space and show a visible focus indicator.
 - Entry status and pick status use visible text in addition to color, check, X, ring, or live-dot icons. Decorative duplicate icons and asset artwork have empty alternative text.
 - Numeric progress exposes current value, target, unit, and state in one concise accessible name. Continuous feed ticks are not individually announced.
 - Announce meaningful transitions—entry moved to Settling, Early loss, Data gap, Won, Lost, Void, or Recalculated; pick moved to Hit, Miss, Correct, Wrong, or Mentioned—through one polite, debounced live region. A correction or result change that requires immediate attention may use an alert.
 - Announcements include the affected entry/pick identity and changed financial result where applicable. They never announce only `green`, `red`, `check`, or `X`.
-- Changing a documentation control moves neither product focus nor scroll unexpectedly. Clicking a documentation domain tab or changing it with Arrow keys swaps `entries-scenarios-panel` in place without scrolling the page; coverage-matrix activation is the deliberate exception and scrolls to `#entries-scenarios` before focusing the selected domain tab. In product, switching the Sports/Crypto My entries tab follows the shared tab focus pattern; the Mention activity flow retains its normal reading order. Updates never steal focus from the customer.
+- Changing a documentation control moves neither product focus nor scroll unexpectedly. Clicking a documentation domain tab or changing it with Arrow keys swaps `entries-scenarios-panel` in place without scrolling the page; coverage-matrix activation is the deliberate exception and scrolls to `#entries-scenarios` before focusing the selected domain tab. In product, switching any My entries tab follows the shared tab focus pattern and preserves the event's normal reading order. Updates never steal focus from the customer.
 - Reduced-motion mode removes pulse, number-slide, live-dot, and progress-transition animation while preserving the final value and status.
 - Newest-first visual order matches DOM and reading order. Multiple-entry lists remain navigable without nested focus traps.
 
@@ -262,7 +262,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 
 - `?phase=0&section=entries` opens the shared section from Universal foundations.
 - `entriesDomain=sports|mentions|crypto|culture` selects the one visible domain tabpanel inside `#entries-scenarios`; the default is the documented Sports tab unless a valid URL value is present.
-- `entriesViewport=both|desktop|mobile` selects the comparison shell. `both` is the default and places the desktop rail beside the domain-appropriate mobile presentation; `desktop` and `mobile` isolate one presentation. Responsive QA still renders the route at 768px rather than inventing an `entriesViewport=responsive` value.
+- `entriesViewport=both|desktop|mobile` selects the comparison shell. `both` is the default and places the desktop rail beside the active domain's mobile My entries tab; `desktop` and `mobile` isolate one presentation. Responsive QA still renders the route at 768px rather than inventing an `entriesViewport=responsive` value.
 - `entriesSportsType=moneyline|spread|total-over|total-under|game-prop|player-prop|combo` selects the sports market shape.
 - `entriesSportsLegs=1|2|3|4|5|6|7|8|9` selects picks per Sports entry. One leg keeps a single market; two or more legs use the multi-pick combo fixture. Nine legs is the product maximum.
 - `entriesSportsState=live|won|lost|void|partial` selects the sports entry result. `partial` is the combo-only `Recalculated` case and normalizes to `void` for a single.
@@ -294,7 +294,7 @@ An omitted state is not a blank white-space reservation. An empty state is a del
 - Combo review includes all-hit, mixed hit/pending, one-miss, one-void/recalculated, all-void/refunded, and settlement-pending cases where the domain supports them.
 - Every family is reviewable with the separate No entries state and any positive submitted-entry count, using omission or the intentional Crypto mobile empty state as specified.
 - Omitted states and the Crypto mobile empty state follow the table above.
-- Desktop uses the embedded rail/panel; mobile uses Sports/Crypto My entries tab content or the Mention/Culture event flow and never the Portfolio bottom sheet.
+- Desktop uses the embedded rail/panel; mobile uses the domain's My entries tab content and never the Portfolio bottom sheet.
 - Desktop, 768px responsive, and 390px mobile use the shipping renderers and the same deterministic data.
 - Status, multiplier, stake, potential/final return, and pick outcomes reconcile within every card and across viewports.
 - Tab semantics, card semantics, keyboard actions, live announcements, focus behavior, reduced motion, and no-horizontal-overflow checks pass.
