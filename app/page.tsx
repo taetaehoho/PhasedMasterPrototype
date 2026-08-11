@@ -8698,6 +8698,8 @@ const marketAvailable = (market: DetailMarket, phase: number) => {
 
 const mentionSectionLabel = (_phase: number) => "Mentions";
 
+type MarketEventSectionKey = "markets" | "entries" | "info" | "chat";
+
 function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; demoPhase?: number }) {
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
@@ -8740,13 +8742,31 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const saidTerms = useMentionSaidTerms(market, isLiveMention, isClosedMention);
   const liveProbabilityTick = useMentionLiveProbabilityTick(isLiveMention);
   const [hoveredContractId, setHoveredContractId] = useState<string | null>(null);
+  const [mobileSection, setMobileSection] = useState<MarketEventSectionKey>("markets");
+  const showEntriesTab = visibleEntries.length > 0;
+  const marketEventSections: Array<{ key: MarketEventSectionKey; label: string; count?: number }> = [
+    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : "Markets" },
+    ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
+    { key: "info", label: "Info" },
+    { key: "chat", label: "Chat" },
+  ];
+  const activeMobileSection = marketEventSections.some((item) => item.key === mobileSection) ? mobileSection : marketEventSections[0].key;
+  const previousEntryCount = useRef(visibleEntries.length);
+  useEffect(() => {
+    setMobileSection("markets");
+    previousEntryCount.current = visibleEntries.length;
+  }, [market.id]);
+  useEffect(() => {
+    if (visibleEntries.length > previousEntryCount.current) setMobileSection("entries");
+    previousEntryCount.current = visibleEntries.length;
+  }, [visibleEntries.length]);
   return (
     <div className="detailLayout">
       <div className="matchupBreadcrumb">
         <button className="backButton" onClick={onBack}><LibraryIcon name="ArrowRight" className="backButton__arrow" rotate={180} /> Back to {market.category === "Mention" ? mentionSectionLabel(demoPhase).toLowerCase() : market.category === "More" ? "more" : market.category.toLowerCase()} markets</button>
         <SharePageMenu className="matchupShare" title={market.title} />
       </div>
-      <div className="detailMain">
+      <div className="detailMain genericMarketDetail" data-event-section={activeMobileSection}>
         <MarketDetailHeader market={market} demoPhase={demoPhase} />
 
         {isLiveMention
@@ -8755,19 +8775,31 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
             ? market.contracts.length > 2 ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} highlightId={hoveredContractId} pulseEndpoints={pulseChartEndpoints} /> : <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} pulseEndpoints={pulseChartEndpoints} compact={market.category !== "Mention"} />
             : null}
 
-        <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
-          <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
-          <div className="contractRows">
-            {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} liveProbabilityTick={liveProbabilityTick} />)}
+        <nav className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections">
+          <div className="eventSectionTabs__inner" role="tablist">
+            {marketEventSections.map((item) => <button key={item.key} type="button" role="tab" aria-selected={activeMobileSection === item.key} className={activeMobileSection === item.key ? "eventSectionTab eventSectionTab--active" : "eventSectionTab"} onClick={() => setMobileSection(item.key)}>{item.label}{item.count ? <span className="eventSectionTab__count">{item.count}</span> : null}</button>)}
           </div>
-        </section>
+        </nav>
 
-        {isMentionMarket && <div className="mentionEventActivityMobile"><MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="mobile-flow" /></div>}
+        <div className="marketEventSection" data-section="markets">
+          <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
+            <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
+            <div className="contractRows">
+              {market.contracts.map((contract, index) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} rowIndex={index} liveProbabilityTick={liveProbabilityTick} />)}
+            </div>
+          </section>
+        </div>
 
-        <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
+        {showEntriesTab && <div className="marketEventSection marketEventSection--mobile" data-section="entries">{isMentionMarket ? <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />}</div>}
+
+        <div className="marketEventSection" data-section="info">
+          <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
+          {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
+        </div>
+
+        <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
 
         {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>}
-        {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity

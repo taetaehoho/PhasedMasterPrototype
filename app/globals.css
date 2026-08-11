@@ -3902,6 +3902,8 @@ h1, h2, h3, p { margin: 0; }
    drives them on mobile is not rendered at all. */
 .eventSection { display: contents; }
 .eventSectionTabs { display: none; }
+.marketEventSection { display: contents; }
+.marketEventSection--mobile { display: none; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
@@ -4512,7 +4514,6 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .mentionEventChatPre { --sports-support-panel-height: 380px; }
-.mentionEventActivityMobile { display: none; }
 .tradeTicket { min-height: 500px; }
 .tradeTicket.slip--empty { min-height: 0; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -8022,7 +8023,6 @@ h1, h2, h3, p { margin: 0; }
   .detailTradeRail { max-height: none; display: none; overflow: visible; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
-  .mentionEventActivityMobile { display: flex; flex-direction: column; gap: 24px; }
   /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
      the desktop pre-call copy out of layout and the accessibility tree. */
   .mentionEventChatPre { display: none; }
@@ -11673,6 +11673,29 @@ h1, h2, h3, p { margin: 0; }
     background: var(--color-action-secondary-bg);
   }
 
+  /* Earnings mentions and Culture use the same compact event-section model as
+     sports on phones. Their header and chart scroll normally, so this row pins
+     directly beneath the global nav rather than reserving a scoreboard lane. */
+  .genericMarketDetail { --event-tabs-height: calc(var(--tab-section-mobile-height) + 1px); gap: 24px; }
+  .genericMarketDetail > .marketEventSectionTabs {
+    top: var(--nav-height-mobile);
+    margin: -12px -16px calc(var(--tab-content-gap-mobile) - 24px);
+  }
+  .genericMarketDetail .marketEventSection { display: none; }
+  .genericMarketDetail[data-event-section="markets"] .marketEventSection[data-section="markets"],
+  .genericMarketDetail[data-event-section="entries"] .marketEventSection[data-section="entries"],
+  .genericMarketDetail[data-event-section="info"] .marketEventSection[data-section="info"],
+  .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] {
+    min-height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height));
+    display: flex;
+    flex-direction: column;
+    align-content: start;
+    gap: 24px;
+  }
+  /* The Culture desktop rail is intentionally restored between 721 and 900px;
+     at phone width Chat has its own tab and must not render a second copy. */
+  .genericMarketDetail + .detailTradeRail--market-chat { display: none; }
+
   /* Only here does the 620px table floor exceed the card, so only here is
      there a clipped column to feather. At tablet width the row fits and the
      mask just dimmed the right edge of Total. */
@@ -11822,7 +11845,7 @@ h1, h2, h3, p { margin: 0; }
      Culture live in normal page flow, so their local section heading remains
      visible and prevents the cards reading as part of related markets. */
   .sportsLiveEntryMobile .entriesPanel__head { display: none; }
-  .mentionEventActivityMobile .mentionEntriesPanel { gap: 12px; }
+  .marketEventSection--mobile .mentionEntriesPanel { gap: 12px; }
   /* Each mobile entry is an independent scan unit. Remove the desktop panel
      surface and scroll-edge feather, then let every single or combo own its
      inset, fill, and radius. */
