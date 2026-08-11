@@ -4000,26 +4000,24 @@ h1, h2, h3, p { margin: 0; }
 .matchupShare { position: relative; z-index: 6; margin: 0; }
 @keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .detailHeader .detailDeadline { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; }
-/* The ring expands and fades outward continuously rather than swelling and
-   retracting — the old keyframes ran the shadow out and back, which reads as a
-   blink rather than a pulse. */
-.detailLiveStatus > i { position: relative; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
-.detailLiveStatus > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; animation: detail-live-pulse 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
-@keyframes detail-live-pulse {
-  0% { transform: scale(1); opacity: .55; }
-  70% { transform: scale(3.2); opacity: 0; }
-  100% { transform: scale(3.2); opacity: 0; }
+.detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; line-height: 20px; }
+/* A live signal should stay calm at reading distance. The dot now breathes by
+   opacity only; no expanding ring or scale motion competes with the timer. */
+.detailLiveStatus > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: detail-live-blink 2.4s ease-in-out infinite; }
+@keyframes detail-live-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
 }
 
 /* Live call audio — takes the odds-chart slot while a Mention call is running,
    so it carries the same shell: surface-base, radius-24. Transcript deferred. */
 .mentionLiveAudio { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.mentionLiveAudio__meta { min-width: 0; flex: none; display: inline-flex; align-items: baseline; gap: 20px; }
 /* The label carries these itself — it used to be an h2 inside this element, so
    a descendant selector worked; now it is the element, and the heading would
    otherwise fall back to the global h2 size in default ink. */
 .mentionLiveAudio__copy { min-width: 0; flex: none; color: var(--color-live-content); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; }
-.mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.mentionLiveAudio__elapsed { flex: none; display: inline-flex; align-items: baseline; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
 /* Fallback because --color-border-focus is referenced across this prototype but
@@ -4074,13 +4072,12 @@ h1, h2, h3, p { margin: 0; }
      and push Mute beyond the review viewport. */
   .mentionLiveAudio {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "status elapsed toggle"
-      "waveform waveform waveform";
+      "meta toggle"
+      "waveform waveform";
   }
-  .mentionLiveAudio__copy { grid-area: status; }
-  .mentionLiveAudio__elapsed { grid-area: elapsed; }
+  .mentionLiveAudio__meta { grid-area: meta; gap: 12px; }
   .mentionLiveAudio__toggle { grid-area: toggle; margin-left: 0; }
   .mentionWaveform { grid-area: waveform; width: 100%; }
 }
@@ -4090,7 +4087,7 @@ h1, h2, h3, p { margin: 0; }
   .mentionWaveform > i { animation: none; transform: scaleY(.7); }
   .mentionTermSparkline polyline { animation: none; stroke-dashoffset: 0; }
   .contractChance--ticker { animation: none; }
-  .detailLiveStatus > i::after { animation: none; opacity: 0; }
+  .detailLiveStatus > i { animation: none; opacity: 1; }
 }
 
 .oddsLineChart {

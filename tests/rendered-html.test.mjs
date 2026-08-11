@@ -1553,19 +1553,25 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.doesNotMatch(phaseThree, /PhaseEarningsScheduleSpecimen/);
 });
 
-test("live Mention audio keeps elapsed time unadorned and removes trailing dead space", async () => {
+test("live Mention audio baseline-aligns its metadata and uses a calm status blink", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="mentionLiveAudio__meta">/);
   assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
   assert.doesNotMatch(audio, />Live call<\/span>/);
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
+  assert.match(css, /\.mentionLiveAudio__meta \{[^}]*display: inline-flex;[^}]*align-items: baseline;[^}]*\}/);
+  assert.match(css, /\.detailLiveStatus > i \{[^}]*animation: detail-live-blink 2\.4s ease-in-out infinite;[^}]*\}/);
+  assert.doesNotMatch(css, /detail-live-pulse|\.detailLiveStatus > i::after/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto;[\s\S]*?"waveform waveform";/);
+  assert.match(css, /\.mentionLiveAudio__meta \{ grid-area: meta; gap: 12px; \}/);
   assert.match(css, /\.mentionLiveAudio__toggle \{ grid-area: toggle; margin-left: 0; \}/);
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.detailLiveStatus > i \{ animation: none; opacity: 1; \}/);
 });
 
 test("the combined Markets lobby uses documented earnings Mention cards and places overflow below winners", async () => {
