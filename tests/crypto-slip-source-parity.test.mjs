@@ -38,6 +38,9 @@ test("the Crypto slip review renders the shipping desktop rail and mobile shell"
   assert.doesNotMatch(betSlip, /Profit paid out as withdrawable USDC/);
   assert.match(mobileSlipBar, /hasLegs \? "Windows" : "Add a selection"/);
   assert.match(mobileSlipBar, /pays ~\{money\(payout\)\}/);
-  assert.match(windowSummaryCss, /@media \(max-width: 420px\)/);
-  assert.match(windowSummaryCss, /flex-direction: column/);
+  assert.doesNotMatch(windowSummaryCss, /flex-direction: column/);
+  assert.match(windowSummaryCss, /\.card \{[^}]*display: flex;[^}]*justify-content: space-between;/s);
+  assert.match(specimen, /initialState = "ready", initialWindowCount = 2, initialStake = 50/);
+  assert.match(page, /\{ id: 605, picks: \[\["btc", "up"\], \["eth", "down"\], \["sol", "up"\]\] \}/);
+  assert.match(page, /\{ id: 610, picks: \[\["btc", "up"\], \["eth", "up"\], \["sol", "up"\]\] \}/);
 });

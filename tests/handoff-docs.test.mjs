@@ -368,7 +368,7 @@ test("Slip handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.slips, /slipDomain=crypto/);
   assert.match(docs.slips, /tablist named \*\*Slip scenario domains\*\* contains exactly four tabs/i);
   assert.match(docs.slips, /\*\*Sports\*\*[\s\S]{0,80}\*\*Mentions\*\*[\s\S]{0,80}\*\*Culture\*\*[\s\S]{0,80}\*\*Crypto\*\*/i);
-  assert.match(docs.slips, /\*\*Ready\*\* starts with one selection in every domain/i);
+  assert.match(docs.slips, /Crypto restores its source default: two complete future windows, six legs, a \$50 amount/i);
   assert.match(docs.slips, /same `slip-scenarios-panel` tabpanel/i);
   assert.match(docs.slips, /inactive specimen wrappers use the native `hidden` state/i);
   assert.match(docs.slips, /Inactive specimens stay mounted/i);

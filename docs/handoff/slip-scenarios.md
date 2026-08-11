@@ -27,7 +27,7 @@ The domain selector uses the same accessible documentation-tab primitive as the 
 - Documentation tablists and segmented state controls size to their labels instead of stretching across their grid cells. Each track is content-width up to the available viewport; options retain natural widths and wrap only when the viewport cannot contain the complete set.
 - The single tabpanel contains all four domain specimens. The inactive specimen wrappers use the native `hidden` state, so only the selected domain is exposed visually or to assistive technology.
 - Inactive specimens stay mounted. Returning to a tab therefore preserves its in-session state, including Sports, Mentions, and Culture state and pick count, plus Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. Only the active domain itself is URL-backed; these internal specimen controls remain session state.
-- **Ready** starts with one selection in every domain. Changing tabs never substitutes a category-specific default; only a reviewer’s own in-session edits can make the retained count differ after a round trip.
+- **Ready** starts with one selection in Sports, Mentions, and Culture. Crypto restores its source default: two complete future windows, six legs, a $50 amount, and bonus credits enabled. Changing tabs never substitutes a generic cross-domain default; each mounted specimen retains its own in-session edits after a round trip.
 
 The visible section order is fixed so demos and controls remain ahead of reference material:
 
@@ -134,7 +134,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Crypto multipliers and payouts retain their approximation marks (`≈` and `~`). Do not add a permanent payout-currency note beneath the submit action.
 - Each leg is 1.5x in the source crypto prototype. The combined multiplier is `1.5 ^ total legs`.
 - Desktop windows are borderless editor groups: time label, remove icon, then BTC, ETH, and SOL Up/Down rows. Do not wrap a desktop window in a stroked or raised summary card.
-- Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window. Keep the source single-row arrangement when it fits; when the real card lane is 380px or narrower—including the inset lane inside the 390px documentation specimen—place the close time and range on a second line so a complete BTC + ETH + SOL window never clips horizontally. This rule follows the component container, not the outer browser viewport.
+- Mobile window summaries use the source raised surface without a stroke and are swipe-removable in the mobile bottom sheet. Removing a window removes all legs in that window. Preserve the source one-row arrangement at the 390px mobile width: three compact asset chips remain on the left and the complete future-window range remains on the right. Do not stack the range beneath the chips or substitute a live countdown fixture for the source Ready state.
 - Documentation and recovery states may pass supported embedded, notice, locking, action, and receipt inputs into the source Crypto components. They must not replace or rename the source header, launcher, payout, submit action, or window summary anatomy.
 - After a window closes, show a short settling state before resolution. A combo may become lost as soon as any leg is wrong while the remaining legs continue resolving for the receipt.
 
@@ -245,7 +245,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.
 - Sections remain ordered 01 through 05, and the coverage matrix is the final section immediately before the footer.
 - Conflicts, recovery, and eligibility remain independently reviewable inside the shared **Slip states** section rather than appearing as three separate numbered sections.
-- Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above; every Ready specimen starts with one selection.
+- Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above. Sports, Mentions, and Culture Ready specimens start with one selection; Crypto Ready restores its two-window, six-leg, $50 source fixture.
 - Picks from incompatible verticals use the real slip conflict state and cannot submit until one is removed.
 - Every represented event, call, or timed window has a visible group header.
 - Counts match actual selections in empty, ready, error, and submitted states.

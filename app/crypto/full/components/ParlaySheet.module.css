@@ -61,10 +61,6 @@
 .cards {
   display: flex;
   flex-direction: column;
-  /* The documentation renders the shipping sheet inside a 390px specimen on
-     a wide desktop viewport. Size window summaries from their real card lane,
-     not from the browser viewport, so the mobile layout still activates. */
-  container-type: inline-size;
 }
 .cards > :not(:last-child) {
   margin-bottom: 12px;

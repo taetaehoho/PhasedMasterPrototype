@@ -13155,12 +13155,12 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
 type CryptoSlipDocState = "empty" | "ready" | "partial" | "no-stake" | "submitting" | "submitted" | "settling" | "lost";
 
 const CRYPTO_SLIP_WINDOWS = [
-  { id: 600, picks: [["btc", "up"], ["eth", "down"], ["sol", "up"]] },
-  { id: 605, picks: [["btc", "down"]] },
-  { id: 610, picks: [["btc", "up"], ["eth", "up"], ["sol", "down"]] },
+  { id: 605, picks: [["btc", "up"], ["eth", "down"], ["sol", "up"]] },
+  { id: 610, picks: [["btc", "up"], ["eth", "up"], ["sol", "up"]] },
+  { id: 615, picks: [["btc", "down"], ["eth", "up"], ["sol", "down"]] },
 ] as const;
 
-function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount = 1, initialStake = 10, initialUseBonus = true, singleAsset = false, focused = false, mobilePreview = false, interruption, bonusAvailable = 23 }: { initialState?: CryptoSlipDocState; initialWindowCount?: number; initialStake?: number; initialUseBonus?: boolean; singleAsset?: boolean; focused?: boolean; mobilePreview?: boolean; interruption?: SlipInterruptionPresentation; bonusAvailable?: number } = {}) {
+function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount = 2, initialStake = 50, initialUseBonus = true, singleAsset = false, focused = false, mobilePreview = false, interruption, bonusAvailable = 23 }: { initialState?: CryptoSlipDocState; initialWindowCount?: number; initialStake?: number; initialUseBonus?: boolean; singleAsset?: boolean; focused?: boolean; mobilePreview?: boolean; interruption?: SlipInterruptionPresentation; bonusAvailable?: number } = {}) {
   const [state, setState] = useState<CryptoSlipDocState>(initialState);
   const [windowCount, setWindowCount] = useState(initialWindowCount);
   const [mobileExpanded, setMobileExpanded] = useState(true);
@@ -13170,7 +13170,7 @@ function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount
   const [useBonus, setUseBonus] = useState(initialUseBonus && bonusAvailable > 0);
   const baseWindows = state === "empty" ? [] : state === "partial"
     ? [{ ...CRYPTO_SLIP_WINDOWS[0], picks: CRYPTO_SLIP_WINDOWS[0].picks.slice(0, 2) }]
-    : singleAsset ? [CRYPTO_SLIP_WINDOWS[1]]
+    : singleAsset ? [{ ...CRYPTO_SLIP_WINDOWS[0], picks: CRYPTO_SLIP_WINDOWS[0].picks.slice(0, 1) }]
     : CRYPTO_SLIP_WINDOWS.slice(0, windowCount);
   const visibleWindows = baseWindows.filter((window) => !removedWindowIds.includes(window.id));
   const legs = Object.fromEntries(visibleWindows.map((window) => [window.id, {

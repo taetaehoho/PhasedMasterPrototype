@@ -110,47 +110,6 @@
   color: var(--color-text-tertiary);
 }
 
-/* Preserve the source one-line summary whenever it fits. A complete three-asset
-   window needs a second line on narrow phones so its close time and range stay
-   visible rather than overflowing the sheet viewport. */
-@media (max-width: 420px) {
-  .card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .chips {
-    min-width: 0;
-  }
-
-  .head {
-    justify-content: flex-end;
-  }
-}
-
-/* Container fallback for the real mobile sheet rendered inside documentation
-   and other constrained hosts. A desktop browser can be wide while the
-   shipping sheet itself is only 348px, so a viewport query alone is not
-   sufficient to keep the close time and range visible. */
-@container (max-width: 380px) {
-  .card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .chips {
-    min-width: 0;
-  }
-
-  .head {
-    justify-content: flex-end;
-  }
-}
-
 /* First-sessions education: the card auto-peeks the delete action twice so new
    users discover the swipe gesture. Keyframes win over the inline transform/
    opacity while playing, then hand control back at the resting values. */

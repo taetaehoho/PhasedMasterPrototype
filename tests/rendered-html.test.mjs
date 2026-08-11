@@ -3232,7 +3232,7 @@ test("sports slip documentation includes a valid one-pick state", async () => {
   assert.match(page, /specimenState === "cannot-combine" && next >= 2/);
 });
 
-test("all slip domains use a one-selection Ready default and Culture is documented", async () => {
+test("Ready defaults preserve each source domain and Culture is documented", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sports = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function MentionsSlipScenarioSpecimen");
@@ -3249,7 +3249,7 @@ test("all slip domains use a one-selection Ready default and Culture is document
   assert.match(marketSlip, /isCultureMarket \? " tradeTicket__leg--culture"/);
   assert.match(marketSlip, /\{!isMentionMarket && !isCultureMarket && <DetailIdentity market=\{market\} \/>\}/, "Culture slips should keep their selection rows text-only");
   assert.match(css, /\.tradeTicket__leg--culture \{ grid-template-columns: minmax\(0, 1fr\) auto 20px; \}/);
-  assert.match(crypto, /initialState = "ready", initialWindowCount = 1/);
+  assert.match(crypto, /initialState = "ready", initialWindowCount = 2, initialStake = 50/);
   assert.match(page, /type SlipDomainKey = "sports" \| "mentions" \| "culture" \| "crypto"/);
   assert.match(page, /\{ key: "culture", label: "Culture"/);
   assert.match(page, /"culture-sports": \{[\s\S]{0,80}?current: "Culture"/);
@@ -3295,15 +3295,13 @@ test("all mobile slip families share the compact top inset", async () => {
   assert.match(handoff, /compact 20px top rhythm/);
 });
 
-test("crypto window summaries wrap from their card lane rather than the browser viewport", async () => {
-  const sheet = await readFile(new URL("../app/crypto/full/components/ParlaySheet.module.css", import.meta.url), "utf8");
+test("crypto window summaries preserve the source one-row mobile anatomy", async () => {
   const summary = await readFile(new URL("../app/crypto/full/components/WindowSummary.module.css", import.meta.url), "utf8");
   const handoff = await readFile(new URL("../docs/handoff/slip-scenarios.md", import.meta.url), "utf8");
 
-  assert.match(sheet, /\.cards \{[^}]*container-type: inline-size;/s);
-  assert.match(summary, /@container \(max-width: 380px\) \{[\s\S]*?\.card \{[\s\S]*?flex-direction: column;/);
-  assert.match(summary, /@container \(max-width: 380px\)[\s\S]*?\.head \{[\s\S]*?justify-content: flex-end;/);
-  assert.match(handoff, /rule follows the component container, not the outer browser viewport/i);
+  assert.match(summary, /\.card \{[^}]*display: flex;[^}]*justify-content: space-between;/s);
+  assert.doesNotMatch(summary, /flex-direction: column/);
+  assert.match(handoff, /Preserve the source one-row arrangement at the 390px mobile width/i);
 });
 
 test("Mentions expose repricing in both expanded and collapsed slip states", async () => {
