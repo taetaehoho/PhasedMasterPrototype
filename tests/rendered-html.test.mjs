@@ -2671,7 +2671,10 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(css, /#slip-scenarios > \.slipScenarioControlGroup--domain \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);
   assert.match(css, /#slip-scenarios \.phaseSlipComparison > \.phaseStateControlGroup,[\s\S]*?\.cryptoSlipSpecimen > \.cryptoSlipSpecimen__count \{[^}]*grid-column: 2;[^}]*grid-row: 1;[^}]*\}/);
   assert.equal((page.match(/slipScenarioControlGroup slipScenarioControlGroup--state/g) ?? []).length, 4, "every slip domain should label and group its scenario states consistently");
-  assert.match(css, /\.slipScenarioControlGroup--state > \.phaseStateTabs \{[\s\S]{0,160}grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.slipScenarioControlGroup--state > \.phaseStateTabs \{[\s\S]{0,180}display: inline-flex;[\s\S]{0,100}flex-wrap: wrap;/);
+  assert.match(css, /\.slipScenarioControlGroup > \.phaseStateTabs \{[^}]*width: fit-content;[^}]*justify-self: start;/);
+  assert.match(css, /\.scenarioDomainTabs \{[^}]*width: fit-content;[^}]*max-width: 100%;/);
+  assert.doesNotMatch(css, /\.scenarioDomainTabs button \{[^}]*flex: 1/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /<div className="scenarioDomainIntro"><strong>\{item\.label\} slip<\/strong>/);
   assert.doesNotMatch(documentation, /id="(?:sports-slips|mentions-slips|crypto-slips)"/);
@@ -3393,12 +3396,10 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(resultToggle, /onClick=\{\(\) => onChange\(item\)\}/);
   assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 4, "every Entries domain must use the same result toggle");
   assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result|Entry and outcome result)"/);
-  assert.match(css, /\.entriesScenarioToggle\[data-option-count="3"\][\s\S]{0,120}repeat\(3,/);
-  assert.match(css, /\.entriesScenarioToggle[\s\S]{0,260}repeat\(4,/);
-  assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\][\s\S]{0,120}repeat\(5,/);
-  assert.match(css, /@container \(max-width: 460px\)[\s\S]{0,240}data-option-count="6"[\s\S]{0,100}font-size: 12px/);
-  assert.doesNotMatch(css, /data-option-count="5"\] > button/);
-  assert.doesNotMatch(css, /@container \(max-width: 460px\)[\s\S]{0,500}data-option-count="6"\][\s\S]{0,100}grid-template-columns/);
+  assert.match(css, /\.entriesScenarioToggle \{[^}]*width: fit-content;[^}]*display: inline-flex;[^}]*flex-wrap: wrap;[^}]*justify-self: start;/);
+  assert.match(css, /\.entriesScenarioToggle button \{[^}]*padding: 0 14px;[^}]*flex: 0 0 auto;/);
+  assert.doesNotMatch(css, /\.entriesScenarioToggle(?:\[data-option-count="[2-6]"\])? \{[^}]*grid-template-columns/);
+  assert.doesNotMatch(css, /\.entriesScenarioToggle button \{[^}]*text-overflow: ellipsis/);
   assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);
   assert.match(css, /\.entriesScenarioToggle button:focus-visible/);
 
@@ -3412,7 +3413,7 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(mentionsComposition, /single \? [\s\S]*entriesMentionCompositionControl__side[\s\S]*: [\s\S]*entriesMentionCompositionControl__mixed/);
   assert.match(documentation, /<MentionsEntryCompositionControl\b/);
   assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="Mention type"/);
-  assert.match(css, /\.entriesScenarioToggle\[data-option-count="2"\]/);
+  assert.match(resultToggle, /data-option-count=\{options\.length\}/);
   assert.match(css, /\.entriesCountControl__ticks[^{]*\{[^}]*repeat\(9,/);
 });
 
