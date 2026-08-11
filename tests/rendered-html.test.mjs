@@ -1562,8 +1562,8 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /Undecided entries remain active until their remaining results are confirmed\./, "closed chat must acknowledge entries that have already settled from live facts");
   assert.match(page, /was not mentioned by the end of the call\./, "closed chat must include a confirmed negative example");
   assert.match(page, /demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "closed in-context entries must receive the displayed lifecycle and its retained phrase facts");
-  assert.match(page, /const mentionEntryDemoOwnsRail = displayedDetailMarket\?\.category === "Mention" && demoPhase === 3 && mentionDemoCallState !== "scheduled";/, "the Phase 3 review control must own non-scheduled Mention entry rails");
-  assert.match(page, /mentionEntryDemoOwnsRail[\s\S]{0,120}\? demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "Multiple must replace a prior real submission with the selected demo fixture");
+  assert.match(page, /submittedMarketEntries\.length === 0 \|\| \(demoPhase === 3 && mentionDemoCallState !== "scheduled"\)/, "the Phase 3 review control must own non-scheduled Mention entry rails, even when a prior submission exists");
+  assert.match(page, /submittedMarketEntries\.length === 0[\s\S]{0,180}\? demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "Multiple must replace a prior real submission with the selected demo fixture");
   const mentionEntries = sliceTopLevelFunction(page, "demoMentionEntries");
   assert.match(mentionEntries, /return \[entry\("single", \[first\], 25\), entry\("combo", \[second, unresolved\], 10\)\];/, "Multiple must render two distinct Mention entries");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");

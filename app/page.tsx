@@ -3283,11 +3283,9 @@ export default function Home() {
   // submission masks No entry / Placed / Multiple and makes that control look
   // broken for the rest of the review.
   const submittedMarketEntries = detailMarket ? marketEntries.filter((entry) => entry.marketId === detailMarket.id && entry.category === detailMarket.category) : [];
-  const mentionEntryDemoOwnsRail = displayedDetailMarket?.category === "Mention" && demoPhase === 3 && mentionDemoCallState !== "scheduled";
-  const detailMarketEntries = displayedDetailMarket?.category === "Mention" && submittedMarketEntries.length === 0
+  const detailMarketEntries = displayedDetailMarket?.category === "Mention"
+    && (submittedMarketEntries.length === 0 || (demoPhase === 3 && mentionDemoCallState !== "scheduled"))
     ? demoMentionEntries(displayedDetailMarket, mentionEntryDemoState)
-    : mentionEntryDemoOwnsRail
-      ? demoMentionEntries(displayedDetailMarket, mentionEntryDemoState)
     : submittedMarketEntries;
   const tradeMultiplier = detailTradeLegs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
   const slipGame = GAMES.find((game) => game.id === slip[0]?.gameId);
