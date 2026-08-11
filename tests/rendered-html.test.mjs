@@ -2701,6 +2701,11 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.doesNotMatch(page, /Start \{data\.attempted\} slip/);
   assert.match(page, /<SlipRecoverySpecimen game=\{game\} \/>/);
   assert.match(page, /function SlipRecoverySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" interruption=\{recovery\} focused \/>/);
+  const recoveryStates = sliceBetween(page, "const SLIP_RECOVERY_STATES", "function SlipRecoverySpecimen");
+  assert.match(recoveryStates, /disconnected: \{ title: "You’re offline", body: "Your picks are saved\. Reconnect to submit\."/);
+  assert.match(recoveryStates, /reconnecting: \{ title: "Reconnecting…", body: "Your picks are saved while we reconnect\."/);
+  assert.match(recoveryStates, /"session-expired": \{ title: "Sign in to continue", body: "Your picks are saved\. Sign in to submit\."/);
+  assert.doesNotMatch(recoveryStates, /stake/i, "Recovery notices should not mention stake or repeat the wager amount");
   assert.match(page, /interruption\?: SlipInterruptionPresentation/);
   assert.match(page, /interruption[\s\S]*?<SlipProviderNotice tone=\{interruption\.tone\} title=\{interruption\.title\} body=\{interruption\.body\} \/>/);
   assert.doesNotMatch(page, /slipRecoveryCard/);

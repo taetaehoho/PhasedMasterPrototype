@@ -159,9 +159,9 @@ Recovery states render inside the shipping slip, not in a separate summary card.
 | Condition | Customer treatment | Submission rule |
 | --- | --- | --- |
 | Stale live data | Keep the draft visible, mark the affected data as delayed, and show the last successful update time. | Block only selections whose current price or availability cannot be verified. |
-| Disconnected | Preserve selections, stake, scroll position, and expanded/collapsed state. Show **Connection lost** with a retry action. | Disable submit until the connection and prices are confirmed. |
-| Reconnecting | Keep the same draft and show restrained inline progress; do not repeatedly announce every retry. | Keep submit disabled while validation is incomplete. |
-| Session expired with a populated slip | Preserve the draft and open sign-in as a recovery step. Return to the same slip and focus the prior action after authentication. | Never require the customer to reconstruct the entry. |
+| Disconnected | Preserve the complete draft, scroll position, and expanded/collapsed state. Show **You’re offline** with **Your picks are saved. Reconnect to submit.** and a retry action. | Disable submit until the connection and prices are confirmed. |
+| Reconnecting | Keep the same draft and show **Your picks are saved while we reconnect.** Do not repeatedly announce every retry. | Keep submit disabled while validation is incomplete. |
+| Session expired with a populated slip | Preserve the draft and show **Your picks are saved. Sign in to submit.** Return to the same slip and focus the prior action after authentication. | Never require the customer to reconstruct the entry. |
 | Submission result unknown | Keep the sheet expanded and show **Checking submission status**. Do not show Submitted or invite another submission until the server resolves the original request. | Reuse the original idempotency key when checking or safely retrying. Duplicate taps and reconnects must not create a second entry. |
 
 The client must distinguish a known failure from an unknown result. A known failure may expose **Try again**; an unknown result exposes status recovery first.

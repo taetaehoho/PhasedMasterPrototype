@@ -13295,9 +13295,9 @@ type SlipRecoveryState = "stale" | "disconnected" | "reconnecting" | "session-ex
 
 const SLIP_RECOVERY_STATES: Record<SlipRecoveryState, Omit<SlipInterruptionPresentation, "onAction">> = {
   stale: { title: "Prices may be out of date", body: "Refresh to confirm the latest multiplier before submitting.", actionLabel: "Refresh prices", tone: "warning" },
-  disconnected: { title: "You’re offline", body: "Your picks and $10 stake are saved. Reconnect to submit.", actionLabel: "Retry connection", tone: "warning" },
-  reconnecting: { title: "Reconnecting…", body: "Your picks and stake are saved while we reconnect.", actionLabel: "Checking connection", tone: "status", busy: true, actionDisabled: true, lockEditing: true },
-  "session-expired": { title: "Sign in to continue", body: "Your picks and $10 stake are saved. Sign in to submit.", actionLabel: "Sign in", tone: "warning" },
+  disconnected: { title: "You’re offline", body: "Your picks are saved. Reconnect to submit.", actionLabel: "Retry connection", tone: "warning" },
+  reconnecting: { title: "Reconnecting…", body: "Your picks are saved while we reconnect.", actionLabel: "Checking connection", tone: "status", busy: true, actionDisabled: true, lockEditing: true },
+  "session-expired": { title: "Sign in to continue", body: "Your picks are saved. Sign in to submit.", actionLabel: "Sign in", tone: "warning" },
   "unknown-submit": { title: "Checking submission result", body: "This may have gone through. We’re checking before you can try again.", actionLabel: "Checking result…", tone: "status", busy: true, actionDisabled: true, lockEditing: true },
 };
 
