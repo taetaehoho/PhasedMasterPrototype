@@ -3638,6 +3638,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
+.collectionGrid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .collectionGrid--twoCards {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -8244,11 +8248,10 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFooter__bottom span { flex: none; }
 }
 
-/* Tablet: two market cards across. The grid drops from three columns straight
-   to one at 900px, which left a single 868px-wide card - the same too-wide
-   single column the featured matchups had. */
+/* Tablet: multi-market collections stay two-up, while an intentional single
+   Earnings mentions card keeps its full-width treatment. */
 @media (min-width: 601px) and (max-width: 900px) {
-  .collectionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collectionGrid:not(.collectionGrid--single) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Tablet: the featured matchups fill the row two-up instead of running as a

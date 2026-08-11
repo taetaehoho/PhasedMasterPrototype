@@ -178,7 +178,8 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<button type="button" className="collectionCard__more" onClick=\{onOpen\}>/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
-  assert.match(lobby, /className=\{`collectionGrid\$\{markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
+  assert.match(lobby, /className=\{`collectionGrid\$\{isMentions && markets\.length === 1 \? " collectionGrid--single" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
+  assert.match(css, /\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
@@ -1473,8 +1474,11 @@ test("Mention and culture phases catalogue molecules instead of recreating desti
   }
   assert.match(collection, /<MentionMarketCard\b/);
   assert.match(collection, /<CollectionMarketCard\b/);
+  assert.match(collection, /isMentions && markets\.length === 1 \? " collectionGrid--single"/, "single-card Mention lobbies must expand across the full collection width");
+  assert.match(css, /\.collectionGrid--single \{[^}]*grid-template-columns: minmax\(0, 1fr\);/, "single-card lobbies must use the full collection width");
   assert.match(collection, /markets\.length === 2 \? " collectionGrid--twoCards"/, "two-card lobbies must expand across the full collection width");
   assert.match(css, /\.collectionGrid--twoCards \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "two-card lobbies must use two equal full-width columns");
+  assert.match(css, /@media \(min-width: 601px\) and \(max-width: 900px\) \{\s*\.collectionGrid:not\(\.collectionGrid--single\)/, "tablet layout must preserve a single card's full-width span");
   for (const component of ["MarketDetailHeader", "MarketContractRow", "MarketInfoPanel", "RelatedMarketRow"]) {
     assert.match(detail, new RegExp(`<${component}\\b`), `GenericMarketDetail must assemble ${component}`);
   }
