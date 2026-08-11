@@ -5007,12 +5007,12 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__leg > .liveStatusDot { justify-self: center; }
 .entryCard__mark { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
 .entryCard__mark--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
-/* A correct leg is the Icon Library CheckCircle at 16px in accent. The ring is
-   part of the glyph so it needs no disc behind it - and background IS the paint
-   for a masked icon, so it carries the accent rather than being cleared. */
-.entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
-.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; }
+/* Hit and miss share one box, source viewBox, mask sizing, and alignment. Only
+   their semantic color differs, so neither ring reads larger than the other. */
+.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.entryCard__resultIcon--hit { color: var(--color-text-accent); }
+.entryCard__resultIcon--miss { color: var(--color-text-primary); }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }

@@ -8997,13 +8997,18 @@ function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
 
-// Every sidepanel uses one hit/miss treatment for resolved legs. The supplied
-// miss asset is intentionally shared across products so a lost leg never drifts
-// back to a generic icon-library X.
+// Every sidepanel uses the paired 36px hit/miss assets through the same 16px
+// mask box. That keeps their visible rings identical while allowing hits to
+// retain the accent color and misses to stay neutral.
 function EntryLegResultMark({ correct }: { correct: boolean }) {
-  return correct
-    ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
-    : <img className="entryCard__resultIcon" src="/portfolio/assets/figma/miss.svg" alt="Miss" />;
+  const label = correct ? "Hit" : "Miss";
+  const source = `/portfolio/assets/figma/${correct ? "hit" : "miss"}.svg`;
+  return <span
+    className={`entryCard__resultIcon entryCard__resultIcon--${correct ? "hit" : "miss"}`}
+    style={{ WebkitMaskImage: `url(${source})`, maskImage: `url(${source})` }}
+    role="img"
+    aria-label={label}
+  />;
 }
 
 function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entry: MarketEntry; state: "upcoming" | "live" | "pending" | "resolved"; confirmedMentionIds?: ReadonlySet<string> }) {

@@ -3671,15 +3671,21 @@ test("Mention entry selections stay subdued beside the phrase label", async () =
 
 test("sidepanel lost legs globally use the dedicated miss asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = await readFile(new URL("../docs/handoff/entries-scenarios.md", import.meta.url), "utf8");
   const mark = sliceTopLevelFunction(page, "EntryLegResultMark");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
   const sportsLeg = sliceTopLevelFunction(page, "SportsEntryLeg");
   const marketCard = sliceTopLevelFunction(page, "MarketEntryCard");
 
-  assert.match(mark, /name="CheckCircle" className="entryCard__mark entryCard__mark--correct"/);
-  assert.match(mark, /src="\/portfolio\/assets\/figma\/miss\.svg" alt="Miss"/);
+  assert.match(mark, /const source = `\/portfolio\/assets\/figma\/\$\{correct \? "hit" : "miss"\}\.svg`/);
+  assert.match(mark, /className=\{`entryCard__resultIcon entryCard__resultIcon--\$\{correct \? "hit" : "miss"\}`\}/);
+  assert.match(mark, /style=\{\{ WebkitMaskImage: `url\(\$\{source\}\)`, maskImage: `url\(\$\{source\}\)` \}\}/);
+  assert.match(mark, /role="img"/);
   assert.doesNotMatch(mark, /LibraryIcon name="X"/);
+  assert.match(css, /\.entryCard__resultIcon \{ width: 16px; height: 16px;[^}]*-webkit-mask-size: contain; mask-size: contain; \}/, "hit and miss markers must share identical geometry");
+  assert.match(css, /\.entryCard__resultIcon--hit \{ color: var\(--color-text-accent\); \}/);
+  assert.match(css, /\.entryCard__resultIcon--miss \{ color: var\(--color-text-primary\); \}/);
   assert.match(card, /const predictionMatched = predictionMatches\[index\]/);
   assert.match(card, /predictionMatched !== null && <EntryLegResultMark correct=\{predictionMatched\}/);
   assert.match(card, /`\$\{predictionMatched \? "Correct pick" : "Missed pick"\}: \$\{result\}`/);
@@ -3687,7 +3693,7 @@ test("sidepanel lost legs globally use the dedicated miss asset", async () => {
   assert.match(sportsLeg, /liveBusted[\s\S]{0,100}<EntryLegResultMark correct=\{false\} \/>/);
   assert.doesNotMatch(sportsLeg, /LibraryIcon name="X"/);
   assert.match(marketCard, /correct !== null && <EntryLegResultMark correct=\{correct\} \/>/);
-  assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,140}dedicated `miss\.svg` mark when it did not/);
+  assert.match(documentation, /paired `hit\.svg` and `miss\.svg` marks share one 16×16 geometry/);
 });
 
 test("mobile entry results center beside two-line legs", async () => {
