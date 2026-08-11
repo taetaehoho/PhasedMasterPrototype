@@ -7362,14 +7362,14 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
   );
 }
 
-function CollectionMarketCard({ market, selections = [], onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
+function CollectionMarketCard({ market, selections = [], showTopic = true, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
   const previewContracts = market.contracts.slice(0, 3);
   const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
     <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
       <button type="button" className="collectionCard__open" onClick={onOpen} aria-label={`View ${market.title}`}>
-        <span className="collectionCard__head"><DetailIdentity market={market} /><span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span></span>
+        <span className="collectionCard__head"><DetailIdentity market={market} />{showTopic && <span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span>}</span>
         <span className="collectionCard__copy">
           <strong>{market.title}</strong>
           <span>{market.description}</span>
@@ -7402,7 +7402,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
         description={isMentions ? "Predict the words and phrases that get said." : "Markets on what’s new, noteworthy, and making headlines."}
       />
       <section className={`collectionGrid${isSingleMarket ? " collectionGrid--single collectionGrid--oneMarket" : markets.length === 2 ? " collectionGrid--twoCards" : ""}${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
-        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
+        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} showTopic={!isSingleMarket} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
   );

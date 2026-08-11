@@ -3864,7 +3864,7 @@ h1, h2, h3, p { margin: 0; }
 .collectionCard__open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .collectionCard__open:focus-visible { outline: none; }
 .collectionCard__open:focus-visible::after { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.collectionCard__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.collectionCard__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .collectionCard__head small { color: var(--color-text-tertiary); font-size: 10px; font-weight: 400; }
 .collectionCard__copy { margin-top: 24px; display: flex; flex-direction: column; }
 .collectionCard__copy > strong { font-family: var(--font-brand); font-size: 16px; font-weight: 400; line-height: 21px; }

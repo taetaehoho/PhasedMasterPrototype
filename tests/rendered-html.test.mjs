@@ -210,10 +210,13 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<span className="collectionCard__overflow">\+\{market\.contracts\.length - 3\} more<\/span>/);
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
+  assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
+  assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{!isSingleMarket\}/, "a one-card Culture lobby should not repeat its sole topic in a chip");
   assert.match(lobby, /className=\{`collectionGrid\$\{isSingleMarket \? " collectionGrid--single collectionGrid--oneMarket" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(css, /\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
   assert.match(css, /\.collectionCard__copy > span \{ margin-top: 8px;/, "Culture card titles and subtitles should use the compact 8px gap");
+  assert.match(css, /\.collectionCard__head \{ display: flex; align-items: flex-start;/, "Culture topic chips should align to the top edge of the market identity");
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
