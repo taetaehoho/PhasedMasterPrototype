@@ -94,6 +94,13 @@ test("slip secondary pick values use the shared readable 14px row type", async (
   assert.match(css, /\.slipLeg > span small \{[^}]*font-size: var\(--type-desktop-default-sm-font-size\); line-height: 18px;/);
 });
 
+test("global slip pick counts use the restrained Steradian label style", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.slip__head h2 \{ font-family: var\(--font-brand\); font-size: 16px; line-height: 20px; font-weight: 500; \}/);
+  assert.doesNotMatch(css, /\.tradeTicket header h2 \{/);
+});
+
 test("mobile prop-surface control uses destination-specific canonical icons", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -295,6 +302,15 @@ test("non-Mention event pages keep market-specific chat beside the slip", async 
   assert.match(css, /\.detailTradeRail \{ max-height: none; display: none; overflow: visible; \}/, "mobile must keep the rail out of the nested desktop scroll treatment");
   assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}/);
   assert.match(css, /\.detailTradeRail--market-chat > \.tradeTicket \{ display: none; \}/);
+});
+
+test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+
+  assert.match(css, /\.matchupBreadcrumb \{[^}]*margin: 0 0 20px;/, "responsive event pages should retain their existing compact gap");
+  assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupBreadcrumb \{ margin-bottom: 24px; \}\s*\}/, "every shared desktop event breadcrumb should use 24px below it");
+  assert.match(sharedComponents, /Desktop detail breadcrumbs use 24px below the breadcrumb before event content/);
 });
 
 test("Phase 4 Novel and Culture markets expose a complete resolved event state", async () => {
@@ -917,9 +933,13 @@ test("live Mention probability sparklines use a contained desktop column", async
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
+  const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
+  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) 64px; \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
+  assert.match(rows, /\{!said && <MentionTermSparkline marketId=\{market\.id\} contract=\{contract\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed 100% Mention must remove its probability sparkline");
+  assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });
 
@@ -1532,6 +1552,10 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(page, /Undecided entries remain active until their remaining results are confirmed\./, "closed chat must acknowledge entries that have already settled from live facts");
   assert.match(page, /was not mentioned by the end of the call\./, "closed chat must include a confirmed negative example");
   assert.match(page, /demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "closed in-context entries must receive the displayed lifecycle and its retained phrase facts");
+  assert.match(page, /const mentionEntryDemoOwnsRail = displayedDetailMarket\?\.category === "Mention" && demoPhase === 3 && mentionDemoCallState !== "scheduled";/, "the Phase 3 review control must own non-scheduled Mention entry rails");
+  assert.match(page, /mentionEntryDemoOwnsRail[\s\S]{0,120}\? demoMentionEntries\(displayedDetailMarket, mentionEntryDemoState\)/, "Multiple must replace a prior real submission with the selected demo fixture");
+  const mentionEntries = sliceTopLevelFunction(page, "demoMentionEntries");
+  assert.match(mentionEntries, /return \[entry\("single", \[first\], 25\), entry\("combo", \[second, unresolved\], 10\)\];/, "Multiple must render two distinct Mention entries");
   assert.match(page, /market\.category === "Mention" && lifecycle === "resolved"[\s\S]{0,500}"Mentioned" : "Not mentioned"/, "resolved Mention rows must report the factual phrase result rather than render offer controls");
   assert.match(page, /function mentionPhraseFact\(contract: BinaryContract\): MentionPhraseResult \{[\s\S]{0,120}mentionSettledSide\(contract\) === "yes" \? "Mentioned" : "Not mentioned"/, "entry legs must report the phrase result separately from the entry win/loss");
 
@@ -1545,19 +1569,27 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.doesNotMatch(phaseThree, /PhaseEarningsScheduleSpecimen/);
 });
 
-test("live Mention audio keeps elapsed time unadorned and removes trailing dead space", async () => {
+test("live Mention audio baseline-aligns its metadata and uses a calm status blink", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const audio = sliceBetween(page, "function MentionLiveAudio", "const MENTION_SAID_TICK_MS");
 
   assert.doesNotMatch(audio, /Timer\.svg|Stopwatch/);
+  assert.match(audio, /className="mentionLiveAudio__meta">/);
   assert.match(audio, /className="detailLiveStatus"><i aria-hidden="true" \/>Live<\/span>/);
   assert.doesNotMatch(audio, />Live call<\/span>/);
   assert.match(audio, /className="mentionLiveAudio__elapsed" aria-label=\{`Call running for \$\{elapsed\}`\}>\{elapsed\}<\/span>/);
+  assert.match(css, /\.mentionLiveAudio__meta \{[^}]*display: inline-flex;[^}]*align-items: baseline;[^}]*\}/);
+  assert.match(css, /\.detailLiveStatus > i \{[^}]*animation: detail-live-blink 2\.4s ease-in-out infinite;[^}]*\}/);
+  assert.doesNotMatch(css, /detail-live-pulse|\.detailLiveStatus > i::after/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto;[\s\S]*?"waveform waveform waveform";/);
+  assert.match(css, /\.mentionWaveform > i \{[^}]*background: var\(--color-audio-waveform\);/);
+  assert.match(audio, /Waveform: --color-audio-waveform/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto;[\s\S]*?"waveform waveform";/);
+  assert.match(css, /\.mentionLiveAudio__meta \{ grid-area: meta; gap: 12px; \}/);
   assert.match(css, /\.mentionLiveAudio__toggle \{ grid-area: toggle; margin-left: 0; \}/);
   assert.match(css, /\.mentionWaveform \{ grid-area: waveform; width: 100%; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.detailLiveStatus > i \{ animation: none; opacity: 1; \}/);
 });
 
 test("the combined Markets lobby uses documented earnings Mention cards and places overflow below winners", async () => {
@@ -1785,7 +1817,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
   assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
   assert.match(css, /\.entryCard__pill--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
-  assert.match(page, /voidLeg \? "entryCard__mark entryCard__mark--void" : "entryCard__mark"/);
+  assert.match(page, /<span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" \/><\/span>/);
   assert.match(css, /\.entryCard__mark--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
 
   const gameCard = sliceBetween(page, "function SportsGameCardSpecimen", "function SportsPropSpecimen");
@@ -3378,11 +3410,11 @@ test("Mention detail and documentation share the compact entry card without repe
   assert.match(panel, /entries\.map\(\(entry\) => <MentionEntryCard/);
   assert.doesNotMatch(panel, /<MarketEntryCard/);
   assert.match(card, /const singleResult = legs\.length === 1/);
-  assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /singlePredictionMatched !== null && <EntryLegResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /const singlePredictionMatched = legs\.length === 1 \? predictionMatches\[0\] : null/);
   assert.match(card, /legs\.length === 1 \? <>\{legs\[0\]\.contract\.label\}<span className="entryCard__legChoice"> • \{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/>/);
   assert.match(card, /singleResult === "Under review" \? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"/);
-  assert.match(card, /<MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /<EntryLegResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
   assert.doesNotMatch(card, /"Active"/, "live Mention entries should not add the generic Active/Open row beneath the compact heading");
 });
@@ -3396,18 +3428,25 @@ test("Mention entry selections stay subdued beside the phrase label", async () =
   assert.match(css, /\.entryCard__legChoice \{ color: var\(--color-text-secondary\); font-weight: 400; \}/);
 });
 
-test("resolved Mention entries use Sports check and miss marks for each prediction", async () => {
+test("sidepanel lost legs globally use the dedicated miss asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = await readFile(new URL("../docs/handoff/entries-scenarios.md", import.meta.url), "utf8");
-  const mark = sliceTopLevelFunction(page, "MentionEntryResultMark");
+  const mark = sliceTopLevelFunction(page, "EntryLegResultMark");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
+  const sportsLeg = sliceTopLevelFunction(page, "SportsEntryLeg");
+  const marketCard = sliceTopLevelFunction(page, "MarketEntryCard");
 
   assert.match(mark, /name="CheckCircle" className="entryCard__mark entryCard__mark--correct"/);
-  assert.match(mark, /<span className="entryCard__mark"><LibraryIcon name="X" \/><\/span>/);
+  assert.match(mark, /src="\/portfolio\/assets\/figma\/miss\.svg" alt="Miss"/);
+  assert.doesNotMatch(mark, /LibraryIcon name="X"/);
   assert.match(card, /const predictionMatched = predictionMatches\[index\]/);
-  assert.match(card, /predictionMatched !== null && <MentionEntryResultMark correct=\{predictionMatched\}/);
+  assert.match(card, /predictionMatched !== null && <EntryLegResultMark correct=\{predictionMatched\}/);
   assert.match(card, /`\$\{predictionMatched \? "Correct pick" : "Missed pick"\}: \$\{result\}`/);
-  assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,100}an X when it did not/);
+  assert.match(sportsLeg, /lostLeg \? <EntryLegResultMark correct=\{false\} \/>/);
+  assert.match(sportsLeg, /liveBusted[\s\S]{0,100}<EntryLegResultMark correct=\{false\} \/>/);
+  assert.doesNotMatch(sportsLeg, /LibraryIcon name="X"/);
+  assert.match(marketCard, /correct !== null && <EntryLegResultMark correct=\{correct\} \/>/);
+  assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,140}dedicated `miss\.svg` mark when it did not/);
 });
 
 test("mobile entry results center beside two-line legs", async () => {
