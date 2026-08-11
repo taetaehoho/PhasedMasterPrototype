@@ -3662,7 +3662,8 @@ h1, h2, h3, p { margin: 0; }
   height: auto;
 }
 
-.collectionGrid--oneMarket .mentionCollectionCard__options { margin-top: 24px; }
+.collectionGrid--oneMarket .mentionCollectionCard__options,
+.collectionGrid--oneMarket .collectionContractActions { margin-top: 12px; }
 .collectionGrid--oneMarket.collectionGrid--culture .collectionCard--undated .collectionCard__copy { padding-bottom: 0; }
 
 @media (min-width: 601px) {
