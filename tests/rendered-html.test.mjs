@@ -420,6 +420,8 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(header, /Resolved •/);
   assert.match(header, /!isCompletedMention && !isResolvedMarket/);
   assert.match(detail, /const showMarketChart = !isResolvedMarket/);
+  assert.match(detail, /isCultureMarket && isResolvedMarket\s*\? null/, "resolved Culture should omit the redundant result subtitle");
+  assert.match(detail, /isCultureMarket && isResolvedMarket \? "Final result"/, "resolved Culture should use one concise final-result heading");
   assert.match(detail, /isResolvedMarket[\s\S]*?"Result"/);
   assert.match(detail, /isResolvedMarket[\s\S]*?<EventChat/);
   assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"/);

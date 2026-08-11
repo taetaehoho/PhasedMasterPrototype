@@ -8829,6 +8829,8 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
       ? "Confirmed against the official call record."
+      : isCultureMarket && isResolvedMarket
+        ? null
       : isResolvedMarket
         ? "Final result confirmed against the declared resolution source."
       : market.category === "Mention"
@@ -8885,7 +8887,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <div className="marketEventSection" data-section="markets">
           <section id="market-outcomes" className="contractSection" aria-labelledby="contracts-title">
-            <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
+            <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isCultureMarket && isResolvedMarket ? "Final result" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
             <div className="contractRows">
               <span className="srOnly" role="status" aria-live="polite">{newlyMentionedTermId ? `${market.contracts.find((contract) => contract.id === newlyMentionedTermId)?.label ?? "Term"} mentioned` : ""}</span>
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} />)}
