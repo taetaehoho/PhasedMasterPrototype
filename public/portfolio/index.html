@@ -79,6 +79,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   --tab-label-size:14px; --tab-label-line-height:20px; --tab-label-weight:600;
   /* canonical type sizes; individual roles own weight and line-height */
   --type-default-xs-size:12px; --type-default-sm-size:14px; --type-default-md-size:16px;
+  --page-max:1760px;
   --gutter:100px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -119,7 +120,7 @@ html.specimen .toast,html.specimen .sheet,html.specimen .sp-menu{display:none !i
 html.specimen.specimen-panel .panel{border:1px solid var(--border-subtle)}
 html.sidepanel-preview.specimen-panel .panel{width:480px;max-width:92vw;margin-left:auto}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-.wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
+.wrap{max-width:var(--page-max);margin:0 auto;padding:0 var(--gutter)}
 .ic{display:inline-block;vertical-align:middle;flex-shrink:0}
 .iconAsset{background:currentColor;-webkit-mask:var(--icon-src) center/contain no-repeat;mask:var(--icon-src) center/contain no-repeat}
 /* Keeps the topic-tile composition of the original artwork: solid rounded
@@ -172,7 +173,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .topnav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--surface-canvas);
   transition:background .3s ease,backdrop-filter .3s ease}
 .topnav.scrolled{background:rgba(12,12,14,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.topnav-inner{max-width:1440px;margin:0 auto;padding:0 var(--gutter);height:80px;display:flex;align-items:center;justify-content:space-between}
+.topnav-inner{max-width:var(--page-max);margin:0 auto;padding:0 var(--gutter);height:80px;display:flex;align-items:center;justify-content:space-between}
 .nav-left{display:flex;align-items:center;gap:56px}
 .nav-logo{display:block;flex-shrink:0;padding-top:4px;line-height:0}
 .nav-logo img{display:block;width:105px;height:28px;object-fit:contain;object-position:left}
@@ -259,7 +260,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @keyframes navDrawerIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .nav-drawer{position:fixed;top:80px;left:0;right:0;bottom:0;background:var(--surface-canvas);overflow-y:auto;z-index:49;display:none}
 .nav-drawer.open{display:block;animation:navDrawerIn .18s cubic-bezier(.4,0,.2,1)}
-.nav-drawer-inner{max-width:1440px;margin:0 auto;padding:40px var(--gutter) 60px}
+.nav-drawer-inner{max-width:var(--page-max);margin:0 auto;padding:40px var(--gutter) 60px}
 .nav-drawer-link{display:block;padding:16px 0;font:400 36px/1.15 Inter;color:var(--text-primary);text-decoration:none;cursor:pointer;transition:color .15s ease}
 .nav-drawer-link:hover{color:var(--text-tertiary)}
 body.nav-collapsed .nav-links{display:none}
@@ -418,7 +419,7 @@ polyline{stroke-linecap:round;stroke-linejoin:round}
 .tag.void,.tag.push{background:rgba(255,181,22,.14);color:var(--warning)}
 /* ---------- site footer (node 4002:1633): surface-base, no outlines ---------- */
 .sitefooter{background:var(--surface-base);margin-top:64px}
-.sf-main,.sf-copy{max-width:1440px;margin:0 auto;padding:40px var(--gutter) 80px;display:flex}
+.sf-main,.sf-copy{max-width:var(--page-max);margin:0 auto;padding:40px var(--gutter) 80px;display:flex}
 .sf-main{align-items:flex-start;justify-content:space-between}
 .sf-brand{display:flex;flex-direction:column;gap:44px;width:232px}
 .sf-logo{display:flex;flex-direction:column;gap:12px;align-items:flex-start}

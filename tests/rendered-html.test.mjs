@@ -2880,6 +2880,8 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.match(css, /\.portfolioAuditPair--mobile \.portfolioSpecimenFrame \{ width: 390px; min-width: 390px; \}/);
   assert.match(portfolio, /viewport'\)==='responsive'\)document\.documentElement\.classList\.add\('responsive-preview','sidepanel-preview'\)/);
   assert.match(portfolio, /html\.sidepanel-preview\.specimen-panel \.panel\{width:480px;max-width:92vw;margin-left:auto\}/);
+  assert.match(portfolio, /--page-max:1760px;/, "Portfolio should share the wide desktop shell cap");
+  assert.match(portfolio, /\.wrap\{max-width:var\(--page-max\);margin:0 auto;padding:0 var\(--gutter\)\}/, "Portfolio content should align with the shared shell and gutter");
   for (const specimen of ["btc", "won", "lost", "multi-parlay", "multi-parlay-won"]) {
     assert.match(portfolio, new RegExp(`data-panel="${specimen}"`), `shipping Crypto Portfolio card ${specimen} must be frame-addressable`);
   }
