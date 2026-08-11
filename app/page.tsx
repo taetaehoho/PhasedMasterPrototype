@@ -8913,7 +8913,7 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length}-pick combo`}</strong></span>
+        <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span>
         <span className="entryCard__stats"><span className="entryCard__statLine"><span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
@@ -9025,7 +9025,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
+        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
@@ -10603,7 +10603,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
      and so does a prop. */
   const foldedSingle = single && (single.group === "moneyline" || single.group === "spread") ? single : undefined;
   const title = isCombo
-    ? `${entry.selections.length}-pick combo`
+    ? `${entry.selections.length} pick combo`
     : priorityProgress && single ? `${single.detail} · ${single.label}`
       : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? singleMetric!.player.trim() : single?.detail ?? "Entry";
   const pill = !decided ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : decidedOutcome === "void" ? "Void" : "Recalculated";
@@ -10616,7 +10616,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   return (
     <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`}>
       <div className="entryCard__head">
-        {/* A combo names itself: "2-pick combo" over two legs that are visibly
+        {/* A combo names itself: "2 pick combo" over two legs that are visibly
             two picks is a label for something already on screen. A single has no
             such luck — the title is the pick — so it keeps its line.
             No matchup badge either: this panel only ever appears on that

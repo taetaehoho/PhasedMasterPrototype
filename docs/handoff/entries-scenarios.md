@@ -46,7 +46,7 @@ Every non-empty implementation preserves this hierarchy where applicable:
 
 1. **My entries** heading on desktop and, when the shipping surface provides it, an accessible entry count. Mobile tab content omits the redundant visible heading because the selected tab already names the region.
 2. One card per submitted entry, ordered newest first.
-3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto.
+3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto. Count-based customer labels use **N pick combo** without a hyphen.
 4. Entry-level lifecycle, multiplier, stake, and potential or settled return.
 5. One row per pick, phrase, asset leg, or timed window, with its own observable or declared result.
 6. Optional progress, close time, placed time, bonus-credit mark, or Portfolio footnote supplied by the shipping renderer.

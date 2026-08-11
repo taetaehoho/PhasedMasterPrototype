@@ -3545,6 +3545,14 @@ test("My entries control grids use the number of controls shown by each domain",
   assert.match(css, /\.entriesScenarioControls--sports \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
 });
 
+test("entry combo counts use unhyphenated customer labels", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+  assert.doesNotMatch(page, /\$\{(?:legs\.length|entry\.selections\.length)\}-pick combo/);
+  assert.equal((page.match(/\$\{legs\.length\} pick combo/g) ?? []).length, 2);
+  assert.match(page, /\$\{entry\.selections\.length\} pick combo/);
+});
+
 test("My entries documentation explains won and lost entries through pick-level results", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
