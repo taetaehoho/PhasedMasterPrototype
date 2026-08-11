@@ -2424,7 +2424,7 @@ h1, h2, h3, p { margin: 0; }
     width: 1px;
     height: 24px;
     background: var(--color-border-default);
-    opacity: .7;
+    opacity: .45;
     transform: translateY(-50%);
   }
   .desktopNav--earlyFlat .navLink--marketGroupStart::before { left: calc(clamp(14px, 1.4vw, 24px) / -2); }
