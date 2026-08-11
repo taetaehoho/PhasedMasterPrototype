@@ -155,7 +155,14 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "closed"/);
   assert.match(mentionSelector, /const result = mentionClosedPhraseResult\(market, contract\)/);
   assert.match(mentionSelector, /const pending = result === "Under review"/);
-  assert.match(mentionSelector, /className=\{pending \? "mentionResolution mentionResolution--pending" : "mentionResolution"\}/);
+  assert.match(mentionSelector, /pending \? <MentionReviewExplanation market=\{market\} contract=\{contract\} \/> : <span className="mentionResolution"/);
+  const reviewExplanation = sliceBetween(page, "function MentionReviewExplanation", "function MarketContractRow");
+  assert.match(reviewExplanation, /role="tooltip">Still being verified against the official call record\.<\/span>/, "desktop hover and focus must explain the review gate");
+  assert.match(reviewExplanation, /className="sheetLayer mentionReviewLayer"/);
+  assert.match(reviewExplanation, /role="dialog" aria-modal="true" aria-labelledby=\{sheetTitleId\} tabIndex=\{-1\} onKeyDown=\{sheet\.onKeyDown\}/, "mobile must use the shared focus-managed modal sheet");
+  assert.match(reviewExplanation, /className="mobileSheetClose" aria-label="Close review explanation"/);
+  assert.match(reviewExplanation, /<MobileSheetHandle onDismiss=\{\(\) => setSheetOpen\(false\)\} \/>/);
+  assert.match(reviewExplanation, /official call recording and approved written record/);
   assert.doesNotMatch(mentionSelector, /Reviewing results/);
   assert.doesNotMatch(page, /Reviewing results/, "the obsolete review-state label must not return anywhere in the shipping page");
   assert.match(mentionSelector, /market\.category === "Mention" && lifecycle === "resolved"/);
@@ -169,6 +176,8 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(mentionSelector, /isScheduledMention \? " contractRow--mentionScheduled" : ""/);
   assert.match(css, /\.outcomeSelector--selected \{ background: var\(--color-text-primary\); \}/);
   assert.match(css, /\.mentionResolution--pending \{ color: var\(--color-warning-content\); \}/);
+  assert.match(css, /\.mentionReviewControl:hover \.mentionReviewTooltip,[\s\S]*?\.mentionReviewControl:focus-within \.mentionReviewTooltip \{ opacity: 1;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.mentionReviewTooltip \{ display: none; \}/);
   assert.match(css, /\.contractRow\.contractRow--mentionScheduled,\s*\.contractRow\.contractRow--cultureOpen \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;[\s\S]*?\}/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractChance \{ display: none; \}/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractActions \{[\s\S]*?width: 152px;[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;[\s\S]*?\}/);
