@@ -467,7 +467,7 @@ test("mobile Mentions and Culture tabs do not repeat their section header block"
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
 
-  assert.match(detail, /label: market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Culture"/);
+  assert.match(detail, /label: market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks"/);
   assert.match(detail, /<div className="marketEventSection" data-section="markets">[\s\S]{0,420}<div className="marketListHead">/);
   assert.match(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractSection > \.marketListHead \{[\s\S]{0,260}position: absolute;[\s\S]{0,260}width: 1px;/);
   assert.doesNotMatch(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\][^{]*\.marketListHead \{[^}]*display: none;/, "the heading should remain available as the section's accessible description");
@@ -4114,7 +4114,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
 
   assert.match(detail, /useState<MarketEventSectionKey>\("markets"\)/);
   assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
-  assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Culture" : "Markets"/);
+  assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks" : "Markets"/, "open Culture event tabs should describe the selectable content as Picks");
   assert.match(detail, /className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"/);
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);

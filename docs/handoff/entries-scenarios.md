@@ -174,7 +174,7 @@ Culture uses the generic market-entry renderer, not the Mention renderer. Its cu
 
 The required Culture entry states are **Active**, **Won**, and **Lost**, but Active is a review state rather than a customer-facing chip. Open rows and the potential return already communicate that the entry is unresolved. The market lifecycle itself is Open or Resolved; Culture uses only the general-market vocabulary above and never borrows call-domain result language. It also does not expose a generic Void state until the Culture product defines and ships one. The declared resolution source and market-specific fact determine the result. `Won` and `Lost` remain entry-summary language only.
 
-On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, Culture uses the same **Culture/Results · My entries · Info · Chat** event-section tabs as the other event families while the trade ticket stays in its separate mobile sheet. It never reuses the Portfolio bottom sheet for entries. With no submitted entries, omit both the entry panel and its tab while preserving the rest of the event experience.
+On desktop, `MarketEntriesPanel` and its shipping `MarketEntryCard` rows remain in the event rail beside event chat. On mobile, Culture uses the same **Picks/Results · My entries · Info · Chat** event-section tabs as the other event families while the trade ticket stays in its separate mobile sheet. It never reuses the Portfolio bottom sheet for entries. With no submitted entries, omit both the entry panel and its tab while preserving the rest of the event experience.
 
 ## Crypto scenario family
 
