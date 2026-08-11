@@ -314,7 +314,6 @@ test("desktop event chat keeps its composer visible below a scrolling feed", asy
   assert.match(requirements, /On desktop, the composer stays pinned to the bottom of its finite chat panel while the feed scrolls independently/);
 });
 
-<<<<<<< HEAD
 test("logged-out event chat uses the restricted composer from Contests", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -330,8 +329,6 @@ test("logged-out event chat uses the restricted composer from Contests", async (
   assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
 });
 
-=======
->>>>>>> sites/main
 test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
@@ -982,24 +979,15 @@ test("live Mention probability sparklines use a contained desktop column and adv
   const sparkline = sliceBetween(page, "function MentionTermSparkline", "function MarketContractRow");
   const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   assert.match(css, /\.contractRow--mentionLive \{[^}]*grid-template-columns: minmax\(0, 1fr\) 160px 64px;/);
-<<<<<<< HEAD
-  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\) 64px; \}/);
+  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
   assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
   assert.match(page, /const MENTION_PROBABILITY_TICK_MS = 1800;/);
   assert.match(page, /window\.setInterval\(\(\) => setTick\(\(current\) => current \+ 1\), MENTION_PROBABILITY_TICK_MS\)/);
   assert.match(rows, /buildMentionLiveProbabilityHistory\(market\.id, contract, liveProbabilityTick\)/, "the row must derive one live history for both signals");
-  assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed 100% Mention must remove its probability sparkline");
-  assert.match(rows, /\{said \? 100 : liveChance\}%/, "the displayed probability must use the sparkline's latest point");
-=======
-  assert.match(css, /\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(css, /\.mentionTermSparkline \{ width: 160px; max-width: 100%;/);
-  assert.match(sparkline, /useState\(160\)/, "the initial SVG width should match the rendered sparkline and avoid a wide first frame");
-  assert.match(rows, /\{!said && <MentionTermSparkline marketId=\{market\.id\} contract=\{contract\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed 100% Mention must remove its probability sparkline");
-  assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key="live">\{contract\.chance\}%<\/strong>\}/, "a confirmed Mention must remove its redundant 100% probability");
-  assert.doesNotMatch(rows, /said \? 100 : contract\.chance/);
-  assert.match(css, /\.contractRow\.contractRow--mentionLive\.contractRow--said \{ grid-template-columns: minmax\(0, 1fr\); \}/);
->>>>>>> sites/main
+  assert.match(rows, /\{!said && <MentionTermSparkline history=\{liveProbabilityHistory\} delayMs=\{rowIndex \* 70\} \/>\}/, "a confirmed Mention must remove its probability sparkline");
+  assert.match(rows, /\{!said && <strong className="contractChance contractChance--ticker" key=\{`live-\$\{liveChance\}`\}>\{liveChance\}%<\/strong>\}/, "the displayed unresolved probability must use the sparkline's latest point");
+  assert.doesNotMatch(rows, /said \? 100/, "a confirmed Mention must remove its redundant 100% probability");
   assert.doesNotMatch(sparkline, /said|\[\.\.\.base, 100, 100\]/, "the sparkline should describe only unresolved probability history");
   assert.doesNotMatch(css, /\.mentionTermSparkline \{ width: 100%;/);
 });
