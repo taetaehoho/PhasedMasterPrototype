@@ -94,6 +94,13 @@ test("slip secondary pick values use the shared readable 14px row type", async (
   assert.match(css, /\.slipLeg > span small \{[^}]*font-size: var\(--type-desktop-default-sm-font-size\); line-height: 18px;/);
 });
 
+test("global slip pick counts use the restrained Steradian label style", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.slip__head h2 \{ font-family: var\(--font-brand\); font-size: 16px; line-height: 20px; font-weight: 500; \}/);
+  assert.doesNotMatch(css, /\.tradeTicket header h2 \{/);
+});
+
 test("mobile prop-surface control uses destination-specific canonical icons", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
