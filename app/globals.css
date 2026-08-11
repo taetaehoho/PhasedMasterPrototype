@@ -1642,7 +1642,9 @@ h1, h2, h3, p { margin: 0; }
 .slipLauncher__copy > span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .slipLauncher__copy strong { font-size: 14px; line-height: 20px; font-weight: 600; }
 .slipLauncher__copy small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.slip { display: flex; flex-direction: column; min-height: 500px; max-height: min(746px, calc(100vh - 128px)); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
+/* Slips grow from their actual content. The max-height and independently
+   scrolling pick list still protect the actionable footer on long combos. */
+.slip { display: flex; flex-direction: column; min-height: 0; max-height: min(746px, calc(100vh - 128px)); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .slip__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .slip__head h2 { font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
 .clearButton { padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
@@ -3970,11 +3972,6 @@ h1, h2, h3, p { margin: 0; }
    run-up than a lobby. Desktop uses the shared 24px content rhythm beneath the
    breadcrumb; responsive layouts retain the tighter existing gap. */
 .matchupDetailPage { display: block; margin-top: -8px; }
-/* The event slip sizes to its picks. The 500px floor gives the lobby drawer a
-   presence while it fills, but beside a matchup it left a tall empty gap under
-   a single leg. */
-.sportsDetailLayout .slip,
-.sportsDetailLayout .tradeTicket { min-height: 0; }
 /* No top margin: the page container already clears the fixed nav with 24px of
    breath, and stacking another 24px here doubled the gap under the nav. */
 .matchupBreadcrumb { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; }
@@ -4583,8 +4580,6 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .mentionEventChatPre { --sports-support-panel-height: 380px; }
-.tradeTicket { min-height: 500px; }
-.tradeTicket.slip--empty { min-height: 0; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
