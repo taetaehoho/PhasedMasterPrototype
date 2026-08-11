@@ -4583,6 +4583,10 @@ h1, h2, h3, p { margin: 0; }
   overflow-y: auto;
   scrollbar-width: thin;
 }
+/* The rail owns overflow. Its slip, entries, and chat panels keep their natural
+   heights so a short viewport scrolls the column instead of shrinking a panel
+   while its contents spill into the next one. */
+.detailTradeRail > * { flex: none; }
 .detailTradeRail--activity { gap: 16px; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
