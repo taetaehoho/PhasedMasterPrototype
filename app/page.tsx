@@ -9027,6 +9027,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   const stakeLocked = selectionLocked || Boolean(interruption?.lockStake);
   const blocked = isBusy || state === "unavailable" || state === "suspended" || Boolean(interruption?.actionDisabled);
   const isMentionMarket = market.category === "Mention";
+  const isCultureMarket = market.category === "More";
   const submitLabel = interruption?.actionLabel ?? (authState === "logged-out" ? "Sign up to submit entry" : isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
   const handlePrimary = () => {
     if (interruption) {
@@ -9053,8 +9054,8 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
               onOpen={() => setOpenLegId(contract.id)}
               onClose={() => setOpenLegId((current) => (current === contract.id ? null : current))}
             >
-              <div className={`slipLeg tradeTicket__leg${market.category === "Mention" ? " tradeTicket__leg--mention" : ""}`}>
-                {market.category !== "Mention" && <DetailIdentity market={market} />}
+              <div className={`slipLeg tradeTicket__leg${isMentionMarket ? " tradeTicket__leg--mention" : isCultureMarket ? " tradeTicket__leg--culture" : ""}`}>
+                {!isMentionMarket && !isCultureMarket && <DetailIdentity market={market} />}
                 <span><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span>
                 {isRepricing ? <span className="slipSkeleton slipSkeleton--leg" aria-hidden="true" /> : <strong>{formatMultiplier(contract[selection.side])}</strong>}
                 {(!swipeEnabled || selectionLocked) && <button disabled={selectionLocked} onClick={() => onRemove(contract.id)} aria-label={`Remove ${contract.label}`}><LibraryIcon name="X" /></button>}

@@ -4545,6 +4545,7 @@ h1, h2, h3, p { margin: 0; }
 /* A Mention leg is text only — it has no 36px identity chip to clear, so the
    72px sports-leg row leaves a band of dead space above and below one line. */
 .tradeTicket__leg--mention { min-height: 52px; grid-template-columns: minmax(0, 1fr) auto 20px; }
+.tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto 20px; }
 /* Mention selections are a single decision, so keep the term and its Yes/No
    outcome together instead of making the outcome read like secondary metadata. */
 .tradeTicket__leg--mention > span { flex-direction: row; align-items: baseline; gap: 0; }
@@ -7722,7 +7723,8 @@ h1, h2, h3, p { margin: 0; }
    remove behavior: odds stay flush right until hover/focus reveals the X. */
 @media (hover: hover) and (pointer: fine) {
   .slipLeg { position: relative; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; }
-  .tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto; }
+  .tradeTicket__leg--mention,
+  .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLeg > strong { transition: transform var(--motion-micro) var(--ease-standard); }
   .slipLeg > button {
     position: absolute;
@@ -8128,7 +8130,8 @@ h1, h2, h3, p { margin: 0; }
     padding-right: 16px;
   }
 
-  .tradeTicket__leg--mention { grid-template-columns: minmax(0, 1fr) auto; }
+  .tradeTicket__leg--mention,
+  .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
   .mobileTradeSheet { padding-top: 12px; }
   .mobileTradeSheet .tradeTicket {
     min-height: min(620px, calc(92dvh - 12px));

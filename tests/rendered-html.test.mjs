@@ -3211,15 +3211,21 @@ test("sports slip documentation includes a valid one-pick state", async () => {
 
 test("all slip domains use a one-selection Ready default and Culture is documented", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sports = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function MentionsSlipScenarioSpecimen");
   const mentions = sliceBetween(page, "function MentionsSlipScenarioSpecimen", "function CultureSlipScenarioSpecimen");
   const culture = sliceBetween(page, "function CultureSlipScenarioSpecimen", "type PortfolioAuditOption");
   const crypto = sliceBetween(page, "function CryptoSlipScenarioSpecimen", "type CrossVerticalScenario");
+  const marketSlip = sliceBetween(page, "function MarketSlip", "// Kept only as a development hot-reload boundary");
 
   assert.match(sports, /const \[pickCount, setPickCount\] = useState\(1\)/);
   assert.match(mentions, /initialState = "ready", initialCount = 1/);
   assert.match(culture, /initialState = "ready", initialCount = 1, marketId = "more-bieber-baby"/);
   assert.match(culture, /<MarketSlip\b/);
+  assert.match(marketSlip, /const isCultureMarket = market\.category === "More"/);
+  assert.match(marketSlip, /isCultureMarket \? " tradeTicket__leg--culture"/);
+  assert.match(marketSlip, /\{!isMentionMarket && !isCultureMarket && <DetailIdentity market=\{market\} \/>\}/, "Culture slips should keep their selection rows text-only");
+  assert.match(css, /\.tradeTicket__leg--culture \{ grid-template-columns: minmax\(0, 1fr\) auto 20px; \}/);
   assert.match(crypto, /initialState = "ready", initialWindowCount = 1/);
   assert.match(page, /type SlipDomainKey = "sports" \| "mentions" \| "culture" \| "crypto"/);
   assert.match(page, /\{ key: "culture", label: "Culture"/);
