@@ -8488,7 +8488,7 @@ function useMentionSaidTerms(market: DetailMarket, active: boolean, completed: b
 /** Per-term probability history for a live call. Inline SVG because this is a
     chart, not an icon — same shape as MatchupOddsSparkline, same generator as
     the detail chart, so a term's line matches the chart it replaced. */
-function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marketId: string; contract: BinaryContract; said: boolean; delayMs?: number }) {
+function MentionTermSparkline({ marketId, contract, delayMs = 0 }: { marketId: string; contract: BinaryContract; delayMs?: number }) {
   // The viewBox tracks the rendered width so user units are pixels. A fixed
   // viewBox stretched by preserveAspectRatio="none" scales the dash pattern
   // too, which turns the draw-in animation into a dotted line.
@@ -8512,12 +8512,7 @@ function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marke
   }, []);
   const H = 28;
   const PAD = 3;
-  const history = useMemo(() => {
-    const base = buildOddsHistory(`${marketId}-${contract.id}`, contract.chance);
-    // A said term is settled: the line resolves to certainty rather than
-    // drifting around a probability that no longer has anything to predict.
-    return said ? [...base, 100, 100] : base;
-  }, [marketId, contract.id, contract.chance, said]);
+  const history = useMemo(() => buildOddsHistory(`${marketId}-${contract.id}`, contract.chance), [marketId, contract.id, contract.chance]);
   const low = Math.min(...history);
   const high = Math.max(...history);
   const span = Math.max(1, high - low);
@@ -8535,12 +8530,12 @@ function MentionTermSparkline({ marketId, contract, said, delayMs = 0 }: { marke
     line.style.setProperty("--spark-length", `${length}`);
   }, [points]);
   return (
-    // The line draws itself in, staggered down the list, and redraws when the
-    // term lands so you watch it resolve to certainty. `key` on said forces the
-    // replay. One-shot, not a loop — it says "this just changed", then stops.
+    // The unresolved line draws itself in, staggered down the list. Once the
+    // term lands, the row removes the chart because certainty has no remaining
+    // probability history to explain.
     <span className="mentionTermSparkline" ref={wrapRef} style={{ "--spark-delay": `${delayMs}ms` } as CSSProperties}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
-        <polyline ref={lineRef} key={String(said)} points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline ref={lineRef} points={points} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -8559,7 +8554,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             own: it is a fact about that word, and nothing when it has not
             happened yet. */}
         <span className="contractCopy contractCopy--mentionLive"><strong>{contract.label}</strong>{said && <span className="mentionSaidChip">Mentioned</span>}</span>
-        <MentionTermSparkline marketId={market.id} contract={contract} said={said} delayMs={rowIndex * 70} />
+        {!said && <MentionTermSparkline marketId={market.id} contract={contract} delayMs={rowIndex * 70} />}
         {/* Keyed on the value so a change remounts the span and replays the
             roll — a number that changes silently on a live page is easy to
             miss. */}
