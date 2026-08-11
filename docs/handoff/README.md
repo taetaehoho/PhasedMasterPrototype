@@ -38,7 +38,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 ## Baseline assumptions
 
 - Contests is the current default landing page. Home content, routing, and navigation do not exist in the baseline product and launch together with Home Lobby in Phase 5.
-- The Contest lobby, Crypto markets, Portfolio, Settings, account panel, and crypto slip already exist.
+- The Contest lobby, Crypto markets, Portfolio, Leaderboard, Settings, account panel, and crypto slip already exist. Leaderboard is integrated from the supplied standalone prototype and uses the shared application navigation when embedded.
 - The Contest lobby and Settings work are visual refreshes, not net-new routes.
 - Portfolio already supports Crypto; it must be extended to the new market taxonomy.
 - The existing crypto slip must be extended to new market types and correlation/provider errors as part of each compatible market launch, beginning with the NFL event phase rather than as a standalone phase.

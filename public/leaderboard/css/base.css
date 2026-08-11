@@ -1,0 +1,119 @@
+@import url("./tokens.css?v=20260616-radius-token-audit");
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: var(--color-surface-canvas);
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--type-desktop-default-sm-font-size);
+  line-height: var(--type-desktop-default-sm-line-height);
+  letter-spacing: var(--type-desktop-default-sm-letter-spacing);
+}
+
+body.has-fixed-nav {
+  padding-top: var(--nav-height);
+}
+
+body.is-scroll-locked {
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+ul,
+ol,
+figure,
+blockquote,
+button {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+.page-shell {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-48) var(--gutter);
+}
+
+.prototype-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-32) 0;
+}
+
+.prototype-section h1,
+.prototype-section h2,
+.prototype-section p {
+  margin: 0;
+}
+
+.prototype-section h1 {
+  font-family: var(--type-desktop-heading-md-font-family);
+  font-size: var(--type-desktop-heading-md-font-size);
+  font-style: var(--type-desktop-heading-md-font-style);
+  font-weight: var(--type-desktop-heading-md-font-weight);
+  line-height: var(--type-desktop-heading-md-line-height);
+  letter-spacing: var(--type-desktop-heading-md-letter-spacing);
+}
+
+.prototype-section h2 {
+  font-family: var(--type-desktop-heading-xs-font-family);
+  font-size: var(--type-desktop-heading-xs-font-size);
+  font-style: var(--type-desktop-heading-xs-font-style);
+  font-weight: var(--type-desktop-heading-xs-font-weight);
+  line-height: var(--type-desktop-heading-xs-line-height);
+  letter-spacing: var(--type-desktop-heading-xs-letter-spacing);
+}
+
+.muted {
+  color: var(--color-text-tertiary);
+}
+
+.surface-demo {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  border-radius: var(--radius-24, 24px);
+  background: var(--color-surface-raised);
+  padding: var(--space-24);
+}
+
+.prototype-note {
+  max-width: 760px;
+  color: var(--color-text-secondary);
+  font-family: var(--type-desktop-default-lg-font-family);
+  font-size: var(--type-desktop-default-lg-font-size);
+  font-style: var(--type-desktop-default-lg-font-style);
+  font-weight: var(--type-desktop-default-lg-font-weight);
+  line-height: var(--type-desktop-default-lg-line-height);
+  letter-spacing: var(--type-desktop-default-lg-letter-spacing);
+}

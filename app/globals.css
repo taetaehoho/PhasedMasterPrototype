@@ -561,7 +561,22 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-canvas);
 }
 
+.leaderboardPage {
+  width: 100%;
+  min-height: 100vh;
+  padding-top: var(--nav-height);
+  background: var(--color-surface-canvas);
+}
+
 .portfolioFrame {
+  width: 100%;
+  height: calc(100vh - var(--nav-height));
+  display: block;
+  border: 0;
+  background: var(--color-surface-canvas);
+}
+
+.leaderboardFrame {
   width: 100%;
   height: calc(100vh - var(--nav-height));
   display: block;
@@ -2206,6 +2221,8 @@ h1, h2, h3, p { margin: 0; }
   .page { width: 100%; padding: 90px var(--space-layout-gutter-mobile) 120px; }
   .portfolioPage { padding-top: var(--nav-height-mobile); }
   .portfolioFrame { height: calc(100vh - var(--nav-height-mobile)); }
+  .leaderboardPage { padding-top: var(--nav-height-mobile); }
+  .leaderboardFrame { height: calc(100vh - var(--nav-height-mobile)); }
   .marketIntro { display: block; padding-bottom: 24px; }
   .marketIntro h1 { font-size: 36px; }
   .lede { font-size: 14px; line-height: 21px; }

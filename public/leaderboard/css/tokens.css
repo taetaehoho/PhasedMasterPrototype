@@ -1,0 +1,489 @@
+/* Longshot prototype kit tokens.
+   Sources: DESIGN.md, Design System Figma, Crypto Dailies tokens, Streaks nav. */
+
+:root {
+  color-scheme: dark;
+
+  /* Canonical color tokens from Design System Figma node 3077:2. */
+  --color-surface-canvas: #0c0c0e;
+  --color-surface-base: #111215;
+  --color-surface-raised: #16181c;
+  --color-surface-subtle: #202228;
+  --color-surface-inset: #2a2d32;
+  --color-surface-overlay: #1a1b20;
+  --color-surface-strong: #3a3d41;
+  --divider: #1a1b20;
+  --color-divider-default: #2a2d32;
+  --color-border-default: #3a3d41;
+  --color-text-primary: #f5f7fa;
+  --color-text-secondary: #a8b0bc;
+  --color-text-tertiary: #8f98a4;
+  --color-text-disabled: #71767d;
+  --color-text-inverse: #0c0c0e;
+  --color-text-accent: #79f373;
+  --color-brand-base: #0c5c48;
+  --color-brand-accent: #79f373;
+  --color-brand-active: #006d59;
+  --color-brand-pressed: #094a3a;
+  --color-action-primary-bg: #006d59;
+  --color-action-primary-bg-hover: #00846b;
+  --color-action-primary-bg-pressed: #0c5c48;
+  --color-action-primary-text: #ffffff;
+  --color-action-secondary-bg: #f5f7fa;
+  --color-action-secondary-bg-hover: #e8ecf2;
+  --color-action-secondary-bg-pressed: #d6dce9;
+  --color-action-secondary-text: #0c0c0e;
+  --color-action-tertiary-bg: #202228;
+  --color-action-tertiary-bg-hover: #2a2d32;
+  --color-action-tertiary-bg-pressed: #181a20;
+  --color-action-tertiary-text: #f5f7fa;
+  --color-action-disabled-bg: #2f3135;
+  --color-action-disabled-content: #71767d;
+  --color-error-action: #e5484d;
+  --color-error-action-hover: #f05257;
+  --color-error-action-pressed: #b83236;
+  --color-error-content: #ff6b70;
+  --color-accent-default: #79f373;
+  --color-accent-on-default: #0c0c0e;
+  --color-live-content: #ff4d4d;
+  --color-warning-content: #ffb516;
+  --color-warning-bg: #332509;
+  --color-market-up-content: #46ffdd;
+  --color-market-up-bg: #192a29;
+  --color-market-down-content: #ff9641;
+  --color-market-down-bg: #3a1d19;
+  --color-market-down-bg-hover: #4a241d;
+  --color-market-down-bg-pressed: #351918;
+  --color-icon-primary: #f5f7fa;
+  --color-icon-secondary: #8f98a4;
+  --color-icon-disabled: #5a5f68;
+  --color-icon-inverse: #0c0c0e;
+  --color-icon-brand: #009e7f;
+  --color-icon-warning: #ffb516;
+  --overlay-scrim: rgba(0, 0, 0, 0.82);
+
+  /* Token intent gotchas:
+     - action-secondary-bg is the light/white secondary action surface.
+     - surface-subtle is the dark chip surface.
+     - market-down-content is orange, not error red.
+     - warning-content is yellow and is used by some danger-zone ranks.
+     - live-content is gated; do not use it just because copy says "live".
+     - icon-secondary is #8f98a4 from Design System / Color, even if product frames drift.
+     Resolve color use from the source node and DESIGN.md before applying semantic labels. */
+
+  /* Compatibility aliases for earlier prototype CSS. Prefer --color-* in new work. */
+  --surface-canvas: var(--color-surface-canvas);
+  --surface-base: var(--color-surface-base);
+  --surface-raised: var(--color-surface-raised);
+  --surface-subtle: var(--color-surface-subtle);
+  --surface-inset: var(--color-surface-inset);
+  --surface-strong: var(--color-surface-strong);
+  --surface-overlay: var(--color-surface-overlay);
+  --divider-subtle: var(--color-divider-default);
+  --border-subtle: var(--color-divider-default);
+  --border-strong: var(--color-border-default);
+  --text-primary: var(--color-text-primary);
+  --text-secondary: var(--color-text-secondary);
+  --text-tertiary: var(--color-text-tertiary);
+  --text-disabled: var(--color-text-disabled);
+  --text-inverse: var(--color-text-inverse);
+  --text-accent: var(--color-text-accent);
+  --brand-base: var(--color-brand-base);
+  --brand-accent: var(--color-brand-accent);
+  --brand-active: var(--color-brand-active);
+  --brand-pressed: var(--color-brand-pressed);
+  --brand: var(--color-brand-active);
+  --action-primary-bg: var(--color-action-primary-bg);
+  --action-primary-bg-hover: var(--color-action-primary-bg-hover);
+  --action-primary-bg-pressed: var(--color-action-primary-bg-pressed);
+  --action-primary-text: var(--color-action-primary-text);
+  --action-secondary-bg: var(--color-action-secondary-bg);
+  --action-secondary-bg-hover: var(--color-action-secondary-bg-hover);
+  --action-secondary-bg-pressed: var(--color-action-secondary-bg-pressed);
+  --action-secondary-text: var(--color-action-secondary-text);
+  --action-tertiary-bg: var(--color-action-tertiary-bg);
+  --action-tertiary-bg-hover: var(--color-action-tertiary-bg-hover);
+  --action-tertiary-bg-pressed: var(--color-action-tertiary-bg-pressed);
+  --action-tertiary-text: var(--color-action-tertiary-text);
+  --action-disabled-bg: var(--color-action-disabled-bg);
+  --action-disabled-content: var(--color-action-disabled-content);
+  --error-action: var(--color-error-action);
+  --error-action-hover: var(--color-error-action-hover);
+  --error-action-pressed: var(--color-error-action-pressed);
+  --error-content: var(--color-error-content);
+  --accent-default: var(--color-accent-default);
+  --accent-on-default: var(--color-accent-on-default);
+  --live-content: var(--color-live-content);
+  --warning-content: var(--color-warning-content);
+  --warning-bg: var(--color-warning-bg);
+  --market-up-content: var(--color-market-up-content);
+  --market-up-bg: var(--color-market-up-bg);
+  --market-down-content: var(--color-market-down-content);
+  --market-down-bg: var(--color-market-down-bg);
+  --market-down-bg-hover: var(--color-market-down-bg-hover);
+  --market-down-bg-pressed: var(--color-market-down-bg-pressed);
+  --icon-primary: var(--color-icon-primary);
+  --icon-secondary: var(--color-icon-secondary);
+  --icon-disabled: var(--color-icon-disabled);
+  --icon-inverse: var(--color-icon-inverse);
+  --icon-brand: var(--color-icon-brand);
+  --icon-warning: var(--color-icon-warning);
+  --border-menu: var(--color-divider-default);
+
+  /* Content placeholder, not an app UI color token. Replace with exported AvatarBackground imagery. */
+  --identity-avatar-placeholder-bg: #ff5c39;
+  --avatar-bg: var(--identity-avatar-placeholder-bg);
+
+  /* Figma-sourced referral artwork tokens, not general-purpose UI text colors. */
+  --referral-gradient: linear-gradient(87.08546812562558deg, rgb(0, 94, 71) 36.709%, rgb(69, 194, 174) 31.611%, rgb(108, 255, 120) 99.333%);
+  --referral-gradient-text: linear-gradient(87.08546812562558deg, rgb(69, 194, 174) 0%, rgb(69, 194, 174) 18%, rgb(108, 255, 120) 100%);
+
+  /* Spacing tokens from Design System Figma Spacing collection. */
+  /* Generic prototype shell gutter. Not universal: contest detail node 1266:13043 uses 100px left/right. */
+  --space-layout-gutter-desktop: 64px;
+  --space-layout-gutter-mobile: 16px;
+  --space-layout-content-gap: 32px;
+  --space-layout-grid-gap: 16px;
+  --space-layout-section-gap: 64px;
+  --space-layout-section-gap-compact: 48px;
+  --space-container-inset-compact: 16px;
+  --space-container-inset-standard: 24px;
+  --space-container-inset-roomy: 32px;
+  --space-container-gap-compact: 12px;
+  --space-container-gap-standard: 16px;
+  --space-container-gap-roomy: 24px;
+  --space-sheet-inset: 24px;
+  --space-sheet-safe-bottom: 280px;
+  --space-stack-none: 0;
+  --space-stack-2xs: 4px;
+  --space-stack-xs: 8px;
+  --space-stack-sm: 12px;
+  --space-stack-md: 16px;
+  --space-stack-lg: 24px;
+  --space-stack-xl: 32px;
+  --space-stack-2xl: 48px;
+  --space-base-0: 0;
+  --space-base-4: 4px;
+  --space-base-8: 8px;
+  --space-base-12: 12px;
+  --space-base-16: 16px;
+  --space-base-20: 20px;
+  --space-base-24: 24px;
+  --space-base-32: 32px;
+  --space-base-40: 40px;
+  --space-base-48: 48px;
+  --space-base-64: 64px;
+
+  /* Short aliases retained so current prototype CSS stays readable. */
+  --space-2: 2px;
+  --space-4: var(--space-base-4);
+  --space-8: var(--space-base-8);
+  --space-12: var(--space-base-12);
+  --space-16: var(--space-base-16);
+  --space-20: var(--space-base-20);
+  --space-24: var(--space-base-24);
+  --space-32: var(--space-base-32);
+  --space-40: var(--space-base-40);
+  --space-48: var(--space-base-48);
+  --space-64: var(--space-base-64);
+
+  /* Radius tokens from Design System Figma Radius/Elevation page. */
+  --radius-none: 0;
+  --radius-4: 4px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-32: 32px;
+  --radius-control-pill: 999px;
+  --radius-surface-sm: var(--radius-12);
+  --radius-surface-md: var(--radius-16);
+  --radius-surface-lg: var(--radius-24);
+  --radius-sm: var(--radius-surface-sm);
+  --radius-md: var(--radius-surface-md);
+  --radius-lg: var(--radius-surface-lg);
+  --radius-pill: var(--radius-control-pill);
+
+  /* Interaction and scroll-state implementation tokens. */
+  --surface-canvas-scrolled: rgba(12, 12, 14, 0.72);
+  --motion-micro: 150ms;
+  --motion-tab: 200ms;
+  --motion-menu: 180ms;
+  --motion-nav-scroll: 300ms;
+  --motion-step: 280ms;
+  --motion-keyboard: 300ms;
+  --motion-scrim: 320ms;
+  --motion-sheet: 420ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-nav-scroll: ease;
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Pattern constants from the top-nav source pattern. */
+  --page-max: 1440px;
+  --gutter: var(--space-layout-gutter-desktop);
+  --content: calc(var(--page-max) - (var(--gutter) * 2));
+  --nav-height: 80px;
+  --nav-height-mobile: 64px;
+
+  --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-brand: "Steradian", "Inter", system-ui, sans-serif;
+
+  /* Typography tokens from Design System Figma Typography page 2003:1294. */
+  --type-desktop-display-hero-primary-font-family: var(--font-brand);
+  --type-desktop-display-hero-primary-font-size: 72px;
+  --type-desktop-display-hero-primary-font-style: normal;
+  --type-desktop-display-hero-primary-font-weight: 400;
+  --type-desktop-display-hero-primary-line-height: 76px;
+  --type-desktop-display-hero-primary-letter-spacing: -0.02em;
+  --type-desktop-display-hero-emphasis-font-family: var(--font-brand);
+  --type-desktop-display-hero-emphasis-font-size: 96.3px;
+  --type-desktop-display-hero-emphasis-font-style: normal;
+  --type-desktop-display-hero-emphasis-font-weight: 400;
+  --type-desktop-display-hero-emphasis-line-height: 68.4px;
+  --type-desktop-display-hero-emphasis-letter-spacing: -0.02em;
+  --type-desktop-display-lg-font-family: var(--font-brand);
+  --type-desktop-display-lg-font-size: 72px;
+  --type-desktop-display-lg-font-style: normal;
+  --type-desktop-display-lg-font-weight: 500;
+  --type-desktop-display-lg-line-height: 72px;
+  --type-desktop-display-lg-letter-spacing: -0.02em;
+  --type-desktop-display-md-font-family: var(--font-brand);
+  --type-desktop-display-md-font-size: 40px;
+  --type-desktop-display-md-font-style: normal;
+  --type-desktop-display-md-font-weight: 500;
+  --type-desktop-display-md-line-height: 40px;
+  --type-desktop-display-md-letter-spacing: -0.02em;
+  --type-desktop-contest-title-font-family: var(--font-brand);
+  --type-desktop-contest-title-font-size: 28.08px;
+  --type-desktop-contest-title-font-style: italic;
+  --type-desktop-contest-title-font-weight: 700;
+  --type-desktop-contest-title-line-height: 37.44px;
+  --type-desktop-contest-title-letter-spacing: -0.02em;
+  --type-desktop-contest-value-font-family: var(--font-brand);
+  --type-desktop-contest-value-font-size: 56px;
+  --type-desktop-contest-value-font-style: normal;
+  --type-desktop-contest-value-font-weight: 700;
+  --type-desktop-contest-value-line-height: 48px;
+  --type-desktop-contest-value-letter-spacing: -0.02em;
+  --type-desktop-contest-kicker-font-family: var(--font-brand);
+  --type-desktop-contest-kicker-font-size: 24px;
+  --type-desktop-contest-kicker-font-style: normal;
+  --type-desktop-contest-kicker-font-weight: 400;
+  --type-desktop-contest-kicker-line-height: 24px;
+  --type-desktop-contest-kicker-letter-spacing: -0.02em;
+
+  --type-desktop-heading-lg-font-family: var(--font-ui);
+  --type-desktop-heading-lg-font-size: 40px;
+  --type-desktop-heading-lg-font-style: normal;
+  --type-desktop-heading-lg-font-weight: 600;
+  --type-desktop-heading-lg-line-height: 48px;
+  --type-desktop-heading-lg-letter-spacing: 0;
+  --type-desktop-heading-md-font-family: var(--font-ui);
+  --type-desktop-heading-md-font-size: 32px;
+  --type-desktop-heading-md-font-style: normal;
+  --type-desktop-heading-md-font-weight: 600;
+  --type-desktop-heading-md-line-height: 40px;
+  --type-desktop-heading-md-letter-spacing: 0;
+  --type-desktop-heading-sm-font-family: var(--font-ui);
+  --type-desktop-heading-sm-font-size: 24px;
+  --type-desktop-heading-sm-font-style: normal;
+  --type-desktop-heading-sm-font-weight: 600;
+  --type-desktop-heading-sm-line-height: 32px;
+  --type-desktop-heading-sm-letter-spacing: 0;
+  --type-desktop-heading-xs-font-family: var(--font-ui);
+  --type-desktop-heading-xs-font-size: 20px;
+  --type-desktop-heading-xs-font-style: normal;
+  --type-desktop-heading-xs-font-weight: 600;
+  --type-desktop-heading-xs-line-height: 28px;
+  --type-desktop-heading-xs-letter-spacing: 0;
+
+  --type-desktop-default-lg-font-family: var(--font-ui);
+  --type-desktop-default-lg-font-size: 20px;
+  --type-desktop-default-lg-font-style: normal;
+  --type-desktop-default-lg-font-weight: 400;
+  --type-desktop-default-lg-line-height: 28px;
+  --type-desktop-default-lg-letter-spacing: 0;
+  --type-desktop-default-md-font-family: var(--font-ui);
+  --type-desktop-default-md-font-size: 16px;
+  --type-desktop-default-md-font-style: normal;
+  --type-desktop-default-md-font-weight: 400;
+  --type-desktop-default-md-line-height: 20px;
+  --type-desktop-default-md-letter-spacing: 0;
+  --type-desktop-default-sm-font-family: var(--font-ui);
+  --type-desktop-default-sm-font-size: 14px;
+  --type-desktop-default-sm-font-style: normal;
+  --type-desktop-default-sm-font-weight: 400;
+  --type-desktop-default-sm-line-height: 20px;
+  --type-desktop-default-sm-letter-spacing: 0;
+  --type-desktop-default-xs-font-family: var(--font-ui);
+  --type-desktop-default-xs-font-size: 12px;
+  --type-desktop-default-xs-font-style: normal;
+  --type-desktop-default-xs-font-weight: 400;
+  --type-desktop-default-xs-line-height: 16px;
+  --type-desktop-default-xs-letter-spacing: 0;
+
+  --type-desktop-emphasis-lg-font-family: var(--font-ui);
+  --type-desktop-emphasis-lg-font-size: 20px;
+  --type-desktop-emphasis-lg-font-style: normal;
+  --type-desktop-emphasis-lg-font-weight: 600;
+  --type-desktop-emphasis-lg-line-height: 28px;
+  --type-desktop-emphasis-lg-letter-spacing: 0;
+  --type-desktop-emphasis-md-font-family: var(--font-ui);
+  --type-desktop-emphasis-md-font-size: 16px;
+  --type-desktop-emphasis-md-font-style: normal;
+  --type-desktop-emphasis-md-font-weight: 600;
+  --type-desktop-emphasis-md-line-height: 20px;
+  --type-desktop-emphasis-md-letter-spacing: 0;
+  --type-desktop-emphasis-sm-font-family: var(--font-ui);
+  --type-desktop-emphasis-sm-font-size: 14px;
+  --type-desktop-emphasis-sm-font-style: normal;
+  --type-desktop-emphasis-sm-font-weight: 600;
+  --type-desktop-emphasis-sm-line-height: 20px;
+  --type-desktop-emphasis-sm-letter-spacing: 0;
+  --type-desktop-emphasis-xs-font-family: var(--font-ui);
+  --type-desktop-emphasis-xs-font-size: 12px;
+  --type-desktop-emphasis-xs-font-style: normal;
+  --type-desktop-emphasis-xs-font-weight: 600;
+  --type-desktop-emphasis-xs-line-height: 16px;
+  --type-desktop-emphasis-xs-letter-spacing: 0;
+
+  --type-desktop-data-lg-font-family: var(--font-ui);
+  --type-desktop-data-lg-font-size: 32px;
+  --type-desktop-data-lg-font-style: normal;
+  --type-desktop-data-lg-font-weight: 600;
+  --type-desktop-data-lg-line-height: 40px;
+  --type-desktop-data-lg-letter-spacing: 0;
+  --type-desktop-data-md-font-family: var(--font-ui);
+  --type-desktop-data-md-font-size: 24px;
+  --type-desktop-data-md-font-style: normal;
+  --type-desktop-data-md-font-weight: 600;
+  --type-desktop-data-md-line-height: 32px;
+  --type-desktop-data-md-letter-spacing: 0;
+  --type-desktop-data-sm-font-family: var(--font-ui);
+  --type-desktop-data-sm-font-size: 16px;
+  --type-desktop-data-sm-font-style: normal;
+  --type-desktop-data-sm-font-weight: 500;
+  --type-desktop-data-sm-line-height: 20px;
+  --type-desktop-data-sm-letter-spacing: 0;
+  --type-desktop-data-xs-font-family: var(--font-ui);
+  --type-desktop-data-xs-font-size: 14px;
+  --type-desktop-data-xs-font-style: normal;
+  --type-desktop-data-xs-font-weight: 600;
+  --type-desktop-data-xs-line-height: 20px;
+  --type-desktop-data-xs-letter-spacing: 0;
+
+  --type-mobile-heading-lg-font-family: var(--font-ui);
+  --type-mobile-heading-lg-font-size: 30px;
+  --type-mobile-heading-lg-font-style: normal;
+  --type-mobile-heading-lg-font-weight: 600;
+  --type-mobile-heading-lg-line-height: 38px;
+  --type-mobile-heading-lg-letter-spacing: 0;
+  --type-mobile-heading-md-font-family: var(--font-ui);
+  --type-mobile-heading-md-font-size: 26px;
+  --type-mobile-heading-md-font-style: normal;
+  --type-mobile-heading-md-font-weight: 600;
+  --type-mobile-heading-md-line-height: 34px;
+  --type-mobile-heading-md-letter-spacing: 0;
+  --type-mobile-heading-sm-font-family: var(--font-ui);
+  --type-mobile-heading-sm-font-size: 22px;
+  --type-mobile-heading-sm-font-style: normal;
+  --type-mobile-heading-sm-font-weight: 600;
+  --type-mobile-heading-sm-line-height: 30px;
+  --type-mobile-heading-sm-letter-spacing: 0;
+  --type-mobile-heading-xs-font-family: var(--font-ui);
+  --type-mobile-heading-xs-font-size: 18px;
+  --type-mobile-heading-xs-font-style: normal;
+  --type-mobile-heading-xs-font-weight: 600;
+  --type-mobile-heading-xs-line-height: 26px;
+  --type-mobile-heading-xs-letter-spacing: 0;
+
+  --type-mobile-default-lg-font-family: var(--font-ui);
+  --type-mobile-default-lg-font-size: 18px;
+  --type-mobile-default-lg-font-style: normal;
+  --type-mobile-default-lg-font-weight: 400;
+  --type-mobile-default-lg-line-height: 26px;
+  --type-mobile-default-lg-letter-spacing: 0;
+  --type-mobile-default-md-font-family: var(--font-ui);
+  --type-mobile-default-md-font-size: 16px;
+  --type-mobile-default-md-font-style: normal;
+  --type-mobile-default-md-font-weight: 400;
+  --type-mobile-default-md-line-height: 20px;
+  --type-mobile-default-md-letter-spacing: 0;
+  --type-mobile-default-sm-font-family: var(--font-ui);
+  --type-mobile-default-sm-font-size: 14px;
+  --type-mobile-default-sm-font-style: normal;
+  --type-mobile-default-sm-font-weight: 400;
+  --type-mobile-default-sm-line-height: 20px;
+  --type-mobile-default-sm-letter-spacing: 0;
+  --type-mobile-default-xs-font-family: var(--font-ui);
+  --type-mobile-default-xs-font-size: 12px;
+  --type-mobile-default-xs-font-style: normal;
+  --type-mobile-default-xs-font-weight: 400;
+  --type-mobile-default-xs-line-height: 16px;
+  --type-mobile-default-xs-letter-spacing: 0;
+
+  --type-mobile-emphasis-lg-font-family: var(--font-ui);
+  --type-mobile-emphasis-lg-font-size: 18px;
+  --type-mobile-emphasis-lg-font-style: normal;
+  --type-mobile-emphasis-lg-font-weight: 600;
+  --type-mobile-emphasis-lg-line-height: 26px;
+  --type-mobile-emphasis-lg-letter-spacing: 0;
+  --type-mobile-emphasis-md-font-family: var(--font-ui);
+  --type-mobile-emphasis-md-font-size: 16px;
+  --type-mobile-emphasis-md-font-style: normal;
+  --type-mobile-emphasis-md-font-weight: 600;
+  --type-mobile-emphasis-md-line-height: 20px;
+  --type-mobile-emphasis-md-letter-spacing: 0;
+  --type-mobile-emphasis-sm-font-family: var(--font-ui);
+  --type-mobile-emphasis-sm-font-size: 14px;
+  --type-mobile-emphasis-sm-font-style: normal;
+  --type-mobile-emphasis-sm-font-weight: 600;
+  --type-mobile-emphasis-sm-line-height: 20px;
+  --type-mobile-emphasis-sm-letter-spacing: 0;
+  --type-mobile-emphasis-xs-font-family: var(--font-ui);
+  --type-mobile-emphasis-xs-font-size: 12px;
+  --type-mobile-emphasis-xs-font-style: normal;
+  --type-mobile-emphasis-xs-font-weight: 600;
+  --type-mobile-emphasis-xs-line-height: 16px;
+  --type-mobile-emphasis-xs-letter-spacing: 0;
+
+  --type-mobile-data-lg-font-family: var(--font-ui);
+  --type-mobile-data-lg-font-size: 28px;
+  --type-mobile-data-lg-font-style: normal;
+  --type-mobile-data-lg-font-weight: 600;
+  --type-mobile-data-lg-line-height: 36px;
+  --type-mobile-data-lg-letter-spacing: 0;
+  --type-mobile-data-md-font-family: var(--font-ui);
+  --type-mobile-data-md-font-size: 22px;
+  --type-mobile-data-md-font-style: normal;
+  --type-mobile-data-md-font-weight: 600;
+  --type-mobile-data-md-line-height: 30px;
+  --type-mobile-data-md-letter-spacing: 0;
+  --type-mobile-data-sm-font-family: var(--font-ui);
+  --type-mobile-data-sm-font-size: 16px;
+  --type-mobile-data-sm-font-style: normal;
+  --type-mobile-data-sm-font-weight: 500;
+  --type-mobile-data-sm-line-height: 20px;
+  --type-mobile-data-sm-letter-spacing: 0;
+  --type-mobile-data-xs-font-family: var(--font-ui);
+  --type-mobile-data-xs-font-size: 14px;
+  --type-mobile-data-xs-font-style: normal;
+  --type-mobile-data-xs-font-weight: 600;
+  --type-mobile-data-xs-line-height: 20px;
+  --type-mobile-data-xs-letter-spacing: 0;
+}
+
+@media (max-width: 1280px) {
+  :root { --gutter: var(--space-layout-section-gap-compact); }
+}
+
+@media (max-width: 1099px) {
+  :root { --gutter: var(--space-layout-content-gap); }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: var(--space-layout-gutter-mobile);
+    --nav-height: var(--nav-height-mobile);
+  }
+}

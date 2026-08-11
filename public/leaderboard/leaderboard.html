@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard — Longshot</title>
+<link rel="stylesheet" href="css/app.css?v=20260811-wide-shell">
+</head>
+<body>
+
+<div id="nav-root"></div>
+
+<main class="lb-page lb-main">
+  <div id="lb-root"></div>
+</main>
+
+<div id="footer-root"></div>
+
+<script src="data/fixtures.js?v=20260811-wide-shell"></script>
+<script src="js/app.js?v=20260811-wide-shell"></script>
+<script>
+  var embedded = new URLSearchParams(location.search).has("embed");
+  if (!embedded) document.getElementById("nav-root").innerHTML = LB.renderNav("Leaderboard");
+
+  // Resolve the fixture set for the active prototype criteria (PnL / Combo /
+  // Both). Combo is Weekly-only; Daily/Monthly are PnL in every mode.
+  var F = window.LB_FIXTURES.resolve(LB.getCriteria());
+
+  // Weekly is the default state: it is the frame the nav's Leaderboard link
+  // and the home page's "Full leaderboard" link both point at.
+  var initial = (location.hash || "").replace("#", "");
+  if (F.order.indexOf(initial) === -1) initial = "weekly";
+
+  LB.mount(document.getElementById("lb-root"), F, initial);
+  if (!embedded) {
+    document.getElementById("footer-root").innerHTML = LB.renderFooter();
+    LB.mountCriteriaControl();
+  }
+</script>
+</body>
+</html>

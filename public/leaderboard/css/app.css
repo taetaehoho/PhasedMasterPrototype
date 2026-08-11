@@ -1,0 +1,3412 @@
+/* Longshot Leaderboard prototype
+   Source of truth: Figma FNhmRKYix4o0qZX4PPQafw (see ../EXTRACTION.md)
+   Layers on top of prototype-kit base.css + tokens.css. */
+
+@import url("./base.css");
+
+/* ---------------------------------------------------------------
+   Steradian — explicit faces so the browser never synthesizes a
+   weight. DESIGN.md forbids accepting a synthetic Medium/Bold as
+   pixel matched. Files copied from ~/Library/Fonts.
+   --------------------------------------------------------------- */
+/* Inter — variable (100..900), SIL OFL. tokens.css declares --font-ui:"Inter"
+   but the kit ships no @font-face, so Inter silently fell back to a system
+   face and NOTHING Inter-bound was pixel matched. Vendored here.
+   Byte-identical to /Documents/wallet_betslip/fonts/inter-latin.woff2. */
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/Inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Steradian — EMT Steradian VARIABLE webfont (Emtype Foundry).
+   One file per axis-set covers Thin..Black, so no synthetic weights are ever
+   produced (DESIGN.md forbids accepting a synthetic Medium/Bold as pixel matched).
+
+   LICENSING: the zip ships TWO licences — EMT-Desktop-License (the .otf files,
+   for desktop apps) and EMT-Webfont-License (these .woff2 files, for web).
+   An earlier pass served the DESKTOP .otf files over HTTP, which the desktop
+   licence does not cover. Now using the webfont package, whose licence is kept
+   alongside at assets/fonts/EMT-Webfont-License.pdf.
+   48KB variable vs 520KB of static OTFs. */
+@font-face {
+  font-family: "Steradian";
+  src: url("../assets/fonts/SteradianVF-Roman.woff2") format("woff2-variations"),
+       url("../assets/fonts/SteradianVF-Roman.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Steradian";
+  src: url("../assets/fonts/SteradianVF-Italic.woff2") format("woff2-variations"),
+       url("../assets/fonts/SteradianVF-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: block;
+}
+
+:root {
+  /* The original 1440px frame remains pixel-identical: 100px gutters leave
+     1240px for content. Wider monitors can now grow to the shared product
+     shell's 1760px cap instead of accumulating empty outer margins. */
+  --lb-gutter-desktop: 100px;
+  --lb-content-width: 1560px;
+  --lb-nav-height: 80px;
+
+  /* --- Documented local aliases for product-frame token drift ---
+     Shared tokens are intentionally NOT modified. See EXTRACTION.md. */
+
+  /* NEEDS DECISION: product frame resolves action/secondary/bg to #202228,
+     kit tokens.css defines it as #f5f7fa. Rendering the frame value. */
+  --lb-pill-selected-bg: #202228;
+
+  /* NEEDS DECISION: table headers resolve text/tertiary to #afb5c0;
+     canonical DS value is #8f98a4 (which this frame's nav correctly uses). */
+  --lb-text-tertiary: #afb5c0;
+
+  /* Row divider — divider/subtle in the product frame. Verified #1a1b20. */
+  --lb-divider: #1a1b20;
+
+  /* NEEDS DECISION: text/secondary resolves to TWO values in this file.
+     Ranks below the payout cut (6027:7574) -> #d6dce9.
+     Category Chip (6027:7381)             -> #a8b0bc  (canonical DS value).
+     Both are rendered as the source node specifies. */
+  --lb-text-secondary-rank: #d6dce9;
+}
+
+/* Tabular, lining figures. Required for column alignment; Figma sets
+   fontFeatureSettings lnum/tnum on every numeric node. */
+.num {
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+/* ---------------------------------------------------------------
+   Icons — exact Icon Library exports, masked so the colour comes from
+   the source node rather than from whatever is baked into the file.
+   Icon colours are source-node properties (AGENT_START_HERE), and an
+   <img> cannot inherit currentColor. Geometry (viewBox/aspect) is
+   preserved; size is set per usage from the source node.
+   --------------------------------------------------------------- */
+/* Monochrome icons are painted with CSS mask + background-color so the colour
+   comes from the source node's token exactly (an <img> can only approximate a
+   colour with a filter, and cannot tint per node). Default = icon-primary
+   #f5f7fa; override `color` per usage. Multi-colour art (logos, x-badge) stays
+   an <img> and is NOT given this class. */
+.icon {
+  display: inline-block;
+  flex: none;
+  color: var(--color-icon-primary, #f5f7fa);
+  background-color: currentColor;
+  -webkit-mask-image: var(--icon-url);
+  mask-image: var(--icon-url);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* Per-usage icon colour overrides (default is icon-primary #f5f7fa). */
+
+/* Dark arrows on light (#f5f7fa) buttons — text-inverse. */
+.streaks__cta-icon { color: var(--color-text-inverse, #0c0c0e); }
+
+/* Market-chip meta icons render icon-secondary. The product frame uses the
+   drifted value #afb5c0; DS/Color canonical is #8f98a4. Matching the frame to
+   avoid an unrequested visual change — flip to #8f98a4 if canonical is wanted.
+   See REVIEW_PLAN.md decision #3. */
+.market-chip__users,
+.category-chip__icon { color: #afb5c0; }
+
+/* ---------------------------------------------------------------
+   Page shell
+   --------------------------------------------------------------- */
+.lb-page {
+  width: 100%;
+  max-width: calc(var(--lb-content-width) + (var(--lb-gutter-desktop) * 2));
+  margin-inline: auto;
+  padding-inline: var(--lb-gutter-desktop);
+}
+
+.lb-main {
+  padding-top: 48px; /* Frame 130 y=128 - nav 80 = 48 */
+  /* Per-state: Figma hand-places the footer (Weekly 106 / Daily 103 / Monthly 41).
+     Set from fixtures at paint time; 106 is the Weekly default. */
+  padding-bottom: var(--lb-footer-gap, 106px);
+}
+
+/* ---------------------------------------------------------------
+   Top nav — Figma 6027:6586. h80, px100, bg surface-canvas.
+   --------------------------------------------------------------- */
+.nav {
+  height: var(--lb-nav-height);
+  background: var(--color-surface-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-inline: var(--lb-gutter-desktop);
+  max-width: calc(var(--lb-content-width) + (var(--lb-gutter-desktop) * 2));
+  margin-inline: auto;
+}
+
+.nav__left {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  min-width: 0;
+}
+
+.nav__logo {
+  width: 104.962px;
+  height: 27.961px;
+  flex: none;
+  display: block;
+  margin-top: 6px; /* logo wrapper pt-[6px] */
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.nav__link {
+  color: var(--color-text-tertiary); /* canonical #8f98a4 */
+  transition: color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.nav__link:hover {
+  color: var(--color-text-primary);
+}
+
+.nav__link.is-active {
+  color: var(--color-text-primary);
+}
+
+.nav__link:focus-visible,
+.pill:focus-visible,
+.lb-row:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.nav__balance {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.btn-primary {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-action-primary-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.btn-primary:hover { background: var(--color-action-primary-bg-hover); }
+.btn-primary:active { background: var(--color-action-primary-bg-pressed); }
+
+.btn-primary__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%3E%3Cpath%20d='M14%208C14%208.13261%2013.9473%208.25979%2013.8536%208.35355C13.7598%208.44732%2013.6326%208.5%2013.5%208.5H8.5V13.5C8.5%2013.6326%208.44732%2013.7598%208.35355%2013.8536C8.25979%2013.9473%208.13261%2014%208%2014C7.86739%2014%207.74021%2013.9473%207.64645%2013.8536C7.55268%2013.7598%207.5%2013.6326%207.5%2013.5V8.5H2.5C2.36739%208.5%202.24021%208.44732%202.14645%208.35355C2.05268%208.25979%202%208.13261%202%208C2%207.86739%202.05268%207.74021%202.14645%207.64645C2.24021%207.55268%202.36739%207.5%202.5%207.5H7.5V2.5C7.5%202.36739%207.55268%202.24021%207.64645%202.14645C7.74021%202.05268%207.86739%202%208%202C8.13261%202%208.25979%202.05268%208.35355%202.14645C8.44732%202.24021%208.5%202.36739%208.5%202.5V7.5H13.5C13.6326%207.5%2013.7598%207.55268%2013.8536%207.64645C13.9473%207.74021%2014%207.86739%2014%208Z'%20fill='currentColor'/%3E%3C/svg%3E");
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-primary);
+}
+
+/* Avatar — Figma component 2700:3511. Gradient fill + centered initial. */
+.avatar {
+  position: relative;
+  flex: none;
+  border-radius: var(--radius-full, 999px);
+  overflow: visible;
+  transition: filter var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.avatar__bg {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full, 999px);
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.avatar__initial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+
+.avatar--36 { width: 36px; height: 36px; }
+
+.avatar__dot {
+  position: absolute;
+  right: -3px;
+  top: -1px;
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+/* ---------------------------------------------------------------
+   Page header — Figma 6027:6508 (Weekly) / 6027:6692 (Daily)
+   --------------------------------------------------------------- */
+.lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px; /* Figma 6027:6508: p-[32px] all round */
+  border-radius: 24px;
+  background: var(--color-surface-base);
+  min-height: 152px; /* 32 + title 40 + gap 8 + subtitle 40 + 32 = 152 */
+}
+
+/* Weekly only. Green is gated — permitted because the source node
+   explicitly uses brand-active for this surface. */
+.lb-header--brand {
+  background: var(--color-brand-active); /* #006d59 */
+}
+
+.lb-header__title {
+  font-family: var(--font-brand);
+  font-weight: 500; /* Steradian Medium */
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -0.8px;
+  color: #ffffff;
+}
+
+.lb-title-copy--mobile {
+  display: none;
+}
+
+.lb-header__subtitle {
+  font-family: var(--font-brand);
+  font-weight: 300; /* Steradian Light */
+  font-size: 20px;
+  line-height: 40px; /* Figma 6027:6512: leading-[40px], NOT 24 */
+  letter-spacing: -0.4px;
+  color: #ffffff;
+  margin-top: 8px; /* Figma copy block gap-[8px] */
+}
+
+/* Some states carry a shorter mobile subtitle so the banner keeps one line. */
+.lb-header__subtitle-mobile { display: none; }
+
+.lb-header__copy--morph {
+  animation: lb-header-copy-morph 220ms var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  will-change: transform;
+}
+
+@keyframes lb-header-copy-morph {
+  from {
+    opacity: 0.72;
+    transform: translateY(var(--lb-header-copy-y, 0));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lb-header__timers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  flex: none;
+}
+
+.lb-timer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+
+.lb-timer__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%20fill='currentColor'%3E%3Cpath%20d='M208,96a12,12,0,1,1,12,12A12,12,0,0,1,208,96ZM196,72a12,12,0,1,0-12-12A12,12,0,0,0,196,72Zm28.66,56a8,8,0,0,0-8.63,7.31A88.12,88.12,0,1,1,120.66,40,8,8,0,0,0,119.34,24,104.12,104.12,0,1,0,232,136.66,8,8,0,0,0,224.66,128ZM128,56a72,72,0,1,1-72,72A72.08,72.08,0,0,1,128,56Zm-8,72a8,8,0,0,0,8,8h48a8,8,0,0,0,0-16H136V80a8,8,0,0,0-16,0Zm40-80a12,12,0,1,0-12-12A12,12,0,0,0,160,48Z'/%3E%3C/svg%3E");
+  width: 20px;
+  height: 20px;
+  color: currentColor;
+}
+
+.lb-timer--note {
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0.75;
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------
+   Filter row — Figma 6027:6522
+   --------------------------------------------------------------- */
+.lb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 44px;
+  margin-top: 52px; /* header bottom 152 -> Frame 107 y204 = 52 gap */
+}
+
+/* Figma frame is 252 wide with the stroke drawn INSIDE (244 options + 4+4
+   padding). A CSS border would add 2px to an auto-width flex item, so the
+   stroke is painted with an inset shadow instead. */
+.state-filter {
+  --lb-filter-indicator-x: 4px;
+  --lb-filter-indicator-width: 0px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  box-shadow: inset 0 0 0 1px var(--color-divider-default);
+  border-radius: var(--radius-control-pill);
+  flex: none;
+  overflow: hidden;
+}
+
+.state-filter::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--lb-filter-indicator-width);
+  border-radius: var(--radius-control-pill);
+  background: var(--lb-pill-selected-bg);
+  transform: translateX(var(--lb-filter-indicator-x));
+  transition:
+    transform var(--motion-tab, 200ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+    width var(--motion-tab, 200ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  will-change: transform, width;
+}
+
+.state-filter--no-motion::before {
+  transition: none;
+}
+
+.pill {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: transparent;
+  /* Figma: label colour does NOT mute when inactive. Selected state is
+     signalled by surface + Trophy only. See EXTRACTION.md. */
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--motion-micro, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+    background-color var(--motion-micro, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* Quiet hover only — INTERACTION_STATES.md forbids strong fills on
+   quiet selectors where Figma shows no hover state. */
+.pill:hover {
+  background: rgba(245, 247, 250, 0.06);
+}
+
+.pill.is-selected {
+  background: transparent;
+  gap: 8px;
+}
+
+.pill.is-selected:hover {
+  background: transparent;
+}
+
+/* Trophy — only rendered on the Weekly pill, and always visible there.
+   It marks the prize contest; it is NOT a selection indicator. */
+.pill__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M29%208H26V6C26%205.73478%2025.8946%205.48043%2025.7071%205.29289C25.5196%205.10536%2025.2652%205%2025%205H7C6.73478%205%206.48043%205.10536%206.29289%205.29289C6.10536%205.48043%206%205.73478%206%206V8H3C2.46957%208%201.96086%208.21071%201.58579%208.58579C1.21071%208.96086%201%209.46957%201%2010V12C1%2013.3261%201.52678%2014.5979%202.46447%2015.5355C2.92876%2015.9998%203.47995%2016.3681%204.08658%2016.6194C4.69321%2016.8707%205.34339%2017%206%2017H6.45625C7.04531%2018.8668%208.16846%2020.52%209.68688%2021.7554C11.2053%2022.9908%2013.0524%2023.7542%2015%2023.9513V27H12C11.7348%2027%2011.4804%2027.1054%2011.2929%2027.2929C11.1054%2027.4804%2011%2027.7348%2011%2028C11%2028.2652%2011.1054%2028.5196%2011.2929%2028.7071C11.4804%2028.8946%2011.7348%2029%2012%2029H20C20.2652%2029%2020.5196%2028.8946%2020.7071%2028.7071C20.8946%2028.5196%2021%2028.2652%2021%2028C21%2027.7348%2020.8946%2027.4804%2020.7071%2027.2929C20.5196%2027.1054%2020.2652%2027%2020%2027H17V23.9475C20.9925%2023.5438%2024.305%2020.7425%2025.51%2017H26C27.3261%2017%2028.5979%2016.4732%2029.5355%2015.5355C30.4732%2014.5979%2031%2013.3261%2031%2012V10C31%209.46957%2030.7893%208.96086%2030.4142%208.58579C30.0391%208.21071%2029.5304%208%2029%208ZM6%2015C5.20435%2015%204.44129%2014.6839%203.87868%2014.1213C3.31607%2013.5587%203%2012.7956%203%2012V10H6V14C6%2014.3333%206.01625%2014.6667%206.04875%2015H6ZM29%2012C29%2012.7956%2028.6839%2013.5587%2028.1213%2014.1213C27.5587%2014.6839%2026.7956%2015%2026%2015H25.9375C25.9785%2014.6306%2025.9994%2014.2592%2026%2013.8875V10H29V12Z'%20fill='currentColor'/%3E%3C/svg%3E");
+  width: 16px;
+  height: 16px;
+  display: block;
+  color: var(--color-text-primary); /* Icon/Default #f5f7fa */
+}
+
+.lb-toolbar__spacer { flex: 1 1 auto; min-width: 0; }
+
+/* Column headers — right block, 3 x 120 cells, gap 48. */
+.lb-cols {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  flex: none;
+}
+
+.lb-cols__cell {
+  width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--lb-text-tertiary); /* #afb5c0 — documented drift */
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------
+   Table — Figma 6027:6537
+   --------------------------------------------------------------- */
+.lb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 32px; /* filter row -> rows container */
+}
+
+/* Figma models dividers as zero-height Line nodes with a stroke painted on
+   them (rows at y=0 and y=88, line at y=64). A 1px-tall element would push
+   the row pitch to 89. Keep the element at 0 layout height and paint the
+   stroke via ::before. */
+.lb-divider {
+  height: 0;
+  border: 0;
+  margin: 0;
+  width: 100%;
+  position: relative;
+  overflow: visible;
+}
+
+.lb-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1px solid var(--lb-divider);
+}
+
+.lb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 40px;
+}
+
+/* Inferred from INTERACTION_STATES.md (no hover node in Figma): quiet hover
+   only, no strong fill, no layout shift.
+   The row box is only 40px tall but its visual band is the full 88px pitch
+   (40 + the 24px gap either side). Filling just the box leaves an ugly thin
+   stripe, so the highlight is painted by a pseudo-element that bleeds into the
+   gaps and the gutter. It is absolutely positioned, so layout is untouched. */
+/* NOTE: no negative z-index. base.css sets a background on BOTH html and body;
+   html's propagates to the canvas, so body's paints as a normal box background
+   and would bury a z-index:-1 pseudo-element. Instead the ::before is painted
+   first (DOM order) and the row's positioned children paint over it. */
+.lb-row::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: -24px;
+  bottom: -24px;
+  border-radius: 12px;
+  background: transparent;
+  transition: background-color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.lb-row:hover::before {
+  background: transparent;
+}
+
+.lb-row__left {
+  position: relative; /* paint above .lb-row::before */
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 391.75px;
+  min-width: 0;
+}
+
+/* Desktop row text. USER CHANGE 2026-07-16: 24px -> 20px (Figma updated to
+   match). Tracking scaled 24*-0.02em = -0.48px  ->  20*-0.02em = -0.4px to
+   keep the same optical tracking. Line-height stays 40 (the row box). */
+.lb-row__rank,
+.lb-row__name,
+.lb-row__cell {
+  font-family: var(--font-brand);
+  font-weight: 500; /* Steradian Medium */
+  font-size: 20px;
+  line-height: 40px;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+
+.lb-row__rank { flex: none; }
+
+.lb-row__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.lb-row__name {
+  white-space: nowrap;
+  transition: color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.lb-row__identity:hover .lb-row__name,
+.lb-row__identity:focus-within .lb-row__name {
+  color: var(--color-text-secondary);
+}
+
+.lb-row__identity:hover .avatar,
+.lb-row__identity:focus-within .avatar {
+  filter: brightness(1.08);
+}
+
+.chip {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: var(--radius-control-pill);
+  background: var(--lb-pill-selected-bg); /* same drifted token as pill */
+  color: var(--color-text-secondary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  flex: none;
+}
+
+.lb-row__right {
+  position: relative; /* paint above .lb-row::before */
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  flex: none;
+}
+
+.lb-row__cell {
+  width: 120px;
+  text-align: right;
+}
+
+/* Ranks below the payout cut — Figma 6027:7536.
+   Rank de-emphasised; projected payout is unavailable. */
+.lb-row--below-cut .lb-row__rank {
+  color: var(--lb-text-secondary-rank);
+}
+
+.lb-row__cell.is-empty-payout {
+  color: var(--color-text-tertiary);
+}
+
+/* Payout cut — Weekly only. Figma 6027:6570. */
+.lb-payout-cut {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 20px;
+  margin-top: 40px; /* row 10 bottom -> payout cut */
+}
+
+.lb-payout-cut::before,
+.lb-payout-cut::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 1px;
+  height: 0;
+  border-top: 1px solid var(--lb-divider);
+}
+
+.lb-payout-cut__label {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  flex: none;
+}
+
+.lb-rows--after-cut { margin-top: 52px; }
+
+/* Tab switch motion: header swaps immediately; table rows fade in from top
+   to bottom. Applied only after user interaction, never on first paint. */
+.lb-panel[hidden] { display: none; }
+
+.lb-panel--table-reveal .lb-toolbar,
+.lb-panel--table-reveal .lb-row__identity,
+.lb-panel--table-reveal .lb-row__right,
+.lb-panel--table-reveal .lb-payout-cut {
+  animation: lb-table-reveal 190ms var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+/* JS assigns animation-delay by actual .lb-row position so dividers do not
+   consume stagger slots and the reveal keeps going past position 5. */
+
+@keyframes lb-table-reveal {
+  from { opacity: 0.24; }
+  to { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------
+   Responsive — kit breakpoints. NEEDS DECISION: Figma specifies only
+   1440 and 393; everything between is inferred.
+   --------------------------------------------------------------- */
+@media (max-width: 1279px) {
+  :root { --lb-gutter-desktop: 48px; }
+  .lb-row__left { width: auto; flex: 1 1 auto; }
+}
+
+/* Kit rule: desktop links collapse below 1100px. */
+@media (max-width: 1099px) {
+  .nav__links { display: none; }
+  .lb-cols__cell:first-child,
+  .lb-row__cell:first-child { display: none; }
+}
+
+/* Mobile — rebuilt from the WIP mobile leaderboard node 6035:8371 /
+   Frame 236 6035:8723. Previously inferred; these are measured values.
+   Gutter 16 -> content 361. Columns that survive: Rank (label hidden),
+   Username, PnL, Projected winnings. Entry count is DROPPED on mobile. */
+@media (max-width: 719px) {
+  :root { --lb-gutter-desktop: 16px; }
+
+  .lb-main:not(.home-main) {
+    padding-top: 4px;
+  }
+
+  .lb-header {
+    position: relative;
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    min-height: 0;
+  }
+
+  .lb-header__copy {
+    width: 100%;
+    min-height: 68px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-surface-base);
+    transform: none;
+  }
+
+  .lb-header:not(.lb-header--has-subtitle) .lb-header__copy {
+    display: flex;
+    align-items: center;
+  }
+
+  .lb-header--brand .lb-header__copy {
+    background: var(--color-brand-active);
+    transform: none;
+  }
+
+  .lb-header__timers {
+    display: block;
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .lb-timer {
+    font-size: 12px;
+    line-height: 16px;
+    gap: 4px;
+  }
+
+  /* Vertically centred against the banner in every state — it used to pin to the
+     title line (top:16) whenever a subtitle was present. */
+  .lb-header__timers .lb-timer:first-child {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    transform: translateY(-50%);
+    align-items: center;
+  }
+
+  .lb-timer__icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .lb-timer--note {
+    display: none;
+    opacity: 0.75;
+    color: var(--color-text-tertiary);
+  }
+
+  .lb-header__title { font-size: 16px; line-height: 16px; letter-spacing: -0.32px; }
+  .lb-title-copy--desktop { display: none; }
+  .lb-title-copy--mobile { display: inline; }
+  .lb-header__subtitle {
+    font-size: 12px;
+    /* Figma line-height 12 keeps the header a consistent 68px (title 16 + gap 8
+       + subtitle 12 + padding 32) — matching the no-subtitle headers so the
+       table doesn't jump when switching Daily/Weekly/Monthly. */
+    line-height: 12px;
+    letter-spacing: -0.24px;
+    margin-top: 8px;
+    /* Wrap (not nowrap) so the longer Combo subtitle isn't clipped. */
+    white-space: normal;
+  }
+
+  /* Swap in the shorter mobile copy so the banner stays one line. */
+  .lb-header__subtitle-desktop { display: none; }
+  .lb-header__subtitle-mobile { display: inline; }
+
+  /* Filter sits on its own full-width row; column headers move below it.
+     Figma: filter 44 -> gap 16 -> header row 16 -> gap 12 -> rows. */
+  .lb-toolbar {
+    display: block;
+    height: auto;
+    margin-top: 16px;
+  }
+  .lb-toolbar__spacer { display: none; }
+
+  .state-filter { width: 100%; }
+  /* Desktop's intrinsic pill widths (58/98/80) do NOT survive: mobile pills
+     are equal-width flex:1 0 0 -> 115px each. */
+  .pill { flex: 1 1 0; min-width: 0; }
+
+  .lb-cols {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    /* 24 (not 16) so the two numeric columns aren't crowded; the row values
+       below use the same gap so headers stay aligned over them. */
+    gap: 24px;
+    height: 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .lb-cols__cell { font-size: 12px; line-height: 16px; }
+  /* Rank header: present but opacity 0 — occupies space, invisible. */
+  .lb-cols__cell:first-child {
+    display: flex;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    opacity: 0;
+  }
+  .lb-cols__cell:nth-child(2) { width: auto; }
+  .lb-cols__cell:nth-child(3) { width: 100px; }
+
+  /* Both mode: the period filter and the PnL|Combo toggle share row 1; the
+     column headers take row 2. Both controls together are wider than 361, so
+     the pills/tabs run tighter padding here to fit on one line. */
+  .lb-toolbar--has-contest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  /* Hug the content instead of stretching: the base mobile rules make the filter
+     width:100% with equal-width (flex:1) pills, which padded "Daily" out to match
+     "Monthly" and left the group wider than it needs to be. */
+  /* Both groups grow from their content width (basis auto keeps the labels from
+     being squeezed) and take an equal share of the spare width. Since three
+     period labels already make the filter's base ~86px wider than the toggle's,
+     an even split leaves the filter comfortably the wider of the two. The pills
+     grow too, or the filter would gain dead space; growing from content keeps
+     "Daily" narrower than "Monthly" instead of forcing them all equal. */
+  .lb-toolbar--has-contest .state-filter { flex: 1 1 auto; width: auto; }
+  .lb-toolbar--has-contest .pill { flex: 1 1 auto; }
+  .lb-toolbar--has-contest .contest-tabs { flex: 1 1 auto; min-width: 0; }
+  .lb-toolbar--has-contest .contest-tab { flex: 1 1 0; min-width: 0; }
+  .lb-toolbar--has-contest .lb-toolbar__spacer { display: none; }
+  /* Headers wrap to their own full-width row; the invisible first cell still
+     pushes the numeric headers right, aligning them with the row values. */
+  .lb-toolbar--has-contest .lb-cols { flex: 1 0 100%; margin-top: 0; margin-left: 0; }
+
+  /* Tighter than the 12px default so both groups fit one row at 393. Hugging the
+     content freed enough room to keep the selected pill's 8px Trophy gap. */
+  .lb-toolbar--has-contest .pill { padding-inline: 6px; }
+  .lb-toolbar--has-contest .contest-tab { padding-inline: 10px; }
+
+  /* Rows: pitch 56 = row 40 + gap 8 + 0-height divider + gap 8 */
+  .lb-rows { gap: 8px; margin-top: 12px; }
+  .lb-rows--after-cut { margin-top: 12px; }
+
+  .lb-row { height: 40px; gap: 8px; }
+  /* Mobile band is 56 (40 + 8 either side), gutter is 16. */
+  .lb-row::before { top: -8px; bottom: -8px; left: -8px; right: -8px; border-radius: 8px; }
+  .lb-row__left { width: auto; flex: 1 1 auto; gap: 8px; min-width: 0; }
+  .lb-row__identity { gap: 8px; min-width: 0; }
+
+  .lb-row__rank {
+    font-size: 12px;
+    line-height: 40px;
+    letter-spacing: -0.24px;
+  }
+
+  .lb-row__name {
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: -0.24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Row avatar shrinks to 24 with an Inter Regular 13.333/18.667 #fff initial
+     (source 6035:8948). Scoped to rows: the mobile NAV avatar stays 36 with a
+     Steradian 20/20 initial (source 6005:4491). */
+  .lb-row .avatar--36 { width: 24px; height: 24px; }
+  .lb-row .avatar__initial {
+    font-family: var(--font-ui);
+    font-size: 13.333px;
+    line-height: 18.667px;
+    color: #ffffff;
+  }
+
+  .lb-row__right { gap: 24px; flex: none; }
+  .lb-row__cell {
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: -0.24px;
+  }
+  /* Entry count is dropped on mobile.
+     PnL is INTRINSIC width in the source (6035:8968, w45), not 120. Its right
+     edge still lands at 245 because the payout cell (w100) is anchored right
+     with a 16 gap: 361 - 100 - 16 = 245 — matching the w120 header cell.
+     Forcing 120 here starves the left group and truncates every username;
+     Figma only truncates rank 3, where the "You" chip takes the space. */
+  .lb-row__cell:first-child { display: none; }
+  .lb-row__cell:nth-child(2) { width: auto; white-space: nowrap; }
+  .lb-row__cell:nth-child(3) { width: 100px; }
+
+  .chip {
+    height: 28px;
+    padding-inline: 12px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  /* Payout cut on mobile uses divider-DEFAULT #2a2d32 for its rules,
+     not the divider-subtle #1a1b20 used by row dividers. Source: 6036:9708. */
+  .lb-payout-cut {
+    height: 16px;
+    margin-top: 12px;
+    gap: 16px;
+  }
+  .lb-payout-cut::before,
+  .lb-payout-cut::after { border-top-color: var(--color-divider-default); }
+  .lb-payout-cut__label { font-size: 12px; line-height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-panel,
+  .lb-panel--table-reveal .lb-toolbar,
+  .lb-panel--table-reveal .lb-row__identity,
+  .lb-panel--table-reveal .lb-row__right,
+  .lb-panel--table-reveal .lb-payout-cut,
+  .lb-header__copy--morph,
+  .home-lb__table--reveal .lb-row__right,
+  .home-lb__table--reveal .lb-cols { animation: none; }
+  * { transition-duration: 1ms !important; }
+}
+
+/* ---------------------------------------------------------------
+   Home — missing top sections (Figma 6005:5778 / 6001:2539 /
+   6001:3517 / 6001:3639)
+   --------------------------------------------------------------- */
+.home-main {
+  --lb-footer-gap: 129px; /* 3014 - nav80 - top48 - content2312 - footer445 */
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+.streaks {
+  height: 204px;
+  padding: 32px;
+  border-radius: 32px;
+  background: var(--color-surface-base);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.streaks__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.streaks__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.streaks__logo {
+  width: 229px;
+  height: 36px;
+  display: block;
+  flex: none;
+}
+
+.streaks__timer {
+  height: 44px;
+  border-radius: var(--radius-control-pill);
+  flex: 1 1 0;
+  min-width: 1px;
+}
+
+.streaks__description {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--color-text-primary);
+}
+
+.streaks__description span + span::before {
+  content: " ";
+}
+
+.streaks__rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+}
+
+.streaks__cta,
+.refer-banner__cta {
+  border: 0;
+  cursor: pointer;
+}
+
+.streaks__cta {
+  width: 257px;
+  height: 40px;
+  padding-inline: 16px;
+  border-radius: var(--radius-control-pill);
+  background: #f5f7fa;
+  color: #0c0c0e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.streaks__cta-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+}
+
+.streaks__slot,
+.streaks__milestone {
+  height: 40px;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-surface-inset);
+  flex: 1 0 0;
+  min-width: 1px;
+}
+
+.streaks__milestone {
+  width: 64px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.streaks__gift,
+.streaks__trophy {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex: none;
+}
+
+.section-head {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.section-head__title,
+.hero-head__title {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+
+.section-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.section-head__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%3E%3Cpath%20d='M13.8538%208.35375L9.35375%2012.8538C9.25993%2012.9476%209.13268%2013.0003%209%2013.0003C8.86732%2013.0003%208.74007%2012.9476%208.64625%2012.8538C8.55243%2012.7599%208.49972%2012.6327%208.49972%2012.5C8.49972%2012.3673%208.55243%2012.2401%208.64625%2012.1463L12.2931%208.5H2.5C2.36739%208.5%202.24021%208.44732%202.14645%208.35355C2.05268%208.25979%202%208.13261%202%208C2%207.86739%202.05268%207.74021%202.14645%207.64645C2.24021%207.55268%202.36739%207.5%202.5%207.5H12.2931L8.64625%203.85375C8.55243%203.75993%208.49972%203.63268%208.49972%203.5C8.49972%203.36732%208.55243%203.24007%208.64625%203.14625C8.74007%203.05243%208.86732%202.99972%209%202.99972C9.13268%202.99972%209.25993%203.05243%209.35375%203.14625L13.8538%207.64625C13.9002%207.69269%2013.9371%207.74783%2013.9623%207.80853C13.9874%207.86923%2014.0004%207.93429%2014.0004%208C14.0004%208.06571%2013.9874%208.13077%2013.9623%208.19147C13.9371%208.25217%2013.9002%208.30731%2013.8538%208.35375Z'%20fill='currentColor'/%3E%3C/svg%3E");
+  width: 16px;
+  height: 16px;
+}
+
+.link-arrow {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+}
+
+.featured-contests {
+  height: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.contest-grid {
+  display: flex;
+  gap: 24px;
+  height: 388px;
+}
+
+.contest-card {
+  width: 608px;
+  height: 388px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--color-surface-raised);
+  overflow: hidden;
+  flex: none;
+}
+
+.contest-card--btc {
+  position: relative;
+}
+
+.contest-card--btc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/img/btc-price-line.svg") center 20px / 130% auto no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contest-card__inner {
+  height: 324px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.contest-card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.contest-card__badge {
+  width: 100px;
+  height: 100px;
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
+.contest-card__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.contest-card__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.contest-card__title {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 35px;
+  color: var(--color-text-primary);
+}
+
+.contest-card__subtitle {
+  max-width: 428px;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--color-text-secondary);
+}
+
+.contest-card__chips,
+.market-chip,
+.category-chip {
+  display: flex;
+  align-items: center;
+}
+
+.contest-card__chips {
+  gap: 8px;
+}
+
+.market-chip,
+.category-chip,
+.option-chip {
+  border-radius: var(--radius-control-pill);
+  background: var(--lb-pill-selected-bg);
+}
+
+.market-chip {
+  height: 32px;
+  gap: 4px;
+  padding: 8px 16px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.market-chip__clock,
+.market-chip__users {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+}
+
+.market-chip__clock {
+}
+
+.market-chip__free {
+  color: var(--color-text-accent);
+}
+
+.category-chip__icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+}
+
+.market-chip__count {
+  color: var(--lb-text-secondary-rank); /* Figma render drift: #d6dce9 */
+}
+
+.contest-card__body {
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.contest-card__prize {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contest-card__label {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--lb-text-tertiary);
+}
+
+.contest-card__value {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 56px;
+  letter-spacing: -1.12px;
+  color: var(--color-text-primary);
+}
+
+.contest-card__button {
+  width: 100%;
+}
+
+.contest-mobile {
+  display: none;
+}
+
+.mobile-link-copy,
+.mobile-mention-copy,
+.crypto-mobile-ui {
+  display: none;
+}
+
+.hero-head__link {
+  display: none;
+}
+
+.home-hero {
+  height: 668px;
+  display: flex;
+  gap: 32px;
+}
+
+.crypto-col {
+  width: 848px;
+  height: 668px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mentions-rail {
+  width: 360px;
+  height: 668px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-head {
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-head--crypto {
+  flex-direction: row;
+  /* center: the 44px asset selector sits at y=4 in the 52px head (Figma
+     6001:3524). flex-start pinned it to y=0. Mobile overrides back to
+     flex-start, where the asset selector is hidden. */
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* The title/subtitle column is a bare <div>, so it lost the 4px gap the column
+   .hero-head provides — that put the subtitle at y=28 instead of the spec's
+   y=32 (title 28 + gap 4). Applies at both breakpoints. */
+.hero-head--crypto > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-head__subtitle {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lb-text-tertiary);
+}
+
+.asset-select {
+  height: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: var(--lb-pill-selected-bg);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.asset-select img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.asset-select__caret {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M26.7075%2012.7076L16.7075%2022.7076C16.6146%2022.8005%2016.5043%2022.8743%2016.3829%2022.9246C16.2615%2022.975%2016.1314%2023.0009%2016%2023.0009C15.8686%2023.0009%2015.7385%2022.975%2015.6171%2022.9246C15.4957%2022.8743%2015.3854%2022.8005%2015.2925%2022.7076L5.29251%2012.7076C5.10487%2012.5199%204.99945%2012.2654%204.99945%2012.0001C4.99945%2011.7347%205.10487%2011.4802%205.29251%2011.2926C5.48015%2011.1049%205.73464%2010.9995%206.00001%2010.9995C6.26537%2010.9995%206.51987%2011.1049%206.70751%2011.2926L16%2020.5863L25.2925%2011.2926C25.3854%2011.1997%2025.4957%2011.126%2025.6171%2011.0757C25.7385%2011.0254%2025.8686%2010.9995%2026%2010.9995C26.1314%2010.9995%2026.2615%2011.0254%2026.3829%2011.0757C26.5043%2011.126%2026.6146%2011.1997%2026.7075%2011.2926C26.8004%2011.3855%2026.8741%2011.4958%2026.9244%2011.6172C26.9747%2011.7386%2027.0006%2011.8687%2027.0006%2012.0001C27.0006%2012.1315%2026.9747%2012.2616%2026.9244%2012.383C26.8741%2012.5044%2026.8004%2012.6147%2026.7075%2012.7076Z'%20fill='currentColor'/%3E%3C/svg%3E");
+  width: 16px;
+  height: 16px;
+}
+
+.crypto-module {
+  position: relative;
+  width: 848px;
+  height: 600px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-surface-base);
+}
+
+.crypto-module__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.crypto-module__live-window,
+.crypto-module__ghost {
+  position: absolute;
+  top: 24px;
+  width: 216px;
+  height: 548px;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.crypto-module__live-window {
+  left: 396px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.01);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.crypto-module__ghost {
+  left: 612px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.crypto-module__up-zone {
+  height: 295px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(to bottom, var(--color-market-up-bg), rgba(25, 42, 41, 0));
+  position: relative;
+}
+
+.crypto-module__down-zone {
+  height: 168px;
+  border-radius: 0 0 16px 16px;
+  position: relative;
+}
+
+.live-label {
+  position: absolute;
+  top: 12px;
+  left: 58px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.24px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.live-label__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4d;
+}
+
+.crypto-module__signal {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  width: 216px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-market-up-content);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.crypto-module__up-icon,
+.crypto-module__down-icon,
+.crypto-module__ghost-up,
+.crypto-module__ghost-down {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex: none;
+}
+
+.crypto-module__up-img {
+  color: currentColor;
+}
+
+.crypto-module__ghost-img {
+  opacity: 0.1;
+}
+
+.crypto-module__down-icon {
+  position: absolute;
+  left: 96px;
+  top: 97px;
+}
+
+.crypto-module__ghost-up,
+.crypto-module__ghost-down {
+  position: absolute;
+  left: 95px;
+}
+.crypto-module__ghost-up { top: 47px; }
+.crypto-module__ghost-down { top: 476px; }
+
+.time-label {
+  position: absolute;
+  top: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.24px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.time-label--one { left: 76px; }
+.time-label--two { left: 259px; }
+.time-label--three {
+  left: 665px;
+  width: 110px;
+  justify-content: center;
+}
+
+.time-label__tri {
+  width: 0;
+  height: 0;
+  border-top: 6.5px solid transparent;
+  border-bottom: 6.5px solid transparent;
+  border-left: 10px solid var(--color-text-tertiary);
+}
+
+.mention-card {
+  width: 360px;
+  height: 292px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--color-surface-base);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mention-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mention-card__image {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: block;
+  object-fit: cover;
+}
+
+.category-chip {
+  height: 32px;
+  gap: 8px;
+  padding: 8px 16px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.mention-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mention-card__title {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.32px;
+  color: #ffffff;
+}
+
+.mention-card__time {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lb-text-tertiary);
+}
+
+.option-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 12px;
+}
+
+.option-chip {
+  min-height: 36px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+
+.option-chip span,
+.option-more {
+  color: var(--color-text-tertiary);
+}
+
+.option-more {
+  height: 20px;
+  align-self: center;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.refer-banner {
+  height: 272px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--color-surface-base);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.refer-banner__title {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -0.8px;
+  color: var(--color-text-primary);
+}
+
+.refer-banner__title span {
+  color: var(--color-text-accent);
+}
+
+.refer-banner__stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  height: 60px;
+}
+
+.refer-banner__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.refer-banner__figure {
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 24px;
+  letter-spacing: -1.28px;
+  color: var(--color-text-primary);
+}
+
+.refer-banner__body {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+
+.refer-banner__mobile-copy {
+  display: none;
+}
+
+.refer-banner__plus {
+  width: 32px;
+  height: 32px;
+  display: block;
+  flex: none;
+}
+
+.refer-banner__cta {
+  width: auto;
+  height: 44px;
+  border-radius: var(--radius-control-pill);
+  padding: 12px 20px;
+  background: var(--color-action-primary-bg);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.refer-banner__copy {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: none;
+}
+
+@media (max-width: 1439px) {
+  .home-main { gap: 40px; }
+  .streaks,
+  .featured-contests,
+  .home-hero,
+  .refer-banner {
+    height: auto;
+  }
+
+  .contest-grid,
+  .home-hero {
+    flex-direction: column;
+  }
+
+  .contest-grid {
+    height: auto;
+  }
+
+  .contest-card,
+  .crypto-col,
+  .mentions-rail,
+  .mention-card {
+    width: 100%;
+  }
+
+  .crypto-col,
+  .mentions-rail {
+    height: auto;
+  }
+
+  .mentions-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .mentions-rail .hero-head {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .home-main {
+    --lb-footer-gap: 0px;
+    gap: 24px;
+    padding-top: 24px;
+  }
+
+  .streaks,
+  .contest-card,
+  .refer-banner {
+    border-radius: 24px;
+  }
+
+  .contest-card,
+  .refer-banner {
+    padding: 16px;
+  }
+
+  .streaks {
+    height: 140px;
+    padding: 16px 0 20px 16px;
+    gap: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Fade the right edge of the streak rail. Pinned to the card's right edge
+     (right:0) so it stays at the edge at any mobile width — at the 361px Figma
+     frame this resolves to the same position as the spec's left:313. */
+  .streaks::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 65px;
+    width: 48px;
+    height: 66px;
+    background: linear-gradient(270deg, #111215 0%, rgba(17, 18, 21, 0) 100%);
+    pointer-events: none;
+  }
+
+  .streaks__top {
+    height: 22px;
+    align-items: flex-start;
+  }
+
+  .streaks__timer {
+    display: none;
+  }
+
+  .streaks__logo {
+    width: 127px;
+    height: 20px;
+  }
+
+  .streaks__copy {
+    width: 100%;
+    gap: 8px;
+    padding-right: 16px;
+  }
+
+  .streaks__description {
+    width: 345px;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .streaks__description span + span::before {
+    content: none;
+  }
+
+  /* The rail fills the card and its fixed-width slots overflow the right edge,
+     where the gradient fades them (suggesting the streak continues). This keeps
+     the slot pitch identical to Figma (13px ≈ the spec's 12.67px) at every
+     mobile width instead of leaving dead space past a hardcoded 371px rail. */
+  .streaks__rail {
+    width: 100%;
+    height: 28px;
+    gap: 5px;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .streaks__slot {
+    width: 13px;
+    min-width: 13px;
+    height: 28px;
+    flex: none;
+  }
+
+  .streaks__milestone {
+    width: 40px;
+    height: 28px;
+  }
+
+  .streaks__gift,
+  .streaks__trophy {
+    width: 20px;
+    height: 20px;
+  }
+
+  .streaks__cta {
+    width: 220px;
+    height: 28px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+
+  .section-head {
+    height: auto;
+  }
+
+  .desktop-link-copy,
+  .desktop-mention-copy {
+    display: none;
+  }
+
+  .mobile-link-copy,
+  .mobile-mention-copy {
+    display: inline;
+  }
+
+  .featured-contests {
+    height: auto;
+    gap: 12px;
+  }
+
+  .contest-grid {
+    height: auto;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contest-card {
+    width: 100%;
+  }
+
+  .contest-card--btc::before {
+    inset: auto;
+    left: -532.157px;
+    top: -279.282px;
+    width: 1672.755px;
+    height: 912.38px;
+    background: url("../assets/img/mobile-contest-bg-btc.png") 0 0 / 100% 100% no-repeat;
+    opacity: 1;
+  }
+
+  .contest-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .contest-card__inner {
+    display: none;
+  }
+
+  .contest-card--btc {
+    height: 432px;
+  }
+
+  .contest-card--outcast {
+    height: 320px;
+  }
+
+  .contest-mobile {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contest-mobile__top {
+    min-height: 64px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .contest-mobile__badge {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contest-mobile__badge--btc {
+    background: transparent;
+  }
+
+  .contest-mobile__badge--btc img {
+    width: 64px;
+    height: 64px;
+    display: block;
+    object-fit: contain;
+  }
+
+  .contest-mobile__badge--light {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  .contest-mobile__badge--light img {
+    width: 64px;
+    height: 64px;
+    display: block;
+    object-fit: contain;
+  }
+
+  .contest-mobile__chips {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 16px;
+    flex: none;
+    min-width: 0;
+  }
+
+  .contest-mobile .market-chip {
+    height: 32px;
+    padding: 8px 16px;
+  }
+
+  .contest-mobile__title-block {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .contest-mobile__title {
+    font-family: var(--font-brand);
+    font-size: 16px;
+    line-height: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .contest-mobile__subtitle {
+    font-family: var(--font-brand);
+    font-size: 16px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+
+  .contest-mobile__prediction {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-brand);
+  }
+
+  .contest-mobile__prediction p {
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--color-text-secondary);
+  }
+
+  .contest-mobile__prediction strong {
+    font-size: 24px;
+    line-height: 24px;
+    letter-spacing: -0.48px;
+    color: var(--color-text-primary);
+  }
+
+  .contest-mobile__slider {
+    position: relative;
+    height: 32px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+  }
+
+  .contest-mobile__slider::before {
+    content: "";
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-surface-strong);
+  }
+
+  .contest-mobile__slider span {
+    position: absolute;
+    left: 45%;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: #f5f7fa;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .contest-mobile__input {
+    height: 48px;
+    margin-top: 18px;
+    border: 1px solid var(--color-border-default);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  .contest-mobile__primary {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .contest-mobile__secondary {
+    height: 44px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: var(--radius-control-pill);
+    background: var(--lb-pill-selected-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  .contest-mobile__avatars {
+    position: relative;
+    height: 40px;
+    margin-top: 16px;
+    padding: 10px 68px 10px 16px;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .contest-mobile__avatars::before {
+    content: "";
+    position: absolute;
+    inset: 0 52px 0 0;
+    border: 1px solid #333333;
+    border-radius: var(--radius-control-pill);
+    pointer-events: none;
+  }
+
+  .contest-mobile__avatars span {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--color-text-primary);
+  }
+
+  .contest-mobile__avatars .icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-icon-primary);
+  }
+
+  .contest-mobile__avatars .is-empty {
+    position: absolute;
+    right: 0;
+    top: 0;
+    margin-left: 0;
+    width: 40px;
+    height: 40px;
+    border: 1px dashed #959595;
+    color: var(--color-text-tertiary);
+    opacity: 1;
+  }
+
+  .contest-mobile__avatars .is-empty .icon {
+    color: var(--color-text-tertiary);
+  }
+
+  .contest-mobile__outcast {
+    margin-top: 16px;
+    font-family: var(--font-brand);
+    font-size: 20px;
+    line-height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  .contest-mobile__outcast span {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 16px;
+    color: var(--color-text-secondary);
+  }
+
+  .contest-card--outcast .contest-mobile__primary {
+    margin-top: 16px;
+  }
+
+  .hero-head--crypto {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .home-hero {
+    gap: 24px;
+  }
+
+  .hero-head__link {
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  .hero-head__link .link-arrow {
+    width: 16px;
+    height: 16px;
+    }
+
+  .hero-head--crypto .asset-select {
+    display: none;
+  }
+
+  /* Fill the section width like every other card. Was capped at 361px and
+     centered, which left growing side gutters above 393px ("too much padding").
+     The chart below scales with the card so the 393px layout stays identical. */
+  .crypto-module {
+    width: 100%;
+    height: 368px;
+    aspect-ratio: auto;
+    border-radius: 24px;
+    background: var(--color-surface-base);
+  }
+
+  .crypto-module::before {
+    display: none;
+  }
+
+  /* The panLayer art is 393 wide against a 361 card (Figma bleeds it 32px and
+     clips). Expressing that as 108.86% (393/361) keeps the same crop at ANY card
+     width, so the line-end stays at 48.48% of the card and the dot tracks it. */
+  .crypto-module::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 16px;
+    z-index: 1;
+    height: 220px;
+    background: url("../assets/img/crypto-mobile-panlayer.svg") 0 0 / 108.86% 220px no-repeat;
+    clip-path: inset(0 round 12px);
+    pointer-events: none;
+  }
+
+  .crypto-module__line {
+    display: none;
+  }
+
+  .crypto-module__live-window,
+  .crypto-module__ghost,
+  .live-label,
+  .time-label,
+  .crypto-module__signal {
+    display: none;
+  }
+
+  .crypto-mobile-ui {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .crypto-mobile-yaxis {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    font-family: var(--font-brand);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: -0.24px;
+    color: #3a3d41;
+    opacity: 1;
+  }
+
+  /* 175/361 — as a percentage the dot follows the line-end at any card width. */
+  .crypto-mobile-dot {
+    position: absolute;
+    left: 48.48%;
+    top: 75px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245, 247, 250, 0.14);
+  }
+
+  .crypto-mobile-dot::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d6dce9;
+    transform: translate(-50%, -50%);
+  }
+
+  .crypto-mobile-time-row {
+    position: absolute;
+    left: 0;
+    top: 252px;
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    height: 36px;
+    padding: 0 16px;
+    overflow: hidden;
+  }
+
+  .crypto-mobile-time-row > span {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 8px 0;
+    border-radius: var(--radius-control-pill);
+    background: var(--color-surface-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  .crypto-mobile-time-row > span:nth-child(1) {
+    width: 119px;
+  }
+
+  .crypto-mobile-time-row > span:nth-child(2) {
+    width: 127px;
+    background: #f5f7fa;
+    color: #0c0c0e;
+  }
+
+  .crypto-mobile-time-row > span:nth-child(3) {
+    width: 124px;
+  }
+
+  /* Remaining windows are a uniform 136 (Figma 6005:4539+). */
+  .crypto-mobile-time-row > span:nth-child(n + 4) {
+    width: 136px;
+  }
+
+  .crypto-mobile-time-row .is-live > span {
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #ff4d4d;
+  }
+
+  .crypto-mobile-choice-row {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 304px;
+    display: flex;
+    gap: 12px;
+  }
+
+  /* flex:1 resolves to 158.5px at the 361 card and fills wider cards. */
+  .crypto-mobile-choice-row > span {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--lb-pill-selected-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  .mentions-rail {
+    display: flex;
+  }
+
+  .mention-card {
+    height: auto;
+  }
+
+  .option-cloud {
+    row-gap: 8px;
+  }
+
+  .refer-banner__title {
+    position: static;
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -0.32px;
+  }
+
+  .refer-banner__stats {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .refer-banner__stat:first-child,
+  .refer-banner__stat:last-child {
+    width: auto;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .refer-banner__plus {
+    display: block;
+    width: 16px;
+    height: 16px;
+    }
+
+  .refer-banner__figure {
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -0.32px;
+  }
+
+  .refer-banner__body {
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: -0.24px;
+  }
+
+  .refer-banner__desktop-copy {
+    display: none;
+  }
+
+  .refer-banner__mobile-copy {
+    display: inline;
+  }
+
+  .refer-banner__cta {
+    position: static;
+    width: 100%;
+    height: 44px;
+    padding: 12px 20px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .refer-banner {
+    height: 224px;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .home-lb {
+    height: 372px;
+    margin-top: 0;
+  }
+
+  .home-lb__head {
+    position: relative; /* anchor for the absolutely-placed arrow */
+    /* Figma 6036:9270 header container = 52 (title 28 + gap 4 + subtitle 20).
+       72 was sized for the 2-line subtitle and left 20px of dead space under a
+       1-line one; the head grows on its own when the subtitle wraps. */
+    min-height: 52px;
+    align-items: flex-start;
+  }
+
+  /* The arrow is taken out of flow (absolute, top-right) so the titles — and the
+     wrapping subtitle — get the FULL card width instead of being squeezed to
+     ~285px, which was orphaning "an" onto a third line. */
+  .home-lb__titles {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  /* Keep the title clear of the top-right arrow. */
+  .home-lb__title { padding-right: 28px; }
+
+  .home-lb__subtitle {
+    line-height: 20px;
+  }
+
+  .home-lb__link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22px;
+    height: 20px;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  /* Collapse the link to just its arrow: hide the "Full leaderboard" text span
+     but NOT the arrow (itself a <span class="link-arrow">). */
+  .home-lb__link span:not(.link-arrow) {
+    display: none;
+  }
+
+  .home-lb .lb-toolbar--preview {
+    display: none;
+  }
+
+  .home-lb .lb-toolbar--preview .lb-toolbar__spacer {
+    display: block;
+    flex: 1 1 auto;
+  }
+
+  .home-lb .lb-toolbar--preview .lb-cols {
+    margin-top: 0;
+    height: 20px;
+    gap: 16px;
+  }
+
+  .home-lb .lb-toolbar--preview .lb-cols__cell:first-child {
+    display: none;
+  }
+
+  .home-lb .lb-toolbar--preview .lb-cols__cell:nth-child(2) {
+    width: auto;
+  }
+
+  .home-lb .lb-toolbar--preview .lb-cols__cell:nth-child(3) {
+    width: 100px;
+  }
+
+  .home-lb .lb-rows {
+    margin-top: 12px;
+  }
+
+  .home-lb .lb-row__right {
+    width: 100px;
+    justify-content: flex-end;
+  }
+
+  .home-lb .lb-row__cell:nth-child(2) {
+    width: 100px;
+    text-align: right;
+  }
+
+  .home-lb .lb-row__cell:nth-child(3) {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Home — leaderboard preview (Figma 6001:2832 / head 6001:2833)
+   --------------------------------------------------------------- */
+.home-lb {
+  height: 520px;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.home-lb__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.home-lb__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 823px;
+  max-width: 100%;
+}
+
+.home-lb__title {
+  font-family: var(--font-brand);
+  font-weight: 500;           /* Steradian Medium */
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--color-text-primary);
+}
+
+.home-lb__subtitle {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lb-text-tertiary); /* #afb5c0 — documented drift */
+}
+
+.home-lb__subtitle span + span::before {
+  content: " ";
+}
+
+/* Desktop shows only the desktop-copy span; the mobile-copy span is hidden. */
+.home-lb__title-mobile,
+.home-lb__subtitle .home-lb__subtitle-mobile {
+  display: none;
+}
+
+.home-lb__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.home-lb:hover .home-lb__link { opacity: 0.8; }
+
+/* Arrow nudges right on hover to signal the card is clickable. Single-mode cards
+   are a whole-card <a>; the tabbed card uses the stretched overlay link, so its
+   hover is keyed off that (and NOT the tabs, which sit above the overlay). */
+.link-arrow { transition: transform var(--motion-micro, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)); }
+.home-lb:not(.home-lb--tabbed):hover .link-arrow,
+.home-lb__headlink:hover ~ .home-lb__head--tabbed .link-arrow { transform: translateX(3px); }
+
+.home-lb:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+.home-lb .lb-toolbar { margin-top: 24px; }
+
+/* Placeholder for the Home sections that are not built yet. Deliberately
+   plain so it is never mistaken for a Figma-derived surface. */
+.home-pending {
+  border: 1px dashed var(--color-divider-default);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 48px;
+  font-family: var(--font-ui);
+}
+.home-pending__title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.home-pending__body  { font-size: 14px; color: var(--color-text-tertiary); margin-top: 4px; }
+
+@media (max-width: 719px) {
+  .home-lb {
+    height: 372px;
+    margin-top: 16px;
+  }
+
+  .home-lb__head {
+    position: relative; /* anchor for the absolutely-placed arrow */
+    /* Figma 6036:9270 header container = 52 (title 28 + gap 4 + subtitle 20).
+       72 was sized for the 2-line subtitle and left 20px of dead space under a
+       1-line one; the head grows on its own when the subtitle wraps. */
+    min-height: 52px;
+    align-items: flex-start;
+  }
+
+  /* The arrow is taken out of flow (absolute, top-right) so the titles — and the
+     wrapping subtitle — get the FULL card width instead of being squeezed to
+     ~285px, which was orphaning "an" onto a third line. */
+  .home-lb__titles {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  /* Keep the title clear of the top-right arrow. */
+  .home-lb__title { padding-right: 28px; }
+
+  .home-lb__subtitle {
+    line-height: 20px;
+  }
+
+  .home-lb__subtitle span {
+    display: inline;
+  }
+
+  .home-lb__title-desktop,
+  .home-lb__subtitle .home-lb__subtitle-desktop {
+    display: none;
+  }
+
+  .home-lb__title-mobile,
+  .home-lb__subtitle .home-lb__subtitle-mobile {
+    display: inline;
+  }
+
+  /* Mobile subtitle is a single span that wraps on its own — kill the space
+     the desktop rule inserts between the (hidden) desktop span and the mobile
+     one so no stray leading space appears. */
+  .home-lb__subtitle span + span::before {
+    content: none;
+  }
+
+  .home-lb__link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22px;
+    height: 20px;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  /* Collapse the link to just its arrow: hide the "Full leaderboard" text span
+     but NOT the arrow (which is itself a <span class="link-arrow">). The 22px
+     overflow-hidden box above is sized for the arrow alone. */
+  .home-lb__link span:not(.link-arrow),
+  .home-lb .lb-toolbar--preview,
+  .home-lb .lb-row__cell:nth-child(3) {
+    display: none;
+  }
+
+  .home-lb .lb-rows {
+    margin-top: 12px;
+  }
+
+  .home-lb .lb-row__right,
+  .home-lb .lb-row__cell:nth-child(2) {
+    width: 100px;
+  }
+
+  .home-lb .lb-row__right {
+    justify-content: flex-end;
+  }
+
+  .home-lb .lb-row__cell:nth-child(2) {
+    text-align: right;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Mobile top nav — Figma 6005:4477 (393x64).
+   Differs from desktop: smaller logo, gap 20, padding 16, a List
+   hamburger, and NO "Add funds" button.
+   --------------------------------------------------------------- */
+.nav__menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  flex: none;
+}
+
+.nav__menu-icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M28%2016C28%2016.2652%2027.8946%2016.5196%2027.7071%2016.7071C27.5196%2016.8946%2027.2652%2017%2027%2017H5C4.73478%2017%204.48043%2016.8946%204.29289%2016.7071C4.10536%2016.5196%204%2016.2652%204%2016C4%2015.7348%204.10536%2015.4804%204.29289%2015.2929C4.48043%2015.1054%204.73478%2015%205%2015H27C27.2652%2015%2027.5196%2015.1054%2027.7071%2015.2929C27.8946%2015.4804%2028%2015.7348%2028%2016ZM5%209H27C27.2652%209%2027.5196%208.89464%2027.7071%208.70711C27.8946%208.51957%2028%208.26522%2028%208C28%207.73478%2027.8946%207.48043%2027.7071%207.29289C27.5196%207.10536%2027.2652%207%2027%207H5C4.73478%207%204.48043%207.10536%204.29289%207.29289C4.10536%207.48043%204%207.73478%204%208C4%208.26522%204.10536%208.51957%204.29289%208.70711C4.48043%208.89464%204.73478%209%205%209ZM27%2023H5C4.73478%2023%204.48043%2023.1054%204.29289%2023.2929C4.10536%2023.4804%204%2023.7348%204%2024C4%2024.2652%204.10536%2024.5196%204.29289%2024.7071C4.48043%2024.8946%204.73478%2025%205%2025H27C27.2652%2025%2027.5196%2024.8946%2027.7071%2024.7071C27.8946%2024.5196%2028%2024.2652%2028%2024C28%2023.7348%2027.8946%2023.4804%2027.7071%2023.2929C27.5196%2023.1054%2027.2652%2023%2027%2023Z'%20fill='currentColor'/%3E%3C/svg%3E"); /* List, Fill=False (6005:4495) */
+  width: 32px;
+  height: 32px;
+  color: var(--color-text-primary);
+}
+
+.nav__menu:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Kit rule: desktop links collapse into the hamburger below 1100px. */
+@media (max-width: 1099px) {
+  .nav__menu { display: inline-flex; }
+}
+
+@media (max-width: 719px) {
+  .nav {
+    height: 64px;
+    padding: 16px;
+    gap: 0;
+  }
+  .nav__logo {
+    width: 74.176px;
+    height: 19.76px;
+    margin-top: 4.24px;
+  }
+  .nav__right { gap: 20px; }
+  /* The 393 frame has no Add funds button. */
+  .btn-primary { display: none; }
+}
+
+/* Home preview header row — Figma 6001:2832 shows a visible "Rank" label where
+   the Leaderboard page shows the state filter. There is no filter on Home. */
+.lb-toolbar--preview {
+  height: 20px;
+  margin-top: 24px;
+}
+
+.lb-cols__cell--rank {
+  width: auto;
+  justify-content: flex-start;
+  flex: none;
+}
+
+.home-lb .lb-rows { margin-top: 24px; }
+
+@media (max-width: 719px) {
+  /* Figma 6036:9165: header container ends at 52, rows start at y=64 — a 12px
+     gap. Restated here because the 24px base rule above is later in the file and
+     would otherwise win over the mobile blocks by source order. */
+  .home-lb .lb-rows { margin-top: 12px; }
+}
+
+/* ---------------------------------------------------------------
+   Footer — Figma "Navigation / Footer" 6027:6585 (1440 x 445.196)
+   Desktop gutter 100px confirmed (matches the rest of the file).
+   --------------------------------------------------------------- */
+.footer {
+  background: var(--color-surface-base); /* #111215 */
+}
+
+.footer__main,
+.footer__legal {
+  max-width: calc(var(--lb-content-width) + (var(--lb-gutter-desktop) * 2));
+  margin-inline: auto;
+  padding-inline: var(--lb-gutter-desktop);
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+
+.footer__main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 44px;
+}
+
+/* Logo column: mark -> 12 -> wordmark -> 12 -> tagline -> 44 -> social row */
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  flex: none;
+}
+
+.footer__mark {
+  width: 35.876px;
+  height: 35.885px;
+  display: block;
+  flex: none;
+}
+
+.footer__wordmark {
+  /* Same asset as the nav logo — identical 3.754 aspect (104.963/27.9613 =
+     80/21.311), just scaled down. */
+  width: 80px;
+  height: 21.311px;
+  display: block;
+  flex: none;
+}
+
+.footer__tagline {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-tertiary); /* canonical #8f98a4 */
+}
+
+.footer__social {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px; /* 44 total from the 12px stack gap */
+}
+
+/* Social / X Badge — 40x40, surface/overlay, radius ~8. The glyph is XLogo
+   (the X BRAND mark), NOT the X close icon — they are distinct assets. */
+/* The exported social-x-badge.svg already contains the badge surface
+   (rect rx=8, surface/overlay #1a1b20) and the XLogo glyph, so no CSS
+   background or radius is applied here. */
+.footer__badge {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  flex: none;
+  border-radius: 8px;
+}
+.footer__badge img { display: block; }
+
+.footer__handle {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+.footer__links {
+  display: flex;
+  gap: 44px;
+  flex: none;
+}
+
+.footer__col {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Heading style is type/desktop/data/sm -> Inter MEDIUM 16/20.
+   Counterintuitive name (a data/* style used for headings); value resolved,
+   not inferred from the name. */
+.footer__col-head {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-primary);
+}
+
+.footer__col-links {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.footer__link {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-tertiary); /* Contests + Markets columns */
+  transition: color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.footer__label-mobile {
+  display: none;
+}
+
+/* Platform column links resolve to text/secondary, not tertiary — inconsistent
+   with the other two columns, but that is what the source node specifies. */
+.footer__col--platform .footer__link { color: var(--color-text-secondary); }
+
+.footer__link:hover { color: var(--color-text-primary); }
+
+.footer__link:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* "Refer & Earn" — gradient TEXT fill from the DS shared fill style `Referral`.
+   Green gate SATISFIED: the source node genuinely uses this canonical DS style.
+   Figma exports the stops OUT OF ORDER (31.611% before 36.709%) — sorted here
+   or the ramp renders wrong. Deliberately NOT substituted with the canonical
+   accent #79f373: `Referral` is itself authoritative. */
+/* Selector must out-specify `.footer__col--platform .footer__link` (0,2,0),
+   which otherwise sets an opaque colour and hides the gradient entirely. */
+.footer__col--platform .footer__link--referral,
+.footer__link--referral {
+  background-image: linear-gradient(81.2837deg, #45c2ae 31.611%, #005e47 36.709%, #6cff78 99.333%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.footer__col--platform .footer__link--referral:hover,
+.footer__link--referral:hover { opacity: 0.85; color: transparent; }
+
+.footer__legal {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--color-text-tertiary);
+}
+
+.footer__copy { flex: 1 1 auto; }
+
+/* Figma's Copyright Container is a single flex row, gap 44, with THREE children:
+   the copyright (flex-1) and the two legal links. They are wrapped here so the
+   mobile layout can group them, so the wrapper must carry the same 44 gap. */
+.footer__legal-links {
+  display: flex;
+  gap: 44px;
+  flex: none;
+}
+
+.footer__legal-link { flex: none; }
+.footer__legal-link:hover { color: var(--color-text-primary); }
+
+/* Mobile footer — Figma 6005:5495 (393 x 837.196). Gutter 24 (NOT 100),
+   stacked columns, smaller type. */
+@media (max-width: 719px) {
+  .home-lb {
+    height: 372px;
+  }
+
+  .footer {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 32px 24px 40px;
+  }
+
+  .footer__main,
+  .footer__legal {
+    width: 345px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer__main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .footer__links { flex-direction: column; gap: 40px; }
+  .footer__col { width: 100%; gap: 14px; }
+  .footer__col-links { gap: 16px; }
+  /* Mobile headings resolve to action/primary/text #ffffff and Inter Semi Bold
+     14/20 — desktop uses text/primary #f5f7fa at Medium 16/20. */
+  .footer__col-head { font-size: 14px; font-weight: 600; color: #ffffff; }
+  /* Source uses a legacy text/tertiary #98a1ad that does NOT exist on the DS
+     Color page; canonical is #8f98a4, which is what is rendered here. */
+  .footer__link { font-size: 14px; }
+  .footer__label-desktop { display: none; }
+  .footer__label-mobile { display: inline; }
+  .footer__handle { font-size: 14px; }
+  .footer__social { gap: 12px; margin-top: 4px; }
+  .footer__legal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding-top: 32px;
+    border-top: 1px solid #1a1b20;
+    font-size: 14px;
+  }
+  .footer__legal-links { display: flex; gap: 40px; }
+}
+
+/* Documented asset slot — a missing Figma export renders as a neutral shape at
+   the exact source dimensions, never as a broken image and never as an invented
+   icon. Deliberately flat so it can't be mistaken for real artwork.
+   Tracked in EXTRACTION.md export queue. */
+.asset-slot {
+  display: inline-block;
+  background: var(--color-surface-strong);
+  border-radius: 4px;
+  opacity: 0.35;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------
+   "Join the leaderboard" bar — Figma Frame 469 (6027:7361), 1240x92.
+   Daily state only.
+   --------------------------------------------------------------- */
+.join {
+  display: flex;
+  align-items: center;
+  height: 92px;
+  margin-top: 32px; /* rows end 908 -> bar at 940 */
+}
+
+.join__card {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--color-surface-base); /* #111215 */
+}
+
+.join__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M14.0513%2012.8162C14.0097%2012.6917%2013.9931%2012.5601%2014.0024%2012.4291C14.0117%2012.2981%2014.0468%2012.1702%2014.1055%2012.0527C14.1642%2011.9353%2014.2455%2011.8305%2014.3447%2011.7445C14.444%2011.6584%2014.5592%2011.5928%2014.6838%2011.5513L16.1838%2011.0513C16.3341%2011.0011%2016.4942%2010.9875%2016.6508%2011.0114C16.8075%2011.0353%2016.9562%2011.096%2017.0847%2011.1887C17.2133%2011.2814%2017.318%2011.4032%2017.3902%2011.5443C17.4624%2011.6853%2017.5%2011.8415%2017.5%2012V17C17.5%2017.2652%2017.3946%2017.5196%2017.2071%2017.7071C17.0196%2017.8946%2016.7652%2018%2016.5%2018C16.2348%2018%2015.9804%2017.8946%2015.7929%2017.7071C15.6054%2017.5196%2015.5%2017.2652%2015.5%2017V13.3875L15.3162%2013.4487C15.1917%2013.4903%2015.0601%2013.5069%2014.9291%2013.4976C14.7981%2013.4883%2014.6702%2013.4532%2014.5527%2013.3945C14.4353%2013.3358%2014.3305%2013.2545%2014.2445%2013.1553C14.1584%2013.056%2014.0928%2012.9408%2014.0513%2012.8162ZM31%2026C31%2026.2652%2030.8946%2026.5196%2030.7071%2026.7071C30.5196%2026.8946%2030.2652%2027%2030%2027H2C1.73478%2027%201.48043%2026.8946%201.29289%2026.7071C1.10536%2026.5196%201%2026.2652%201%2026C1%2025.7348%201.10536%2025.4804%201.29289%2025.2929C1.48043%2025.1054%201.73478%2025%202%2025H3V13C3%2012.4696%203.21071%2011.9609%203.58579%2011.5858C3.96086%2011.2107%204.46957%2011%205%2011H10V7C10%206.46957%2010.2107%205.96086%2010.5858%205.58579C10.9609%205.21071%2011.4696%205%2012%205H20C20.5304%205%2021.0391%205.21071%2021.4142%205.58579C21.7893%205.96086%2022%206.46957%2022%207V16H27C27.5304%2016%2028.0391%2016.2107%2028.4142%2016.5858C28.7893%2016.9609%2029%2017.4696%2029%2018V25H30C30.2652%2025%2030.5196%2025.1054%2030.7071%2025.2929C30.8946%2025.4804%2031%2025.7348%2031%2026ZM22%2018V25H27V18H22ZM12%2025H20V7H12V25ZM5%2025H10V13H5V25Z'%20fill='currentColor'/%3E%3C/svg%3E"); /* Ranking, Fill=False (6025:6078) */
+  width: 32px;
+  height: 32px;
+  color: var(--color-text-primary);
+}
+
+.join__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Steradian REGULAR here (400) — not Medium like the row text. */
+.join__title {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -0.32px;
+  color: #ffffff;
+}
+
+.join__body {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lb-text-tertiary); /* #afb5c0 — documented drift */
+}
+
+/* Light secondary button: `action/secondary/bg` #f5f7fa + `action/secondary/text`
+   #0c0c0e. A DIFFERENT variable from `color/action/secondary/bg` (#202228). */
+.btn-secondary {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: var(--radius-control-pill);
+  background: #f5f7fa;
+  color: #0c0c0e;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+  transition: background-color var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.btn-secondary:hover { background: var(--color-action-secondary-bg-hover, #e8ecf2); }
+.btn-secondary:active { background: var(--color-action-secondary-bg-pressed, #d6dce9); }
+
+.btn-secondary__icon {
+  --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%3E%3Cpath%20d='M13.8538%208.35375L9.35375%2012.8538C9.25993%2012.9476%209.13268%2013.0003%209%2013.0003C8.86732%2013.0003%208.74007%2012.9476%208.64625%2012.8538C8.55243%2012.7599%208.49972%2012.6327%208.49972%2012.5C8.49972%2012.3673%208.55243%2012.2401%208.64625%2012.1463L12.2931%208.5H2.5C2.36739%208.5%202.24021%208.44732%202.14645%208.35355C2.05268%208.25979%202%208.13261%202%208C2%207.86739%202.05268%207.74021%202.14645%207.64645C2.24021%207.55268%202.36739%207.5%202.5%207.5H12.2931L8.64625%203.85375C8.55243%203.75993%208.49972%203.63268%208.49972%203.5C8.49972%203.36732%208.55243%203.24007%208.64625%203.14625C8.74007%203.05243%208.86732%202.99972%209%202.99972C9.13268%202.99972%209.25993%203.05243%209.35375%203.14625L13.8538%207.64625C13.9002%207.69269%2013.9371%207.74783%2013.9623%207.80853C13.9874%207.86923%2014.0004%207.93429%2014.0004%208C14.0004%208.06571%2013.9874%208.13077%2013.9623%208.19147C13.9371%208.25217%2013.9002%208.30731%2013.8538%208.35375Z'%20fill='currentColor'/%3E%3C/svg%3E");
+  width: 16px;
+  height: 16px;
+  color: #0c0c0e;
+}
+
+@media (max-width: 719px) {
+  .join { height: auto; margin-top: 24px; }
+  .join__card { flex-wrap: wrap; padding: 16px; gap: 12px; }
+  .btn-secondary { width: 100%; }
+
+  /* Tighten the title/body pair: drop the 4px gap and trim the body leading so
+     the two lines read as one block (was ~9px apart with 20px line-heights). */
+  .join__text { gap: 0; }
+  .join__body { line-height: 18px; }
+}
+
+/* ---------------------------------------------------------------
+   Prototype criteria toggle (PnL / Combo / Both) — dev control, NOT
+   product UI. Fixed, unobtrusive, dashed border signals "prototype".
+   JS hides it inside the qa/ overlay iframe so QA stays clean.
+   --------------------------------------------------------------- */
+.proto-criteria {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(22, 24, 28, 0.92);
+  border: 1px dashed var(--color-surface-strong, #3a3d41);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-ui);
+}
+
+.proto-criteria__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-tertiary, #8f98a4);
+  padding: 0 8px 0 6px;
+}
+
+.proto-criteria__btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary, #a8b0bc);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+              color 160ms var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.proto-criteria__btn:hover:not(.is-active) { color: var(--color-text-primary, #f5f7fa); }
+
+.proto-criteria__btn.is-active {
+  background: var(--color-action-primary-bg, #006d59);
+  color: var(--color-text-primary, #f5f7fa);
+}
+
+.proto-criteria__btn:focus-visible {
+  outline: 2px solid var(--color-text-primary, #f5f7fa);
+  outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------
+   Icon URL definitions — kept in the stylesheet (NOT inline) so
+   url(../assets/...) always resolves relative to css/app.css. Inline
+   custom-property url()s resolve relative to the DOCUMENT, which breaks
+   under file:// (the page sits in a subdir, so ../assets escapes it).
+   Defining them here makes the prototype work opened directly as a file
+   AND served over http.
+   --------------------------------------------------------------- */
+.streaks__cta-icon   { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%3E%3Cpath%20d='M13.8538%208.35375L9.35375%2012.8538C9.25993%2012.9476%209.13268%2013.0003%209%2013.0003C8.86732%2013.0003%208.74007%2012.9476%208.64625%2012.8538C8.55243%2012.7599%208.49972%2012.6327%208.49972%2012.5C8.49972%2012.3673%208.55243%2012.2401%208.64625%2012.1463L12.2931%208.5H2.5C2.36739%208.5%202.24021%208.44732%202.14645%208.35355C2.05268%208.25979%202%208.13261%202%208C2%207.86739%202.05268%207.74021%202.14645%207.64645C2.24021%207.55268%202.36739%207.5%202.5%207.5H12.2931L8.64625%203.85375C8.55243%203.75993%208.49972%203.63268%208.49972%203.5C8.49972%203.36732%208.55243%203.24007%208.64625%203.14625C8.74007%203.05243%208.86732%202.99972%209%202.99972C9.13268%202.99972%209.25993%203.05243%209.35375%203.14625L13.8538%207.64625C13.9002%207.69269%2013.9371%207.74783%2013.9623%207.80853C13.9874%207.86923%2014.0004%207.93429%2014.0004%208C14.0004%208.06571%2013.9874%208.13077%2013.9623%208.19147C13.9371%208.25217%2013.9002%208.30731%2013.8538%208.35375Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.streaks__gift       { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M27%209.00004H22.615C22.6637%208.95879%2022.7137%208.91879%2022.7612%208.87504C23.1409%208.53776%2023.4468%208.12577%2023.66%207.66485C23.8731%207.20393%2023.9889%206.70398%2024%206.19629C24.0164%205.64088%2023.9191%205.08798%2023.7142%204.57152C23.5092%204.05506%2023.2008%203.58596%2022.8079%203.19299C22.4151%202.80003%2021.9461%202.49151%2021.4297%202.28636C20.9133%202.08122%2020.3604%201.98378%2019.805%202.00004C19.2971%202.01098%2018.7969%202.12664%2018.3358%202.33979C17.8746%202.55295%2017.4624%202.859%2017.125%203.23879C16.6581%203.7799%2016.2785%204.39059%2016%205.04879C15.7215%204.39059%2015.3419%203.7799%2014.875%203.23879C14.5376%202.859%2014.1254%202.55295%2013.6642%202.33979C13.2031%202.12664%2012.7029%202.01098%2012.195%202.00004C11.6396%201.98378%2011.0867%202.08122%2010.5703%202.28636C10.0539%202.49151%209.58491%202.80003%209.19206%203.19299C8.79922%203.58596%208.49083%204.05506%208.28584%204.57152C8.08085%205.08798%207.98358%205.64088%208%206.19629C8.01111%206.70398%208.12686%207.20393%208.34001%207.66485C8.55315%208.12577%208.85911%208.53776%209.23875%208.87504C9.28625%208.91629%209.33625%208.95629%209.385%209.00004H5C4.46957%209.00004%203.96086%209.21075%203.58579%209.58582C3.21071%209.9609%203%2010.4696%203%2011V15C3%2015.5305%203.21071%2016.0392%203.58579%2016.4142C3.96086%2016.7893%204.46957%2017%205%2017V25C5%2025.5305%205.21071%2026.0392%205.58579%2026.4142C5.96086%2026.7893%206.46957%2027%207%2027H14.5C14.6326%2027%2014.7598%2026.9474%2014.8536%2026.8536C14.9473%2026.7598%2015%2026.6326%2015%2026.5V15H5V11H15V15H17V11H27V15H17V26.5C17%2026.6326%2017.0527%2026.7598%2017.1464%2026.8536C17.2402%2026.9474%2017.3674%2027%2017.5%2027H25C25.5304%2027%2026.0391%2026.7893%2026.4142%2026.4142C26.7893%2026.0392%2027%2025.5305%2027%2025V17C27.5304%2017%2028.0391%2016.7893%2028.4142%2016.4142C28.7893%2016.0392%2029%2015.5305%2029%2015V11C29%2010.4696%2028.7893%209.9609%2028.4142%209.58582C28.0391%209.21075%2027.5304%209.00004%2027%209.00004ZM10.5638%207.37504C10.3889%207.2167%2010.2487%207.02393%2010.1519%206.80882C10.0551%206.59371%2010.0038%206.36091%2010.0013%206.12504C9.99493%205.84866%2010.0438%205.57381%2010.1451%205.31658C10.2463%205.05935%2010.3979%204.82491%2010.5909%204.627C10.784%204.4291%2011.0145%204.27171%2011.2691%204.16405C11.5238%204.05639%2011.7973%204.00063%2012.0737%204.00004H12.135C12.3709%204.00258%2012.6037%204.05386%2012.8188%204.15066C13.0339%204.24746%2013.2267%204.38769%2013.385%204.56254C14.4338%205.74754%2014.8038%207.71254%2014.9338%208.92754C13.7137%208.79879%2011.75%208.42879%2010.5638%207.37504ZM21.4387%207.37504C20.2525%208.42504%2018.2837%208.79504%2017.0637%208.92504C17.2125%207.61129%2017.625%205.68754%2018.625%204.56379C18.7833%204.38894%2018.9761%204.24871%2019.1912%204.15191C19.4063%204.05511%2019.6391%204.00383%2019.875%204.00129H19.9363C20.2127%204.00301%2020.486%204.05991%2020.7402%204.16863C20.9944%204.27735%2021.2244%204.43571%2021.4166%204.63443C21.6088%204.83315%2021.7594%205.06824%2021.8596%205.32592C21.9597%205.58359%2022.0075%205.85867%2022%206.13504C21.9959%206.36931%2021.9438%206.60025%2021.8468%206.81355C21.7498%207.02684%2021.6101%207.21795%2021.4363%207.37504H21.4387Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.streaks__trophy     { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M29%208H26V6C26%205.73478%2025.8946%205.48043%2025.7071%205.29289C25.5196%205.10536%2025.2652%205%2025%205H7C6.73478%205%206.48043%205.10536%206.29289%205.29289C6.10536%205.48043%206%205.73478%206%206V8H3C2.46957%208%201.96086%208.21071%201.58579%208.58579C1.21071%208.96086%201%209.46957%201%2010V12C1%2013.3261%201.52678%2014.5979%202.46447%2015.5355C2.92876%2015.9998%203.47995%2016.3681%204.08658%2016.6194C4.69321%2016.8707%205.34339%2017%206%2017H6.45625C7.04531%2018.8668%208.16846%2020.52%209.68688%2021.7554C11.2053%2022.9908%2013.0524%2023.7542%2015%2023.9513V27H12C11.7348%2027%2011.4804%2027.1054%2011.2929%2027.2929C11.1054%2027.4804%2011%2027.7348%2011%2028C11%2028.2652%2011.1054%2028.5196%2011.2929%2028.7071C11.4804%2028.8946%2011.7348%2029%2012%2029H20C20.2652%2029%2020.5196%2028.8946%2020.7071%2028.7071C20.8946%2028.5196%2021%2028.2652%2021%2028C21%2027.7348%2020.8946%2027.4804%2020.7071%2027.2929C20.5196%2027.1054%2020.2652%2027%2020%2027H17V23.9475C20.9925%2023.5438%2024.305%2020.7425%2025.51%2017H26C27.3261%2017%2028.5979%2016.4732%2029.5355%2015.5355C30.4732%2014.5979%2031%2013.3261%2031%2012V10C31%209.46957%2030.7893%208.96086%2030.4142%208.58579C30.0391%208.21071%2029.5304%208%2029%208ZM6%2015C5.20435%2015%204.44129%2014.6839%203.87868%2014.1213C3.31607%2013.5587%203%2012.7956%203%2012V10H6V14C6%2014.3333%206.01625%2014.6667%206.04875%2015H6ZM29%2012C29%2012.7956%2028.6839%2013.5587%2028.1213%2014.1213C27.5587%2014.6839%2026.7956%2015%2026%2015H25.9375C25.9785%2014.6306%2025.9994%2014.2592%2026%2013.8875V10H29V12Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.link-arrow          { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20fill='none'%3E%3Cpath%20d='M13.8538%208.35375L9.35375%2012.8538C9.25993%2012.9476%209.13268%2013.0003%209%2013.0003C8.86732%2013.0003%208.74007%2012.9476%208.64625%2012.8538C8.55243%2012.7599%208.49972%2012.6327%208.49972%2012.5C8.49972%2012.3673%208.55243%2012.2401%208.64625%2012.1463L12.2931%208.5H2.5C2.36739%208.5%202.24021%208.44732%202.14645%208.35355C2.05268%208.25979%202%208.13261%202%208C2%207.86739%202.05268%207.74021%202.14645%207.64645C2.24021%207.55268%202.36739%207.5%202.5%207.5H12.2931L8.64625%203.85375C8.55243%203.75993%208.49972%203.63268%208.49972%203.5C8.49972%203.36732%208.55243%203.24007%208.64625%203.14625C8.74007%203.05243%208.86732%202.99972%209%202.99972C9.13268%202.99972%209.25993%203.05243%209.35375%203.14625L13.8538%207.64625C13.9002%207.69269%2013.9371%207.74783%2013.9623%207.80853C13.9874%207.86923%2014.0004%207.93429%2014.0004%208C14.0004%208.06571%2013.9874%208.13077%2013.9623%208.19147C13.9371%208.25217%2013.9002%208.30731%2013.8538%208.35375Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.market-chip__clock  { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M26%2012C26%2011.7033%2026.088%2011.4133%2026.2528%2011.1666C26.4176%2010.92%2026.6519%2010.7277%2026.926%2010.6142C27.2001%2010.5006%2027.5017%2010.4709%2027.7926%2010.5288C28.0836%2010.5867%2028.3509%2010.7295%2028.5607%2010.9393C28.7704%2011.1491%2028.9133%2011.4164%2028.9712%2011.7073C29.0291%2011.9983%2028.9994%2012.2999%2028.8858%2012.574C28.7723%2012.8481%2028.58%2013.0824%2028.3334%2013.2472C28.0867%2013.412%2027.7967%2013.5%2027.5%2013.5C27.1022%2013.5%2026.7206%2013.3419%2026.4393%2013.0606C26.158%2012.7793%2026%2012.3978%2026%2012ZM24.5%208.99998C24.7967%208.99998%2025.0867%208.91201%2025.3334%208.74718C25.58%208.58236%2025.7723%208.34809%2025.8858%208.074C25.9994%207.79992%2026.0291%207.49832%2025.9712%207.20734C25.9133%206.91637%2025.7704%206.6491%2025.5607%206.43932C25.3509%206.22954%2025.0836%206.08668%2024.7926%206.0288C24.5017%205.97092%2024.2001%206.00063%2023.926%206.11416C23.6519%206.22769%2023.4176%206.41995%2023.2528%206.66662C23.088%206.9133%2023%207.20331%2023%207.49998C23%207.8978%2023.158%208.27934%2023.4393%208.56064C23.7206%208.84194%2024.1022%208.99998%2024.5%208.99998ZM28.0825%2016C27.8183%2015.9782%2027.5563%2016.0622%2027.354%2016.2335C27.1517%2016.4049%2027.0257%2016.6495%2027.0038%2016.9137C26.8248%2019.0043%2026.0525%2021.0003%2024.7776%2022.6668C23.5028%2024.3333%2021.7785%2025.601%2019.8076%2026.3208C17.8367%2027.0406%2015.7012%2027.1825%2013.6524%2026.7298C11.6036%2026.2771%209.72669%2025.2487%208.24256%2023.7655C6.75843%2022.2823%205.7288%2020.406%205.27481%2018.3575C4.82083%2016.309%204.96138%2014.1734%205.67993%2012.2021C6.39847%2010.2307%207.66512%208.50564%209.33084%207.22974C10.9966%205.95385%2012.992%205.18025%2015.0825%204.99998C15.2138%204.98915%2015.3417%204.95255%2015.4589%204.89229C15.5761%204.83202%2015.6802%204.74927%2015.7654%204.64875C15.8506%204.54823%2015.9152%204.43191%2015.9555%204.30644C15.9957%204.18097%2016.0108%204.0488%2016%203.91748C15.9892%203.78616%2015.9526%203.65826%2015.8923%203.54108C15.832%203.4239%2015.7493%203.31973%2015.6488%203.23454C15.5483%203.14934%2015.4319%203.08477%2015.3065%203.04453C15.181%203.00428%2015.0488%202.98915%2014.9175%202.99998C12.4475%203.21244%2010.0896%204.12591%208.12118%205.63293C6.15273%207.13994%204.65564%209.17781%203.80604%2011.5068C2.95644%2013.8357%202.78968%2016.3589%203.32537%2018.7794C3.86105%2021.1999%205.07691%2023.4171%206.82989%2025.1701C8.58287%2026.9231%2010.8%2028.1389%2013.2206%2028.6746C15.6411%2029.2103%2018.1643%2029.0435%2020.4932%2028.1939C22.8222%2027.3443%2024.86%2025.8473%2026.3671%2023.8788C27.8741%2021.9104%2028.7875%2019.5524%2029%2017.0825C29.0113%2016.9511%2028.9965%2016.8187%2028.9564%2016.6931C28.9163%2016.5674%2028.8518%2016.4509%2028.7665%2016.3503C28.6812%2016.2497%2028.5769%2016.1669%2028.4595%2016.1068C28.3421%2016.0467%2028.214%2016.0104%2028.0825%2016ZM16%206.99998C17.78%206.99998%2019.5201%207.52782%2021.0001%208.51675C22.4802%209.50569%2023.6337%2010.9113%2024.3149%2012.5558C24.9961%2014.2004%2025.1743%2016.01%2024.8271%2017.7558C24.4798%2019.5016%2023.6226%2021.1053%2022.364%2022.3639C21.1053%2023.6226%2019.5016%2024.4798%2017.7558%2024.827C16.01%2025.1743%2014.2004%2024.9961%2012.5559%2024.3149C10.9113%2023.6337%209.50571%2022.4802%208.51678%2021.0001C7.52784%2019.5201%207%2017.78%207%2016C7.00265%2013.6138%207.95171%2011.3262%209.63897%209.63894C11.3262%207.95169%2013.6139%207.00263%2016%206.99998ZM15%2016C15%2016.2652%2015.1054%2016.5196%2015.2929%2016.7071C15.4804%2016.8946%2015.7348%2017%2016%2017H22C22.2652%2017%2022.5196%2016.8946%2022.7071%2016.7071C22.8946%2016.5196%2023%2016.2652%2023%2016C23%2015.7348%2022.8946%2015.4804%2022.7071%2015.2929C22.5196%2015.1053%2022.2652%2015%2022%2015H17V9.99998C17%209.73476%2016.8946%209.48041%2016.7071%209.29287C16.5196%209.10534%2016.2652%208.99998%2016%208.99998C15.7348%208.99998%2015.4804%209.10534%2015.2929%209.29287C15.1054%209.48041%2015%209.73476%2015%209.99998V16ZM20%205.99998C20.2967%205.99998%2020.5867%205.91201%2020.8334%205.74718C21.08%205.58236%2021.2723%205.34809%2021.3858%205.074C21.4994%204.79992%2021.5291%204.49832%2021.4712%204.20734C21.4133%203.91637%2021.2704%203.6491%2021.0607%203.43932C20.8509%203.22954%2020.5836%203.08668%2020.2926%203.0288C20.0017%202.97092%2019.7001%203.00063%2019.426%203.11416C19.1519%203.22769%2018.9176%203.41995%2018.7528%203.66662C18.588%203.9133%2018.5%204.20331%2018.5%204.49998C18.5%204.8978%2018.658%205.27934%2018.9393%205.56064C19.2206%205.84194%2019.6022%205.99998%2020%205.99998Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.market-chip__users  { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%20%3Cpath%20d='M30.6%2018.8C30.4949%2018.8788%2030.3754%2018.9361%2030.2482%2018.9687C30.121%2019.0013%2029.9886%2019.0085%2029.8586%2018.99C29.7286%2018.9714%2029.6035%2018.9274%2029.4905%2018.8605C29.3775%2018.7936%2029.2788%2018.7051%2029.2%2018.6C28.5973%2017.7898%2027.8127%2017.1325%2026.9096%2016.6809C26.0064%2016.2293%2025.0098%2015.9961%2024%2016C23.8034%2016%2023.6111%2015.942%2023.4472%2015.8333C23.2834%2015.7245%2023.1552%2015.5699%2023.0788%2015.3888C23.0268%2015.2657%2023.0001%2015.1335%2023.0001%2015C23.0001%2014.8665%2023.0268%2014.7343%2023.0788%2014.6113C23.1552%2014.4301%2023.2834%2014.2755%2023.4472%2014.1667C23.6111%2014.058%2023.8034%2014%2024%2014C24.5611%2014%2025.1109%2013.8426%2025.587%2013.5457C26.0632%2013.2488%2026.4465%2012.8244%2026.6935%2012.3206C26.9404%2011.8167%2027.0412%2011.2538%2026.9843%2010.6956C26.9273%2010.1374%2026.715%209.60634%2026.3714%209.16278C26.0277%208.71921%2025.5666%208.3809%2025.0404%208.18627C24.5141%207.99164%2023.9438%207.94849%2023.3943%208.06173C22.8447%208.17497%2022.338%208.44005%2021.9315%208.82686C21.5251%209.21368%2021.2353%209.70673%2021.095%2010.25C21.0622%2010.3772%2021.0046%2010.4967%2020.9256%2010.6017C20.8466%2010.7067%2020.7477%2010.795%2020.6345%2010.8618C20.5213%2010.9285%2020.3961%2010.9723%2020.266%2010.9907C20.1359%2011.009%2020.0035%2011.0016%2019.8762%2010.9688C19.749%2010.9359%2019.6295%2010.8784%2019.5246%2010.7993C19.4196%2010.7203%2019.3312%2010.6214%2019.2645%2010.5082C19.1977%2010.3951%2019.1539%2010.2699%2019.1356%2010.1398C19.1172%2010.0097%2019.1247%209.87722%2019.1575%209.75C19.3522%208.99664%2019.72%208.29912%2020.2317%207.71294C20.7434%207.12676%2021.3849%206.66809%2022.1051%206.37344C22.8252%206.07878%2023.6042%205.95628%2024.3801%206.01566C25.1559%206.07505%2025.9072%206.31469%2026.5741%206.71551C27.241%207.11634%2027.8052%207.66729%2028.2217%208.32452C28.6383%208.98176%2028.8956%209.72713%2028.9734%2010.5013C29.0512%2011.2756%2028.9472%2012.0572%2028.6697%2012.7842C28.3922%2013.5111%2027.9489%2014.1633%2027.375%2014.6888C28.7348%2015.2775%2029.9168%2016.2118%2030.8037%2017.3988C30.8825%2017.5041%2030.9398%2017.6239%2030.9722%2017.7514C31.0046%2017.8789%2031.0115%2018.0115%2030.9926%2018.1416C30.9737%2018.2718%2030.9293%2018.397%2030.8619%2018.5099C30.7945%2018.6229%2030.7055%2018.7215%2030.6%2018.8ZM23.865%2026.5C23.9374%2026.6138%2023.9859%2026.7411%2024.0078%2026.8742C24.0297%2027.0073%2024.0245%2027.1434%2023.9924%2027.2744C23.9603%2027.4054%2023.902%2027.5285%2023.8211%2027.6364C23.7402%2027.7443%2023.6383%2027.8347%2023.5215%2027.9022C23.4048%2027.9697%2023.2756%2028.0129%2023.1417%2028.0292C23.0078%2028.0454%2022.872%2028.0345%2022.7425%2027.9969C22.6129%2027.9593%2022.4923%2027.8959%2022.388%2027.8105C22.2836%2027.7251%2022.1975%2027.6195%2022.135%2027.5C21.5051%2026.4333%2020.6079%2025.5493%2019.532%2024.9353C18.4562%2024.3212%2017.2388%2023.9982%2016%2023.9982C14.7612%2023.9982%2013.5438%2024.3212%2012.468%2024.9353C11.3921%2025.5493%2010.4949%2026.4333%209.865%2027.5C9.80249%2027.6195%209.71644%2027.7251%209.61205%2027.8105C9.50765%2027.8959%209.38707%2027.9593%209.25754%2027.9969C9.12801%2028.0345%208.99222%2028.0454%208.85833%2028.0292C8.72445%2028.0129%208.59524%2027.9697%208.47847%2027.9022C8.36171%2027.8347%208.2598%2027.7443%208.17888%2027.6364C8.09797%2027.5285%208.03972%2027.4054%208.00763%2027.2744C7.97554%2027.1434%207.97028%2027.0073%207.99217%2026.8742C8.01406%2026.7411%208.06265%2026.6138%208.135%2026.5C9.1045%2024.8342%2010.5827%2023.5233%2012.3525%2022.76C11.3567%2021.9975%2010.6248%2020.9422%2010.2598%2019.7423C9.89472%2018.5424%209.91487%2017.2582%2010.3174%2016.0704C10.7199%2014.8825%2011.4846%2013.8507%2012.5038%2013.1198C13.5231%2012.389%2014.7458%2011.996%2016%2011.996C17.2542%2011.996%2018.4769%2012.389%2019.4962%2013.1198C20.5154%2013.8507%2021.2801%2014.8825%2021.6826%2016.0704C22.0851%2017.2582%2022.1053%2018.5424%2021.7402%2019.7423C21.3752%2020.9422%2020.6433%2021.9975%2019.6475%2022.76C21.4173%2023.5233%2022.8955%2024.8342%2023.865%2026.5ZM16%2022C16.7911%2022%2017.5645%2021.7654%2018.2223%2021.3259C18.8801%2020.8864%2019.3928%2020.2616%2019.6955%2019.5307C19.9983%2018.7998%2020.0775%2017.9956%2019.9231%2017.2196C19.7688%2016.4437%2019.3878%2015.731%2018.8284%2015.1716C18.269%2014.6122%2017.5563%2014.2312%2016.7804%2014.0769C16.0044%2013.9225%2015.2002%2014.0017%2014.4693%2014.3045C13.7384%2014.6072%2013.1136%2015.1199%2012.6741%2015.7777C12.2346%2016.4355%2012%2017.2089%2012%2018C12%2019.0609%2012.4214%2020.0783%2013.1716%2020.8284C13.9217%2021.5786%2014.9391%2022%2016%2022ZM9%2015C9%2014.7348%208.89464%2014.4804%208.70711%2014.2929C8.51957%2014.1054%208.26522%2014%208%2014C7.43891%2014%206.88908%2013.8426%206.41296%2013.5457C5.93684%2013.2488%205.55352%2012.8244%205.30654%2012.3206C5.05956%2011.8167%204.95881%2011.2538%205.01575%2010.6956C5.07268%2010.1374%205.28502%209.60634%205.62863%209.16278C5.97225%208.71921%206.43337%208.3809%206.95962%208.18627C7.48588%207.99164%208.05616%207.94849%208.60571%208.06173C9.15525%208.17497%209.66203%208.44005%2010.0685%208.82686C10.4749%209.21368%2010.7647%209.70673%2010.905%2010.25C10.9713%2010.5069%2011.137%2010.727%2011.3655%2010.8618C11.5941%2010.9966%2011.8668%2011.0351%2012.1238%2010.9688C12.3807%2010.9024%2012.6007%2010.7368%2012.7355%2010.5082C12.8703%2010.2797%2012.9088%2010.0069%2012.8425%209.75C12.6478%208.99664%2012.28%208.29912%2011.7683%207.71294C11.2566%207.12676%2010.6151%206.66809%209.89494%206.37344C9.17478%206.07878%208.39579%205.95628%207.61995%206.01566C6.84411%206.07505%206.09284%206.31469%205.42591%206.71551C4.75898%207.11634%204.19481%207.66729%203.77828%208.32452C3.36175%208.98176%203.10436%209.72713%203.02659%2010.5013C2.94882%2011.2756%203.05281%2012.0572%203.3303%2012.7842C3.60779%2013.5111%204.05112%2014.1633%204.625%2014.6888C3.2666%2015.2781%202.08589%2016.2123%201.2%2017.3988C1.0407%2017.6109%200.972218%2017.8777%201.00961%2018.1404C1.047%2018.403%201.1872%2018.6401%201.39937%2018.7994C1.61155%2018.9587%201.87831%2019.0272%202.14098%2018.9898C2.40365%2018.9524%202.6407%2018.8122%202.8%2018.6C3.40273%2017.7898%204.18727%2017.1325%205.09045%2016.6809C5.99363%2016.2293%206.99022%2015.9961%208%2016C8.26522%2016%208.51957%2015.8946%208.70711%2015.7071C8.89464%2015.5196%209%2015.2652%209%2015Z'%20fill='%23AFB5C0'/%3E%20%3C/svg%3E"); }
+.category-chip__icon { --icon-url: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio='none'%20width='100%25'%20height='100%25'%20overflow='visible'%20style='display:%20block;'%20viewBox='0%200%2016%2016'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cg%20id='Television'%3E%20%3Cpath%20id='Vector'%20d='M13.5%204H9.20687L11.3538%201.85375C11.4476%201.75993%2011.5003%201.63268%2011.5003%201.5C11.5003%201.36732%2011.4476%201.24007%2011.3538%201.14625C11.2599%201.05243%2011.1327%200.999722%2011%200.999722C10.8673%200.999722%2010.7401%201.05243%2010.6462%201.14625L8%203.79312L5.35375%201.14625C5.3073%201.09979%205.25214%201.06294%205.19145%201.0378C5.13075%201.01266%205.0657%200.999722%205%200.999722C4.9343%200.999722%204.86925%201.01266%204.80855%201.0378C4.74786%201.06294%204.6927%201.09979%204.64625%201.14625C4.55243%201.24007%204.49972%201.36732%204.49972%201.5C4.49972%201.63268%204.55243%201.75993%204.64625%201.85375L6.79313%204H2.5C2.23478%204%201.98043%204.10536%201.79289%204.29289C1.60536%204.48043%201.5%204.73478%201.5%205V12.5C1.5%2012.7652%201.60536%2013.0196%201.79289%2013.2071C1.98043%2013.3946%202.23478%2013.5%202.5%2013.5H13.5C13.7652%2013.5%2014.0196%2013.3946%2014.2071%2013.2071C14.3946%2013.0196%2014.5%2012.7652%2014.5%2012.5V5C14.5%204.73478%2014.3946%204.48043%2014.2071%204.29289C14.0196%204.10536%2013.7652%204%2013.5%204ZM2.5%205H9V12.5H2.5V5ZM13.5%2012.5H10V5H13.5V12.5ZM12.5%207.25C12.5%207.39834%2012.456%207.54334%2012.3736%207.66668C12.2912%207.79001%2012.1741%207.88614%2012.037%207.94291C11.9%207.99968%2011.7492%208.01453%2011.6037%207.98559C11.4582%207.95665%2011.3246%207.88522%2011.2197%207.78033C11.1148%207.67544%2011.0433%207.5418%2011.0144%207.39632C10.9855%207.25083%2011.0003%207.10003%2011.0571%206.96299C11.1139%206.82594%2011.21%206.70881%2011.3333%206.6264C11.4567%206.54399%2011.6017%206.5%2011.75%206.5C11.9489%206.5%2012.1397%206.57902%2012.2803%206.71967C12.421%206.86032%2012.5%207.05109%2012.5%207.25ZM12.5%2010.25C12.5%2010.3983%2012.456%2010.5433%2012.3736%2010.6667C12.2912%2010.79%2012.1741%2010.8861%2012.037%2010.9429C11.9%2010.9997%2011.7492%2011.0145%2011.6037%2010.9856C11.4582%2010.9567%2011.3246%2010.8852%2011.2197%2010.7803C11.1148%2010.6754%2011.0433%2010.5418%2011.0144%2010.3963C10.9855%2010.2508%2011.0003%2010.1%2011.0571%209.96299C11.1139%209.82594%2011.21%209.70881%2011.3333%209.6264C11.4567%209.54399%2011.6017%209.5%2011.75%209.5C11.9489%209.5%2012.1397%209.57902%2012.2803%209.71967C12.421%209.86032%2012.5%2010.0511%2012.5%2010.25Z'%20fill='var(--fill-0,%20%23AFB5C0)'/%3E%20%3C/g%3E%20%3C/svg%3E"); }
+.refer-banner__plus  { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M28%2016C28%2016.2652%2027.8946%2016.5196%2027.7071%2016.7071C27.5196%2016.8946%2027.2652%2017%2027%2017H17V27C17%2027.2652%2016.8946%2027.5196%2016.7071%2027.7071C16.5196%2027.8946%2016.2652%2028%2016%2028C15.7348%2028%2015.4804%2027.8946%2015.2929%2027.7071C15.1054%2027.5196%2015%2027.2652%2015%2027V17H5C4.73478%2017%204.48043%2016.8946%204.29289%2016.7071C4.10536%2016.5196%204%2016.2652%204%2016C4%2015.7348%204.10536%2015.4804%204.29289%2015.2929C4.48043%2015.1054%204.73478%2015%205%2015H15V5C15%204.73478%2015.1054%204.48043%2015.2929%204.29289C15.4804%204.10536%2015.7348%204%2016%204C16.2652%204%2016.5196%204.10536%2016.7071%204.29289C16.8946%204.48043%2017%204.73478%2017%205V15H27C27.2652%2015%2027.5196%2015.1054%2027.7071%2015.2929C27.8946%2015.4804%2028%2015.7348%2028%2016Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.refer-banner__copy  { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'%20fill='currentColor'%3E%3Cpath%20d='M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z'/%3E%3C/svg%3E"); }
+.crypto-module__ghost-up   { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M25.7075%2014.7076C25.6146%2014.8005%2025.5043%2014.8743%2025.3829%2014.9246C25.2615%2014.9749%2025.1314%2015.0008%2025%2015.0008C24.8686%2015.0008%2024.7385%2014.9749%2024.6171%2014.9246C24.4957%2014.8743%2024.3854%2014.8005%2024.2925%2014.7076L17%207.4138V27.0001C17%2027.2653%2016.8946%2027.5196%2016.7071%2027.7072C16.5196%2027.8947%2016.2652%2028.0001%2016%2028.0001C15.7348%2028.0001%2015.4804%2027.8947%2015.2929%2027.7072C15.1054%2027.5196%2015%2027.2653%2015%2027.0001V7.4138L7.7075%2014.7076C7.51986%2014.8952%207.26536%2015.0006%207%2015.0006C6.73464%2015.0006%206.48014%2014.8952%206.2925%2014.7076C6.10486%2014.5199%205.99944%2014.2654%205.99944%2014.0001C5.99944%2013.7347%206.10486%2013.4802%206.2925%2013.2926L15.2925%204.29255C15.3854%204.19958%2015.4957%204.12582%2015.6171%204.07549C15.7385%204.02517%2015.8686%203.99927%2016%203.99927C16.1314%203.99927%2016.2615%204.02517%2016.3829%204.07549C16.5043%204.12582%2016.6146%204.19958%2016.7075%204.29255L25.7075%2013.2926C25.8005%2013.3854%2025.8742%2013.4957%2025.9246%2013.6171C25.9749%2013.7385%2026.0008%2013.8686%2026.0008%2014.0001C26.0008%2014.1315%2025.9749%2014.2616%2025.9246%2014.383C25.8742%2014.5044%2025.8005%2014.6147%2025.7075%2014.7076Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.crypto-module__ghost-down,
+.crypto-module__down-icon  { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M25.7075%2018.7075L16.7075%2027.7075C16.6146%2027.8005%2016.5043%2027.8742%2016.3829%2027.9246C16.2615%2027.9749%2016.1314%2028.0008%2016%2028.0008C15.8686%2028.0008%2015.7385%2027.9749%2015.6171%2027.9246C15.4957%2027.8742%2015.3854%2027.8005%2015.2925%2027.7075L6.29251%2018.7075C6.10487%2018.5199%205.99945%2018.2654%205.99945%2018C5.99945%2017.7346%206.10487%2017.4801%206.29251%2017.2925C6.48015%2017.1049%206.73464%2016.9994%207.00001%2016.9994C7.26537%2016.9994%207.51987%2017.1049%207.70751%2017.2925L15%2024.5863V5C15%204.73478%2015.1054%204.48043%2015.2929%204.29289C15.4804%204.10536%2015.7348%204%2016%204C16.2652%204%2016.5196%204.10536%2016.7071%204.29289C16.8947%204.48043%2017%204.73478%2017%205V24.5863L24.2925%2017.2925C24.4801%2017.1049%2024.7346%2016.9994%2025%2016.9994C25.2654%2016.9994%2025.5199%2017.1049%2025.7075%2017.2925C25.8951%2017.4801%2026.0006%2017.7346%2026.0006%2018C26.0006%2018.2654%2025.8951%2018.5199%2025.7075%2018.7075Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+.contest-mobile__avatars .icon { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M12.5%204.5C12.5%203.80777%2012.7053%203.13108%2013.0898%202.55551C13.4744%201.97993%2014.021%201.53133%2014.6606%201.26642C15.3001%201.00152%2016.0039%200.932205%2016.6828%201.06725C17.3617%201.2023%2017.9854%201.53564%2018.4749%202.02513C18.9643%202.51461%2019.2977%203.13825%2019.4327%203.81719C19.5678%204.49612%2019.4985%205.19985%2019.2336%205.83939C18.9687%206.47894%2018.5201%207.02556%2017.9445%207.41015C17.3689%207.79473%2016.6922%208%2016%208C15.0717%208%2014.1815%207.63125%2013.5251%206.97487C12.8687%206.3185%2012.5%205.42826%2012.5%204.5ZM26.9275%2017.5975L21.2712%2011.185C20.9428%2010.8126%2020.5389%2010.5143%2020.0863%2010.31C19.6337%2010.1057%2019.1428%2010%2018.6462%2010H13.3537C12.8572%2010%2012.3663%2010.1057%2011.9137%2010.31C11.4611%2010.5143%2011.0572%2010.8126%2010.7287%2011.185L5.07248%2017.5975C4.7052%2017.9733%204.50057%2018.4785%204.50283%2019.004C4.50508%2019.5295%204.71404%2020.0329%205.08454%2020.4056C5.45503%2020.7782%205.95729%2020.99%206.48273%2020.9953C7.00817%2021.0006%207.51458%2020.7989%207.89248%2020.4338L11.125%2017.8375L8.66248%2027.1975C8.44824%2027.6785%208.4323%2028.2245%208.61811%2028.7171C8.80392%2029.2098%209.1765%2029.6093%209.655%2029.8289C10.1335%2030.0486%2010.6793%2030.0707%2011.174%2029.8905C11.6687%2029.7103%2012.0724%2029.3422%2012.2975%2028.8663L16%2022.5L19.6975%2028.875C19.9226%2029.351%2020.3262%2029.719%2020.8209%2029.8992C21.3157%2030.0795%2021.8615%2030.0573%2022.34%2029.8377C22.8185%2029.618%2023.191%2029.2185%2023.3769%2028.7259C23.5627%2028.2332%2023.5467%2027.6872%2023.3325%2027.2063L20.875%2017.8375L24.1125%2020.4338C24.4904%2020.7989%2024.9968%2021.0006%2025.5222%2020.9953C26.0477%2020.99%2026.5499%2020.7782%2026.9204%2020.4056C27.2909%2020.0329%2027.4999%2019.5295%2027.5021%2019.004C27.5044%2018.4785%2027.2998%2017.9733%2026.9325%2017.5975H26.9275Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+
+/* Weekly pill Trophy: outline when not selected, solid when selected.
+   Was previously a dynamic inline url; now driven by the selected state. */
+.pill__icon { --icon-url: url("data:image/svg+xml,%3Csvg%20preserveAspectRatio='none'%20width='100%25'%20height='100%25'%20overflow='visible'%20style='display:%20block;'%20viewBox='0%200%2032%2032'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3E%20%3Cg%20id='Trophy'%3E%20%3Cpath%20id='Vector'%20d='M29%208H26V6C26%205.73478%2025.8946%205.48043%2025.7071%205.29289C25.5196%205.10536%2025.2652%205%2025%205H7C6.73478%205%206.48043%205.10536%206.29289%205.29289C6.10536%205.48043%206%205.73478%206%206V8H3C2.46957%208%201.96086%208.21071%201.58579%208.58579C1.21071%208.96086%201%209.46957%201%2010V12C1%2013.3261%201.52678%2014.5979%202.46447%2015.5355C2.92876%2015.9998%203.47995%2016.3681%204.08658%2016.6194C4.69321%2016.8707%205.34339%2017%206%2017H6.45625C7.04531%2018.8668%208.16846%2020.52%209.68688%2021.7554C11.2053%2022.9908%2013.0524%2023.7542%2015%2023.9513V27H12C11.7348%2027%2011.4804%2027.1054%2011.2929%2027.2929C11.1054%2027.4804%2011%2027.7348%2011%2028C11%2028.2652%2011.1054%2028.5196%2011.2929%2028.7071C11.4804%2028.8946%2011.7348%2029%2012%2029H20C20.2652%2029%2020.5196%2028.8946%2020.7071%2028.7071C20.8946%2028.5196%2021%2028.2652%2021%2028C21%2027.7348%2020.8946%2027.4804%2020.7071%2027.2929C20.5196%2027.1054%2020.2652%2027%2020%2027H17V23.9475C20.9925%2023.5438%2024.305%2020.7425%2025.51%2017H26C27.3261%2017%2028.5979%2016.4732%2029.5355%2015.5355C30.4732%2014.5979%2031%2013.3261%2031%2012V10C31%209.46957%2030.7893%208.96086%2030.4142%208.58579C30.0391%208.21071%2029.5304%208%2029%208ZM6%2015C5.20435%2015%204.44129%2014.6839%203.87868%2014.1213C3.31607%2013.5587%203%2012.7956%203%2012V10H6V14C6%2014.3333%206.01625%2014.6667%206.04875%2015H6ZM24%2013.8875C24%2018.3275%2020.375%2021.9675%2016%2022C13.8783%2022%2011.8434%2021.1571%2010.3431%2019.6569C8.84285%2018.1566%208%2016.1217%208%2014V7H24V13.8875ZM29%2012C29%2012.7956%2028.6839%2013.5587%2028.1213%2014.1213C27.5587%2014.6839%2026.7956%2015%2026%2015H25.9375C25.9785%2014.6306%2025.9994%2014.2592%2026%2013.8875V10H29V12Z'%20fill='var(--fill-0,%20%23F5F7FA)'/%3E%20%3C/g%3E%20%3C/svg%3E"); }
+.pill.is-selected .pill__icon { --icon-url: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Cpath%20d='M29%208H26V6C26%205.73478%2025.8946%205.48043%2025.7071%205.29289C25.5196%205.10536%2025.2652%205%2025%205H7C6.73478%205%206.48043%205.10536%206.29289%205.29289C6.10536%205.48043%206%205.73478%206%206V8H3C2.46957%208%201.96086%208.21071%201.58579%208.58579C1.21071%208.96086%201%209.46957%201%2010V12C1%2013.3261%201.52678%2014.5979%202.46447%2015.5355C2.92876%2015.9998%203.47995%2016.3681%204.08658%2016.6194C4.69321%2016.8707%205.34339%2017%206%2017H6.45625C7.04531%2018.8668%208.16846%2020.52%209.68688%2021.7554C11.2053%2022.9908%2013.0524%2023.7542%2015%2023.9513V27H12C11.7348%2027%2011.4804%2027.1054%2011.2929%2027.2929C11.1054%2027.4804%2011%2027.7348%2011%2028C11%2028.2652%2011.1054%2028.5196%2011.2929%2028.7071C11.4804%2028.8946%2011.7348%2029%2012%2029H20C20.2652%2029%2020.5196%2028.8946%2020.7071%2028.7071C20.8946%2028.5196%2021%2028.2652%2021%2028C21%2027.7348%2020.8946%2027.4804%2020.7071%2027.2929C20.5196%2027.1054%2020.2652%2027%2020%2027H17V23.9475C20.9925%2023.5438%2024.305%2020.7425%2025.51%2017H26C27.3261%2017%2028.5979%2016.4732%2029.5355%2015.5355C30.4732%2014.5979%2031%2013.3261%2031%2012V10C31%209.46957%2030.7893%208.96086%2030.4142%208.58579C30.0391%208.21071%2029.5304%208%2029%208ZM6%2015C5.20435%2015%204.44129%2014.6839%203.87868%2014.1213C3.31607%2013.5587%203%2012.7956%203%2012V10H6V14C6%2014.3333%206.01625%2014.6667%206.04875%2015H6ZM29%2012C29%2012.7956%2028.6839%2013.5587%2028.1213%2014.1213C27.5587%2014.6839%2026.7956%2015%2026%2015H25.9375C25.9785%2014.6306%2025.9994%2014.2592%2026%2013.8875V10H29V12Z'%20fill='currentColor'/%3E%3C/svg%3E"); }
+
+/* ---------------------------------------------------------------
+   Contest-type tabs (PnL | Combo) — shown only in "Both" mode, on the
+   Home preview and the Leaderboard Weekly panel. In-product-style tabs
+   (the real product would let a user switch contests), distinct from the
+   dev criteria control. Swap the view in place, no reload.
+   --------------------------------------------------------------- */
+/* Segmented control matching the state filter: same 44px shell, and a MOVING
+   selected background (INTERACTION_STATES.md segmented-control contract). The
+   indicator slides via --lb-ctab-indicator-x/width set from JS. */
+.contest-tabs {
+  --lb-ctab-indicator-x: 4px;
+  --lb-ctab-indicator-width: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  box-shadow: inset 0 0 0 1px var(--color-divider-default);
+  border-radius: var(--radius-control-pill);
+  flex: none;
+  overflow: hidden;
+}
+
+.contest-tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--lb-ctab-indicator-width);
+  border-radius: var(--radius-control-pill);
+  background: var(--lb-pill-selected-bg);
+  transform: translateX(var(--lb-ctab-indicator-x));
+  transition:
+    transform var(--motion-tab, 200ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)),
+    width var(--motion-tab, 200ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  will-change: transform, width;
+}
+
+.contest-tabs--no-motion::before { transition: none; }
+
+.contest-tab {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary); /* muted inactive label */
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  border-radius: var(--radius-control-pill);
+  white-space: nowrap;
+  cursor: pointer;
+  /* Label colour eases (120-180ms); the background is the sliding indicator. */
+  transition: color var(--motion-label, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+/* Short label by default; the long one only on the Home card's full-width
+   mobile tabs (see the mobile block) — the leaderboard toolbar shares its row
+   with the column headers and has no room for it. */
+.contest-tab__long { display: none; }
+
+.contest-tab:hover:not(.is-active) { color: var(--color-text-primary); }
+.contest-tab.is-active { color: var(--color-text-primary); }
+
+.contest-tab:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+/* Home tabbed card: only the CHANGING content fades in on contest switch — the
+   value cells and their column headers. Rank, avatar and username are identical
+   across PnL/Combo, so fading the whole table made them blink for no reason.
+   Opacity only — no vertical bump, per the motion decisions. */
+.home-lb__table--reveal .lb-row__right,
+.home-lb__table--reveal .lb-cols { animation: home-table-reveal 200ms var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) both; }
+
+@keyframes home-table-reveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Home tabbed "Both" card: the PnL|Combo tab sits in the head, left of the
+   "Full leaderboard" link. The card is a <div> (not a whole-card link) so the
+   tabs stay clickable; a stretched overlay link makes the rest of the card
+   navigate to the leaderboard, with the tabs raised above it. */
+.home-lb--tabbed { position: relative; cursor: default; }
+
+.home-lb__headlink {
+  position: absolute;
+  inset: 0;
+  z-index: 1;               /* above titles/arrow/rows, below the tabs */
+  border-radius: 8px;
+  text-decoration: none;
+}
+.home-lb__headlink:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 6px;
+}
+/* Tabs must sit above the overlay so they remain independently clickable. */
+.home-lb--tabbed .contest-tabs { position: relative; z-index: 2; }
+
+/* Tabbed head lays out [titles][contest tabs][link] on one row. The titles grow
+   to push the tabs + link to the right edge (tabs left of the link, 24px gap),
+   matching the single-mode head where the link alone hugs the right. */
+.home-lb__head--tabbed { flex-wrap: wrap; }
+.home-lb__head--tabbed .home-lb__titles { flex: 1 1 auto; width: auto; }
+.home-lb__head--tabbed .contest-tabs { flex: none; }
+
+@media (max-width: 719px) {
+  /* Mobile: the title (+ absolute arrow, top-right) own row 1; the PnL|Combo
+     tabs drop to their own full-width row below. The card grows to fit — the
+     fixed 372px height was sized for the single-mode card and is too short once
+     the tabs row is added, which pushed the rows down into the footer. The
+     24px padding-bottom restores the breathing room below the last row that the
+     fixed-height single card had (Figma 6036:9165 — content 328 within a 352
+     frame = 24px below). */
+  .home-lb.home-lb--tabbed { height: auto; padding-bottom: 24px; }
+  .home-lb__head--tabbed { row-gap: 16px; }
+  .home-lb__head--tabbed .home-lb__titles { flex: 1 1 100%; }
+  .home-lb__head--tabbed .contest-tabs { flex: 1 0 100%; }
+  /* Full-width segmented control: the two tabs split the row evenly. */
+  .home-lb__head--tabbed .contest-tab { flex: 1 1 0; padding-inline: 0; }
+  /* Full-width tabs have room for the descriptive labels. */
+  .home-lb__head--tabbed .contest-tab__short { display: none; }
+  .home-lb__head--tabbed .contest-tab__long { display: inline; }
+}
