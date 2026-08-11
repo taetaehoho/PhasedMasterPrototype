@@ -8747,7 +8747,8 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
-        return <div className="entryCard__leg entryCard__leg--unmarked" key={contract.id}><span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
+        const correct = resolved ? selection.side === marketSettledSide(contract) : null;
+        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
       })}</div>
     </article>
   );
@@ -8813,13 +8814,13 @@ function marketSettledSide(contract: BinaryContract): TradeSide {
   return MARKET_SETTLED_FIXTURES[contract.id] ?? (contract.chance >= 50 ? "yes" : "no");
 }
 
-// Settled Mention predictions use the same check/miss language as Sports. The
-// factual phrase result still stays visible, so the mark explains whether the
-// submitted Yes/No side agreed with that fact rather than replacing it.
-function MentionEntryResultMark({ correct }: { correct: boolean }) {
+// Every sidepanel uses one hit/miss treatment for resolved legs. The supplied
+// miss asset is intentionally shared across products so a lost leg never drifts
+// back to a generic icon-library X.
+function EntryLegResultMark({ correct }: { correct: boolean }) {
   return correct
     ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
-    : <span className="entryCard__mark"><LibraryIcon name="X" /></span>;
+    : <img className="entryCard__resultIcon" src="/portfolio/assets/figma/miss.svg" alt="Miss" />;
 }
 
 function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entry: MarketEntry; state: "upcoming" | "live" | "pending" | "resolved"; confirmedMentionIds?: ReadonlySet<string> }) {
@@ -8841,13 +8842,13 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <MentionEntryResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
+        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length}-pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
         <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
         const result = phraseResults[index];
         const predictionMatched = predictionMatches[index];
-        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <MentionEntryResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
+        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
   );
@@ -10344,13 +10345,13 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   const liveBusted = !settled && Boolean(progress) && state.busted;
   const cleared = Boolean(progress) && (settled ? !lostLeg && !voidLeg : state.hit);
   const mark = cleared
-    ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
+    ? <EntryLegResultMark correct />
     : settled && (lostLeg || voidLeg)
-      ? <span className={voidLeg ? "entryCard__mark entryCard__mark--void" : "entryCard__mark"}><LibraryIcon name={lostLeg ? "X" : "Minus"} /></span>
+      ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" /></span>
       : liveBusted
-        ? <span className="entryCard__mark"><LibraryIcon name="X" /></span>
+        ? <EntryLegResultMark correct={false} />
       : settled && !progress
-        ? <LibraryIcon name="CheckCircle" className="entryCard__mark entryCard__mark--correct" />
+        ? <EntryLegResultMark correct />
         : null;
   const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg ? "Pick void" : null) : null;
   /* The running value lives in this leg's hook, so the card above can only know

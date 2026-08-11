@@ -1793,7 +1793,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
   assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
   assert.match(css, /\.entryCard__pill--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
-  assert.match(page, /voidLeg \? "entryCard__mark entryCard__mark--void" : "entryCard__mark"/);
+  assert.match(page, /<span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" \/><\/span>/);
   assert.match(css, /\.entryCard__mark--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
 
   const gameCard = sliceBetween(page, "function SportsGameCardSpecimen", "function SportsPropSpecimen");
@@ -3386,11 +3386,11 @@ test("Mention detail and documentation share the compact entry card without repe
   assert.match(panel, /entries\.map\(\(entry\) => <MentionEntryCard/);
   assert.doesNotMatch(panel, /<MarketEntryCard/);
   assert.match(card, /const singleResult = legs\.length === 1/);
-  assert.match(card, /singlePredictionMatched !== null && <MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /singlePredictionMatched !== null && <EntryLegResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /const singlePredictionMatched = legs\.length === 1 \? predictionMatches\[0\] : null/);
   assert.match(card, /legs\.length === 1 \? <>\{legs\[0\]\.contract\.label\}<span className="entryCard__legChoice"> • \{legs\[0\]\.selection\.side === "yes" \? "Yes" : "No"\}<\/span><\/>/);
   assert.match(card, /singleResult === "Under review" \? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"/);
-  assert.match(card, /<MentionEntryResultMark correct=\{singlePredictionMatched\}/);
+  assert.match(card, /<EntryLegResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
   assert.doesNotMatch(card, /"Active"/, "live Mention entries should not add the generic Active/Open row beneath the compact heading");
 });
@@ -3404,18 +3404,25 @@ test("Mention entry selections stay subdued beside the phrase label", async () =
   assert.match(css, /\.entryCard__legChoice \{ color: var\(--color-text-secondary\); font-weight: 400; \}/);
 });
 
-test("resolved Mention entries use Sports check and miss marks for each prediction", async () => {
+test("sidepanel lost legs globally use the dedicated miss asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const documentation = await readFile(new URL("../docs/handoff/entries-scenarios.md", import.meta.url), "utf8");
-  const mark = sliceTopLevelFunction(page, "MentionEntryResultMark");
+  const mark = sliceTopLevelFunction(page, "EntryLegResultMark");
   const card = sliceTopLevelFunction(page, "MentionEntryCard");
+  const sportsLeg = sliceTopLevelFunction(page, "SportsEntryLeg");
+  const marketCard = sliceTopLevelFunction(page, "MarketEntryCard");
 
   assert.match(mark, /name="CheckCircle" className="entryCard__mark entryCard__mark--correct"/);
-  assert.match(mark, /<span className="entryCard__mark"><LibraryIcon name="X" \/><\/span>/);
+  assert.match(mark, /src="\/portfolio\/assets\/figma\/miss\.svg" alt="Miss"/);
+  assert.doesNotMatch(mark, /LibraryIcon name="X"/);
   assert.match(card, /const predictionMatched = predictionMatches\[index\]/);
-  assert.match(card, /predictionMatched !== null && <MentionEntryResultMark correct=\{predictionMatched\}/);
+  assert.match(card, /predictionMatched !== null && <EntryLegResultMark correct=\{predictionMatched\}/);
   assert.match(card, /`\$\{predictionMatched \? "Correct pick" : "Missed pick"\}: \$\{result\}`/);
-  assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,100}an X when it did not/);
+  assert.match(sportsLeg, /lostLeg \? <EntryLegResultMark correct=\{false\} \/>/);
+  assert.match(sportsLeg, /liveBusted[\s\S]{0,100}<EntryLegResultMark correct=\{false\} \/>/);
+  assert.doesNotMatch(sportsLeg, /LibraryIcon name="X"/);
+  assert.match(marketCard, /correct !== null && <EntryLegResultMark correct=\{correct\} \/>/);
+  assert.match(documentation, /every resolved row pairs its factual `Mentioned`\/`Not mentioned` result with a check[\s\S]{0,140}dedicated `miss\.svg` mark when it did not/);
 });
 
 test("mobile entry results center beside two-line legs", async () => {
