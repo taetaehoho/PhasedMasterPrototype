@@ -2976,7 +2976,9 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(portfolio, /'first-half-total-pre':\{ kind:'active'/);
   assert.match(portfolio, /First-half total points · Over 24\.5/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,180}min-height: 44px;/);
-  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(144px, 220px\)\); justify-content: start; \}/);
+  assert.match(css, /\.portfolioScenarioWorkspace \{[\s\S]{0,220}grid-template-columns: 340px minmax\(0, 1fr\);/);
+  assert.match(css, /\.portfolioScenarioToolbar \.slipScenarioNav \{[\s\S]{0,100}position: static;/);
+  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); justify-content: start; \}/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,420}cursor: pointer;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
@@ -3008,6 +3010,7 @@ test("Portfolio varies submitted pick count independently from lifecycle", async
   assert.match(countControl, /<legend>Picks in entry<\/legend>/);
   assert.match(countControl, /aria-live="polite"/);
   assert.match(css, /\.portfolioAuditPicker__count \.portfolioAuditPicker__buttons button \{ min-width: 44px;/);
+  assert.match(css, /\.portfolioAuditPicker__count \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/);
   assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-void'\]/);
   assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
