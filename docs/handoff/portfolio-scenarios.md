@@ -108,6 +108,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Card and detail always agree on entry type, lifecycle, amount, multiplier, payout/refund, and affected-pick count.
 - Composition controls mutate the one shared fixture consumed by both surfaces. A selected Sports or Mentions count therefore produces exactly the same pick identities, ordering, result facts, and count in the summary card and detail; neither surface owns an independent slice.
 - Desktop, responsive, and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
+- At 1099px and below, Portfolio follows the compact shared-navigation boundary: the analytics rail moves above the tabs and the entry feed receives the full content width. It must not preserve the two-column desktop rail after navigation has collapsed, because that compresses entry identities and metric columns into collisions. The 768px card reflow and 600px bottom-sheet transition remain separate later breakpoints.
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - `Lost` is entry state, not a metric. Resolved-loss cards place it in the subtitle or status treatment and never reserve a `Result / Lost` column; value columns remain for meaningful pick, money, score, or progress data.

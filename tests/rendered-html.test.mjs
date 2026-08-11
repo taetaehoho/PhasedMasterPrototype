@@ -2889,6 +2889,16 @@ test("Portfolio review exposes exact desktop, responsive, and mobile product vie
   assert.match(portfolio, /'multi-parlay-won':\{[\s\S]{0,300}chart:\{ multi:true, settled:true \}/, "settled multi-window Crypto detail must retain its resulted graph");
 });
 
+test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /const collapsed=w<1100/);
+  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.main-grid\{grid-template-columns:1fr;gap:16px\}/);
+  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.summary\{position:static;display:none\}/);
+  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;margin-bottom:20px\}/);
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/);
+});
+
 test("the portfolio audit covers sports, mentions, contests, and responsive detail surfaces", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const audit = sliceBetween(page, "const PORTFOLIO_AUDIT_SPORTS", "function SharedPortfolioScenarioDocumentation");
