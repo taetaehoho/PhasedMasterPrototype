@@ -4039,7 +4039,7 @@ h1, h2, h3, p { margin: 0; }
 /* Fills the space between the label and the button rather than sitting as a
    small block beside it — the bars spread to whatever width is going spare. */
 .mentionWaveform { height: 24px; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; gap: 3px; transform-origin: center; animation: mention-waveform-phrase 7300ms var(--ease-standard) infinite; }
-.mentionWaveform > i { width: 3px; flex: none; height: calc(4px + (20px * var(--peak))); border-radius: 999px; background: var(--color-icon-secondary); transform-origin: center; animation: mention-waveform var(--bar-duration) var(--ease-standard) infinite alternate; animation-delay: var(--bar-delay); }
+.mentionWaveform > i { width: 3px; flex: none; height: calc(4px + (20px * var(--peak))); border-radius: 999px; background: var(--color-audio-waveform); transform-origin: center; animation: mention-waveform var(--bar-duration) var(--ease-standard) infinite alternate; animation-delay: var(--bar-delay); }
 /* Uneven stops rather than a straight from/to: a syllable attacks fast and
    trails off, it does not glide symmetrically. */
 @keyframes mention-waveform {

@@ -1580,8 +1580,8 @@ test("live Mention audio baseline-aligns its metadata and uses a calm status bli
   assert.match(css, /\.detailLiveStatus > i \{[^}]*animation: detail-live-blink 2\.4s ease-in-out infinite;[^}]*\}/);
   assert.doesNotMatch(css, /detail-live-pulse|\.detailLiveStatus > i::after/);
   assert.match(css, /\.mentionLiveAudio__toggle \{[^}]*margin-left: auto;/);
-  assert.match(css, /\.mentionWaveform > i \{[^}]*background: var\(--color-icon-secondary\);/);
-  assert.match(audio, /Waveform: --color-icon-secondary/);
+  assert.match(css, /\.mentionWaveform > i \{[^}]*background: var\(--color-audio-waveform\);/);
+  assert.match(audio, /Waveform: --color-audio-waveform/);
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.mentionLiveAudio \{[\s\S]*?display: grid;[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto;[\s\S]*?"waveform waveform";/);
   assert.match(css, /\.mentionLiveAudio__meta \{ grid-area: meta; gap: 12px; \}/);
   assert.match(css, /\.mentionLiveAudio__toggle \{ grid-area: toggle; margin-left: 0; \}/);
