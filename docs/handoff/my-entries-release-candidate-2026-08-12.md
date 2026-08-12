@@ -62,7 +62,7 @@ The following gates were rerun against the current local tree on 2026-08-12:
 | Gate | Result | Evidence |
 |---|---|---|
 | Production build | Pass | Vinext completed all five build environments. The existing large-chunk advisory remains non-blocking. |
-| Complete automated suite | Pass | `275` tests passed; `0` failed, skipped, or cancelled. |
+| Complete automated suite | Pass | The official seven-file release command passed `273` tests; expanded discovery passed `275`. Both runs reported `0` failures. |
 | Typography scale | Pass | `118` active source files checked. |
 | ESLint | Pass with warnings | `0` errors and `152` warnings. My Entries' four new unused type-import warnings were removed. |
 | Desktop rendered comparison | Pass | **Lost · cause retained** rendered all four categories on desktop and mobile with `0` drift and no horizontal overflow at the default `1280px` viewport. |
@@ -96,13 +96,13 @@ The prior release handoff recorded `148` lint warnings. This tree currently reco
 
 The combined implementation commit is `64539bb`. Any handoff-only alignment commit must remain local until push and deployment receive separate explicit authorization.
 
-## Publication checklist — intentionally not executed
+## Publication readiness
 
-1. Review the final cumulative diff without splitting the integrated scenario systems.
-2. Confirm no registered state, legacy URL, visual evidence file, or normative handoff section was lost during commit preparation.
-3. Rerun production build, all tests, lint, desktop comparison, mobile comparison, and canonical URL recovery on the exact commit to publish.
-4. Record the exact commit hash and the accepted `152`-warning disposition in this handoff.
-5. Confirm the local release-tip commit after all checks pass.
-6. Push, deploy, and verify the live URL only after a separate explicit publication instruction.
+- [x] Review the final cumulative diff without splitting the integrated scenario systems.
+- [x] Confirm no registered state, legacy URL, visual evidence file, or normative handoff section was lost from the candidate.
+- [x] Rebuild the production artifact and rerun the official 273-test release command, the expanded 275-test discovery run, the 118-file typography gate, ESLint, desktop/mobile comparisons, and canonical URL recovery.
+- [x] Reconcile the Portfolio documentation inventory after this release handoff became the 26th discovered Portfolio source.
+- [x] Commit the implementation and handoff alignment locally; Git records the exact release tip and the handoff records the accepted `152`-warning disposition.
+- [ ] Push the exact release tip, save the Sites version, deploy it to the existing private Longshot site, and verify the resulting live URL.
 
-The combined implementation has been committed locally. Push, deployment, and live verification remain intentionally unexecuted.
+The combined implementation and final handoff alignment comprise the prepared local release tip. Push, Sites versioning, deployment, and live verification remain intentionally unexecuted until publication is explicitly requested.

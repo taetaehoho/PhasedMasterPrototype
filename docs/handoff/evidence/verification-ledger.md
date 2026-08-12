@@ -7,7 +7,7 @@ Last updated: 2026-08-12
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
 | Production artifact | `pnpm run build` | Pass | Vinext production build completed on the audited working tree; the existing large-chunk advisory remains non-blocking. |
-| Rendered contracts and handoff docs | Complete seven-file repository regression command | Pass | 273 passed; 0 failed. Portfolio coverage includes the protected 68-state mapping + semantic baseline, independent shipping and local-audit observation, contest switcher enforcement, exact 25-source inventory, and protected Normative-content snapshot. |
+| Rendered contracts and handoff docs | Complete seven-file repository regression command plus expanded all-test discovery | Pass | The official seven-file command passed 273 tests; the expanded `tests/*.test.mjs` run passed 275. Both reported 0 failures. Portfolio coverage includes the protected 68-state mapping + semantic baseline, independent shipping and local-audit observation, contest switcher enforcement, exact 26-source inventory, and protected Normative-content snapshot. |
 | Typography contract | `node scripts/check-typography.mjs` | Pass | All 118 active source files use the established even-numbered type scale, including the Search, Entries, Slips, Portfolio, and Your Updates documentation surfaces added in this working tree. |
 | Lint | `node scripts/check-typography.mjs && eslint . --ignore-pattern dist --ignore-pattern .next` | Pass with warnings | Typography passes across 118 active source files; ESLint reports 0 errors and 152 warnings across the current working tree. The command exits successfully. The 148-warning count in the dated 2026-08-11 handoff remains a historical snapshot, not the result for this later tree. |
 
