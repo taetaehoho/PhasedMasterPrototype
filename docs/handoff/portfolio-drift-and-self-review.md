@@ -1,12 +1,12 @@
 # Portfolio drift and self-review
 
-This is the final implementation audit for the category-agnostic Portfolio contract and its seven-view review workspace: one non-registry Master architecture reference plus six registry-domain evidence views. Read it with the [Portfolio scenario contract](./portfolio-scenarios.md), [state conservation ledger](./portfolio-state-conservation.md), and [documentation conservation ledger](./portfolio-documentation-conservation.md).
+This is the final implementation audit for the shared Portfolio contract and its six-view registry-domain evidence workspace. Read it with the [Portfolio scenario contract](./portfolio-scenarios.md), [state conservation ledger](./portfolio-state-conservation.md), and [documentation conservation ledger](./portfolio-documentation-conservation.md).
 
 ## Outcome
 
 - **75 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus seven documented additions. No protected record is retired, renamed, remapped, or repurposed.
-- The Master tab is architecture/reference only. It composes separate neutral card and detail shells from one model, does not enter the registry, Browse all, coverage, provenance, or baseline, and does not resolve PORT-D002.
-- `portfolioViewport=both` is presentation-only and first/default across Master and category tabs. It combines the already-conserved desktop and mobile evidence; focused desktop, responsive, and mobile routes remain unchanged.
+- The workspace exposes only the six category evidence tabs, with Sports first/default. It adds no synthetic reference domain, Browse-all record, coverage row, provenance class, or baseline entry, and does not resolve PORT-D002.
+- `portfolioViewport=both` is presentation-only and first/default across category tabs. It stacks the fluid full-width desktop evidence first, with the mobile evidence below; focused desktop, responsive, and mobile routes remain unchanged.
 - Every live state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if an original state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together. Additions remain independently documented and auditable.
 - The seven additive IDs are `nfl-combo-pregame`, `general-binary-no-won`, `general-binary-no-lost`, `culture-binary-lost`, `culture-awards-lost`, `contest-lost-one`, and `contest-won-multi`. Each is traced to its missing matrix cell and actual in-context card/detail evidence in the canonical contract.
 - Streaks contributes all six shipping states: Ready, Voided pick, Pending pick, Completed 25/25, Time expired, and Incorrect pick.
@@ -74,7 +74,7 @@ These are deliberately unresolved. They must not be changed as cleanup work with
 | Documentation conservation | Pass: preservation, addition, conflict, normalization, and retirement policies are explicit across all 26 Portfolio Markdown sources; the reconciled digest-anchored snapshot protects every Normative source from accidental prose loss |
 | Production build | Pass |
 | Automated regression | Pass: the complete repository test command passed all 278 tests on 2026-08-12 against the 75-record live inventory and protected 68-record boundary |
-| Rendered desktop review | Pass: all six representative domain pairs render at the true 1200px product width with no page-level horizontal overflow; the nine-pick partial-void card and sidepanel both retain Recalculated |
+| Rendered desktop review | Pass: all six representative domain pairs render fluidly at the full review width with no page-level horizontal overflow; in the default combined mode the desktop stage fills the review width above mobile, and the nine-pick partial-void card and sidepanel both retain Recalculated |
 | Rendered responsive review | Pass: all six representative domain pairs render at the true 768px product width with sidepanels and no page-level horizontal overflow |
 | Rendered mobile review | Pass: all six representative domain pairs render at the true 390px product width with bottom sheets and no page-level horizontal overflow |
 | Mobile interaction review | Pass: the shipping compact-card control opens from Enter and Space; focus enters and remains in the dialog; Escape restores the exact invoking control; Close and multi-entry tabs measure 44 × 44px or taller |

@@ -140,8 +140,3 @@ export type ContestEntryViewModel = PortfolioItemCommon & { archetype: "contest-
 export type StreakEntryViewModel = PortfolioItemCommon & { archetype: "streak-entry" };
 
 export type PortfolioItemViewModel = MarketEntryViewModel | ContestEntryViewModel | StreakEntryViewModel;
-
-export type PortfolioMasterItemViewModel =
-  | (Omit<MarketEntryViewModel, "domain"> & { domain: "master" })
-  | (Omit<ContestEntryViewModel, "domain"> & { domain: "master" })
-  | (Omit<StreakEntryViewModel, "domain"> & { domain: "master" });

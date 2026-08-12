@@ -3128,11 +3128,10 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
     PORTFOLIO_CULTURE_SCENARIOS,
     PORTFOLIO_MENTION_SCENARIOS,
     PORTFOLIO_STREAK_SCENARIOS,
-  }, page, css, master, shippingPortfolio] = await Promise.all([
+  }, page, css, shippingPortfolio] = await Promise.all([
     portfolioRegistryModule,
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-    readFile(new URL("../app/portfolio/master.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
   ]);
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
@@ -3149,16 +3148,29 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /function SharedPortfolioScenarioDocumentation/);
   assert.doesNotMatch(page, /const PORTFOLIO_AUDIT_(?:SPORTS|MENTIONS|CRYPTO|CULTURE|CONTESTS)/, "the page must not retain a shadow scenario registry");
   assert.match(page, /registeredPortfolioAuditOptions\(REGISTERED_PORTFOLIO_SPORTS\)/, "the rendered controls must derive from the executable registry");
-  assert.match(reviewOptions, /\{\s*key: "master",\s*label: "Master"[\s\S]*?\},\s*\{\s*key: "sports",\s*label: "Sports"/, "Master must be the first review option without becoming a registry domain");
-  assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS\)/);
+  assert.deepEqual(
+    [...reviewOptions.matchAll(/\{\s*key: "([^"]+)",\s*label: "([^"]+)"/g)].map(([, key, label]) => [key, label]),
+    [
+      ["sports", "Sports"],
+      ["mentions", "Mentions"],
+      ["crypto", "Crypto"],
+      ["culture", "Culture / general"],
+      ["contests", "Contests"],
+      ["streaks", "Streaks"],
+    ],
+    "Portfolio review must expose exactly the six shipping categories in their canonical order",
+  );
+  assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS, PORTFOLIO_DOMAIN_ALIASES\)/);
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario views"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
-  assert.match(documentation, /const registeredDomains = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*streaks:/);
-  assert.match(documentation, /const activeDomain = domain\.key === "master" \? null : registeredDomains\[domain\.key\]/, "Master must branch outside the six registered domain records");
-  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: activeDomain \? <PortfolioAuditPicker/);
+  assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*streaks:[\s\S]*\}\[domain\.key\]/, "every visible Portfolio tab must resolve directly to one shipping domain");
+  assert.doesNotMatch(page, /from "\.\/portfolio\/master"/);
+  assert.doesNotMatch(documentation, /<PortfolioMaster|function PortfolioMasterControls|domain\.key === "master"|Master contract preview|Master is a reference shell/);
+  assert.match(page, /const PORTFOLIO_DOMAIN_ALIASES = \{ master: "sports" \}/, "retired Master URLs must fall back to the first shipping category");
+  assert.match(documentation, /portfolioDomain"\) === "master"[\s\S]*set\("portfolioDomain", "sports"\)[\s\S]*\["portfolioMasterArchetype", "portfolioMasterLifecycle"\]/, "legacy Master-only URL state must be cleaned without exposing a seventh tab");
+  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
-  assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/, "Master must stay out of the registered Browse all count");
+  assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
   assert.match(documentation, /\{REGISTERED_PORTFOLIO_SCENARIOS\.length\} scenarios · 68 protected \+ \{REGISTERED_PORTFOLIO_SCENARIOS\.length - 68\} added/);
-  assert.match(documentation, /Master is a reference shell, not a shipping migration/);
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.match(documentation, /REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
@@ -3173,14 +3185,8 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(pickCount, /aria-pressed=\{item\.key === value\.key\}/);
   assert.match(pickCount, /<output className="srOnly" aria-live="polite">/);
   assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
-  assert.equal((documentation.match(/<PortfolioMasterPair\b/g) ?? []).length, 1, "Master should have one reference renderer");
   assert.equal((documentation.match(/<PortfolioAuditPair\b/g) ?? []).length, 1, "category tabs should keep one evidence renderer");
-  assert.match(documentation, /domain\.key === "master"[\s\S]{0,240}<PortfolioMasterPair[^>]*viewport=\{viewport\.key\}/, "only the Master tab should render the category-neutral pair");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
-  assert.match(master, /export function buildMasterPortfolioItem/);
-  assert.match(master, /export function PortfolioItemShell/);
-  assert.match(master, /export function PortfolioMasterPair/);
-  assert.match(master, /<PortfolioItemShell[\s\S]*surface="card"[\s\S]*<PortfolioItemShell[\s\S]*surface="detail"/, "Master must compose separate card and detail shells instead of one mega-component");
   assert.match(documentation, /className="portfolioScenarioToolbar"/);
   assert.match(documentation, /className={`portfolioScenarioWorkspace/);
   assert.match(documentation, /className="portfolioScenarioControls"/);
@@ -3217,11 +3223,10 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   ]) assert.equal(PORTFOLIO_CRYPTO_SCENARIOS.find((scenario) => scenario.id === id)?.fixture, fixture, `Crypto Portfolio should reuse shipping fixture ${fixture}`);
 });
 
-test("Portfolio review defaults to paired desktop and mobile evidence and retains focused viewports", async () => {
-  const [page, css, master, portfolio] = await Promise.all([
+test("Portfolio review defaults to stacked full-width desktop and mobile evidence and retains focused viewports", async () => {
+  const [page, css, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
-    readFile(new URL("../app/portfolio/master.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
   ]);
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
@@ -3238,23 +3243,26 @@ test("Portfolio review defaults to paired desktop and mobile evidence and retain
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
   assert.match(pair, /if \(viewport === "both"\)[\s\S]*aria-label="Desktop and mobile shipping evidence"/);
+  assert.match(pair, /<header><span>Desktop<\/span><strong>Full width · card and sidepanel<\/strong><\/header>/, "the default desktop stage must describe its fluid width accurately");
   assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="desktop" phase=\{phase\} legCount=\{legCount\} \/>/);
   assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="mobile" phase=\{phase\} legCount=\{legCount\} \/>/);
   assert.match(pair, /return <PortfolioAuditViewportPair option=\{option\} viewport=\{viewport\}/, "focused category modes must keep the existing evidence renderer");
   assert.match(viewportPair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
   assert.match(viewportPair, /reviewViewport=\{viewport\}/);
-  assert.match(master, /if \(viewport === "both"\)[\s\S]*<PortfolioMasterSurface item=\{item\} mobile=\{false\} label="Desktop" \/>[\s\S]*<PortfolioMasterSurface item=\{item\} mobile label="Mobile" \/>/, "Master must also default to paired desktop and mobile evidence");
-  assert.match(master, /if \(viewport === "mobile"\)[\s\S]*return <div className=\{`portfolioMasterPair portfolioMasterPair--\$\{viewport\}`\}/, "Master must retain focused modes");
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 
   assert.match(css, /\.portfolioScenarioWorkspace--compare \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioControls \{ width: min\(720px, 100%\); \}/);
   assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioPreview \{ grid-column: 1; \}/);
-  assert.match(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1242px\) minmax\(340px, 416px\);/);
+  assert.match(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1fr\);/, "combined review must stack its surfaces in one full-width column");
+  assert.doesNotMatch(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1242px\) minmax\(340px, 416px\);/, "combined review must not squeeze desktop beside mobile");
+  assert.match(css, /\.portfolioAuditCompare__surface--desktop \{[^}]*width: 100%;/, "the combined desktop surface must fill the available review width");
+  assert.match(css, /\.portfolioAuditCompare__surface--desktop \.portfolioSpecimenFrame \{[^}]*width: 100%;[^}]*min-width: 0;/, "the combined desktop specimen must not retain a clipping 1200px minimum");
+  assert.match(css, /\.portfolioAuditCompare__surface--mobile \{[^}]*width: min\(100%, 416px\);/, "mobile evidence must remain a readable phone-width specimen below desktop");
   assert.match(css, /\.portfolioAuditCompare__surface--mobile \.portfolioAuditPair--mobile \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(css, /\.portfolioAuditPair--desktop \{ grid-template-columns: minmax\(0, 1242px\); \}/);
-  assert.match(css, /\.portfolioAuditPair--desktop \.portfolioSpecimenFrame \{ width: 1200px; min-width: 1200px; \}/);
+  assert.match(css, /\.portfolioAuditPair--desktop \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.portfolioAuditPair--desktop \.portfolioSpecimenFrame \{ width: 100%; min-width: 0; \}/, "desktop review must fill the available width without a fixed minimum");
   assert.match(css, /\.portfolioAuditPair--responsive \{ grid-template-columns: minmax\(0, 810px\); \}/);
   assert.match(css, /\.portfolioAuditPair--responsive \.portfolioSpecimenFrame \{ width: 768px; min-width: 768px; \}/);
   assert.match(css, /\.portfolioAuditPair--mobile \.portfolioSpecimenFrame \{ width: 390px; min-width: 390px; \}/);

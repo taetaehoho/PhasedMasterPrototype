@@ -477,25 +477,25 @@ test("Slip handoff defines one five-group workspace with a nested four-domain Co
 test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /one URL-backed \*\*Portfolio scenarios\*\* workspace at `#portfolio-scenarios`/i);
   assert.match(docs.portfolio, /does not render six long Sports, Mentions, Crypto, Culture, Contest, and Streaks specimen sections/i);
-  assert.match(docs.portfolio, /\*\*Portfolio scenario views\*\* tablist contains exactly seven review tabs/i);
-  assert.match(docs.portfolio, /\*\*Master\*\*[\s\S]{0,120}\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture \/ general\*\*[\s\S]{0,120}\*\*Contests\*\*[\s\S]{0,120}\*\*Streaks\*\*/i);
+  assert.match(docs.portfolio, /\*\*Portfolio scenario views\*\* tablist contains exactly six review tabs/i);
+  assert.match(docs.portfolio, /\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture \/ general\*\*[\s\S]{0,120}\*\*Contests\*\*[\s\S]{0,120}\*\*Streaks\*\*/i);
   assert.match(docs.portfolio, /Exactly one tabpanel is visible and mounted/i);
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
-  assert.match(docs.portfolio, /portfolioDomain=master\|sports\|mentions\|crypto\|culture\|contests\|streaks/);
-  assert.match(docs.portfolio, /Master is architecture\/reference, not a seventh registry domain, scenario family, shipping fixture, or provenance value/i);
+  assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests\|streaks/);
+  assert.doesNotMatch(docs.portfolio, /\bMaster\b|portfolioDomain=master|portfolioMaster/i, "the retired Master reference must not remain in the canonical handoff");
   assert.match(docs.portfolio, /exactly \*\*75 live scenarios\*\* across six domains/i);
   assert.match(docs.portfolio, /immutable original 68 protected records plus seven additive records/i);
-  assert.match(docs.portfolio, /Master never appears in Browse all scenarios, the 75-scenario live count, the family coverage matrix, or shipping\/local-audit provenance claims/i);
+  assert.match(docs.portfolio, /there is no synthetic reference view/i);
   for (const id of ["nfl-combo-pregame", "general-binary-no-won", "general-binary-no-lost", "culture-binary-lost", "culture-awards-lost", "contest-lost-one", "contest-won-multi"]) {
     assert.match(docs.portfolio, new RegExp(`\\b${id}\\b`), `${id} must remain documented as an additive state`);
   }
   assert.match(docs.portfolio, /Culture Void is \*\*Decision required\*\*/i);
   assert.match(docs.portfolio, /Contest Void is \*\*Decision required\*\*/i);
   assert.match(docs.portfolio, /Entry-level Void is therefore N\/A for Streaks/i);
-  assert.match(docs.portfolio, /Master does not replace, flatten, or automatically update those implementations/i);
+  assert.match(docs.portfolio, /Editing this file alone does not update the prototype/i);
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
-  assert.match(docs.portfolio, /scenario workspace begins directly with its review tabs and active reference or evidence controls/i);
+  assert.match(docs.portfolio, /scenario workspace begins directly with its review tabs and active evidence controls/i);
   assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
   assert.match(docs.portfolio, /visible labelled pressed-button groups, not native dropdowns/i);
   assert.match(docs.portfolio, /Crypto groups by `composition`[\s\S]{0,180}Contests groups by `entryCount`/i);
@@ -516,7 +516,7 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=both\|desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /Desktop \+ mobile[^\n]{0,120}(?:first|default)|(?:first|default)[^\n]{0,120}Desktop \+ mobile/i);
-  assert.match(docs.portfolio, /default combined stage renders the true 1200px desktop card \+ sidepanel and true 390px mobile card \+ bottom sheet together for Master and every category/i);
+  assert.match(docs.portfolio, /default combined stage stacks the fluid full-width desktop card \+ sidepanel first, then the true 390px mobile card \+ bottom sheet below, for every category/i);
   assert.match(docs.portfolio, /Focused Desktop, Responsive · 768px, and Mobile · 390px modes remain available and URL-addressable/i);
   assert.match(docs.portfolio, /actual 768px CSS width/i);
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
@@ -527,7 +527,7 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.accessibility, /Portfolio detail panels expose modal dialog semantics[\s\S]{0,260}return focus to the exact invoking control/i);
   assert.match(docs.routes, /portfolioViewport=both\|desktop\|responsive\|mobile/);
   assert.match(docs.routes, /768px state uses responsive card reflow and a right sidepanel/i);
-  assert.match(docs.acceptance, /true 1200px desktop, 768px responsive, and 390px mobile product widths/i);
+  assert.match(docs.acceptance, /fluid full-width Desktop, true 768px Responsive, and true 390px Mobile presentations/i);
   assert.match(docs.visualRegression, /portfolioViewport=both/);
   assert.match(docs.visualRegression, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /portfolioStreaks=streak-ready\|streak-voided\|streak-pending\|streak-completed\|streak-expired\|streak-ended/);

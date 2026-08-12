@@ -4,7 +4,7 @@ Start with `docs/handoff/portfolio-scenarios.md` for the product contract and `r
 
 - `model.ts` defines domains, archetypes, normalized lifecycle vocabulary, typed blocks, and scenario metadata.
 - `registry.ts` owns scenario identities and coverage metadata. Review controls, the coverage matrix, validation, and generated tests should consume it.
-- `master.tsx` renders the category-agnostic documentation reference through `buildMasterPortfolioItem`, `PortfolioMasterPair`, and separate `PortfolioItemShell` card/detail presentations. It is not a registry domain, scenario, fixture, provenance class, or replacement for category evidence.
+- The documentation workspace renders only the six registry-backed category views, with Sports first/default; it does not add a synthetic reference domain or component.
 - Domain adapters own source terminology and evidence. They do not own shell layout.
 - Production cards and details are the primary renderers. The documentation workspace must render those same components or the existing shipping Portfolio document during migration.
 
