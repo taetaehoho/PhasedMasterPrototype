@@ -507,7 +507,10 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
   assert.match(docs.routes, /portfolioSportsPicks=2\.\.9[\s\S]*portfolioMentionsPicks=1\.\.9/);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
-  assert.match(docs.portfolio, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.portfolio, /portfolioViewport=both\|desktop\|responsive\|mobile/);
+  assert.match(docs.portfolio, /Desktop \+ mobile[^\n]{0,120}(?:first|default)|(?:first|default)[^\n]{0,120}Desktop \+ mobile/i);
+  assert.match(docs.portfolio, /default combined stage renders the true 1200px desktop card \+ sidepanel and true 390px mobile card \+ bottom sheet together for Master and every category/i);
+  assert.match(docs.portfolio, /Focused Desktop, Responsive · 768px, and Mobile · 390px modes remain available and URL-addressable/i);
   assert.match(docs.portfolio, /actual 768px CSS width/i);
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
   assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
@@ -515,9 +518,10 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /explicit 44 × 44px Close action remains visible/i);
   assert.match(docs.portfolio, /env\(safe-area-inset-bottom\)/i);
   assert.match(docs.accessibility, /Portfolio detail panels expose modal dialog semantics[\s\S]{0,260}return focus to the exact invoking control/i);
-  assert.match(docs.routes, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.routes, /portfolioViewport=both\|desktop\|responsive\|mobile/);
   assert.match(docs.routes, /768px state uses responsive card reflow and a right sidepanel/i);
   assert.match(docs.acceptance, /true 1200px desktop, 768px responsive, and 390px mobile product widths/i);
+  assert.match(docs.visualRegression, /portfolioViewport=both/);
   assert.match(docs.visualRegression, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /portfolioStreaks=streak-ready\|streak-voided\|streak-pending\|streak-completed\|streak-expired\|streak-ended/);
   for (const state of ["Ready", "Voided", "Pending", "Completed", "Time expired", "Incorrect"]) assert.match(docs.portfolio, new RegExp(state, "i"));

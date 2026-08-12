@@ -12168,15 +12168,17 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
 // its cards in React. A hand-built copy is a second implementation that can only
 // drift, and it did: it still described roster contests as prop parlays and knew
 // nothing of the market entries that make up most of the phase-3 portfolio.
-type PortfolioReviewViewport = "desktop" | "responsive" | "mobile";
+type PortfolioReviewViewport = "both" | "desktop" | "responsive" | "mobile";
+type PortfolioSingleViewport = Exclude<PortfolioReviewViewport, "both">;
 
 const PORTFOLIO_VIEWPORT_OPTIONS: { key: PortfolioReviewViewport; label: string }[] = [
+  { key: "both", label: "Desktop + mobile" },
   { key: "desktop", label: "Desktop" },
   { key: "responsive", label: "Responsive · 768px" },
   { key: "mobile", label: "Mobile · 390px" },
 ];
 
-function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, legCount, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioReviewViewport; comboSize?: number; legCount?: number; phase?: number }) {
+function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, legCount, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioSingleViewport; comboSize?: number; legCount?: number; phase?: number }) {
   const [height, setHeight] = useState(220);
   const frameRef = useRef<HTMLIFrameElement>(null);
   // The mobile catalogue is itself rendered in an iframe. Its URL is already
@@ -13912,7 +13914,7 @@ function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPic
   </div>;
 }
 
-function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number; legCount?: number }) {
+function PortfolioAuditViewportPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioSingleViewport; phase: number; legCount?: number }) {
   const mobile = viewport === "mobile";
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
@@ -13924,6 +13926,20 @@ function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: Por
     <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
     <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} legCount={legCount} /></div></article>
   </div>;
+}
+
+function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioReviewViewport; phase: number; legCount?: number }) {
+  if (viewport === "both") return <div className="portfolioAuditCompare" aria-label="Desktop and mobile shipping evidence">
+    <section className="portfolioAuditCompare__surface portfolioAuditCompare__surface--desktop">
+      <header><span>Desktop</span><strong>1200px · card and sidepanel</strong></header>
+      <PortfolioAuditViewportPair option={option} viewport="desktop" phase={phase} legCount={legCount} />
+    </section>
+    <section className="portfolioAuditCompare__surface portfolioAuditCompare__surface--mobile">
+      <header><span>Mobile</span><strong>390px · card and bottom sheet</strong></header>
+      <PortfolioAuditViewportPair option={option} viewport="mobile" phase={phase} legCount={legCount} />
+    </section>
+  </div>;
+  return <PortfolioAuditViewportPair option={option} viewport={viewport} phase={phase} legCount={legCount} />;
 }
 
 function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: PortfolioAuditOption; detail: boolean; mobile: boolean }) {
@@ -14008,12 +14024,12 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">68 scenarios conserved</span><h1>Portfolio components</h1><p>Start with the category-agnostic Master shell, then use each category view to inspect its shipping language, evidence, lifecycle, and intentional exceptions.</p></header>
     <div className="portfolioScenarioToolbar">
       <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Components</a><a href="#portfolio-coverage">Coverage</a></nav>
-      <div className="portfolioAuditViewport"><span>Preview size</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
+      <div className="portfolioAuditViewport"><span>Review layout</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     </div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario views" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
-        <div className={`portfolioScenarioWorkspace${domain.key === "master" ? " portfolioScenarioWorkspace--master" : ""}`}>
+        <div className={`portfolioScenarioWorkspace${domain.key === "master" ? " portfolioScenarioWorkspace--master" : ""}${viewport.key === "both" ? " portfolioScenarioWorkspace--compare" : ""}`}>
           <aside className="portfolioScenarioControls" aria-label={domain.key === "master" ? "Master Portfolio controls" : `${activeDomain?.label ?? "Portfolio"} controls`}>
             {domain.key === "master"
               ? <PortfolioMasterControls archetype={masterArchetype} lifecycle={masterLifecycle} onArchetypeChange={setMasterArchetype} onLifecycleChange={setMasterLifecycle} />
@@ -14022,7 +14038,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
                 : activeDomain ? <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} /> : null}
           </aside>
           <div className="portfolioScenarioPreview">
-            <header><span>{domain.key === "master" ? "Master contract preview" : "Shipping category evidence"}</span><strong>{domain.key === "master" && viewport.key !== "mobile" ? `${viewport.label} + Mobile` : viewport.label}</strong></header>
+            <header><span>{domain.key === "master" ? "Master contract preview" : "Shipping category evidence"}</span><strong>{viewport.label}</strong></header>
             {domain.key === "master"
               ? <PortfolioMasterPair item={masterItem} viewport={viewport.key} />
               : activeDomain ? <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} /> : null}

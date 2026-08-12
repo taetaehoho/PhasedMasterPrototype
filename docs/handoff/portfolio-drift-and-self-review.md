@@ -6,6 +6,7 @@ This is the final implementation audit for the category-agnostic Portfolio contr
 
 - **68 registered scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks.
 - The Master tab is architecture/reference only. It composes separate neutral card and detail shells from one model, does not enter the registry, Browse all, coverage, provenance, or baseline, and does not resolve PORT-D002.
+- `portfolioViewport=both` is presentation-only and first/default across Master and category tabs. It combines the already-conserved desktop and mobile evidence; focused desktop, responsive, and mobile routes remain unchanged.
 - Every conserved state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if a state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together.
 - Streaks contributes all six shipping states: Ready, Voided pick, Pending pick, Completed 25/25, Time expired, and Incorrect pick.
 - No state, URL parameter, fixture, or documentation source was retired.

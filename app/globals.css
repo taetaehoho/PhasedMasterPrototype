@@ -5677,6 +5677,9 @@ h1, h2, h3, p { margin: 0; }
   gap: 32px;
   align-items: start;
 }
+.portfolioScenarioWorkspace--compare { grid-template-columns: minmax(0, 1fr); }
+.portfolioScenarioWorkspace--compare > .portfolioScenarioControls { width: min(720px, 100%); }
+.portfolioScenarioWorkspace--compare > .portfolioScenarioPreview { grid-column: 1; }
 .portfolioScenarioControls {
   min-width: 0;
   padding: 24px;
@@ -5732,6 +5735,15 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditPair--mobile .portfolioSpecimenFrame { width: 390px; min-width: 390px; }
 .portfolioAuditPair--desktop .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail,
 .portfolioAuditPair--responsive .portfolioAuditPane:nth-child(2) .portfolioLifecycleAudit--detail { width: min(480px, 100%); margin-left: auto; }
+.portfolioAuditCompare { min-width: 0; display: grid; grid-template-columns: minmax(0, 1242px) minmax(340px, 416px); gap: 24px; align-items: start; overflow-x: auto; }
+.portfolioAuditCompare__surface { min-width: 0; display: grid; gap: 12px; }
+.portfolioAuditCompare__surface > header { min-height: 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.portfolioAuditCompare__surface > header span { color: var(--color-text-primary); font-size: 14px; font-weight: 700; }
+.portfolioAuditCompare__surface > header strong { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
+.portfolioAuditCompare__surface .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
+.portfolioAuditCompare__surface .portfolioAuditPane { width: 100%; }
+.portfolioAuditCompare__surface--mobile .portfolioAuditPair--mobile { grid-template-columns: minmax(0, 1fr); }
+.portfolioAuditCompare__surface--mobile .portfolioAuditPane__frame { overflow-x: auto; }
 
 .portfolioMasterControls__intro { display: grid; gap: 6px; }
 .portfolioMasterControls__intro > span,
@@ -5740,7 +5752,8 @@ h1, h2, h3, p { margin: 0; }
 .portfolioMasterOwnership p { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .portfolioMasterOwnership { display: grid; gap: 8px; }
 .portfolioMasterOwnership > div { padding: 12px; display: grid; gap: 4px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-raised); }
-.portfolioMasterPair { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 390px); gap: 16px; align-items: start; }
+.portfolioMasterPair { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.portfolioMasterPair--both { grid-template-columns: minmax(0, 1fr) minmax(340px, 390px); }
 .portfolioMasterPair--mobile { grid-template-columns: minmax(320px, 390px); }
 .portfolioMasterSurface { min-width: 0; display: grid; gap: 16px; }
 .portfolioMasterSurface > article { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-canvas); }
@@ -6359,6 +6372,8 @@ h1, h2, h3, p { margin: 0; }
   .slipWorkspacePanel--core .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
+  .portfolioAuditCompare { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .portfolioAuditCompare__surface--mobile { max-width: 416px; }
   .portfolioScenarioWorkspace { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .portfolioScenarioControls { padding: 20px; }
   .portfolioMasterPair { grid-template-columns: minmax(0, 1fr); }

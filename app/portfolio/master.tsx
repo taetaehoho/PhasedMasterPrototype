@@ -142,7 +142,8 @@ function PortfolioMasterSurface({ item, mobile, label }: { item: PortfolioMaster
   </div>;
 }
 
-export function PortfolioMasterPair({ item, viewport }: { item: PortfolioMasterItemViewModel; viewport: "desktop" | "responsive" | "mobile" }) {
+export function PortfolioMasterPair({ item, viewport }: { item: PortfolioMasterItemViewModel; viewport: "both" | "desktop" | "responsive" | "mobile" }) {
+  if (viewport === "both") return <div className="portfolioMasterPair portfolioMasterPair--both"><PortfolioMasterSurface item={item} mobile={false} label="Desktop" /><PortfolioMasterSurface item={item} mobile label="Mobile" /></div>;
   if (viewport === "mobile") return <div className="portfolioMasterPair portfolioMasterPair--mobile"><PortfolioMasterSurface item={item} mobile label="Mobile" /></div>;
-  return <div className={`portfolioMasterPair portfolioMasterPair--${viewport}`}><PortfolioMasterSurface item={item} mobile={false} label={viewport === "responsive" ? "Responsive" : "Desktop"} /><PortfolioMasterSurface item={item} mobile label="Mobile" /></div>;
+  return <div className={`portfolioMasterPair portfolioMasterPair--${viewport}`}><PortfolioMasterSurface item={item} mobile={false} label={viewport === "responsive" ? "Responsive" : "Desktop"} /></div>;
 }

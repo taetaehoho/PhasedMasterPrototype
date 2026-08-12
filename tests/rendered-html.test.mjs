@@ -3138,6 +3138,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
   const reviewOptions = sliceBetween(page, "const PORTFOLIO_DOMAIN_OPTIONS", "function SharedPortfolioScenarioDocumentation");
   const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
+  const viewportPair = sliceTopLevelFunction(page, "PortfolioAuditViewportPair");
   const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
   const pickCount = sliceTopLevelFunction(page, "PortfolioPickCountControl");
   const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
@@ -3203,8 +3204,8 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
     assert.ok(scenario, `${fixture} must be a selectable shipping Portfolio fixture`);
     assert.equal(scenario.reviewKind, undefined, `${fixture} must not fall back to a hand-built lifecycle specimen`);
   }
-  assert.match(pair, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
-  assert.match(pair, /<PortfolioSpecimenFrame specimen=\{`panel:\$\{option\.specimen\}`\}/);
+  assert.match(viewportPair, /<PortfolioSpecimenFrame specimen=\{option\.specimen\}/);
+  assert.match(viewportPair, /<PortfolioSpecimenFrame specimen=\{`panel:\$\{option\.specimen\}`\}/);
   assert.match(page, /portfolioCrypto/);
   assert.match(page, /portfolioCulture/);
   for (const [id, fixture] of [
@@ -3216,28 +3217,42 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   ]) assert.equal(PORTFOLIO_CRYPTO_SCENARIOS.find((scenario) => scenario.id === id)?.fixture, fixture, `Crypto Portfolio should reuse shipping fixture ${fixture}`);
 });
 
-test("Portfolio review exposes exact desktop, responsive, and mobile product viewports", async () => {
-  const [page, css, portfolio] = await Promise.all([
+test("Portfolio review defaults to paired desktop and mobile evidence and retains focused viewports", async () => {
+  const [page, css, master, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/portfolio/master.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
   ]);
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
   const frame = sliceTopLevelFunction(page, "PortfolioSpecimenFrame");
-  const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
+  const viewportPair = sliceTopLevelFunction(page, "PortfolioAuditViewportPair");
+  const pair = sliceTopLevelFunction(page, "PortfolioAuditPair");
 
-  assert.match(page, /type PortfolioReviewViewport = "desktop" \| "responsive" \| "mobile"/);
-  assert.match(page, /const PORTFOLIO_VIEWPORT_OPTIONS:[\s\S]*?key: "desktop", label: "Desktop"[\s\S]*?key: "responsive", label: "Responsive · 768px"[\s\S]*?key: "mobile", label: "Mobile · 390px"/);
+  assert.match(page, /type PortfolioReviewViewport = "both" \| "desktop" \| "responsive" \| "mobile"/);
+  assert.match(page, /type PortfolioSingleViewport = Exclude<PortfolioReviewViewport, "both">/);
+  assert.match(page, /const PORTFOLIO_VIEWPORT_OPTIONS:[\s\S]*?key: "both", label: "Desktop \+ mobile"[\s\S]*?key: "desktop", label: "Desktop"[\s\S]*?key: "responsive", label: "Responsive · 768px"[\s\S]*?key: "mobile", label: "Mobile · 390px"/, "Desktop + mobile must be the first/default review option");
   assert.match(documentation, /useSpecimenUrlState\("portfolioViewport", PORTFOLIO_VIEWPORT_OPTIONS\)/);
   assert.match(documentation, /className="phaseStateTabs" role="group" aria-label="Portfolio review viewport"/);
   assert.match(documentation, /aria-pressed=\{viewport\.key === item\.key\}/);
   assert.doesNotMatch(documentation, /role="tab" aria-selected=\{viewport\.key/);
 
-  assert.match(pair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
-  assert.match(pair, /reviewViewport=\{viewport\}/);
+  assert.match(pair, /if \(viewport === "both"\)[\s\S]*aria-label="Desktop and mobile shipping evidence"/);
+  assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="desktop" phase=\{phase\} legCount=\{legCount\} \/>/);
+  assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="mobile" phase=\{phase\} legCount=\{legCount\} \/>/);
+  assert.match(pair, /return <PortfolioAuditViewportPair option=\{option\} viewport=\{viewport\}/, "focused category modes must keep the existing evidence renderer");
+  assert.match(viewportPair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
+  assert.match(viewportPair, /reviewViewport=\{viewport\}/);
+  assert.match(master, /if \(viewport === "both"\)[\s\S]*<PortfolioMasterSurface item=\{item\} mobile=\{false\} label="Desktop" \/>[\s\S]*<PortfolioMasterSurface item=\{item\} mobile label="Mobile" \/>/, "Master must also default to paired desktop and mobile evidence");
+  assert.match(master, /if \(viewport === "mobile"\)[\s\S]*return <div className=\{`portfolioMasterPair portfolioMasterPair--\$\{viewport\}`\}/, "Master must retain focused modes");
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 
+  assert.match(css, /\.portfolioScenarioWorkspace--compare \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioControls \{ width: min\(720px, 100%\); \}/);
+  assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioPreview \{ grid-column: 1; \}/);
+  assert.match(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1242px\) minmax\(340px, 416px\);/);
+  assert.match(css, /\.portfolioAuditCompare__surface--mobile \.portfolioAuditPair--mobile \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.portfolioAuditPair--desktop \{ grid-template-columns: minmax\(0, 1242px\); \}/);
   assert.match(css, /\.portfolioAuditPair--desktop \.portfolioSpecimenFrame \{ width: 1200px; min-width: 1200px; \}/);
   assert.match(css, /\.portfolioAuditPair--responsive \{ grid-template-columns: minmax\(0, 810px\); \}/);
@@ -3270,7 +3285,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
     portfolioRegistryModule,
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
   ]);
-  const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
+  const viewportPair = sliceTopLevelFunction(page, "PortfolioAuditViewportPair");
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
@@ -3292,9 +3307,9 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   assert.match(optionProjection, /scenario\.domain === "crypto"\) return scenario\.axes\.composition/);
   assert.match(optionProjection, /scenario\.domain === "contests"\) return scenario\.axes\.entryCount/);
   assert.match(picker, /option\.choiceLabel === value\.choiceLabel/);
-  assert.match(pair, /Desktop sidepanel/);
-  assert.match(pair, /Mobile bottom sheet/);
-  assert.match(pair, /Local lifecycle audit · non-shipping/g);
+  assert.match(viewportPair, /Desktop sidepanel/);
+  assert.match(viewportPair, /Mobile bottom sheet/);
+  assert.match(viewportPair, /Local lifecycle audit · non-shipping/g);
 });
 test("Portfolio Sports exposes market type, scenario family, and contextual examples without a giant dropdown", async () => {
   const [{ PORTFOLIO_SPORTS_SCENARIOS }, page, css, portfolio] = await Promise.all([
