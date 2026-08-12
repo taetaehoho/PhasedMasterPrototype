@@ -2355,9 +2355,6 @@ h1, h2, h3, p { margin: 0; }
   .mobileSheetClose:hover::before { background: var(--color-action-tertiary-bg-hover); }
   .mobileSheetClose .libraryIcon { position: relative; width: 16px; height: 16px; }
   .mobileSheetClose:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
-  /* The 8px top keeps the close button centered on the title after the shared
-     12px handle reserve and 8px content inset. */
-  .mobileSheet .slip__head { padding-right: 34px; }
   .mobileSheet .slipLegs { max-height: 34dvh; }
   .mobileSheet .emptySlip { min-height: 300px; }
   @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -5385,6 +5382,9 @@ h1, h2, h3, p { margin: 0; }
    its own reading measure. */
 .phaseSpecimen > header { max-width: 1100px; margin-bottom: 28px; }
 .phaseSpecimen > header > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+/* Documentation still under revision carries the same WIP language as the phase
+   selector, so a reviewer never mistakes a draft contract for a settled one. */
+.phaseSpecimen > header > span.phaseSpecimenStatus { margin-left: 8px; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-warning-content); font-size: 10px; line-height: 12px; letter-spacing: .04em; vertical-align: 1px; }
 .phaseSpecimen > header h1 { margin-top: 10px; font-family: var(--font-brand); font-size: clamp(28px, 3vw, 40px); line-height: 1.08; }
 .phaseSpecimen > header p { max-width: 720px; margin-top: 10px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-md-font-size); line-height: 22px; }
 
@@ -8226,7 +8226,7 @@ h1, h2, h3, p { margin: 0; }
   .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
   .mobileTradeSheet { padding-top: 12px; }
   .mobileTradeSheet .tradeTicket {
-    min-height: min(620px, calc(92dvh - 12px));
+    min-height: 0;
     max-height: calc(92dvh - 12px);
     padding: 8px 20px max(24px, env(safe-area-inset-bottom));
     overflow-y: auto;
@@ -10151,6 +10151,9 @@ h1, h2, h3, p { margin: 0; }
     grid-auto-columns: 100%;
     overflow-x: auto;
     scroll-snap-type: x proximity;
+    /* The snapport would otherwise start at the padding box, parking each card
+       against the screen edge instead of the page gutter. */
+    scroll-padding-inline: 16px;
     scrollbar-width: none;
     -webkit-mask-image: none;
     mask-image: none;

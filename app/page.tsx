@@ -4592,8 +4592,7 @@ export default function Home() {
         <div className="sheetLayer" role="presentation">
           <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)} />
           <div ref={sportsSlipSheet.ref} className="mobileSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="sports-slip-dialog-description" tabIndex={-1} onKeyDown={sportsSlipSheet.onKeyDown}>
-            <span id="sports-slip-dialog-description" className="srOnly">Review your picks. Press Escape or use Close slip to return to the market.</span>
-            <button type="button" className="mobileSheetClose" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)}><LibraryIcon name="X" /></button>
+            <span id="sports-slip-dialog-description" className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
             <MobileSheetHandle onDismiss={() => setMobileSlipOpen(false)} />
             <Slip
               selections={slip}
@@ -4645,8 +4644,7 @@ export default function Home() {
         <div className="sheetLayer" role="presentation">
           <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileTradeOpen(false)} />
           <div ref={marketSlipSheet.ref} className="mobileSheet mobileTradeSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="market-slip-dialog-description" tabIndex={-1} onKeyDown={marketSlipSheet.onKeyDown}>
-            <span id="market-slip-dialog-description" className="srOnly">Review your picks. Press Escape or use Close slip to return to the market.</span>
-            <button type="button" className="mobileSheetClose" aria-label="Close slip" onClick={() => setMobileTradeOpen(false)}><LibraryIcon name="X" /></button>
+            <span id="market-slip-dialog-description" className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
             <MobileSheetHandle onDismiss={() => setMobileTradeOpen(false)} />
             <MarketSlip market={detailMarket} selections={detailTradeSelections} stake={tradeStake} setStake={setTradeStake} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onClear={clearTradeTicket} onRemove={(contractId) => removeTradeSelection(detailMarket.id, contractId)} state={tradeTicketState} onSubmit={submitTradeTicket} />
           </div>
@@ -12398,7 +12396,7 @@ function SharedEntriesScenarioDocumentation() {
     });
   };
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><h1>My entries scenarios</h1></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><span className="phaseSpecimenStatus">WIP</span><h1>My entries scenarios</h1></header>
     <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
       <div className={`entriesScenarioControls entriesScenarioControls--${domain.key}`}>
@@ -13312,7 +13310,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       ? Number(sportsPickCount.key)
       : undefined;
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><span className="phaseSpecimenStatus">WIP</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
     <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
@@ -13948,7 +13946,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   };
   return (
     <main className="phaseSpecimen slipScenarioPage">
-      <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
+      <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">WIP</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Slip scenarios</a><a href="#slip-states">Slip states</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messaging</a><a href="#slip-coverage">Coverage</a></nav>
       <section className="slipScenarioSection" id="slip-scenarios">
         <div className="slipScenarioControlGroup slipScenarioControlGroup--domain"><span className="phaseStateControlGroup__label">Domain</span><ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" /></div>

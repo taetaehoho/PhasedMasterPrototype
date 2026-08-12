@@ -624,12 +624,16 @@ test("mobile Mention slip review uses the shared bottom-sheet presentation", asy
 
 test("shipping mobile slips move, trap, dismiss, and restore keyboard focus", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const hook = sliceBetween(page, "const BOTTOM_SHEET_FOCUSABLE", "// Swipe-to-delete for slip legs");
 
   assert.match(page, /const sportsSlipSheet = useBottomSheetFocus\(mobileSlipOpen/);
   assert.match(page, /const marketSlipSheet = useBottomSheetFocus\(mobileTradeOpen/);
   assert.match(page, /ref=\{marketSlipSheet\.ref\}[^>]*role="dialog"[^>]*onKeyDown=\{marketSlipSheet\.onKeyDown\}/);
-  assert.match(page, /className="mobileSheetClose" aria-label="Close slip"/);
+  assert.doesNotMatch(page, /className="mobileSheetClose" aria-label="Close slip"/, "shipping mobile slips must use the shared grab handle, scrim, and Escape dismissal without a top-right X");
+  assert.doesNotMatch(css, /\.mobileSheet \.slip__head \{ padding-right: 34px; \}/, "mobile slip headers must not reserve space for a removed close icon");
+  assert.match(css, /\.mobileTradeSheet \.tradeTicket \{[^}]*min-height: 0;[^}]*max-height: calc\(92dvh - 12px\);/s, "short mobile market slips must hug their contents while long slips remain viewport-capped");
+  assert.doesNotMatch(css, /\.mobileTradeSheet \.tradeTicket \{[^}]*min-height: min\(620px/s, "mobile market slips must not inherit a tall one-pick floor");
   assert.match(hook, /querySelector<HTMLElement>\(BOTTOM_SHEET_FOCUSABLE\)/, "opening must move focus into the sheet");
   assert.match(hook, /event\.key === "Escape"/, "Escape must dismiss the sheet");
   assert.match(hook, /event\.key !== "Tab"/, "Tab navigation must be trapped");

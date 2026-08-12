@@ -48,8 +48,9 @@ Phases 3 and 4 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Com
 - Single-outcome Culture details default their outcome row to text-only so the header image is not repeated immediately below; multi-outcome details default to artwork, and the review toggle remains available for either treatment.
 - The multi-film helper now says **Select Yes or No for any film. You can make multiple picks.** so the independent binary choices are explicit.
 - Culture and Mention slips retain a visible live count at every viewport: **0 picks** while empty, **1 pick** after one choice, and the plural form for larger combinations.
+- Shipping mobile slips across Sports, Mentions, and Culture use the shared grab handle with scrim, downward-gesture, and Escape/back dismissal; they do not render a top-right X or reserve header space for one.
 - The minimized prototype-only Demo launcher collapses to a 32px phone target so review chrome no longer obscures entry or result copy in mobile captures.
-- Short slips hug their content instead of stretching vertically, while long combinations retain their established contained scrolling limits.
+- Short slips, including one-pick mobile sheets, hug their content instead of stretching vertically, while long combinations retain their established viewport cap and contained scrolling limits.
 
 ## Verification
 
