@@ -40,6 +40,18 @@ export default function LiveEntryCard({
 
   const share = onShare ? () => onShare(entry) : undefined;
 
+  /* The result tag leads the head, as it does on the Sports, Mentions, and
+     Culture entry cards, so every My entries surface states its outcome down
+     the same edge. */
+  const pill =
+    status === "won" ? (
+      <span className={`${styles.pill} ${styles.pillWon}`}>Win</span>
+    ) : status === "lost" ? (
+      <span className={`${styles.pill} ${styles.pillLost}`}>Lost</span>
+    ) : status === "settling" ? (
+      <span className={`${styles.pill} ${styles.pillSettling}`}>Settling…</span>
+    ) : null;
+
   return (
     <article
       className={`${styles.card} ${flat ? styles.flat : ""} ${share ? styles.tappable : ""}`}
@@ -60,6 +72,7 @@ export default function LiveEntryCard({
     >
       <div className={styles.head}>
         <div className={styles.ident}>
+          {pill}
           <span className={styles.coins}>
             {usedAssets.map((a) => (
               <img key={a.id} src={a.icon} alt="" />
@@ -71,17 +84,16 @@ export default function LiveEntryCard({
           </span>
         </div>
 
-        {/* top-right: outcome pill + multiplier, then the payout/stake line */}
+        {/* top-right: multiplier, then the payout/stake line. The outcome tag
+            lives on the left of the head with the identity. */}
         <div className={styles.stats}>
           {status === "won" ? (
             <span className={styles.statLine}>
-              <span className={`${styles.pill} ${styles.pillWon}`}>Win</span>
               <span className={styles.win}>{money(entry.payout)}</span>
             </span>
           ) : status === "lost" ? (
             <>
               <span className={styles.statLine}>
-                <span className={`${styles.pill} ${styles.pillLost}`}>Lost</span>
                 <span className={styles.mult}>{multLabel}</span>
               </span>
               <span className={styles.stakeOnly}>{money(entry.stake)}</span>
@@ -89,9 +101,6 @@ export default function LiveEntryCard({
           ) : (
             <>
               <span className={styles.statLine}>
-                {status === "settling" && (
-                  <span className={`${styles.pill} ${styles.pillSettling}`}>Settling…</span>
-                )}
                 <span className={styles.mult}>{multLabel}</span>
               </span>
               <span className={styles.payout}>

@@ -76,7 +76,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [2, "Complete"],
       [3, "Ready for handoff"],
       [4, "Ready for handoff"],
-      [5, "WIP"],
+      [5, "Ready for handoff"],
       [6, "WIP"],
       [7, "WIP"],
       [8, "Complete"],
@@ -362,7 +362,7 @@ test("Culture submissions persist as More entries with generic official-result s
   assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{visibleEntries\}/);
   assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel market=\{market\} entries=\{visibleEntries\}/);
   assert.match(genericCard, /marketSettledSide\(contract\)/);
-  assert.match(genericCard, /const status = resolved \? won \? "Won" : "Lost" : null/);
+  assert.match(genericCard, /const status = resolved \? won \? "Win" : "Lost" : null/);
   assert.match(genericCard, /\{status && <span className=\{won \? "entryCard__pill entryCard__pill--win" : "entryCard__pill"\}>\{status\}<\/span>\}/);
   assert.doesNotMatch(genericCard, /"Active"/, "an open sidepanel entry should not repeat its state in an Active chip");
   assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
@@ -3754,7 +3754,7 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
   assert.match(card, /const decided = state === "resolved" \|\| \(\(state === "live" \|\| state === "pending"\) && \(hasKnownMiss \|\| allKnown\)\)/);
-  assert.match(card, /const status = decided \? \(won \? "Won" : "Lost"\) : state === "pending" \? "Pending" : null/);
+  assert.match(card, /const status = decided \? \(won \? "Win" : "Lost"\) : state === "pending" \? "Pending" : null/);
   assert.match(card, /\{status && <span className=/);
   assert.match(card, /const phraseResults = legs\.map\(\(\{ contract \}\) => state === "resolved" \? mentionPhraseFact\(contract\) : confirmedMentionIds\.has\(contract\.id\) \? "Mentioned" : state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null\)/);
   assert.match(card, /const predictionMatches = legs\.map\(\(\{ selection \}, index\) => mentionPredictionMatch\(selection, phraseResults\[index\]\)\)/);
@@ -4054,6 +4054,9 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.ok((entries.match(/(?:outcome:\s*outcome|\boutcome\s*(?=[,}]))/g) ?? []).length >= 3, "multiple, earlier, and current entries must all preserve the supplied outcome");
   assert.match(card, /decidedOutcome === "void" \? entry\.stake/);
   assert.match(card, /decidedOutcome === "void" \? "Void"/);
+  assert.match(card, /<strong>\{title\}<\/strong>/, "Sports combo cards must retain their N pick combo identity after the result tag");
+  assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} returned/, "voided Sports cards must state the returned stake without a redundant arrow");
+  assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");
 });
 
 test("live sports stat fixtures resolve points by league and metric", async () => {

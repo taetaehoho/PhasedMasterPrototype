@@ -187,7 +187,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete" },
   { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
-  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "WIP" },
+  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Ready for handoff" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "WIP" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
@@ -9058,12 +9058,12 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
   const payout = resolved ? won ? entry.stake * multiplier : 0 : entry.stake * multiplier;
   // Open entry rows already say Open, so an Active summary chip repeats the
   // same state without adding information. Reserve summary chips for results.
-  const status = resolved ? won ? "Won" : "Lost" : null;
+  const status = resolved ? won ? "Win" : "Lost" : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span>
-        <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
+        <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
+        <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
@@ -9168,14 +9168,14 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   const decided = state === "resolved" || ((state === "live" || state === "pending") && (hasKnownMiss || allKnown));
   const won = decided && predictionMatches.every((match) => match === true);
   const payout = decided ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
-  const status = decided ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : null;
+  const status = decided ? (won ? "Win" : "Lost") : state === "pending" ? "Pending" : null;
   const singleResult = legs.length === 1 ? phraseResults[0] : null;
   const singlePredictionMatched = legs.length === 1 ? predictionMatches[0] : null;
   return (
     <article className={won ? "entryCard entryCard--won" : "entryCard"}>
       <div className="entryCard__head">
-        <span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span>
-        <span className="entryCard__stats"><span className="entryCard__statLine">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
+        <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span></div>
+        <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
         const result = phraseResults[index];
@@ -10765,25 +10765,26 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   return (
     <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`}>
       <div className="entryCard__head">
-        {/* A combo names itself: "2 pick combo" over two legs that are visibly
-            two picks is a label for something already on screen. A single has no
-            such luck — the title is the pick — so it keeps its line.
-            No matchup badge either: this panel only ever appears on that
-            matchup's own event page, so the teams are already established. */}
-        {!isCombo && <div className="entryCard__ident">
+        {/* The result pill leads the head on every entry, single or combo, so a
+            column of cards states its outcomes down one edge. The identity
+            remains explicit after it: singles name the pick and combos state
+            their pick count before the individual legs. */}
+        <div className="entryCard__ident">
+          {pill && <span className={pillClass}>{pill}</span>}
           <span className="entryCard__copy">
             <strong>{title}</strong>
             {singleStat && <small>{singleStat}</small>}
           </span>
-        </div>}
+        </div>
         <div className="entryCard__stats">
           <span className="entryCard__statLine">
-            {pill && <span className={pillClass}>{pill}</span>}
-            {/* A multiplier on a lost entry is the number you did not get. The
-                stake and the nothing it returned are the story. */}
-            {!(decided && decidedOutcome === "lost") && <strong>{formatMultiplier(entry.multiplier, 1)}</strong>}
+            {/* A multiplier on a lost or voided entry is not an earned result.
+                The financial line below carries the settled outcome. */}
+            {!(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(entry.multiplier, 1)}</strong>}
           </span>
-          <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>
+          {decided && decidedOutcome === "void"
+            ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} returned</b></span>
+            : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
         </div>
       </div>
       {!foldedSingle && <div className="entryCard__legs">

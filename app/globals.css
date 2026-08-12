@@ -5261,6 +5261,12 @@ h1, h2, h3, p { margin: 0; }
      viewport cap keeps the drawer usable on narrower review screens. */
   width: 640px;
   max-width: calc(100vw - 32px);
+  /* Bottom-anchored, so a scenario-heavy phase grows upward. Without the cap
+     the head — and with it the only way to collapse the panel — leaves the top
+     of the viewport. The head stays put and the control body scrolls instead. */
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
   padding: 16px;
   border: 1px solid var(--color-surface-strong);
   border-radius: var(--radius-16);
@@ -5273,7 +5279,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsDemoControls__icon { width: 18px; height: 18px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; }
 .sportsDemoControls__icon .libraryIcon { width: 14px; height: 14px; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
 .sportsDemoControls--minimized .sportsDemoControls__icon .libraryIcon { transform: rotate(180deg); }
-.sportsDemoControls__body { min-width: 0; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.sportsDemoControls__body { min-width: 0; min-height: 0; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .sportsDemoControls--minimized .sportsDemoControls__body { display: none; }
 /* Collapsed is a prototype affordance, not content. It drops the panel's width
    and shadow for a pill that hugs its label, and rests at low opacity so it
@@ -7073,7 +7079,9 @@ h1, h2, h3, p { margin: 0; }
   }
   .demoPhaseNotice em { white-space: normal; }
   .phaseSpecimen { width: calc(100% - 32px); margin-top: 32px; }
-  .phaseSpecimen__grid { grid-template-columns: 1fr; }
+  /* minmax(0, …) so a specimen that scrolls horizontally — the featured market
+     rail — sizes to the review frame instead of widening the whole grid. */
+  .phaseSpecimen__grid { grid-template-columns: minmax(0, 1fr); }
   .phaseSpecimen__grid--components > article { min-height: 224px; padding: 20px; }
   .phaseLobbyHeaderFoundation,
   .phaseTabFoundation { padding: 20px; }

@@ -4,7 +4,9 @@
 
 Tuesday's reviewed responsive and follow-on product updates are implemented, verified, and ready for a GitHub update. This handoff covers the shared wide-screen shell, featured Contest cards, Portfolio responsiveness, the integrated Leaderboard destination, and the subsequent Culture, chat, and slip refinements. It supplements the detailed feature and acceptance contracts; it does not replace them.
 
-Phases 3 and 4 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Complete**; every other phase is explicitly **WIP** so an unmarked option cannot be mistaken for reviewed work.
+Phases 3, 4, and 5 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Complete**; every other phase is explicitly **WIP** so an unmarked option cannot be mistaken for reviewed work.
+
+Phase 5 received a complete post-fix acceptance pass at 390px, 1280px, and 1800px. Logged-in and logged-out Home states, both leaderboard conditions, mobile navigation and wordmark return, wide-shell geometry, future-module exclusions, and Mention/Culture inventory gating were reconciled against the acceptance contract before graduation.
 
 ## Included updates
 
@@ -56,6 +58,7 @@ Phases 3 and 4 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Com
 
 - Production build: passed.
 - Rendered HTML and handoff documentation checks: `243` passed.
+- Phase 5 browser acceptance: passed at 390px, 1280px, and 1800px, including logged-out behavior and the no-future-content boundary.
 - Lint: 0 errors. The Phase 3/4 state-sync and number-input accessibility warnings are resolved; the remaining 148 warnings are categorized in the verification ledger as legacy prototype inventory.
 - Prior review baseline: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275). The current private deployment supersedes it at the [live site](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1).
 
