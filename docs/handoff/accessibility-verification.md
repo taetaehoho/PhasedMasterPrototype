@@ -8,6 +8,7 @@ The requirements in this document are the release contract; they are not, by the
 
 - Mobile slip sheets implement initial focus, modal focus trapping, Escape dismissal, and focus return to their launcher.
 - Shipping Portfolio detail panels expose modal dialog semantics, retain a keyboard Details trigger when compact cards hide their inline CTA, focus the explicit Close action on open, trap Tab/Shift+Tab, close with Escape, and return focus to the exact invoking control. The mobile sheet keeps the Close action visible at 44 × 44px, applies bottom safe-area padding, and gives multi-entry Contest switches a 44px target.
+- Portfolio result controls expose complete accessible names and pressed state. Culture/general announces Active, Won, and Lost; Contests announces Scheduled, Live, Won, and Lost. Their unresolved Void decisions are documentation status, not selectable controls. Streak `Voided pick` is announced as a pick fact while the enclosing entry remains Active, never as entry-level Void.
 - Compact Mention outcome and “more” controls use a minimum 44 × 44px touch target.
 - Phase 3 header, outcome, slip, and Earnings Portfolio outer-toolbar reachability remains an open verification exception. Do not mark those 768px/390px lifecycle states complete until their controls and copied links are confirmed in the evidence ledger.
 - Keyboard and screen-reader rows remain explicitly pending until a named reviewer records browser/assistive-technology results; pending evidence is not an accepted alternate behavior.

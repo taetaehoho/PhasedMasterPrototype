@@ -2,7 +2,43 @@
   "schemaVersion": 3,
   "lockedOn": "2026-08-12",
   "changePolicy": "Additions require an additionDocumentation record and a complete semantic contract. Retirement, remapping, provenance changes, or semantic changes require a matching approved product-owner record in portfolio-state-change-approvals.json and portfolio-state-conservation.md. Do not edit the protected snapshot.",
-  "additionDocumentation": {},
+  "additionDocumentation": {
+    "nfl-combo-pregame": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Registers the existing shipping pregame Sports combo across the supported two-to-nine-pick composition range."
+    },
+    "general-binary-no-won": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the explicit winning result for the standalone Culture and general-market No proposition."
+    },
+    "general-binary-no-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the explicit losing result for the standalone Culture and general-market No proposition."
+    },
+    "culture-binary-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the Culture binary result pair with a factual official outcome and losing entry settlement."
+    },
+    "culture-awards-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the Culture multi-outcome result pair while preserving every selected side and official fact."
+    },
+    "contest-lost-one": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes one-entry Contest result coverage with an out-of-the-money roster and rank example."
+    },
+    "contest-won-multi": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes multiple-entry Contest result coverage with a winning entry and preserved entry switcher."
+    }
+  },
   "scenarios": {
     "nfl-single-pregame": {
       "mapping": [
@@ -2982,6 +3018,315 @@
         ],
         "legacyStateIds": [
           "streak-ended"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-phi-sf-pre",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "pregame",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "general-binary-no-won": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "ai-launch-no-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "general-binary",
+          "composition": "binary",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-win"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "general-binary-no-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "general-binary-no-lost": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "ai-launch-no-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "general-binary",
+          "composition": "binary",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-loss"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "general-binary-no-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-binary-lost": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-bieber-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "binary",
+          "composition": "binary",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-loss"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-binary-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-awards-lost": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-awards-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multi-outcome",
+          "composition": "multi-outcome",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-loss"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-awards-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-lost-one": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-res-lost-1",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "resolved",
+          "entryCount": "one"
+        },
+        "parityGroups": [
+          "contest-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-entry-switcher",
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-lost-one"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-won-multi": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-res-won-2",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "resolved",
+          "entryCount": "multiple"
+        },
+        "parityGroups": [
+          "contest-entry",
+          "contest-multiple-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-entry-switcher",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-won-multi"
         ],
         "reviewKind": null,
         "rendererLifecycle": null,

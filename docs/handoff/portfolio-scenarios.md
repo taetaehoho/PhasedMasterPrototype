@@ -2,7 +2,7 @@
 
 The shared **Portfolio scenarios** section is the canonical review surface for the category-agnostic Portfolio shell plus summary cards and entry details across launched Sports, Mentions, Crypto, Culture, Contests, and Streaks. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-The audit identifies renderer provenance per family. Sports, Mentions, Culture, Contest, and Streaks scenarios render card and panel fixtures from the shipping Portfolio document. Crypto Active and available terminal examples reuse the shipping BTC and multi-window Portfolio fixtures, including their live and settled price graphs. Settling, Voided, and terminal combinations not present in the shipping document remain explicitly labelled **Local lifecycle audit · non-shipping** in the active card/detail pair as well as Browse all; they must not be described as shipping Portfolio cards. Those local audits use one pure presentation builder shared by the review card and detail, show submitted amount plus Potential payout, Won, Return, or Refunded as applicable, and preserve every timed-window row. Because they are audit fallbacks rather than shipping UI, they do not invent a customer action. Every scenario is available at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. **Desktop + mobile** is the default review mode for Master and every category tab, presenting the desktop card/sidepanel evidence beside the mobile card/bottom-sheet evidence. Focused Desktop, Responsive · 768px, and Mobile · 390px modes remain available and URL-addressable. Dated visual evidence records the representative scenario actually inspected in each domain × viewport cell; availability is not itself a claim that all 204 scenario × viewport combinations received manual inspection.
+The audit identifies renderer provenance per family. Sports, Mentions, Culture, Contest, and Streaks scenarios render card and panel fixtures from the shipping Portfolio document. Crypto Active and available terminal examples reuse the shipping BTC and multi-window Portfolio fixtures, including their live and settled price graphs. Settling, Voided, and terminal combinations not present in the shipping document remain explicitly labelled **Local lifecycle audit · non-shipping** in the active card/detail pair as well as Browse all; they must not be described as shipping Portfolio cards. Those local audits use one pure presentation builder shared by the review card and detail, show submitted amount plus Potential payout, Won, Return, or Refunded as applicable, and preserve every timed-window row. Because they are audit fallbacks rather than shipping UI, they do not invent a customer action. Every scenario is available at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. **Desktop + mobile** is the default review mode for Master and every category tab, presenting the desktop card/sidepanel evidence beside the mobile card/bottom-sheet evidence. Focused Desktop, Responsive · 768px, and Mobile · 390px modes remain available and URL-addressable. Dated visual evidence records the representative scenario actually inspected in each domain × viewport cell; availability is not itself a claim that all 225 scenario × focused-viewport combinations received manual inspection.
 
 The rendered page leads with one compact review toolbar and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render six long Sports, Mentions, Crypto, Culture, Contest, and Streaks specimen sections. Instead, one review tablist swaps a category-agnostic **Master** reference or one category's selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
@@ -18,7 +18,7 @@ The scenario workspace begins directly with its review tabs and active reference
 - Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The seven review tabs use one content-width track and remain horizontally scrollable at narrow widths rather than stretching or squeezing their labels.
 - Any programmatic domain change, including **Browse all scenarios**, reveals the selected tab inside that horizontal track before returning the workspace to view.
 - `portfolioViewport` is shared by Master and all six registry families. Its first/default value is **Desktop + mobile**, so changing to any category immediately retains paired surface evidence; focused Desktop, Responsive · 768px, and Mobile · 390px modes remain selectable. Changing it updates the active pair and remains in effect when another review tab is selected.
-- Master is architecture/reference, not a seventh registry domain, scenario family, shipping fixture, or provenance value. `buildMasterPortfolioItem` supplies one neutral example model to `PortfolioMasterPair`, which composes separate `PortfolioItemShell` card and detail presentations. Master never appears in Browse all scenarios, the 68-scenario count, the family coverage matrix, or shipping/local-audit provenance claims.
+- Master is architecture/reference, not a seventh registry domain, scenario family, shipping fixture, or provenance value. `buildMasterPortfolioItem` supplies one neutral example model to `PortfolioMasterPair`, which composes separate `PortfolioItemShell` card and detail presentations. Master never appears in Browse all scenarios, the 75-scenario live count, the family coverage matrix, or shipping/local-audit provenance claims.
 - Category tabs remain the required evidence for customer terminology, metric order, evidence blocks, actions, and renderer provenance. Master does not replace, flatten, or automatically update those implementations; changing shared shipping behavior still requires the affected in-context category implementation, registry contract, tests, and documentation in one reviewed change.
 - Scenario controls are visible labelled pressed-button groups, not native dropdowns. The **Scenario family** group first separates **Single**, **Combo**, and **Operations**. A Single then exposes **Moneyline**, **Spread / puck line**, **Full-game total**, **Game props**, and **Player props** before showing only the applicable lifecycle or example choices. Combo and Operations skip the irrelevant market row and show their own contextual choices.
 - Composition is a separate **Picks in entry** pressed-button group wherever it can vary. Sports Combo exposes 2–9 picks; Mentions exposes 1–9 picks for every lifecycle. Sports Single and Operations stay fixed at one pick and do not render a redundant count control. Portfolio documents submitted entries, so zero picks is never a valid state.
@@ -47,9 +47,34 @@ The closed detail-block set is `pick-list`, `scoreboard`, `numeric-progress`, `p
 | `contest-entry` | Contests | `contest-roster`; `contest-entry-switcher` when multiple entries exist | Mention, Crypto, and Streak-specific evidence |
 | `streak-entry` | Streaks | `streak-progress`, `streak-history` | Contest rank/roster and market multiplier/window evidence |
 
-`app/portfolio/registry.ts` owns scenario selection, axes, provenance, parity groups, required/prohibited blocks, financial meaning, and viewport coverage for exactly 68 scenarios across six domains. Master is intentionally absent from that registry. The live [Portfolio scenario baseline](./portfolio-scenario-baseline.json) owns the conserved ID → domain/archetype/fixture/provenance mapping; the separately protected snapshot and approval ledger prevent an unapproved retirement, remap, or provenance change from being hidden by editing the registry and live baseline together. Shipping summary-card markup and detail-template data are separate authored structures in `public/portfolio/index.html`, joined by one fixture key. One gate proves that every shipping registry record has both hooks. A second, independently derived source observer extracts the real card subtree and matching detail template to check shared anatomy, category-owned evidence, contest entry-switcher behavior, and financial meaning. Browser review remains required for pixel-level and responsive parity.
+`app/portfolio/registry.ts` owns scenario selection, axes, provenance, parity groups, required/prohibited blocks, financial meaning, and viewport coverage for exactly **75 live scenarios** across six domains. That inventory is the immutable original 68 protected records plus seven additive records; no original ID, mapping, semantic contract, or provenance is retired or rewritten. Master is intentionally absent from that registry. The live [Portfolio scenario baseline](./portfolio-scenario-baseline.json) owns the conserved ID → domain/archetype/fixture/provenance mapping; the separately protected 68-record snapshot and approval ledger prevent an unapproved retirement, remap, or provenance change from being hidden by editing the registry and live baseline together. Shipping summary-card markup and detail-template data are separate authored structures in `public/portfolio/index.html`, joined by one fixture key. One gate proves that every shipping registry record has both hooks. A second, independently derived source observer extracts the real card subtree and matching detail template to check shared anatomy, category-owned evidence, contest entry-switcher behavior, and financial meaning. Browser review remains required for pixel-level and responsive parity.
 
 Markdown is not a runtime data source. A behavioral documentation change must therefore update the registry, locked baseline when applicable, affected shipping in-context card/detail, and proving test in one change. Editing this file alone does not update the prototype.
+
+## Additive coverage without state loss
+
+The live inventory is **75 = protected 68 + 7 additions**. The original 68 remain the fail-closed conservation boundary. These additions fill missing result or composition cells without renaming generic protected IDs, removing a scenario, or treating Master as a scenario. Each addition must render the actual in-context Portfolio summary card and matching desktop sidepanel/mobile bottom sheet.
+
+| Added scenario ID | Added coverage and required evidence |
+| --- | --- |
+| `nfl-combo-pregame` | Sports Combo · Pregame. Card and detail preserve scheduled picks, amount, multiplier, and potential payout without live-progress or terminal-result language. |
+| `general-binary-no-won` | Culture/general standalone No · Won. Card and detail agree on the submitted No side, official factual outcome, settled amount, and entry-level win. |
+| `general-binary-no-lost` | Culture/general standalone No · Lost. Card and detail preserve the submitted No side and official factual outcome while showing the entry-level loss without a fabricated win metric. |
+| `culture-binary-lost` | Culture binary · Lost. Card and detail retain the submitted Yes/No side and market-specific resolved fact that explains the loss. |
+| `culture-awards-lost` | Culture multi-outcome · Lost. Detail retains every submitted film/side and its official fact; at least one mismatch visibly explains the entry result. |
+| `contest-lost-one` | Contest · one entry · Lost/out of the money. Card and detail agree on roster, rank, amount, and no-prize result. |
+| `contest-won-multi` | Contest · multiple entries · Won. Summary and detail preserve the entry count, winning entry/prize/net result, and the detail entry switcher. |
+
+Result coverage is explicit and category-appropriate:
+
+| Family | User-facing result controls | Void disposition |
+| --- | --- | --- |
+| Sports single/combo | Won, Lost, Push, Void, and recalculated/refunded variants where applicable | Implemented |
+| Mentions | Won, Lost, and Void, with phrase facts kept separate from the entry result | Implemented |
+| Crypto | Won, Lost, and Voided | Implemented; unsupported shipping combinations remain labelled local audits |
+| Culture/general standalone, binary, and multi-outcome | Active, Won, and Lost | Culture Void is **Decision required** under PORT-D003; do not add or imply it without approval |
+| Contest one-entry and multiple-entry | Scheduled, Live, Won, and Lost | Contest Void is **Decision required** under PORT-D004; do not add or imply it without approval |
+| Streaks | Completed 25/25 maps to Won; Time expired and Incorrect pick map to Lost | Entry-level Void is **N/A**: `streak-voided` is a voided-pick fact and the streak remains Active |
 
 ## Scenario families
 
@@ -66,6 +91,7 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 ### Sports combo entries
 
 - **Picks in entry** varies the same selected combo scenario from two through nine picks. Changing the count reuses deterministic selections and updates the summary card and detail together.
+- Pregame preserves every scheduled pick plus amount, multiplier, and potential payout before any live evidence exists.
 - Won and lost resolution.
 - `1 pick voided`, with the remaining multiplier and payout recalculated.
 - Fully voided/refunded combos.
@@ -74,7 +100,7 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 ### Earnings-call Mentions entries
 
 - A selectable **Single selection** scenario renders the shipping Nvidia Yes card and detail, proving the same selected-title plus Multiplier, Amount, and Payout anatomy used by NFL singles.
-- **Picks in entry** varies every Scheduled, Live, Closed, Won, Lost, and Void fixture from one through nine submitted predictions. One pick uses singular language; two through nine preserve the multi-selection anatomy.
+- **Picks in entry** varies every Scheduled, Live, Closed, Won, Lost, and Void fixture from one through nine submitted predictions. The registry family retains its protected `multiple` identity, but a one-pick rendering is the terminal single-selection evidence; one pick uses singular language, while two through nine preserve the multi-selection anatomy. Result-completeness validation therefore requires Won/Lost/Void on this 1–9 parameterized family instead of inventing duplicate one-pick terminal IDs.
 - Scheduled, live, closed, won, lost, and void.
 - Live entries show mentioned and listening outcomes against the current call evidence. Their summary cards retain the same multi-selection anatomy as live Sports combos: multiplier, amount, and potential payout stay in the header; selection chips remain visible below, with completed predictions marked individually instead of being replaced by one aggregate progress metric.
 - Won and lost entries keep `Mentioned` / `Not mentioned` as phrase facts; the entry result follows from whether every submitted Yes/No prediction matches those facts.
@@ -85,6 +111,7 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 
 ### Crypto entries
 
+- The legacy registry axis names `single-window` and `multi-window` are protected identifiers, not reliable customer taxonomy. The shipping `btc` fixture is one-asset BTC across eight windows, while `multi-parlay` is BTC/ETH/SOL across two windows. PORT-D005 flags the reviewer labels as a product decision; this release preserves the current controls and stable URLs rather than silently renaming or remapping them. Local-audit fallbacks continue to use the legacy keys solely for stable URLs and renderer selection.
 - Single-window and multi-window entries are independently demonstrated.
 - Both shapes cover Active, Settling, Won, Lost, and Voided lifecycles.
 - Single-window Active, Won, and Lost plus multi-window Active and Won use the shipping Portfolio card/detail fixtures. Their live and settled price graphs are part of the proof, not documentation-only redraws.
@@ -96,25 +123,29 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 
 ### Culture entries
 
-- The **Culture / general** domain begins with a selectable standalone Yes/No Technology entry using the submitted No proposition. It renders the shipping card and detail and does not reintroduce a Pick metric column.
-- Four fixtures in the shipping Portfolio document prove both Culture shapes: binary Open and Resolved, plus independently resolving multi-outcome Open and Resolved.
+- The **Culture / general** domain begins with a selectable standalone Yes/No Technology entry using the submitted No proposition. Its Active, Won, and Lost controls render the shipping card and detail and do not reintroduce a Pick metric column.
+- Binary and independently resolving multi-outcome entries each expose Active, Won, and Lost. The protected generic `culture-binary-resolved` and `culture-awards-resolved` IDs remain in place as the Won examples; additive Lost IDs make the user-facing result explicit without remapping those protected records.
 - The Portfolio tab supplies the active entry state. Active Culture cards and detail identities name the domain without repeating `Active`; documentation controls may still use `Active` to identify the selected fixture.
-- The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its resolved card and detail may show the factual confirmation/settlement date after the outcome exists.
+- The binary Bieber active card deliberately omits timing because no reliable future event date is known. Its terminal card and detail may show the factual confirmation/settlement date after the outcome exists.
 - The awards entry preserves every selected film and its Yes/No side. Multiple selections are valid because each film resolves independently.
-- Active Culture details report selected Yes/No predictions without earnings-call listening language. Resolved details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
-- Culture Portfolio review uses Active → Resolved for these fixtures in Phase 4 and every later cumulative phase. The underlying Culture market may still be Open; Portfolio labels the submitted entry as Active. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
+- Active Culture details report selected Yes/No predictions without earnings-call listening language. Won and Lost details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
+- Culture Portfolio review uses Active → Won/Lost for entry-level controls in Phase 4 and every later cumulative phase. The underlying Culture market still uses Open/Resolved factual lifecycle language; Portfolio labels the submitted entry as Active, Won, or Lost. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
+- Culture Void is **PORT-D003 · Decision required**. Until product approves its meaning, no Culture Void control, state, or financial behavior may be inferred from another category.
 
 ### Contest entries
 
-- Scheduled, live, and resolved contests.
+- Scheduled, Live, Won, and Lost entry results.
 - One-entry and multiple-entry variants.
+- The protected `contest-resolved-one` ID remains the one-entry Won example and `contest-resolved-multi` remains the multiple-entry Lost/net-loss example; additive `contest-lost-one` and `contest-won-multi` records complete the result × entry-count matrix without remapping either protected record.
 - The selected entry remains stable when the viewport changes or the detail is reopened.
 - Contest cards stay contest-owned; they do not inherit sports-market payout or pick-progress rules that do not apply.
+- Contest Void is **PORT-D004 · Decision required**. It is not implemented or implied by the generic master shell.
 
 ### Streak entries
 
 - Active Streaks cover Ready, Voided pick, and Pending pick.
 - Resolved Streaks cover Completed 25/25, Time expired, and Incorrect pick.
+- `streak-voided` is not an entry-level Void result: the affected pick is voided and the Streak entry remains Active. Entry-level Void is therefore N/A for Streaks.
 - The summary card preserves progress and the next valid action. Detail preserves the same progress, complete pick history, terminal reason, and reward where applicable.
 - Streaks has its own archetype. It shares Portfolio containers, focus behavior, responsive destinations, and formatting without inheriting market multiplier or contest rank rules.
 - All six states use the shipping in-context Portfolio cards and detail templates rather than documentation-only recreations.
@@ -156,8 +187,8 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - `Lost` is entry state, not a metric. Resolved-loss cards place it in the subtitle or status treatment and never reserve a `Result / Lost` column; value columns remain for meaningful pick, money, score, or progress data.
-- Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
-- Crypto lifecycles use Active → Settling → Won/Lost/Voided. The current Culture Portfolio fixtures use Active → Resolved and reuse the Portfolio shell without reusing Mention-specific factual language.
+- Mention lifecycles use Scheduled → Live → Closed before an entry settles Won/Lost/Void. Contest entry controls use Scheduled → Live → Won/Lost; source-contest settlement may still be described as resolved in factual context.
+- Crypto lifecycles use Active → Settling → Won/Lost/Voided. Culture entry controls use Active → Won/Lost while their underlying market evidence remains Open/Resolved; Culture reuses the Portfolio shell without reusing Mention-specific factual language.
 - Streaks uses Active → Won/Lost/Expired, with Voided and Pending pick facts inside the active lifecycle.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
@@ -171,7 +202,7 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 - `portfolioMentions=<scenario-key>` selects a Mention lifecycle.
 - `portfolioMentionsPicks=1|2|3|4|5|6|7|8|9` selects the composition for every Mention lifecycle.
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
-- `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
+- `portfolioCulture=general-binary-no-active|general-binary-no-won|general-binary-no-lost|culture-binary-active|culture-binary-resolved|culture-binary-lost|culture-awards-active|culture-awards-resolved|culture-awards-lost` selects a standalone, binary, or multi-outcome Culture/general entry in Active, Won, or Lost state. The two protected generic `*-resolved` IDs are the Won fixtures; they remain stable for old links.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
 - `portfolioStreaks=streak-ready|streak-voided|streak-pending|streak-completed|streak-expired|streak-ended` selects a shipping Streaks card and matching detail.
 - Review links preserve the selected domain, shared viewport, every family selector, and the two applicable pick counts so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
@@ -182,7 +213,7 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 - One URL-backed tabbed workspace renders exactly one active Master or family panel; separate per-family documentation sections are not reintroduced.
 - The selected review view, shared viewport, all six family scenario selections, and the Sports/Mentions pick counts survive direct load and refresh.
 - The seven review tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
-- The Master tab renders only `PortfolioMasterPair`; category tabs render `PortfolioAuditPair` as scenario evidence. Master never changes the 68 registered scenarios, six domain keys, Browse all inventory, baseline, or shipping provenance.
+- The Master tab renders only `PortfolioMasterPair`; category tabs render `PortfolioAuditPair` as scenario evidence. Master never changes the 75 live scenarios, the original protected 68 records, six domain keys, Browse all inventory, baseline, or shipping provenance.
 - The Portfolio scenario panel contains no scenario dropdown. Sports visibly exposes Single/Combo/Operations and every supported selection type; its contextual example buttons update the existing `portfolioSports` value and matching card/detail pair.
 - Sports Combo exposes **Picks in entry** values 2–9 and Mentions exposes 1–9 across every lifecycle. Sports Single and Operations remain one pick without a count control; no Portfolio control can create a zero-pick entry.
 - Every terminal state has unambiguous customer language and the correct financial result.
@@ -193,8 +224,9 @@ Markdown is not a runtime data source. A behavioral documentation change must th
 - Every shipping scenario has a registered summary-card hook and matching detail-template hook under the same fixture key. The independent source observer checks the extracted pair's required/prohibited anatomy and financial meaning; multiple-entry contests must expose `entryTabs`, and one-entry contests must not. Sports and Mentions generated composition states also share their selected pick input. Sports, Mentions, Culture, contests, and Streaks use the shipping Portfolio document. Crypto uses shipping BTC/multi-window fixtures for supported Active and terminal cases and labels every remaining local lifecycle audit; local cases are not counted as shipping fixtures. Independently authored card/detail values still require browser visual review.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
-- Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
-- Contest documentation covers both one-entry and multiple-entry behavior.
-- Streaks documentation covers Ready, Voided, Pending, Completed, Expired, and Incorrect/ended through shipping in-context cards and details.
+- Culture demonstrates standalone, binary, and multi-outcome Active/Won/Lost entry controls, including omitted unknown timing and factual Open/Resolved Yes/No evidence. Culture Void remains visibly **Decision required**, not implemented.
+- Contest documentation covers one-entry and multiple-entry Scheduled/Live/Won/Lost behavior. Contest Void remains visibly **Decision required**, not implemented.
+- Streaks documentation covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through shipping in-context cards and details; the Voided pick stays Active and is not an entry-level Void result.
+- The live registry and Browse all expose exactly 75 scenarios: every protected original record plus `nfl-combo-pregame`, `general-binary-no-won`, `general-binary-no-lost`, `culture-binary-lost`, `culture-awards-lost`, `contest-lost-one`, and `contest-won-multi`.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - Coverage matrix is the sole numbered reference section (`01`) and remains last.

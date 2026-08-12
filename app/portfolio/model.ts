@@ -15,6 +15,32 @@ export type PortfolioViewport = "desktop" | "responsive" | "mobile";
 
 export type PortfolioProvenance = "shipping" | "local-audit";
 
+export type PortfolioTerminalResult = "won" | "lost" | "voided";
+
+export type PortfolioResultRequirement = "required" | "decision-required" | "not-applicable";
+
+export type PortfolioResultCompletenessStatus = "covered" | "missing" | "decision-required" | "not-applicable";
+
+export type PortfolioResultCompletenessCell = {
+  requirement: PortfolioResultRequirement;
+  status: PortfolioResultCompletenessStatus;
+  scenarioIds: string[];
+  note?: string;
+};
+
+export type PortfolioResultCompletenessRow = {
+  domain: PortfolioDomain;
+  label: string;
+  results: Record<PortfolioTerminalResult, PortfolioResultCompletenessCell>;
+};
+
+export type PortfolioResultShapeRequirement = {
+  domain: PortfolioDomain;
+  label: string;
+  axes: Partial<Pick<PortfolioScenarioAxis, "family" | "composition" | "entryCount">>;
+  requiredResults: PortfolioTerminalResult[];
+};
+
 export type PortfolioDetailBlockKind =
   | "pick-list"
   | "scoreboard"
@@ -51,6 +77,7 @@ export type PortfolioScenario = {
   domain: PortfolioDomain;
   archetype: PortfolioArchetype;
   axes: PortfolioScenarioAxis;
+  result?: PortfolioTerminalResult;
   fixture: string;
   provenance: PortfolioProvenance;
   parityGroups: string[];

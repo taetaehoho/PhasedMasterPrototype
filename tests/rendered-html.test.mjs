@@ -3157,7 +3157,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: activeDomain \? <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
   assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/, "Master must stay out of the registered Browse all count");
-  assert.match(documentation, /68 scenarios conserved/);
+  assert.match(documentation, /\{REGISTERED_PORTFOLIO_SCENARIOS\.length\} scenarios · 68 protected \+ \{REGISTERED_PORTFOLIO_SCENARIOS\.length - 68\} added/);
   assert.match(documentation, /Master is a reference shell, not a shipping migration/);
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.match(documentation, /REGISTERED_PORTFOLIO_COVERAGE\.map/);
@@ -3269,6 +3269,11 @@ test("Portfolio review defaults to paired desktop and mobile evidence and retain
   assert.match(portfolio, /'multi-parlay-won':\{[\s\S]{0,300}chart:\{ multi:true, settled:true \}/, "settled multi-window Crypto detail must retain its resulted graph");
 });
 
+test("Portfolio visibly flags the protected Crypto taxonomy mismatch", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /Legacy composition labels:[\s\S]*Single window[\s\S]*BTC · 8 windows[\s\S]*Multiple windows[\s\S]*BTC \+ ETH \+ SOL · 2 windows[\s\S]*product decision/);
+});
+
 test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
@@ -3289,7 +3294,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
-  assert.equal(PORTFOLIO_SCENARIOS.length, 68);
+  assert.equal(PORTFOLIO_SCENARIOS.length, 75);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
@@ -3302,14 +3307,28 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   );
   assert.deepEqual(
     PORTFOLIO_SCENARIOS_BY_DOMAIN.contests.map(({ axes }) => `${axes.entryCount}:${axes.lifecycle}`),
-    ["one:scheduled", "one:live", "one:resolved", "multiple:scheduled", "multiple:live", "multiple:resolved"],
+    ["one:scheduled", "one:live", "one:resolved", "one:resolved", "multiple:scheduled", "multiple:live", "multiple:resolved", "multiple:resolved"],
   );
+  assert.deepEqual(
+    PORTFOLIO_SCENARIOS_BY_DOMAIN.contests.map(({ choiceLabel }) => choiceLabel),
+    ["Scheduled", "Live", "Won", "Out of money", "Scheduled", "Live", "Out of money", "Won"],
+  );
+  for (const family of ["general-binary", "binary", "multi-outcome"]) {
+    const labels = PORTFOLIO_SCENARIOS_BY_DOMAIN.culture.filter(({ axes }) => axes.family === family).map(({ choiceLabel }) => choiceLabel);
+    assert.ok(labels.some((label) => label.startsWith("Won")), `${family} must expose an explicit Won result`);
+    assert.ok(labels.some((label) => label.startsWith("Lost")), `${family} must expose an explicit Lost result`);
+    assert.ok(!labels.includes("Resolved"), `${family} must not hide the entry result behind a generic Resolved control`);
+  }
   assert.match(optionProjection, /scenario\.domain === "crypto"\) return scenario\.axes\.composition/);
   assert.match(optionProjection, /scenario\.domain === "contests"\) return scenario\.axes\.entryCount/);
   assert.match(picker, /option\.choiceLabel === value\.choiceLabel/);
   assert.match(viewportPair, /Desktop sidepanel/);
   assert.match(viewportPair, /Mobile bottom sheet/);
   assert.match(viewportPair, /Local lifecycle audit · non-shipping/g);
+  assert.match(page, /PORTFOLIO_RESULT_COMPLETENESS_MATRIX as REGISTERED_PORTFOLIO_RESULT_COMPLETENESS/);
+  assert.match(page, /<h3>Result completeness<\/h3>/);
+  assert.match(page, /Product decision required before this result becomes part of the Culture contract/);
+  assert.match(page, /Product decision required for contest cancellation and returned-entry treatment/);
 });
 test("Portfolio Sports exposes market type, scenario family, and contextual examples without a giant dropdown", async () => {
   const [{ PORTFOLIO_SPORTS_SCENARIOS }, page, css, portfolio] = await Promise.all([
@@ -3323,7 +3342,7 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props", "Combo", "Operations"]) {
     assert.ok(PORTFOLIO_SPORTS_SCENARIOS.some(({ groupLabel }) => groupLabel === market), `missing visible Portfolio Sports group: ${market}`);
   }
-  for (const specimen of ["phi-ml-pre", "sf-spread-pre", "kc-spread-single", "sf-total-under", "kc-total-single", "min-total-won", "first-half-total-pre", "phi-atd-pre", "mahomes-passing-single", "cook-rush-under", "kelce-rec-under", "sgp-kc-buf"]) {
+  for (const specimen of ["phi-ml-pre", "sf-spread-pre", "kc-spread-single", "sf-total-under", "kc-total-single", "min-total-won", "first-half-total-pre", "phi-atd-pre", "mahomes-passing-single", "cook-rush-under", "kelce-rec-under", "sgp-phi-sf-pre", "sgp-kc-buf"]) {
     assert.ok(PORTFOLIO_SPORTS_SCENARIOS.some(({ fixture }) => fixture === specimen), `missing grouped Portfolio Sports specimen: ${specimen}`);
   }
   assert.match(picker, /label="Scenario family"/);
@@ -3368,12 +3387,13 @@ test("Portfolio varies submitted pick count independently from lifecycle", async
   assert.match(countControl, /<legend>Picks in entry<\/legend>/);
   assert.match(countControl, /aria-live="polite"/);
   assert.match(css, /\.portfolioAuditPicker__count \.portfolioAuditPicker__buttons button \{ min-width: 44px;/);
-  assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-void'\]/);
-  assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
+  assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-partial-void','ulta-void'\]/);
+  assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
   assert.match(portfolio, /portfolioRowsWithRequiredState\(TPL\['sgp-kc-buf-9'\]\.rows,count,'live'\)/, "every resized live combo must retain an unresolved pick");
-  assert.match(portfolio, /key==='ulta-live'\?'live':key==='ulta-lost'\?'miss'/, "small Mention fixtures must preserve lifecycle truth");
+  assert.match(portfolio, /key==='ulta-live'\?'live':key==='ulta-lost'\?'miss':key==='ulta-partial-void'\?'void'/, "small Mention fixtures must preserve lifecycle truth");
+  assert.match(portfolio, /if\(key==='sgp-phi-sf-pre'\)[\s\S]{0,900}'Potential payout'/, "resized pregame combos must remain active and potential, never fall through to Void");
   assert.match(portfolio, /Gross margin • Yes/, "the 1–9 Mentions control needs a ninth authored phrase");
   assert.match(portfolio, /_portfolioCountParams\.has\('legCount'\)[\s\S]*?_portfolioCountParams\.get\('comboSize'\)/);
   assert.match(portfolio, /_portfolioLegCount>=2&&_portfolioLegCount<=9[\s\S]*?_portfolioLegCount>=1&&_portfolioLegCount<=9/);
@@ -3401,19 +3421,23 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   }
 });
 
-test("shipping Portfolio includes four Culture card-and-panel fixtures with neutral factual language", async () => {
+test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fixtures with neutral factual language", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const activeBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"');
   const activeAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-active"', "<!-- ULTA mentions market");
-  const resolvedBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-won"', 'data-panel="culture-awards-won"');
-  const resolvedAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-won"', "<!-- NFL winner single");
+  const wonBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-won"', 'data-panel="culture-bieber-lost"');
+  const lostBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-lost"', 'data-panel="culture-awards-won"');
+  const wonAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-won"', 'data-panel="culture-awards-lost"');
+  const lostAwardsCard = sliceBetween(portfolio, 'data-panel="culture-awards-lost"', "<!-- NFL winner single");
   const activeBinaryPanel = sliceBetween(portfolio, "'culture-bieber-active':", "'culture-awards-active':");
   const activeAwardsPanel = sliceBetween(portfolio, "'culture-awards-active':", "'multi-parlay-won':");
-  const resolvedBinaryPanel = sliceBetween(portfolio, "'culture-bieber-won':", "'culture-awards-won':");
-  const resolvedAwardsPanel = sliceBetween(portfolio, "'culture-awards-won':", "/* ================= RESOLVED");
-  const cultureFixtures = [activeBinaryCard, activeAwardsCard, resolvedBinaryCard, resolvedAwardsCard, activeBinaryPanel, activeAwardsPanel, resolvedBinaryPanel, resolvedAwardsPanel].join("\n");
+  const wonBinaryPanel = sliceBetween(portfolio, "'culture-bieber-won':", "'culture-bieber-lost':");
+  const lostBinaryPanel = sliceBetween(portfolio, "'culture-bieber-lost':", "'culture-awards-won':");
+  const wonAwardsPanel = sliceBetween(portfolio, "'culture-awards-won':", "'culture-awards-lost':");
+  const lostAwardsPanel = sliceBetween(portfolio, "'culture-awards-lost':", "/* ================= RESOLVED");
+  const cultureFixtures = [activeBinaryCard, activeAwardsCard, wonBinaryCard, lostBinaryCard, wonAwardsCard, lostAwardsCard, activeBinaryPanel, activeAwardsPanel, wonBinaryPanel, lostBinaryPanel, wonAwardsPanel, lostAwardsPanel].join("\n");
 
-  for (const panel of ["culture-bieber-active", "culture-awards-active", "culture-bieber-won", "culture-awards-won"]) {
+  for (const panel of ["culture-bieber-active", "culture-awards-active", "culture-bieber-won", "culture-bieber-lost", "culture-awards-won", "culture-awards-lost"]) {
     assert.match(portfolio, new RegExp(`data-panel="${panel}"[^>]*data-min-phase="4"`), `${panel} must ship in the Phase 4 Portfolio feed`);
     assert.match(portfolio, new RegExp(`'${panel}':\\{ kind:'(?:active|resolved)'`), `${panel} must have a shipping Portfolio detail panel`);
   }
@@ -3421,9 +3445,39 @@ test("shipping Portfolio includes four Culture card-and-panel fixtures with neut
   assert.doesNotMatch(activeBinaryCard + activeBinaryPanel, /Dec 31|11:59|Scheduled|Resolves/);
   assert.match(activeAwardsPanel, /North Star • Yes[\s\S]*Afterlight • No[\s\S]*Second City • Yes/);
   assert.match(activeAwardsPanel, /Awaiting ceremony/);
-  assert.match(resolvedBinaryPanel, /Official result[\s\S]*Boy confirmed/);
-  assert.match(resolvedAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
+  assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
+  assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Resolved No/);
+  assert.match(lostBinaryCard, /Next child is a boy[\s\S]*Lost[\s\S]*Returned[\s\S]*\$0/);
+  assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
+  assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'[\s\S]*combined entry lost/);
+  assert.match(lostAwardsCard, /Lost[\s\S]*Returned[\s\S]*\$0/);
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
+});
+
+test("standalone Culture/general No exposes explicit Won and Lost shipping outcomes", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  for (const fixture of ["ai-launch-no-won", "ai-launch-no-lost"]) {
+    assert.match(portfolio, new RegExp(`data-panel="${fixture}"[^>]*data-min-phase="4"[^>]*data-doc-only`));
+    assert.match(portfolio, new RegExp(`'${fixture}':\\{ kind:'resolved'`));
+  }
+  const won = sliceBetween(portfolio, "'ai-launch-no-won':", "'ai-launch-no-lost':");
+  const lost = sliceBetween(portfolio, "'ai-launch-no-lost':", "'culture-bieber-won':");
+  assert.match(won, /\['\$32\.10','Won','won'\][\s\S]*Official result[\s\S]*Resolved No/);
+  assert.match(lost, /\['\$0','Returned'\][\s\S]*Official result[\s\S]*Resolved Yes/);
+});
+
+test("Contest Portfolio completes Won and out-of-money results for one and multiple entries", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  for (const fixture of ["roster-nba-res-1", "roster-nba-res-lost-1", "roster-nba-res-2", "roster-nba-res-won-2"]) {
+    assert.match(portfolio, new RegExp(`data-panel="${fixture}"`), `${fixture} needs an in-context card`);
+    assert.match(portfolio, new RegExp(`'${fixture}':\\{ kind:'resolved'`), `${fixture} needs a matching detail`);
+  }
+  const lostOne = sliceBetween(portfolio, "'roster-nba-res-lost-1':", "'roster-nba-res-2':");
+  const wonMulti = sliceBetween(portfolio, "'roster-nba-res-won-2':", "'roster-x-res-1':");
+  assert.match(lostOne, /Out of money[\s\S]*14\/49[\s\S]*Tier 1[\s\S]*Tiebreaker/);
+  assert.match(lostOne, /\['\$0','Prize'\]/, "an out-of-money result must use non-win wording for its zero prize");
+  assert.doesNotMatch(lostOne, /entryTabs\s*:/, "a one-entry result must not render an entry switcher");
+  assert.match(wonMulti, /Won • 2 entries[\s\S]*entryTabs\s*:[\s\S]*Entry 1 • 1st[\s\S]*Entry 2 • 14th/);
 });
 
 test("resolved Mentions portfolio results use factual Mentioned vocabulary", async () => {

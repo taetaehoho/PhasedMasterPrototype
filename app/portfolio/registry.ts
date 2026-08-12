@@ -1,11 +1,22 @@
-import type { PortfolioContractBlock, PortfolioDomain, PortfolioReviewScenario } from "./model";
+import type {
+  PortfolioContractBlock,
+  PortfolioDomain,
+  PortfolioResultCompletenessRow,
+  PortfolioResultRequirement,
+  PortfolioResultShapeRequirement,
+  PortfolioReviewScenario,
+  PortfolioTerminalResult,
+} from "./model";
 
 const CORE_BLOCKS: PortfolioContractBlock[] = ["identity", "status", "metrics"];
 const SHIPPING_BLOCKS: PortfolioContractBlock[] = [...CORE_BLOCKS, "actions"];
 
-function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype" | "domain" | "axes">, includesShippingActions = true): PortfolioReviewScenario["expectations"] {
+function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype" | "domain" | "axes" | "result">, includesShippingActions = true): PortfolioReviewScenario["expectations"] {
   const lifecycle = scenario.axes.lifecycle.toLowerCase();
   const isRefund = /void|push|cancel|no contest/.test(lifecycle);
+  const explicitMarketResult = scenario.archetype === "market-entry" && scenario.result
+    ? scenario.result === "voided" ? "refund" : scenario.result
+    : undefined;
   const financialMeaning = scenario.archetype === "contest-entry"
     ? "not-applicable"
     : scenario.archetype === "streak-entry"
@@ -14,7 +25,7 @@ function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype
         : lifecycle === "active"
           ? "potential-payout"
           : "not-applicable"
-    : /partial|one pick|corrected/.test(lifecycle)
+    : explicitMarketResult ?? (/partial|one pick|corrected/.test(lifecycle)
       ? "recalculated"
     : isRefund
       ? "refund"
@@ -22,9 +33,9 @@ function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype
         ? "lost"
         : /won|resolved|completed|forfeit/.test(lifecycle)
           ? "won"
-          : "potential-payout";
+          : "potential-payout");
   const categoryBlocks: PortfolioContractBlock[] = scenario.archetype === "contest-entry"
-    ? ["contest-roster", ...(scenario.axes.entryCount === "multiple" ? ["contest-entry-switcher"] : [])]
+    ? ["contest-roster", ...(scenario.axes.entryCount === "multiple" ? (["contest-entry-switcher"] as PortfolioContractBlock[]) : [])]
     : scenario.archetype === "streak-entry"
       ? ["streak-progress", "streak-history"]
       : scenario.domain === "crypto"
@@ -37,7 +48,7 @@ function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype
   const prohibitedBlocks: PortfolioContractBlock[] = scenario.archetype === "market-entry"
     ? ["contest-roster", "streak-history"]
     : scenario.archetype === "contest-entry"
-      ? ["phrase-evidence", "window-groups", "streak-history", ...(scenario.axes.entryCount === "one" ? ["contest-entry-switcher"] : [])]
+      ? ["phrase-evidence", "window-groups", "streak-history", ...(scenario.axes.entryCount === "one" ? (["contest-entry-switcher"] as PortfolioContractBlock[]) : [])]
       : ["contest-roster", "phrase-evidence", "window-groups"];
   return { requiredBlocks: [...(includesShippingActions ? SHIPPING_BLOCKS : CORE_BLOCKS), ...categoryBlocks], prohibitedBlocks, financialMeaning };
 }
@@ -49,7 +60,7 @@ const shipping = (
   archetype: scenario.archetype ?? "market-entry",
   provenance: "shipping",
   parityGroups: [],
-  expectations: scenarioExpectations({ archetype: scenario.archetype ?? "market-entry", domain: scenario.domain, axes: scenario.axes }),
+  expectations: scenarioExpectations({ archetype: scenario.archetype ?? "market-entry", domain: scenario.domain, axes: scenario.axes, result: scenario.result }),
   legacyStateIds: [scenario.id],
   viewports: ["desktop", "responsive", "mobile"],
   ...scenario,
@@ -62,7 +73,7 @@ const localAudit = (
   archetype: scenario.archetype ?? "market-entry",
   provenance: "local-audit",
   parityGroups: [],
-  expectations: scenarioExpectations({ archetype: scenario.archetype ?? "market-entry", domain: scenario.domain, axes: scenario.axes }, false),
+  expectations: scenarioExpectations({ archetype: scenario.archetype ?? "market-entry", domain: scenario.domain, axes: scenario.axes, result: scenario.result }, false),
   legacyStateIds: [scenario.id],
   viewports: ["desktop", "responsive", "mobile"],
   reviewKind: "local-crypto",
@@ -95,6 +106,7 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-prop-live-under", "cook-rush-under", "single", "Player props", "Rushing yards · Under", "An Under remains active only while its result can change."),
   sports("nfl-prop-lost", "kelce-rec-under", "single", "Player props", "Receptions · Lost", "An Under that crossed its line settles as lost."),
   sports("nfl-single-void", "kelce-receptions-void", "single", "Player props", "Receptions · Void", "Returned stake and an explicit void reason."),
+  sports("nfl-combo-pregame", "sgp-phi-sf-pre", "combo", "Combo", "Pregame", "Scheduled combo with the same 2–9-pick contract as its live and settled states."),
   sports("nfl-combo-live", "sgp-kc-buf", "combo", "Combo", "Live", "One combined entry with every pick and individual live state."),
   sports("nfl-combo-won", "sgp-buf-kc-won", "combo", "Combo", "Won", "All legs resolve together and the combined return leads."),
   sports("nfl-combo-lost", "sgp-cross-lost", "combo", "Combo", "Lost", "Hit and miss outcomes make the losing leg unambiguous."),
@@ -111,9 +123,9 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-canceled", "phi-ml-canceled", "operations", "Operations", "Canceled", "Close the entry and identify the refund."),
 ];
 
-const marketScenario = (domain: PortfolioDomain, id: string, fixture: string, groupLabel: string, choiceLabel: string, note: string, axes: PortfolioReviewScenario["axes"]): PortfolioReviewScenario => shipping({
+const marketScenario = (domain: PortfolioDomain, id: string, fixture: string, groupLabel: string, choiceLabel: string, note: string, axes: PortfolioReviewScenario["axes"], result?: PortfolioTerminalResult): PortfolioReviewScenario => shipping({
   id, fixture, domain, groupLabel, choiceLabel, label: `${domain === "mentions" ? "Mentions" : domain === "culture" ? "Culture / general" : domain} · ${groupLabel} · ${choiceLabel}`,
-  axes, parityGroups: [choiceLabel.toLowerCase().includes("won") || choiceLabel === "Resolved" ? "settled-win" : choiceLabel.toLowerCase().includes("lost") ? "settled-loss" : "market-entry"], note,
+  axes, result, parityGroups: [result === "won" ? "settled-win" : result === "lost" ? "settled-loss" : choiceLabel.toLowerCase().includes("won") || choiceLabel === "Resolved" ? "settled-win" : choiceLabel.toLowerCase().includes("lost") ? "settled-loss" : "market-entry"], note,
 });
 
 export const PORTFOLIO_MENTION_SCENARIOS: PortfolioReviewScenario[] = [
@@ -127,16 +139,18 @@ export const PORTFOLIO_MENTION_SCENARIOS: PortfolioReviewScenario[] = [
   marketScenario("mentions", "mentions-void", "ulta-void", "Multiple selections", "Full entry void", "Invalidate phrase facts, void all picks, and return the stake.", { family: "multiple", composition: "multiple", lifecycle: "voided", pickCount: { min: 1, max: 9 } }),
 ];
 
-export const PORTFOLIO_CONTEST_SCENARIOS: PortfolioReviewScenario[] = [
-  ["contest-scheduled-one", "roster-nfl-sched-1", "1 entry", "Scheduled", "one"],
-  ["contest-live-one", "roster-nba-live-1", "1 entry", "Live", "one"],
-  ["contest-resolved-one", "roster-nba-res-1", "1 entry", "Resolved", "one"],
-  ["contest-scheduled-multi", "roster-nfl-sched-2", "Multiple entries", "Scheduled", "multiple"],
-  ["contest-live-multi", "roster-nba-live-3", "Multiple entries", "Live", "multiple"],
-  ["contest-resolved-multi", "roster-nba-res-2", "Multiple entries", "Resolved", "multiple"],
-].map(([id, fixture, groupLabel, choiceLabel, entryCount]) => shipping({
-  id, fixture, domain: "contests", archetype: "contest-entry", groupLabel, choiceLabel,
-  label: `Contest · ${choiceLabel} · ${groupLabel}`, axes: { family: "contest", lifecycle: choiceLabel.toLowerCase(), entryCount: entryCount as "one" | "multiple" },
+export const PORTFOLIO_CONTEST_SCENARIOS: PortfolioReviewScenario[] = ([
+  ["contest-scheduled-one", "roster-nfl-sched-1", "1 entry", "Scheduled", "one", "scheduled", undefined],
+  ["contest-live-one", "roster-nba-live-1", "1 entry", "Live", "one", "live", undefined],
+  ["contest-resolved-one", "roster-nba-res-1", "1 entry", "Won", "one", "resolved", "won"],
+  ["contest-lost-one", "roster-nba-res-lost-1", "1 entry", "Out of money", "one", "resolved", "lost"],
+  ["contest-scheduled-multi", "roster-nfl-sched-2", "Multiple entries", "Scheduled", "multiple", "scheduled", undefined],
+  ["contest-live-multi", "roster-nba-live-3", "Multiple entries", "Live", "multiple", "live", undefined],
+  ["contest-resolved-multi", "roster-nba-res-2", "Multiple entries", "Out of money", "multiple", "resolved", "lost"],
+  ["contest-won-multi", "roster-nba-res-won-2", "Multiple entries", "Won", "multiple", "resolved", "won"],
+] as const).map(([id, fixture, groupLabel, choiceLabel, entryCount, lifecycle, result]) => shipping({
+  id, fixture, domain: "contests", archetype: "contest-entry", groupLabel, choiceLabel, result: result as PortfolioTerminalResult | undefined,
+  label: `Contest · ${choiceLabel} · ${groupLabel}`, axes: { family: "contest", lifecycle, entryCount: entryCount as "one" | "multiple" },
   parityGroups: entryCount === "multiple" ? ["contest-entry", "contest-multiple-entry"] : ["contest-entry"], note: "One Portfolio object preserves contest identity, roster, rank, prize context, and selected entry.",
 }));
 
@@ -162,10 +176,14 @@ export const PORTFOLIO_CRYPTO_SCENARIOS: PortfolioReviewScenario[] = (["single-w
 
 export const PORTFOLIO_CULTURE_SCENARIOS: PortfolioReviewScenario[] = [
   marketScenario("culture", "general-binary-no-active", "ai-launch-no-single", "Standalone Yes / No", "Open · No", "Selected No proposition with shared financial metrics.", { family: "general-binary", composition: "binary", lifecycle: "active" }),
+  marketScenario("culture", "general-binary-no-won", "ai-launch-no-won", "Standalone Yes / No", "Won · No", "The selected No proposition is paired with the factual outcome and settled return.", { family: "general-binary", composition: "binary", lifecycle: "resolved" }, "won"),
+  marketScenario("culture", "general-binary-no-lost", "ai-launch-no-lost", "Standalone Yes / No", "Lost · No", "The selected No proposition is paired with the contrary factual outcome and settled loss.", { family: "general-binary", composition: "binary", lifecycle: "resolved" }, "lost"),
   marketScenario("culture", "culture-binary-active", "culture-bieber-active", "Binary", "Open", "Preserve the Yes selection without inventing timing.", { family: "binary", composition: "binary", lifecycle: "active" }),
-  marketScenario("culture", "culture-binary-resolved", "culture-bieber-won", "Binary", "Resolved", "Factual outcome and settled return.", { family: "binary", composition: "binary", lifecycle: "resolved" }),
+  marketScenario("culture", "culture-binary-resolved", "culture-bieber-won", "Binary", "Won", "Factual outcome and settled return.", { family: "binary", composition: "binary", lifecycle: "resolved" }, "won"),
+  marketScenario("culture", "culture-binary-lost", "culture-bieber-lost", "Binary", "Lost", "Factual outcome and settled loss remain explicit.", { family: "binary", composition: "binary", lifecycle: "resolved" }, "lost"),
   marketScenario("culture", "culture-awards-active", "culture-awards-active", "Multi-outcome", "Open", "Independent Yes/No selections remain attached to the event.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "active" }),
-  marketScenario("culture", "culture-awards-resolved", "culture-awards-won", "Multi-outcome", "Resolved", "Every selected side is paired with its official result.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }),
+  marketScenario("culture", "culture-awards-resolved", "culture-awards-won", "Multi-outcome", "Won", "Every selected side is paired with its official result.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "won"),
+  marketScenario("culture", "culture-awards-lost", "culture-awards-lost", "Multi-outcome", "Lost", "Every selected side is paired with its official result and settled loss.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "lost"),
 ];
 
 export const PORTFOLIO_STREAK_SCENARIOS: PortfolioReviewScenario[] = [
@@ -200,14 +218,85 @@ export const PORTFOLIO_SCENARIOS_BY_DOMAIN: Record<PortfolioDomain, PortfolioRev
   streaks: PORTFOLIO_STREAK_SCENARIOS,
 };
 
+const PORTFOLIO_DOMAIN_LABELS: Record<PortfolioDomain, string> = {
+  sports: "Sports",
+  mentions: "Mentions",
+  crypto: "Crypto",
+  culture: "Culture / general",
+  contests: "Contests",
+  streaks: "Streaks",
+};
+
+export const PORTFOLIO_RESULT_REQUIREMENTS: Record<PortfolioDomain, Record<PortfolioTerminalResult, PortfolioResultRequirement>> = {
+  sports: { won: "required", lost: "required", voided: "required" },
+  mentions: { won: "required", lost: "required", voided: "required" },
+  crypto: { won: "required", lost: "required", voided: "required" },
+  culture: { won: "required", lost: "required", voided: "decision-required" },
+  contests: { won: "required", lost: "required", voided: "decision-required" },
+  streaks: { won: "required", lost: "required", voided: "not-applicable" },
+};
+
+export const PORTFOLIO_RESULT_SHAPE_REQUIREMENTS: PortfolioResultShapeRequirement[] = [
+  { domain: "sports", label: "Single", axes: { family: "single" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "sports", label: "Combo", axes: { family: "combo" }, requiredResults: ["won", "lost", "voided"] },
+  // The terminal Mentions fixtures are count-parameterized from one through nine
+  // submitted picks. Requiring the multiple family here therefore covers both
+  // the one-pick and multi-pick presentations without inventing duplicate IDs.
+  { domain: "mentions", label: "1–9 selections", axes: { family: "multiple" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "crypto", label: "Single window", axes: { composition: "single-window" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "crypto", label: "Multiple windows", axes: { composition: "multi-window" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "culture", label: "Standalone Yes / No", axes: { family: "general-binary" }, requiredResults: ["won", "lost"] },
+  { domain: "culture", label: "Binary", axes: { family: "binary" }, requiredResults: ["won", "lost"] },
+  { domain: "culture", label: "Multi-outcome", axes: { family: "multi-outcome" }, requiredResults: ["won", "lost"] },
+  { domain: "contests", label: "1 entry", axes: { entryCount: "one" }, requiredResults: ["won", "lost"] },
+  { domain: "contests", label: "Multiple entries", axes: { entryCount: "multiple" }, requiredResults: ["won", "lost"] },
+  { domain: "streaks", label: "Resolved streak", axes: { family: "resolved" }, requiredResults: ["won", "lost"] },
+];
+
+const PORTFOLIO_RESULT_NOTES: Partial<Record<PortfolioDomain, Partial<Record<PortfolioTerminalResult, string>>>> = {
+  culture: { voided: "Product decision: define whether Culture entries can void or refund before adding a state." },
+  contests: { voided: "Product decision: define contest cancellation and refund treatment before adding a state." },
+  streaks: { voided: "Entry-level void is not applicable; a voided pick keeps the streak active." },
+};
+
+function portfolioScenarioResult(scenario: PortfolioReviewScenario): PortfolioTerminalResult | undefined {
+  if (scenario.result) return scenario.result;
+  const lifecycle = scenario.axes.lifecycle.trim().toLowerCase();
+  if (lifecycle === "resolved") return undefined;
+  if (/\bwon\b|completed/.test(lifecycle)) return "won";
+  if (/\blost\b|incorrect/.test(lifecycle)) return "lost";
+  if (scenario.expectations.financialMeaning === "refund") return "voided";
+  return undefined;
+}
+
+function portfolioResultLabelMatches(result: PortfolioTerminalResult, label: string) {
+  const normalized = label.trim().toLowerCase();
+  if (result === "won") return /\bwon\b/.test(normalized);
+  if (result === "lost") return /\blost\b|out of money/.test(normalized);
+  return /\bvoid|refund|returned/.test(normalized);
+}
+
+export const PORTFOLIO_RESULT_COMPLETENESS_MATRIX: PortfolioResultCompletenessRow[] = (Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN) as PortfolioDomain[]).map((domain) => {
+  const scenarios = PORTFOLIO_SCENARIOS_BY_DOMAIN[domain];
+  const results = Object.fromEntries((["won", "lost", "voided"] as PortfolioTerminalResult[]).map((result) => {
+    const requirement = PORTFOLIO_RESULT_REQUIREMENTS[domain][result];
+    const scenarioIds = scenarios.filter((scenario) => portfolioScenarioResult(scenario) === result).map((scenario) => scenario.id);
+    const status = requirement === "required"
+      ? scenarioIds.length ? "covered" : "missing"
+      : requirement;
+    return [result, { requirement, status, scenarioIds, note: PORTFOLIO_RESULT_NOTES[domain]?.[result] }];
+  })) as PortfolioResultCompletenessRow["results"];
+  return { domain, label: PORTFOLIO_DOMAIN_LABELS[domain], results };
+});
+
 export const PORTFOLIO_COVERAGE_FAMILIES = [
   { family: "Sports single", domain: "sports", coverage: "Pregame, live, won, lost, push, void", rule: "Use market-specific evidence; progress appears only when meaningful." },
   { family: "Sports operations", domain: "sports", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", rule: "Event and settlement state remain separate." },
-  { family: "Sports combo", domain: "sports", coverage: "2–9 picks; live, won, lost, partial void, full refund", rule: "One entry owns all picks; voids reprice or refund." },
+  { family: "Sports combo", domain: "sports", coverage: "2–9 picks; pregame, live, won, lost, partial void, full refund", rule: "One entry owns all picks; voids reprice or refund." },
   { family: "Mentions", domain: "mentions", coverage: "Single/multiple; scheduled, live, closed, won, lost, partial/full void", rule: "Phrase facts remain separate from financial result." },
   { family: "Crypto", domain: "crypto", coverage: "Single/multi-window; active, settling, won, lost, voided", rule: "Directions remain attached to timed windows." },
-  { family: "Culture", domain: "culture", coverage: "Standalone, binary, multi-outcome; open and resolved", rule: "Use factual Yes/No outcomes and omit unknown timing." },
-  { family: "Contest", domain: "contests", coverage: "Scheduled, live, resolved; one/multiple entries", rule: "One Portfolio object owns its submitted entries." },
+  { family: "Culture", domain: "culture", coverage: "Standalone, binary, multi-outcome; open, won, lost", rule: "Use factual Yes/No outcomes and omit unknown timing." },
+  { family: "Contest", domain: "contests", coverage: "Scheduled, live, won, out of money; one/multiple entries", rule: "One Portfolio object owns its submitted entries." },
   { family: "Streaks", domain: "streaks", coverage: "Ready, voided, pending, completed, expired, incorrect", rule: "Preserve progress, history, terminal reason, reward, and next action." },
 ] as const;
 
@@ -235,6 +324,36 @@ export const PORTFOLIO_PARITY_CONTRACTS: Record<string, {
   "streak-expired": { archetype: "streak-entry", financialMeaning: "not-applicable" },
 };
 
+export function validatePortfolioResultCompleteness(scenarios: readonly PortfolioReviewScenario[] = PORTFOLIO_SCENARIOS) {
+  const errors: string[] = [];
+  for (const requirement of PORTFOLIO_RESULT_SHAPE_REQUIREMENTS) {
+    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
+    for (const result of requirement.requiredResults) {
+      if (!shapeScenarios.some((scenario) => portfolioScenarioResult(scenario) === result)) {
+        errors.push(`Missing required Portfolio result: ${requirement.domain} · ${requirement.label} · ${result}`);
+      }
+    }
+  }
+  for (const scenario of scenarios) {
+    const lifecycle = scenario.axes.lifecycle.trim().toLowerCase();
+    const result = portfolioScenarioResult(scenario);
+    if (lifecycle === "resolved") {
+      if (!scenario.result) errors.push(`Generic resolved lifecycle needs explicit result metadata: ${scenario.id}`);
+      if (scenario.choiceLabel.trim().toLowerCase() === "resolved") errors.push(`Generic resolved lifecycle needs a customer result label: ${scenario.id}`);
+    }
+    if (scenario.result && !portfolioResultLabelMatches(scenario.result, scenario.choiceLabel)) {
+      errors.push(`Portfolio result label drift: ${scenario.id} · ${scenario.result} · ${scenario.choiceLabel}`);
+    }
+    if (scenario.archetype === "market-entry" && result) {
+      const expectedFinancialMeaning = result === "voided" ? "refund" : result;
+      if (scenario.expectations.financialMeaning !== expectedFinancialMeaning) {
+        errors.push(`Rendered financial result drift: ${scenario.id} · ${result} · ${scenario.expectations.financialMeaning}`);
+      }
+    }
+  }
+  return errors;
+}
+
 export function validatePortfolioRegistry() {
   const errors: string[] = [];
   const ids = new Set<string>();
@@ -261,7 +380,7 @@ export function validatePortfolioRegistry() {
         if (!scenario.expectations.requiredBlocks.includes(block)) errors.push(`Parity block drift: ${scenario.id} · ${group} · ${block}`);
       }
     }
-    if (!scenario.viewports.includes("desktop") || !scenario.viewports.includes("responsive") || !scenario.viewports.includes("mobile")) {
+    if (!scenario.viewports?.includes("desktop") || !scenario.viewports.includes("responsive") || !scenario.viewports.includes("mobile")) {
       errors.push(`Incomplete viewport coverage: ${scenario.id}`);
     }
     if (scenario.axes.pickCount && scenario.axes.pickCount.min < 1) errors.push(`Invalid zero-pick range: ${scenario.id}`);
@@ -270,6 +389,7 @@ export function validatePortfolioRegistry() {
   for (const domain of Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN) as PortfolioDomain[]) {
     if (!PORTFOLIO_SCENARIOS_BY_DOMAIN[domain].length) errors.push(`Empty domain: ${domain}`);
   }
+  errors.push(...validatePortfolioResultCompleteness());
   return errors;
 }
 

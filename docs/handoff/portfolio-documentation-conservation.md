@@ -23,7 +23,7 @@ Every returned Markdown file must appear in the inventory below as either **Norm
 | Phase ownership and renderer discovery | `docs/component-state-manifest.md`, `docs/handoff/phase-coverage-matrix.md`, and `docs/handoff/component-index.md` | Phase-coverage and source-map checks |
 | Cross-category drift and repeatable self-review | `docs/handoff/portfolio-drift-and-self-review.md` | Re-run checklist and dated verification evidence |
 
-All canonical owners use the same six Portfolio registry families: **Sports, Mentions, Crypto, Culture, Contests, and Streaks**. The review workspace additionally exposes one non-registry **Master** architecture reference. Master is not a seventh family, scenario, fixture, provenance class, Browse-all record, or coverage row. Streaks includes the shipping Ready, Voided, Pending, Completed, Expired, and Incorrect/ended states.
+All canonical owners use the same six Portfolio registry families: **Sports, Mentions, Crypto, Culture, Contests, and Streaks**, and distinguish **75 live scenarios** from the **immutable original 68 protected records**. The seven additions extend coverage without changing an original mapping or semantic contract. The review workspace additionally exposes one non-registry **Master** architecture reference. Master is not a seventh family, scenario, fixture, provenance class, Browse-all record, or coverage row. Culture/general and Contest use explicit Won/Lost entry controls while preserving factual source lifecycle language; their Void result remains Decision required. Streaks includes the shipping Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended states, and its voided pick remains Active rather than becoming an entry-level Void.
 
 ## Protected normative-content tripwire
 
@@ -52,7 +52,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/portfolio-documentation-conservation.md` | Normative | Comprehensive Markdown-source discovery, ownership, and no-loss rule. | Current ledger |
 | `docs/handoff/portfolio-drift-and-self-review.md` | Evidence | Cross-category drift classification, limitations, unresolved decisions, and re-run checklist. | Conserved |
 | `docs/handoff/portfolio-scenarios.md` | Normative | Canonical rendered Master anatomy, six scenario families, URL contract, responsive behavior, parity, and acceptance. | Canonical |
-| `docs/handoff/portfolio-state-conservation.md` | Normative | Exact state-family preservation and approval policy, including unresolved `PORT-D001` and `PORT-D002`. | Canonical |
+| `docs/handoff/portfolio-state-conservation.md` | Normative | Exact original-68 protection, additive-state governance, and approval policy, including unresolved `PORT-D001` through `PORT-D004`. | Canonical |
 | `docs/handoff/route-state-matrix.md` | Normative | Seven-view/six-family route/query contract and explicit Streaks coverage row at desktop, 768px, and mobile. | Reconciled |
 | `docs/handoff/scope-and-sequencing.md` | Normative | Phase ownership and the Phase 0 Master/category selector while preserving all six families. | Reconciled |
 | `docs/handoff/scoreboard-scenarios.md` | Normative | NHL/NBA event-state consequences for Portfolio; registered Sports operations scenarios carry the proof into the master inventory. | Conserved |
@@ -68,5 +68,8 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 2. Behavioral documentation moves atomically with the affected registry record, locked baseline when its conserved mapping changes, in-context card/detail implementation, and proving test. Markdown alone does not update the prototype.
 3. Shipping card markup and detail-template data are independently authored. Their shared fixture key proves pairability only; semantic and visual agreement must be checked separately.
 4. A source conflict is not normalized silently. Record it in `portfolio-state-conservation.md` and preserve existing behavior until the product owner decides.
-5. **PORT-D001** (compact controls) and **PORT-D002** (shipping renderer normalization) remain unresolved. This documentation reconciliation does not approve either change.
+5. **PORT-D001** (compact controls), **PORT-D002** (shipping renderer normalization), **PORT-D003** (Culture Void), and **PORT-D004** (Contest Void) remain unresolved. This documentation reconciliation does not approve any of them.
 6. The normative-content snapshot fails on an accidental deletion or edit inside protected Portfolio prose. Updating its hashes without reviewing the requirement and affected prototype is a policy violation even if tests pass.
+7. Every canonical owner must distinguish the 75-record live inventory from the original protected 68; a count update may not be phrased as replacing the protected baseline.
+8. Generic source-market or source-contest `Resolved` language may remain factual context, but it may not stand in for Portfolio's user-facing Won/Lost entry controls.
+9. An additive state is complete only when its canonical ID is documented, its in-context card and detail are updated together, and the required registry, baseline, tests, and visual evidence are reconciled. Documentation alone cannot create or prove the behavior.

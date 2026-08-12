@@ -483,8 +483,15 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
   assert.match(docs.portfolio, /portfolioDomain=master\|sports\|mentions\|crypto\|culture\|contests\|streaks/);
   assert.match(docs.portfolio, /Master is architecture\/reference, not a seventh registry domain, scenario family, shipping fixture, or provenance value/i);
-  assert.match(docs.portfolio, /exactly 68 scenarios across six domains/i);
-  assert.match(docs.portfolio, /Master never appears in Browse all scenarios, the 68-scenario count, the family coverage matrix, or shipping\/local-audit provenance claims/i);
+  assert.match(docs.portfolio, /exactly \*\*75 live scenarios\*\* across six domains/i);
+  assert.match(docs.portfolio, /immutable original 68 protected records plus seven additive records/i);
+  assert.match(docs.portfolio, /Master never appears in Browse all scenarios, the 75-scenario live count, the family coverage matrix, or shipping\/local-audit provenance claims/i);
+  for (const id of ["nfl-combo-pregame", "general-binary-no-won", "general-binary-no-lost", "culture-binary-lost", "culture-awards-lost", "contest-lost-one", "contest-won-multi"]) {
+    assert.match(docs.portfolio, new RegExp(`\\b${id}\\b`), `${id} must remain documented as an additive state`);
+  }
+  assert.match(docs.portfolio, /Culture Void is \*\*Decision required\*\*/i);
+  assert.match(docs.portfolio, /Contest Void is \*\*Decision required\*\*/i);
+  assert.match(docs.portfolio, /Entry-level Void is therefore N\/A for Streaks/i);
   assert.match(docs.portfolio, /Master does not replace, flatten, or automatically update those implementations/i);
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
@@ -553,5 +560,6 @@ test("Portfolio handoff documents shipping Culture fixtures with general-market 
   assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
   assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+fixtures[^\n]+Culture/i);
   assert.match(docs.componentIndex, /shipping `public\/portfolio\/index\.html`/i);
-  assert.match(docs.portfolio, /binary Open and Resolved[\s\S]{0,160}multi-outcome Open and Resolved/i);
+  assert.match(docs.portfolio, /standalone Yes\/No[\s\S]{0,180}Active, Won, and Lost/i);
+  assert.match(docs.portfolio, /Binary and independently resolving multi-outcome entries each expose Active, Won, and Lost/i);
 });

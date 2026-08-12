@@ -41,7 +41,8 @@ const protectedDocumentationContent = (source, selection) => {
 };
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
-const PROTECTED_DOCUMENTATION_DIGEST = "389942947029b5a3595fe9e4185b97c0b2e57361e41000a186011db96366d703";
+const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
+const PROTECTED_DOCUMENTATION_DIGEST = "2af6b46c1945e3a1e0ddb6e1cbfff8acfbfbf4f6eda8b3ea41f2198d0aa5c8ca";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -78,6 +79,13 @@ const normalizedSemanticContract = (scenario) => ({
 const scenarioBaselineRecord = (scenario) => ({
   mapping: [scenario.domain, scenario.archetype, scenario.fixture, scenario.provenance],
   semanticContract: normalizedSemanticContract(scenario),
+});
+
+const protectedReviewSemantics = (scenario) => ({
+  label: scenario.label,
+  groupLabel: scenario.groupLabel,
+  choiceLabel: scenario.choiceLabel,
+  result: scenario.result ?? null,
 });
 
 const assertBaselineGovernance = ({ baseline, protection, conservation }) => {
@@ -279,6 +287,28 @@ test("Portfolio registry matches the locked conservation baseline exactly", asyn
 
   const actual = Object.fromEntries(PORTFOLIO_SCENARIOS.map((scenario) => [scenario.id, scenarioBaselineRecord(scenario)]));
   assert.deepEqual(actual, baseline.scenarios, "the runtime registry must match the governed baseline");
+
+  const protectedIds = new Set(Object.keys(protection.protectedScenarios));
+  const protectedReview = Object.fromEntries(PORTFOLIO_SCENARIOS.filter(({ id }) => protectedIds.has(id)).map((scenario) => [scenario.id, protectedReviewSemantics(scenario)]));
+  const originalProtectedReview = structuredClone(protectedReview);
+  Object.assign(originalProtectedReview, {
+    "culture-binary-resolved": { label: "Culture / general · Binary · Resolved", groupLabel: "Binary", choiceLabel: "Resolved", result: null },
+    "culture-awards-resolved": { label: "Culture / general · Multi-outcome · Resolved", groupLabel: "Multi-outcome", choiceLabel: "Resolved", result: null },
+    "contest-resolved-one": { label: "Contest · Resolved · 1 entry", groupLabel: "1 entry", choiceLabel: "Resolved", result: null },
+    "contest-resolved-multi": { label: "Contest · Resolved · Multiple entries", groupLabel: "Multiple entries", choiceLabel: "Resolved", result: null },
+  });
+  const protectedReviewDigest = createHash("sha256").update(canonicalJson(originalProtectedReview)).digest("hex");
+  assert.equal(protectedReviewDigest, PROTECTED_REVIEW_SEMANTICS_DIGEST, "an original protected Portfolio result or reviewer label changed outside the explicitly requested four-record normalization");
+  assert.deepEqual(
+    Object.fromEntries(["culture-binary-resolved", "culture-awards-resolved", "contest-resolved-one", "contest-resolved-multi"].map((id) => [id, protectedReview[id]])),
+    {
+      "culture-binary-resolved": { label: "Culture / general · Binary · Won", groupLabel: "Binary", choiceLabel: "Won", result: "won" },
+      "culture-awards-resolved": { label: "Culture / general · Multi-outcome · Won", groupLabel: "Multi-outcome", choiceLabel: "Won", result: "won" },
+      "contest-resolved-one": { label: "Contest · Won · 1 entry", groupLabel: "1 entry", choiceLabel: "Won", result: "won" },
+      "contest-resolved-multi": { label: "Contest · Out of money · Multiple entries", groupLabel: "Multiple entries", choiceLabel: "Out of money", result: "lost" },
+    },
+    "the explicitly requested Resolved-to-result normalization must remain visible and exact",
+  );
 });
 
 test("Portfolio baseline governance fails closed for unapproved destructive changes", async () => {
@@ -364,7 +394,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 68, "the Master reference must not change the conserved scenario inventory");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 75, "the live registry must retain the protected 68 and all seven documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -380,6 +410,68 @@ test("Portfolio registry includes every required domain and Streaks state", asyn
   assert.match(registry, /Invalid zero-pick range/);
   assert.match(registry, /Unlabelled local audit/);
   assert.deepEqual(PORTFOLIO_REGISTRY_ERRORS, [], "the executable registry validator must pass");
+});
+
+test("Portfolio result completeness is shape-aware and fails closed", async () => {
+  const {
+    PORTFOLIO_RESULT_COMPLETENESS_MATRIX,
+    PORTFOLIO_RESULT_SHAPE_REQUIREMENTS,
+    PORTFOLIO_SCENARIOS,
+    validatePortfolioResultCompleteness,
+  } = await registryModule;
+
+  assert.deepEqual(
+    PORTFOLIO_RESULT_SHAPE_REQUIREMENTS.map(({ domain, axes, requiredResults }) =>
+      `${domain}:${Object.entries(axes).map(([axis, value]) => `${axis}=${value}`).join(",")}:${requiredResults.join(",")}`),
+    [
+      "sports:family=single:won,lost,voided",
+      "sports:family=combo:won,lost,voided",
+      "mentions:family=multiple:won,lost,voided",
+      "crypto:composition=single-window:won,lost,voided",
+      "crypto:composition=multi-window:won,lost,voided",
+      "culture:family=general-binary:won,lost",
+      "culture:family=binary:won,lost",
+      "culture:family=multi-outcome:won,lost",
+      "contests:entryCount=one:won,lost",
+      "contests:entryCount=multiple:won,lost",
+      "streaks:family=resolved:won,lost",
+    ],
+    "an applicability row must not disappear silently",
+  );
+  assert.deepEqual(
+    PORTFOLIO_RESULT_COMPLETENESS_MATRIX.map(({ domain, results }) => [domain, results.won.status, results.lost.status, results.voided.status]),
+    [
+      ["sports", "covered", "covered", "covered"],
+      ["mentions", "covered", "covered", "covered"],
+      ["crypto", "covered", "covered", "covered"],
+      ["culture", "covered", "covered", "decision-required"],
+      ["contests", "covered", "covered", "decision-required"],
+      ["streaks", "covered", "covered", "not-applicable"],
+    ],
+  );
+  assert.deepEqual(validatePortfolioResultCompleteness(), []);
+
+  for (const [scenarioId, expectedError] of [
+    ["general-binary-no-won", /culture · Standalone Yes \/ No · won/],
+    ["general-binary-no-lost", /culture · Standalone Yes \/ No · lost/],
+    ["culture-binary-lost", /culture · Binary · lost/],
+    ["culture-awards-lost", /culture · Multi-outcome · lost/],
+    ["contest-lost-one", /contests · 1 entry · lost/],
+    ["contest-won-multi", /contests · Multiple entries · won/],
+  ]) {
+    const withoutRequiredCell = PORTFOLIO_SCENARIOS.filter(({ id }) => id !== scenarioId);
+    assert.match(validatePortfolioResultCompleteness(withoutRequiredCell).join("\n"), expectedError, `${scenarioId} must remain a required result cell`);
+  }
+
+  const genericResolved = structuredClone(PORTFOLIO_SCENARIOS);
+  const genericCulture = genericResolved.find(({ id }) => id === "culture-binary-resolved");
+  delete genericCulture.result;
+  genericCulture.choiceLabel = "Resolved";
+  assert.match(validatePortfolioResultCompleteness(genericResolved).join("\n"), /Generic resolved lifecycle needs explicit result metadata: culture-binary-resolved/);
+
+  const wrongFinancialMeaning = structuredClone(PORTFOLIO_SCENARIOS);
+  wrongFinancialMeaning.find(({ id }) => id === "culture-binary-lost").expectations.financialMeaning = "won";
+  assert.match(validatePortfolioResultCompleteness(wrongFinancialMeaning).join("\n"), /Rendered financial result drift: culture-binary-lost · lost · won/);
 });
 
 test("every shipping scenario has paired in-context card and detail hooks", async () => {
@@ -514,11 +606,14 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /68 registered scenarios/);
+  assert.match(review, /75 live scenarios/);
+  assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);
   assert.match(review, /Reviewer taxonomy:[\s\S]+Sports uses \*\*Operations\*\*[\s\S]+Standalone Yes\/No/);
-  assert.match(review, /resolved multiple-entry Contest card[\s\S]+Resolved[\s\S]+Settled/);
+  assert.match(review, /Terminal-status cue:[\s\S]+Contest cards now expose Won or Lost[\s\S]+Resolved[\s\S]+Settled/);
+  assert.match(review, /PORT-D003 — Culture Void[\s\S]+Decision required/);
+  assert.match(review, /PORT-D004 — Contest Void[\s\S]+Decision required/);
   assert.match(review, /Share changes between primary and neutral emphasis/);
   assert.match(review, /Streak weather-history rows intentionally have no category artwork/);
   assert.match(review, /Dismissal behavior is not part of this open queue/);
