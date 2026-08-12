@@ -3683,6 +3683,9 @@ export default function Home() {
     setMarketSection(market.category === "Crypto" ? "crypto" : market.category === "Mention" ? "mentions" : "more");
     setSportsDetailGameId(null);
     setDetailMarketId(id);
+    if (market.category === "More") {
+      setCultureSelectionArtwork(market.contracts.length > 1 ? "with-images" : "without-images");
+    }
     setTradeSelections(prefill ? [{ marketId: id, contractId: prefill.contractId, side: prefill.side }] : []);
     setMobileTradeOpen(false);
     setDetailTab("rules");

@@ -4185,6 +4185,7 @@ test("Culture selections can compare supplied thumbnails with the text-only base
   const rows = sliceBetween(page, "const CULTURE_SELECTION_ARTWORK", "function MarketInfoPanel");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+  const openDetail = sliceBetween(page, "const openDetailMarket", "const openSportsDetail");
 
   assert.match(page, /type CultureSelectionArtwork = "with-images" \| "without-images";/);
   assert.match(page, /useState<CultureSelectionArtwork>\("with-images"\)/);
@@ -4194,6 +4195,7 @@ test("Culture selections can compare supplied thumbnails with the text-only base
   assert.match(rows, /"award-1": "\/assets\/markets\/film-poster-north-star\.jpg"/);
   assert.match(rows, /<img className="contractArtwork" src=\{artwork\} alt="" loading="lazy" \/>/, "selection art stays decorative so the contract label remains the accessible name");
   assert.match(detail, /showCultureArtwork=\{isCultureMarket && cultureSelectionArtwork === "with-images"\}/);
+  assert.match(openDetail, /market\.category === "More"[\s\S]*?setCultureSelectionArtwork\(market\.contracts\.length > 1 \? "with-images" : "without-images"\)/, "single-outcome Culture details should default to text-only while multi-outcome details keep artwork");
   assert.match(controls, /<span>Selection artwork<\/span>[\s\S]*?With images[\s\S]*?Without images/);
   assert.match(css, /\.contractArtwork \{ width: 48px; height: 64px;[\s\S]*?object-fit: cover;/);
   assert.match(css, /\.genericMarketDetail \.contractArtwork \{ width: 44px; height: 56px;/);
