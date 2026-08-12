@@ -1,15 +1,15 @@
 # Verification ledger
 
-Last updated: 2026-08-11
+Last updated: 2026-08-12
 
 ## Automated evidence
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
 | Production artifact | `pnpm run build` | Pass | Vinext production build completed on the audited working tree; the existing large-chunk advisory remains non-blocking. |
-| Rendered contracts and handoff docs | `node --test tests/*.test.mjs` | Pass | 243 passed; 0 failed. |
-| Typography contract | `node scripts/check-typography.mjs` | Pass | All 107 active source files use the established type scale. |
-| Lint | `eslint . --ignore-pattern dist --ignore-pattern .next` | Pass with audited legacy warnings | 0 errors; 148 warnings, down from 154. This remediation removed the Phase 3/4 state-sync warnings, the invalid number-input ARIA property, and the obsolete test binding. The remaining inventory is explicit: 108 direct-image advisories, 23 dormant/unused prototype bindings, 8 non-Phase-3/4 hook advisories, 8 imperative legacy-expression advisories, and 1 stale disable comment. |
+| Rendered contracts and handoff docs | Complete seven-file repository regression command | Pass | 273 passed; 0 failed. Portfolio coverage includes the protected 68-state mapping + semantic baseline, independent shipping and local-audit observation, contest switcher enforcement, exact 25-source inventory, and protected Normative-content snapshot. |
+| Typography contract | `node scripts/check-typography.mjs` | Pass | All 118 active source files use the established even-numbered type scale, including the Search, Entries, Slips, Portfolio, and Your Updates documentation surfaces added in this working tree. |
+| Lint | `node scripts/check-typography.mjs && eslint . --ignore-pattern dist --ignore-pattern .next` | Pass with warnings | Typography passes across 118 active source files; ESLint reports 0 errors and 156 warnings across the current working tree. The command exits successfully. The 148-warning count in the dated 2026-08-11 handoff remains a historical snapshot, not the result for this later tree. |
 
 ## Remediation visual evidence
 
@@ -27,6 +27,34 @@ Last updated: 2026-08-11
 | `?phase=5` · Home · logged in | 1800 × 1000px | Runtime geometry + cumulative-scope audit | Pass · 1760px shell, 100px outer gutters, and 1560px content cap hold without horizontal overflow; only Phase 5-eligible modules render |
 | `?phase=5` · Home · logged in | 1280 × 900px | Navigation + cumulative-scope audit | Pass · Home is active; Contest, Crypto, Mention, Culture, Portfolio, and Leaderboard destinations remain available; future NFL, NBA, NHL, community, winner, and resume modules remain absent |
 | `?phase=5` · Home · logged out | 390 × 844px | Mobile navigation + inventory audit | Pass · wordmark returns Home; Portfolio, referral, and personal resume content are omitted; auth actions remain available; featured-market rail aligns to the 16px page gutter with no horizontal page overflow |
+| `?phase=0&section=portfolio&portfolioDomain=contests&portfolioContests=contest-resolved-multi&portfolioViewport=desktop` | 1200px product stage | Codex in-app browser runtime review | Pass · resolved two-entry card and sidepanel pair; two entry buttons render and selecting Entry 2 replaces Entry 1's roster |
+| `?phase=0&section=portfolio&portfolioDomain=sports&portfolioSports=nfl-forfeit&portfolioViewport=desktop` | 1200px product stage | Codex in-app browser runtime review | Pass · card visibly identifies Final · Forfeit and the settled $43.50 Won result |
+| `?phase=0&section=portfolio&portfolioDomain=sports&portfolioSports=nfl-combo-recalc&portfolioSportsPicks=9&portfolioViewport=desktop` | 1200px product stage | Codex in-app browser runtime review | Pass · the parameterized nine-pick card and sidepanel both retain Recalculated after one pick is voided |
+| `?phase=0&section=portfolio&portfolioDomain=streaks&portfolioStreaks=streak-completed&portfolioViewport=mobile` | 390px product stage | Codex in-app browser runtime review | Pass · completed 25/25 card and mobile bottom sheet retain progress, settled timing, history, and $25,000 Won |
+| `?phase=0&section=portfolio&portfolioDomain=crypto&portfolioCrypto=crypto-multi-window-settling&portfolioViewport=desktop` | 1200px product stage | Codex in-app browser runtime review | Pass · local-audit card and sidepanel agree on three Pending windows, $10 Amount, and $32 Potential payout |
+| `?phase=0&section=portfolio&portfolioDomain=crypto&portfolioCrypto=crypto-single-window-voided&portfolioViewport=mobile` | 390px product stage | Codex in-app browser runtime review | Pass · local-audit card and bottom sheet distinguish $10 Amount from $10 Refunded without a duplicate Returned metric |
+
+### Portfolio six-domain × three-viewport evidence
+
+On 2026-08-12 the final implementation was reloaded in the Codex in-app browser once for every cell below. Each live route exposed the selected domain tab, its representative card, and its matching sidepanel or bottom sheet; all 18 checks reported zero page-level horizontal overflow. The saved screenshots are route anchors, while DOM inspection and the focused detail captures below verify the paired surface when it extends below the captured viewport.
+
+| Domain and representative scenario | Desktop · 1200px product stage | Responsive · 768px product stage | Mobile · 390px product stage | Result |
+| --- | --- | --- | --- | --- |
+| Sports · `nfl-combo-recalc` · 9 picks | [capture](visual/portfolio-sports-desktop.png) | [capture](visual/portfolio-sports-responsive.png) | [capture](visual/portfolio-sports-mobile.png) | Pass · card/detail retain Recalculated, 8/8 surviving picks, 41.5x, $10, and $414.87 Won |
+| Mentions · `mentions-live` · 9 picks | [capture](visual/portfolio-mentions-desktop.png) | [capture](visual/portfolio-mentions-responsive.png) | [capture](visual/portfolio-mentions-mobile.png) | Pass · card/detail retain Live phrase evidence, 9 submitted picks, $10, and potential payout |
+| Crypto · `crypto-multi-window-settling` | [capture](visual/portfolio-crypto-desktop.png) | [capture](visual/portfolio-crypto-responsive.png) | [capture](visual/portfolio-crypto-mobile.png) | Pass · active card/detail pair is visibly labelled **Local lifecycle audit · non-shipping** and retains three pending windows |
+| Culture · `culture-awards-resolved` | [capture](visual/portfolio-culture-desktop.png) | [capture](visual/portfolio-culture-responsive.png) | [capture](visual/portfolio-culture-mobile.png) | Pass · card/detail retain three official outcomes, $10, and $72.98 Won |
+| Contests · `contest-resolved-multi` | [capture](visual/portfolio-contests-desktop.png) | [capture](visual/portfolio-contests-responsive.png) | [capture](visual/portfolio-contests-mobile.png) | Pass · card/detail retain two entries, $10 amount, −$10 net result, and the in-detail entry switcher |
+| Streaks · `streak-completed` | [capture](visual/portfolio-streaks-desktop.png) | [capture](visual/portfolio-streaks-responsive.png) | [capture](visual/portfolio-streaks-mobile.png) | Pass · card/detail retain Completed 25/25, settled history, and $25,000 Won |
+
+Focused edge checks supplement the matrix:
+
+| Surface | Artifact | Result |
+| --- | --- | --- |
+| Shipping Mentions sidepanel at 768px | [capture](visual/shipping-mentions-responsive.png) | Pass · 480px sidepanel fits the responsive viewport with no document or panel horizontal overflow |
+| Shipping Culture sidepanel at 768px | [capture](visual/shipping-culture-responsive.png) | Pass · outcome and verification copy fit with no document or panel horizontal overflow |
+| Shipping mobile Details opened from the compact-card keyboard control | [capture](visual/portfolio-shipping-mobile-keyboard-dialog.png) | Pass · Enter and Space open the named modal dialog; focus enters Close; Tab remains inside; Escape closes and restores the exact trigger |
+| Mobile documentation specimen after shared sheet remediation | [capture](visual/portfolio-mentions-mobile-detail.png) | Pass · handle, active 44 × 44px Close, complete CTA, hidden neighbouring-entry navigation, and safe-area-aware footer remain visible |
 
 These remediation captures supplement the full route matrix in [Visual regression matrix](../visual-regression-matrix.md); they do not silently mark uncaptured phase routes complete.
 

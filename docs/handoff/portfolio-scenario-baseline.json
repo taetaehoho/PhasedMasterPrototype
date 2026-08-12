@@ -1,0 +1,2992 @@
+{
+  "schemaVersion": 3,
+  "lockedOn": "2026-08-12",
+  "changePolicy": "Additions require an additionDocumentation record and a complete semantic contract. Retirement, remapping, provenance changes, or semantic changes require a matching approved product-owner record in portfolio-state-change-approvals.json and portfolio-state-conservation.md. Do not edit the protected snapshot.",
+  "additionDocumentation": {},
+  "scenarios": {
+    "nfl-single-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-pre",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Moneyline",
+          "lifecycle": "pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-single-live": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "chiefs-winner-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Moneyline",
+          "lifecycle": "live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-single-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "chiefs-winner-resolved",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Moneyline",
+          "lifecycle": "won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-single-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "ravens-winner-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Moneyline",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-spread-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sf-spread-pre",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "nfl · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-spread-live": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "kc-spread-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "nfl · live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-single-push": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "chiefs-spread-push",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "nfl · push"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-push"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nhl-single": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "nhl-spread-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "nhl · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nhl-single"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sf-total-under",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "nfl · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-live": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "kc-total-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "nfl · live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "min-total-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "nfl · won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nba-single": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "nba-total-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "nba · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nba-single"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "first-half-total-pre",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "first-half total · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-pregame": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-atd-pre",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "anytime td · pregame"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-pregame"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-live-atd": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "kelce-atd-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "anytime td · live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-live-atd"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-live-passing": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "mahomes-passing-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "passing yards · live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-live-passing"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-live-under": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "cook-rush-under",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "rushing yards · under"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-live-under"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "kelce-rec-under",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "receptions · lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-single-void": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "kelce-receptions-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "receptions · void"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-single-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-live": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-kc-buf",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "live",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-buf-kc-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "won",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-cross-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "lost",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-recalc": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-recalc",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "one pick voided",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "recalculated"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-recalc"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-combo-refund": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sgp-kelce-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "combo",
+          "lifecycle": "fully voided",
+          "pickCount": {
+            "min": 2,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-multi-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-combo-refund"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-delayed": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-delayed",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "delayed"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-delayed"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-suspended": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-suspended",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "game suspended"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-suspended"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-rescheduled": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-rescheduled",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "rescheduled"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-rescheduled"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-postponed": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-postponed",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "postponed"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-postponed"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-settlement": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-settlement-pending",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "settlement pending"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-settlement"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-correction": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-stat-correction",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "stat corrected"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "recalculated"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-correction"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-no-contest": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-no-contest",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "no contest"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-no-contest"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-forfeit": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-forfeit",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "forfeit"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-forfeit"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-canceled": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-ml-canceled",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "operations",
+          "lifecycle": "canceled"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-canceled"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-single-active": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "nvidia-ai-mention-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "composition": "single",
+          "lifecycle": "active",
+          "pickCount": {
+            "min": 1,
+            "max": 1
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-single-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-scheduled": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "scheduled",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-scheduled"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-live": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-live",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "live",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-closed": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-closed",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "pending-resolution",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-closed"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-won": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "won",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "settled-win"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-lost": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "lost",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "settled-loss"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-partial-void": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-partial-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "partial-void",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "recalculated"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-partial-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "mentions-void": {
+      "mapping": [
+        "mentions",
+        "market-entry",
+        "ulta-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multiple",
+          "composition": "multiple",
+          "lifecycle": "voided",
+          "pickCount": {
+            "min": 1,
+            "max": 9
+          }
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "phrase-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "mentions-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "crypto-single-window-active": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "btc",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "single-window",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "market-active"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-single-window-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": "active",
+        "rendererComposition": "single-window"
+      }
+    },
+    "crypto-single-window-settling": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "crypto-single-window-settling",
+        "local-audit"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "single-window",
+          "lifecycle": "settling"
+        },
+        "parityGroups": [
+          "pending-resolution"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-single-window-settling"
+        ],
+        "reviewKind": "local-crypto",
+        "rendererLifecycle": "settling",
+        "rendererComposition": "single-window"
+      }
+    },
+    "crypto-single-window-won": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "single-window",
+          "lifecycle": "won"
+        },
+        "parityGroups": [
+          "market-won"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-single-window-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": "won",
+        "rendererComposition": "single-window"
+      }
+    },
+    "crypto-single-window-lost": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "single-window",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "market-lost"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-single-window-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": "lost",
+        "rendererComposition": "single-window"
+      }
+    },
+    "crypto-single-window-voided": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "crypto-single-window-voided",
+        "local-audit"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "single-window",
+          "lifecycle": "voided"
+        },
+        "parityGroups": [
+          "market-voided"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-single-window-voided"
+        ],
+        "reviewKind": "local-crypto",
+        "rendererLifecycle": "voided",
+        "rendererComposition": "single-window"
+      }
+    },
+    "crypto-multi-window-active": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "multi-parlay",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "multi-window",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "market-active"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-multi-window-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": "active",
+        "rendererComposition": "multi-window"
+      }
+    },
+    "crypto-multi-window-settling": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "crypto-multi-window-settling",
+        "local-audit"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "multi-window",
+          "lifecycle": "settling"
+        },
+        "parityGroups": [
+          "pending-resolution"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-multi-window-settling"
+        ],
+        "reviewKind": "local-crypto",
+        "rendererLifecycle": "settling",
+        "rendererComposition": "multi-window"
+      }
+    },
+    "crypto-multi-window-won": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "multi-parlay-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "multi-window",
+          "lifecycle": "won"
+        },
+        "parityGroups": [
+          "market-won"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-multi-window-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": "won",
+        "rendererComposition": "multi-window"
+      }
+    },
+    "crypto-multi-window-lost": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "crypto-multi-window-lost",
+        "local-audit"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "multi-window",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "market-lost"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-multi-window-lost"
+        ],
+        "reviewKind": "local-crypto",
+        "rendererLifecycle": "lost",
+        "rendererComposition": "multi-window"
+      }
+    },
+    "crypto-multi-window-voided": {
+      "mapping": [
+        "crypto",
+        "market-entry",
+        "crypto-multi-window-voided",
+        "local-audit"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "crypto",
+          "composition": "multi-window",
+          "lifecycle": "voided"
+        },
+        "parityGroups": [
+          "market-voided"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "identity",
+            "metrics",
+            "status",
+            "window-groups"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "crypto-multi-window-voided"
+        ],
+        "reviewKind": "local-crypto",
+        "rendererLifecycle": "voided",
+        "rendererComposition": "multi-window"
+      }
+    },
+    "general-binary-no-active": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "ai-launch-no-single",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "general-binary",
+          "composition": "binary",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "general-binary-no-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-binary-active": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-bieber-active",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "binary",
+          "composition": "binary",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-binary-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-binary-resolved": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-bieber-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "binary",
+          "composition": "binary",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-win"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-binary-resolved"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-awards-active": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-awards-active",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multi-outcome",
+          "composition": "multi-outcome",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "market-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-awards-active"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-awards-resolved": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-awards-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multi-outcome",
+          "composition": "multi-outcome",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-win"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-awards-resolved"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-scheduled-one": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nfl-sched-1",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "scheduled",
+          "entryCount": "one"
+        },
+        "parityGroups": [
+          "contest-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-entry-switcher",
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-scheduled-one"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-live-one": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-live-1",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "live",
+          "entryCount": "one"
+        },
+        "parityGroups": [
+          "contest-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-entry-switcher",
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-live-one"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-resolved-one": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-res-1",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "resolved",
+          "entryCount": "one"
+        },
+        "parityGroups": [
+          "contest-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-entry-switcher",
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-resolved-one"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-scheduled-multi": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nfl-sched-2",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "scheduled",
+          "entryCount": "multiple"
+        },
+        "parityGroups": [
+          "contest-entry",
+          "contest-multiple-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-entry-switcher",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-scheduled-multi"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-live-multi": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-live-3",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "live",
+          "entryCount": "multiple"
+        },
+        "parityGroups": [
+          "contest-entry",
+          "contest-multiple-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-entry-switcher",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-live-multi"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "contest-resolved-multi": {
+      "mapping": [
+        "contests",
+        "contest-entry",
+        "roster-nba-res-2",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "contest",
+          "lifecycle": "resolved",
+          "entryCount": "multiple"
+        },
+        "parityGroups": [
+          "contest-entry",
+          "contest-multiple-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "contest-entry-switcher",
+            "contest-roster",
+            "identity",
+            "metrics",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "phrase-evidence",
+            "streak-history",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "contest-resolved-multi"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-ready": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "active",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "active-entry",
+          "streak-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-ready"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-voided": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak-voided",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "active",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "active-entry",
+          "streak-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-voided"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-pending": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak-pending",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "active",
+          "lifecycle": "active"
+        },
+        "parityGroups": [
+          "active-entry",
+          "streak-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-pending"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-completed": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak-done",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "resolved",
+          "lifecycle": "won"
+        },
+        "parityGroups": [
+          "streak-entry",
+          "streak-won"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-completed"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-expired": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak-expired",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "resolved",
+          "lifecycle": "expired"
+        },
+        "parityGroups": [
+          "streak-entry",
+          "streak-expired"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-expired"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "streak-ended": {
+      "mapping": [
+        "streaks",
+        "streak-entry",
+        "streak-ended",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "resolved",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "streak-entry",
+          "streak-lost"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "status",
+            "streak-history",
+            "streak-progress"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "phrase-evidence",
+            "window-groups"
+          ],
+          "financialMeaning": "not-applicable"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "streak-ended"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    }
+  }
+}

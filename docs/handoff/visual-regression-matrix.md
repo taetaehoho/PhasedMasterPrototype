@@ -70,8 +70,8 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Portfolio scenarios
 
-- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, and Contests selected in turn; each capture shows five tabs, one selected tab, one visible `portfolio-scenarios-panel`, grouped pressed-button scenario controls, and the correct card/detail pair. Sports captures include the visible Single/Combo/Operations row plus Moneyline, Spread/Puck line, Full-game total, Game props, and Player props; no scenario dropdown appears.
-- Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
+- Consolidated `#portfolio-scenarios` workspace with Sports, Mentions, Crypto, Culture, Contests, and Streaks selected in turn; each capture shows six tabs, one selected tab, one visible `portfolio-scenarios-panel`, grouped pressed-button scenario controls, and the correct card/detail pair. Sports captures include the visible Single/Combo/Operations row plus Moneyline, Spread/Puck line, Full-game total, Game props, and Player props; no scenario dropdown appears. Streaks captures cover representative active and resolved states, with automated smoke coverage for all six.
+- Pointer and Arrow/Home/End tab focus, copied `portfolioDomain=sports|mentions|crypto|culture|contests|streaks` restoration, horizontal tab scrolling at 390px, and preservation of the shared viewport plus every family's selected scenario after switching away and back.
 - Sports single and combo: active, settlement pending, won, lost, partially voided, and refunded. Capture **Picks in entry** at the 2- and 9-pick Combo endpoints, confirm Single and Operations remain fixed at one without the control, and verify card/detail pick identity and count match.
 - Mentions: Scheduled, Live, Closed, and Resolved. Capture **Picks in entry** at the 1- and 9-pick endpoints in at least one nonterminal and one terminal lifecycle, with singular/plural copy and matching card/detail fixtures.
 - Crypto single-window and multi-window: Active, Settling, Won, Lost, and Voided. Supported shipping Active/terminal captures must include the live and settled graphs; labelled local lifecycle fallbacks remain separate baselines.
@@ -89,6 +89,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
 - All-Markets and Home in-context captures contain a representative Sports, Mentions, Crypto, and Culture mix, while a league-specific lobby remains scoped to its launched league.
 
+### Search
+
+- Capture Phase 12 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
+- Capture the Phase 12 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
+- Capture Phase 13 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens.
+- Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
+
 ### Scoreboards and live surfaces
 
 - NFL, NHL, and NBA pregame/live/final plus league-specific operational states.
@@ -105,6 +112,16 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture a desktop Mention detail with My entries above a message feed long enough to overflow. The chat panel remains finite, the feed scrolls internally, and the composer is visible at the panel bottom without scrolling the whole event page. Closed/Multiple and Resolved/Multiple each show two distinct entry cards even after a Scheduled entry was previously submitted.
 - Capture Mention inventory at exact 0, 1, 2, and 3-card stops. The two-card standalone collection fills two equal columns with no empty third track; the three-card state returns to three columns. In the combined Markets layout, zero expands the crypto chart, one/two fill the adjacent rail, and only the third card moves to More mention markets.
 - Capture Phase 11 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
+
+### Your updates — Phase 15
+
+- Capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at 1440px, 768px, and 390px. The contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list, including an active Streaks action, an adverse live delta, and an ordinary settled loss.
+- Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.
+- The default Mixed priority capture shows exactly one visually dominant primary story followed by at most two supporting stories. Verify order by eligible priority—action due before live risk/material delta, then result, achievement, and reminder—and verify no fourth candidate or generic discovery backfill appears.
+- Capture object-level dedupe and supersession evidence: multiple owned entries aggregate into one contest story, advancement plus the next open pick combines into one continuation story, and a resolved state replaces obsolete live or reminder copy.
+- Capture one projected live scenario and one realized result/achievement side by side. `Projected`, `estimated`, `potential`, or `current` remains visible on unresolved money; only the settled card uses `won`, `earned`, `paid`, `profit`, or realized PnL.
+- Capture the logged-out state at all three widths. It contains a sign-in recovery action and no contest, position, streak, PnL, or visit history. Capture the signed-in No meaningful change feed separately; the section shell is absent and the next Home module moves up without a blank rail.
+- At 768px and 390px, verify primary/supporting hierarchy survives reflow, card copy and evidence do not clip, every destination remains independently tappable, keyboard order matches visual order, touch targets are at least 44px, and horizontal overflow remains contained.
 
 ## Diff policy
 

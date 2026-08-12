@@ -12,6 +12,57 @@ import { ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED } from "./crypto/full/data/chat.j
 import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeCryptoSlip } from "./crypto/full/data/slipMath.js";
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
+import {
+  PORTFOLIO_CONTEST_SCENARIOS as REGISTERED_PORTFOLIO_CONTESTS,
+  PORTFOLIO_COVERAGE_FAMILIES as REGISTERED_PORTFOLIO_COVERAGE,
+  PORTFOLIO_CRYPTO_SCENARIOS as REGISTERED_PORTFOLIO_CRYPTO,
+  PORTFOLIO_CULTURE_SCENARIOS as REGISTERED_PORTFOLIO_CULTURE,
+  PORTFOLIO_MENTION_SCENARIOS as REGISTERED_PORTFOLIO_MENTIONS,
+  PORTFOLIO_SCENARIOS as REGISTERED_PORTFOLIO_SCENARIOS,
+  PORTFOLIO_SPORTS_SCENARIOS as REGISTERED_PORTFOLIO_SPORTS,
+  PORTFOLIO_STREAK_SCENARIOS as REGISTERED_PORTFOLIO_STREAKS,
+} from "./portfolio/registry";
+import type { PortfolioDomain, PortfolioReviewScenario } from "./portfolio/model";
+import { buildLocalCryptoAuditPresentation } from "./portfolio/local-audit";
+import {
+  ENTRY_COMPARISON_GROUPS,
+  ENTRY_EVIDENCE_OPTIONS,
+  ENTRY_SCENARIO_BY_ID,
+  ENTRY_SCENARIOS,
+  canonicalizeEntrySearchParams,
+  entryEvidenceOptions,
+  entryScenarioQuery,
+  findEntryScenarios,
+} from "./entries/registry";
+import type { EntryComparisonGroup, EntryDomain, EntryScenarioDefinition, SurfaceExpectation } from "./entries/model";
+import {
+  SLIP_COMPLETENESS,
+  SLIP_COVERAGE_ROWS,
+  isSlipImplementationFixture,
+  SLIP_SCENARIO_BY_ID,
+  SLIP_SCENARIOS,
+  findSlipScenarios,
+  firstSupportedSlipDomain,
+} from "./slips/registry";
+import type { SlipCoverageRow, SlipDomain, SlipScenarioDefinition, SlipScenarioSearchResult, SlipSurface } from "./slips/model";
+import {
+  findSearchResults,
+  groupSearchResults,
+  indexedSearchEntities,
+  normalizeSearchText,
+  summarizeSearchCoverage,
+  validateSearchRegistry,
+} from "./search/registry";
+import type { SearchAlias, SearchCategory, SearchEntityCandidate, SearchEntityKind, SearchLifecycle, SearchResult } from "./search/model";
+import {
+  YOUR_UPDATE_SCENARIOS,
+  YOUR_UPDATE_SCENARIO_BY_ID,
+  YOUR_UPDATES_FEED_BY_ID,
+  YOUR_UPDATES_FEED_OPTIONS,
+  selectYourUpdates,
+  validateYourUpdatesRegistry,
+} from "./updates/registry";
+import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
@@ -197,7 +248,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 12, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
   { id: 13, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
   { id: 14, name: "Popular players", summary: "Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.", status: "WIP" },
-  { id: 15, name: "Pick Back Up (Personalized home section)", summary: "Home adds personalized active entries, positions, visits, and return nudges.", status: "WIP" },
+  { id: 15, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
   { id: 16, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
 ];
 
@@ -424,17 +475,17 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     guardrails: ["Stale or settled line rate", "Suspended line impression rate", "Duplicate line rate across surfaces"],
   },
   15: {
-    objective: "Measure whether personalized Pick Back Up cards help people resume valid activity.",
+    objective: "Measure whether prioritized Your updates stories help people understand and act on meaningful changes since their last visit.",
     events: [
-      { name: "pickup_module_impression", trigger: "The personalized module is visible." },
-      { name: "pickup_card_impression", trigger: "A contest, position, or matchup card is visible." },
-      { name: "pickup_card_opened", trigger: "A prior activity destination is reopened." },
-      { name: "pickup_action_resumed", trigger: "A selection, contest, or position action resumes." },
-      { name: "pickup_submission_completed", trigger: "A resumed flow is completed." },
+      { name: "updates_module_impression", trigger: "The personalized module is visible with at least one eligible story." },
+      { name: "update_story_impression", trigger: "A ranked update story becomes visible." },
+      { name: "update_story_opened", trigger: "A story destination is opened." },
+      { name: "update_action_started", trigger: "A required or suggested action begins from a story." },
+      { name: "update_action_completed", trigger: "The resumed action is completed." },
     ],
-    properties: ["pickup_type", "activity_age_bucket", "lifecycle_state", "source_activity", "destination_available", "personalization_rank", "auth_state", "viewport"],
-    successMetrics: ["Card open rate by pickup type", "Resume rate", "Resume → completion conversion", "Median time to resume", "7-day repeat participation"],
-    guardrails: ["Stale or settled card rate", "Unavailable destination rate", "Duplicate submission rate", "Personalization opt-out rate"],
+    properties: ["update_variant", "ranking_family", "priority", "story_rank", "activity_age_bucket", "lifecycle_state", "source_domain", "destination_available", "is_projected", "auth_state", "viewport"],
+    successMetrics: ["Story open rate by priority", "Action-start rate", "Action completion rate", "Median time to understand or act", "7-day repeat participation"],
+    guardrails: ["Stale-story rate", "Duplicate-object rate", "Unavailable destination rate", "Projected-as-realized language rate", "Personalization opt-out rate"],
   },
 };
 
@@ -854,37 +905,27 @@ function nextTradeSelections(current: TradeSelection[], next: TradeSelection) {
   return [...current, next];
 }
 
-type SearchResult = {
-  id: string;
-  kind: "League" | "Player" | "Profile" | "Market" | "Contest" | "Topic";
-  title: string;
-  meta: string;
-  keywords: string;
-  destination?: string;
-  player?: { name: string; team: string };
-  profile?: {
-    name: string;
-    handle: string;
-    avatar: string;
-    joined: string;
-  };
-};
-
 type TeamSearchResultContext = "scheduled" | "recommended";
 
 function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, teamAbbr?: string): SearchResult {
   const recommended = context === "recommended";
   return {
     id: recommended ? `search-alternative-${game.id}` : `search-team-${teamAbbr?.toLowerCase() ?? "matchup"}-${game.id}`,
-    kind: "Market",
+    kind: "Event",
+    category: "Sports",
     title: `${game.away.city} at ${game.home.city}`,
     meta: recommended
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
-    keywords: recommended
-      ? "recommended alternative game"
-      : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`,
-    destination: `sports-${game.id}`,
+    aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
+    introducedInPhase: 12,
+    lifecycle: "open",
+    actionable: true,
+    destination: { type: "sports-game", gameId: game.id },
+    source: "GAMES",
+    sourceId: game.id,
+    coverageStatus: "indexed",
+    score: 0,
   };
 }
 
@@ -893,9 +934,17 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
   return {
     id: `search-player-${target.team.toLowerCase()}-${target.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     kind: "Player",
+    category: "Sports",
     title: target.name,
     meta: `${team.abbr} ${team.name} • ${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • ${availableOptionCount} available ${availableOptionCount === 1 ? "option" : "options"}`,
-    keywords: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`,
+    aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
+    introducedInPhase: 13,
+    actionable: status !== "Out" && availableOptionCount > 0,
+    destination: { type: "player", name: target.name, teamKey: target.team },
+    source: "TEAM_AVAILABILITY",
+    sourceId: `${target.team}:${target.name}`,
+    coverageStatus: "indexed",
+    score: 0,
     player: target,
   };
 }
@@ -975,68 +1024,40 @@ type MixedMarket = {
   remainingSelections?: number;
 };
 
-const GLOBAL_SEARCH_RESULTS: SearchResult[] = [
-  { id: "search-buf-kc", kind: "Market", title: "Buffalo at Kansas City", meta: "NFL • Sunday, 7:20pm CT", keywords: "bills chiefs buffalo kansas city nfl matchup game event", destination: "sports-kc-buf" },
-  { id: "search-sf-phi", kind: "Market", title: "San Francisco at Philadelphia", meta: "NFL • Sunday, 3:25pm CT", keywords: "49ers eagles san francisco philadelphia nfl matchup game event", destination: "sports-sf-phi" },
-  { id: "search-okc-bos", kind: "Market", title: "Oklahoma City at Boston", meta: "NBA • Sunday, 7:30pm CT", keywords: "thunder celtics oklahoma city boston nba matchup game event", destination: "sports-okc-bos" },
-  { id: "search-edm-col", kind: "Market", title: "Edmonton at Colorado", meta: "NHL • Saturday, 8pm CT", keywords: "oilers avalanche edmonton colorado nhl hockey matchup game event", destination: "sports-edm-col" },
-  { id: "search-rushing-yards", kind: "Market", title: "Rushing yards", meta: "Buffalo at Kansas City • Player props", keywords: "rushing yards rush josh allen james cook 49.5 64.5 nfl stat stats discrete value player prop", destination: "sports-kc-buf" },
-  { id: "search-passing-yards", kind: "Market", title: "Passing yards", meta: "Buffalo at Kansas City • Player props", keywords: "passing yards pass patrick mahomes josh allen 275.5 nfl stat stats discrete value player prop", destination: "sports-kc-buf" },
-  { id: "search-btc", kind: "Market", title: "What price will Bitcoin hit in June?", meta: "Crypto • Five price targets", keywords: "bitcoin btc crypto price june", destination: "crypto-btc-targets" },
-  { id: "search-btc-price", kind: "Market", title: "BTC price", meta: "What price will Bitcoin hit in June? • Crypto", keywords: "bitcoin btc price 60000 65000 70000 75000 80000 stat stats discrete value target", destination: "crypto-btc-targets" },
-  { id: "search-ai-mentions", kind: "Market", title: "Nebius earnings-call mentions", meta: "Nebius Q2 2026 • Aug 12 • 8am", keywords: "nebius cash gigawatt meta nvidia mentioned mentions earnings call stat stats discrete value", destination: "mention-earnings-words" },
-  { id: "search-bieber-baby", kind: "Market", title: "Will Justin Bieber’s next child be a boy?", meta: "Culture • Resolves on confirmed birth", keywords: "culture justin hailey bieber baby child boy birth yes no", destination: "more-bieber-baby" },
-  { id: "search-awards-winners", kind: "Market", title: "Which films will win an award?", meta: "Culture • Film • Eight outcomes", keywords: "culture film films movie movies award awards winners north star afterlight", destination: "more-awards-winners" },
-  { id: "search-bob", kind: "Profile", title: "Bob Combos", meta: "@bobcombos • NFL and NBA", keywords: "bob bobby profile user bobcombos sports nfl nba", profile: { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026" } },
-  { id: "search-fourth", kind: "Profile", title: "Fourth and Long", meta: "@fourthandlong", keywords: "profile user fourthandlong football nfl", profile: { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026" } },
-  { id: "search-linewatcher", kind: "Profile", title: "Line Watcher", meta: "@linewatcher • Sports and crypto", keywords: "profile user linewatcher sports crypto", profile: { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026" } },
-  { id: "search-combopapi", kind: "Profile", title: "Combo Papi", meta: "@combopapi • NBA specialist", keywords: "profile user combo papi basketball nba", profile: { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026" } },
-  { id: "search-phoguy", kind: "Profile", title: "pho_guy", meta: "@pho_guy", keywords: "profile user pho guy phoguy", profile: { name: "pho_guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026" } },
-  { id: "search-streaks", kind: "Contest", title: "Streaks", meta: "Make a pick. Keep it going.", keywords: "contest streaks picks" },
-  { id: "search-daily-btc", kind: "Contest", title: "Daily BTC", meta: "Bitcoin price contest", keywords: "contest daily bitcoin btc" },
-  { id: "search-survivor", kind: "Contest", title: "Survivor", meta: "Pick one team each week", keywords: "contest survivor football nfl" },
-  { id: "search-roster", kind: "Contest", title: "Roster", meta: "Build a lineup and compete", keywords: "contest roster fantasy players" },
-  { id: "search-nfl", kind: "League", title: "NFL", meta: "Football in Markets", keywords: "league topic football nfl sports markets", destination: "topic-nfl" },
-  { id: "search-nba", kind: "League", title: "NBA", meta: "Basketball in Markets", keywords: "league topic basketball nba sports markets", destination: "topic-nba" },
-  { id: "search-nhl", kind: "League", title: "NHL", meta: "Hockey in Markets", keywords: "league topic hockey nhl sports markets", destination: "topic-nhl" },
-  { id: "search-crypto", kind: "Topic", title: "Crypto", meta: "Bitcoin, Ethereum, and Solana", keywords: "topic bitcoin ethereum solana crypto", destination: "topic-crypto" },
-];
-
-const SEARCH_KIND_ORDER: SearchResult["kind"][] = ["Player", "League", "Market", "Contest", "Profile", "Topic"];
-const SEARCH_KIND_LABEL: Record<SearchResult["kind"], string> = {
+const SEARCH_KIND_LABEL: Record<SearchEntityKind, string> = {
   Player: "Players",
+  Team: "Teams",
   League: "Leagues",
+  Event: "Games and events",
   Market: "Markets",
   Contest: "Contests",
   Profile: "Profiles",
   Topic: "Topics",
-};
-
-const SEARCH_CONTEST_ASSET: Partial<Record<SearchResult["id"], string>> = {
-  "search-streaks": "/assets/home/streaks-trophy.svg",
-  "search-daily-btc": "/portfolio/assets/figma/topic-btcguess.png",
-  "search-survivor": "/assets/contests/badge-survivor-holo.png",
-  "search-roster": "/assets/home/featured-contests/badge-roster-nba.png",
+  Concept: "Search all markets",
 };
 
 function searchResultIcon(result: SearchResult) {
+  if (result.icon) return result.icon;
   if (result.profile) return result.profile.avatar;
-  const contestAsset = SEARCH_CONTEST_ASSET[result.id];
-  if (contestAsset) return contestAsset;
-  const searchableCopy = `${result.title} ${result.meta} ${result.keywords}`;
+  const searchableCopy = `${result.title} ${result.meta} ${result.aliases.map((alias) => alias.value).join(" ")}`;
   if (/\b(nfl|football|bills|chiefs|eagles|49ers|rushing|passing)\b/i.test(searchableCopy)) return "/assets/icons/Football.svg";
   if (/\b(nba|basketball|celtics|thunder|roster)\b/i.test(searchableCopy)) return "/assets/icons/Basketball.svg";
   if (/\b(nhl|hockey|oilers|avalanche)\b/i.test(searchableCopy)) return "/assets/icons/Hockey.svg";
   if (/\b(crypto|bitcoin|ethereum|solana|btc)\b/i.test(searchableCopy)) return "/assets/icons/BitcoinGlyph.svg";
   if (result.kind === "Contest") throw new Error(`Contest result ${result.id} is missing its canonical badge asset`);
-  if (result.kind === "Market") return "/assets/icons/ChartBar.svg";
+  if (result.kind === "Market" || result.kind === "Event" || result.kind === "Concept") return "/assets/icons/ChartBar.svg";
   if (result.kind === "Topic") return "/assets/icons/ChartBar.svg";
   return "/assets/icons/MagnifyingGlass.svg";
 }
 
-function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean }) {
+const searchLifecycleLabel = (lifecycle?: SearchLifecycle) => lifecycle ? `${lifecycle.slice(0, 1).toUpperCase()}${lifecycle.slice(1)}` : null;
+
+function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false, optionId }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean; optionId?: string }) {
   const classes = ["globalSearchOption", result.kind === "Profile" ? "globalSearchProfileOption" : "", selected ? "globalSearchOption--active" : "", className].filter(Boolean).join(" ");
   const resultIcon = searchResultIcon(result);
+  const lifecycleLabel = searchLifecycleLabel(result.lifecycle);
+  const aliasCopy = result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
+  const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : result.kind;
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
   // nested inside the row button.
@@ -1044,22 +1065,23 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
     const handle = result.profile.handle;
     return (
       <div
+        id={optionId}
         className={classes}
         role="option"
         aria-selected={selected}
-        tabIndex={0}
+        tabIndex={-1}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => onSelect(result)}
         onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(result); } }}
       >
         <img className="searchResultAvatar" src={result.profile.avatar} alt="" />
-        <span className="globalSearchOption__copy"><strong>{result.title}</strong><small>{result.meta}</small></span>
+        <span className="globalSearchOption__copy"><strong>{result.title}</strong><small>{result.meta}</small>{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
         <FollowButton handle={handle} following={following.includes(handle)} onToggle={onToggleFollow} size="sm" />
       </div>
     );
   }
   return (
-    <button className={classes} role="option" aria-selected={selected} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(result)}>
+    <button id={optionId} className={classes} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(result)}>
       {result.profile && resultIcon ? (
         <img className="searchResultAvatar" src={resultIcon} alt="" />
       ) : resultIcon ? (
@@ -1067,16 +1089,17 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
       ) : (
         <span className="searchResultGlyph"><TopicIcon topic={result.title} /></span>
       )}
-      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}</span>
+      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
+      <span className={`globalSearchOption__kind${lifecycleLabel && result.lifecycle !== "open" ? ` globalSearchOption__kind--${result.lifecycle}` : ""}`}>{trailingStatus}</span>
     </button>
   );
 }
 
-function AggregateSearchOption({ definition, onSelect }: { definition: AggregateSearchDefinition; onSelect: (definition: AggregateSearchDefinition) => void }) {
+function AggregateSearchOption({ definition, onSelect, selected = false, optionId }: { definition: AggregateSearchDefinition; onSelect: (definition: AggregateSearchDefinition) => void; selected?: boolean; optionId?: string }) {
   const optionCount = aggregateSearchOptionCount(definition);
   const matchupCount = GAMES.filter((game) => aggregateSelectionsForGame(game, definition).length > 0).length;
   return (
-    <button className="globalSearchOption globalSearchAggregateOption" role="option" aria-selected="false" onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
+    <button id={optionId} className={`globalSearchOption globalSearchAggregateOption${selected ? " globalSearchOption--active" : ""}`} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
       <span className="searchResultGlyph" style={{ WebkitMaskImage: "url(/assets/icons/ChartBar.svg)", maskImage: "url(/assets/icons/ChartBar.svg)" }} aria-hidden="true" />
       <span className="globalSearchOption__copy"><strong>{definition.label}</strong><small>{optionCount} available options across {matchupCount} {matchupCount === 1 ? "matchup" : "matchups"}</small></span>
       <span className="globalSearchOption__kind">View all</span>
@@ -1084,13 +1107,20 @@ function AggregateSearchOption({ definition, onSelect }: { definition: Aggregate
   );
 }
 
-function GlobalSearchField({ inputRef, value, typeaheadSuffix, typeaheadLabel, open, onOpen, onChange, onClose, onSubmit }: { inputRef?: RefObject<HTMLInputElement | null>; value: string; typeaheadSuffix?: string; typeaheadLabel?: string; open: boolean; onOpen: () => void; onChange: (value: string) => void; onClose: () => void; onSubmit: () => void }) {
+function GlobalSearchField({ inputRef, value, typeaheadSuffix, typeaheadLabel, open, onOpen, onChange, onClose, onSubmit, onNavigate, activeDescendant, listboxId = "global-search-results" }: { inputRef?: RefObject<HTMLInputElement | null>; value: string; typeaheadSuffix?: string; typeaheadLabel?: string; open: boolean; onOpen: () => void; onChange: (value: string) => void; onClose: () => void; onSubmit: () => void; onNavigate?: (direction: 1 | -1 | "first" | "last") => void; activeDescendant?: string; listboxId?: string }) {
   return (
     <div className="globalSearchField">
       <img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" />
       <span className="globalSearchInputWrap">
         {typeaheadSuffix && <span className="globalSearchTypeahead" aria-hidden="true"><span>{value}</span>{typeaheadSuffix}</span>}
-        <input ref={inputRef} type="search" value={value} placeholder="Search Longshot" aria-label="Search leagues, matchups, stats, markets, contests, profiles, and topics" onFocus={onOpen} onChange={(event) => { onChange(event.target.value); onOpen(); }} onKeyDown={(event) => {
+        <input ref={inputRef} type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listboxId : undefined} aria-activedescendant={open ? activeDescendant : undefined} value={value} placeholder="Search Longshot" aria-label="Search leagues, teams, players, games, markets, contests, profiles, and topics" onFocus={onOpen} onChange={(event) => { onChange(event.target.value); onOpen(); }} onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            onNavigate?.(event.key === "ArrowDown" ? 1 : -1);
+            return;
+          }
+          if (event.key === "Home" && onNavigate) { event.preventDefault(); onNavigate("first"); return; }
+          if (event.key === "End" && onNavigate) { event.preventDefault(); onNavigate("last"); return; }
           if ((event.key === "Tab" || event.key === "ArrowRight") && typeaheadSuffix && typeaheadLabel) {
             if (event.key === "ArrowRight" && event.currentTarget.selectionStart !== value.length) return;
             event.preventDefault();
@@ -1113,19 +1143,35 @@ function GlobalSearchNotice({ title, body }: { title: string; body: string }) {
   return <div className="globalSearchNotice" role="status"><strong>{title}</strong><span>{body}</span></div>;
 }
 
-const QUICK_SEARCH_RESULTS = ["search-nfl", "search-crypto", "search-streaks", "search-buf-kc", "search-fourth"]
-  .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
-  .filter((result): result is SearchResult => Boolean(result));
-const RECENT_SEARCH_STORAGE_KEY = "longshot:recent-searches";
+const QUICK_SEARCH_RESULT_IDS = ["search-league-nfl", "search-topic-crypto", "search-contest-nba-roster-open", "search-event-kc-buf", "search-profile-fourthandlong"];
+const RECENT_SEARCH_STORAGE_KEY = "longshot:recent-searches:v2";
+const LEGACY_RECENT_SEARCH_STORAGE_KEY = "longshot:recent-searches";
+const LEGACY_SEARCH_ID_MAP: Record<string, string> = {
+  "search-nfl": "search-league-nfl",
+  "search-nba": "search-league-nba",
+  "search-nhl": "search-league-nhl",
+  "search-crypto": "search-topic-crypto",
+  "search-buf-kc": "search-event-kc-buf",
+  "search-sf-phi": "search-event-sf-phi",
+  "search-okc-bos": "search-event-okc-bos",
+  "search-edm-col": "search-event-edm-col",
+  "search-btc": "search-market-crypto-btc-targets",
+  "search-btc-price": "search-market-crypto-btc-targets",
+  "search-ai-mentions": "search-market-mention-earnings-words",
+  "search-bieber-baby": "search-market-more-bieber-baby",
+  "search-awards-winners": "search-market-more-awards-winners",
+  "search-fourth": "search-profile-fourthandlong",
+};
 const MAX_RECENT_SEARCHES = 4;
 
 function readRecentSearchIds() {
   if (typeof window === "undefined") return [];
   try {
-    const storedIds = JSON.parse(window.localStorage.getItem(RECENT_SEARCH_STORAGE_KEY) ?? "[]");
+    const storedIds = JSON.parse(window.localStorage.getItem(RECENT_SEARCH_STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_RECENT_SEARCH_STORAGE_KEY) ?? "[]");
     if (!Array.isArray(storedIds)) return [];
     return storedIds
-      .filter((id): id is string => typeof id === "string" && GLOBAL_SEARCH_RESULTS.some((result) => result.id === id))
+      .filter((id): id is string => typeof id === "string")
+      .map((id) => LEGACY_SEARCH_ID_MAP[id] ?? id)
       .slice(0, MAX_RECENT_SEARCHES);
   } catch {
     return [];
@@ -3159,6 +3205,8 @@ export default function Home() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeSearchOptionIndex, setActiveSearchOptionIndex] = useState(-1);
+  const [contestSearchTarget, setContestSearchTarget] = useState<{ id: string; state: ContestLobbyState } | null>(null);
   const [aggregateSearchId, setAggregateSearchId] = useState<string | null>(null);
   const [playerSearchTarget, setPlayerSearchTarget] = useState<{ name: string; team: string } | null>(null);
   // Keep the first client render identical to SSR. Browser storage is applied
@@ -3206,6 +3254,7 @@ export default function Home() {
   const linkedXAccount = xLinkState === "linked" ? LINKED_X_ACCOUNT : null;
   const availableMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   const [featuredContestSet, setFeaturedContestSet] = useState<FeaturedContestSet>("crypto-culture");
+  const [yourUpdatesFeed, setYourUpdatesFeed] = useState<YourUpdatesFeedId>("mixed");
   const [demoPhase, setDemoPhase] = useState(FINAL_DEMO_PHASE);
   // Mentions and Culture are inventory-backed destinations, not permanent shell
   // labels. Keep every entry point on the same gate so zero open markets removes
@@ -3224,6 +3273,10 @@ export default function Home() {
   useEffect(() => {
     setRecentSearchIds(readRecentSearchIds());
   }, []);
+
+  useEffect(() => {
+    setActiveSearchOptionIndex(-1);
+  }, [searchOpen, searchQuery]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -3332,56 +3385,65 @@ export default function Home() {
   const payout = Math.round(stake * slipMultiplier * 100) / 100;
   const displayedSlipMultiplier = slipDemoState === "price-changed" ? Math.max(1, Math.round(slipMultiplier * 0.94 * 100) / 100) : slipMultiplier;
   const displayedPayout = Math.round(stake * displayedSlipMultiplier * 100) / 100;
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const normalizedSearchQuery = normalizeSearchText(searchQuery);
   const advancedSearchEnabled = demoPhase >= 13;
-  const profileSearchEnabled = demoPhase >= 13;
   const aggregateSearchPredictions = advancedSearchEnabled ? aggregateSearchPredictionsFor(searchQuery) : [];
   const typeaheadSearch = aggregateSearchPredictions[0];
   const typeaheadSuffix = typeaheadSearch && searchQuery === searchQuery.trim() && typeaheadSearch.label.toLowerCase().startsWith(normalizedSearchQuery)
     ? typeaheadSearch.label.slice(searchQuery.length)
     : "";
   const activeAggregateSearch = AGGREGATE_SEARCH_DEFINITIONS.find((definition) => definition.id === aggregateSearchId);
-  const resultAvailableInPhase = (item: SearchResult) => item.kind !== "Profile" || profileSearchEnabled;
-  const staticSearchResults = GLOBAL_SEARCH_RESULTS
-    .filter(resultAvailableInPhase)
-    .filter((item) => `${item.title} ${item.meta} ${item.keywords}`.toLowerCase().includes(normalizedSearchQuery));
-  const matchedPlayers: Array<{ player: string; team: string; detail?: string; status?: AvailabilityStatus; game?: Game }> = [];
-  if (advancedSearchEnabled && normalizedSearchQuery.length >= 2) {
-    Object.entries(TEAM_AVAILABILITY).forEach(([team, availability]) => {
-      const players = new Set([...availability.lineup.map(([, player]) => player), ...availability.injuries.map(([player]) => player)]);
-      players.forEach((player) => {
-        if (!player.toLowerCase().includes(normalizedSearchQuery)) return;
-        const injury = availability.injuries.find(([name]) => name === player);
-        matchedPlayers.push({ player, team, detail: injury?.[1], status: injury?.[2], game: GAMES.find((item) => item.home.abbr === team || item.away.abbr === team) });
-      });
-    });
-  }
-  const playerEventResults: SearchResult[] = matchedPlayers.map(({ player, team }) => playerSearchResultFor({ name: player, team }));
-  const matchedTeam = advancedSearchEnabled && normalizedSearchQuery.length >= 2 ? Object.values(TEAM).find((team) => [team.abbr, team.city, team.name, `${team.city} ${team.name}`].some((alias) => alias.toLowerCase() === normalizedSearchQuery || (alias.length > 3 && alias.toLowerCase().includes(normalizedSearchQuery)))) : undefined;
-  const matchedTeamGames = matchedTeam ? GAMES.filter((game) => game.home.abbr === matchedTeam.abbr || game.away.abbr === matchedTeam.abbr) : [];
-  const teamEventResults: SearchResult[] = matchedTeamGames.map((game) => teamSearchResultForGame(game, "scheduled", matchedTeam?.abbr));
-  const directSearchResults = [...playerEventResults, ...teamEventResults, ...staticSearchResults].filter((result, index, results) => results.findIndex((candidate) => candidate.destination === result.destination && candidate.title === result.title) === index);
-  const searchedEntityHasNoGame = (matchedTeam && matchedTeamGames.length === 0) || matchedPlayers.some((player) => !player.game);
-  const alternateGame = searchedEntityHasNoGame ? GAMES[0] : undefined;
+  const phaseSearchEntities = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, demoPhase).map((candidate): SearchResult => ({ ...candidate, score: 0 }));
+  const rankedSearchResults = normalizedSearchQuery ? findSearchResults(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase) : [];
+  // Concepts render in the richer Search-all-markets group above the ordinary
+  // entity groups. Keeping them out of the second pass prevents duplicate rows.
+  const directSearchResults = rankedSearchResults.filter((result) => result.kind !== "Concept");
+  const matchedPlayerResult = directSearchResults.find((result) => result.kind === "Player" && result.player);
+  const matchedPlayerData = matchedPlayerResult?.player ? playerSearchData(matchedPlayerResult.player, GAMES) : undefined;
+  const matchedTeamResult = directSearchResults.find((result) => result.kind === "Team" && result.destination?.type === "team");
+  const matchedTeamDestination = matchedTeamResult?.destination?.type === "team" ? matchedTeamResult.destination : undefined;
+  const matchedTeamGames = matchedTeamDestination
+    ? GAMES.filter((game) => game.home.key === matchedTeamDestination.teamKey || game.away.key === matchedTeamDestination.teamKey)
+    : [];
+  const searchedEntityHasNoGame = Boolean(matchedTeamResult && matchedTeamGames.length === 0) || Boolean(matchedPlayerData && !matchedPlayerData.nextGame);
+  const recoveryLeague = matchedTeamDestination?.league ?? matchedPlayerData?.nextGame?.league;
+  const alternateGame = searchedEntityHasNoGame ? GAMES.find((game) => !recoveryLeague || game.league === recoveryLeague) ?? GAMES[0] : undefined;
   const recoveryResults: SearchResult[] = alternateGame ? [teamSearchResultForGame(alternateGame, "recommended")] : [];
-  const searchResults = [...directSearchResults, ...recoveryResults].slice(0, 12);
-  const unavailablePlayer = matchedPlayers.find((player) => player.status === "Out");
-  const searchNotice = unavailablePlayer
-    ? { title: `${unavailablePlayer.player} is out`, body: unavailablePlayer.game ? `${unavailablePlayer.detail} You can still explore ${unavailablePlayer.game.away.city} at ${unavailablePlayer.game.home.city}.` : `${unavailablePlayer.detail} Here’s another upcoming game you can explore instead.` }
-    : matchedTeam && matchedTeamGames.length === 0
-      ? { title: `No ${matchedTeam.name} games are currently listed`, body: "Here’s another upcoming game you can explore instead." }
+  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults]);
+  const searchResults = searchResultGroups.flatMap((group) => group.results);
+  const searchNotice = matchedPlayerData?.status === "Out" && matchedPlayerResult
+    ? { title: `${matchedPlayerResult.title} is out`, body: matchedPlayerData.nextGame ? `${matchedPlayerData.availabilityDetail} You can still explore ${matchedPlayerData.nextGame.away.city} at ${matchedPlayerData.nextGame.home.city}.` : `${matchedPlayerData.availabilityDetail} Here’s another upcoming game you can explore instead.` }
+    : matchedTeamResult && matchedTeamGames.length === 0
+      ? { title: `No ${matchedTeamResult.title} games are currently listed`, body: "Here’s another upcoming game you can explore instead." }
       : null;
-  const searchResultGroups = SEARCH_KIND_ORDER
-    .map((kind) => ({ kind, results: searchResults.filter((result) => result.kind === kind) }))
-    .filter((group) => group.results.length > 0);
   const suggestedSearchResults = (normalizedSearchQuery
     ? (searchResults.length > 0 ? [] : QUICK_SEARCH_RESULTS.slice(0, 3))
     : QUICK_SEARCH_RESULTS.filter((result) => !recentSearchIds.includes(result.id)))
-    .filter(resultAvailableInPhase);
+    .filter((result) => result.introducedInPhase <= demoPhase);
   const recentSearchResults = recentSearchIds
-    .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
-    .filter((result): result is SearchResult => Boolean(result))
-    .filter(resultAvailableInPhase);
+    .map((id) => phaseSearchEntities.find((result) => result.id === id))
+    .filter((result): result is SearchResult => Boolean(result));
+  const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
+  const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
+    ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
+    ...(normalizedSearchQuery ? searchResultGroups.flatMap((group) => group.results.map((result) => ({ key: `result:${result.id}`, result }))) : []),
+    ...(!normalizedSearchQuery ? recentSearchResults.map((result) => ({ key: `recent:${result.id}`, result })) : []),
+    ...(showSearchSuggestions ? suggestedSearchResults.map((result) => ({ key: `suggested:${result.id}`, result })) : []),
+  ];
+  const activeSearchRow = activeSearchOptionIndex >= 0 ? searchKeyboardRows[activeSearchOptionIndex] : undefined;
+  const searchOptionId = (key: string) => `global-search-option-${key.replace(/[^a-z0-9-]+/gi, "-")}`;
+  const activeSearchDescendant = activeSearchRow ? searchOptionId(activeSearchRow.key) : undefined;
+  const searchRowIndex = (key: string) => searchKeyboardRows.findIndex((row) => row.key === key);
+  const navigateSearchOptions = (direction: 1 | -1 | "first" | "last") => {
+    setSearchOpen(true);
+    if (searchKeyboardRows.length === 0) return;
+    setActiveSearchOptionIndex((current) => {
+      if (direction === "first") return 0;
+      if (direction === "last") return searchKeyboardRows.length - 1;
+      if (current < 0) return direction === 1 ? 0 : searchKeyboardRows.length - 1;
+      return (current + direction + searchKeyboardRows.length) % searchKeyboardRows.length;
+    });
+  };
   const isLoggedOut = sportsDemoAuthState === "logged-out";
   // Once the game is live there is nothing to add, but a logged-out visitor
   // still gets the sign-up rail and a placed entry still gets its panel. Only
@@ -3674,8 +3736,9 @@ export default function Home() {
   const openDetailMarket = (id: string, prefill?: { contractId: string; side: TradeSide }) => {
     const market = DETAIL_MARKETS.find((item) => item.id === id);
     if (!market) return;
-    if (market.category === "Mention" && !mentionMarketsAvailable) return;
-    if (market.category === "More" && !cultureMarketsAvailable) return;
+    // Search may open useful historical detail even when a category has no
+    // currently actionable inventory. Phase launch remains the route gate.
+    if (!marketAvailable(market, demoPhase)) return;
     setActivePage("Markets");
     setAggregateSearchId(null);
     setPlayerSearchTarget(null);
@@ -3911,7 +3974,7 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const chooseSearchResult = (result: SearchResult) => {
+  const rememberSearchResult = (result: SearchResult) => {
     setRecentSearchIds((currentIds) => {
       const nextIds = [result.id, ...currentIds.filter((id) => id !== result.id)].slice(0, MAX_RECENT_SEARCHES);
       try {
@@ -3921,11 +3984,17 @@ export default function Home() {
       }
       return nextIds;
     });
+  };
+
+  const chooseSearchResult = (result: SearchResult) => {
+    rememberSearchResult(result);
     setSearchOpen(false);
     setSearchQuery("");
     setAggregateSearchId(null);
     setPlayerSearchTarget(null);
-    if (result.kind === "Player" && result.player) {
+    const destination = result.destination;
+    if (!destination) return;
+    if (destination.type === "player" && result.player) {
       setActivePage("Markets");
       setMarketSection("sports");
       setPortfolioProfile(undefined);
@@ -3935,7 +4004,7 @@ export default function Home() {
       setDrawerOpen(false);
       setPlayerSearchTarget(result.player);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (result.kind === "Profile" && result.profile) {
+    } else if (destination.type === "profile" && result.profile) {
       clearEntry();
       setPortfolioProfile(result.profile);
       setActivePage("Portfolio");
@@ -3944,23 +4013,36 @@ export default function Home() {
       setTradeSelections([]);
       setDrawerOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (result.kind === "Contest") {
+    } else if (destination.type === "contest") {
+      setContestSearchTarget({ id: destination.contestId, state: destination.state });
       navigatePrimary("Contests");
-    } else if (result.destination?.startsWith("sports-")) {
-      const game = GAMES.find((item) => item.id === result.destination?.slice("sports-".length));
+    } else if (destination.type === "sports-game") {
+      const game = GAMES.find((item) => item.id === destination.gameId);
       if (game) openSportsDetail(game);
-    } else if (result.destination && DETAIL_MARKETS.some((market) => market.id === result.destination)) {
-      openDetailMarket(result.destination);
-    } else if (result.destination === "topic-nfl" || result.destination === "topic-nba" || result.destination === "topic-nhl") {
-      const league = result.destination.replace("topic-", "").toUpperCase() as LeagueId;
+    } else if (destination.type === "detail-market") {
+      openDetailMarket(destination.marketId);
+    } else if (destination.type === "league") {
+      const league = destination.league as LeagueId;
       selectMarketSection("sports");
       setSelectedLeagues([league]);
-    } else if (result.destination === "topic-crypto") {
-      selectMarketSection("crypto");
+    } else if (destination.type === "market-section") {
+      selectMarketSection(destination.section);
+    } else if (destination.type === "team") {
+      const game = gamesByStart(GAMES.filter((item) => item.home.key === destination.teamKey || item.away.key === destination.teamKey))[0];
+      if (game) openSportsDetail(game);
+      else {
+        selectMarketSection("sports");
+        if (destination.league) setSelectedLeagues([destination.league as LeagueId]);
+      }
+    } else if (destination.type === "concept") {
+      const definition = AGGREGATE_SEARCH_DEFINITIONS.find((item) => item.id === destination.definitionId);
+      if (definition) openAggregateSearch(definition);
     }
   };
 
   const openAggregateSearch = (definition: AggregateSearchDefinition) => {
+    const concept = GLOBAL_SEARCH_RESULTS.find((result) => result.id === `search-concept-${definition.id}`);
+    if (concept) rememberSearchResult(concept);
     setActivePage("Markets");
     setMarketSection("sports");
     setPlayerSearchTarget(null);
@@ -3975,6 +4057,14 @@ export default function Home() {
   };
 
   const submitSearch = () => {
+    if (activeSearchRow?.definition) {
+      openAggregateSearch(activeSearchRow.definition);
+      return;
+    }
+    if (activeSearchRow?.result) {
+      chooseSearchResult(activeSearchRow.result);
+      return;
+    }
     const aggregate = exactAggregateSearchFor(searchQuery) ?? aggregateSearchPredictions[0];
     if (aggregate) {
       openAggregateSearch(aggregate);
@@ -4081,6 +4171,7 @@ export default function Home() {
     const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
+    if (nextPhase >= 15) setYourUpdatesFeed("mixed");
     setSearchOpen(false);
     setSearchQuery("");
     setAggregateSearchId(null);
@@ -4254,13 +4345,13 @@ export default function Home() {
             }}
           >
             <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
-            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => setSearchOpen(true)} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); }} onSubmit={submitSearch} />
+            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => setSearchOpen(true)} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
             {searchOpen && (
-              <div className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
+              <div id="global-search-results" className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
                 {normalizedSearchQuery && aggregateSearchPredictions.length > 0 && (
                   <section className="globalSearchGroup globalSearchAggregateGroup" aria-labelledby="search-all-markets">
                     <p className="globalSearchMenu__label" id="search-all-markets">Search all markets</p>
-                    {aggregateSearchPredictions.map((definition) => <AggregateSearchOption key={definition.id} definition={definition} onSelect={openAggregateSearch} />)}
+                    {aggregateSearchPredictions.map((definition) => { const key = `aggregate:${definition.id}`; const index = searchRowIndex(key); return <AggregateSearchOption key={definition.id} definition={definition} onSelect={openAggregateSearch} optionId={searchOptionId(key)} selected={activeSearchOptionIndex === index} />; })}
                   </section>
                 )}
                 {normalizedSearchQuery && searchNotice && (
@@ -4273,20 +4364,20 @@ export default function Home() {
                   <>
                     <p className="globalSearchMenu__label">Recent searches</p>
                     {recentSearchResults.map((result) => (
-                      <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} />
+                      <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`recent:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`recent:${result.id}`)} />
                     ))}
                   </>
                 )}
                 {normalizedSearchQuery && searchResultGroups.map((group) => (
                   <section className="globalSearchGroup" key={group.kind} aria-labelledby={`search-${group.kind.toLowerCase()}`}>
                     <p className="globalSearchMenu__label" id={`search-${group.kind.toLowerCase()}`}>{SEARCH_KIND_LABEL[group.kind]}</p>
-                    {group.results.map((result) => <SearchOption key={result.id} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} />)}
+                    {group.results.map((result) => <SearchOption key={result.id} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`result:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`result:${result.id}`)} />)}
                   </section>
                 ))}
-                {(!normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0)) && (
+                {showSearchSuggestions && (
                   <>
                     <p className={recentSearchResults.length > 0 && !normalizedSearchQuery ? "globalSearchMenu__label globalSearchMenu__label--spaced" : "globalSearchMenu__label"}>Suggested searches</p>
-                    {suggestedSearchResults.map((result) => <SearchOption key={`suggested-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} />)}
+                    {suggestedSearchResults.map((result) => <SearchOption key={`suggested-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`suggested:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`suggested:${result.id}`)} />)}
                   </>
                 )}
               </div>
@@ -4362,12 +4453,13 @@ export default function Home() {
             onSelect={addSelection}
             onCopySelections={copySelectionsToSlip}
             selected={slip}
+            yourUpdatesFeed={yourUpdatesFeed}
             demoPhase={demoPhase}
             mentionMarketsAvailable={mentionMarketsAvailable}
             cultureMarketsAvailable={cultureMarketsAvailable}
           />
         ) : activePage === "Contests" ? (
-          <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} />
+          <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
           portfolioProfile ? (
             <div className="portfolioViewer">
@@ -4636,7 +4728,7 @@ export default function Home() {
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} />}
 
-      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
+      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
       {detailMarket && detailTradeLegs.length > 0 && displayedMarketAcceptsTrades && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
@@ -4907,7 +4999,7 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
   const team = TEAM[target.team];
   const profile = PLAYER_PROFILES[target.name];
   const injury = TEAM_AVAILABILITY[target.team]?.injuries.find(([name]) => name === target.name);
-  const nextGame = gamesByStart(games.filter((game) => game.home.abbr === target.team || game.away.abbr === target.team))[0];
+  const nextGame = gamesByStart(games.filter((game) => game.home.key === target.team || game.away.key === target.team))[0];
   const playerProps = nextGame?.props.filter((selection) => playerMetric(selection).player === target.name) ?? [];
   const availableOptionCount = playerProps.reduce((count, selection) => count + propMilestones(selection).filter((option) => !option.suspended).length, 0);
   return {
@@ -6009,81 +6101,102 @@ function MatchupOddsSparkline({ game }: { game: Game }) {
   );
 }
 
-type PickBackUpContestState = "live" | "settled";
-type PickBackUpPositionState = "live" | "won" | "lost" | "closed";
+const YOUR_UPDATE_VARIANT_LABELS: Record<YourUpdateScenario["variant"], string> = {
+  action: "Action",
+  "live-delta": "Live delta",
+  boundary: "Boundary",
+  "multi-entry": "Multi-entry",
+  result: "Result",
+  achievement: "Achievement",
+};
 
-function PickBackUpContestCard({ state = "live", onOpen }: { state?: PickBackUpContestState; onOpen: () => void }) {
-  const isSettled = state === "settled";
-  return (
-    <button type="button" className="pickupCard pickupCard--contest" onClick={onOpen}>
-      <span className="pickupCard__top"><img className="pickupCard__badge" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" /></span>
-      <span className="pickupCard__copy"><strong>Basketball Daily Roster</strong></span>
-      <span className="rosterStanding"><span className="rosterStanding__rank"><strong>1st</strong><small>{isSettled ? "final" : "of 20"}</small></span></span>
-      <span className="rosterTracker" role="img" aria-label={isSettled ? "All five players finished" : "2 players from your roster left to compete"}>
-        <i className="is-final" /><i className="is-final" /><i className="is-final" /><i className={isSettled ? "is-final" : ""} /><i className={isSettled ? "is-final" : ""} />
-      </span>
-      <span className="rosterTracker__label">{isSettled ? "Contest settled • view results" : "2 players from your roster left to compete"}</span>
-    </button>
-  );
+function YourUpdateArtwork({ artwork }: { artwork: YourUpdateScenario["artwork"] }) {
+  if (artwork.kind === "matchup") {
+    const game = GAMES.find((item) => item.id === artwork.gameId);
+    return game ? <MatchupVisual game={game} /> : null;
+  }
+  return <img className="yourUpdateCard__asset" src={artwork.src} alt={artwork.alt} />;
 }
 
-function PickBackUpPositionCard({ state = "live", onOpen }: { state?: PickBackUpPositionState; onOpen: () => void }) {
-  const stateCopy = state === "won" ? "Won • +$8.30" : state === "lost" ? "Lost • final" : state === "closed" ? "Closed • settling" : "Live • closes 3:19";
-  const finalPrice = state === "lost" ? "$67,842" : "$68,004";
-  const delta = state === "lost" ? "−0.09%" : "+0.15%";
-  return (
-    <button type="button" className={`pickupCard pickupCard--position pickupCard--position-${state}`} onClick={onOpen}>
-      <span className="pickupCard__top"><img className="pickupAsset" src="/assets/icons/bitcoin.svg" alt="Bitcoin" /></span>
-      <span className="pickupCard__copy"><strong>BTC price up</strong><small>10–10:05am window</small></span>
-      <span className="positionSummary">
-        <span className="positionPrediction">Your prediction<b><LibraryIcon name="ArrowUp" /> Up</b></span>
-        <span className="positionPrice"><span className="positionPrice__from">$67,903</span><i aria-hidden="true">→</i><strong>{finalPrice}</strong><em className="positionPrice__delta">{delta}</em></span>
-        <span className="positionLive"><i aria-hidden="true" />{stateCopy}</span>
-      </span>
-    </button>
-  );
+function YourUpdateEvidence({ scenario }: { scenario: YourUpdateScenario }) {
+  const evidence = scenario.evidence;
+  if (evidence.kind === "countdown") return <span className="yourUpdateEvidence yourUpdateEvidence--countdown">
+    <span><strong>{evidence.value}</strong><small>{evidence.label}</small></span>
+    {typeof evidence.progress === "number" && <span className="yourUpdateProgress"><i style={{ width: `${Math.max(0, Math.min(100, evidence.progress))}%` }} /><small>{evidence.progressLabel}</small></span>}
+  </span>;
+  if (evidence.kind === "delta") return <span className={`yourUpdateEvidence yourUpdateEvidence--delta yourUpdateEvidence--${evidence.direction}`}>
+    <span><small>Then</small><strong>{evidence.from}</strong></span><i aria-hidden="true">→</i><span><small>Now</small><strong>{evidence.to}</strong></span><em>{evidence.change}</em>
+  </span>;
+  if (evidence.kind === "boundary") return <span className={`yourUpdateEvidence yourUpdateEvidence--boundary yourUpdateEvidence--${evidence.direction}`}>
+    <span><strong>{evidence.value}</strong><small>{evidence.label}</small></span><em>{evidence.supporting}</em>
+  </span>;
+  if (evidence.kind === "entries") return <span className="yourUpdateEvidence yourUpdateEvidence--entries">
+    <span className="yourUpdateEntries">{evidence.items.map((item) => <i className={`yourUpdateEntry yourUpdateEntry--${item.state}`} key={item.label}><b>{item.label}</b><small>{item.state}</small></i>)}</span><em>{evidence.summary}</em>
+  </span>;
+  if (evidence.kind === "result") return <span className="yourUpdateEvidence yourUpdateEvidence--result"><strong>{evidence.value}</strong><span><small>{evidence.label}</small>{evidence.supporting && <em>{evidence.supporting}</em>}</span></span>;
+  return <span className="yourUpdateEvidence yourUpdateEvidence--achievement"><strong>{evidence.value}</strong><span><small>{evidence.label}</small>{evidence.supporting && <em>{evidence.supporting}</em>}</span></span>;
 }
 
-function PickBackUpSportsCard({ matchup, selected, onSelect, onOpen }: { matchup: Game; selected: Selection[]; onSelect: (selection: Selection) => void; onOpen: () => void }) {
-  const matchupWinners = homeFirstMoneylines(matchup);
-  return (
-    <article className="pickupCard pickupCard--recent" role="link" tabIndex={0} onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onOpen(); }} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onOpen(); } }}>
-      <span className="pickupCard__top"><MatchupVisual game={matchup} /></span>
-      <span className="pickupCard__copy"><strong>Buffalo at Kansas City</strong><small className="pickupCard__meta">Sunday • 7:20pm CT<span className="pickupWeather"><span className="pickupWeather__icon" aria-hidden="true" />72°F</span></small><small>NBC</small></span>
-      <MatchupOddsSparkline game={matchup} />
-      <span className="pickupRecentPrices">
-        {matchupWinners.map((selection) => <button key={selection.id} type="button" aria-pressed={selected.some((item) => item.id === selection.id)} onClick={(event) => { event.stopPropagation(); onSelect(selection); }}><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></button>)}
-      </span>
-    </article>
-  );
+function YourUpdateCard({ scenario, prominence = "compact", onOpen }: { scenario: YourUpdateScenario; prominence?: "primary" | "compact" | "standalone"; onOpen: () => void }) {
+  return <button type="button" className={`yourUpdateCard yourUpdateCard--${prominence} yourUpdateCard--${scenario.variant} yourUpdateCard--${scenario.tone}`} onClick={onOpen}>
+    <span className="yourUpdateCard__top">
+      <YourUpdateArtwork artwork={scenario.artwork} />
+      <span className="yourUpdateCard__status"><i aria-hidden="true" />{scenario["status"]}</span>
+    </span>
+    <span className="yourUpdateCard__body">
+      <span className="yourUpdateCard__eyebrow">{YOUR_UPDATE_VARIANT_LABELS[scenario.variant]}<i aria-hidden="true">•</i>{scenario.timestamp}</span>
+      <strong className="yourUpdateCard__headline">{scenario.headline}</strong>
+      <span className="yourUpdateCard__context">{scenario.context}</span>
+      <span className="yourUpdateCard__supporting">{scenario.supporting}</span>
+    </span>
+    <YourUpdateEvidence scenario={scenario} />
+    <span className="yourUpdateCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
+  </button>;
 }
 
-function PickBackUpLoggedOutCard({ onSignIn }: { onSignIn: () => void }) {
-  return (
-    <article className="pickupCard pickupCard--loggedOut">
-      <span className="pickupCard__copy"><strong>Sign in to pick back up</strong><small>See active contests, live positions, and recently viewed matchups.</small></span>
-      <button type="button" className="secondaryButton pickupCardLoggedOut__action" onClick={onSignIn}>Sign in</button>
-    </article>
-  );
+function YourUpdatesLoggedOutCard({ onSignIn }: { onSignIn: () => void }) {
+  return <article className="yourUpdatesStateCard yourUpdatesStateCard--loggedOut">
+    <span className="yourUpdatesStateCard__icon" aria-hidden="true"><LibraryIcon name="LockSimple" /></span>
+    <span><strong>Sign in to see your updates</strong><small>Catch up on active entries, meaningful live changes, results, streaks, and performance since your last visit.</small></span>
+    <button type="button" className="secondaryButton" onClick={onSignIn}>Sign in</button>
+  </article>;
 }
 
-function PickBackUpSection({ isLoggedOut = false, onSignIn, onOpenActivity, onOpenContests, onOpenCrypto, onOpenSportsGame, onSelect, selected }: { isLoggedOut?: boolean; onSignIn?: () => void; onOpenActivity: () => void; onOpenContests: () => void; onOpenCrypto: () => void; onOpenSportsGame: (id: string) => void; onSelect: (selection: Selection) => void; selected: Selection[] }) {
-  const matchup = GAMES.find((game) => game.id === "kc-buf")!;
-  return (
-    <section className="pickBackUp" aria-labelledby="pick-back-up-title">
-      <header className={isLoggedOut ? "pickBackUp__head" : "pickBackUp__head pickBackUp__head--link"} onClick={isLoggedOut ? undefined : onOpenActivity}>
-        <div><h2 id="pick-back-up-title">Pick back up</h2></div>
-        {!isLoggedOut && <button type="button" className="sectionArrowLink" onClick={onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>}
-      </header>
-      <div className="pickBackUp__grid">
-        {isLoggedOut ? <PickBackUpLoggedOutCard onSignIn={onSignIn ?? (() => {})} /> : <>
-          <PickBackUpContestCard onOpen={onOpenContests} />
-          <PickBackUpPositionCard onOpen={onOpenCrypto} />
-          <PickBackUpSportsCard matchup={matchup} selected={selected} onSelect={onSelect} onOpen={() => onOpenSportsGame(matchup.id)} />
-        </>}
-      </div>
-    </section>
-  );
+function YourUpdatesEmptyCard() {
+  return <article className="yourUpdatesStateCard yourUpdatesStateCard--empty">
+    <span><strong>You’re all caught up</strong><small>Nothing meaningful has changed since your last visit. This section would yield to the rest of Home in production.</small></span>
+  </article>;
+}
+
+type YourUpdateDestinations = {
+  onOpenActivity: () => void;
+  onOpenContests: () => void;
+  onOpenCrypto: () => void;
+  onOpenLeaderboard: () => void;
+  onOpenSportsGame: (id: string) => void;
+};
+
+function yourUpdateDestination(scenario: YourUpdateScenario, destinations: YourUpdateDestinations) {
+  if (scenario.destination === "contests") return destinations.onOpenContests;
+  if (scenario.destination === "crypto") return destinations.onOpenCrypto;
+  if (scenario.destination === "leaderboard") return destinations.onOpenLeaderboard;
+  if (scenario.destination === "sports" && scenario.artwork.kind === "matchup") return () => destinations.onOpenSportsGame(scenario.artwork.gameId);
+  return destinations.onOpenActivity;
+}
+
+function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinations }: { feedId: YourUpdatesFeedId; isLoggedOut?: boolean; onSignIn?: () => void } & YourUpdateDestinations) {
+  const stories = selectYourUpdates(feedId);
+  if (!isLoggedOut && stories.length === 0) return null;
+  const visibleStoryCount = isLoggedOut ? 1 : stories.length;
+  return <section className="yourUpdates" aria-labelledby="your-updates-title" data-feed={feedId}>
+    <header className="yourUpdates__head">
+      <div><h2 id="your-updates-title">Your updates</h2><p>What changed since your last visit</p></div>
+      {!isLoggedOut && <button type="button" className="sectionArrowLink" onClick={destinations.onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>}
+    </header>
+    <div className={`yourUpdates__grid yourUpdates__grid--count-${visibleStoryCount}${isLoggedOut ? " yourUpdates__grid--single" : ""}`}>
+      {isLoggedOut ? <YourUpdatesLoggedOutCard onSignIn={onSignIn ?? (() => {})} /> : stories.map((scenario, index) => <YourUpdateCard key={scenario.id} scenario={scenario} prominence={index === 0 ? "primary" : "compact"} onOpen={yourUpdateDestination(scenario, destinations)} />)}
+    </div>
+  </section>;
 }
 
 type ContestLobbyState = "open" | "live" | "settled";
@@ -6279,7 +6392,7 @@ function ContestStateTabs({ state, onChange, variant = "desktop" }: { state: Con
 
 function ContestDirectoryRow({ contest, isLoggedOut, state }: { contest: ContestLobbyItem; isLoggedOut: boolean; state: ContestLobbyState }) {
   return (
-    <button className={`contestDirectoryRow contestDirectoryRow--${contest.state}`} type="button" aria-label={`${contest.title}. ${contest.state === "settled" ? `${contest.winner ? `Won by ${contest.winner.name}. ` : ""}View results.` : contest.state === "live" ? "View live contest." : contest.entered && !isLoggedOut ? "View your entries." : `Enter for ${contest.cta}.`}`}>
+    <button id={`contest-${contest.id}`} data-contest-id={contest.id} className={`contestDirectoryRow contestDirectoryRow--${contest.state}`} type="button" aria-label={`${contest.title}. ${contest.state === "settled" ? `${contest.winner ? `Won by ${contest.winner.name}. ` : ""}View results.` : contest.state === "live" ? "View live contest." : contest.entered && !isLoggedOut ? "View your entries." : `Enter for ${contest.cta}.`}`}>
       <span className="contestDirectoryRow__identity">
         <ContestDirectoryBadge badge={contest.badge} />
         <span><strong>{contest.title}</strong><small>{contest.subtitle}</small></span>
@@ -6310,9 +6423,23 @@ function ContestDirectoryRow({ contest, isLoggedOut, state }: { contest: Contest
   );
 }
 
-function ContestsLobby({ isLoggedOut, featuredSet }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet }) {
-  const [state, setState] = useState<ContestLobbyState>("open");
+function ContestsLobby({ isLoggedOut, featuredSet, searchTarget }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null }) {
+  const [state, setState] = useState<ContestLobbyState>(searchTarget?.state ?? "open");
   const visibleContests = CONTEST_LOBBY_ITEMS.filter((contest) => contest.state === state);
+
+  useEffect(() => {
+    if (searchTarget) setState(searchTarget.state);
+  }, [searchTarget]);
+
+  useEffect(() => {
+    if (!searchTarget || state !== searchTarget.state) return;
+    const frame = window.requestAnimationFrame(() => {
+      const row = document.getElementById(`contest-${searchTarget.id}`);
+      row?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      row?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [searchTarget, state]);
 
   return (
     <div className="contestsLobby">
@@ -6409,6 +6536,287 @@ const SOCIAL_USERS: Person[] = [
   { name: "pho_guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026" },
   { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026" },
 ];
+
+const uniqueSearchAliases = (aliases: SearchAlias[]) => aliases.filter((alias, index, rows) => {
+  const normalized = normalizeSearchText(alias.value);
+  return Boolean(normalized) && rows.findIndex((candidate) => normalizeSearchText(candidate.value) === normalized) === index;
+});
+
+const thresholdAliases = (label: string, identity?: DetailMarket["identity"]) => {
+  const match = label.match(/\$([\d,]+)/);
+  if (!match) return [];
+  const amount = Number(match[1].replaceAll(",", ""));
+  if (!Number.isFinite(amount)) return [];
+  const compact = amount >= 1000 && amount % 1000 === 0 ? `${amount / 1000}k` : String(amount);
+  return [compact, identity?.symbol ? `${identity.symbol} ${compact}` : "", identity?.name ? `${identity.name} ${compact}` : ""].filter(Boolean);
+};
+
+const searchLifecycleForMarket = (market: DetailMarket): SearchLifecycle => {
+  if (market.lifecycle === "live") return "live";
+  if (market.lifecycle === "closed") return "closed";
+  if (market.lifecycle === "resolved") return "resolved";
+  if (market.lifecycle === "suspended") return "unavailable";
+  return "open";
+};
+
+const searchCategoryForMarket = (market: DetailMarket): SearchCategory => market.category === "Crypto"
+  ? "Crypto"
+  : market.category === "Mention"
+    ? "Mentions"
+    : "Culture";
+
+const marketSearchMeta = (market: DetailMarket, lifecycle: SearchLifecycle) => {
+  const category = searchCategoryForMarket(market);
+  if (lifecycle === "resolved") return `${category} • Resolved${market.resolvedDate ? ` ${market.resolvedDate}` : ""} • Final result available`;
+  if (lifecycle === "closed") return `${category} • Closed • Results under review`;
+  if (lifecycle === "unavailable") return `${category} • Temporarily unavailable`;
+  if (lifecycle === "live") return `${category} • Live${market.callDate ? ` • ${market.callDate}` : ""}`;
+  return [category, market.topic !== category ? market.topic : undefined, market.closes].filter(Boolean).join(" • ");
+};
+
+function buildSearchCandidates(): SearchEntityCandidate[] {
+  const candidates: SearchEntityCandidate[] = [];
+  const sportsIcon: Record<LeagueId, string> = {
+    NFL: "/assets/icons/Football.svg",
+    NBA: "/assets/icons/Basketball.svg",
+    NHL: "/assets/icons/Hockey.svg",
+  };
+  const sportName: Record<LeagueId, string> = { NFL: "football", NBA: "basketball", NHL: "hockey" };
+
+  for (const league of LEAGUES) {
+    candidates.push({
+      id: `search-league-${league.toLowerCase()}`,
+      kind: "League",
+      category: "Sports",
+      title: league,
+      meta: `${sportName[league][0].toUpperCase()}${sportName[league].slice(1)} in Markets`,
+      aliases: [{ value: `${league} ${sportName[league]} sports league markets`, role: "synonym" }],
+      introducedInPhase: 12,
+      actionable: true,
+      destination: { type: "league", league },
+      icon: sportsIcon[league],
+      source: "LEAGUES",
+      sourceId: league,
+      coverageStatus: "indexed",
+    });
+  }
+
+  for (const game of GAMES) {
+    const teamAliases = [game.away, game.home].flatMap((team) => [team.city, team.name, `${team.city} ${team.name}`, team.abbr]);
+    const marketAliases = [...game.selections, ...game.props].flatMap((selection) => [selection.label, selection.detail, selection.group]);
+    candidates.push({
+      id: `search-event-${game.id}`,
+      kind: "Event",
+      category: "Sports",
+      title: `${game.away.city} at ${game.home.city}`,
+      meta: `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
+      aliases: uniqueSearchAliases([
+        ...teamAliases.map((value) => ({ value, role: "team" as const })),
+        ...marketAliases.map((value) => ({ value, role: "outcome" as const, display: `Matched market: ${value}` })),
+        { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
+      ]),
+      introducedInPhase: 12,
+      lifecycle: "open",
+      actionable: true,
+      destination: { type: "sports-game", gameId: game.id },
+      icon: sportsIcon[game.league],
+      source: "GAMES",
+      sourceId: game.id,
+      coverageStatus: "indexed",
+    });
+  }
+
+  for (const market of DETAIL_MARKETS) {
+    const lifecycle = searchLifecycleForMarket(market);
+    const aliases: SearchAlias[] = [
+      { value: market.topic, role: "subject" },
+      ...(market.tag ? [{ value: market.tag, role: "subject" as const }] : []),
+      ...(market.identity ? [
+        { value: market.identity.name, role: "subject" as const },
+        { value: market.identity.symbol, role: "symbol" as const },
+        { value: `${market.identity.symbol} price`, role: "symbol" as const },
+      ] : []),
+      ...market.contracts.flatMap((contract) => [
+        { value: contract.label, role: "contract" as const, display: `Matched outcome: ${contract.label}` },
+        ...thresholdAliases(contract.label, market.identity).map((value) => ({ value, role: "contract" as const, display: `Matched outcome: ${contract.label}` })),
+      ]),
+    ];
+    candidates.push({
+      id: `search-market-${market.id}`,
+      kind: "Market",
+      category: searchCategoryForMarket(market),
+      title: market.title,
+      meta: marketSearchMeta(market, lifecycle),
+      aliases: uniqueSearchAliases(aliases),
+      introducedInPhase: 12,
+      lifecycle,
+      actionable: lifecycle === "open" || lifecycle === "live",
+      destination: { type: "detail-market", marketId: market.id },
+      icon: market.identity?.symbol === "BTC" ? "/assets/icons/BitcoinGlyph.svg" : undefined,
+      source: "DETAIL_MARKETS",
+      sourceId: market.id,
+      coverageStatus: "indexed",
+    });
+  }
+
+  for (const contest of CONTEST_LOBBY_ITEMS) {
+    const lifecycle: SearchLifecycle = contest.state === "settled" ? "settled" : contest.state;
+    candidates.push({
+      id: `search-contest-${contest.id}`,
+      kind: "Contest",
+      category: "Contests",
+      title: contest.title,
+      meta: contest.state === "settled"
+        ? `Settled ${contest.timing} • Final results available`
+        : contest.state === "live"
+          ? `Live contest • ${contest.subtitle}`
+          : `${contest.kind} • Open • ${contest.subtitle}`,
+      aliases: uniqueSearchAliases([
+        { value: contest.subtitle, role: "subject" },
+        { value: `${contest.kind} contest ${contest.title}`, role: "synonym" },
+      ]),
+      introducedInPhase: 12,
+      lifecycle,
+      actionable: contest.state !== "settled",
+      destination: { type: "contest", contestId: contest.id, state: contest.state },
+      icon: contest.badge,
+      source: "CONTEST_LOBBY_ITEMS",
+      sourceId: contest.id,
+      coverageStatus: "indexed",
+    });
+  }
+
+  const topics: Array<{ id: string; title: string; category: SearchCategory; aliases: string; destination: SearchEntityCandidate["destination"] }> = [
+    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football basketball hockey", destination: { type: "market-section", section: "sports" } },
+    { id: "crypto", title: "Crypto", category: "Crypto", aliases: "bitcoin ethereum solana btc eth sol coins", destination: { type: "market-section", section: "crypto" } },
+    { id: "mentions", title: "Mentions", category: "Mentions", aliases: "earnings calls speeches phrases words companies", destination: { type: "market-section", section: "mentions" } },
+    { id: "culture", title: "Culture", category: "Culture", aliases: "film technology weather entertainment culture", destination: { type: "market-section", section: "more" } },
+  ];
+  for (const topic of topics) candidates.push({
+    id: `search-topic-${topic.id}`,
+    kind: "Topic",
+    category: topic.category,
+    title: topic.title,
+    meta: `Browse ${topic.title} markets`,
+    aliases: [{ value: topic.aliases, role: "synonym" }],
+    introducedInPhase: 12,
+    actionable: true,
+    destination: topic.destination,
+    source: "MARKET_SECTIONS",
+    sourceId: topic.id,
+    coverageStatus: "indexed",
+  });
+
+  const teamLeague = new Map<string, LeagueId>();
+  for (const game of GAMES) {
+    teamLeague.set(game.away.key, game.league);
+    teamLeague.set(game.home.key, game.league);
+  }
+  for (const team of Object.values(TEAM)) {
+    const league = teamLeague.get(team.key);
+    const nextGame = GAMES.find((game) => game.away.key === team.key || game.home.key === team.key);
+    candidates.push({
+      id: `search-team-${team.key.toLowerCase()}`,
+      kind: "Team",
+      category: "Sports",
+      title: `${team.city} ${team.name}`,
+      meta: nextGame ? `${nextGame.league} team • Next: ${nextGame.away.city} at ${nextGame.home.city}` : `${league ?? "Sports"} team • No listed matchup`,
+      aliases: uniqueSearchAliases([team.city, team.name, team.abbr, `${team.city} ${team.name}`].map((value) => ({ value, role: "team" as const }))),
+      introducedInPhase: 13,
+      actionable: Boolean(nextGame),
+      destination: { type: "team", teamKey: team.key, league },
+      icon: league ? sportsIcon[league] : undefined,
+      source: "TEAM",
+      sourceId: team.key,
+      coverageStatus: "indexed",
+    });
+  }
+
+  const playerTeams = new Map<string, Set<string>>();
+  const registerPlayerTeam = (name: string, teamKey: string) => {
+    const teams = playerTeams.get(name) ?? new Set<string>();
+    teams.add(teamKey);
+    playerTeams.set(name, teams);
+  };
+  for (const [teamKey, availability] of Object.entries(TEAM_AVAILABILITY)) {
+    for (const [, name] of availability.lineup) registerPlayerTeam(name, teamKey);
+    for (const [name] of availability.injuries) registerPlayerTeam(name, teamKey);
+  }
+  for (const game of GAMES) for (const selection of game.props) {
+    const metric = playerMetric(selection);
+    if (metric.player && selection.team) registerPlayerTeam(metric.player, selection.team);
+  }
+  for (const [name, teams] of playerTeams) for (const teamKey of teams) {
+    const result = playerSearchResultFor({ name, team: teamKey });
+    const { score: _score, matchedAlias: _matchedAlias, ...candidate } = result;
+    candidates.push(candidate);
+  }
+  for (const [name] of Object.entries(PLAYER_PROFILES)) {
+    if (playerTeams.has(name)) continue;
+    candidates.push({
+      id: `search-player-unmapped-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      kind: "Player",
+      category: "Sports",
+      title: name,
+      meta: "Player profile",
+      aliases: [{ value: `${name} player props`, role: "synonym" }],
+      introducedInPhase: 13,
+      actionable: false,
+      source: "PLAYER_PROFILES",
+      sourceId: name,
+      coverageStatus: "excluded",
+      exclusionReason: "Missing team mapping and a valid player destination",
+    });
+  }
+
+  for (const profile of SOCIAL_USERS) candidates.push({
+    id: `search-profile-${profile.handle}`,
+    kind: "Profile",
+    category: "Social",
+    title: profile.name,
+    meta: `@${profile.handle}`,
+    aliases: [{ value: `@${profile.handle}`, role: "handle" }, { value: `${profile.name} user profile`, role: "synonym" }],
+    introducedInPhase: 13,
+    actionable: true,
+    destination: { type: "profile", handle: profile.handle },
+    icon: profile.avatar,
+    source: "SOCIAL_USERS",
+    sourceId: profile.handle,
+    coverageStatus: "indexed",
+    profile,
+  });
+
+  for (const definition of AGGREGATE_SEARCH_DEFINITIONS) {
+    const optionCount = aggregateSearchOptionCount(definition);
+    candidates.push({
+      id: `search-concept-${definition.id}`,
+      kind: "Concept",
+      category: "Sports",
+      title: definition.label,
+      meta: optionCount > 0 ? `${optionCount} available options across current matchups` : "No open matching options",
+      aliases: definition.aliases.map((value) => ({ value, role: "synonym" })),
+      introducedInPhase: 13,
+      lifecycle: optionCount > 0 ? "open" : "unavailable",
+      actionable: optionCount > 0,
+      destination: { type: "concept", definitionId: definition.id },
+      source: "AGGREGATE_SEARCH_DEFINITIONS",
+      sourceId: definition.id,
+      coverageStatus: "indexed",
+    });
+  }
+  return candidates;
+}
+
+const SEARCH_ENTITY_CANDIDATES = buildSearchCandidates();
+const SEARCH_REGISTRY_VALIDATION = validateSearchRegistry(SEARCH_ENTITY_CANDIDATES);
+if (!SEARCH_REGISTRY_VALIDATION.valid) {
+  throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
+}
+const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 13).map((candidate) => ({ ...candidate, score: 0 }));
+const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
+  .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
+  .filter((result): result is SearchResult => Boolean(result));
+
 const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "" };
@@ -7083,6 +7491,7 @@ function HomeOverview({
   onSelect,
   onCopySelections,
   selected,
+  yourUpdatesFeed,
   demoPhase,
   mentionMarketsAvailable,
   cultureMarketsAvailable,
@@ -7105,13 +7514,14 @@ function HomeOverview({
   onSelect: (selection: Selection) => void;
   onCopySelections: (selections: Selection[]) => void;
   selected: Selection[];
+  yourUpdatesFeed: YourUpdatesFeedId;
   demoPhase: number;
   mentionMarketsAvailable: boolean;
   cultureMarketsAvailable: boolean;
 }) {
   return (
     <div className="homeOverview">
-      {demoPhase >= 15 && <PickBackUpSection isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenSportsGame={onOpenSportsGame} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 15 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
@@ -9038,7 +9448,7 @@ function MarketEventRail({ market, entries, authState, onAuth }: { market: Detai
 
 function MarketEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {
   return (
-    <section className="entriesPanel mentionEntriesPanel" aria-label="My entries">
+    <section className="entriesPanel mentionEntriesPanel" aria-label="My entries" data-entry-domain="culture">
       <div className="entriesPanel__head"><h2>My entries</h2></div>
       <div className="entriesPanel__list">
         {entries.map((entry) => <MarketEntryCard key={entry.id} market={market} entry={entry} />)}
@@ -9060,7 +9470,7 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
   // same state without adding information. Reserve summary chips for results.
   const status = resolved ? won ? "Win" : "Lost" : null;
   return (
-    <article className={won ? "entryCard entryCard--won" : "entryCard"}>
+    <article className={won ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="culture" data-entry-state={status?.toLowerCase() ?? "active"} data-entry-financial-mode={resolved ? won ? "settled" : "zero" : "potential"}>
       <div className="entryCard__head">
         <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
         <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
@@ -9068,7 +9478,7 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
         const correct = resolved ? selection.side === marketSettledSide(contract) : null;
-        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
+        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result}>{correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
       })}</div>
     </article>
   );
@@ -9084,7 +9494,7 @@ function MentionEventRail({ market, entries, confirmedMentionIds = new Set<strin
 function MentionEntriesPanel({ market, entries, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string> }) {
   const state = market.lifecycle === "resolved" ? "resolved" : market.lifecycle === "closed" ? "pending" : market.lifecycle === "scheduled" || market.lifecycle === undefined ? "upcoming" : "live";
   return (
-    <section className="entriesPanel mentionEntriesPanel" aria-label="My entries">
+    <section className="entriesPanel mentionEntriesPanel" aria-label="My entries" data-entry-domain="mentions">
       <div className="entriesPanel__head"><h2>My entries</h2></div>
       <div className="entriesPanel__list">
         {entries.map((entry) => <MentionEntryCard key={entry.id} market={market} entry={entry} state={state} confirmedMentionIds={confirmedMentionIds} />)}
@@ -9172,7 +9582,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   const singleResult = legs.length === 1 ? phraseResults[0] : null;
   const singlePredictionMatched = legs.length === 1 ? predictionMatches[0] : null;
   return (
-    <article className={won ? "entryCard entryCard--won" : "entryCard"}>
+    <article className={won ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="mentions" data-entry-state={status?.toLowerCase() ?? state} data-entry-financial-mode={decided ? won ? "settled" : "zero" : "potential"}>
       <div className="entryCard__head">
         <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span></div>
         <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
@@ -9180,7 +9590,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
         const result = phraseResults[index];
         const predictionMatched = predictionMatches[index];
-        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id}>{predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
+        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result ?? "unresolved"}>{predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
   );
@@ -10709,7 +11119,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   useEffect(() => { onLiveResult?.(selection.id, { hit: liveHit, busted: liveBusted }); }, [onLiveResult, selection.id, liveHit, liveBusted]);
   if (hideSelectionLabel && !mark && !progress && !result) return null;
   return (
-    <div className={`entryCard__leg${mark ? "" : " entryCard__leg--unmarked"}${progress ? " entryCard__leg--progress" : ""}`}>
+    <div className={`entryCard__leg${mark ? "" : " entryCard__leg--unmarked"}${progress ? " entryCard__leg--progress" : ""}`} data-entry-evidence={result ?? (progress ? settled ? "settled-progress" : "in-play" : settled ? "settled" : "unresolved")}>
       {mark}
       {!hideSelectionLabel && <span className="entryCard__legCopy"><strong>{selection.label}</strong>{showDetail && <small>{selection.detail === "Winner" ? "Game winner" : selection.detail}</small>}</span>}
       {progress ? <LiveLegProgressRail progress={progress} live={!settled} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
@@ -10763,7 +11173,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
       ? "entryCard__pill entryCard__pill--void"
       : "entryCard__pill";
   return (
-    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`}>
+    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`} data-entry-card data-entry-domain="sports" data-entry-state={pill?.toLowerCase() ?? "live"} data-entry-financial-mode={!decided ? "potential" : decidedOutcome === "won" ? "settled" : decidedOutcome === "lost" ? "zero" : decidedOutcome === "void" ? "returned" : "recalculated"}>
       <div className="entryCard__head">
         {/* The result pill leads the head on every entry, single or combo, so a
             column of cards states its outcomes down one edge. The identity
@@ -10808,7 +11218,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
 
 function SportsEntriesPanel({ game, gameState = "live", entries, started = true }: { game: Game; gameState?: SportsDemoGameState; entries: SportsEntry[]; started?: boolean }) {
   return (
-    <section className="entriesPanel" aria-label="My entries">
+    <section className="entriesPanel" aria-label="My entries" data-entry-domain="sports">
       <div className="entriesPanel__head">
         <h2>My entries</h2>
       </div>
@@ -10945,7 +11355,7 @@ function LoggedOutSportsRail({ gameState, onAuth }: { gameState: SportsDemoGameS
   );
 }
 
-function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
@@ -10983,6 +11393,13 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
+        {section === "context" && phase === 15 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
+          <label htmlFor="demo-your-updates-feed">Update scenario</label>
+          <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
+            {YOUR_UPDATES_FEED_OPTIONS.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
+          </select>
+          <p>{YOUR_UPDATES_FEED_BY_ID.get(yourUpdatesFeed)?.summary}</p>
+        </div>}
         {section === "context" && phase === 8 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-x-linkage">X linkage</label>
           <select id="demo-x-linkage" value={xLinkState} onChange={(event) => onXLinkState(event.target.value as XLinkState)}>
@@ -11524,7 +11941,7 @@ function SportsSlipWarningsSpecimen() {
   );
 }
 
-function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStake, mobilePreview = false, focused = false, interruption, funding }: { game: Game; reviewState?: string; reviewPicks?: string; reviewStake?: number; mobilePreview?: boolean; focused?: boolean; interruption?: SlipInterruptionPresentation; funding?: SlipFundingPresentation }) {
+function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStake, mobilePreview = false, mobileInitiallyExpanded = false, focused = false, interruption, funding }: { game: Game; reviewState?: string; reviewPicks?: string; reviewStake?: number; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; focused?: boolean; interruption?: SlipInterruptionPresentation; funding?: SlipFundingPresentation }) {
   const moneylineSelections = game.selections.filter((selection) => selection.group === "moneyline");
   const conflictingSelections = moneylineSelections.slice(0, 2);
   /* Combo size is what stresses this component - the leg list grows, the panel
@@ -11568,7 +11985,8 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   const [localSpecimenState, setLocalSpecimenState] = useState<SlipSpecimenState>("normal");
   const specimenState = SLIP_SPECIMEN_STATES.some((state) => state.id === reviewState) ? reviewState as SlipSpecimenState : localSpecimenState;
   const [drawerExpanded, setDrawerExpanded] = useState(true);
-  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(mobileInitiallyExpanded);
+  useEffect(() => setMobileExpanded(mobileInitiallyExpanded), [mobileInitiallyExpanded]);
   const demoState = SLIP_DEMO_STATES.some((state) => state.id === specimenState) ? specimenState as SlipDemoState : "normal";
   const chooseState = (next: SlipSpecimenState) => {
     const nextPickCount = next === "cannot-combine" ? Math.max(2, pickCount) : pickCount;
@@ -11809,6 +12227,16 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
     url.searchParams.set(param, next.key);
     window.history.replaceState({}, "", url.toString());
   };
+  useEffect(() => {
+    const syncFromHistory = () => {
+      const params = new URLSearchParams(window.location.search);
+      const rawRequested = params.get(param) ?? (fallbackParam ? params.get(fallbackParam) : null);
+      const requested = rawRequested ? aliases[rawRequested] ?? rawRequested : null;
+      setState(states.find((item) => item.key === requested) ?? states[0]);
+    };
+    window.addEventListener("popstate", syncFromHistory);
+    return () => window.removeEventListener("popstate", syncFromHistory);
+  }, [aliases, fallbackParam, param, states]);
   return [state, select] as const;
 }
 
@@ -11833,6 +12261,17 @@ function usePortfolioPickCountUrlState<T extends { key: string }>(param: string,
 
 type ScenarioDomainTabOption = { key: string; label: string };
 
+function revealScenarioDomainTab(tabId: string, focus = false) {
+  const nextTab = document.getElementById(tabId);
+  const tablist = nextTab?.parentElement;
+  if (!nextTab || !tablist) return;
+  if (focus) nextTab.focus({ preventScroll: true });
+  const left = nextTab.offsetLeft;
+  const right = left + nextTab.offsetWidth;
+  if (left < tablist.scrollLeft) tablist.scrollLeft = left;
+  else if (right > tablist.scrollLeft + tablist.clientWidth) tablist.scrollLeft = right - tablist.clientWidth;
+}
+
 function ScenarioDomainTabs<T extends ScenarioDomainTabOption>({ ariaLabel, options, value, onChange, tabIdPrefix, panelId, className = "" }: {
   ariaLabel: string;
   options: T[];
@@ -11844,6 +12283,10 @@ function ScenarioDomainTabs<T extends ScenarioDomainTabOption>({ ariaLabel, opti
 }) {
   const tabIdFor = (item: T) => `${tabIdPrefix}-tab-${item.key}`;
   const panelIdFor = (item: T) => typeof panelId === "function" ? panelId(item) : panelId;
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => revealScenarioDomainTab(`${tabIdPrefix}-tab-${value.key}`));
+    return () => window.cancelAnimationFrame(frame);
+  }, [tabIdPrefix, value.key]);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex = index;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % options.length;
@@ -11854,16 +12297,7 @@ function ScenarioDomainTabs<T extends ScenarioDomainTabOption>({ ariaLabel, opti
     event.preventDefault();
     const next = options[nextIndex];
     onChange(next);
-    if (typeof window !== "undefined") window.requestAnimationFrame(() => {
-      const nextTab = document.getElementById(tabIdFor(next));
-      nextTab?.focus({ preventScroll: true });
-      const tablist = nextTab?.parentElement;
-      if (!nextTab || !tablist) return;
-      const left = nextTab.offsetLeft;
-      const right = left + nextTab.offsetWidth;
-      if (left < tablist.scrollLeft) tablist.scrollLeft = left;
-      else if (right > tablist.scrollLeft + tablist.clientWidth) tablist.scrollLeft = right - tablist.clientWidth;
-    });
+    if (typeof window !== "undefined") window.requestAnimationFrame(() => revealScenarioDomainTab(tabIdFor(next), true));
   };
   return <div className={`phaseStateTabs scenarioDomainTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel}>{options.map((item, index) => <button key={item.key} type="button" id={tabIdFor(item)} role="tab" aria-selected={value.key === item.key} aria-controls={panelIdFor(item)} tabIndex={value.key === item.key ? 0 : -1} onClick={() => onChange(item)} onKeyDown={(event) => onKeyDown(event, index)}>{item.label}</button>)}</div>;
 }
@@ -12015,6 +12449,28 @@ const ENTRIES_CULTURE_STATES: EntriesDocumentationOption[] = [
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one selected side differs from the official factual result; every outcome fact remains visible." },
 ];
 
+const ENTRIES_MODE_OPTIONS: EntriesDocumentationOption[] = [
+  { key: "review", label: "Review one category", note: "Configure one exact shipping scenario and compare its desktop and mobile surfaces." },
+  { key: "compare", label: "Compare categories", note: "Render one canonical intent across every applicable shipping category and classify deliberate differences." },
+];
+
+const ENTRIES_COMPARISON_OPTIONS: EntriesDocumentationOption[] = ENTRY_COMPARISON_GROUPS.map((group) => ({
+  key: group.id,
+  label: group.label,
+  note: group.description,
+}));
+
+const entriesEvidenceDocumentationOptions = (domain: EntryDomain): EntriesDocumentationOption[] => ENTRY_EVIDENCE_OPTIONS[domain].map((option) => ({
+  key: option.key,
+  label: option.label,
+  note: `Pick-level evidence preset: ${option.label}.`,
+}));
+
+const ENTRIES_SPORTS_EVIDENCE_OPTIONS = entriesEvidenceDocumentationOptions("sports");
+const ENTRIES_MENTIONS_EVIDENCE_OPTIONS = entriesEvidenceDocumentationOptions("mentions");
+const ENTRIES_CRYPTO_EVIDENCE_OPTIONS = entriesEvidenceDocumentationOptions("crypto");
+const ENTRIES_CULTURE_EVIDENCE_OPTIONS = entriesEvidenceDocumentationOptions("culture");
+
 const ENTRIES_COVERAGE_MATRIX = [
   { domain: "Sports", domainKey: "sports", market: "Moneyline / Winner", type: "moneyline", target: "entries-scenarios", evidence: "Official score and winner", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
   { domain: "Sports", domainKey: "sports", market: "Spread / Puck line", type: "spread", target: "entries-scenarios", evidence: "Official score and margin", results: "In play · Hit · Miss · Void", desktop: "Event rail", mobile: "My entries tab" },
@@ -12160,7 +12616,7 @@ function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCoun
   return uniqueSelections.slice(0, normalizedLegCount);
 }
 
-function SportsEntriesScenarioSpecimen({ type, legCount, state, count, mobile }: { type: string; legCount: number; state: string; count: string; mobile: boolean }) {
+function SportsEntriesScenarioSpecimen({ type, legCount, state, evidence = "in-play", count, mobile }: { type: string; legCount: number; state: string; evidence?: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="sports" mobile={mobile} />;
   const game = GAMES.find((item) => item.id === "bal-cin") ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
   const selections = sportsEntrySelectionsForDocumentation(game, type, legCount);
@@ -12181,10 +12637,10 @@ function SportsEntriesScenarioSpecimen({ type, legCount, state, count, mobile }:
       outcome,
     };
   });
-  return <SportsEntriesPanel game={game} entries={entries} />;
+  return <SportsEntriesPanel game={game} entries={entries} started={evidence !== "all-unresolved"} />;
 }
 
-function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, legCount: number, state: string, id: string, offset = 0): MarketEntry {
+function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, legCount: number, state: string, id: string, offset = 0, evidence = "one-under-review"): MarketEntry {
   const settled = state === "won" || state === "lost";
   const pending = state === "pending";
   const shouldWin = state === "won";
@@ -12208,7 +12664,7 @@ function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, leg
       return { marketId: market.id, contractId: contract.id, side: settled ? (matches ? result : result === "yes" ? "no" : "yes") : pending ? pendingSide : liveSide };
     });
   }
-  const mentionPhraseResults = pending
+  const mentionPhraseResults = pending && evidence !== "pending-certification"
     ? Object.fromEntries(selections.map((selection, index) => {
       const contract = contracts.find((item) => item.id === selection.contractId);
       const result: MentionPhraseResult = index === selections.length - 1 ? "Under review" : contract ? mentionPhraseFact(contract) : "Pending certification";
@@ -12218,7 +12674,7 @@ function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, leg
   return { id: `${market.id}-${id}`, marketId: market.id, category: "Mention", selections, stake: legCount > 1 ? 10 : 25, mentionPhraseResults };
 }
 
-function MentionsEntriesScenarioSpecimen({ side, legCount, state, count, mobile }: { side: TradeSide; legCount: number; state: string; count: string; mobile: boolean }) {
+function MentionsEntriesScenarioSpecimen({ side, legCount, state, evidence = "all-unresolved", count, mobile }: { side: TradeSide; legCount: number; state: string; evidence?: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="mentions" mobile={mobile} />;
   const source = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
   const lifecycle: MarketLifecycle = state === "upcoming" ? "scheduled" : state === "pending" ? "closed" : state === "won" || state === "lost" ? "resolved" : "live";
@@ -12229,8 +12685,11 @@ function MentionsEntriesScenarioSpecimen({ side, legCount, state, count, mobile 
     { id: "ddog-ai-agents", label: "AI agents", chance: 52, yes: 1.92, no: 2.08, volume: "$5K" },
   ].slice(0, 9);
   const market: DetailMarket = { ...source, lifecycle, contracts: documentationContracts };
-  const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length)));
-  return <MentionEntriesPanel market={market} entries={entries} />;
+  const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length), evidence));
+  const confirmedMentionIds = evidence === "confirmed-and-unresolved"
+    ? new Set(entries.flatMap((entry) => entry.selections.slice(0, 1).map((selection) => selection.contractId)))
+    : new Set<string>();
+  return <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />;
 }
 
 function cultureEntryForDocumentation(market: DetailMarket, state: string, id: string, offset = 0): MarketEntry {
@@ -12317,30 +12776,164 @@ function CryptoEntriesScenarioSpecimen({ type, state, count, mobile }: { type: s
   return <CryptoEntriesList entries={entries} resolutions={resolutions} liveWindowId={liveWindowId} title={mobile ? undefined : "My entries"} badgeCount={mobile ? 0 : inPlayCount} bare={mobile} onStartPredicting={mobile && count === "none" ? () => {} : undefined} />;
 }
 
+function renderRegisteredEntryScenario(scenario: EntryScenarioDefinition, mobile: boolean) {
+  const route = scenario.route;
+  if (route.state === "no-entries") {
+    if (route.domain === "sports") return <SportsEntriesScenarioSpecimen type="moneyline" legCount={1} state="live" evidence="in-play" count="none" mobile={mobile} />;
+    if (route.domain === "mentions") return <MentionsEntriesScenarioSpecimen side="yes" legCount={1} state="upcoming" evidence="no-facts" count="none" mobile={mobile} />;
+    if (route.domain === "crypto") return <CryptoEntriesScenarioSpecimen type="single-single" state="in-play" count="none" mobile={mobile} />;
+    return <CultureEntriesScenarioSpecimen type="binary" state="active" count="none" mobile={mobile} />;
+  }
+  if (route.domain === "sports") return <SportsEntriesScenarioSpecimen type={route.market} legCount={route.picks} state={route.state} evidence={route.evidence} count="1" mobile={mobile} />;
+  if (route.domain === "mentions") return <MentionsEntriesScenarioSpecimen side={route.side} legCount={route.picks} state={route.state} evidence={route.evidence} count="1" mobile={mobile} />;
+  if (route.domain === "crypto") return <CryptoEntriesScenarioSpecimen type={route.composition} state={route.state} count="1" mobile={mobile} />;
+  return <CultureEntriesScenarioSpecimen type={route.composition} state={route.state} count="1" mobile={mobile} />;
+}
+
+const entryIntentLabel = (scenario: EntryScenarioDefinition) => scenario.intent.lifecycle === "empty"
+  ? "No entries"
+  : scenario.intent.condition === "data-gap"
+    ? "Exceptional evidence"
+    : scenario.intent.condition === "early-loss"
+      ? "Lost early"
+      : scenario.intent.outcome === "won"
+        ? "Won"
+        : scenario.intent.outcome === "lost"
+          ? "Lost"
+          : scenario.intent.outcome === "voided"
+            ? "Void / refund"
+            : scenario.intent.outcome === "recalculated"
+              ? "Recalculated"
+              : scenario.intent.lifecycle === "pending"
+                ? "Pending / settling"
+                : scenario.intent.lifecycle === "upcoming"
+                  ? "Upcoming"
+                  : "Live / unresolved";
+
+function EntryScenarioFinder({ query, onQuery, onSelect }: { query: string; onQuery: (query: string) => void; onSelect: (scenario: EntryScenarioDefinition) => void }) {
+  const results = useMemo(() => findEntryScenarios(query, query.trim() ? 36 : 12), [query]);
+  const grouped = useMemo(() => results.reduce<Record<string, EntryScenarioDefinition[]>>((groups, scenario) => {
+    const label = entryIntentLabel(scenario);
+    (groups[label] ??= []).push(scenario);
+    return groups;
+  }, {}), [results]);
+  return <section className="entriesStateFinder" aria-labelledby="entries-state-finder-title">
+    <div className="entriesStateFinder__intro"><div><span>Scenario finder</span><h2 id="entries-state-finder-title">Find an entry state</h2><p>Search customer language, internal state names, market shapes, evidence, exceptions, or empty behavior.</p></div><label><span className="srOnly">Search entry scenarios</span><LibraryIcon name="MagnifyingGlass" /><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Try “lost with pending picks” or “mobile empty”" /></label></div>
+    <div className="entriesStateFinder__results" aria-live="polite">
+      {Object.entries(grouped).map(([group, scenarios]) => <div className="entriesStateFinder__group" key={group}><strong>{group}</strong><div>{scenarios.map((scenario) => <button type="button" key={scenario.id} onClick={() => onSelect(scenario)}><span>{scenario.title}</span><small>{scenario.domain} · {scenario.route.state === "no-entries" ? "surface behavior" : scenario.route.evidence}</small></button>)}</div></div>)}
+      {results.length === 0 && <p className="entriesStateFinder__empty">No matching scenario. Try a result, evidence term, category, or market shape.</p>}
+    </div>
+  </section>;
+}
+
+type ObservedEntryContract = { outcome: "Pass" | "Intentional difference" | "Unsupported" | "Drift"; details: string[] };
+
+function EntriesObservedSpecimen({ scenario, expected, classification, mobile, children }: { scenario: EntryScenarioDefinition; expected: SurfaceExpectation; classification: "shared" | "intentional"; mobile: boolean; children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [observation, setObservation] = useState<ObservedEntryContract>({ outcome: classification === "intentional" ? "Intentional difference" : "Pass", details: ["Waiting for rendered observation"] });
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const details: string[] = [];
+    const failures: string[] = [];
+    const emptyText = root.textContent ?? "";
+    if (expected.emptyBehavior === "omitted") {
+      if (!/No submitted entries|omits|omitted/i.test(emptyText)) failures.push("Expected an explicit omission audit");
+      else details.push("Omission behavior rendered");
+    } else if (expected.emptyBehavior === "recovery") {
+      if (!/No entries yet/i.test(emptyText) || !/Make an entry/i.test(emptyText)) failures.push("Expected the shipping recovery state and action");
+      else details.push("Recovery behavior rendered");
+    } else {
+      const card = root.querySelector<HTMLElement>("[data-entry-card]");
+      if (!card) failures.push("Shipping entry card was not observed");
+      else {
+        details.push(`Observed ${card.dataset.entryState ?? "entry"} card`);
+        if (card.dataset.entryFinancialMode !== expected.financialMode) failures.push(`Expected ${expected.financialMode} financial treatment; observed ${card.dataset.entryFinancialMode ?? "unclassified"}`);
+        else details.push(`${expected.financialMode} financial treatment`);
+      }
+      if (expected.pickEvidenceRequired && !root.querySelector("[data-entry-evidence]")) failures.push("Pick-level evidence was not observed");
+      else if (expected.pickEvidenceRequired) details.push("Pick-level evidence retained");
+      const heading = root.querySelector<HTMLElement>(".entriesPanel__head, h2");
+      const headingShown = Boolean(heading && window.getComputedStyle(heading).display !== "none" && window.getComputedStyle(heading).visibility !== "hidden");
+      if ((expected.heading === "shown") !== headingShown) failures.push(`Expected heading ${expected.heading}; observed ${headingShown ? "shown" : "omitted"}`);
+      else details.push(`Heading ${expected.heading}`);
+    }
+    setObservation({ outcome: failures.length ? "Drift" : classification === "intentional" ? "Intentional difference" : "Pass", details: failures.length ? failures : details });
+  }, [classification, expected, mobile, scenario.id]);
+  return <div className="entriesComparisonObserved">
+    <div className="entriesComparisonObserved__status"><span className={`entriesContractStatus entriesContractStatus--${observation.outcome.toLowerCase().replaceAll(" ", "-")}`}>{observation.outcome}</span><small>{observation.details.join(" · ")}</small></div>
+    <div ref={rootRef} className={`entriesScenarioSurface entriesScenarioSurface--${mobile ? "mobile" : "desktop"}`}>{children}</div>
+  </div>;
+}
+
+function EntriesCategoryComparison({ group, viewport }: { group: EntryComparisonGroup; viewport: "both" | "desktop" | "mobile" }) {
+  const surfaces: Array<{ key: "desktop" | "mobile"; mobile: boolean }> = viewport === "both"
+    ? [{ key: "desktop", mobile: false }, { key: "mobile", mobile: true }]
+    : [{ key: viewport, mobile: viewport === "mobile" }];
+  return <section className="entriesCategoryComparison" aria-labelledby="entries-category-comparison-title">
+    <header><span>Canonical comparison</span><h2 id="entries-category-comparison-title">{group.label}</h2><p>{group.description}</p><strong>{group.invariant}</strong></header>
+    {surfaces.map((surface) => <div className="entriesCategoryComparison__surface" key={surface.key}><h3>{surface.key === "desktop" ? "Desktop shipping surfaces" : "Mobile shipping surfaces"}</h3><div className="entriesCategoryComparison__grid">{(["sports", "mentions", "crypto", "culture"] as EntryDomain[]).map((domain) => {
+      const mapping = group.domains[domain];
+      const scenario = mapping.scenarioId ? ENTRY_SCENARIO_BY_ID.get(mapping.scenarioId) : undefined;
+      return <article className="entriesCategoryComparison__domain" key={domain}><header><strong>{domain === "sports" ? "Sports" : domain === "mentions" ? "Mentions" : domain === "crypto" ? "Crypto" : "Culture"}</strong><small>{mapping.rationale ?? (mapping.classification === "shared" ? "Shared invariant" : "Documented category behavior")}</small></header>{mapping.classification === "unsupported" || !scenario
+        ? <div className="entriesComparisonUnsupported"><span className="entriesContractStatus entriesContractStatus--unsupported">Unsupported</span><p>{mapping.rationale ?? "This category does not ship this semantic state."}</p></div>
+        : <EntriesObservedSpecimen scenario={scenario} expected={scenario.expectedBySurface[surface.key]} classification={mapping.classification} mobile={surface.mobile}>{renderRegisteredEntryScenario(scenario, surface.mobile)}</EntriesObservedSpecimen>}</article>;
+    })}</div></div>)}
+  </section>;
+}
+
 function SharedEntriesScenarioDocumentation() {
   const [domain, setDomain] = useSpecimenUrlState("entriesDomain", ENTRIES_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("entriesViewport", ENTRIES_VIEWPORT_OPTIONS);
+  const [mode, setMode] = useSpecimenUrlState("entriesMode", ENTRIES_MODE_OPTIONS);
+  const [comparison, setComparison] = useSpecimenUrlState("entriesCompare", ENTRIES_COMPARISON_OPTIONS);
   const [sportsType, setSportsType] = useSpecimenUrlState("entriesSportsType", ENTRIES_SPORTS_TYPES);
   const [sportsLegCount, setSportsLegCount] = useSpecimenUrlState("entriesSportsLegs", ENTRIES_SPORTS_LEG_COUNTS);
   const [sportsState, setSportsState] = useSpecimenUrlState("entriesSportsState", ENTRIES_SPORTS_STATES);
+  const [sportsEvidence, setSportsEvidence] = useSpecimenUrlState("entriesSportsEvidence", ENTRIES_SPORTS_EVIDENCE_OPTIONS);
   const [sportsCount, setSportsCount] = useEntriesCountUrlState("entriesSportsCount", ENTRIES_SPORTS_COUNT_URL_ALIASES);
   const [mentionsSide, setMentionsSide] = useSpecimenUrlState("entriesMentionsSide", ENTRIES_MENTIONS_SIDES);
   const [mentionsLegCount, setMentionsLegCount] = useSpecimenUrlState("entriesMentionsLegs", ENTRIES_MENTIONS_LEG_COUNTS);
   const [mentionsState, setMentionsState] = useSpecimenUrlState("entriesMentionsState", ENTRIES_MENTIONS_STATES);
+  const [mentionsEvidence, setMentionsEvidence] = useSpecimenUrlState("entriesMentionsEvidence", ENTRIES_MENTIONS_EVIDENCE_OPTIONS);
   const [mentionsCount, setMentionsCount] = useEntriesCountUrlState("entriesMentionsCount", ENTRIES_COUNT_URL_ALIASES);
   const [cryptoType, setCryptoType] = useSpecimenUrlState("entriesCryptoType", ENTRIES_CRYPTO_TYPES);
   const [cryptoState, setCryptoState] = useSpecimenUrlState("entriesCryptoState", ENTRIES_CRYPTO_STATES);
+  const [cryptoEvidence, setCryptoEvidence] = useSpecimenUrlState("entriesCryptoEvidence", ENTRIES_CRYPTO_EVIDENCE_OPTIONS);
   const [cryptoCount, setCryptoCount] = useEntriesCountUrlState("entriesCryptoCount", ENTRIES_COUNT_URL_ALIASES);
   const [cultureType, setCultureType] = useSpecimenUrlState("entriesCultureType", ENTRIES_CULTURE_TYPES);
   const [cultureState, setCultureState] = useSpecimenUrlState("entriesCultureState", ENTRIES_CULTURE_STATES);
+  const [cultureEvidence, setCultureEvidence] = useSpecimenUrlState("entriesCultureEvidence", ENTRIES_CULTURE_EVIDENCE_OPTIONS);
   const [cultureCount, setCultureCount] = useEntriesCountUrlState("entriesCultureCount", ENTRIES_COUNT_URL_ALIASES);
+  const [finderQuery, setFinderQuery] = useState("");
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const canonical = canonicalizeEntrySearchParams(url.searchParams);
+    if (!canonical.changed) return;
+    url.search = canonical.params.toString();
+    window.history.replaceState({}, "", url.toString());
+  }, []);
   const shownSportsLegCount = sportsType.key === "combo" && entriesSportsLegNumber(sportsLegCount.key) === 1 ? ENTRIES_SPORTS_LEG_COUNTS[2] : sportsLegCount;
   const sportsStateOptions = entriesSportsLegNumber(shownSportsLegCount.key) > 1 ? ENTRIES_SPORTS_STATES : ENTRIES_SPORTS_STATES.filter((item) => item.key !== "partial");
   const shownSportsState = sportsStateOptions.find((item) => item.key === sportsState.key) ?? sportsStateOptions.find((item) => item.key === "void") ?? sportsStateOptions[0];
   const cryptoStateOptions = cryptoType.key.endsWith("-multiple") ? ENTRIES_CRYPTO_STATES : ENTRIES_CRYPTO_STATES.filter((item) => item.key !== "early-loss");
   const shownCryptoState = cryptoStateOptions.find((item) => item.key === cryptoState.key) ?? cryptoStateOptions.find((item) => item.key === "lost") ?? cryptoStateOptions[0];
+  const evidenceOptionsFor = (entryDomain: EntryDomain, state: string, shape?: string) => {
+    const validKeys = new Set<string>(entryEvidenceOptions(entryDomain, state, shape).map((item) => item.key));
+    const source = entryDomain === "sports" ? ENTRIES_SPORTS_EVIDENCE_OPTIONS : entryDomain === "mentions" ? ENTRIES_MENTIONS_EVIDENCE_OPTIONS : entryDomain === "crypto" ? ENTRIES_CRYPTO_EVIDENCE_OPTIONS : ENTRIES_CULTURE_EVIDENCE_OPTIONS;
+    return source.filter((item) => validKeys.has(item.key));
+  };
+  const sportsEvidenceOptions = evidenceOptionsFor("sports", shownSportsState.key, shownSportsLegCount.key === "1" ? "single" : "combo");
+  const mentionsEvidenceOptions = evidenceOptionsFor("mentions", mentionsState.key);
+  const cryptoEvidenceOptions = evidenceOptionsFor("crypto", shownCryptoState.key);
+  const cultureEvidenceOptions = evidenceOptionsFor("culture", cultureState.key);
+  const shownSportsEvidence = sportsEvidenceOptions.find((item) => item.key === sportsEvidence.key) ?? sportsEvidenceOptions[0];
+  const shownMentionsEvidence = mentionsEvidenceOptions.find((item) => item.key === mentionsEvidence.key) ?? mentionsEvidenceOptions[0];
+  const shownCryptoEvidence = cryptoEvidenceOptions.find((item) => item.key === cryptoEvidence.key) ?? cryptoEvidenceOptions[0];
+  const shownCultureEvidence = cultureEvidenceOptions.find((item) => item.key === cultureEvidence.key) ?? cultureEvidenceOptions[0];
   const mentionsCoverageType = entriesMentionLegNumber(mentionsLegCount.key) > 1 ? "combo" : `single-${mentionsSide.key}`;
   const shownViewport = viewport.key as "both" | "desktop" | "mobile";
+  const selectedComparison = ENTRY_COMPARISON_GROUPS.find((group) => group.id === comparison.key) ?? ENTRY_COMPARISON_GROUPS[0];
   const selectSportsType = (next: EntriesDocumentationOption) => {
     setSportsType(next);
     if (next.key === "combo" && entriesSportsLegNumber(sportsLegCount.key) === 1) setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS[2]);
@@ -12351,6 +12944,73 @@ function SharedEntriesScenarioDocumentation() {
     const nextCount = entriesSportsLegNumber(next.key);
     if (nextCount > 1 && sportsType.key !== "combo") setSportsType(ENTRIES_SPORTS_TYPES.find((item) => item.key === "combo") ?? ENTRIES_SPORTS_TYPES[0]);
     if (nextCount === 1 && sportsType.key === "combo") setSportsType(ENTRIES_SPORTS_TYPES.find((item) => item.key === "moneyline") ?? ENTRIES_SPORTS_TYPES[0]);
+  };
+  const selectSportsState = (next: EntriesDocumentationOption) => {
+    setSportsState(next);
+    const options = evidenceOptionsFor("sports", next.key, shownSportsLegCount.key === "1" ? "single" : "combo");
+    if (options[0]) setSportsEvidence(options[0]);
+  };
+  const selectMentionsState = (next: EntriesDocumentationOption) => {
+    setMentionsState(next);
+    const options = evidenceOptionsFor("mentions", next.key);
+    if (options[0]) setMentionsEvidence(options[0]);
+  };
+  const selectCryptoState = (next: EntriesDocumentationOption) => {
+    setCryptoState(next);
+    const options = evidenceOptionsFor("crypto", next.key);
+    if (options[0]) setCryptoEvidence(options[0]);
+  };
+  const selectCultureState = (next: EntriesDocumentationOption) => {
+    setCultureState(next);
+    const options = evidenceOptionsFor("culture", next.key);
+    if (options[0]) setCultureEvidence(options[0]);
+  };
+  const openRegisteredEntriesScenario = (scenario: EntryScenarioDefinition) => {
+    const nextDomain = ENTRIES_DOMAIN_OPTIONS.find((item) => item.key === scenario.domain);
+    if (!nextDomain) return;
+    setMode(ENTRIES_MODE_OPTIONS[0]);
+    setDomain(nextDomain);
+    const route = scenario.route;
+    if (route.state === "no-entries") {
+      const none = ENTRIES_COUNT_OPTIONS.find((item) => item.key === "none") ?? ENTRIES_COUNT_OPTIONS[1];
+      if (route.domain === "sports") setSportsCount(none);
+      if (route.domain === "mentions") setMentionsCount(none);
+      if (route.domain === "crypto") setCryptoCount(none);
+      if (route.domain === "culture") setCultureCount(none);
+    } else if (route.domain === "sports") {
+      setSportsType(ENTRIES_SPORTS_TYPES.find((item) => item.key === route.market) ?? ENTRIES_SPORTS_TYPES[0]);
+      setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS.find((item) => item.key === String(route.picks)) ?? ENTRIES_SPORTS_LEG_COUNTS[0]);
+      setSportsState(ENTRIES_SPORTS_STATES.find((item) => item.key === route.state) ?? ENTRIES_SPORTS_STATES[0]);
+      setSportsEvidence(ENTRIES_SPORTS_EVIDENCE_OPTIONS.find((item) => item.key === route.evidence) ?? ENTRIES_SPORTS_EVIDENCE_OPTIONS[0]);
+      setSportsCount(entriesCountOption("1"));
+    } else if (route.domain === "mentions") {
+      setMentionsSide(ENTRIES_MENTIONS_SIDES.find((item) => item.key === route.side) ?? ENTRIES_MENTIONS_SIDES[0]);
+      setMentionsLegCount(ENTRIES_MENTIONS_LEG_COUNTS.find((item) => item.key === String(route.picks)) ?? ENTRIES_MENTIONS_LEG_COUNTS[0]);
+      setMentionsState(ENTRIES_MENTIONS_STATES.find((item) => item.key === route.state) ?? ENTRIES_MENTIONS_STATES[0]);
+      setMentionsEvidence(ENTRIES_MENTIONS_EVIDENCE_OPTIONS.find((item) => item.key === route.evidence) ?? ENTRIES_MENTIONS_EVIDENCE_OPTIONS[0]);
+      setMentionsCount(entriesCountOption("1"));
+    } else if (route.domain === "crypto") {
+      setCryptoType(ENTRIES_CRYPTO_TYPES.find((item) => item.key === route.composition) ?? ENTRIES_CRYPTO_TYPES[0]);
+      setCryptoState(ENTRIES_CRYPTO_STATES.find((item) => item.key === route.state) ?? ENTRIES_CRYPTO_STATES[0]);
+      setCryptoEvidence(ENTRIES_CRYPTO_EVIDENCE_OPTIONS.find((item) => item.key === route.evidence) ?? ENTRIES_CRYPTO_EVIDENCE_OPTIONS[0]);
+      setCryptoCount(entriesCountOption("1"));
+    } else {
+      setCultureType(ENTRIES_CULTURE_TYPES.find((item) => item.key === route.composition) ?? ENTRIES_CULTURE_TYPES[0]);
+      setCultureState(ENTRIES_CULTURE_STATES.find((item) => item.key === route.state) ?? ENTRIES_CULTURE_STATES[0]);
+      setCultureEvidence(ENTRIES_CULTURE_EVIDENCE_OPTIONS.find((item) => item.key === route.evidence) ?? ENTRIES_CULTURE_EVIDENCE_OPTIONS[0]);
+      setCultureCount(entriesCountOption("1"));
+    }
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const query = entryScenarioQuery(scenario, shownViewport);
+    query.entriesMode = "review";
+    Object.entries(query).forEach(([key, value]) => url.searchParams.set(key, value));
+    url.hash = "entries-scenarios";
+    window.history.replaceState({}, "", url.toString());
+    window.requestAnimationFrame(() => {
+      document.getElementById("entries-scenarios")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      document.getElementById(`entries-domain-tab-${scenario.domain}`)?.focus({ preventScroll: true });
+    });
   };
   const openEntriesCoverageScenario = (row: (typeof ENTRIES_COVERAGE_MATRIX)[number]) => {
     const nextDomain = ENTRIES_DOMAIN_OPTIONS.find((item) => item.key === row.domainKey);
@@ -12363,6 +13023,7 @@ function SharedEntriesScenarioDocumentation() {
           : null;
     const nextType = route?.options.find((item) => item.key === row.type);
     if (!nextDomain || (row.domainKey !== "mentions" && (!route || !nextType))) return;
+    setMode(ENTRIES_MODE_OPTIONS[0]);
     setDomain(nextDomain);
     if (row.domainKey === "mentions") {
       setMentionsSide(ENTRIES_MENTIONS_SIDES.find((item) => item.key === (row.type === "single-no" ? "no" : "yes")) ?? ENTRIES_MENTIONS_SIDES[0]);
@@ -12375,16 +13036,25 @@ function SharedEntriesScenarioDocumentation() {
       setSportsLegCount(ENTRIES_SPORTS_LEG_COUNTS.find((item) => item.key === (row.type === "combo" ? "3" : "1")) ?? ENTRIES_SPORTS_LEG_COUNTS[0]);
       if (sportsCount.key === "none") setSportsCount(oneEntryCount);
       if (row.type !== "combo" && sportsState.key === "partial") setSportsState(ENTRIES_SPORTS_STATES.find((item) => item.key === "void") ?? ENTRIES_SPORTS_STATES[0]);
+      const nextState = row.type !== "combo" && sportsState.key === "partial" ? "void" : shownSportsState.key;
+      const nextEvidence = evidenceOptionsFor("sports", nextState, row.type === "combo" ? "combo" : "single")[0];
+      if (nextEvidence) setSportsEvidence(nextEvidence);
     } else if (row.domainKey === "mentions") {
       if (mentionsCount.key === "none") setMentionsCount(oneEntryCount);
+      if (mentionsEvidenceOptions[0]) setMentionsEvidence(mentionsEvidenceOptions[0]);
     } else if (row.domainKey === "crypto") {
       if (cryptoCount.key === "none") setCryptoCount(oneEntryCount);
       if (!row.type.endsWith("-multiple") && cryptoState.key === "early-loss") setCryptoState(ENTRIES_CRYPTO_STATES.find((item) => item.key === "lost") ?? ENTRIES_CRYPTO_STATES[0]);
+      const nextState = !row.type.endsWith("-multiple") && cryptoState.key === "early-loss" ? "lost" : shownCryptoState.key;
+      const nextEvidence = evidenceOptionsFor("crypto", nextState)[0];
+      if (nextEvidence) setCryptoEvidence(nextEvidence);
     } else {
       if (cultureCount.key === "none") setCultureCount(oneEntryCount);
+      if (cultureEvidenceOptions[0]) setCultureEvidence(cultureEvidenceOptions[0]);
     }
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
+    url.searchParams.set("entriesMode", "review");
     url.searchParams.set("entriesDomain", row.domainKey);
     if (row.domainKey === "mentions") {
       url.searchParams.set("entriesMentionsSide", row.type === "single-no" ? "no" : "yes");
@@ -12396,13 +13066,17 @@ function SharedEntriesScenarioDocumentation() {
       url.searchParams.set("entriesSportsLegs", row.type === "combo" ? "3" : "1");
       if (sportsCount.key === "none") url.searchParams.set("entriesSportsCount", "1");
       if (row.type !== "combo" && sportsState.key === "partial") url.searchParams.set("entriesSportsState", "void");
+      url.searchParams.set("entriesSportsEvidence", evidenceOptionsFor("sports", row.type !== "combo" && sportsState.key === "partial" ? "void" : shownSportsState.key, row.type === "combo" ? "combo" : "single")[0]?.key ?? "in-play");
     } else if (row.domainKey === "mentions") {
       if (mentionsCount.key === "none") url.searchParams.set("entriesMentionsCount", "1");
+      url.searchParams.set("entriesMentionsEvidence", mentionsEvidenceOptions[0]?.key ?? "no-facts");
     } else if (row.domainKey === "crypto") {
       if (cryptoCount.key === "none") url.searchParams.set("entriesCryptoCount", "1");
       if (!row.type.endsWith("-multiple") && cryptoState.key === "early-loss") url.searchParams.set("entriesCryptoState", "lost");
+      url.searchParams.set("entriesCryptoEvidence", evidenceOptionsFor("crypto", !row.type.endsWith("-multiple") && cryptoState.key === "early-loss" ? "lost" : shownCryptoState.key)[0]?.key ?? "live-upcoming");
     } else {
       if (cultureCount.key === "none") url.searchParams.set("entriesCultureCount", "1");
+      url.searchParams.set("entriesCultureEvidence", cultureEvidenceOptions[0]?.key ?? "open");
     }
     url.hash = row.target;
     window.history.replaceState({}, "", url.toString());
@@ -12412,27 +13086,48 @@ function SharedEntriesScenarioDocumentation() {
       document.getElementById(`entries-domain-tab-${row.domainKey}`)?.focus({ preventScroll: true });
     });
   };
+  const openEntriesComparison = (group: EntryComparisonGroup) => {
+    const option = ENTRIES_COMPARISON_OPTIONS.find((item) => item.key === group.id) ?? ENTRIES_COMPARISON_OPTIONS[0];
+    setMode(ENTRIES_MODE_OPTIONS.find((item) => item.key === "compare") ?? ENTRIES_MODE_OPTIONS[1]);
+    setComparison(option);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("entriesMode", "compare");
+    url.searchParams.set("entriesCompare", group.id);
+    url.hash = "entries-scenarios";
+    window.history.replaceState({}, "", url.toString());
+    window.requestAnimationFrame(() => document.getElementById("entries-scenarios")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+  };
+  const activeCount = domain.key === "sports" ? sportsCount.key : domain.key === "mentions" ? mentionsCount.key : domain.key === "crypto" ? cryptoCount.key : cultureCount.key;
+  const selectedScenario = activeCount === "none"
+    ? ENTRY_SCENARIO_BY_ID.get(`${domain.key}.no-entries`)
+    : ENTRY_SCENARIOS.find((scenario) => {
+      const route = scenario.route;
+      if (route.state === "no-entries" || route.domain !== domain.key) return false;
+      if (route.domain === "sports") return route.market === sportsType.key && route.picks === entriesSportsLegNumber(shownSportsLegCount.key) && route.state === shownSportsState.key && route.evidence === shownSportsEvidence?.key;
+      if (route.domain === "mentions") return route.side === mentionsSide.key && route.picks === entriesMentionLegNumber(mentionsLegCount.key) && route.state === mentionsState.key && route.evidence === shownMentionsEvidence?.key;
+      if (route.domain === "crypto") return route.composition === cryptoType.key && route.state === shownCryptoState.key && route.evidence === shownCryptoEvidence?.key;
+      return route.composition === cultureType.key && route.state === cultureState.key && route.evidence === shownCultureEvidence?.key;
+    });
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><span className="phaseSpecimenStatus">WIP</span><h1>My entries scenarios</h1></header>
-    <div className="portfolioAuditViewport entriesScenarioViewport"><span>Surfaces shown</span><div className="phaseStateTabs" role="tablist" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
+    <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><span className="phaseSpecimenStatus">WIP</span><h1>My entries scenarios</h1><p>Review the shipping entry components by market shape, entry state, pick evidence, count, and surface. Shared invariants are compared without erasing useful domain terminology.</p></header>
+    <div className="entriesScenarioGlossary" aria-label="Scenario terminology"><span><strong>Entry state</strong> Overall wager lifecycle or result</span><span><strong>Pick evidence</strong> The facts explaining each leg</span><span><strong>Intentional difference</strong> Documented domain behavior</span><span><strong>Drift</strong> Rendered behavior outside the contract</span></div>
+    <EntryScenarioFinder query={finderQuery} onQuery={setFinderQuery} onSelect={openRegisteredEntriesScenario} />
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
-      <div className={`entriesScenarioControls entriesScenarioControls--${domain.key}`}>
-        <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
-        {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={selectSportsType} /><SportsEntryLegCountControl id="entries-sports-legs" value={shownSportsLegCount} onChange={selectSportsLegCount} /><EntriesScenarioToggle id="entries-sports-result" label="Entry and pick result" options={sportsStateOptions} value={shownSportsState} onChange={setSportsState} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Call and entry result" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={setMentionsState} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry and direction result" options={cryptoStateOptions} value={shownCryptoState} onChange={setCryptoState} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry and outcome result" options={ENTRIES_CULTURE_STATES} value={cultureState} onChange={setCultureState} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
-      </div>
-      <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
-        {domain.key === "sports" ? <>
-          <EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} count={sportsCount.key} mobile />} />
-        </> : domain.key === "mentions" ? <>
-          <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" renderDesktop={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} count={mentionsCount.key} mobile />} />
-        </> : domain.key === "crypto" ? <>
-          <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" wideDesktop renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} />
-        </> : <>
-          <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop event rail" renderDesktop={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile={false} />} renderMobile={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile />} />
-        </>}
-      </div>
+      <div className="entriesScenarioToolbar"><div><span>Review mode</span><div className="phaseStateTabs" role="group" aria-label="Entry scenario review mode">{ENTRIES_MODE_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={mode.key === item.key} onClick={() => setMode(item)}>{item.label}</button>)}</div></div><div><span>Surfaces shown</span><div className="phaseStateTabs" role="group" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div></div>
+      {mode.key === "review" ? <>
+        <div className={`entriesScenarioControls entriesScenarioControls--${domain.key}`}>
+          <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
+          {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={selectSportsType} /><SportsEntryLegCountControl id="entries-sports-legs" value={shownSportsLegCount} onChange={selectSportsLegCount} /><EntriesScenarioToggle id="entries-sports-result" label="Entry state" options={sportsStateOptions} value={shownSportsState} onChange={selectSportsState} /><EntriesScenarioSelect label="Evidence preset" options={sportsEvidenceOptions} value={shownSportsEvidence} onChange={setSportsEvidence} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Entry state" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={selectMentionsState} /><EntriesScenarioSelect label="Evidence preset" options={mentionsEvidenceOptions} value={shownMentionsEvidence} onChange={setMentionsEvidence} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry state" options={cryptoStateOptions} value={shownCryptoState} onChange={selectCryptoState} /><EntriesScenarioSelect label="Evidence preset" options={cryptoEvidenceOptions} value={shownCryptoEvidence} onChange={setCryptoEvidence} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry state" options={ENTRIES_CULTURE_STATES} value={cultureState} onChange={selectCultureState} /><EntriesScenarioSelect label="Evidence preset" options={cultureEvidenceOptions} value={shownCultureEvidence} onChange={setCultureEvidence} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
+        </div>
+        <div className="entriesScenarioBreadcrumb" aria-live="polite"><span>Selected scenario</span><strong>{selectedScenario?.title ?? `${domain.label} · ${activeCount === "none" ? "No entries" : "Custom valid scenario"}`}</strong><small>{selectedScenario?.documentation.summary ?? "This configured route is rendered by the category’s shipping component."}</small></div>
+        <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>
+          {domain.key === "sports" ? <EntriesScenarioPair viewport={shownViewport} renderDesktop={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} evidence={shownSportsEvidence.key} count={sportsCount.key} mobile={false} />} renderMobile={() => <SportsEntriesScenarioSpecimen type={sportsType.key} legCount={entriesSportsLegNumber(shownSportsLegCount.key)} state={shownSportsState.key} evidence={shownSportsEvidence.key} count={sportsCount.key} mobile />} /> : domain.key === "mentions" ? <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop activity rail" renderDesktop={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} evidence={shownMentionsEvidence.key} count={mentionsCount.key} mobile={false} />} renderMobile={() => <MentionsEntriesScenarioSpecimen side={mentionsSide.key as TradeSide} legCount={entriesMentionLegNumber(mentionsLegCount.key)} state={mentionsState.key} evidence={shownMentionsEvidence.key} count={mentionsCount.key} mobile />} /> : domain.key === "crypto" ? <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop market panel" wideDesktop renderDesktop={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile={false} />} renderMobile={() => <CryptoEntriesScenarioSpecimen type={cryptoType.key} state={shownCryptoState.key} count={cryptoCount.key} mobile />} /> : <EntriesScenarioPair viewport={shownViewport} desktopLabel="Desktop event rail" renderDesktop={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile={false} />} renderMobile={() => <CultureEntriesScenarioSpecimen type={cultureType.key} state={cultureState.key} count={cultureCount.key} mobile />} />}
+        </div>
+      </> : <><div className="entriesComparisonControl"><EntriesScenarioSelect label="Canonical comparison" options={ENTRIES_COMPARISON_OPTIONS} value={comparison} onChange={setComparison} /></div><EntriesCategoryComparison group={selectedComparison} viewport={shownViewport} /></>}
     </section>
-    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Market-type coverage</h2><p>Select any row to activate its domain and exact market in the shared scenario panel. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
+    <section className="slipScenarioSection" id="entries-state-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>State and evidence coverage</h2><p>Each row opens an exact cross-category intent. Unsupported states stay explicit, and intentional terminology or surface behavior remains documented.</p></div></div><div className="entriesStateCoverage">{ENTRY_COMPARISON_GROUPS.map((group) => <button type="button" key={group.id} onClick={() => openEntriesComparison(group)}><span><strong>{group.label}</strong><small>{group.description}</small></span><span>{Object.values(group.domains).filter((item) => item.classification !== "unsupported").length} supported · {Object.values(group.domains).filter((item) => item.classification === "intentional").length} intentional</span><LibraryIcon name="ArrowRight" /></button>)}</div></section>
+    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Market-type coverage</h2><p>Select any row to activate its domain and exact market in the shared scenario panel. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
       const activeType = row.domainKey === "sports" ? sportsType.key : row.domainKey === "mentions" ? mentionsCoverageType : row.domainKey === "crypto" ? cryptoType.key : cultureType.key;
       const active = domain.key === row.domainKey && activeType === row.type;
       return <tr key={`${row.domain}-${row.market}`} className={active ? "slipScenarioTable__row entriesScenarioTable__row entriesScenarioTable__row--active" : "slipScenarioTable__row entriesScenarioTable__row"} onClick={() => openEntriesCoverageScenario(row)}><td>{row.domain}</td><th scope="row"><button type="button" aria-pressed={active} onClick={(event) => { event.stopPropagation(); openEntriesCoverageScenario(row); }}><span>{row.market}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.evidence}</td><td>{row.results}</td><td>{row.desktop}</td><td>{row.mobile}</td></tr>;
@@ -12982,14 +13677,15 @@ const MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS: BinaryContract[] = [
   { id: "ddog-llm", label: "Large language model", chance: 58, yes: 1.72, no: 2.38, volume: "$5K" },
 ];
 
-function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, focused = false, mobilePreview = false, interruption }: { initialState?: MentionSlipScenarioState; initialCount?: number; focused?: boolean; mobilePreview?: boolean; interruption?: SlipInterruptionPresentation } = {}) {
+function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, focused = false, mobilePreview = false, mobileInitiallyExpanded = false, interruption }: { initialState?: MentionSlipScenarioState; initialCount?: number; focused?: boolean; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; interruption?: SlipInterruptionPresentation } = {}) {
   const sourceMarket = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
   const market = { ...sourceMarket, contracts: [...sourceMarket.contracts, ...MENTION_SLIP_SCENARIO_EXTRA_CONTRACTS] };
   const allSelections = market.contracts.map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide }));
   const [scenarioState, setScenarioState] = useState<MentionSlipScenarioState>(initialState);
   const [selections, setSelections] = useState<TradeSelection[]>(initialState === "empty" ? [] : allSelections.slice(0, Math.max(1, Math.min(initialCount, allSelections.length))));
   const [stake, setStake] = useState(initialState === "zero-stake" ? 0 : 10);
-  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(mobileInitiallyExpanded);
+  useEffect(() => setMobileExpanded(mobileInitiallyExpanded), [mobileInitiallyExpanded]);
   const ticketState: TradeTicketState = scenarioState === "empty" || scenarioState === "ready" || scenarioState === "logged-out" || scenarioState === "zero-stake" ? "ready" : scenarioState;
   const chooseState = (next: MentionSlipScenarioState) => {
     setScenarioState(next);
@@ -13058,13 +13754,14 @@ const CULTURE_SLIP_SCENARIO_STATES: Array<{ id: CultureSlipScenarioState; label:
   { id: "success", label: "Submitted" },
 ];
 
-function CultureSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, marketId = "more-bieber-baby", focused = false, mobilePreview = false, interruption }: { initialState?: CultureSlipScenarioState; initialCount?: number; marketId?: string; focused?: boolean; mobilePreview?: boolean; interruption?: SlipInterruptionPresentation } = {}) {
+function CultureSlipScenarioSpecimen({ initialState = "ready", initialCount = 1, marketId = "more-bieber-baby", focused = false, mobilePreview = false, mobileInitiallyExpanded = false, interruption }: { initialState?: CultureSlipScenarioState; initialCount?: number; marketId?: string; focused?: boolean; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; interruption?: SlipInterruptionPresentation } = {}) {
   const market = DETAIL_MARKETS.find((item) => item.id === marketId) ?? DETAIL_MARKETS.find((item) => item.id === "more-bieber-baby")!;
   const allSelections = market.contracts.map((contract) => ({ marketId: market.id, contractId: contract.id, side: "yes" as TradeSide }));
   const [scenarioState, setScenarioState] = useState<CultureSlipScenarioState>(initialState);
   const [selections, setSelections] = useState<TradeSelection[]>(initialState === "empty" ? [] : allSelections.slice(0, Math.max(1, Math.min(initialCount, allSelections.length))));
   const [stake, setStake] = useState(initialState === "zero-stake" ? 0 : 10);
-  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(mobileInitiallyExpanded);
+  useEffect(() => setMobileExpanded(mobileInitiallyExpanded), [mobileInitiallyExpanded]);
   const ticketState: TradeTicketState = scenarioState === "empty" || scenarioState === "ready" || scenarioState === "logged-out" || scenarioState === "zero-stake" ? "ready" : scenarioState;
   const chooseState = (next: CultureSlipScenarioState) => {
     setScenarioState(next);
@@ -13100,121 +13797,43 @@ type PortfolioAuditOption = {
   groupKey?: string;
   groupLabel?: string;
   choiceLabel?: string;
-  auditKind?: "crypto" | "culture";
+  auditKind?: "crypto";
   lifecycle?: "active" | "settling" | "won" | "lost" | "voided";
   composition?: "single-window" | "multi-window";
+  provenance: "shipping" | "local-audit";
 };
 
-const PORTFOLIO_AUDIT_SPORTS: PortfolioAuditOption[] = [
-  { key: "nfl-single-pregame", specimen: "phi-ml-pre", label: "NFL moneyline · Pregame", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Pregame", note: "Card shows the scheduled matchup and potential payout; detail carries the full pick definition and pregame timing." },
-  { key: "nfl-single-live", specimen: "chiefs-winner-single", label: "NFL moneyline · Live", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Live", note: "Card adds live score/status. Detail adds the box score and only the progress treatment that is meaningful for the market." },
-  { key: "nfl-single-won", specimen: "chiefs-winner-resolved", label: "NFL moneyline · Won", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Won", note: "Resolved card leads with the return; detail explains the official result and settlement." },
-  { key: "nfl-single-lost", specimen: "ravens-winner-lost", label: "NFL moneyline · Lost", groupKey: "moneyline", groupLabel: "Moneyline", choiceLabel: "Lost", note: "The card names the settled loss without implying a refund; detail anchors the result to the official final score." },
+function portfolioAuditGroupKey(scenario: PortfolioReviewScenario) {
+  if (scenario.domain === "crypto") return scenario.axes.composition;
+  if (scenario.domain === "contests") return scenario.axes.entryCount;
+  if (scenario.domain !== "sports" || scenario.axes.family !== "single") return scenario.axes.family;
+  if (scenario.groupLabel === "Moneyline") return "moneyline";
+  if (scenario.groupLabel === "Spread / puck line") return "spread";
+  if (scenario.groupLabel === "Full-game total") return "total";
+  if (scenario.groupLabel === "Game props") return "game-prop";
+  return "player-prop";
+}
 
-  { key: "nfl-spread-pregame", specimen: "sf-spread-pre", label: "NFL spread · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Pregame", note: "The scheduled card carries the selected line and matchup time without implying live progress." },
-  { key: "nfl-spread-live", specimen: "kc-spread-single", label: "NFL spread · Live", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Live", note: "A live spread keeps the official score and selected line together without showing a premature result rail." },
-  { key: "nfl-single-push", specimen: "chiefs-spread-push", label: "NFL spread · Push", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NFL · Push", note: "The stake is returned. The detail explains that the final margin landed exactly on the spread." },
-  { key: "nhl-single", specimen: "nhl-spread-single", label: "NHL puck line · Pregame", groupKey: "spread", groupLabel: "Spread / puck line", choiceLabel: "NHL · Pregame", note: "Uses the shared entry contract with hockey-specific puck-line, score, and status context." },
+const registeredPortfolioAuditOptions = (scenarios: PortfolioReviewScenario[]): PortfolioAuditOption[] => scenarios.map((scenario) => ({
+  key: scenario.id,
+  specimen: scenario.fixture,
+  label: scenario.label,
+  note: scenario.note,
+  groupKey: portfolioAuditGroupKey(scenario),
+  groupLabel: scenario.groupLabel,
+  choiceLabel: scenario.choiceLabel,
+  auditKind: scenario.reviewKind ? "crypto" : undefined,
+  lifecycle: scenario.lifecycle,
+  composition: scenario.composition,
+  provenance: scenario.provenance,
+}));
 
-  { key: "nfl-total-pregame", specimen: "sf-total-under", label: "NFL total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Pregame", note: "The scheduled total keeps its Over/Under side, line, matchup, and potential payout visible." },
-  { key: "nfl-total-live", specimen: "kc-total-single", label: "NFL total · Live", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Live", note: "A live total may show numeric score progress while the final Over/Under result remains unsettled." },
-  { key: "nfl-total-won", specimen: "min-total-won", label: "NFL total · Won", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NFL · Won", note: "The settled total pairs the official final score with the winning Over selection and return." },
-  { key: "nba-single", specimen: "nba-total-single", label: "NBA total · Pregame", groupKey: "total", groupLabel: "Full-game total", choiceLabel: "NBA · Pregame", note: "Uses the shared entry contract with basketball scoring and period context." },
-
-  { key: "nfl-game-prop-pregame", specimen: "first-half-total-pre", label: "NFL game prop · Pregame", groupKey: "game-prop", groupLabel: "Game props", choiceLabel: "First-half total · Pregame", note: "An event-level prop stays distinct from the full-game total and settles from first-half scoring evidence." },
-
-  { key: "nfl-prop-pregame", specimen: "phi-atd-pre", label: "NFL player prop · Pregame", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Pregame", note: "A scheduled anytime-touchdown selection shows the player, matchup, and potential payout without a progress treatment." },
-  { key: "nfl-prop-live-atd", specimen: "kelce-atd-single", label: "NFL player prop · Live touchdown", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Anytime TD · Live", note: "The touchdown prop stays live until the player scores or the market can no longer win." },
-  { key: "nfl-prop-live-passing", specimen: "mahomes-passing-single", label: "NFL player prop · Live passing yards", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Passing yards · Live", note: "A countable passing-yards prop can show current progress toward the selected threshold." },
-  { key: "nfl-prop-live-under", specimen: "cook-rush-under", label: "NFL player prop · Live rushing under", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Rushing yards · Under", note: "An Under is a ceiling, not a target; it stays active only while the final result can still change." },
-  { key: "nfl-prop-lost", specimen: "kelce-rec-under", label: "NFL player prop · Lost", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Lost", note: "A live Under that has already crossed its line settles as lost instead of continuing to look in play." },
-  { key: "nfl-single-void", specimen: "kelce-receptions-void", label: "NFL player prop · Void", groupKey: "player-prop", groupLabel: "Player props", choiceLabel: "Receptions · Void", note: "The stake is returned and the reason is explicit; a void is never styled as a loss." },
-
-  { key: "nfl-combo-live", specimen: "sgp-kc-buf", label: "NFL combo · Live", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Live", note: "The card summarizes one combined entry; detail preserves every pick and its individual live state, including dense 9-pick examples." },
-  { key: "nfl-combo-won", specimen: "sgp-buf-kc-won", label: "NFL combo · Won", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Won", note: "All legs resolve together and the combined return remains the primary result." },
-  { key: "nfl-combo-lost", specimen: "sgp-cross-lost", label: "NFL combo · Lost", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Lost", note: "Detail makes hit and miss outcomes scannable so the losing leg is unambiguous." },
-  { key: "nfl-combo-recalc", specimen: "sgp-recalc", label: "NFL combo · One pick voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "One pick voided", note: "Remove the voided leg from the multiplier and explain the recalculated payout." },
-  { key: "nfl-combo-refund", specimen: "sgp-kelce-void", label: "NFL combo · Fully voided", groupKey: "combo", groupLabel: "Combo", choiceLabel: "Fully voided", note: "When every leg voids, return the full stake instead of showing a recalculated win." },
-
-  { key: "nfl-delayed", specimen: "phi-ml-delayed", label: "NFL operation · Delayed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Delayed", note: "The entry remains active while the new or pending start time is communicated." },
-  { key: "nfl-suspended", specimen: "phi-ml-suspended", label: "NFL operation · Game suspended", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Game suspended", note: "Preserve score, quarter, and clock. Existing entries remain active while new picks are unavailable." },
-  { key: "nfl-rescheduled", specimen: "phi-ml-rescheduled", label: "NFL operation · Rescheduled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Rescheduled", note: "Show the new date and whether the original pick carries over." },
-  { key: "nfl-postponed", specimen: "phi-ml-postponed", label: "NFL operation · Postponed", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Postponed", note: "Keep the entry active until an official schedule or settlement decision is available." },
-  { key: "nfl-settlement", specimen: "phi-ml-settlement-pending", label: "NFL operation · Settlement pending", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Settlement pending", note: "The scoreboard is final, but Portfolio stays active until the result is certified." },
-  { key: "nfl-correction", specimen: "phi-stat-correction", label: "NFL operation · Stat corrected", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Stat corrected", note: "Show the recalculated return and explain which official correction affected the entry." },
-  { key: "nfl-no-contest", specimen: "phi-ml-no-contest", label: "NFL operation · No contest", groupKey: "operations", groupLabel: "Operations", choiceLabel: "No contest", note: "Affected picks void and the stake returns." },
-  { key: "nfl-forfeit", specimen: "phi-ml-forfeit", label: "NFL operation · Forfeit", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Forfeit", note: "Settle from explicit market rules rather than treating every market like a normal final." },
-  { key: "nfl-canceled", specimen: "phi-ml-canceled", label: "NFL operation · Canceled", groupKey: "operations", groupLabel: "Operations", choiceLabel: "Canceled", note: "Close the entry, identify the refund, and do not leave it looking live." },
-];
-
-const PORTFOLIO_AUDIT_MENTIONS: PortfolioAuditOption[] = [
-  { key: "mentions-single-active", specimen: "nvidia-ai-mention-single", label: "Mentions · Single selection · Active", groupKey: "single", groupLabel: "Single selection", choiceLabel: "Active", note: "The shipping single-entry card puts the selected proposition in the title and uses the shared Multiplier, Amount, and Payout metric rail." },
-  { key: "mentions-scheduled", specimen: "ulta", label: "Mentions · Scheduled", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Scheduled", note: "Card summarizes the phrase bundle and scheduled call; detail lists each Yes/No prediction." },
-  { key: "mentions-live", specimen: "ulta-live", label: "Mentions · Live", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Live", note: "Keep the entry active and distinguish phrases already mentioned from those still being monitored." },
-  { key: "mentions-closed", specimen: "ulta-closed", label: "Mentions · Closed, settlement pending", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Closed / pending", note: "The call has ended but results are not final; Portfolio remains active and clearly says settlement is pending." },
-  { key: "mentions-won", specimen: "ulta-won", label: "Mentions · Won", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Won", note: "Every Yes/No prediction matches the factual Mentioned / Not mentioned phrase result, so the combined entry pays." },
-  { key: "mentions-lost", specimen: "ulta-lost", label: "Mentions · Lost", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Lost", note: "At least one prediction disagrees with the factual phrase result, so the combined entry loses without implying a refund." },
-  { key: "mentions-partial-void", specimen: "ulta-partial-void", label: "Mentions · One selection voided", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "One selection voided", note: "Void only the prediction that cannot be certified; keep the other phrase results and recalculate the multiplier and payout." },
-  { key: "mentions-void", specimen: "ulta-void", label: "Mentions · Full entry void", groupKey: "multiple", groupLabel: "Multiple selections", choiceLabel: "Full entry void", note: "No phrase is treated as Mentioned or Not mentioned when the source is invalidated; every pick voids and the stake is returned." },
-];
-
-const PORTFOLIO_AUDIT_CONTESTS: PortfolioAuditOption[] = [
-  { key: "contest-scheduled-one", specimen: "roster-nfl-sched-1", label: "Contest · Scheduled · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Scheduled", note: "Card shows lock time, amount, and prize context; detail shows the submitted roster." },
-  { key: "contest-live-one", specimen: "roster-nba-live-1", label: "Contest · Live · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Live", note: "Card reports live rank/progress; detail explains the active roster and scoring." },
-  { key: "contest-resolved-one", specimen: "roster-nba-res-1", label: "Contest · Resolved · 1 entry", groupKey: "one", groupLabel: "1 entry", choiceLabel: "Resolved", note: "Card leads with final placement or prize; detail shows the final roster result." },
-  { key: "contest-scheduled-multi", specimen: "roster-nfl-sched-2", label: "Contest · Scheduled · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Scheduled", note: "Entry count stays visible and detail provides an entry switcher without duplicating cards." },
-  { key: "contest-live-multi", specimen: "roster-nba-live-3", label: "Contest · Live · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Live", note: "Detail preserves the selected entry and makes switching among entries explicit." },
-  { key: "contest-resolved-multi", specimen: "roster-nba-res-2", label: "Contest · Resolved · Multiple entries", groupKey: "multiple", groupLabel: "Multiple entries", choiceLabel: "Resolved", note: "Each submitted entry has its own result while the contest remains one Portfolio object." },
-];
-
-const CRYPTO_SHIPPING_SPECIMENS: Partial<Record<`${"single-window" | "multi-window"}-${"active" | "settling" | "won" | "lost" | "voided"}`, string>> = {
-  "single-window-active": "btc",
-  "single-window-won": "won",
-  "single-window-lost": "lost",
-  "multi-window-active": "multi-parlay",
-  "multi-window-won": "multi-parlay-won",
-};
-const PORTFOLIO_AUDIT_CRYPTO: PortfolioAuditOption[] = (["single-window", "multi-window"] as const).flatMap((composition) =>
-  (["active", "settling", "won", "lost", "voided"] as const).map((lifecycle) => {
-    const shippingSpecimen = CRYPTO_SHIPPING_SPECIMENS[`${composition}-${lifecycle}`];
-    return {
-      key: `crypto-${composition}-${lifecycle}`,
-      specimen: shippingSpecimen ?? `crypto-${composition}-${lifecycle}`,
-      label: `Crypto · ${composition === "single-window" ? "Single window" : "Multiple windows"} · ${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
-      groupKey: composition,
-      groupLabel: composition === "single-window" ? "Single window" : "Multiple windows",
-      choiceLabel: `${lifecycle[0].toUpperCase()}${lifecycle.slice(1)}`,
-      note: lifecycle === "active"
-        ? "Preserve each asset direction and timed-window boundary while the position is active."
-        : lifecycle === "settling"
-          ? "Freeze submitted directions while the reference prices are verified; do not imply a win or loss yet."
-          : lifecycle === "voided"
-            ? "Name the unavailable price window and return the affected stake without styling the entry as lost."
-            : `Show the official closing-price outcome for every ${composition === "single-window" ? "asset" : "window"} and the final ${lifecycle} result.`,
-      auditKind: shippingSpecimen ? undefined : "crypto" as const,
-      lifecycle,
-      composition,
-    };
-  }),
-);
-
-const PORTFOLIO_AUDIT_CULTURE: PortfolioAuditOption[] = [
-  { key: "general-binary-no-active", specimen: "ai-launch-no-single", label: "General market · Standalone Yes / No · Open", groupKey: "general-binary", groupLabel: "Standalone Yes / No", choiceLabel: "Open · No", note: "The shipping single-entry card leads with the selected No proposition and keeps its odds under Multiplier rather than adding a redundant Pick column." },
-  { key: "culture-binary-active", specimen: "culture-bieber-active", label: "Culture · Binary · Open", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Open", note: "The shipping card and panel preserve a Yes selection without inventing a date for an event whose timing is unknown." },
-  { key: "culture-binary-resolved", specimen: "culture-bieber-won", label: "Culture · Binary · Resolved", groupKey: "binary", groupLabel: "Binary", choiceLabel: "Resolved", note: "The shipping resolved entry reports the confirmed real-world outcome and settled return." },
-  { key: "culture-awards-active", specimen: "culture-awards-active", label: "Culture · Multi-outcome · Open", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Open", note: "Independent Yes/No selections remain attached to the fixed awards ceremony." },
-  { key: "culture-awards-resolved", specimen: "culture-awards-won", label: "Culture · Multi-outcome · Resolved", groupKey: "multi-outcome", groupLabel: "Multi-outcome", choiceLabel: "Resolved", note: "Every selected side is paired with its official award result in the shipping panel." },
-];
-
-const PORTFOLIO_SCENARIO_AUDIT = [
-  { family: "Sports single", coverage: "Pregame, live, won, lost, push, void", desktop: "Summary card → right sidepanel", responsive: "Reflowed card → right sidepanel", mobile: "Summary card → bottom sheet", rule: "Market-specific detail: score for moneyline/spread, score + total for totals, progress only for countable props." },
-  { family: "Sports operations", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", desktop: "Status remains visible in card and panel", responsive: "Same status in reflowed card and panel", mobile: "Same status and explanation in sheet", rule: "Event state and settlement state are separate; never infer a payout from Final alone." },
-  { family: "Sports combo", coverage: "2–9 picks, live, won, lost, partial void, full refund", desktop: "Compact card; full leg list in panel", responsive: "Stacked card; full leg list in panel", mobile: "Compact card; scrollable sheet", rule: "One entry owns many legs. A void can reprice the combo or refund it when no valid legs remain." },
-  { family: "Mentions", coverage: "Scheduled, live, closed/pending, won, lost, one selection voided, full entry void", desktop: "Phrase bundle card → right sidepanel", responsive: "Reflowed phrase card → right sidepanel", mobile: "Phrase bundle card → bottom sheet", rule: "Results are Mentioned / Not mentioned by phrase when certifiable. A single void recalculates the entry; a source-wide void returns the stake." },
-  { family: "Crypto", coverage: "Single- and multi-window entries; active, settling, won, lost, voided", desktop: "Window summary card → right sidepanel", responsive: "Reflowed window card → right sidepanel", mobile: "Window summary card → bottom sheet", rule: "Every asset direction stays attached to its timed window; settling freezes terms and voids return affected stake." },
-  { family: "Culture", coverage: "Binary and multi-outcome; active and resolved", desktop: "Shipping Culture card → right sidepanel", responsive: "Reflowed Culture card → right sidepanel", mobile: "Shipping Culture card → bottom sheet", rule: "The Portfolio tab supplies entry state, so cards do not repeat it; selections remain Yes/No, and unknown event timing is omitted." },
-  { family: "Contest", coverage: "Scheduled, live, resolved; one or multiple entries", desktop: "Contest card → right sidepanel with entry switcher", responsive: "Reflowed card → sidepanel with entry switcher", mobile: "Contest card → bottom sheet with entry switcher", rule: "A contest is one Portfolio object; multiple submissions are entries within its detail, not duplicate portfolio cards." },
-] as const;
+const REGISTERED_PORTFOLIO_AUDIT_SPORTS = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_SPORTS);
+const REGISTERED_PORTFOLIO_AUDIT_MENTIONS = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_MENTIONS);
+const REGISTERED_PORTFOLIO_AUDIT_CRYPTO = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_CRYPTO);
+const REGISTERED_PORTFOLIO_AUDIT_CULTURE = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_CULTURE);
+const REGISTERED_PORTFOLIO_AUDIT_CONTESTS = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_CONTESTS);
+const REGISTERED_PORTFOLIO_AUDIT_STREAKS = registeredPortfolioAuditOptions(REGISTERED_PORTFOLIO_STREAKS);
 
 type PortfolioPickCountOption = { key: string; label: string };
 const PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = COMBO_SIZE_OPTIONS;
@@ -13248,7 +13867,7 @@ function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value
   const activeGroup = groups.find((group) => group.key === (value.groupKey ?? "all")) ?? groups[0];
   return <div className="portfolioAuditPicker" role="group" aria-label={label}>
     <span className="portfolioAuditPicker__label">{label}</span>
-    {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
+    {groups.length > 1 ? <PortfolioAuditButtonGroup label={groupLegend} options={groups.map((group) => ({ key: group.key, label: group.label, option: group.options.find((option) => option.choiceLabel === value.choiceLabel) ?? group.options[0] }))} value={activeGroup.key} onChange={onChange} /> : null}
     {pickCount && pickCountOptions && onPickCountChange ? <PortfolioPickCountControl domain={label.replace(" scenario", "")} options={pickCountOptions} value={pickCount} onChange={onPickCountChange} /> : null}
     <PortfolioAuditButtonGroup label={choiceLegend} options={activeGroup.options.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId={noteId} />
     <p className="portfolioAuditPicker__note" id={noteId}>{value.note}</p>
@@ -13292,9 +13911,9 @@ function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: Por
   const mobile = viewport === "mobile";
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
-  if (option.auditKind) return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
+  if (option.provenance === "local-audit") return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
     <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
@@ -13304,67 +13923,81 @@ function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: Por
 
 function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: PortfolioAuditOption; detail: boolean; mobile: boolean }) {
   const lifecycle = option.lifecycle ?? "active";
-  const resolved = lifecycle === "won" || lifecycle === "lost" || lifecycle === "voided";
-  const status = lifecycle === "active" ? "Active" : lifecycle === "settling" ? "Settling" : lifecycle === "voided" ? "Voided" : lifecycle === "won" ? "Won" : "Lost";
-  const title = option.composition === "multi-window" ? "BTC + ETH · 3 windows" : "BTC · 10–10:05am";
-  const rows = option.composition === "multi-window"
-    ? ["10–10:05am · BTC Up", "10:05–10:10am · ETH Down", "10:10–10:15am · BTC Up"]
-    : ["BTC Up · 10–10:05am"];
-  const message = lifecycle === "settling" ? "Reference prices are being verified. Submitted terms are locked." : lifecycle === "voided" ? "Reference price unavailable. Affected stake returned." : lifecycle === "lost" ? "Official results confirmed this entry lost." : lifecycle === "won" ? "Official results confirmed this entry won." : "Timed windows are still active.";
+  const presentation = buildLocalCryptoAuditPresentation({ lifecycle, composition: option.composition ?? "single-window" });
   return <div className={`portfolioLifecycleAudit${detail ? " portfolioLifecycleAudit--detail" : ""}${mobile && detail ? " portfolioLifecycleAudit--sheet" : ""}`}>
     {mobile && detail ? <span className="sheetHandle" aria-hidden="true" /> : null}
-    <header><span className={`portfolioLifecycleAudit__icon portfolioLifecycleAudit__icon--${option.auditKind}`}>₿</span><div><strong>{title}</strong><small>Crypto position</small></div><b data-state={lifecycle}>{status}</b></header>
-    <div className="portfolioLifecycleAudit__metrics"><span><strong>{option.composition === "multi-window" ? "3" : "1"}</strong><small>Windows</small></span><span><strong>{lifecycle === "voided" ? "$10" : "3.2x"}</strong><small>{lifecycle === "voided" ? "Returned" : "Multiplier"}</small></span>{resolved ? <span><strong>{lifecycle === "won" ? "$32" : lifecycle === "voided" ? "$10" : "$0"}</strong><small>{lifecycle === "won" ? "Won" : lifecycle === "voided" ? "Refunded" : "Return"}</small></span> : null}</div>
-    {detail ? <><div className="portfolioLifecycleAudit__rows">{rows.map((row) => <div key={row}><span>{row}</span><strong>{lifecycle === "settling" ? "Pending" : lifecycle === "voided" ? "Void" : lifecycle === "lost" ? "Miss" : lifecycle === "won" ? "Hit" : "Live"}</strong></div>)}</div><p>{message}</p></> : <p>{message}</p>}
+    <header><span className={`portfolioLifecycleAudit__icon portfolioLifecycleAudit__icon--${option.auditKind}`}>₿</span><div><strong>{presentation.title}</strong><small>{presentation.context}</small></div><b data-state={presentation.statusState}>{presentation.status}</b></header>
+    <div className="portfolioLifecycleAudit__metrics">{presentation.metrics.map((metric) => <span key={metric.label}><strong>{metric.value}</strong><small>{metric.label}</small></span>)}</div>
+    {detail ? <><div className="portfolioLifecycleAudit__rows">{presentation.rows.map((row) => <div key={row.label}><span>{row.label}</span><strong>{row.result}</strong></div>)}</div><p>{presentation.message}</p></> : <p>{presentation.message}</p>}
   </div>;
 }
 
-type PortfolioDomainKey = "sports" | "mentions" | "crypto" | "culture" | "contests";
+type PortfolioDomainKey = PortfolioDomain;
 const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
   { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
   { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
   { key: "crypto", label: "Crypto", note: "Single- and multi-window entries preserve every timed direction through active, settling, won, lost, and voided states." },
   { key: "culture", label: "Culture / general", note: "Standalone Yes/No, Culture binary, and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
   { key: "contests", label: "Contests", note: "One Portfolio object owns one or multiple submissions, with entry switching contained inside its shared detail surface." },
+  { key: "streaks", label: "Streaks", note: "Active and resolved Streaks preserve progress, pick history, terminal reasons, rewards, and the next valid action." },
 ];
 
 function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [domain, setDomain] = useSpecimenUrlState("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("portfolioViewport", PORTFOLIO_VIEWPORT_OPTIONS);
-  const [sports, setSports] = useSpecimenUrlState("portfolioSports", PORTFOLIO_AUDIT_SPORTS);
+  const [sports, setSports] = useSpecimenUrlState("portfolioSports", REGISTERED_PORTFOLIO_AUDIT_SPORTS);
   const [sportsPickCount, setSportsPickCount] = usePortfolioPickCountUrlState("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize");
-  const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", PORTFOLIO_AUDIT_MENTIONS);
+  const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", REGISTERED_PORTFOLIO_AUDIT_MENTIONS);
   const [mentionsPickCount, setMentionsPickCount] = usePortfolioPickCountUrlState("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8");
-  const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", PORTFOLIO_AUDIT_CRYPTO);
-  const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", PORTFOLIO_AUDIT_CULTURE);
-  const [contests, setContests] = useSpecimenUrlState("portfolioContests", PORTFOLIO_AUDIT_CONTESTS);
+  const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", REGISTERED_PORTFOLIO_AUDIT_CRYPTO);
+  const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", REGISTERED_PORTFOLIO_AUDIT_CULTURE);
+  const [contests, setContests] = useSpecimenUrlState("portfolioContests", REGISTERED_PORTFOLIO_AUDIT_CONTESTS);
+  const [streaks, setStreaks] = useSpecimenUrlState("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS);
   const activeDomain = {
-    sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
-    mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
-    crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
-    culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
-    contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+    sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: REGISTERED_PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
+    mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
+    crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
+    culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
+    contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+    streaks: { label: "Streaks scenario", groupLegend: "State family", choiceLegend: "Lifecycle or result", options: REGISTERED_PORTFOLIO_AUDIT_STREAKS, value: streaks, onChange: setStreaks },
   }[domain.key];
   const activeLegCount = domain.key === "mentions"
     ? Number(mentionsPickCount.key)
     : domain.key === "sports" && sports.groupKey === "combo"
       ? Number(sportsPickCount.key)
       : undefined;
+  const openRegisteredPortfolioScenario = (scenario: PortfolioReviewScenario) => {
+    const nextDomain = PORTFOLIO_DOMAIN_OPTIONS.find((option) => option.key === scenario.domain);
+    const nextOption = registeredPortfolioAuditOptions([scenario])[0];
+    if (!nextDomain || !nextOption) return;
+    setDomain(nextDomain);
+    if (scenario.domain === "sports") setSports(nextOption);
+    else if (scenario.domain === "mentions") setMentions(nextOption);
+    else if (scenario.domain === "crypto") setCrypto(nextOption);
+    else if (scenario.domain === "culture") setCulture(nextOption);
+    else if (scenario.domain === "contests") setContests(nextOption);
+    else setStreaks(nextOption);
+    window.requestAnimationFrame(() => {
+      revealScenarioDomainTab(`portfolio-domain-tab-${scenario.domain}`);
+      document.getElementById("portfolio-scenarios")?.scrollIntoView({ block: "start" });
+    });
+  };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><span className="phaseSpecimenStatus">WIP</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across sports, Mentions, Crypto, Culture, and contests. Each lifecycle is reviewed at desktop, responsive, and mobile widths.</p></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Portfolio audit complete</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across Sports, Mentions, Crypto, Culture, Contests, and Streaks. Every registered lifecycle is available at desktop, responsive, and mobile widths.</p></header>
     <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
     <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
       <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         {domain.key === "sports"
-          ? <SportsPortfolioAuditPicker options={PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
+          ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
           : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}
         <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} />
       </div>
     </section>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every distinct entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{PORTFOLIO_SCENARIO_AUDIT.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>{row.desktop}</td><td>{row.responsive}</td><td>{row.mobile}</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
-    <footer className="slipScenarioFooter">Reviewing from phase {phase}. Portfolio is shared infrastructure; domain composition and settlement rules remain owned by their source phases.</footer>
+    <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every registered entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_COVERAGE.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>Card → sidepanel</td><td>Reflowed card → sidepanel</td><td>Card → bottom sheet</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <footer className="slipScenarioFooter">Reviewing from phase {phase}. The Portfolio audit is complete; Phase 0 remains WIP while its other shared foundations continue. Domain composition and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
 
@@ -13376,10 +14009,11 @@ const CRYPTO_SLIP_WINDOWS = [
   { id: 615, picks: [["btc", "down"], ["eth", "up"], ["sol", "down"]] },
 ] as const;
 
-function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount = 2, initialStake = 50, initialUseBonus = true, singleAsset = false, focused = false, mobilePreview = false, interruption, bonusAvailable = 23 }: { initialState?: CryptoSlipDocState; initialWindowCount?: number; initialStake?: number; initialUseBonus?: boolean; singleAsset?: boolean; focused?: boolean; mobilePreview?: boolean; interruption?: SlipInterruptionPresentation; bonusAvailable?: number } = {}) {
+function CryptoSlipScenarioSpecimen({ initialState = "ready", initialWindowCount = 2, initialStake = 50, initialUseBonus = true, singleAsset = false, focused = false, mobilePreview = false, mobileInitiallyExpanded = true, interruption, bonusAvailable = 23 }: { initialState?: CryptoSlipDocState; initialWindowCount?: number; initialStake?: number; initialUseBonus?: boolean; singleAsset?: boolean; focused?: boolean; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; interruption?: SlipInterruptionPresentation; bonusAvailable?: number } = {}) {
   const [state, setState] = useState<CryptoSlipDocState>(initialState);
   const [windowCount, setWindowCount] = useState(initialWindowCount);
-  const [mobileExpanded, setMobileExpanded] = useState(true);
+  const [mobileExpanded, setMobileExpanded] = useState(mobileInitiallyExpanded);
+  useEffect(() => setMobileExpanded(mobileInitiallyExpanded), [mobileInitiallyExpanded]);
   const [removedWindowIds, setRemovedWindowIds] = useState<number[]>([]);
   const [selectionOverrides, setSelectionOverrides] = useState<Record<number, Record<string, "up" | "down">>>({});
   const [stakeAmount, setStakeAmount] = useState(initialStake);
@@ -13796,13 +14430,17 @@ const CULTURE_SLIP_SCENARIO_COVERAGE: Record<string, string> = {
   "Mobile collapsed / expanded": "Bar + sheet",
 };
 
-const SLIP_SCENARIO_AUDIT = SLIP_SCENARIO_AUDIT_BASE.map((row) => ({
+const SLIP_SCENARIO_AUDIT_LEGACY = SLIP_SCENARIO_AUDIT_BASE.map((row) => ({
   ...row,
   culture: CULTURE_SLIP_SCENARIO_COVERAGE[row.scenario] ?? row.mentions,
 }));
 
-type SlipScenarioAuditRow = (typeof SLIP_SCENARIO_AUDIT)[number];
-type SlipScenarioDomain = "sports" | "mentions" | "culture" | "crypto";
+// The page consumes the structured handoff contract. The legacy inventory stays
+// above as a characterization snapshot until conservation and parity are proven.
+const SLIP_SCENARIO_AUDIT = SLIP_COVERAGE_ROWS;
+
+type SlipScenarioAuditRow = SlipCoverageRow;
+type SlipScenarioDomain = SlipDomain;
 
 const SLIP_SCENARIO_DOMAIN_LABELS: Record<SlipScenarioDomain, string> = {
   sports: "Sports",
@@ -13812,37 +14450,37 @@ const SLIP_SCENARIO_DOMAIN_LABELS: Record<SlipScenarioDomain, string> = {
 };
 
 const SHARED_SCENARIO_EXAMPLES = new Set<string>([
-  "Session expired",
-  "Insufficient balance",
-  "Stale / disconnected data",
-  "Reconnecting",
-  "Submission result unknown",
+  "account.session-expired",
+  "eligibility.insufficient-balance",
+  "recovery.stale-disconnected-data",
+  "recovery.reconnecting",
+  "recovery.submission-result-unknown",
 ]);
 
 function sharedScenarioAction(scenario: string) {
-  if (scenario === "Logged out") return "Sign up to submit";
-  if (scenario === "Session expired") return "Sign in";
-  if (scenario === "Insufficient balance") return "Add funds";
-  if (scenario === "Price changed") return "Accept new price";
-  if (scenario === "Price unavailable" || scenario === "Market unavailable") return "View alternatives";
-  if (scenario === "Stale / disconnected data") return "Refresh prices";
-  if (scenario === "Awaiting settlement" || scenario === "Early combo loss") return "View entry";
+  if (scenario === "account.logged-out") return "Sign up to submit";
+  if (scenario === "account.session-expired") return "Sign in";
+  if (scenario === "eligibility.insufficient-balance") return "Add funds";
+  if (scenario === "pricing.price-changed") return "Accept new price";
+  if (scenario === "availability.price-unavailable" || scenario === "availability.market-unavailable") return "View alternatives";
+  if (scenario === "recovery.stale-disconnected-data") return "Refresh prices";
+  if (scenario === "settlement.awaiting-settlement" || scenario === "settlement.early-combo-loss") return "View entry";
   return "Checking…";
 }
 
 function sharedScenarioInterruption(row: SlipScenarioAuditRow, domain: SlipScenarioDomain): SlipInterruptionPresentation | undefined {
-  const isShared = SHARED_SCENARIO_EXAMPLES.has(row.scenario);
-  const cryptoGap = domain === "crypto" && ["Logged out", "Price changed", "Repricing", "Price unavailable", "Market unavailable"].includes(row.scenario);
-  const settlementGap = domain !== "crypto" && ["Awaiting settlement", "Early combo loss"].includes(row.scenario);
+  const isShared = SHARED_SCENARIO_EXAMPLES.has(row.id);
+  const cryptoGap = domain === "crypto" && ["account.logged-out", "pricing.price-changed", "pricing.repricing", "availability.price-unavailable", "availability.market-unavailable"].includes(row.id);
+  const settlementGap = domain !== "crypto" && ["settlement.awaiting-settlement", "settlement.early-combo-loss"].includes(row.id);
   if (!isShared && !cryptoGap && !settlementGap) return undefined;
-  const busy = ["Repricing", "Reconnecting", "Submission result unknown"].includes(row.scenario);
-  const disabled = busy || ["Awaiting settlement", "Early combo loss"].includes(row.scenario);
-  const warning = ["Insufficient balance", "Price changed", "Price unavailable", "Market unavailable"].includes(row.scenario);
+  const busy = ["pricing.repricing", "recovery.reconnecting", "recovery.submission-result-unknown"].includes(row.id);
+  const disabled = busy || ["settlement.awaiting-settlement", "settlement.early-combo-loss"].includes(row.id);
+  const warning = ["eligibility.insufficient-balance", "pricing.price-changed", "availability.price-unavailable", "availability.market-unavailable"].includes(row.id);
   return {
     tone: warning ? "warning" : "status",
     title: row.scenario,
     body: row.behavior,
-    actionLabel: sharedScenarioAction(row.scenario),
+    actionLabel: sharedScenarioAction(row.id),
     busy,
     actionDisabled: disabled,
     lockEditing: true,
@@ -13851,73 +14489,101 @@ function sharedScenarioInterruption(row: SlipScenarioAuditRow, domain: SlipScena
   };
 }
 
+function settlementVariantInterruption(fixture?: string): SlipInterruptionPresentation | undefined {
+  if (!fixture || !["settling", "won", "lost", "voided"].includes(fixture)) return undefined;
+  const copy = {
+    settling: { title: "Settlement pending", body: "The submitted terms are frozen while the official result is verified.", busy: true },
+    won: { title: "Entry won", body: "The official result is complete. The submitted terms and winning return remain immutable.", busy: false },
+    lost: { title: "Entry lost", body: "The official result is complete. The submitted terms remain available for review.", busy: false },
+    voided: { title: "Entry voided", body: "The official result voided this entry. The submitted terms and returned stake remain available for review.", busy: false },
+  }[fixture as "settling" | "won" | "lost" | "voided"];
+  return {
+    tone: "status",
+    title: copy.title,
+    body: copy.body,
+    actionLabel: copy.busy ? "Checking result…" : "View entry",
+    busy: copy.busy,
+    actionDisabled: copy.busy,
+    lockEditing: true,
+    lockStake: true,
+    lockBonus: true,
+  };
+}
+
 function sportsScenarioConfig(scenario: string): { state: SlipSpecimenState; picks: string } {
-  if (scenario === "Empty") return { state: "empty", picks: "0" };
-  if (scenario === "One pick") return { state: "normal", picks: "1" };
-  if (scenario === "Multiple picks" || scenario === "Grouped selections") return { state: "normal", picks: "4" };
-  if (scenario === "Maximum composition") return { state: "normal", picks: "9" };
-  if (scenario === "Mutually exclusive picks") return { state: "cannot-combine", picks: "2" };
-  if (scenario === "Logged out") return { state: "logged-out", picks: "2" };
-  if (scenario === "No stake") return { state: "zero-stake", picks: "2" };
-  if (scenario === "Price changed") return { state: "price-changed", picks: "2" };
-  if (scenario === "Repricing") return { state: "repricing", picks: "2" };
-  if (scenario === "Price unavailable") return { state: "price-unavailable", picks: "2" };
-  if (scenario === "Market unavailable") return { state: "suspended", picks: "2" };
-  if (scenario === "Submitting") return { state: "submitting", picks: "2" };
-  if (scenario === "Submitted") return { state: "success", picks: "2" };
+  if (scenario === "composition.empty") return { state: "empty", picks: "0" };
+  if (scenario === "composition.one-pick") return { state: "normal", picks: "1" };
+  if (scenario === "composition.multiple-picks" || scenario === "composition.grouped-selections") return { state: "normal", picks: "4" };
+  if (scenario === "rules.maximum-composition") return { state: "normal", picks: "9" };
+  if (scenario === "rules.mutually-exclusive-picks") return { state: "cannot-combine", picks: "2" };
+  if (scenario === "account.logged-out") return { state: "logged-out", picks: "2" };
+  if (scenario === "stake.no-stake") return { state: "zero-stake", picks: "2" };
+  if (scenario === "pricing.price-changed") return { state: "price-changed", picks: "2" };
+  if (scenario === "pricing.repricing") return { state: "repricing", picks: "2" };
+  if (scenario === "availability.price-unavailable") return { state: "price-unavailable", picks: "2" };
+  if (scenario === "availability.market-unavailable") return { state: "suspended", picks: "2" };
+  if (scenario === "submission.submitting") return { state: "submitting", picks: "2" };
+  if (scenario === "submission.submitted") return { state: "success", picks: "2" };
   return { state: "normal", picks: "3" };
 }
 
 function mentionsScenarioConfig(scenario: string): { state: MentionSlipScenarioState; count: number } {
-  if (scenario === "Empty") return { state: "empty", count: 0 };
-  if (scenario === "One pick" || scenario === "Mutually exclusive picks") return { state: "ready", count: 1 };
-  if (scenario === "Multiple picks" || scenario === "Grouped selections" || scenario === "Cross-group combo" || scenario === "Remove a pick") return { state: "ready", count: 3 };
-  if (scenario === "All available selected" || scenario === "Maximum composition") return { state: "ready", count: Number.MAX_SAFE_INTEGER };
-  if (scenario === "Logged out") return { state: "logged-out", count: 2 };
-  if (scenario === "No stake") return { state: "zero-stake", count: 2 };
-  if (scenario === "Price changed") return { state: "price-changed", count: 2 };
-  if (scenario === "Repricing") return { state: "repricing", count: 2 };
-  if (scenario === "Price unavailable") return { state: "unavailable", count: 2 };
-  if (scenario === "Market unavailable") return { state: "suspended", count: 2 };
-  if (scenario === "Submitting") return { state: "submitting", count: 2 };
-  if (scenario === "Submitted") return { state: "success", count: 2 };
+  if (scenario === "composition.empty") return { state: "empty", count: 0 };
+  if (scenario === "composition.one-pick" || scenario === "rules.mutually-exclusive-picks") return { state: "ready", count: 1 };
+  if (["composition.multiple-picks", "composition.grouped-selections", "rules.cross-group-combo", "interaction.remove-pick"].includes(scenario)) return { state: "ready", count: 3 };
+  if (scenario === "composition.all-available-selected" || scenario === "rules.maximum-composition") return { state: "ready", count: Number.MAX_SAFE_INTEGER };
+  if (scenario === "account.logged-out") return { state: "logged-out", count: 2 };
+  if (scenario === "stake.no-stake") return { state: "zero-stake", count: 2 };
+  if (scenario === "pricing.price-changed") return { state: "price-changed", count: 2 };
+  if (scenario === "pricing.repricing") return { state: "repricing", count: 2 };
+  if (scenario === "availability.price-unavailable") return { state: "unavailable", count: 2 };
+  if (scenario === "availability.market-unavailable") return { state: "suspended", count: 2 };
+  if (scenario === "submission.submitting") return { state: "submitting", count: 2 };
+  if (scenario === "submission.submitted") return { state: "success", count: 2 };
   return { state: "ready", count: 2 };
 }
 
 function cryptoScenarioConfig(scenario: string): { state: CryptoSlipDocState; windows: number; singleAsset: boolean } {
-  if (scenario === "Empty") return { state: "empty", windows: 0, singleAsset: false };
-  if (scenario === "One pick" || scenario === "Mutually exclusive picks") return { state: "ready", windows: 1, singleAsset: true };
-  if (scenario === "Partial timed-window combo") return { state: "partial", windows: 1, singleAsset: false };
-  if (scenario === "All available selected" || scenario === "Maximum composition" || scenario === "Cross-group combo") return { state: "ready", windows: 3, singleAsset: false };
-  if (scenario === "No stake") return { state: "no-stake", windows: 2, singleAsset: false };
-  if (scenario === "Submitting") return { state: "submitting", windows: 2, singleAsset: false };
-  if (scenario === "Submitted") return { state: "submitted", windows: 2, singleAsset: false };
-  if (scenario === "Awaiting settlement") return { state: "settling", windows: 2, singleAsset: false };
-  if (scenario === "Early combo loss") return { state: "lost", windows: 2, singleAsset: false };
-  return { state: "ready", windows: scenario === "Multiple picks" || scenario === "Grouped selections" || scenario === "Remove a pick" ? 2 : 1, singleAsset: false };
+  if (scenario === "composition.empty") return { state: "empty", windows: 0, singleAsset: false };
+  if (scenario === "composition.one-pick" || scenario === "rules.mutually-exclusive-picks") return { state: "ready", windows: 1, singleAsset: true };
+  if (scenario === "rules.partial-timed-window-combo") return { state: "partial", windows: 1, singleAsset: false };
+  if (["composition.all-available-selected", "rules.maximum-composition", "rules.cross-group-combo"].includes(scenario)) return { state: "ready", windows: 3, singleAsset: false };
+  if (scenario === "stake.no-stake") return { state: "no-stake", windows: 2, singleAsset: false };
+  if (scenario === "submission.submitting") return { state: "submitting", windows: 2, singleAsset: false };
+  if (scenario === "submission.submitted") return { state: "submitted", windows: 2, singleAsset: false };
+  if (scenario === "settlement.awaiting-settlement") return { state: "settling", windows: 2, singleAsset: false };
+  if (scenario === "settlement.early-combo-loss") return { state: "lost", windows: 2, singleAsset: false };
+  return { state: "ready", windows: ["composition.multiple-picks", "composition.grouped-selections", "interaction.remove-pick"].includes(scenario) ? 2 : 1, singleAsset: false };
 }
 
 function cultureScenarioConfig(scenario: string): { state: CultureSlipScenarioState; count: number; marketId: string } {
-  const multi = ["Multiple picks", "All available selected", "Grouped selections", "Maximum composition", "Remove a pick"].includes(scenario);
+  const multi = ["composition.multiple-picks", "composition.all-available-selected", "composition.grouped-selections", "rules.maximum-composition", "interaction.remove-pick"].includes(scenario);
   const marketId = multi ? "more-awards-winners" : "more-bieber-baby";
-  if (scenario === "Empty") return { state: "empty", count: 0, marketId };
-  if (scenario === "No stake") return { state: "zero-stake", count: 1, marketId };
-  if (scenario === "Logged out") return { state: "logged-out", count: 1, marketId };
-  if (scenario === "Price changed") return { state: "price-changed", count: 1, marketId };
-  if (scenario === "Repricing") return { state: "repricing", count: 1, marketId };
-  if (scenario === "Price unavailable" || scenario === "No quote") return { state: "unavailable", count: 1, marketId };
-  if (scenario === "Submitting") return { state: "submitting", count: multi ? 2 : 1, marketId };
-  if (scenario === "Submitted") return { state: "success", count: multi ? 2 : 1, marketId };
+  if (scenario === "composition.empty") return { state: "empty", count: 0, marketId };
+  if (scenario === "stake.no-stake") return { state: "zero-stake", count: 1, marketId };
+  if (scenario === "account.logged-out") return { state: "logged-out", count: 1, marketId };
+  if (scenario === "pricing.price-changed") return { state: "price-changed", count: 1, marketId };
+  if (scenario === "pricing.repricing") return { state: "repricing", count: 1, marketId };
+  if (scenario === "availability.price-unavailable" || scenario === "pricing.no-quote") return { state: "unavailable", count: 1, marketId };
+  if (scenario === "submission.submitting") return { state: "submitting", count: multi ? 2 : 1, marketId };
+  if (scenario === "submission.submitted") return { state: "success", count: multi ? 2 : 1, marketId };
   return { state: "ready", count: multi ? 2 : 1, marketId };
 }
 
-function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain; game: Game }) {
+function SlipScenarioDomainExample({ row, domain, game, surface, variantFixture, selectionCount }: { row: SlipScenarioAuditRow; domain: SlipScenarioDomain; game: Game; surface?: SlipSurface; variantFixture?: string; selectionCount?: number }) {
   const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
-  const mobilePreview = row.scenario === "Mobile collapsed / expanded";
-  const walletScenario = WALLET_AUDIT_SCENARIOS[row.scenario];
-  const interruption = sharedScenarioInterruption(row, domain);
+  const mobilePreview = surface ? surface === "mobile" : row.scenario === "Mobile collapsed / expanded";
+  const mobileInitiallyExpanded = variantFixture === "mobile-expanded" ? true : variantFixture === "mobile-collapsed" ? false : undefined;
+  const variantWalletScenario = WALLET_FUNDING_SCENARIO_ORDER.includes(variantFixture as WalletFundingScenario) ? variantFixture as WalletFundingScenario : undefined;
+  const documentedFixture = row.definition.domains[domain].fixture;
+  const documentedWalletScenario = WALLET_FUNDING_SCENARIO_ORDER.includes(documentedFixture as WalletFundingScenario) ? documentedFixture as WalletFundingScenario : undefined;
+  const walletScenario = variantWalletScenario ?? documentedWalletScenario ?? WALLET_AUDIT_SCENARIOS[row.scenario];
+  const recoveryVariant = variantFixture && variantFixture in SLIP_RECOVERY_STATES ? variantFixture as SlipRecoveryState : undefined;
+  const settlementInterruption = settlementVariantInterruption(variantFixture);
+  const settledResult = settlementInterruption && variantFixture !== "settling" ? settlementInterruption : undefined;
+  const interruption = recoveryVariant ? { ...SLIP_RECOVERY_STATES[recoveryVariant], onAction: () => {} } : settlementInterruption ?? sharedScenarioInterruption(row, domain);
   let renderer: ReactNode;
-  if (row.scenario === "Mixed vertical attempt") {
+  if (row.id === "rules.mixed-vertical-attempt") {
     const crossVerticalScenario: Record<SlipScenarioDomain, CrossVerticalScenario> = {
       sports: "sports-mentions",
       mentions: "mentions-crypto",
@@ -13928,21 +14594,25 @@ function SlipScenarioDomainExample({ row, domain, game }: { row: SlipScenarioAud
   } else if (walletScenario) {
     renderer = <WalletFundingScenarioSpecimen game={game} initialScenario={walletScenario} compact domain={domain} />;
   } else if (domain === "sports") {
-    const config = sportsScenarioConfig(row.scenario);
-    renderer = <SportsSlipVariantsSpecimen game={game} reviewState={config.state} reviewPicks={config.picks} mobilePreview={mobilePreview} interruption={interruption} focused />;
+    const config = sportsScenarioConfig(row.id);
+    const state = settlementInterruption && variantFixture !== "settling" ? "success" : config.state;
+    renderer = <SportsSlipVariantsSpecimen game={game} reviewState={state} reviewPicks={String(selectionCount ?? config.picks)} mobilePreview={mobilePreview} mobileInitiallyExpanded={mobileInitiallyExpanded} interruption={interruption} focused />;
   } else if (domain === "mentions") {
-    const config = mentionsScenarioConfig(row.scenario);
-    renderer = <MentionsSlipScenarioSpecimen initialState={config.state} initialCount={config.count} mobilePreview={mobilePreview} interruption={interruption} focused />;
+    const config = mentionsScenarioConfig(row.id);
+    const state = settlementInterruption && variantFixture !== "settling" ? "success" : config.state;
+    renderer = <MentionsSlipScenarioSpecimen initialState={state} initialCount={selectionCount ?? config.count} mobilePreview={mobilePreview} mobileInitiallyExpanded={mobileInitiallyExpanded} interruption={interruption} focused />;
   } else if (domain === "culture") {
-    const config = cultureScenarioConfig(row.scenario);
-    renderer = <CultureSlipScenarioSpecimen initialState={config.state} initialCount={config.count} marketId={config.marketId} mobilePreview={mobilePreview} interruption={interruption} focused />;
+    const config = cultureScenarioConfig(row.id);
+    const state = settlementInterruption && variantFixture !== "settling" ? "success" : config.state;
+    renderer = <CultureSlipScenarioSpecimen initialState={state} initialCount={selectionCount ?? config.count} marketId={config.marketId} mobilePreview={mobilePreview} mobileInitiallyExpanded={mobileInitiallyExpanded} interruption={interruption} focused />;
   } else {
-    const config = cryptoScenarioConfig(row.scenario);
-    renderer = <CryptoSlipScenarioSpecimen initialState={config.state} initialWindowCount={config.windows} singleAsset={config.singleAsset} mobilePreview={mobilePreview} interruption={interruption} focused />;
+    const config = cryptoScenarioConfig(row.id);
+    const state = variantFixture === "lost" ? "lost" : variantFixture === "settling" ? "settling" : settlementInterruption ? "submitted" : config.state;
+    renderer = <CryptoSlipScenarioSpecimen initialState={state} initialWindowCount={selectionCount ?? config.windows} singleAsset={config.singleAsset} mobilePreview={mobilePreview} mobileInitiallyExpanded={mobileInitiallyExpanded} interruption={interruption} focused />;
   }
   return <article className="slipScenarioExampleCard">
     <header><div><span>{domainLabel}</span><strong>{row.scenario}</strong></div><small>{row[domain]}</small></header>
-    <div className="slipScenarioExampleCard__renderer">{renderer}</div>
+    <div className="slipScenarioExampleCard__renderer">{settledResult ? <div className="slipScenarioResultBanner"><SlipProviderNotice tone={settledResult.tone} title={settledResult.title} body={settledResult.body} /></div> : null}{renderer}</div>
   </article>;
 }
 
@@ -13969,15 +14639,148 @@ const SLIP_SUPPORT_OPTIONS: ScenarioDomainOption<SlipSupportKey>[] = [
   { key: "eligibility", label: "Eligibility", note: "Balance, amount, and bonus checks provide one direct repair path." },
 ];
 
+const SLIP_SURFACE_OPTIONS: ScenarioDomainOption<SlipSurface>[] = [
+  { key: "desktop", label: "Desktop", note: "The domain's supported embedded, drawer, or rail presentation." },
+  { key: "mobile", label: "Mobile", note: "The domain's launcher and expanded bottom-sheet presentation." },
+];
+
+const SLIP_JOURNEY_GROUPS = [...new Set(SLIP_SCENARIOS.map((scenario) => scenario.journeyGroup))];
+
+function defaultSlipSelectionCount(scenario: SlipScenarioDefinition, domain: SlipDomain) {
+  if (scenario.id === "composition.empty") return 0;
+  if (domain === "sports") return Math.max(1, Number(sportsScenarioConfig(scenario.id).picks) || 1);
+  if (domain === "mentions") return Math.min(9, Math.max(1, mentionsScenarioConfig(scenario.id).count));
+  if (domain === "culture") return Math.min(2, Math.max(1, cultureScenarioConfig(scenario.id).count));
+  return Math.min(3, Math.max(1, cryptoScenarioConfig(scenario.id).windows));
+}
+
+function normalizeSlipSelectionCount(scenario: SlipScenarioDefinition, domain: SlipDomain, requested: number) {
+  if (scenario.id === "composition.empty") return 0;
+  const maximum = domain === "culture" ? 2 : domain === "crypto" ? 3 : 9;
+  const minimum = scenario.id === "rules.mutually-exclusive-picks" && domain === "sports" ? 2 : 1;
+  return Math.min(maximum, Math.max(minimum, Number.isFinite(requested) ? Math.round(requested) : minimum));
+}
+
+function writeSlipReviewUrl(values: { scenarioId: string; variantId?: string; domain: SlipDomain; count: number; surface: SlipSurface; compare: boolean }, push = false) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("slipScenario", values.scenarioId);
+  if (values.variantId) url.searchParams.set("slipVariant", values.variantId);
+  else url.searchParams.delete("slipVariant");
+  url.searchParams.set("slipDomain", values.domain);
+  url.searchParams.set("slipCount", String(values.count));
+  url.searchParams.set("slipSurface", values.surface);
+  url.searchParams.set("slipCompare", values.compare ? "1" : "0");
+  window.history[push ? "pushState" : "replaceState"]({}, "", url.toString());
+}
+
+function SlipScenarioFinder({ query, onQuery, onSelect }: { query: string; onQuery: (query: string) => void; onSelect: (result: SlipScenarioSearchResult) => void }) {
+  const results = findSlipScenarios(query).slice(0, query.trim() ? 40 : 16);
+  const grouped = Object.groupBy(results, (result) => result.scenario.journeyGroup);
+  return <section className="slipStateFinder" aria-labelledby="slip-state-finder-title">
+    <div className="slipStateFinder__intro"><div><span>Scenario directory</span><h2 id="slip-state-finder-title">Find a scenario</h2><p>Search customer language, internal state names, funding conditions, recovery states, domain terminology, or responsive surfaces.</p></div><label><span className="srOnly">Search slip scenarios</span><LibraryIcon name="MagnifyingGlass" /><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Try “disconnected”, “credits”, or “mobile sheet”" /></label></div>
+    <div className="slipStateFinder__results">
+      {Object.entries(grouped).map(([group, groupResults]) => <div className="slipStateFinder__group" key={group}><strong>{group}</strong><div>{groupResults?.map((result) => <button type="button" key={`${result.scenario.id}-${result.variant?.id ?? "scenario"}`} onClick={() => onSelect(result)}><span>{result.variant?.label ?? result.scenario.label}</span><small>{result.scenario.matrixCategory} · {result.scenario.summary}</small></button>)}</div></div>)}
+      {results.length === 0 ? <p className="slipStateFinder__empty">No matching scenario. Try a customer message, category, state, or surface.</p> : null}
+    </div>
+  </section>;
+}
+
+function SlipImplementationCheck({ scenario, domain, surface, fixture, children }: { scenario: SlipScenarioDefinition; domain: SlipDomain; surface: SlipSurface; fixture?: string; children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<"checking" | "matches" | "drift">("checking");
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const shippingRenderer = rootRef.current?.querySelector(".slipScenarioFocusedRenderer, .crossVerticalSpecimen__slip, .walletFundingSpecimen__shippingSlip");
+      setStatus(shippingRenderer && isSlipImplementationFixture(fixture) ? "matches" : "drift");
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [domain, fixture, scenario.id, surface]);
+  return <article className="slipFocusedSurface" ref={rootRef} data-implementation-status={status} data-fixture={fixture}>
+    <header><span>{surface === "mobile" ? "Mobile launcher + sheet" : "Desktop shipping surface"}</span><strong className={status === "drift" ? "is-drift" : ""}>{status === "checking" ? "Checking implementation…" : status === "matches" ? "Implementation fixture present" : "Out of compliance · shipping renderer missing"}</strong></header>
+    {children}
+  </article>;
+}
+
 function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const game = GAMES.find((item) => item.id === "kc-buf") ?? GAMES[0];
   const [domain, setDomain] = useSpecimenUrlState("slipDomain", SLIP_DOMAIN_OPTIONS);
+  const initialScenario = (() => {
+    if (typeof window === "undefined") return SLIP_SCENARIOS[0];
+    return SLIP_SCENARIO_BY_ID.get(new URLSearchParams(window.location.search).get("slipScenario") ?? "") ?? SLIP_SCENARIOS[0];
+  })();
+  const [reviewScenario, setReviewScenario] = useState(initialScenario);
+  const [reviewVariantId, setReviewVariantId] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("slipVariant") ?? "");
+  const [reviewSurface, setReviewSurface] = useState<SlipSurface>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("slipSurface") === "mobile" ? "mobile" : "desktop");
+  const [compareSurfaces, setCompareSurfaces] = useState(() => typeof window === "undefined" || new URLSearchParams(window.location.search).get("slipCompare") !== "0");
+  const [reviewCount, setReviewCount] = useState(() => {
+    if (typeof window === "undefined") return defaultSlipSelectionCount(initialScenario, "sports");
+    const requested = Number(new URLSearchParams(window.location.search).get("slipCount"));
+    return normalizeSlipSelectionCount(initialScenario, domain.key, requested || defaultSlipSelectionCount(initialScenario, domain.key));
+  });
+  const [finderQuery, setFinderQuery] = useState("");
   const [supportState, setSupportState] = useState(() => {
     const fallback = SLIP_SUPPORT_OPTIONS[0];
     if (typeof window === "undefined") return fallback;
     return SLIP_SUPPORT_OPTIONS.find((item) => window.location.hash === `#slip-${item.key}`) ?? fallback;
   });
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
+  const selectedVariant = reviewScenario.variants.find((variant) => variant.id === reviewVariantId);
+  const supportedDomainOptions = SLIP_DOMAIN_OPTIONS.filter((option) => reviewScenario.domains[option.key].status !== "not-applicable");
+  const reviewRow = SLIP_SCENARIO_AUDIT.find((row) => row.id === reviewScenario.id) ?? SLIP_SCENARIO_AUDIT[0];
+  const selectReviewScenario = (result: SlipScenarioSearchResult, push = true) => {
+    const nextScenario = result.scenario;
+    const nextDomainKey = firstSupportedSlipDomain(nextScenario, domain.key);
+    const nextDomain = SLIP_DOMAIN_OPTIONS.find((option) => option.key === nextDomainKey) ?? SLIP_DOMAIN_OPTIONS[0];
+    const nextCount = defaultSlipSelectionCount(nextScenario, nextDomainKey);
+    setReviewScenario(nextScenario);
+    setReviewVariantId(result.variant?.id ?? "");
+    setReviewCount(nextCount);
+    setDomain(nextDomain);
+    writeSlipReviewUrl({ scenarioId: nextScenario.id, variantId: result.variant?.id, domain: nextDomainKey, count: nextCount, surface: reviewSurface, compare: compareSurfaces }, push);
+    window.requestAnimationFrame(() => document.getElementById("slip-focused-review")?.focus({ preventScroll: false }));
+  };
+  const selectReviewDomain = (next: ScenarioDomainOption<SlipDomain>) => {
+    const nextCount = normalizeSlipSelectionCount(reviewScenario, next.key, reviewCount);
+    setDomain(next);
+    setReviewCount(nextCount);
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: next.key, count: nextCount, surface: reviewSurface, compare: compareSurfaces });
+  };
+  const selectReviewSurface = (next: SlipSurface) => {
+    setReviewSurface(next);
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: reviewCount, surface: next, compare: compareSurfaces });
+  };
+  const selectReviewCount = (requested: number) => {
+    const next = normalizeSlipSelectionCount(reviewScenario, domain.key, requested);
+    setReviewCount(next);
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: next, surface: reviewSurface, compare: compareSurfaces });
+  };
+  const toggleCompareSurfaces = () => {
+    const next = !compareSurfaces;
+    setCompareSurfaces(next);
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: reviewCount, surface: reviewSurface, compare: next });
+  };
+  useEffect(() => {
+    const syncReviewFromHistory = () => {
+      const params = new URLSearchParams(window.location.search);
+      const nextScenario = SLIP_SCENARIO_BY_ID.get(params.get("slipScenario") ?? "") ?? SLIP_SCENARIOS[0];
+      const nextDomain = firstSupportedSlipDomain(nextScenario, (params.get("slipDomain") as SlipDomain) || "sports");
+      const requestedCount = Number(params.get("slipCount"));
+      setReviewScenario(nextScenario);
+      setReviewVariantId(params.get("slipVariant") ?? "");
+      setReviewSurface(params.get("slipSurface") === "mobile" ? "mobile" : "desktop");
+      setCompareSurfaces(params.get("slipCompare") !== "0");
+      setReviewCount(normalizeSlipSelectionCount(nextScenario, nextDomain, requestedCount || defaultSlipSelectionCount(nextScenario, nextDomain)));
+    };
+    window.addEventListener("popstate", syncReviewFromHistory);
+    return () => window.removeEventListener("popstate", syncReviewFromHistory);
+  }, []);
+  useEffect(() => {
+    if (reviewScenario.domains[domain.key].status !== "not-applicable") return;
+    const nextDomainKey = firstSupportedSlipDomain(reviewScenario, domain.key);
+    const nextDomain = SLIP_DOMAIN_OPTIONS.find((option) => option.key === nextDomainKey) ?? SLIP_DOMAIN_OPTIONS[0];
+    selectReviewDomain(nextDomain);
+  }, [domain.key, reviewScenario.id]);
   const selectSupportState = (next: ScenarioDomainOption<SlipSupportKey>) => {
     setSupportState(next);
     if (typeof window === "undefined") return;
@@ -13987,8 +14790,26 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   };
   return (
     <main className="phaseSpecimen slipScenarioPage">
-      <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">WIP</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
-      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Slip scenarios</a><a href="#slip-states">Slip states</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messaging</a><a href="#slip-coverage">Coverage</a></nav>
+      <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">Ready for review</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
+      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Core scenarios</a><a href="#slip-states">Exceptions &amp; recovery</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messages &amp; accessibility</a><a href="#slip-coverage">Coverage &amp; parity</a></nav>
+      <div className={`slipContractStatus${SLIP_COMPLETENESS.valid ? "" : " is-drift"}`} role="status"><strong>{SLIP_COMPLETENESS.valid ? "Contract mapped" : "Attention required"}</strong><span>{SLIP_COMPLETENESS.scenarioCount}/40 scenarios · {SLIP_COMPLETENESS.fundingFixtureCount}/16 funding fixtures · {SLIP_COMPLETENESS.intentionalDifferenceCount} intentional differences · {SLIP_COMPLETENESS.errors.length} unexplained issues</span></div>
+      <SlipScenarioFinder query={finderQuery} onQuery={setFinderQuery} onSelect={selectReviewScenario} />
+      <section className="slipFocusedReview" id="slip-focused-review" tabIndex={-1} aria-labelledby="slip-focused-review-title">
+        <header><div><span>{reviewScenario.matrixCategory} · {reviewScenario.journeyGroup}</span><h2 id="slip-focused-review-title">{selectedVariant?.label ?? reviewScenario.label}</h2><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><a href="#slip-coverage" title={`${reviewScenario.documentation.file}#${reviewScenario.documentation.anchor}`}>View in matrix</a></header>
+        <div className="slipFocusedReview__controls">
+          <label><span>Scenario</span><select value={reviewScenario.id} onChange={(event) => { const next = SLIP_SCENARIO_BY_ID.get(event.target.value); if (next) selectReviewScenario({ scenario: next }); }}>{SLIP_JOURNEY_GROUPS.map((group) => <optgroup label={group} key={group}>{SLIP_SCENARIOS.filter((scenario) => scenario.journeyGroup === group).map((scenario) => <option value={scenario.id} key={scenario.id}>{scenario.label}</option>)}</optgroup>)}</select></label>
+          {reviewScenario.variants.length ? <label><span>Variant</span><select value={selectedVariant?.id ?? ""} onChange={(event) => { const variant = reviewScenario.variants.find((item) => item.id === event.target.value); setReviewVariantId(variant?.id ?? ""); writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: variant?.id, domain: domain.key, count: reviewCount, surface: reviewSurface, compare: compareSurfaces }); }}><option value="">Base scenario</option>{reviewScenario.variants.map((variant) => <option value={variant.id} key={variant.id}>{variant.label}</option>)}</select></label> : null}
+          <div><span>Domain</span><ScenarioDomainTabs ariaLabel="Focused slip domain" options={supportedDomainOptions} value={domain} onChange={selectReviewDomain} tabIdPrefix="focused-slip-domain" panelId="focused-slip-renderer" /></div>
+          <div className="slipCountStepper"><span>Selection count</span><div><button type="button" onClick={() => selectReviewCount(reviewCount - 1)} aria-label="Decrease selection count">−</button><output>{reviewCount}</output><button type="button" onClick={() => selectReviewCount(reviewCount + 1)} aria-label="Increase selection count">+</button></div><small>{domain.key === "crypto" ? `${reviewCount} ${reviewCount === 1 ? "window" : "windows"}` : `${reviewCount} ${reviewCount === 1 ? "pick" : "picks"}`}</small></div>
+          <div><span>Surface</span><div className="phaseStateTabs" role="group" aria-label="Focused slip surface">{SLIP_SURFACE_OPTIONS.map((option) => <button type="button" key={option.key} aria-pressed={reviewSurface === option.key} onClick={() => selectReviewSurface(option.key)}>{option.label}</button>)}</div></div>
+          <button type="button" className="slipCompareToggle" aria-pressed={compareSurfaces} onClick={toggleCompareSurfaces}>Compare surfaces</button>
+        </div>
+        <div className="slipFocusedReview__breadcrumb">{SLIP_SCENARIO_DOMAIN_LABELS[domain.key]} / {reviewScenario.matrixCategory} / {selectedVariant?.label ?? reviewScenario.label} / {compareSurfaces ? "Desktop + mobile" : reviewSurface}</div>
+        <aside className="slipFocusedReview__expectation"><div><span>Documented target</span><strong>{reviewScenario.summary}</strong><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><div><span>Category behavior</span><strong>{reviewScenario.domains[domain.key].displayValue}</strong><p>{reviewScenario.domains[domain.key].rationale ?? (reviewScenario.domains[domain.key].parity === "required" ? "Shared behavior is required across every applicable category." : "This category difference is documented below.")}</p></div>{reviewScenario.allowedDifferences.length ? <details><summary>{reviewScenario.allowedDifferences.length} intentional {reviewScenario.allowedDifferences.length === 1 ? "difference" : "differences"}</summary>{reviewScenario.allowedDifferences.map((difference) => <p key={`${difference.dimension}-${difference.reason}`}><strong>{difference.dimension}</strong> · {difference.reason}</p>)}</details> : null}</aside>
+        <div className={compareSurfaces ? "slipFocusedReview__surfaces is-comparing" : "slipFocusedReview__surfaces"} id="focused-slip-renderer">
+          {(compareSurfaces ? ["desktop", "mobile"] as SlipSurface[] : [reviewSurface]).map((surface) => <SlipImplementationCheck scenario={reviewScenario} domain={domain.key} surface={surface} fixture={selectedVariant?.fixture ?? reviewScenario.domains[domain.key].fixture} key={surface}><SlipScenarioDomainExample row={reviewRow} domain={domain.key} game={game} surface={surface} variantFixture={selectedVariant?.fixture} selectionCount={reviewCount} /></SlipImplementationCheck>)}
+        </div>
+      </section>
       <section className="slipScenarioSection" id="slip-scenarios">
         <div className="slipScenarioControlGroup slipScenarioControlGroup--domain"><span className="phaseStateControlGroup__label">Domain</span><ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" /></div>
         <div className="scenarioDomainPanel" id="slip-scenarios-panel" role="tabpanel" aria-labelledby={`slip-domain-tab-${domain.key}`}>
@@ -14012,15 +14833,15 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>03</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen game={game} /></section>
       <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>04</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /></section>
       <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>05</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
-        <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Culture</th><th>Crypto</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
+        <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Culture</th><th>Crypto</th><th>Parity</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
           const rowKey = `${row.category}-${row.scenario}`;
           const examplesId = `slip-scenario-${rowKey.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
           const expanded = selectedScenario === rowKey;
           return <Fragment key={rowKey}>
             <tr className={expanded ? "slipScenarioTable__row slipScenarioTable__row--expanded" : "slipScenarioTable__row"} onClick={() => setSelectedScenario(expanded ? null : rowKey)}>
-              <td>{row.category}</td><th scope="row"><button type="button" aria-expanded={expanded} aria-controls={examplesId} onClick={(event) => { event.stopPropagation(); setSelectedScenario(expanded ? null : rowKey); }}><span>{row.scenario}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button></th><td>{row.sports}</td><td>{row.mentions}</td><td>{row.culture}</td><td>{row.crypto}</td><td>{row.behavior}</td>
+              <td>{row.category}</td><th scope="row"><button type="button" aria-expanded={expanded} aria-controls={examplesId} onClick={(event) => { event.stopPropagation(); setSelectedScenario(expanded ? null : rowKey); }}><span>{row.scenario}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button></th><td>{row.sports}</td><td>{row.mentions}</td><td>{row.culture}</td><td>{row.crypto}</td><td><span className={row.definition.allowedDifferences.length ? "slipParityStatus is-intentional" : "slipParityStatus"}>{row.definition.allowedDifferences.length ? "Intentional" : "Shared"}</span></td><td>{row.behavior}</td>
             </tr>
-            {expanded && <tr className="slipScenarioTable__examples"><td colSpan={7}><SlipScenarioExamples row={row} game={game} onClose={() => setSelectedScenario(null)} id={examplesId} /></td></tr>}
+            {expanded && <tr className="slipScenarioTable__examples"><td colSpan={8}><SlipScenarioExamples row={row} game={game} onClose={() => setSelectedScenario(null)} id={examplesId} /></td></tr>}
           </Fragment>;
         })}</tbody></table></div>
       </section>
@@ -14033,18 +14854,20 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
 // from the previous component name without bringing that terminology back.
 const PhaseTradeTicketSpecimen = PhaseSlipSpecimen;
 
-function PhaseSearchRowsSpecimen({ mode }: { mode: "suggested" | "profile" | "league" | "contest" | "market" | "topic" | "highlighted" }) {
+function PhaseSearchRowsSpecimen({ mode }: { mode: "suggested" | "profile" | "league" | "event" | "contest" | "market" | "topic" | "highlighted" }) {
   const [following, setFollowing] = useState<string[]>([]);
   const toggle = (handle: string) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
   if (mode === "suggested") return <div className="phaseActualComponent phaseActualComponent--search"><p className="globalSearchMenu__label">Suggested searches</p>{QUICK_SEARCH_RESULTS.filter((result) => result.kind !== "Profile").map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} />)}</div>;
-  if (mode === "profile") return <div className="phaseActualComponent phaseActualComponent--search"><p className="globalSearchMenu__label">Profiles</p>{GLOBAL_SEARCH_RESULTS.filter((result) => result.kind === "Profile").map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} />)}</div>;
-  const groupedKind: SearchResult["kind"] | null = mode === "league" ? "League" : mode === "contest" ? "Contest" : mode === "market" ? "Market" : mode === "topic" ? "Topic" : null;
-  if (groupedKind) return <div className="phaseActualComponent phaseActualComponent--search"><p className="globalSearchMenu__label">{SEARCH_KIND_LABEL[groupedKind]}</p>{GLOBAL_SEARCH_RESULTS.filter((result) => result.kind === groupedKind).map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} />)}</div>;
-  const result = GLOBAL_SEARCH_RESULTS.find((item) => item.id === "search-buf-kc") ?? GLOBAL_SEARCH_RESULTS[0];
+  const groupedKind: SearchEntityKind | null = mode === "league" ? "League" : mode === "event" ? "Event" : mode === "contest" ? "Contest" : mode === "market" ? "Market" : mode === "topic" ? "Topic" : mode === "profile" ? "Profile" : null;
+  if (groupedKind) {
+    const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.kind === groupedKind)!;
+    return <div className="phaseActualComponent phaseActualComponent--search"><p className="globalSearchMenu__label">{SEARCH_KIND_LABEL[groupedKind]}</p><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} /></div>;
+  }
+  const result = GLOBAL_SEARCH_RESULTS.find((item) => item.id === "search-event-kc-buf") ?? GLOBAL_SEARCH_RESULTS[0];
   return <div className="phaseActualComponent phaseActualComponent--search"><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} selected={mode === "highlighted"} /></div>;
 }
 
-const PHASE_SEARCH_RECENT_IDS = ["search-buf-kc", "search-nba", "search-daily-btc", "search-crypto"];
+const PHASE_SEARCH_RECENT_IDS = ["search-event-kc-buf", "search-league-nba", "search-contest-btc-daily-live", "search-topic-crypto"];
 
 function PhaseRecentSearchesSpecimen() {
   const recentResults = PHASE_SEARCH_RECENT_IDS
@@ -14097,6 +14920,96 @@ function PhaseSearchFieldSpecimen({ state }: { state: PhaseSearchFieldState }) {
   );
 }
 
+function PhaseSearchInputStatesSpecimen() {
+  const [state, setState] = useState<Exclude<PhaseSearchFieldState, "typeahead">>("default");
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search input state">{(["default", "focused", "query"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item === "query" ? "Query entered" : item}</button>)}</div><PhaseSearchFieldSpecimen state={state} /></div>;
+}
+
+function PhaseSearchLifecycleSpecimen() {
+  const [state, setState] = useState<"open" | "live" | "resolved" | "settled" | "alias" | "unavailable">("open");
+  const openMarket = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-crypto-btc-targets")!;
+  const liveContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-live")!;
+  const settledContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-settled")!;
+  const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 12).find((result) => result.kind === "Market") ?? openMarket;
+  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved Mar 8, 2027 • Final result available" };
+  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable" };
+  const result = state === "live" ? liveContest : state === "settled" ? settledContest : state === "resolved" ? resolvedMarket : state === "alias" ? aliasResult : state === "unavailable" ? unavailableMarket : openMarket;
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">{state === "alias" ? "Alias matched to its parent market" : "Result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
+}
+
+function PhaseSearchKeyboardSpecimen() {
+  const [value, setValue] = useState("Buffalo");
+  const [open, setOpen] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const results = findSearchResults(SEARCH_ENTITY_CANDIDATES, value, 12).filter((result) => result.kind !== "Concept").slice(0, 3);
+  const navigate = (direction: 1 | -1 | "first" | "last") => {
+    if (results.length === 0) return;
+    setActiveIndex((current) => direction === "first" ? 0 : direction === "last" ? results.length - 1 : (current + direction + results.length) % results.length);
+  };
+  const activeId = results[activeIndex] ? `phase-search-keyboard-${results[activeIndex].id}` : undefined;
+  return <div className="phaseActualComponent phaseActualComponent--search phaseSearchKeyboard"><GlobalSearchField value={value} open={open} onOpen={() => setOpen(true)} onChange={(next) => { setValue(next); setActiveIndex(0); }} onClose={() => setOpen(false)} onSubmit={() => {}} onNavigate={navigate} activeDescendant={activeId} listboxId="phase-search-keyboard-list" />{open && <div id="phase-search-keyboard-list" className="globalSearchMenu" role="listbox" aria-label="Keyboard search results">{results.map((result, index) => <SearchOption key={result.id} optionId={`phase-search-keyboard-${result.id}`} result={result} selected={activeIndex === index} onSelect={() => {}} />)}</div>}<p className="phaseSearchKeyboard__help">Arrow Up/Down moves the active result. Enter opens it. Escape closes Search. Tab leaves the search widget.</p></div>;
+}
+
+const searchDestinationLabel = (candidate: SearchEntityCandidate) => {
+  const destination = candidate.destination;
+  if (!destination) return "—";
+  if (destination.type === "sports-game") return `Game · ${destination.gameId}`;
+  if (destination.type === "detail-market") return `Market · ${destination.marketId}`;
+  if (destination.type === "contest") return `Contest · ${destination.contestId}`;
+  if (destination.type === "league") return `League · ${destination.league}`;
+  if (destination.type === "market-section") return `Section · ${destination.section}`;
+  if (destination.type === "team") return `Team · ${destination.teamKey}`;
+  if (destination.type === "player") return `Player · ${destination.teamKey}`;
+  if (destination.type === "profile") return `Profile · @${destination.handle}`;
+  return `Concept · ${destination.definitionId}`;
+};
+
+function PhaseSearchCoverageSpecimen({ phase }: { phase: 12 | 13 }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"all" | SearchCategory>("all");
+  const [kind, setKind] = useState<"all" | SearchEntityKind>("all");
+  const [lifecycle, setLifecycle] = useState<"all" | SearchLifecycle | "none">("all");
+  const [coverage, setCoverage] = useState<"all" | SearchEntityCandidate["coverageStatus"]>("all");
+  const summary = summarizeSearchCoverage(SEARCH_ENTITY_CANDIDATES, phase);
+  const normalized = normalizeSearchText(query);
+  const phaseRows = SEARCH_ENTITY_CANDIDATES.filter((candidate) => candidate.introducedInPhase <= phase);
+  const rows = phaseRows.filter((candidate) => {
+    if (category !== "all" && candidate.category !== category) return false;
+    if (kind !== "all" && candidate.kind !== kind) return false;
+    if (lifecycle !== "all" && (lifecycle === "none" ? Boolean(candidate.lifecycle) : candidate.lifecycle !== lifecycle)) return false;
+    if (coverage !== "all" && candidate.coverageStatus !== coverage) return false;
+    if (!normalized) return true;
+    return normalizeSearchText([candidate.id, candidate.title, candidate.meta, candidate.source, candidate.sourceId, candidate.exclusionReason, ...candidate.aliases.map((alias) => alias.value)].filter(Boolean).join(" ")).includes(normalized);
+  });
+  const categories = Array.from(new Set(phaseRows.map((candidate) => candidate.category)));
+  const kinds = Array.from(new Set(phaseRows.map((candidate) => candidate.kind)));
+  return <section className="phaseActualComponent phaseActualComponent--searchCoverage searchCoverageAudit" aria-labelledby={`search-coverage-${phase}`}>
+    <header className="searchCoverageAudit__header"><div><span>Generated from source registries</span><h2 id={`search-coverage-${phase}`}>Phase {phase} search coverage</h2><p>Representative cards stay compact; this audit accounts for every eligible candidate and every explicit exclusion.</p></div><label><span className="srOnly">Search coverage rows</span><LibraryIcon name="MagnifyingGlass" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find an ID, title, alias, or source" /></label></header>
+    <div className="searchCoverageAudit__summary">{Object.entries(summary).map(([label, value]) => <span key={label}><strong>{value}</strong><small>{label}</small></span>)}</div>
+    <div className="searchCoverageAudit__filters">
+      <label>Category<select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}><option value="all">All</option>{categories.map((value) => <option key={value}>{value}</option>)}</select></label>
+      <label>Entity<select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}><option value="all">All</option>{kinds.map((value) => <option key={value}>{value}</option>)}</select></label>
+      <label>Lifecycle<select value={lifecycle} onChange={(event) => setLifecycle(event.target.value as typeof lifecycle)}><option value="all">All</option><option value="none">Not applicable</option>{(["open", "live", "closed", "resolved", "settled", "unavailable"] as const).map((value) => <option key={value}>{value}</option>)}</select></label>
+      <label>Coverage<select value={coverage} onChange={(event) => setCoverage(event.target.value as typeof coverage)}><option value="all">All</option><option value="indexed">Indexed</option><option value="excluded">Excluded</option><option value="missing">Missing</option></select></label>
+    </div>
+    <p className="searchCoverageAudit__count" aria-live="polite">Showing {rows.length} of {phaseRows.length} candidates</p>
+    <div className="searchCoverageAudit__tableWrap"><table><thead><tr><th>Entity</th><th>Category</th><th>Phase</th><th>Lifecycle</th><th>Aliases</th><th>Destination</th><th>Coverage</th><th>Source / reason</th></tr></thead><tbody>{rows.map((candidate) => <tr key={candidate.id}><th scope="row"><strong>{candidate.title}</strong><small>{candidate.id}</small></th><td>{candidate.category} · {candidate.kind}</td><td>{candidate.introducedInPhase}</td><td>{candidate.lifecycle ?? "—"}</td><td>{candidate.aliases.length}<small>{candidate.aliases.slice(0, 2).map((alias) => alias.value).join(" · ")}</small></td><td>{searchDestinationLabel(candidate)}</td><td><span className={`searchCoverageStatus searchCoverageStatus--${candidate.coverageStatus}`}>{candidate.coverageStatus}</span></td><td>{candidate.source}<small>{candidate.exclusionReason ?? candidate.sourceId}</small></td></tr>)}</tbody></table>{rows.length === 0 && <p className="searchCoverageAudit__empty">No coverage rows match these filters.</p>}</div>
+  </section>;
+}
+
+function PhaseProfileSearchSpecimen() {
+  const [following, setFollowing] = useState<string[]>([]);
+  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-profile-northstar")!;
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Profile follow state"><button type="button" role="tab" aria-selected={!following.includes(result.profile!.handle)} onClick={() => setFollowing([])}>Follow</button><button type="button" role="tab" aria-selected={following.includes(result.profile!.handle)} onClick={() => setFollowing([result.profile!.handle])}>Following</button></div><p className="globalSearchMenu__label">Profiles</p><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={(handle) => setFollowing((current) => current.includes(handle) ? [] : [handle])} /></div>;
+}
+
+function PhaseDynamicRecentSearchSpecimen() {
+  const [state, setState] = useState<"player" | "team" | "concept">("player");
+  const id = state === "player" ? "search-player-kc-patrick-mahomes" : state === "team" ? "search-team-dalf" : "search-concept-passing-yards";
+  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === id)!;
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Dynamic recent result type">{(["player", "team", "concept"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">Recent searches</p><SearchOption result={result} onSelect={() => {}} /></div>;
+}
+
 function PhasePlayerSearchResultSpecimen({ reviewState }: { reviewState?: string } = {}) {
   const [localState, setLocalState] = useState<"available" | "questionable" | "out">("available");
   const state = ["available", "questionable", "out"].includes(reviewState ?? "") ? reviewState as "available" | "questionable" | "out" : localState;
@@ -14110,13 +15023,14 @@ function PhasePlayerSearchResultSpecimen({ reviewState }: { reviewState?: string
 }
 
 function PhaseAggregateSearchOptionsSpecimen() {
-  const gameMarkets = AGGREGATE_SEARCH_DEFINITIONS.filter((definition) => definition.group);
-  const playerProps = AGGREGATE_SEARCH_DEFINITIONS.filter((definition) => definition.metric);
+  const [state, setState] = useState<"game-market" | "player-stat">("game-market");
+  const definition = state === "game-market"
+    ? AGGREGATE_SEARCH_DEFINITIONS.find((candidate) => candidate.id === "winner")!
+    : AGGREGATE_SEARCH_DEFINITIONS.find((candidate) => candidate.id === "passing-yards")!;
   return <div className="phaseActualComponent phaseActualComponent--search">
-    <p className="globalSearchMenu__label">Game markets</p>
-    {gameMarkets.map((definition) => <AggregateSearchOption key={definition.id} definition={definition} onSelect={() => {}} />)}
-    <p className="globalSearchMenu__label">Player props</p>
-    {playerProps.map((definition) => <AggregateSearchOption key={definition.id} definition={definition} onSelect={() => {}} />)}
+    <div className="phaseStateTabs" role="tablist" aria-label="Market concept result type">{(["game-market", "player-stat"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
+    <p className="globalSearchMenu__label">Search all markets</p>
+    <AggregateSearchOption definition={definition} onSelect={() => {}} />
   </div>;
 }
 
@@ -14195,38 +15109,82 @@ function PhaseAggregateSearchEmptySpecimen() {
 }
 
 function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {}) {
-  const [localState, setLocalState] = useState<"next-matchup" | "recommended-alternative">("next-matchup");
-  const state = ["next-matchup", "recommended-alternative"].includes(reviewState ?? "") ? reviewState as "next-matchup" | "recommended-alternative" : localState;
-  const game = GAMES.find((item) => item.id === (state === "next-matchup" ? "kc-buf" : "sf-phi"))!;
-  const result = teamSearchResultForGame(game, state === "next-matchup" ? "scheduled" : "recommended", state === "next-matchup" ? "KC" : undefined);
-  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["next-matchup", "recommended-alternative"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><SearchOption result={result} onSelect={() => {}} /></div>;
+  const [localState, setLocalState] = useState<"scheduled" | "ambiguous" | "no-game">("scheduled");
+  const state = ["scheduled", "ambiguous", "no-game"].includes(reviewState ?? "") ? reviewState as "scheduled" | "ambiguous" | "no-game" : localState;
+  const scheduled = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
+  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 13).filter((candidate) => candidate.kind === "Team");
+  const noGame: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
+  const results = state === "ambiguous" ? ambiguous : [state === "no-game" ? noGame : scheduled];
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["scheduled", "ambiguous", "no-game"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><p className="globalSearchMenu__label">{state === "ambiguous" ? "Teams matching Dallas" : "Teams"}</p>{results.map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} />)}</div>;
 }
 
-function PhasePickBackUpContestSpecimen() {
-  const [state, setState] = useState<PickBackUpContestState>(() => initialComponentState(["live", "settled"], "live"));
-  return <div className="phaseActualComponent phaseActualComponent--pickup-card">
-    <div className="phaseStateTabs" role="tablist" aria-label="Contest pickup state">{(["live", "settled"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
-    <PickBackUpContestCard state={state} onOpen={() => {}} />
+const PHASE_YOUR_UPDATES_VARIANT_SCENARIOS: Record<YourUpdateScenario["variant"], string[]> = {
+  action: ["survivor-pick-due", "roster-tiebreaker-missing", "survivor-advanced-next-pick", "streak-live-next-pick", "visited-matchup-reminder"],
+  "live-delta": ["roster-payout-crossing", "crypto-position-closer", "crypto-position-moved-away", "combo-performance-climb", "survivor-result-pending"],
+  boundary: ["outcast-boundary"],
+  "multi-entry": ["outcast-multi-entry"],
+  result: ["survivor-deadline-missed", "survivor-early-win-split", "crypto-win-paid", "crypto-position-lost"],
+  achievement: ["perfect-roster-win", "streak-reward-earned", "positive-pnl-week"],
+};
+
+function PhaseYourUpdatesVariantSpecimen({ variant, reviewState, onReviewState }: { variant: YourUpdateScenario["variant"]; reviewState?: string; onReviewState?: (state: string) => void }) {
+  const ids = PHASE_YOUR_UPDATES_VARIANT_SCENARIOS[variant];
+  const initialId = initialComponentState(ids, ids[0]);
+  const [localScenarioId, setLocalScenarioId] = useState(initialId);
+  const scenarioId = reviewState && ids.includes(reviewState) ? reviewState : localScenarioId;
+  const chooseScenario = (id: string) => { setLocalScenarioId(id); onReviewState?.(id); };
+  const scenario = YOUR_UPDATE_SCENARIOS.find((item) => item.id === scenarioId) ?? YOUR_UPDATE_SCENARIOS.find((item) => item.variant === variant)!;
+  const tabOptions = ids.map((id) => ({ key: id, label: YOUR_UPDATE_SCENARIO_BY_ID.get(id)!.headline }));
+  const selectedTab = tabOptions.find((item) => item.key === scenario.id) ?? tabOptions[0];
+  const panelId = `your-updates-${variant}-panel`;
+  return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card">
+    {ids.length > 1 && <ScenarioDomainTabs ariaLabel={`${YOUR_UPDATE_VARIANT_LABELS[variant]} update scenario`} options={tabOptions} value={selectedTab} onChange={(next) => chooseScenario(next.key)} tabIdPrefix={`your-updates-${variant}`} panelId={panelId} />}
+    <div id={ids.length > 1 ? panelId : undefined} role={ids.length > 1 ? "tabpanel" : undefined} aria-labelledby={ids.length > 1 ? `your-updates-${variant}-tab-${scenario.id}` : undefined}>
+      <YourUpdateCard scenario={scenario} prominence="standalone" onOpen={() => {}} />
+    </div>
   </div>;
 }
 
-function PhasePickBackUpPositionSpecimen() {
-  const [state, setState] = useState<PickBackUpPositionState>(() => initialComponentState(["live", "closed", "won", "lost"], "live"));
-  return <div className="phaseActualComponent phaseActualComponent--pickup-card">
-    <div className="phaseStateTabs" role="tablist" aria-label="Position pickup state">{(["live", "closed", "won", "lost"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>
-    <PickBackUpPositionCard state={state} onOpen={() => {}} />
+function PhaseYourUpdatesActionSpecimen({ reviewState, onReviewState }: { reviewState?: string; onReviewState?: (state: string) => void } = {}) { return <PhaseYourUpdatesVariantSpecimen variant="action" reviewState={reviewState} onReviewState={onReviewState} />; }
+function PhaseYourUpdatesLiveDeltaSpecimen({ reviewState, onReviewState }: { reviewState?: string; onReviewState?: (state: string) => void } = {}) { return <PhaseYourUpdatesVariantSpecimen variant="live-delta" reviewState={reviewState} onReviewState={onReviewState} />; }
+function PhaseYourUpdatesBoundarySpecimen() { return <PhaseYourUpdatesVariantSpecimen variant="boundary" />; }
+function PhaseYourUpdatesMultiEntrySpecimen() { return <PhaseYourUpdatesVariantSpecimen variant="multi-entry" />; }
+function PhaseYourUpdatesResultSpecimen({ reviewState, onReviewState }: { reviewState?: string; onReviewState?: (state: string) => void } = {}) { return <PhaseYourUpdatesVariantSpecimen variant="result" reviewState={reviewState} onReviewState={onReviewState} />; }
+function PhaseYourUpdatesAchievementSpecimen({ reviewState, onReviewState }: { reviewState?: string; onReviewState?: (state: string) => void } = {}) { return <PhaseYourUpdatesVariantSpecimen variant="achievement" reviewState={reviewState} onReviewState={onReviewState} />; }
+
+function PhaseYourUpdatesLoggedOutSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card"><YourUpdatesLoggedOutCard onSignIn={() => {}} /></div>;
+}
+
+function PhaseYourUpdatesEmptySpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card"><YourUpdatesEmptyCard /></div>;
+}
+
+function PhaseYourUpdatesContractSpecimen() {
+  const ranking = ["Critical result (explicit escalation only)", "Action due", "Live risk or material delta", "New result", "Earned achievement", "Strong-intent reminder"];
+  const validationErrors = validateYourUpdatesRegistry();
+  return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates component contract">
+    <header><span>System contract</span><h2>One ranked story, six evidence variants</h2><p>Candidates are generated by source domains, assembled into one story per object, then ranked for presentation.</p></header>
+    <div className="yourUpdatesContract__flow" aria-label="Candidate processing flow"><span><b>1</b><strong>Generate</strong><small>Owned activity, results, streaks, visits, PnL</small></span><i aria-hidden="true">→</i><span><b>2</b><strong>Assemble</strong><small>Combine, dedupe, supersede, qualify money</small></span><i aria-hidden="true">→</i><span><b>3</b><strong>Present</strong><small>One primary + two supporting stories</small></span></div>
+    <div className="yourUpdatesContract__grid">
+      <section><strong>Priority order</strong><ol>{ranking.map((item, index) => <li key={item}><b>{index + 1}</b>{item}</li>)}</ol></section>
+      <section><strong>Card anatomy</strong><ul><li>Source artwork + status</li><li>Changed-since-last-visit headline</li><li>Context + supporting proof</li><li>Variant evidence module</li><li>One destination action</li></ul></section>
+      <section><strong>Eligibility rules</strong><ul><li>Meaningful threshold, not every tick</li><li>One story per source object</li><li>Required actions persist until resolved</li><li>Results remain unseen for up to 72h</li><li>Projected and realized money never mix</li></ul></section>
+    </div>
+    <footer className={validationErrors.length ? "yourUpdatesContract__validation is-error" : "yourUpdatesContract__validation"}><LibraryIcon name={validationErrors.length ? "WarningFill" : "CheckCircle"} /><span><strong>{validationErrors.length ? `${validationErrors.length} registry issue${validationErrors.length === 1 ? "" : "s"}` : "Registry contract passes"}</strong><small>{validationErrors.length ? validationErrors.join(" • ") : `${YOUR_UPDATE_SCENARIOS.length} canonical scenarios • six variants • seven feeds`}</small></span></footer>
   </div>;
 }
 
-function PhasePickBackUpSportsSpecimen() {
-  const matchup = GAMES.find((game) => game.id === "kc-buf")!;
-  const [selected, setSelected] = useState<Selection[]>(() => initialComponentState(["default", "selected"] as const, "default") === "selected" ? matchup.selections.slice(0, 1) : []);
-  const toggle = (selection: Selection) => setSelected((current) => current.some((item) => item.id === selection.id) ? current.filter((item) => item.id !== selection.id) : [...current, selection]);
-  return <div className="phaseActualComponent phaseActualComponent--pickup-card"><PickBackUpSportsCard matchup={matchup} selected={selected} onSelect={toggle} onOpen={() => {}} /></div>;
-}
-
-function PhasePickBackUpLoggedOutSpecimen() {
-  return <div className="phaseActualComponent phaseActualComponent--pickup-card"><PickBackUpLoggedOutCard onSignIn={() => {}} /></div>;
+function PhaseYourUpdatesScenarioMatrixSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesMatrix" aria-label="Your updates golden scenario matrix">
+    <header><span>Golden scenario matrix</span><h2>{YOUR_UPDATE_SCENARIOS.length} canonical update stories</h2><p>Each fixture documents the trigger, presentation variant, priority, action, lifetime, and supersession behavior used for review.</p></header>
+    <div className="yourUpdatesMatrix__table" role="table" aria-label="Canonical Your updates scenarios">
+      <div className="yourUpdatesMatrix__row yourUpdatesMatrix__row--head" role="row"><span role="columnheader">Scenario</span><span role="columnheader">Variant / family</span><span role="columnheader">Priority</span><span role="columnheader">Trigger</span><span role="columnheader">Action</span><span role="columnheader">Lifetime / supersession</span></div>
+      {YOUR_UPDATE_SCENARIOS.map((scenario) => <div className="yourUpdatesMatrix__row" role="row" key={scenario.id}>
+        <span role="cell"><strong>{scenario.headline}</strong><small>{scenario.id}</small></span><span role="cell">{YOUR_UPDATE_VARIANT_LABELS[scenario.variant]}<br />{scenario.rankingFamily.replace("-", " ")}</span><span role="cell" className={`yourUpdatesMatrix__priority yourUpdatesMatrix__priority--${scenario.priority}`}>{scenario.priority}</span><span role="cell">{scenario.trigger}</span><span role="cell">{scenario.actionLabel}</span><span role="cell">{scenario.lifetime}{scenario.supersedes?.length ? ` Supersedes: ${scenario.supersedes.join(", ")}.` : ""}</span>
+      </div>)}
+    </div>
+  </div>;
 }
 
 function PhaseReleaseReadinessSpecimen() {
@@ -14600,38 +15558,45 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 12 ? <>
-    {actualCard("Search input • default", <PhaseSearchFieldSpecimen state="default" />, "The resting global search field before it receives focus.")}
-    {actualCard("Search input • focused", <PhaseSearchFieldSpecimen state="focused" />, "The empty field with active focus and the close control available.")}
-    {actualCard("Search input • query entered", <PhaseSearchFieldSpecimen state="query" />, "A completed query with the clear control and submission behavior available.")}
+    {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
+    {actualCard("Search overlay anatomy", <PhaseSearchRowsSpecimen mode="suggested" />, "The shipping grouped-result anatomy with representative launched destinations.")}
     {actualCard("Recent search history", <PhaseRecentSearchesSpecimen />, "The full four-item history limit, newest-first result treatment, and deduped suggestions used in the overlay.")}
-    {actualCard("Suggested searches", <PhaseSearchRowsSpecimen mode="suggested" />, "The complete shipping suggestion group: league, topic, contest, and market results rendered together as they appear in the search overlay.")}
-    {actualCard("League results", <PhaseSearchRowsSpecimen mode="league" />, "Every Phase 12 league result from the shipping search index.")}
-    {actualCard("Contest results", <PhaseSearchRowsSpecimen mode="contest" />, "Every Phase 12 contest result from the shipping search index.")}
-    {actualCard("Market results", <PhaseSearchRowsSpecimen mode="market" />, "Every Phase 12 market result from the shipping search index, across sports, Crypto, Mentions, and Culture.")}
-    {actualCard("Topic results", <PhaseSearchRowsSpecimen mode="topic" />, "Every Phase 12 topic result from the shipping search index.")}
-    {actualCard("Keyboard focus state", <PhaseSearchRowsSpecimen mode="highlighted" />, "The selected option state used during keyboard review. Tab moves through results, Enter opens the destination, and Escape closes Search.")}
+    {actualCard("League result", <PhaseSearchRowsSpecimen mode="league" />, "A representative league result using the same master result row and canonical registry as product search.")}
+    {actualCard("Game and event result", <PhaseSearchRowsSpecimen mode="event" />, "A representative scheduled matchup result with its canonical event destination.")}
+    {actualCard("Market and contest result states", <PhaseSearchLifecycleSpecimen />, "Representative open, live, resolved, settled, unavailable, and alias-matched rows. Historical rows are visibly non-actionable.")}
+    {actualCard("Topic result", <PhaseSearchRowsSpecimen mode="topic" />, "A representative filtered-topic destination from the canonical registry.")}
+    {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={12} />, "The complete generated Phase 12 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
   </> : phase === 13 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
-    {actualCard("Player search result", <PhasePlayerSearchResultSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The actual search-result row for available, questionable, and out players, including status and open-option counts.")}
-    {actualCard("Profile results and follow states", <PhaseSearchRowsSpecimen mode="profile" />, "Every indexed profile result using the exact SearchOption and FollowButton from global search.")}
-    {actualCard("Team search matchup result", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared result row for a team’s next matchup and the recommended-game recovery state.")}
+    {actualCard("Team result states", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "First-class scheduled, ambiguous, and no-game team results without silently selecting the first city match.")}
+    {actualCard("Player result states", <PhasePlayerSearchResultSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "Representative available, questionable, and out player results derived from the canonical player index.")}
+    {actualCard("Profile result states", <PhaseProfileSearchSpecimen />, "A representative canonical Social profile with Follow and Following states.")}
+    {actualCard("Market concept result", <PhaseAggregateSearchOptionsSpecimen />, "Representative game-market and player-stat concepts with live option counts.")}
+    {actualCard("Dynamic recent search", <PhaseDynamicRecentSearchSpecimen />, "Player, team, and concept results restored from the same versioned recent-history contract as static entities.")}
     {actualCard("Unavailable search recovery", <PhaseAdvancedSearchRecoverySpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The exact notice and recommended-game pattern used for an out player or a team with no listed game.")}
-    {actualCard("Search-all-markets results", <PhaseAggregateSearchOptionsSpecimen />, "Every supported aggregate game-market and player-prop query with live matchup and option counts.")}
     {actualCard("Player identity and injury status", <PhasePlayerIdentitySpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared player identity header in available, questionable, and out states.")}
     {actualCard("Player next-matchup summary", <PhasePlayerMatchupSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared matchup header and no-upcoming-matchup recovery state.")}
     {actualCard("Player available-props panel", <PhasePlayerPropsSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared props panel with available, selected, out, and not-yet-open states.")}
     {actualCard("Aggregate results summary", <PhaseAggregateSearchHeaderSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared results heading for winner, player-prop, and empty queries.")}
     {actualCard("Aggregate matchup group", <PhaseAggregateSearchGroupSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared matchup group for game markets and player-prop milestones, including a selected state.")}
     {actualCard("Aggregate results empty state", <PhaseAggregateSearchEmptySpecimen />, "The shared recovery molecule shown when no open markets match the query.")}
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={13} />, "The complete cumulative Phase 13 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
   </> : phase === 14 ? <>
     {actualCard("Popular player card", <SportsPopularPlayersSpecimen league="NFL" />, "The exact selectable Popular players specimen used on Home and the sports market lobby.")}
     {actualCard("Hot streak card", <SportsHotStreaksSpecimen league="NFL" />, "The exact selectable Hot streak specimen used on Home and the sports market lobby.")}
   </> : phase === 15 ? <>
-    {actualCard("Contest pickup card", <PhasePickBackUpContestSpecimen />, "The shared personalized contest card in live and settled states.")}
-    {actualCard("Crypto position pickup card", <PhasePickBackUpPositionSpecimen />, "The shared position card in live, closed, won, and lost states.")}
-    {actualCard("Recently viewed matchup card", <PhasePickBackUpSportsSpecimen />, "The shared sports pickup card with unselected and selected market actions.")}
-    {actualCard("Logged-out alternative", <PhasePickBackUpLoggedOutSpecimen />, "The explicit signed-out recovery state. It replaces personalized activity with a sign-in action and does not expose account history.")}
+    {actualCard("System contract", <PhaseYourUpdatesContractSpecimen />, "Visible documentation for eligibility, assembly, ranking, anatomy, and financial-language rules.")}
+    {actualCard("Action update", <PhaseYourUpdatesActionSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Required actions, combined result-plus-next-action stories, and lower-priority reminders.")}
+    {actualCard("Live delta update", <PhaseYourUpdatesLiveDeltaSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Meaningful live changes without treating every tick as a new story.")}
+    {actualCard("Boundary update", <PhaseYourUpdatesBoundarySpecimen />, "Distance to an elimination, payout, or viability line.")}
+    {actualCard("Multi-entry update", <PhaseYourUpdatesMultiEntrySpecimen />, "One source-object story aggregates owned entries instead of creating card spam.")}
+    {actualCard("Result update", <PhaseYourUpdatesResultSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "New wins, losses, deadlines, and early settlements.")}
+    {actualCard("Achievement update", <PhaseYourUpdatesAchievementSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Final earned milestones and realized performance only.")}
+    {actualCard("Logged-out alternative", <PhaseYourUpdatesLoggedOutSpecimen />, "The signed-out recovery state never exposes account history.")}
+    {actualCard("No meaningful updates", <PhaseYourUpdatesEmptySpecimen />, "When no candidate clears the threshold, the section yields to the rest of Home.")}
+    {actualCard("Golden scenario matrix", <PhaseYourUpdatesScenarioMatrixSpecimen />, "All canonical scenarios, actions, lifetimes, and supersession rules.")}
   </> : phase === 16 ? <>
     {actualCard("Release-readiness audit", <PhaseReleaseReadinessSpecimen />, "The final phase audits cumulative behavior at the canonical desktop, responsive, and mobile viewports without introducing another product component.")}
   </> : null;
@@ -14730,21 +15695,22 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     0: [{ key: "follow", label: "Follow" }, { key: "following", label: "Following" }],
     1: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
   }[selectedComponentIndex] ?? []) : phase === 13 ? ({
-    1: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
-    3: [{ key: "next-matchup", label: "Next matchup" }, { key: "recommended-alternative", label: "Recommended alternative" }],
-    4: [{ key: "player-out", label: "Player out" }, { key: "team-no-game", label: "Team has no game" }],
-    6: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
-    7: [{ key: "next-matchup", label: "Next matchup" }, { key: "no-matchup", label: "No matchup" }],
-    8: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
-    9: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
-    10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
+    1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
+    2: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
+    6: [{ key: "player-out", label: "Player out" }, { key: "team-no-game", label: "Team has no game" }],
+    7: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
+    8: [{ key: "next-matchup", label: "Next matchup" }, { key: "no-matchup", label: "No matchup" }],
+    9: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
+    10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
+    11: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
   }[selectedComponentIndex] ?? []) : phase === 14 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
   }[selectedComponentIndex] ?? []) : phase === 15 ? ({
-    0: [{ key: "live", label: "Live" }, { key: "settled", label: "Settled" }],
-    1: [{ key: "live", label: "Live" }, { key: "closed", label: "Closed" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }],
-    2: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+    1: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.action.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
+    2: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS["live-delta"].map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
+    5: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.result.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
+    6: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.achievement.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
   }[selectedComponentIndex] ?? []) : [];
   const phaseThreeStateForReview = phaseThreeStateOptions.some((state) => state.key === phaseThreeReviewState)
     ? phaseThreeReviewState

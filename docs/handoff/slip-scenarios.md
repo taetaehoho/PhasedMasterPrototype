@@ -6,6 +6,12 @@ The rendered review page is demo-first. One URL-backed **Slip scenarios** worksp
 
 Every rendered slip on this page is a shipping component. Sports uses `Slip`; Mentions and Culture use `MarketSlip`; Crypto uses `BetSlip`, `MobileSlipBar`, and `ParlaySheet`. Documentation controls may configure those components, and shared recovery or eligibility content may enter through their supported notice/action inputs, but the documentation must never recreate the header, selections, multiplier, stake controls, bonus row, submit action, receipt, launcher, or sheet as a lookalike card.
 
+The structured scenario contract in [`slip-scenarios/scenarios.json`](./slip-scenarios/scenarios.json) is the content source for the in-context audit page. Its stable IDs, labels, categories, summaries, expected behavior, aliases, domain coverage, variants, fixture references, and approved differences drive the finder, focused workspace, breadcrumb, expectation panel, Coverage matrix, and concise completeness status. Updating those documented fields therefore updates the affected page components during normal development and build.
+
+Shipping behavior is not generated from prose. Domain adapters translate the stable documented scenario ID into props for the real shipping renderer. When the documented target and the observed renderer disagree, the page retains the documented target and marks the implementation out of compliance; it does not silently rewrite the contract to match the implementation.
+
+Cross-cutting requirements that are not useful as standalone matrix rows live in [`slip-scenarios/invariants.json`](./slip-scenarios/invariants.json). Legacy state conservation and retirement authority live in [`slip-scenarios/legacy-map.json`](./slip-scenarios/legacy-map.json). Only the product owner may approve a retirement or a new domain-specific exception. No retirements are approved at this baseline.
+
 ## Rendered documentation workspace
 
 The `slipDomain` query parameter selects the visible specimen in the shared workspace:
@@ -19,6 +25,19 @@ The `slipDomain` query parameter selects the visible specimen in the shared work
 
 Sports is the default when `slipDomain` is absent or invalid. Selecting a tab updates only `slipDomain` with history replacement; it does not scroll the page or change the section hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
 
+The focused review directory adds a complete shareable configuration without changing the legacy core-workspace behavior:
+
+| Parameter | Meaning |
+| --- | --- |
+| `slipScenario` | Stable scenario ID from the structured contract |
+| `slipVariant` | Optional documented variant or retained legacy fixture |
+| `slipDomain` | Sports, Mentions, Culture, or Crypto |
+| `slipCount` | Selection count, or timed-window count for Crypto |
+| `slipSurface` | `desktop` or `mobile` |
+| `slipCompare` | `1` for side-by-side desktop/mobile review; `0` for one surface |
+
+Selecting a scenario creates a browser-history entry. Adjusting its domain, count, variant, or surface updates the current review entry. Back and Forward restore the documented scenario configuration. Unsupported domain/scenario combinations normalize to the first applicable domain, and count zero is reserved for the Empty scenario.
+
 The domain selector uses the same accessible documentation-tab primitive as the My entries and Portfolio audits:
 
 - One tablist named **Slip scenario domains** contains exactly four tabs: **Sports**, **Mentions**, **Culture**, and **Crypto**.
@@ -26,7 +45,7 @@ The domain selector uses the same accessible documentation-tab primitive as the 
 - Every tab controls the same `slip-scenarios-panel` tabpanel, whose accessible label follows the selected tab.
 - Documentation tablists and segmented state controls size to their labels instead of stretching across their grid cells. Each track is content-width up to the available viewport; options retain natural widths and wrap only when the viewport cannot contain the complete set.
 - The single tabpanel contains all four domain specimens. The inactive specimen wrappers use the native `hidden` state, so only the selected domain is exposed visually or to assistive technology.
-- Inactive specimens stay mounted. Returning to a tab therefore preserves its in-session state, including Sports, Mentions, and Culture state and pick count, plus Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. Only the active domain itself is URL-backed; these internal specimen controls remain session state.
+- Inactive specimens stay mounted inside the core workspace. Returning to a tab therefore preserves their in-session state, including Sports, Mentions, and Culture state and pick count, plus Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. The focused review configuration is URL-backed separately; direct manipulation inside a core specimen remains session state.
 - **Ready** starts with one selection in Sports, Mentions, and Culture. Crypto restores its source default: two complete future windows, six legs, a $50 amount, and bonus credits enabled. Changing tabs never substitutes a generic cross-domain default; each mounted specimen retains its own in-session edits after a round trip.
 
 The visible section order is fixed so demos and controls remain ahead of reference material:
@@ -240,6 +259,15 @@ The old source contained contradictory prose saying cash and credits never mix, 
 
 ## Acceptance checklist
 
+- All 40 baseline Coverage rows are generated from the structured documentation contract and remain mapped one-for-one to stable IDs.
+- All sixteen wallet funding fixtures, five recovery conditions, four eligibility conditions, and documented settlement variants retain a canonical scenario or named variant destination.
+- Every scenario explicitly classifies Sports, Mentions, Culture, and Crypto; missing coverage is an error rather than an implicit N/A.
+- Every policy, conditional, not-applicable, or domain-specific result includes a visible rationale. New exceptions require product-owner approval.
+- The public audit page shows a concise scenario, funding-fixture, intentional-difference, and unexplained-issue status.
+- Finder results, labels, expected behavior, applicability, variants, and Coverage content come from `slip-scenarios/scenarios.json`, not duplicated page constants.
+- Editing structured scenario documentation updates the affected in-context audit components. A changed fixture reference reconfigures the real shipping renderer through its domain adapter.
+- A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.
+- `slipScenario`, `slipVariant`, `slipDomain`, `slipCount`, `slipSurface`, and `slipCompare` reproduce the focused review and restore through browser history.
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.

@@ -35,6 +35,7 @@ const docs = {
   routes: read("docs/handoff/route-state-matrix.md"),
   rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
+  search: read("docs/handoff/search-coverage.md"),
   sharedComponents: read("docs/handoff/shared-components.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
   slips: read("docs/handoff/slip-scenarios.md"),
@@ -140,6 +141,37 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–16\./);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
+});
+
+test("Search handoff keeps representative specimens and exhaustive generated coverage aligned", () => {
+  assert.match(docs.readme, /\[Search coverage and drift contract\]\(\.\/search-coverage\.md\)/);
+  assert.match(docs.search, /source registries → candidate inventory → indexed or explicitly excluded/);
+  assert.match(docs.search, /open`, `live`, `closed`, `resolved`, `settled`, and `unavailable`/);
+  assert.match(docs.search, /Resolved|Settled/);
+  assert.match(docs.search, /non-actionable/i);
+  assert.match(docs.search, /Aliases never create a standalone Contract, Outcome, Asset, Organization, or Subject result/);
+  assert.match(docs.search, /exact historical title or alias match remains findable/i);
+  assert.match(docs.search, /specific contest instance/i);
+  assert.match(docs.search, /zero unexplained missing entities/i);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{12\|13\}/);
+
+  for (const [name, source] of [
+    ["feature requirements", docs.features],
+    ["scope and sequencing", docs.scope],
+    ["phase coverage", docs.coverage],
+    ["component index", docs.componentIndex],
+    ["acceptance", docs.acceptance],
+    ["visual regression", docs.visualRegression],
+    ["component manifest", docs.manifest],
+  ]) {
+    assert.match(source, /representative/i, `${name} must preserve the representative-specimen policy`);
+    assert.match(source, /search (?:coverage|audit)|coverage audit|generated (?:coverage|audit)/i, `${name} must point to generated completeness evidence`);
+  }
+
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{12\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{13\}/);
+  assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
+  assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);
 });
 
 test("canonical handoff documents enforce compact wall-clock formatting", () => {
@@ -432,17 +464,19 @@ test("Slip handoff defines one shared tabbed scenario workspace", () => {
 
 test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /one URL-backed \*\*Portfolio scenarios\*\* workspace at `#portfolio-scenarios`/i);
-  assert.match(docs.portfolio, /does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections/i);
-  assert.match(docs.portfolio, /\*\*Portfolio scenario domains\*\* tablist contains exactly five tabs/i);
-  assert.match(docs.portfolio, /\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture\*\*[\s\S]{0,120}\*\*Contests\*\*/i);
+  assert.match(docs.portfolio, /does not render six long Sports, Mentions, Crypto, Culture, Contest, and Streaks specimen sections/i);
+  assert.match(docs.portfolio, /\*\*Portfolio scenario domains\*\* tablist contains exactly six tabs/i);
+  assert.match(docs.portfolio, /\*\*Sports\*\*[\s\S]{0,120}\*\*Mentions\*\*[\s\S]{0,120}\*\*Crypto\*\*[\s\S]{0,120}\*\*Culture \/ general\*\*[\s\S]{0,120}\*\*Contests\*\*[\s\S]{0,120}\*\*Streaks\*\*/i);
   assert.match(docs.portfolio, /Exactly one tabpanel is visible and mounted/i);
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
-  assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests/);
+  assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests\|streaks/);
   assert.match(docs.portfolio, /changes only `portfolioDomain`/i);
   assert.match(docs.portfolio, /does not reset the shared viewport or any family's selected scenario/i);
   assert.match(docs.portfolio, /scenario workspace begins directly with its domain tabs and active controls/i);
   assert.match(docs.portfolio, /does not repeat the page title or add a second explanatory intro/i);
   assert.match(docs.portfolio, /visible labelled pressed-button groups, not native dropdowns/i);
+  assert.match(docs.portfolio, /Crypto groups by `composition`[\s\S]{0,180}Contests groups by `entryCount`/i);
+  assert.match(docs.portfolio, /Switching between equivalent groups preserves the current lifecycle/i);
   assert.match(docs.portfolio, /\*\*Scenario family\*\* group first separates \*\*Single\*\*, \*\*Combo\*\*, and \*\*Operations\*\*/i);
   assert.match(docs.portfolio, /\*\*Scenario family\*\*/i);
   for (const market of ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props"]) {
@@ -461,10 +495,16 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /actual 768px CSS width/i);
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
   assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
+  assert.match(docs.portfolio, /Local lifecycle audit · non-shipping[\s\S]{0,160}active card\/detail pair/i);
+  assert.match(docs.portfolio, /explicit 44 × 44px Close action remains visible/i);
+  assert.match(docs.portfolio, /env\(safe-area-inset-bottom\)/i);
+  assert.match(docs.accessibility, /Portfolio detail panels expose modal dialog semantics[\s\S]{0,260}return focus to the exact invoking control/i);
   assert.match(docs.routes, /portfolioViewport=desktop\|responsive\|mobile/);
   assert.match(docs.routes, /768px state uses responsive card reflow and a right sidepanel/i);
   assert.match(docs.acceptance, /true 1200px desktop, 768px responsive, and 390px mobile product widths/i);
   assert.match(docs.visualRegression, /portfolioViewport=desktop\|responsive\|mobile/);
+  assert.match(docs.portfolio, /portfolioStreaks=streak-ready\|streak-voided\|streak-pending\|streak-completed\|streak-expired\|streak-ended/);
+  for (const state of ["Ready", "Voided", "Pending", "Completed", "Time expired", "Incorrect"]) assert.match(docs.portfolio, new RegExp(state, "i"));
 
   for (const [name, source] of [
     ["canonical Portfolio contract", docs.portfolio],
@@ -491,5 +531,7 @@ test("Portfolio handoff documents shipping Culture fixtures with general-market 
   assert.doesNotMatch(culture, /Mention-derived|Culture (?:entries|details)[^\n]*(?:use|show)[^\n]*(?:listening|mentioned|transcript|phrases?)/i);
   assert.match(docs.portfolio, /timing[^\n]{0,80}(?:unknown|no reliable)|no reliable (?:future )?event date|unknowable date/i);
   assert.match(docs.acceptance, /Culture[\s\S]{0,240}binary[\s\S]{0,120}multi-outcome/i);
-  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+Culture[^\n]+binary Open\/Resolved[^\n]+multi-outcome Open\/Resolved[^\n]+shipping fixtures/i);
+  assert.match(docs.componentIndex, /PortfolioSpecimenFrame[^\n]+fixtures[^\n]+Culture/i);
+  assert.match(docs.componentIndex, /shipping `public\/portfolio\/index\.html`/i);
+  assert.match(docs.portfolio, /binary Open and Resolved[\s\S]{0,160}multi-outcome Open and Resolved/i);
 });

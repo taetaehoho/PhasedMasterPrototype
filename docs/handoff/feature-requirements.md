@@ -224,10 +224,12 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Add the search bar/overlay, recent and suggested searches, results for launched leagues, markets, contests, and topics, correct icons, and keyboard navigation.
 - Search-result subtitles use the shared readable 14px text role at every viewport.
 - Keep at most four recent searches, newest first. Reopening a result moves it to the front, history persists locally, and recent items do not repeat in suggestions.
-- Component review shows the complete suggested-search group, not one isolated row: a league, topic, contest, and market example appear together using the same data and renderer as the shipping overlay.
-- The category-specific component tabs render every indexed Phase 12 league, contest, market, and topic result. They are complete fixture inventories, not one-row style samples.
+- Component review shows representative launched entities and lifecycle states through the shipping renderer. Exhaustive completeness belongs to the generated source-derived coverage audit, not duplicate carousel fixtures.
+- `PhaseSearchCoverageSpecimen phase={12}` accounts for every eligible Phase 12 candidate, alias, destination, exclusion, and unexplained gap.
 - No-result recovery pairs the plain-language message with real suggested destinations.
-- Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.
+- Selecting a result opens the relevant league markets, a specific game or market detail, the specific contest and lifecycle tab, or a filtered market list for a topic such as Crypto.
+- Include public open/live content and useful resolved markets or settled contests. Historical results carry an explicit Resolved/Settled label, factual result copy, no actionable price/fee/countdown language, and a valid history destination.
+- Contracts, outcomes, thresholds, assets, organizations, and subjects are aliases of their canonical parent market. Alias matches may explain the matched outcome but do not become standalone result rows or preselect a side.
 - The Phase 12 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the multi-outcome awards market opens `more-awards-winners`. Unknown event timing stays omitted from the Bieber result; its subtitle describes the confirmation basis instead of inventing a date.
 - Do not show the bar before Phase 12.
 - Index only currently launched routes and content types.
@@ -237,20 +239,24 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Suggest complete queries while typing.
 - Keep predictive completion, player/team/profile results and aggregate queries in Phase 13; none appear in the Phase 12 component inventory.
 - Pressing Enter on a recognized stat/outcome query opens an aggregated results view across all currently available events.
-- Support player and team queries.
+- Support player and first-class team queries. Ambiguous city or abbreviation queries return every canonical team match rather than silently choosing the first.
 - Player results open a player-specific page showing all open props and thresholds, next matchup, team/position information, and current injury or availability status.
 - If a player is out, explain the status, show no unavailable props as playable, and retain the team’s next matchup or alternatives.
 - If a team has no game, suggest relevant alternatives rather than ending in a dead end.
 - Support aggregated stat/outcome queries such as Winner, Moneyline, and Passing yards.
-- Component review renders every supported aggregate query and every indexed profile, not one representative row.
+- Component review uses representative team, player, profile, concept, and dynamic-recent specimens. `PhaseSearchCoverageSpecimen phase={13}` remains the cumulative exhaustive inventory.
+- Exact historical matches remain findable; open/live results outrank historical results only when text relevance is otherwise equal.
+- Recent history restores canonical IDs for dynamic teams, players, profiles, and concepts and migrates supported legacy IDs.
 - Remove redundant labels such as “Profile” when the result presentation already conveys the type.
+
+The canonical entity, lifecycle, alias, ranking, destination, and conservation rules are maintained in [Search coverage and drift contract](./search-coverage.md).
 
 ## Portfolio
 
 **Change type:** extension and UI refresh of an existing Crypto-capable route.
 
 - Preserve Crypto rows and behavior.
-- Consolidate Sports, Mentions, Crypto, Culture, and Contests inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests` controls five accessible tabs and one visible panel through the shared tab primitive. Preserve the shared viewport and all per-family scenario query values across tab changes; keep the coverage matrix at the bottom.
+- Consolidate Sports, Mentions, Crypto, Culture, Contests, and Streaks inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests|streaks` controls six accessible tabs and one visible panel through the shared tab primitive. Preserve the shared viewport and all per-family scenario query values across tab changes; keep the coverage matrix at the bottom. Streaks covers Ready, Voided, Pending, Completed, Expired, and Incorrect/ended through its shipping Portfolio cards and details.
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
 - In each cumulative demo phase, put the newest available launch cohort at the top of both Active and Resolved Portfolio lists so the phase's additions can be reviewed without searching through older entries. Preserve the established ordering within that cohort and keep future-phase entries excluded.
@@ -261,8 +267,8 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Support Active, Settling or settlement-pending, Won, Lost, and Voided/Refunded states wherever the market lifecycle permits them.
 - Crypto is explicitly covered as single-window and multi-window entries across Active, Settling, Won, Lost, and Voided states. Group windows by asset and time, preserve their settlement delay, and explain which window changed the result.
 - Culture is backed by four real fixtures in the shipping Portfolio document: binary Open and Resolved, plus multi-outcome Open and Resolved. The active binary fixture omits unknown timing; resolved fixtures may show factual settlement dates. Picks remain explicit Yes/No selections, resolved rows report market-specific `Resolved Yes` / `Resolved No` facts, and only the entry summary uses `Won` / `Lost`.
-- The shared audit must identify renderer provenance accurately. Sports, Mentions, Culture, and contest scenarios use shipping Portfolio card/detail fixtures. Crypto uses shipping BTC and multi-window fixtures for supported Active and terminal states—including live and settled graphs—and explicitly labelled local lifecycle renderers for Settling, Voided, and unsupported terminal combinations. Do not present a local fallback as shipping UI.
-- Use [Master Portfolio scenarios](./portfolio-scenarios.md) as the cross-vertical source of truth for sports, Mentions, Crypto, Culture, and contests at desktop, responsive 768px, and mobile 390px widths. Responsive retains the sidepanel; mobile alone uses the bottom sheet.
+- The shared audit must identify renderer provenance accurately. Sports, Mentions, Culture, Contest, and Streaks scenarios use shipping Portfolio card/detail fixtures. Crypto uses shipping BTC and multi-window fixtures for supported Active and terminal states—including live and settled graphs—and explicitly labelled local lifecycle renderers for Settling, Voided, and unsupported terminal combinations. **Local lifecycle audit · non-shipping** remains visible beside the active fallback card and detail, not only inside a collapsed directory. Shipping card markup and detail-template data are independently authored: a shared fixture key proves that the pair can be opened, not that their values are automatically identical. Semantic regression checks and visual review must verify entry identity, lifecycle, financial meaning, progress, and category-owned evidence. Do not present a local fallback as shipping UI.
+- Use [Master Portfolio scenarios](./portfolio-scenarios.md) as the cross-vertical source of truth for Sports, Mentions, Crypto, Culture, Contests, and Streaks at desktop, responsive 768px, and mobile 390px widths. Streaks retains its six shipping Ready, Voided, Pending, Completed, Expired, and Incorrect/ended states. Responsive retains the sidepanel; mobile alone uses the bottom sheet.
 - Show live numerical progress and resolved values in details.
 - Use “Combo,” never “SGP.” Say **pick**, never **leg**, in anything a customer reads.
 - Maintain a consistent sticky-header and summary layout.
@@ -270,7 +276,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - The fourth metric on a resolved sports entry is the settled date, not a restatement of the final number; the progress rail already carries the number.
 - A settled entry that took a **core market** — winner, spread or game total — carries a box score in its detail panel, since all three settle on the same number and the panel should show how it was reached. A player prop does not qualify, and neither does a cross-game combo, which has no single game to score.
 - A busted under pins its rail marker to the end of the track, as a hit does. Leaving the marker short implies there is track still to run when the leg is already over.
-- On mobile, entry detail opens as a bottom sheet. Neighbour arrows are not interactive there, repeated scheduled-start metrics are omitted, and a divider appears only when additional detail follows it.
+- On mobile, entry detail opens as a bottom sheet. Neighbour arrows are omitted, but a visible 44 × 44px Close action remains; the grab handle is not treated as an action. The sheet uses modal dialog semantics, focus entry/trapping/return, Escape dismissal, contained scrolling, and bottom safe-area padding. Compact cards retain a native keyboard Details trigger when the visible CTA is omitted. Repeated scheduled-start metrics are omitted, and a divider appears only when additional detail follows it.
 - Core-market box scores sit immediately below the summary divider and before the pick list, use 14px team/period/total text, and stay close to that divider. A live spread shows the score context without a progress rail or a provisional win/loss statement.
 - Mobile cards distribute three metrics across the full row, center the middle metric, and keep a resolved payout in that same row. Dense cards omit overflow chips such as `+9 more` rather than creating a truncated pseudo-row.
 - Loss and void examples show every outcome with the canonical hit/miss/void marks; labels wrap instead of truncating meaningful pick or inactive-player copy.
@@ -297,7 +303,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
-- Following profiles and Community Picks launch together in Phase 10. Pick Back Up remains a separate personalized section in Phase 15, after Popular players in Phase 14.
+- Following profiles and Community Picks launch together in Phase 10. Your updates remains a separate personalized section in Phase 15, after Popular players in Phase 14.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -330,16 +336,23 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Preserve player, team, matchup, market, line, multiplier and ranking-reason data so the destination remains understandable and available.
 - Desktop, 768px and 390px prove six-line density, companion-rail spacing, horizontal overflow, keyboard order and 44px touch targets.
 
-## Pick Back Up
+## Your updates
 
 **Change type:** net-new personalized Home section at Phase 15.
 
-- Distinguish active contests, live or recently closed Crypto positions, recently viewed sports matchups and a logged-out alternative.
-- Reuse each source product's status, destination and financial semantics. Pick Back Up is a resume surface, not a second Portfolio or Community feed.
-- Contest specimens cover live and settled; Crypto positions cover live, closed, won and lost; sports cards cover selected and unselected; logged-out has an explicit sign-in recovery action.
-- Never fabricate personal history for a logged-out user. Suppress missing or inaccessible activity instead of presenting a dead card.
-- Order recoverable live activity before passive recently viewed content and keep the ordering stable while data refreshes.
-- Desktop, 768px and 390px preserve status, destination and action hierarchy. Mobile cards remain independently tappable without nested conflicting targets.
+- Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
+- Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.
+- Render one primary story and at most two supporting stories. Do not backfill an empty slot with generic discovery, a weak page-view reminder, or unchanged Portfolio information.
+- Use one shared update-card shell with six evidence variants: **Action**, **Live delta**, **Boundary**, **Multi-entry**, **Result**, and **Achievement**. Every card retains status/time, a change-led headline, object context, one evidence module, and one primary action.
+- Emit at most one visible story per contest, owned entry set, market position, streak, matchup intent, or reporting period. Aggregate multiple owned entries and combine related transitions into the latest useful narrative.
+- Dedupe candidates by stable object identity. A newer state supersedes obsolete steps: settlement replaces live movement, a submitted pick replaces its reminder, elimination removes future action prompts, and advancement plus the next open pick becomes one continuation story.
+- Revalidate volatile candidates before render. Boundary and rank changes must clear their materiality/stability rule; expired deadlines, recovered danger states, already acknowledged results, unavailable destinations, and inaccessible activity are suppressed.
+- Preserve source-product meaning. `Projected`, `estimated`, `potential`, and `current` values remain explicitly qualified; only certified settlement may use `won`, `earned`, `paid`, `profit`, or realized PnL. Projected payout never contributes to a performance celebration.
+- Lifetimes follow the scenario contract: action cards persist until action, expiry, or invalidation; live cards until the next material state or settlement; unseen ordinary results for up to 72 hours; and achievements once per earned milestone or closed reporting period.
+- Logged-out users receive an explicit sign-in recovery treatment without fabricated personal history. Signed-in users with no qualifying change do not receive a filler card; the entire section yields to the rest of Home.
+- Keep Community Picks separate. **Your updates** is a change digest and resumption surface, not a second Portfolio, Activity, notification, or Community feed.
+- Desktop, 768px, and 390px preserve primary/supporting hierarchy, state, destination, financial meaning, independently tappable cards, keyboard order, and 44px touch targets.
+- The complete, extensible fixture contract lives in [Your updates scenarios](./your-updates-scenarios.md) and mirrors `app/updates/registry.ts`.
 
 ## Following profiles and Community Picks
 
@@ -349,7 +362,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Remove Following chips from cards.
 - Use share action instead of location metadata.
 - For more than three picks, show a concise preview and an explicit reveal control.
-- Keep Community Picks separate from Pick Back Up personalization.
+- Keep Community Picks separate from Your updates personalization.
 - Use a mixed fixture set of supplied portrait, stylized-person, cat, and object/food avatars rather than repeating a single synthetic-character style. The supplied pho image maps to the `pho_guy` profile fixture.
 
 ## Demo controls

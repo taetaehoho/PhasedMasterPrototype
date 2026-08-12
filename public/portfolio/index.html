@@ -99,6 +99,11 @@ html.embed .tabrow{top:0;background:rgba(12,12,14,.96)}
    dropped and the subject keeps its own geometry. */
 html.specimen,html.specimen body{margin:0;padding:0;min-height:0;height:auto;overflow:visible;
   background:var(--surface-canvas)}
+/* The host sizes specimen frames from the subject's measured box. Suppress the
+   document scrollbar that can flash during that resize; long detail content
+   still scrolls inside the shipping .pv-scroll region. */
+html.specimen,html.specimen body{scrollbar-width:none}
+html.specimen::-webkit-scrollbar,html.specimen body::-webkit-scrollbar{display:none}
 html.specimen .wrap{max-width:none;padding:0;gap:0}
 html.specimen .profile,html.specimen .mobile-summary,html.specimen .tabrow,
 html.specimen .summary,html.specimen .sitefooter,html.specimen .topnav,
@@ -368,6 +373,9 @@ body.nav-collapsed .hamburger{display:flex}
 /* ---------- entry cards ---------- */
 .cards{display:flex;flex-direction:column;gap:16px;padding-bottom:64px}
 .card{background:var(--surface-base);border-radius:var(--r-md);overflow:hidden;position:relative}
+.mobile-card-details-trigger{display:none;position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;color:transparent;font-size:0;pointer-events:none}
+.mobile-card-details-trigger:focus-visible{outline:2px solid var(--text-primary);outline-offset:-3px}
+html.mobile-preview .mobile-card-details-trigger{display:block}
 .card[data-demo]{display:none}
 .card.sv-hidden{display:none!important}
 /* Share button → consistent top-right corner (desktop) */
@@ -397,14 +405,11 @@ html.mobile-preview.specimen-panel .panel{position:relative;inset:auto;width:100
   max-height:var(--specimen-sheet-max,none)}
 html.mobile-preview.specimen-panel .panel::before{content:'';position:absolute;z-index:1;top:8px;left:50%;width:42px;height:4px;
   transform:translateX(-50%);border-radius:var(--r-pill);background:var(--border-strong)}
-html.mobile-preview.specimen-panel .pv{padding:32px 20px 24px}
-/* Mobile sheets close directly; neighbouring-entry arrows add clutter and have
-   no equivalent gesture in the sheet flow. The close affordance is the grab
-   handle at the top of the sheet, so the X goes with them - the real sheet drops
-   it at 600px, and the preview has to agree or it reviews a control that does
-   not ship. */
-html.mobile-preview .pv-arrows,
-html.mobile-preview .pv-x{display:none}
+html.mobile-preview.specimen-panel .pv{padding:32px 20px calc(24px + env(safe-area-inset-bottom))}
+/* Mobile sheets omit neighbouring-entry arrows but keep an explicit close
+   action. The grab handle is orientation, not an operable dismissal control. */
+html.mobile-preview .pv-arrows{display:none}
+html.mobile-preview .pv-dots{display:none}
 /* rounded sparkline caps */
 polyline{stroke-linecap:round;stroke-linejoin:round}
 .chead{display:flex;align-items:center;gap:12px;padding:20px}
@@ -824,6 +829,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-x{width:20px;height:20px;display:grid;place-items:center}
 .pv-x:disabled{opacity:.22;cursor:default}
 .pv-x img{width:20px;height:20px;display:block}
+.pv-x:focus-visible{outline:2px solid var(--text-primary);outline-offset:3px;border-radius:var(--r-sm)}
 .pv-copy{font:400 14px/20px Inter;color:var(--text-primary);width:100%}
 .pv-ctatop{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;margin-top:16px}
 .pv-ctatop .pv-btn{height:44px}
@@ -1239,6 +1245,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .fmoney .metric{align-items:flex-start}
   .fmoney .metric:last-child{align-items:flex-end}
   .fcard .fmeta > .btn{display:none}
+  .mobile-card-details-trigger{display:block}
   /* BTC live leg per mobile frame: head row, full-width sparkline, then countdown/price/delta row */
   .fleg{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;height:auto}
   .fleg-r,.fleg-range,.fleg-spark{display:contents}
@@ -1309,7 +1316,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     transform:translateY(100%);border-radius:24px 24px 0 0}
   .panel.open{transform:translateY(0)}
   .pv-arrows{display:none}
-  .pv-x{display:none}
+  .pv{padding-bottom:max(32px,calc(24px + env(safe-area-inset-bottom)))}
   /* The sheet stops at 92vh, so the fixed top nav stayed visible above it and
      the panel read as tucked underneath. Retire the nav while it is open. */
   body.panel-open .topnav{display:none}
@@ -1370,8 +1377,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 @media (max-width:768px){
   html,body{max-width:100%;overflow-x:clip}
   .wrap,.topnav-inner,.nav-drawer-inner,.sf-main,.sf-copy{padding-left:16px;padding-right:16px}
-  .btn,.iconbtn,.hamburger,.nav-avatar,.np-tab,.np-mi,.tab,.catpill,.seg .sel,.sp-range,.panel-close,.pv-close{min-height:44px}
-  .iconbtn,.hamburger,.nav-avatar,.panel-close,.pv-close{min-width:44px;width:44px;height:44px}
+  .btn,.iconbtn,.hamburger,.nav-avatar,.np-tab,.np-mi,.tab,.catpill,.seg .sel,.sp-range,.panel-close,.pv-close,.pv-x,.pv-etab{min-height:44px}
+  .iconbtn,.hamburger,.nav-avatar,.panel-close,.pv-close,.pv-x{min-width:44px;width:44px;height:44px}
   .tabrow{scroll-margin-top:64px}
   .catbar,.seg{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none}
   .catbar::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
@@ -1628,7 +1635,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 1. STREAKS • one state visible at a time (prototype control in demo bar) -->
-    <div class="card streaks-ready" data-cat="contest" data-priority="3" data-streak-variant="ready">
+    <div class="card streaks-ready" data-cat="contest" data-priority="3" data-streak-variant="ready" data-panel="streak">
       <div class="sr-left">
         <div class="sr-identity">
           <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
@@ -1655,7 +1662,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- STATE • STREAKS • voided (node 4002:1670) -->
-    <div class="card streaks-ready" data-cat="contest" data-priority="3" data-streak-variant="voided">
+    <div class="card streaks-ready" data-cat="contest" data-priority="3" data-streak-variant="voided" data-panel="streak-voided">
       <div class="sr-left">
         <div class="sr-identity">
           <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
@@ -1679,7 +1686,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- STATE • STREAKS • pending (node 4002:1782) -->
-    <div class="card streaks-ready" data-cat="contest" data-priority="4" data-streak-variant="pending">
+    <div class="card streaks-ready" data-cat="contest" data-priority="4" data-streak-variant="pending" data-panel="streak-pending">
       <div class="sr-left">
         <div class="sr-identity">
           <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
@@ -2791,7 +2798,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="sgp-recalc" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #4f2683 0 50%, #008e97 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13</div></div>
+        <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13 • Recalculated</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2888,7 +2895,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- ROSTER CONTESTS • resolved, single + multi per kind (mirrors the Outcast pair) -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-panel="roster-nba-res-1">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
         <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
@@ -2905,7 +2912,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-panel="roster-nba-res-2">
       <div class="fid">
         <img class="topicimg badge48" src="/assets/home/featured-contests/badge-roster-nba.png" alt="" />
         <div><div class="ft">NBA Daily Roster</div><div class="fs">Jun 1</div></div>
@@ -3145,7 +3152,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 9. STREAKS • completed 25/25 -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-panel="streak-done">
       <div class="fid">
         <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
       </div>
@@ -3163,7 +3170,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 10. STREAKS • time expired -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-panel="streak-expired">
       <div class="fid">
         <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
         <span class="rchip"><span data-ic="hourglassFill" style="width:12px;height:12px"></span>Time expired</span>
@@ -3182,7 +3189,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- 11. STREAKS • 6th prediction incorrect -->
-    <div class="card rrow" data-cat="contest">
+    <div class="card rrow" data-cat="contest" data-panel="streak-ended">
       <div class="fid">
         <img class="sr-logo" src="/assets/home/streaks-logo.svg" alt="Streaks" />
         <span class="rchip"><span data-ic="xCircle" style="width:12px;height:12px"></span>6th prediction incorrect</span>
@@ -3412,7 +3419,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
 <!-- ============ SIDE PANEL ============ -->
 <div class="scrim" id="scrim" onclick="closePanel()"></div>
-<aside class="panel" id="panel" aria-hidden="true"></aside>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Entry details" aria-hidden="true" tabindex="-1"></aside>
 
 <script>
 /* freeze mode (?freeze) — deterministic rendering for pixel QA against Figma frames */
@@ -4011,7 +4018,7 @@ const TPL = {
       {state:'miss', label:'Over 44.5 game total', result:'41 points'},
       {state:'miss', label:'CeeDee Lamb anytime TD', result:'No touchdown'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'sgp-recalc':{ kind:'resolved', brand:pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won','won'), shareLabel:'Vikings @ Dolphins Combo', fill:true,
+  'sgp-recalc':{ kind:'resolved', brand:pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won • recalculated','won'), shareLabel:'Vikings @ Dolphins Combo', fill:true,
     metrics:[['2 / 2','Picks'],['3.1x','Multiplier'],['$10','Amount'],['$31','Won']],
     listHead:['Your picks','Result'], listType:'mentions',
     rows:[{state:'done', label:'Justin Jefferson 70+ receiving yds', result:'96 yards', progress:{current:96,target:70,unit:'yds',settled:1}},
@@ -4746,10 +4753,12 @@ const TPL = {
 /* ---------- panel open/close ---------- */
 let currentPanelKey=null;
 let panelSwapDir=0;
+let panelReturnFocus=null;
+let panelNextFocusSelector=null;
 /* multi-entry roster panels: which entry tab is active (mirrors rostercontest's
    Entry 1..N segmented control). Resets whenever a different panel opens. */
 let panelEntryTab=0;
-function setPanelEntryTab(i){ panelEntryTab=i; openPanel(currentPanelKey); }
+function setPanelEntryTab(i){ panelEntryTab=i; panelNextFocusSelector='.pv-etab.on'; openPanel(currentPanelKey); }
 function panelAvailableInPhase(key){
   const card=[...document.querySelectorAll('.card')].find(node=>node.dataset.panel===key||node.dataset.specimen===key);
   if(!card)return true;
@@ -4773,6 +4782,7 @@ function panelGo(dir){
   const keys=panelKeysInOrder(); const i=keys.indexOf(currentPanelKey); if(i<0||keys.length<2)return;
   const ni=(i+dir+keys.length)%keys.length;   // wrap around so the arrows always cycle
   panelSwapDir=dir;
+  panelNextFocusSelector=dir>0?'[aria-label="Next entry"]':'[aria-label="Previous entry"]';
   openPanel(keys[ni]);
 }
 /* BTC price history line (from panel-chart-line.svg, viewBox 434×107) — inlined so the active
@@ -4962,10 +4972,19 @@ function openSettingsPage(){
   }
   window.location.assign('/?phase=8');
 }
-function openPanel(key){
+function openPanel(key,trigger){
   const t = TPL[key]; if(!t || !panelAvailableInPhase(key)) return;
   const p = document.getElementById('panel');
   const wasOpen=p.classList.contains('open');
+  if(!wasOpen){
+    const active=document.activeElement;
+    panelReturnFocus=trigger instanceof HTMLElement
+      ? trigger
+      : active instanceof HTMLElement && active!==document.body && !p.contains(active)
+        ? active
+        : null;
+    if(panelReturnFocus?.matches?.('.mobile-card-details-trigger'))panelReturnFocus.setAttribute('aria-expanded','true');
+  }
   if(key!==currentPanelKey) panelEntryTab=0;   // a different panel starts on Entry 1
   currentPanelKey=key;
   const keys=panelKeysInOrder(); const i=keys.indexOf(key);
@@ -5067,8 +5086,10 @@ function openPanel(key){
   const hasDetailBelowMetrics = Boolean(chart || etabs || rows || linescore || fill);
   const detailDivider = hasDetailBelowMetrics ? `<div class="pv-divider${t.linescore&&!chart&&!etabs?' pv-divider--linescore':''}"></div>` : '';
   const ctaClick = (t.cta.cls==='primary'||t.cta.icon==='share-network.svg'||t.cta.icon==='share-fat.svg') ? 'sharePanel()' : `goContest('${t.shareLabel}')`;
-  /* The component catalogue keeps panel navigation visible for anatomy review,
-     but its mobile frame is a static specimen rather than a second route. */
+  /* The component catalogue keeps the explicit dismissal control active. Its
+     neighbouring-entry navigation is static in a mobile specimen, so only
+     those hidden arrows are disabled; Close must still read and behave like
+     the shipping 44px action. */
   const previewNavigationDisabled = document.documentElement.classList.contains('specimen-panel') && document.documentElement.classList.contains('mobile-preview');
   const navigationDisabled = previewNavigationDisabled ? ' disabled aria-disabled="true"' : '';
   p.innerHTML = `<div class="pv">
@@ -5076,7 +5097,7 @@ function openPanel(key){
       <div class="pv-brand">${t.brand}</div>
       <div class="pv-nav">${(i>=0 && keys.length>1)?`<div class="pv-arrows">
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(-1)" aria-label="Previous entry"><img src="assets/figma/caret-left.svg" alt=""></button>
-          <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(1)" aria-label="Next entry"><img src="assets/figma/caret-right.svg" alt=""></button></div>`:''}<button class="pv-x"${navigationDisabled} onclick="closePanel()" aria-label="Close"><img src="assets/figma/x-20.svg" alt=""></button></div>
+          <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(1)" aria-label="Next entry"><img src="assets/figma/caret-right.svg" alt=""></button></div>`:''}<button class="pv-x" onclick="closePanel()" aria-label="Close"><img src="assets/figma/x-20.svg" alt=""></button></div>
     </div>
     ${copy}${ctatop}${metrics}${lead}
     ${detailDivider}
@@ -5108,12 +5129,18 @@ function openPanel(key){
   requestAnimationFrame(syncFade); setTimeout(syncFade,60);
   void p.offsetWidth;   // force reflow so the slide-in transition still plays
   p.classList.add('open'); p.setAttribute('aria-hidden','false');
+  p.setAttribute('aria-label',`${t.shareLabel||'Entry'} details`);
   document.getElementById('scrim').classList.add('open');
   document.body.classList.add('panel-open');
   notifyParentPanel(true);
   initChartGrowth();
   initRailTicker();
   initChartLinks();
+  const focusSelector=panelNextFocusSelector||(!wasOpen?'.pv-x:not(:disabled)':null);
+  panelNextFocusSelector=null;
+  if(focusSelector && !document.documentElement.classList.contains('specimen-panel')){
+    requestAnimationFrame(()=>{const target=p.querySelector(focusSelector);(target||p).focus();});
+  }
   /* panel brand (topic image + title/subtitle) links to the contest/market page, like the cards.
      Gated on .pv-htitle so the Streaks wordmark panel (no title) is excluded. */
   if(p.querySelector('.pv-brand .pv-htitle') && t.shareLabel){
@@ -5149,10 +5176,29 @@ function closePanel(){
   document.getElementById('scrim').classList.remove('open');
   document.body.classList.remove('panel-open');
   notifyParentPanel(false);
+  const returnTarget=panelReturnFocus;
+  if(returnTarget?.matches?.('.mobile-card-details-trigger'))returnTarget.setAttribute('aria-expanded','false');
+  panelReturnFocus=null;
+  panelNextFocusSelector=null;
+  if(returnTarget instanceof HTMLElement){
+    requestAnimationFrame(()=>{if(returnTarget.isConnected && returnTarget.offsetParent!==null)returnTarget.focus({preventScroll:true});});
+  }
+}
+function panelFocusableElements(){
+  const p=document.getElementById('panel');
+  return [...p.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+    .filter(node=>node instanceof HTMLElement && node.offsetParent!==null && node.getAttribute('aria-hidden')!=='true');
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closePanel();closeBrag();return;}
   if(document.getElementById('panel').classList.contains('open')){
+    if(e.key==='Tab'){
+      const items=panelFocusableElements();
+      if(!items.length){e.preventDefault();document.getElementById('panel').focus();return;}
+      const first=items[0],last=items[items.length-1],active=document.activeElement;
+      if(e.shiftKey && (active===first || !document.getElementById('panel').contains(active))){e.preventDefault();last.focus();return;}
+      if(!e.shiftKey && (active===last || !document.getElementById('panel').contains(active))){e.preventDefault();first.focus();return;}
+    }
     if(e.key==='ArrowRight'){e.preventDefault();panelGo(1);}
     if(e.key==='ArrowLeft'){e.preventDefault();panelGo(-1);}
   }
@@ -5313,6 +5359,40 @@ function setPnlRange(item,label){
 }
 document.addEventListener('mousedown',e=>{ if(!e.target.closest('.sp-head')) document.querySelectorAll('.js-range-menu.open').forEach(m=>m.classList.remove('open')); });
 
+/* Compact cards keep their visual summary uncluttered, but hiding the inline
+   Details CTA must not remove keyboard access. A transparent native button is
+   present only at compact widths; pointer events continue to use the existing
+   whole-card tap behavior while Enter/Space get native button activation. */
+function installCompactPortfolioDetailsTriggers(){
+  document.querySelectorAll('.card[data-panel]').forEach(card=>{
+    if(card.querySelector(':scope > .mobile-card-details-trigger'))return;
+    const key=card.dataset.panel;
+    const visibleTitle=(card.querySelector('.ft,.title,.sr-identity')?.textContent||'').trim().replace(/\s+/g,' ');
+    const label=visibleTitle||TPL[key]?.shareLabel||'entry';
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.className='mobile-card-details-trigger';
+    trigger.setAttribute('aria-label',`View details for ${label}`);
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.setAttribute('aria-controls','panel');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.addEventListener('click',event=>{event.stopPropagation();openPanel(key,trigger);});
+    /* This control is transparent so touch continues to use the card's existing
+       handler. Some engines suppress the button's synthesized click while it
+       has pointer-events:none, so own the keyboard activation explicitly. */
+    trigger.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'&&event.key!==' ')return;
+      event.preventDefault();event.stopPropagation();openPanel(key,trigger);
+    });
+    card.prepend(trigger);
+  });
+}
+function panelTriggerForCard(card){
+  const explicit=[...card.querySelectorAll('button[onclick^="openPanel("]')].find(button=>button.offsetParent!==null);
+  return explicit||card.querySelector(':scope > .mobile-card-details-trigger')||null;
+}
+installCompactPortfolioDetailsTriggers();
+
 /* mobile: active cards are tap targets (their CTAs are hidden) */
 /* On a phone the title spans most of the card, so "tap the title to go to the
    contest, tap anywhere else for the sheet" meant an ordinary tap almost always
@@ -5326,7 +5406,7 @@ document.getElementById('screen-active').addEventListener('click',function(e){
   var card=e.target.closest('.card'); if(!card) return;
   var sheetFirst=detailFirst();
   if(!sheetFirst && e.target.closest('.ft, .topicimg')){ goContest(((card.querySelector('.ft')||{}).textContent||'Contest').trim()); return; }
-  if(card.dataset.panel){ openPanel(card.dataset.panel); return; }   // selecting an entry opens its sheet (desktop + mobile)
+  if(card.dataset.panel){ openPanel(card.dataset.panel,panelTriggerForCard(card)); return; }   // selecting an entry opens its sheet (desktop + mobile)
   if(sheetFirst && e.target.closest('.ft, .topicimg')){ goContest(((card.querySelector('.ft')||{}).textContent||'Contest').trim()); return; }
   if(window.innerWidth>768) return;                // other cards: mobile taps click the hidden CTA
   var btn=card.querySelector('.fmeta > .btn, .cdetails .btn, .crow > .btn');
@@ -5340,7 +5420,7 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
   /* .rbtns is display:none on mobile, and three rows put their Details button
      outside it, so go through the row's own panel key rather than hunting for a
      button that may not be there. */
-  if(row.dataset.panel){ openPanel(row.dataset.panel); return; }
+  if(row.dataset.panel){ openPanel(row.dataset.panel,panelTriggerForCard(row)); return; }
   if(sheetFirst && e.target.closest('.ft, .topicimg')){ goContest(((row.querySelector('.ft')||{}).textContent||'Contest').trim()); return; }
   if(window.innerWidth>768) return;                // mobile: tap elsewhere opens the detail sheet
   var btn=row.querySelector('.rbtns button[onclick^="openPanel("]');
@@ -5484,8 +5564,8 @@ function applySportsComboSize(key,count){
     const priced=rows.filter(row=>row.state!=='void');
     mult=portfolioSportsMultiplier(priced); stake=10; payout=stake*mult;
     metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
-    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13`;
-    target.brand=pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won','won');
+    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13 • Recalculated`;
+    target.brand=pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won • recalculated','won');
     target.note={after:count-1,cls:'muted',text:`One of the ${count} submitted picks voided. The remaining ${priced.length} ${priced.length===1?'pick was':'picks were'} repriced to ${mult.toFixed(1)}x and won.`};
   }else{
     rows=portfolioCloneRows(PORTFOLIO_SPORTS_ROWS[key].slice(0,count));
@@ -5586,7 +5666,7 @@ if(_qaPanel && TPL[_qaPanel]) openPanel(_qaPanel);
     if(TPL[key])openPanel(key);
     return;
   }
-  /* Resolved cards carry no data-panel, so a data-specimen hook names them. */
+  /* Resolved cards may use a data-panel hook or the legacy data-specimen hook. */
   const match=document.querySelector(`.card[data-panel="${spec}"], .card[data-specimen="${spec}"]`);
   document.querySelectorAll('.card').forEach(card=>{
     if(card!==match)card.dataset.specimenHidden='true';

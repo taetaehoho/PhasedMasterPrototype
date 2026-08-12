@@ -14,7 +14,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Every component card is addressable through its review URL (`phase`, `section=components`, `component`, and `viewport` query values). The Components page offers an explicit desktop canvas, a 768px intermediate-responsive iframe, and a 390px mobile iframe. Each shared link therefore opens the same card at the intended viewport instead of relying on browser zoom or a scaled desktop canvas.
 - Phase 0 exposes `section=slips`, the canonical shared audit page for Sports, Mentions, Culture, and Crypto slip parity. One URL-backed `#slip-scenarios` workspace uses `slipDomain` to expose four accessible tabs and exactly one visible panel; inactive mounted specimens retain their in-session controls. Sports, Mentions, and Culture Ready specimens start with one selection, while Crypto restores its source two-window, six-leg, $50 fixture. Each coverage row expands rendered examples for every applicable domain and omits `N/A` domains. It must call the same product renderers as Components and In Context and cover cross-market conflicts in the real slip shell, composition rules, account, stake and eligibility, provider and data recovery, unknown-result submission certainty, removal, accessibility, desktop, and mobile scenarios. Coverage is last.
 - Phase 0 exposes `section=entries`, the canonical shared audit page for submitted Sports, Mentions, Crypto, and Culture entries in event context. One URL-backed `#entries-scenarios` workspace uses `entriesDomain` to expose four accessible tabs and exactly one visible tabpanel, preserving every domain's existing type/result/count query settings as it swaps renderers. It must render `SportsEntriesPanel`, `MentionEntriesPanel`, the integrated Crypto `EntriesList` / `LiveEntryCard`, and Culture's generic `MarketEntriesPanel` / `MarketEntryCard`; distinguish entry result from pick result; cover every documented market/composition, a separate No entries state, any positive submitted-entry count, and omitted/empty behavior; and pair the desktop rail with each domain's mobile My entries tab rather than a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./handoff/entries-scenarios.md).
-- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. One URL-backed `#portfolio-scenarios` workspace uses `portfolioDomain` to expose five accessible tabs and exactly one visible panel while preserving the shared viewport and every family's scenario query. Its labelled `portfolioViewport=desktop|responsive|mobile` control renders true 1200px, 768px, and 390px product widths. It covers sports, Mentions, explicit Culture reuse, Crypto single-/multi-window Active/Settling/Won/Lost/Voided lifecycles, and contests across desktop/responsive sidepanels and mobile bottom sheets. Coverage is last.
+- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. One URL-backed `#portfolio-scenarios` workspace uses `portfolioDomain` to expose six accessible tabs and exactly one visible panel while preserving the shared viewport and every family's scenario query. Its labelled `portfolioViewport=desktop|responsive|mobile` control renders true 1200px, 768px, and 390px product widths. It covers sports, Mentions, explicit Culture reuse, Crypto single-/multi-window Active/Settling/Won/Lost/Voided lifecycles, contests, and all six shipping Streaks states across desktop/responsive sidepanels and mobile bottom sheets. Coverage is last.
 - Accessibility evidence is maintained in `docs/handoff/accessibility-verification.md`; visual baselines use 1440px desktop, 768px responsive, and 390px mobile, with a targeted 1962px wide-desktop shared-shell baseline, according to `docs/handoff/visual-regression-matrix.md`.
 - Framed responsive and mobile previews show product only: review chrome — state controls and the card title — stays on the surrounding page, since the selected tab already names the component. Analytics & metrics keeps its heading, because that card documents the phase instead of previewing a component. Phone-only bottom-sheet treatment is reserved for the 390px mode; the 768px mode exposes tablet and narrow-desktop reflow.
 - Shared event names are reused across league launches; the `league` property distinguishes NFL, NHL, and NBA so adoption can be compared without fragmenting the taxonomy.
@@ -134,30 +134,38 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 12 • Search foundation
 
-- Search field default, focused, typeahead, and completed-query states.
-- Recent, suggested-topic, league, contest, market, aggregate, keyboard-highlighted, and empty-result rows.
+- Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
+- Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
+- Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
+- Functional keyboard navigation and empty-result recovery.
+- `PhaseSearchCoverageSpecimen phase={12}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative.
 
 ### 13 • Advanced search
 
-- Profile result and Follow/Following state.
-- Team next-matchup and recommended-alternative states.
+- Predictive-completion and representative market-concept result states.
+- Profile result and Follow/Following state; dynamic player/team/concept recent-history states.
+- Team scheduled, ambiguous, and no-game states.
 - Player identity available, questionable, and out states.
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- Team-result data is built by the same `teamSearchResultForGame` factory used by product search, and no-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
+- `PhaseSearchCoverageSpecimen phase={13}` is the cumulative generated Search coverage audit and proves that Phase 13 additions do not leak into Phase 12.
+- No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
 ### 14 • Popular players
 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
 
-### 15 • Pick Back Up
+### 15 • Your updates
 
-- Contest card live and settled states.
-- Crypto position live, closed, won, and lost states.
-- Recently viewed matchup card with unselected and selected actions.
-- Explicit logged-out alternative with a sign-in recovery action and no fabricated personal activity.
+- One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
+- The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
+- The In Context subpage selects one primary story and at most two supporting stories from the namespaced `YOUR_UPDATE_SCENARIOS` registry.
+- Certified results explicitly marked `escalated` move first when delaying an unseen elimination or settlement would mislead; otherwise action due outranks live risk or material delta, followed by result, achievement, and strong-intent reminder. Within a family, priority precedes numeric rank.
+- One contest, entry set, position, streak, matchup intent, or reporting period produces at most one visible story; a later state replaces earlier events for the same object.
+- Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
+- All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
 ### 16 • Final
 

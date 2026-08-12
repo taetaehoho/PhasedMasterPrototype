@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "retirementAuthority": "product-owner",
+  "retirements": [],
+  "legacyCollections": {
+    "matrix": "All 40 rows map one-to-one to scenarios.json stable IDs.",
+    "sportsStates": "Mapped to canonical scenarios or shared-state variants.",
+    "mentionsStates": "Mapped to canonical scenarios or domain terminology.",
+    "cultureStates": "Mapped to canonical scenarios or domain terminology.",
+    "cryptoStates": "Mapped to canonical scenarios and settlement variants.",
+    "walletFundingStates": "All 16 fixture IDs are conserved as scenario or variant fixtures.",
+    "recoveryStates": "All five recovery IDs are conserved as scenarios or variants.",
+    "eligibilityStates": "All four eligibility IDs are conserved by eligibility, stake, and funding scenarios."
+  }
+}
