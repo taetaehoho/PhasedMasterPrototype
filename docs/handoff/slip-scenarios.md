@@ -6,7 +6,7 @@ The rendered review page is demo-first. One URL-backed **Slip scenarios** worksp
 
 Every rendered slip on this page is a shipping component. Sports uses `Slip`; Mentions and Culture use `MarketSlip`; Crypto uses `BetSlip`, `MobileSlipBar`, and `ParlaySheet`. Documentation controls may configure those components, and shared recovery or eligibility content may enter through their supported notice/action inputs, but the documentation must never recreate the header, selections, multiplier, stake controls, bonus row, submit action, receipt, launcher, or sheet as a lookalike card.
 
-The structured scenario contract in [`slip-scenarios/scenarios.json`](./slip-scenarios/scenarios.json) is the content source for the in-context audit page. Its stable IDs, labels, categories, summaries, expected behavior, aliases, domain coverage, variants, fixture references, and approved differences drive the finder, focused workspace, breadcrumb, expectation panel, Coverage matrix, and concise completeness status. Updating those documented fields therefore updates the affected page components during normal development and build.
+The structured scenario contract in [`slip-scenarios/scenarios.json`](./slip-scenarios/scenarios.json) is the content source for the in-context audit page. Its stable IDs, labels, categories, summaries, expected behavior, domain coverage, variants, fixture references, and approved differences drive the focused workspace, breadcrumb, expectation panel, and Coverage matrix. Updating those documented fields therefore updates the affected page components during normal development and build.
 
 Shipping behavior is not generated from prose. Domain adapters translate the stable documented scenario ID into props for the real shipping renderer. When the documented target and the observed renderer disagree, the page retains the documented target and marks the implementation out of compliance; it does not silently rewrite the contract to match the implementation.
 
@@ -25,7 +25,7 @@ The `slipDomain` query parameter selects the visible specimen in the shared work
 
 Sports is the default when `slipDomain` is absent or invalid. Selecting a tab updates only `slipDomain` with history replacement; it does not scroll the page or change the section hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
 
-The focused review directory adds a complete shareable configuration without changing the legacy core-workspace behavior:
+The focused review workspace adds a complete shareable configuration without changing the legacy core-workspace behavior. The Coverage matrix is the single complete scenario index; each row expands its applicable domain examples, while the focused workspace provides a compact scenario selector for targeted desktop/mobile review:
 
 | Parameter | Meaning |
 | --- | --- |
@@ -262,7 +262,8 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Every scenario explicitly classifies Sports, Mentions, Culture, and Crypto; missing coverage is an error rather than an implicit N/A.
 - Every policy, conditional, not-applicable, or domain-specific result includes a visible rationale. New exceptions require product-owner approval.
 - Aggregate coverage totals remain in the structured contract and automated checks instead of occupying a public status strip. Each focused desktop/mobile pair still reports its implementation-fixture result.
-- Finder results, labels, expected behavior, applicability, variants, and Coverage content come from `slip-scenarios/scenarios.json`, not duplicated page constants.
+- Focused-review labels, expected behavior, applicability, variants, and Coverage content come from `slip-scenarios/scenarios.json`, not duplicated page constants.
+- The Coverage matrix is the only complete scenario directory; the page does not repeat the same inventory in a separate finder.
 - Editing structured scenario documentation updates the affected in-context audit components. A changed fixture reference reconfigures the real shipping renderer through its domain adapter.
 - The focused expectation card names the selected domain and exposes coverage status, parity, and rationale separately. A shared boolean `Yes` becomes **Matches documented target** rather than appearing alone; exact non-generic values remain visible, and conditional, policy-dependent, intentional, and not-applicable states retain their explicit explanation.
 - A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.

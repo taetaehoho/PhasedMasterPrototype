@@ -75,11 +75,6 @@ export type SlipInvariant = {
   domains: SlipDomain[];
 };
 
-export type SlipScenarioSearchResult = {
-  scenario: SlipScenarioDefinition;
-  variant?: SlipScenarioVariant;
-};
-
 export type SlipCoverageRow = {
   id: string;
   category: SlipMatrixCategory;

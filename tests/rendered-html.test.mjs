@@ -3029,6 +3029,8 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(item\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== item\.key\}/);
   assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : item\.key === "culture" \? <CultureSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
   assert.match(documentation, /id="slip-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`slip-domain-tab-\$\{domain\.key\}`\}/);
+  assert.doesNotMatch(documentation, /SlipScenarioFinder|Find a scenario|Scenario directory/);
+  assert.match(documentation, /<h2>Coverage matrix<\/h2><p>Select any scenario to open rendered examples for each applicable domain/);
   assert.match(css, /#slip-scenarios \{[^}]*grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\);[^}]*row-gap: 20px;[^}]*\}/);
   assert.match(documentation, /slipScenarioControlGroup slipScenarioControlGroup--domain[^>]*>[\s\S]{0,120}>Domain<\/span>[\s\S]{0,120}<ScenarioDomainTabs/);
   assert.match(css, /#slip-scenarios > \.slipScenarioControlGroup--domain \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);

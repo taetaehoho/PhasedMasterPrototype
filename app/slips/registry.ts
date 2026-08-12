@@ -6,7 +6,6 @@ import type {
   SlipInvariant,
   SlipRegistryValidation,
   SlipScenarioDefinition,
-  SlipScenarioSearchResult,
 } from "./model";
 
 export const SLIP_DOMAINS: SlipDomain[] = ["sports", "mentions", "culture", "crypto"];
@@ -104,30 +103,6 @@ export function validateSlipRegistry(): SlipRegistryValidation {
 }
 
 export const SLIP_COMPLETENESS = validateSlipRegistry();
-
-const searchableText = (result: SlipScenarioSearchResult) => [
-  result.scenario.id,
-  result.scenario.label,
-  result.scenario.matrixCategory,
-  result.scenario.journeyGroup,
-  result.scenario.summary,
-  result.scenario.expectedBehavior,
-  ...result.scenario.aliases,
-  result.variant?.id ?? "",
-  result.variant?.label ?? "",
-  ...(result.variant?.aliases ?? []),
-].join(" ").toLowerCase();
-
-export function findSlipScenarios(query: string): SlipScenarioSearchResult[] {
-  const normalized = query.trim().toLowerCase();
-  const results = SLIP_SCENARIOS.flatMap((scenario) => {
-    if (!normalized) return [{ scenario }];
-    const matchingVariant = scenario.variants.find((variant) => searchableText({ scenario, variant }).includes(normalized));
-    if (matchingVariant) return [{ scenario, variant: matchingVariant }];
-    return searchableText({ scenario }).includes(normalized) ? [{ scenario }] : [];
-  });
-  return results;
-}
 
 export function firstSupportedSlipDomain(scenario: SlipScenarioDefinition, preferred: SlipDomain = "sports"): SlipDomain {
   if (scenario.domains[preferred].status !== "not-applicable") return preferred;

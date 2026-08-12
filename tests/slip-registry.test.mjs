@@ -51,6 +51,7 @@ test("every documented fixture has a named implementation adapter", async () => 
   for (const fixture of fixtures) assert.match(registry, new RegExp(`"${fixture}"`), `${fixture} needs an implementation fixture registration`);
   assert.match(registry, /Unknown implementation fixture/);
   assert.match(registry, /Unknown variant fixture/);
+  assert.doesNotMatch(registry, /findSlipScenarios|searchableText/);
   assert.match(page, /settlementVariantInterruption/);
   assert.match(page, /mobileInitiallyExpanded/);
   assert.match(page, /isSlipImplementationFixture\(fixture\)/);
@@ -110,7 +111,7 @@ test("the master contract requires documentation-driven page updates and visible
   assert.match(conservation, /No removals are approved at this baseline/);
   assert.match(drift, /Behavioral documentation and the affected in-context prototype component move atomically/);
   assert.match(page, /SLIP_COVERAGE_ROWS/);
-  assert.match(page, /function SlipScenarioFinder/);
+  assert.doesNotMatch(page, /function SlipScenarioFinder|Find a scenario|slipStateFinder/);
   assert.match(page, /function SlipImplementationCheck/);
   for (const parameter of ["slipScenario", "slipVariant", "slipDomain", "slipCount"]) assert.match(page, new RegExp(`"${parameter}"`));
   for (const retiredParameter of ["slipSurface", "slipCompare"]) assert.match(page, new RegExp(`delete\\("${retiredParameter}"\\)`));
@@ -121,6 +122,7 @@ test("the master contract requires documentation-driven page updates and visible
   assert.match(page, /Intentional category difference/);
   assert.match(page, /uses the behavior described above/);
   assert.doesNotMatch(page, /<span>Category behavior<\/span><strong>/);
+  assert.doesNotMatch(styles, /\.slipStateFinder/);
   assert.match(styles, /\.slipFocusedSurface > \.slipScenarioExampleCard \{[^}]*background: var\(--color-surface-subtle\)/s);
   assert.match(styles, /\.slipFocusedSurface \.slipScenarioExampleCard__renderer \{[^}]*padding: 24px/s);
 });

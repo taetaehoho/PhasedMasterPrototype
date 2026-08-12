@@ -40,10 +40,9 @@ import {
   isSlipImplementationFixture,
   SLIP_SCENARIO_BY_ID,
   SLIP_SCENARIOS,
-  findSlipScenarios,
   firstSupportedSlipDomain,
 } from "./slips/registry";
-import type { SlipCoverageRow, SlipDomain, SlipScenarioDefinition, SlipScenarioSearchResult, SlipSurface } from "./slips/model";
+import type { SlipCoverageRow, SlipDomain, SlipScenarioDefinition, SlipSurface } from "./slips/model";
 import {
   findSearchResults,
   groupSearchResults,
@@ -14668,18 +14667,6 @@ function writeSlipReviewUrl(values: { scenarioId: string; variantId?: string; do
   window.history[push ? "pushState" : "replaceState"]({}, "", url.toString());
 }
 
-function SlipScenarioFinder({ query, onQuery, onSelect }: { query: string; onQuery: (query: string) => void; onSelect: (result: SlipScenarioSearchResult) => void }) {
-  const results = findSlipScenarios(query).slice(0, query.trim() ? 40 : 16);
-  const grouped = Object.groupBy(results, (result) => result.scenario.journeyGroup);
-  return <section className="slipStateFinder" aria-labelledby="slip-state-finder-title">
-    <div className="slipStateFinder__intro"><div><span>Scenario directory</span><h2 id="slip-state-finder-title">Find a scenario</h2><p>Search customer language, internal state names, funding conditions, recovery states, domain terminology, or responsive surfaces.</p></div><label><span className="srOnly">Search slip scenarios</span><LibraryIcon name="MagnifyingGlass" /><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Try “disconnected”, “credits”, or “mobile sheet”" /></label></div>
-    <div className="slipStateFinder__results">
-      {Object.entries(grouped).map(([group, groupResults]) => <div className="slipStateFinder__group" key={group}><strong>{group}</strong><div>{groupResults?.map((result) => <button type="button" key={`${result.scenario.id}-${result.variant?.id ?? "scenario"}`} onClick={() => onSelect(result)}><span>{result.variant?.label ?? result.scenario.label}</span><small>{result.scenario.matrixCategory} · {result.scenario.summary}</small></button>)}</div></div>)}
-      {results.length === 0 ? <p className="slipStateFinder__empty">No matching scenario. Try a customer message, category, state, or surface.</p> : null}
-    </div>
-  </section>;
-}
-
 function SlipImplementationCheck({ scenario, domain, surface, fixture, children }: { scenario: SlipScenarioDefinition; domain: SlipDomain; surface: SlipSurface; fixture?: string; children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"checking" | "matches" | "drift">("checking");
@@ -14737,7 +14724,6 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     const requested = Number(new URLSearchParams(window.location.search).get("slipCount"));
     return normalizeSlipSelectionCount(initialScenario, domain.key, requested || defaultSlipSelectionCount(initialScenario, domain.key));
   });
-  const [finderQuery, setFinderQuery] = useState("");
   const [supportState, setSupportState] = useState(() => {
     const fallback = SLIP_SUPPORT_OPTIONS[0];
     if (typeof window === "undefined") return fallback;
@@ -14748,16 +14734,15 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const supportedDomainOptions = SLIP_DOMAIN_OPTIONS.filter((option) => reviewScenario.domains[option.key].status !== "not-applicable");
   const reviewRow = SLIP_SCENARIO_AUDIT.find((row) => row.id === reviewScenario.id) ?? SLIP_SCENARIO_AUDIT[0];
   const categoryBehavior = slipCategoryBehaviorCopy(reviewScenario, domain.key);
-  const selectReviewScenario = (result: SlipScenarioSearchResult, push = true) => {
-    const nextScenario = result.scenario;
+  const selectReviewScenario = (nextScenario: SlipScenarioDefinition, push = true) => {
     const nextDomainKey = firstSupportedSlipDomain(nextScenario, domain.key);
     const nextDomain = SLIP_DOMAIN_OPTIONS.find((option) => option.key === nextDomainKey) ?? SLIP_DOMAIN_OPTIONS[0];
     const nextCount = defaultSlipSelectionCount(nextScenario, nextDomainKey);
     setReviewScenario(nextScenario);
-    setReviewVariantId(result.variant?.id ?? "");
+    setReviewVariantId("");
     setReviewCount(nextCount);
     setDomain(nextDomain);
-    writeSlipReviewUrl({ scenarioId: nextScenario.id, variantId: result.variant?.id, domain: nextDomainKey, count: nextCount }, push);
+    writeSlipReviewUrl({ scenarioId: nextScenario.id, domain: nextDomainKey, count: nextCount }, push);
     window.requestAnimationFrame(() => document.getElementById("slip-focused-review")?.focus({ preventScroll: false }));
   };
   const selectReviewDomain = (next: ScenarioDomainOption<SlipDomain>) => {
@@ -14801,11 +14786,10 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">Ready for review</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Core scenarios</a><a href="#slip-states">Exceptions &amp; recovery</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messages &amp; accessibility</a><a href="#slip-coverage">Coverage &amp; parity</a></nav>
-      <SlipScenarioFinder query={finderQuery} onQuery={setFinderQuery} onSelect={selectReviewScenario} />
       <section className="slipFocusedReview" id="slip-focused-review" tabIndex={-1} aria-labelledby="slip-focused-review-title">
         <header><div><span>{reviewScenario.matrixCategory} · {reviewScenario.journeyGroup}</span><h2 id="slip-focused-review-title">{selectedVariant?.label ?? reviewScenario.label}</h2><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><a href="#slip-coverage" title={`${reviewScenario.documentation.file}#${reviewScenario.documentation.anchor}`}>View in matrix</a></header>
         <div className="slipFocusedReview__controls">
-          <label><span>Scenario</span><select value={reviewScenario.id} onChange={(event) => { const next = SLIP_SCENARIO_BY_ID.get(event.target.value); if (next) selectReviewScenario({ scenario: next }); }}>{SLIP_JOURNEY_GROUPS.map((group) => <optgroup label={group} key={group}>{SLIP_SCENARIOS.filter((scenario) => scenario.journeyGroup === group).map((scenario) => <option value={scenario.id} key={scenario.id}>{scenario.label}</option>)}</optgroup>)}</select></label>
+          <label><span>Scenario</span><select value={reviewScenario.id} onChange={(event) => { const next = SLIP_SCENARIO_BY_ID.get(event.target.value); if (next) selectReviewScenario(next); }}>{SLIP_JOURNEY_GROUPS.map((group) => <optgroup label={group} key={group}>{SLIP_SCENARIOS.filter((scenario) => scenario.journeyGroup === group).map((scenario) => <option value={scenario.id} key={scenario.id}>{scenario.label}</option>)}</optgroup>)}</select></label>
           {reviewScenario.variants.length ? <label><span>Variant</span><select value={selectedVariant?.id ?? ""} onChange={(event) => { const variant = reviewScenario.variants.find((item) => item.id === event.target.value); setReviewVariantId(variant?.id ?? ""); writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: variant?.id, domain: domain.key, count: reviewCount }); }}><option value="">Base scenario</option>{reviewScenario.variants.map((variant) => <option value={variant.id} key={variant.id}>{variant.label}</option>)}</select></label> : null}
           <div><span>Domain</span><ScenarioDomainTabs ariaLabel="Focused slip domain" options={supportedDomainOptions} value={domain} onChange={selectReviewDomain} tabIdPrefix="focused-slip-domain" panelId="focused-slip-renderer" /></div>
           <div className="slipCountStepper"><span>Selection count</span><div><button type="button" onClick={() => selectReviewCount(reviewCount - 1)} aria-label="Decrease selection count">−</button><output>{reviewCount}</output><button type="button" onClick={() => selectReviewCount(reviewCount + 1)} aria-label="Increase selection count">+</button></div><small>{domain.key === "crypto" ? `${reviewCount} ${reviewCount === 1 ? "window" : "windows"}` : `${reviewCount} ${reviewCount === 1 ? "pick" : "picks"}`}</small></div>
