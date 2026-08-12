@@ -29,7 +29,9 @@ const docs = {
   entries: read("docs/handoff/entries-scenarios.md"),
   features: read("docs/handoff/feature-requirements.md"),
   githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
+  githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   manifest: read("docs/component-state-manifest.md"),
+  releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
@@ -74,6 +76,24 @@ test("Tuesday GitHub handoff records the reviewed responsive release", () => {
   }
   assert.match(docs.rootReadme, /github-handoff-2026-08-11\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-11\.md/);
+});
+
+test("Wednesday GitHub handoff records the cumulative candidate without rewriting historical evidence", () => {
+  assert.match(docs.githubHandoffWednesday, /private Sites version \*\*306\*\*/i);
+  assert.match(docs.githubHandoffWednesday, /521e800/);
+  assert.match(docs.githubHandoffWednesday, /Nothing in this candidate has been pushed to GitHub/i);
+  assert.match(docs.githubHandoffWednesday, /75 live scenarios[\s\S]+original 68/i);
+  assert.match(docs.githubHandoffWednesday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
+  assert.match(docs.githubHandoffWednesday, /Sports, Crypto, Contests, and Streaks remain visibly \*\*WIP\*\*/i);
+  assert.match(docs.githubHandoffWednesday, /PORT-D006/);
+  assert.match(docs.githubHandoffWednesday, /full six-domain × three-viewport visual-regression plan[\s\S]+remain explicitly pending/i);
+  assert.match(docs.githubHandoffWednesday, /git fetch origin --prune/);
+  assert.match(docs.githubHandoffWednesday, /git push origin main/);
+  assert.match(docs.releaseCandidateHistory, /Historical drafting record/i);
+  assert.match(docs.releaseCandidateHistory, /github-handoff-2026-08-12\.md/);
+  assert.match(docs.releaseCandidateHistory, /Preserved earlier candidate record/i);
+  assert.match(docs.rootReadme, /github-handoff-2026-08-12\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-12\.md/);
 });
 
 test("all handoff links resolve to files that exist", () => {

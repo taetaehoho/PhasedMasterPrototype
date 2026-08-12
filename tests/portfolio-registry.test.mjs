@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "8bd9c27765d4ebe920615cca87331be7e2c04e836ed8018954b7d0c34d2b1ad5";
+const PROTECTED_DOCUMENTATION_DIGEST = "de768c7b1ac405696df31382b4ff79ae45019e5349b09d4bf5e0186a2e1a7231";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -856,11 +856,12 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(states, /Preserve every state by default/);
   assert.match(states, /decision for the product owner/i);
   assert.match(states, /Streaks is required Portfolio scope/);
+  assert.match(states, /PORT-D006[\s\S]+Contest mechanic\/category axis/i);
   assert.match(states, /None approved/);
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 26, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 27, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");
@@ -871,6 +872,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.deepEqual(Object.keys(documentationBaseline.sources).sort(), normativeSources, "every and only normative Portfolio source needs protected content coverage");
   assert.ok(normativeSources.includes("docs/handoff/visual-regression-matrix.md"), "the required Portfolio visual plan must be protected as Normative");
   assert.ok(!normativeSources.includes("docs/handoff/evidence/verification-ledger.md"), "dated verification results must remain Evidence rather than becoming product contract");
+  assert.match(docs, /PORT-D001[\s\S]+PORT-D006/, "the documentation ledger must carry every unresolved Portfolio decision");
   const protectedDocumentationDigest = createHash("sha256").update(canonicalJson(documentationBaseline.sources)).digest("hex");
   assert.equal(protectedDocumentationDigest, PROTECTED_DOCUMENTATION_DIGEST, "the protected Portfolio documentation snapshot changed; review the requirement diff before updating the anchored digest");
   for (const [source, protection] of Object.entries(documentationBaseline.sources)) {

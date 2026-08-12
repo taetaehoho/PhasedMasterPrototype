@@ -29,7 +29,7 @@
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
-      "sha256": "0df38da2b01fec210227cee8b736bfd84f9a1a8cfe7675b81b393eb1eefb68c3"
+      "sha256": "411e65457e1dcf225bf6acc6278a09ee72da36eed7efc856b66ff2ee3e7eb8e8"
     },
     "docs/handoff/portfolio-scenarios.md": {
       "selection": "entire-file",
@@ -37,7 +37,7 @@
     },
     "docs/handoff/portfolio-state-conservation.md": {
       "selection": "entire-file",
-      "sha256": "9864c3ab4910f21ced3f9f6e0c5beded3ab732fba4215f90c64ab10bff8125f9"
+      "sha256": "535b6b0899c2e561d24fab17394f30ab79ea3b2e796043730e076cc526e16334"
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
