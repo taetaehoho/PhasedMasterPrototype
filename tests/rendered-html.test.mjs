@@ -4205,6 +4205,6 @@ test("Culture selections can compare supplied thumbnails with the text-only base
   assert.match(detail, /showCultureArtwork=\{isCultureMarket && cultureSelectionArtwork === "with-images"\}/);
   assert.match(openDetail, /market\.category === "More"[\s\S]*?setCultureSelectionArtwork\(market\.contracts\.length > 1 \? "with-images" : "without-images"\)/, "single-outcome Culture details should default to text-only while multi-outcome details keep artwork");
   assert.match(controls, /<span>Selection artwork<\/span>[\s\S]*?With images[\s\S]*?Without images/);
-  assert.match(css, /\.contractArtwork \{ width: 48px; height: 64px;[\s\S]*?object-fit: cover;/);
-  assert.match(css, /\.genericMarketDetail \.contractArtwork \{ width: 44px; height: 56px;/);
+  assert.match(css, /\.contractArtwork \{ width: 56px; aspect-ratio: 1;[\s\S]*?object-fit: cover;/);
+  assert.match(css, /\.genericMarketDetail \.contractArtwork \{ width: 44px; aspect-ratio: 1;/);
 });
