@@ -2975,11 +2975,9 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       name: "Slip",
       functionName: "SharedSlipScenarioDocumentation",
       sections: [
-        ["slip-scenarios", null],
-        ["slip-states", "02"],
-        ["slip-funding", "03"],
-        ["slip-messaging", "04"],
-        ["slip-coverage", "05"],
+        ["slip-workspace", "01"],
+        ["slip-messaging", "02"],
+        ["slip-coverage", "03"],
       ],
     },
     {
@@ -2996,7 +2994,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
     const documentation = sliceTopLevelFunction(page, contract.functionName);
     const nav = documentation.match(/<nav className="slipScenarioNav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
     const navTargets = [...nav.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-    const numberedSections = [...documentation.matchAll(/<section className="slipScenarioSection" id="([^"]+)">\s*<div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
+    const numberedSections = [...documentation.matchAll(/<section className="[^"]*\bslipScenarioSection\b[^"]*" id="([^"]+)">\s*(?:\{SLIP_WORKSPACE_LEGACY_HASH_IDS\.map\(\(hashId\) => <span[^>]+\/>\)\}\s*)?<div className="slipScenarioSection__head"><span>(\d{2})<\/span>/g)]
       .map((match) => [match[1], match[2]]);
     const expectedSections = contract.sections;
     const coverageId = expectedSections.at(-1)[0];
@@ -3018,23 +3016,70 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedSlipScenarioDocumentation");
   const conflictSpecimen = sliceBetween(page, "function CrossVerticalSlipSpecimen", "type SlipRecoveryState");
+  const workspaceOptionsSource = sliceBetween(page, "const SLIP_WORKSPACE_OPTIONS", "function slipWorkspaceForHash");
+  const workspaceOptions = [...workspaceOptionsSource.matchAll(/^\s*\{([^}]+)\},?$/gm)].map(([, body]) => Object.fromEntries(
+    ["key", "label", "hashId", "panelId"].map((field) => [field, body.match(new RegExp(`${field}: "([^"]+)"`))?.[1]]),
+  ));
+  const workspaceHashResolver = sliceBetween(page, "function slipWorkspaceForHash", "const SLIP_WORKSPACE_LEGACY_HASH_IDS");
+  const workspaceSupport = sliceBetween(page, "function SlipWorkspaceSupportSpecimen", "const SLIP_JOURNEY_GROUPS");
+  const domainOptionsSource = sliceBetween(page, "const SLIP_DOMAIN_OPTIONS", "type SlipWorkspaceKey");
+  const domainOptions = [...domainOptionsSource.matchAll(/^\s*\{([^}]+)\},?$/gm)].map(([, body]) => ({
+    key: body.match(/key: "([^"]+)"/)?.[1],
+    label: body.match(/label: "([^"]+)"/)?.[1],
+  }));
 
   assert.match(page, /type DemoSection = "components" \| "context" \| "slips" \| "portfolio" \| "entries";/);
   assert.match(page, /requestedSection === "slips"/);
   assert.match(page, /requestedSection === "slips" && phase === 0/);
   assert.match(page, /b • Slip scenarios/);
   assert.match(page, /function SharedSlipScenarioDocumentation/);
+  assert.deepEqual(workspaceOptions, [
+    { key: "core", label: "Core", hashId: "slip-scenarios", panelId: "slip-workspace-panel-core" },
+    { key: "composition", label: "Conflicts", hashId: "slip-composition", panelId: "slip-workspace-panel-composition" },
+    { key: "recovery", label: "Recovery", hashId: "slip-recovery", panelId: "slip-workspace-panel-recovery" },
+    { key: "eligibility", label: "Eligibility", hashId: "slip-eligibility", panelId: "slip-workspace-panel-eligibility" },
+    { key: "funding", label: "Funding", hashId: "slip-funding", panelId: "slip-workspace-panel-funding" },
+  ], "the outer workspace must expose exactly the five conserved review groups");
+  assert.deepEqual(domainOptions, [
+    { key: "sports", label: "Sports" },
+    { key: "mentions", label: "Mentions" },
+    { key: "culture", label: "Culture" },
+    { key: "crypto", label: "Crypto" },
+  ], "Core must retain the exact four-domain inventory");
+  assert.match(documentation, /<section className="slipScenarioSection" id="slip-workspace">/);
+  assert.match(page, /const SLIP_WORKSPACE_LEGACY_HASH_IDS = \["slip-scenarios", "slip-states", "slip-composition", "slip-recovery", "slip-eligibility", "slip-funding"\];/);
+  assert.match(documentation, /SLIP_WORKSPACE_LEGACY_HASH_IDS\.map\(\(hashId\) => <span className="slipLegacyAnchor" id=\{hashId\} aria-hidden="true" key=\{hashId\} \/>\)/, "all public and legacy hashes need always-mounted workspace anchors");
+  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Slip workspace groups"[^>]*options=\{SLIP_WORKSPACE_OPTIONS\}[^>]*value=\{workspaceState\}[^>]*onChange=\{selectWorkspaceState\}[^>]*tabIdPrefix="slip-workspace"[^>]*panelId=\{\(item\) => item\.panelId\}/);
+  assert.match(documentation, /SLIP_WORKSPACE_OPTIONS\.map\(\(item\) => <div className=\{`slipWorkspacePanel slipWorkspacePanel--\$\{item\.key\}`\} id=\{item\.panelId\} role="tabpanel" aria-labelledby=\{`slip-workspace-tab-\$\{item\.key\}`\} key=\{item\.key\} hidden=\{workspaceState\.key !== item\.key\}/, "all outer panels must stay mounted and use the native hidden state");
+  assert.match(css, /#slip-workspace \.slipWorkspacePanel\[hidden\] \{ display: none; \}/);
+  assert.match(workspaceHashResolver, /if \(!hashId \|\| hashId === "slip-workspace"\) return SLIP_WORKSPACE_OPTIONS\[0\]/, "the section hash and an absent hash must select Core");
+  assert.match(workspaceHashResolver, /if \(hashId === "slip-states"\) return SLIP_WORKSPACE_OPTIONS\.find\(\(item\) => item\.key === "composition"\)/, "the legacy Slip states hash must select Conflicts");
+  assert.match(workspaceHashResolver, /return SLIP_WORKSPACE_OPTIONS\.find\(\(item\) => hashId === item\.hashId\)/, "each public panel hash must resolve through the canonical option registry");
+  assert.match(documentation, /const \[workspaceState, setWorkspaceState\] = useState\(SLIP_WORKSPACE_OPTIONS\[0\]\)/);
+  assert.match(documentation, /const syncWorkspaceFromHash = \(\) => \{[\s\S]*?slipWorkspaceForHash\(window\.location\.hash\)[\s\S]*?setWorkspaceState\(next\)[\s\S]*?\};\s*syncWorkspaceFromHash\(\);/);
+  for (const eventName of ["hashchange", "popstate"]) {
+    assert.match(documentation, new RegExp(`window\\.addEventListener\\("${eventName}", syncWorkspaceFromHash\\)`), `${eventName} must resynchronize the selected workspace panel`);
+    assert.match(documentation, new RegExp(`window\\.removeEventListener\\("${eventName}", syncWorkspaceFromHash\\)`), `${eventName} cleanup must be retained`);
+  }
+  assert.match(documentation, /url\.hash = next\.hashId;[\s\S]{0,100}window\.history\.replaceState\(\{\}, "", url\.toString\(\)\)/, "outer tab selection must replace the public hash without adding history entries");
   assert.match(documentation, /useSpecimenUrlState\("slipDomain", SLIP_DOMAIN_OPTIONS\)/);
   assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Slip scenario domains"[^>]*options=\{SLIP_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="slip-domain"[^>]*panelId="slip-scenarios-panel"/);
-  assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(item\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== item\.key\}/);
-  assert.match(documentation, /item\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : item\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : item\.key === "culture" \? <CultureSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
+  assert.match(documentation, /SLIP_DOMAIN_OPTIONS\.map\(\(domainOption\) => <div className="scenarioDomainContent"[^>]*hidden=\{domain\.key !== domainOption\.key\}/);
+  assert.match(documentation, /domainOption\.key === "sports" \? <SportsSlipVariantsSpecimen game=\{game\} \/> : domainOption\.key === "mentions" \? <MentionsSlipScenarioSpecimen \/> : domainOption\.key === "culture" \? <CultureSlipScenarioSpecimen \/> : <CryptoSlipScenarioSpecimen \/>/);
   assert.match(documentation, /id="slip-scenarios-panel"[^>]*role="tabpanel"[^>]*aria-labelledby=\{`slip-domain-tab-\$\{domain\.key\}`\}/);
+  assert.match(documentation, /<SlipWorkspaceSupportSpecimen workspaceKey=\{item\.key\} game=\{game\} \/>/);
+  assert.match(workspaceSupport, /case "composition": return <CrossVerticalSlipSpecimen \/>/);
+  assert.match(workspaceSupport, /case "recovery": return <SlipRecoverySpecimen game=\{game\} \/>/);
+  assert.match(workspaceSupport, /case "eligibility": return <SlipEligibilitySpecimen game=\{game\} \/>/);
+  assert.match(workspaceSupport, /case "funding": return <WalletFundingScenarioSpecimen game=\{game\} \/>/, "Funding must have an explicit renderer case");
+  assert.doesNotMatch(workspaceSupport, /default\s*:/, "an unknown future workspace key must not silently fall through to a renderer");
+  assert.doesNotMatch(documentation, /<section[^>]*id="slip-(?:scenarios|states|funding)"/, "legacy hashes must not restore the old standalone sections");
   assert.doesNotMatch(documentation, /SlipScenarioFinder|Find a scenario|Scenario directory/);
   assert.match(documentation, /<h2>Coverage matrix<\/h2><p>Select any scenario to open rendered examples for each applicable domain/);
-  assert.match(css, /#slip-scenarios \{[^}]*grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\);[^}]*row-gap: 20px;[^}]*\}/);
+  assert.match(css, /\.slipWorkspacePanel--core \{[^}]*grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\);[^}]*row-gap: 20px;[^}]*\}/);
   assert.match(documentation, /slipScenarioControlGroup slipScenarioControlGroup--domain[^>]*>[\s\S]{0,120}>Domain<\/span>[\s\S]{0,120}<ScenarioDomainTabs/);
-  assert.match(css, /#slip-scenarios > \.slipScenarioControlGroup--domain \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);
-  assert.match(css, /#slip-scenarios \.phaseSlipComparison > \.phaseStateControlGroup,[\s\S]*?\.cryptoSlipSpecimen > \.cryptoSlipSpecimen__count \{[^}]*grid-column: 2;[^}]*grid-row: 1;[^}]*\}/);
+  assert.match(css, /\.slipWorkspacePanel--core > \.slipScenarioControlGroup--domain \{[^}]*grid-column: 1;[^}]*grid-row: 1;[^}]*\}/);
+  assert.match(css, /\.slipWorkspacePanel--core \.phaseSlipComparison > \.phaseStateControlGroup,[\s\S]*?\.cryptoSlipSpecimen > \.cryptoSlipSpecimen__count \{[^}]*grid-column: 2;[^}]*grid-row: 1;[^}]*\}/);
   assert.equal((page.match(/slipScenarioControlGroup slipScenarioControlGroup--state/g) ?? []).length, 4, "every slip domain should label and group its scenario states consistently");
   assert.match(css, /\.slipScenarioControlGroup--state > \.phaseStateTabs \{[\s\S]{0,180}display: inline-flex;[\s\S]{0,100}flex-wrap: wrap;/);
   assert.match(css, /\.slipScenarioControlGroup > \.phaseStateTabs \{[^}]*width: fit-content;[^}]*justify-self: start;/);

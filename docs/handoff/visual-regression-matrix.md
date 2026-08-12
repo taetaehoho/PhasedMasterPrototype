@@ -44,14 +44,17 @@ At minimum, every phase includes:
 
 ### Slip scenarios
 
-- Consolidated `#slip-scenarios` workspace with Sports, Mentions, Culture, and Crypto selected in turn; each capture shows four tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
-- Pointer and Arrow/Home/End tab focus, copied `slipDomain=sports|mentions|culture|crypto` restoration, mobile tab overflow, and no page-scroll jump on an ordinary domain change.
+- At 1440px desktop, 768px responsive, and 390px mobile, capture the consolidated `#slip-workspace` with Core, Conflicts, Recovery, Eligibility, and Funding selected in turn. Every capture shows the same five group tabs, one selected tab, one visible outer panel, and no page-level horizontal overflow; the tab track may reflow or scroll only within its own responsive contract.
+- In the Core panel at `#slip-scenarios`, select Sports, Mentions, Culture, and Crypto in turn. Each capture shows four nested domain tabs, one selected tab, one visible `slip-scenarios-panel`, and the same configured specimen state after switching away and back.
+- Exercise pointer and Arrow/Home/End focus at both tab levels. Verify copied `slipDomain=sports|mentions|culture|crypto` restoration; direct restoration of `#slip-scenarios`, `#slip-composition`, `#slip-recovery`, `#slip-eligibility`, and `#slip-funding`; legacy `#slip-states` selection of Conflicts; Back/Forward synchronization after a hash change; mobile tab overflow; and no page-scroll jump on an ordinary group or domain change.
+- Prove mounted-state preservation with round trips: change a Core domain state and count, select another group, and return; select a Recovery condition and return after visiting Eligibility; select a Funding fixture and return after visiting Core. The prior controls and shipping state must remain intact rather than resetting.
 - Sports, Mentions, and Culture Ready states starting with one selection; Crypto Ready restoring its source two-window, six-leg, $50 fixture; Culture includes the baby-gender market.
 - Canonical Sports + Mentions cross-market conflict in the real slip shell, with no redundant pairing selector, both legs highlighted, 12px separation before the warning, and **Remove picks to continue** in the footer.
 - Cannot combine, partial Crypto window, price changed, repricing, temporarily unavailable, and no-stake states.
 - Stale, disconnected, reconnecting, session expired, and submission-result-unknown recovery.
 - Insufficient balance, minimum amount, maximum amount, and bonus ineligible.
-- Desktop embedded/floating, responsive, mobile launcher, and expanded bottom sheet.
+- All sixteen Funding fixtures, including empty/hidden-credit states, credit-only and mixed allocation, expiry, shortfall, quote recovery, limits, submitting, and submitted receipt persistence.
+- Desktop embedded/floating, responsive, mobile launcher, and expanded bottom sheet; switching outer panels must not introduce an unexpected vertical jump or alter the shipping component's responsive anatomy.
 
 ### My entries scenarios
 

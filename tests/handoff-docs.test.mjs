@@ -432,10 +432,21 @@ test("My entries handoff documents Culture with general-market semantics", () =>
   assert.doesNotMatch(culture, /\b(?:Mentioned|Not mentioned|listening|transcript)\b/i);
 });
 
-test("Slip handoff defines one shared tabbed scenario workspace", () => {
-  assert.match(docs.slips, /one URL-backed \*\*Slip scenarios\*\* workspace at `#slip-scenarios`/i);
+test("Slip handoff defines one five-group workspace with a nested four-domain Core", () => {
+  assert.match(docs.slips, /one URL-backed \*\*Slip workspace\*\* at `#slip-workspace` consolidates five review groups/i);
+  assert.match(docs.slips, /\*\*Core\*\*[\s\S]{0,80}\*\*Conflicts\*\*[\s\S]{0,80}\*\*Recovery\*\*[\s\S]{0,80}\*\*Eligibility\*\*[\s\S]{0,80}\*\*Funding\*\*/i);
+  assert.match(docs.slips, /\*\*Slip workspace groups\*\* tablist contains exactly five tabs/i);
+  for (const anchor of ["slip-scenarios", "slip-composition", "slip-recovery", "slip-eligibility", "slip-funding"]) {
+    assert.ok(docs.slips.includes(`\`#${anchor}\``), `${anchor} must remain a documented deep link`);
+  }
+  assert.match(docs.slips, /legacy `#slip-states` hash remains an alias for \*\*Conflicts\*\*/i);
+  assert.match(docs.slips, /subsequent hash changes or browser Back\/Forward navigation resynchronize the selected panel/i);
+  assert.match(docs.slips, /All five panels remain mounted behind native `hidden` states/i);
+  assert.match(docs.slips, /switching groups and returning therefore preserves each panel's in-session controls/i);
+  assert.match(docs.slips, /01 \| `#slip-workspace`[\s\S]{0,180}02 \| `#slip-messaging`[\s\S]{0,180}03 \| `#slip-coverage`/i);
+  assert.match(docs.slips, /Coverage matrix closes the page as section 03/i);
+  assert.match(docs.slips, /Inside Core, the `slipDomain` query parameter selects the visible specimen/i);
   assert.match(docs.slips, /does not render those domains as four separate documentation sections/i);
-  assert.match(docs.slips, /`slipDomain` query parameter selects the visible specimen/i);
   assert.match(docs.slips, /slipDomain=sports/);
   assert.match(docs.slips, /slipDomain=mentions/);
   assert.match(docs.slips, /slipDomain=culture/);
@@ -449,7 +460,7 @@ test("Slip handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.slips, /Left and Right Arrow wrap between tabs/i);
   assert.match(docs.slips, /Home and End select/i);
   assert.match(docs.slips, /does not scroll the page/i);
-  assert.match(docs.slips, /coverage matrix closes the page as the final reference section/i);
+  assert.match(docs.slips, /Coverage matrix is the only complete scenario directory/i);
 
   for (const [name, source] of [
     ["canonical Slip contract", docs.slips],

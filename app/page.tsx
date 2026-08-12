@@ -14630,12 +14630,33 @@ const SLIP_DOMAIN_OPTIONS: ScenarioDomainOption<SlipDomainKey>[] = [
   { key: "crypto", label: "Crypto", note: "Timed windows retain one-asset or complete three-asset composition, Up/Down replacement, settlement, and window-card behavior." },
 ];
 
-type SlipSupportKey = "composition" | "recovery" | "eligibility";
-const SLIP_SUPPORT_OPTIONS: ScenarioDomainOption<SlipSupportKey>[] = [
-  { key: "composition", label: "Conflicts", note: "Incompatible picks use the shared remove-one resolution." },
-  { key: "recovery", label: "Recovery", note: "Connection and submission uncertainty preserve the configured entry." },
-  { key: "eligibility", label: "Eligibility", note: "Balance, amount, and bonus checks provide one direct repair path." },
+type SlipWorkspaceKey = "core" | "composition" | "recovery" | "eligibility" | "funding";
+type SlipWorkspaceOption = ScenarioDomainOption<SlipWorkspaceKey> & { hashId: string; panelId: string; title: string };
+const SLIP_WORKSPACE_OPTIONS: SlipWorkspaceOption[] = [
+  { key: "core", label: "Core", hashId: "slip-scenarios", panelId: "slip-workspace-panel-core", title: "Core scenarios", note: "Compare the shared domain slips, scenario states, selection counts, and responsive containers." },
+  { key: "composition", label: "Conflicts", hashId: "slip-composition", panelId: "slip-workspace-panel-composition", title: "Cross-market conflicts", note: "Incompatible picks use the shared remove-one resolution." },
+  { key: "recovery", label: "Recovery", hashId: "slip-recovery", panelId: "slip-workspace-panel-recovery", title: "Connection and submission recovery", note: "Connection and submission uncertainty preserve the configured entry." },
+  { key: "eligibility", label: "Eligibility", hashId: "slip-eligibility", panelId: "slip-workspace-panel-eligibility", title: "Balance, amount, and bonus checks", note: "Balance, amount, and bonus checks provide one direct repair path." },
+  { key: "funding", label: "Funding", hashId: "slip-funding", panelId: "slip-workspace-panel-funding", title: "Wallet funding and bonus credits", note: "Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence." },
 ];
+
+function slipWorkspaceForHash(hash: string) {
+  const hashId = hash.replace(/^#/, "");
+  if (!hashId || hashId === "slip-workspace") return SLIP_WORKSPACE_OPTIONS[0];
+  if (hashId === "slip-states") return SLIP_WORKSPACE_OPTIONS.find((item) => item.key === "composition");
+  return SLIP_WORKSPACE_OPTIONS.find((item) => hashId === item.hashId);
+}
+
+const SLIP_WORKSPACE_LEGACY_HASH_IDS = ["slip-scenarios", "slip-states", "slip-composition", "slip-recovery", "slip-eligibility", "slip-funding"];
+
+function SlipWorkspaceSupportSpecimen({ workspaceKey, game }: { workspaceKey: Exclude<SlipWorkspaceKey, "core">; game: Game }) {
+  switch (workspaceKey) {
+    case "composition": return <CrossVerticalSlipSpecimen />;
+    case "recovery": return <SlipRecoverySpecimen game={game} />;
+    case "eligibility": return <SlipEligibilitySpecimen game={game} />;
+    case "funding": return <WalletFundingScenarioSpecimen game={game} />;
+  }
+}
 
 const SLIP_JOURNEY_GROUPS = [...new Set(SLIP_SCENARIOS.map((scenario) => scenario.journeyGroup))];
 
@@ -14724,11 +14745,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     const requested = Number(new URLSearchParams(window.location.search).get("slipCount"));
     return normalizeSlipSelectionCount(initialScenario, domain.key, requested || defaultSlipSelectionCount(initialScenario, domain.key));
   });
-  const [supportState, setSupportState] = useState(() => {
-    const fallback = SLIP_SUPPORT_OPTIONS[0];
-    if (typeof window === "undefined") return fallback;
-    return SLIP_SUPPORT_OPTIONS.find((item) => window.location.hash === `#slip-${item.key}`) ?? fallback;
-  });
+  const [workspaceState, setWorkspaceState] = useState(SLIP_WORKSPACE_OPTIONS[0]);
   const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
   const selectedVariant = reviewScenario.variants.find((variant) => variant.id === reviewVariantId);
   const supportedDomainOptions = SLIP_DOMAIN_OPTIONS.filter((option) => reviewScenario.domains[option.key].status !== "not-applicable");
@@ -14775,17 +14792,30 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     const nextDomain = SLIP_DOMAIN_OPTIONS.find((option) => option.key === nextDomainKey) ?? SLIP_DOMAIN_OPTIONS[0];
     selectReviewDomain(nextDomain);
   }, [domain.key, reviewScenario.id]);
-  const selectSupportState = (next: ScenarioDomainOption<SlipSupportKey>) => {
-    setSupportState(next);
+  useEffect(() => {
+    const syncWorkspaceFromHash = () => {
+      const next = slipWorkspaceForHash(window.location.hash);
+      if (next) setWorkspaceState(next);
+    };
+    syncWorkspaceFromHash();
+    window.addEventListener("hashchange", syncWorkspaceFromHash);
+    window.addEventListener("popstate", syncWorkspaceFromHash);
+    return () => {
+      window.removeEventListener("hashchange", syncWorkspaceFromHash);
+      window.removeEventListener("popstate", syncWorkspaceFromHash);
+    };
+  }, []);
+  const selectWorkspaceState = (next: SlipWorkspaceOption) => {
+    setWorkspaceState(next);
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
-    url.hash = `slip-${next.key}`;
+    url.hash = next.hashId;
     window.history.replaceState({}, "", url.toString());
   };
   return (
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">Ready for review</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
-      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Core scenarios</a><a href="#slip-states">Exceptions &amp; recovery</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messages &amp; accessibility</a><a href="#slip-coverage">Coverage &amp; parity</a></nav>
+      <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-workspace">Slip workspace</a><a href="#slip-messaging">Messages &amp; accessibility</a><a href="#slip-coverage">Coverage &amp; parity</a></nav>
       <section className="slipFocusedReview" id="slip-focused-review" tabIndex={-1} aria-labelledby="slip-focused-review-title">
         <header><div><span>{reviewScenario.matrixCategory} · {reviewScenario.journeyGroup}</span><h2 id="slip-focused-review-title">{selectedVariant?.label ?? reviewScenario.label}</h2><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><a href="#slip-coverage" title={`${reviewScenario.documentation.file}#${reviewScenario.documentation.anchor}`}>View in matrix</a></header>
         <div className="slipFocusedReview__controls">
@@ -14800,29 +14830,28 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
           {(["desktop", "mobile"] as SlipSurface[]).map((surface) => <SlipImplementationCheck scenario={reviewScenario} domain={domain.key} surface={surface} fixture={selectedVariant?.fixture ?? reviewScenario.domains[domain.key].fixture} key={surface}><SlipScenarioDomainExample row={reviewRow} domain={domain.key} game={game} surface={surface} variantFixture={selectedVariant?.fixture} selectionCount={reviewCount} /></SlipImplementationCheck>)}
         </div>
       </section>
-      <section className="slipScenarioSection" id="slip-scenarios">
-        <div className="slipScenarioControlGroup slipScenarioControlGroup--domain"><span className="phaseStateControlGroup__label">Domain</span><ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" /></div>
-        <div className="scenarioDomainPanel" id="slip-scenarios-panel" role="tabpanel" aria-labelledby={`slip-domain-tab-${domain.key}`}>
-          {SLIP_DOMAIN_OPTIONS.map((item) => <div className="scenarioDomainContent" key={item.key} hidden={domain.key !== item.key}>
-            {item.key === "sports" ? <SportsSlipVariantsSpecimen game={game} /> : item.key === "mentions" ? <MentionsSlipScenarioSpecimen /> : item.key === "culture" ? <CultureSlipScenarioSpecimen /> : <CryptoSlipScenarioSpecimen />}
+      <section className="slipScenarioSection" id="slip-workspace">
+        {SLIP_WORKSPACE_LEGACY_HASH_IDS.map((hashId) => <span className="slipLegacyAnchor" id={hashId} aria-hidden="true" key={hashId} />)}
+        <div className="slipScenarioSection__head"><span>01</span><div><h2>Slip workspace</h2><p>Review core scenarios, conflicts, recovery, eligibility, and funding in one workspace. Conflicts, recovery, and eligibility preserve and repair the same configured slip; tabs keep every full-size specimen available without stacking them down the page.</p></div></div>
+        <ScenarioDomainTabs ariaLabel="Slip workspace groups" options={SLIP_WORKSPACE_OPTIONS} value={workspaceState} onChange={selectWorkspaceState} tabIdPrefix="slip-workspace" panelId={(item) => item.panelId} className="slipWorkspace__tabs" />
+        <div className="slipWorkspace__panels">
+          {SLIP_WORKSPACE_OPTIONS.map((item) => <div className={`slipWorkspacePanel slipWorkspacePanel--${item.key}`} id={item.panelId} role="tabpanel" aria-labelledby={`slip-workspace-tab-${item.key}`} key={item.key} hidden={workspaceState.key !== item.key}>
+            {item.key === "core" ? <>
+              <div className="slipScenarioControlGroup slipScenarioControlGroup--domain"><span className="phaseStateControlGroup__label">Domain</span><ScenarioDomainTabs ariaLabel="Slip scenario domains" options={SLIP_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="slip-domain" panelId="slip-scenarios-panel" /></div>
+              <div className="scenarioDomainPanel" id="slip-scenarios-panel" role="tabpanel" aria-labelledby={`slip-domain-tab-${domain.key}`}>
+                {SLIP_DOMAIN_OPTIONS.map((domainOption) => <div className="scenarioDomainContent" key={domainOption.key} hidden={domain.key !== domainOption.key}>
+                  {domainOption.key === "sports" ? <SportsSlipVariantsSpecimen game={game} /> : domainOption.key === "mentions" ? <MentionsSlipScenarioSpecimen /> : domainOption.key === "culture" ? <CultureSlipScenarioSpecimen /> : <CryptoSlipScenarioSpecimen />}
+                </div>)}
+              </div>
+            </> : <>
+              <header><h3>{item.title}</h3><p>{item.note}</p></header>
+              <SlipWorkspaceSupportSpecimen workspaceKey={item.key} game={game} />
+            </>}
           </div>)}
         </div>
       </section>
-      <section className="slipScenarioSection" id="slip-states">
-        <div className="slipScenarioSection__head"><span>02</span><div><h2>Slip states</h2><p>Review composition conflicts, operational recovery, and eligibility checks in one workspace because all three preserve and repair the same configured slip.</p></div></div>
-        <div className="slipSupportWorkspace">
-          <ScenarioDomainTabs ariaLabel="Slip state groups" options={SLIP_SUPPORT_OPTIONS} value={supportState} onChange={selectSupportState} tabIdPrefix="slip-support" panelId={(item) => `slip-${item.key}`} />
-          <div className="scenarioDomainPanel">
-            {SLIP_SUPPORT_OPTIONS.map((item) => <div className="slipSupportPanel" id={`slip-${item.key}`} role="tabpanel" aria-labelledby={`slip-support-tab-${item.key}`} key={item.key} hidden={supportState.key !== item.key}>
-              <header><h3>{item.key === "composition" ? "Cross-market conflicts" : item.key === "recovery" ? "Connection and submission recovery" : "Balance, amount, and bonus checks"}</h3><p>{item.note}</p></header>
-              {item.key === "composition" ? <CrossVerticalSlipSpecimen /> : item.key === "recovery" ? <SlipRecoverySpecimen game={game} /> : <SlipEligibilitySpecimen game={game} />}
-            </div>)}
-          </div>
-        </div>
-      </section>
-      <section className="slipScenarioSection" id="slip-funding"><div className="slipScenarioSection__head"><span>03</span><div><h2>Wallet funding and bonus credits</h2><p>Review every funding state carried forward from the earlier wallet slip: zero funds, hidden and available credits, credit-only and mixed funding, pick minimums, expiry, shortfall, quote recovery, limits, submission, and receipt persistence.</p></div></div><WalletFundingScenarioSpecimen game={game} /></section>
-      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>04</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /></section>
-      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>05</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
+      <section className="slipScenarioSection" id="slip-messaging"><div className="slipScenarioSection__head"><span>02</span><div><h2>Warnings and domain language</h2><p>Messages name the rule once, explain the next action, and stay adjacent to the affected selections.</p></div></div><SportsSlipWarningsSpecimen /></section>
+      <section className="slipScenarioSection" id="slip-coverage"><div className="slipScenarioSection__head"><span>03</span><div><h2>Coverage matrix</h2><p>Select any scenario to open rendered examples for each applicable domain. “All scenarios” means every distinct product behavior, not every redundant permutation of the same state.</p></div></div>
         <div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Category</th><th>Scenario</th><th>Sports</th><th>Mentions</th><th>Culture</th><th>Crypto</th><th>Parity</th><th>Expected behavior</th></tr></thead><tbody>{SLIP_SCENARIO_AUDIT.map((row) => {
           const rowKey = `${row.category}-${row.scenario}`;
           const examplesId = `slip-scenario-${rowKey.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;

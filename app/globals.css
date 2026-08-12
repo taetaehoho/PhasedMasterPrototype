@@ -5468,13 +5468,25 @@ h1, h2, h3, p { margin: 0; }
 }
 .slipScenarioSection__head h2 { margin: 0; font-family: var(--font-brand); font-size: 28px; line-height: 34px; }
 .slipScenarioSection__head p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
-.slipSupportWorkspace { min-width: 0; display: grid; gap: 24px; }
-.slipSupportWorkspace > .scenarioDomainTabs { margin: 0; }
-.slipSupportPanel { min-width: 0; display: grid; gap: 24px; scroll-margin-top: 76px; }
-.slipSupportPanel[hidden] { display: none; }
-.slipSupportPanel > header { max-width: 760px; }
-.slipSupportPanel > header h3 { margin: 0; font-family: var(--font-brand); font-size: 22px; line-height: 28px; }
-.slipSupportPanel > header p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+#slip-workspace { position: relative; }
+.slipLegacyAnchor { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; pointer-events: none; }
+.slipWorkspace__tabs {
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+.slipWorkspace__tabs::-webkit-scrollbar { display: none; }
+.slipWorkspace__tabs button { min-height: 44px; flex: 0 0 auto; }
+.slipWorkspace__panels { min-width: 0; }
+.slipWorkspacePanel { min-width: 0; display: grid; gap: 24px; scroll-margin-top: 76px; }
+#slip-workspace .slipWorkspacePanel[hidden] { display: none; }
+.slipWorkspacePanel > header { max-width: 760px; }
+.slipWorkspacePanel > header h3 { margin: 0; font-family: var(--font-brand); font-size: 22px; line-height: 28px; }
+.slipWorkspacePanel > header p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .slipScenarioTableWrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-20); background: var(--color-surface-base); }
 .slipScenarioTable { width: 100%; min-width: 980px; border-collapse: collapse; text-align: left; }
 .slipScenarioTable th,
@@ -5737,34 +5749,34 @@ h1, h2, h3, p { margin: 0; }
 }
 /* The page title already names this workspace. Start with the domain control
    instead of repeating that title as a numbered section heading. */
-#slip-scenarios {
+.slipWorkspacePanel--core {
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   column-gap: 24px;
   row-gap: 20px;
   align-items: start;
 }
-#slip-scenarios > .slipScenarioControlGroup--domain { grid-column: 1; grid-row: 1; }
-#slip-scenarios > .scenarioDomainPanel,
-#slip-scenarios .scenarioDomainContent:not([hidden]),
-#slip-scenarios .phaseSlipComparison,
-#slip-scenarios .cryptoSlipSpecimen { display: contents; }
-#slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
-#slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
-#slip-scenarios .phaseSlipComparison > .slipScenarioControlGroup--state,
-#slip-scenarios .cryptoSlipSpecimen > .slipScenarioControlGroup--state { grid-column: 1 / -1; grid-row: 2; }
-#slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
-#slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
-#slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { grid-column: 1 / -1; grid-row: 3; }
-#slip-scenarios .scenarioDomainContent { gap: 16px; }
+.slipWorkspacePanel--core > .slipScenarioControlGroup--domain { grid-column: 1; grid-row: 1; }
+.slipWorkspacePanel--core > .scenarioDomainPanel,
+.slipWorkspacePanel--core .scenarioDomainContent:not([hidden]),
+.slipWorkspacePanel--core .phaseSlipComparison,
+.slipWorkspacePanel--core .cryptoSlipSpecimen { display: contents; }
+.slipWorkspacePanel--core .phaseSlipComparison > .phaseStateControlGroup,
+.slipWorkspacePanel--core .cryptoSlipSpecimen > .cryptoSlipSpecimen__count { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
+.slipWorkspacePanel--core .phaseSlipComparison > .slipScenarioControlGroup--state,
+.slipWorkspacePanel--core .cryptoSlipSpecimen > .slipScenarioControlGroup--state { grid-column: 1 / -1; grid-row: 2; }
+.slipWorkspacePanel--core .phaseSlipComparison > .phaseSlipVariants,
+.slipWorkspacePanel--core .phaseSlipComparison > .slipScenarioVariants,
+.slipWorkspacePanel--core .cryptoSlipSpecimen > .slipScenarioVariants { grid-column: 1 / -1; grid-row: 3; }
+.slipWorkspacePanel--core .scenarioDomainContent { gap: 16px; }
 .slipScenarioControlGroup { min-width: 0; display: grid; gap: 8px; }
 .slipScenarioControlGroup > .phaseStateTabs { width: fit-content; max-width: 100%; margin: 0; justify-self: start; }
-#slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs {
+.slipWorkspacePanel--core .slipScenarioControlGroup--state > .phaseStateTabs {
   display: inline-flex;
   flex-wrap: wrap;
   overflow-x: auto;
   border-radius: var(--radius-16);
 }
-#slip-scenarios .slipScenarioControlGroup--state > .phaseStateTabs button { width: auto; min-width: 0; padding-inline: 14px; }
+.slipWorkspacePanel--core .slipScenarioControlGroup--state > .phaseStateTabs button { width: auto; min-width: 0; padding-inline: 14px; }
 .scenarioDomainPanel { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent { min-width: 0; display: grid; gap: 24px; }
 .scenarioDomainContent[hidden] { display: none; }
@@ -5797,7 +5809,7 @@ h1, h2, h3, p { margin: 0; }
 .slipFocusedReview__expectation > details { min-width: 0; padding: 14px; display: grid; gap: 5px; align-content: start; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-raised); }
 .slipFocusedReview__expectation span { color: var(--color-text-tertiary); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .slipFocusedReview__expectation strong { color: var(--color-text-primary); font-size: 14px; }
-.slipFocusedReview__expectation small { color: var(--color-text-secondary); font-size: 11px; font-weight: 650; line-height: 16px; }
+.slipFocusedReview__expectation small { color: var(--color-text-secondary); font-size: 12px; font-weight: 650; line-height: 16px; }
 .slipFocusedReview__expectation p { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .slipFocusedReview__expectation summary { cursor: pointer; color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
 .slipFocusedReview__surfaces { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -6233,15 +6245,15 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (max-width: 900px) {
   .slipScenarioPage { gap: 48px; }
-  #slip-scenarios { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-  #slip-scenarios > .slipScenarioControlGroup--domain,
-  #slip-scenarios .phaseSlipComparison > .phaseStateControlGroup,
-  #slip-scenarios .phaseSlipComparison > .slipScenarioControlGroup--state,
-  #slip-scenarios .phaseSlipComparison > .phaseSlipVariants,
-  #slip-scenarios .phaseSlipComparison > .slipScenarioVariants,
-  #slip-scenarios .cryptoSlipSpecimen > .cryptoSlipSpecimen__count,
-  #slip-scenarios .cryptoSlipSpecimen > .slipScenarioControlGroup--state,
-  #slip-scenarios .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
+  .slipWorkspacePanel--core { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .slipWorkspacePanel--core > .slipScenarioControlGroup--domain,
+  .slipWorkspacePanel--core .phaseSlipComparison > .phaseStateControlGroup,
+  .slipWorkspacePanel--core .phaseSlipComparison > .slipScenarioControlGroup--state,
+  .slipWorkspacePanel--core .phaseSlipComparison > .phaseSlipVariants,
+  .slipWorkspacePanel--core .phaseSlipComparison > .slipScenarioVariants,
+  .slipWorkspacePanel--core .cryptoSlipSpecimen > .cryptoSlipSpecimen__count,
+  .slipWorkspacePanel--core .cryptoSlipSpecimen > .slipScenarioControlGroup--state,
+  .slipWorkspacePanel--core .cryptoSlipSpecimen > .slipScenarioVariants { width: 100%; min-width: 0; grid-column: 1; grid-row: auto; align-self: start; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioViewport { grid-template-columns: minmax(0, 1fr); align-items: start; }

@@ -13,6 +13,7 @@ function sliceBetween(source, start, end) {
 test("the Universal Foundations slip review carries all sixteen wallet funding fixtures", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const fixtures = sliceBetween(page, "const WALLET_FUNDING_FIXTURES", "const WALLET_FUNDING_SCENARIO_ORDER");
+  const documentation = sliceBetween(page, "function SharedSlipScenarioDocumentation", "// See TradeTicket above");
   const fixtureKeys = [...fixtures.matchAll(/^\s{2}"([^"]+)":/gm)].map((match) => match[1]);
 
   assert.deepEqual(fixtureKeys, [
@@ -33,9 +34,13 @@ test("the Universal Foundations slip review carries all sixteen wallet funding f
     "submitting",
     "submitted",
   ]);
-  assert.match(page, /id="slip-funding"/);
-  assert.match(page, /<h2>Wallet funding and bonus credits<\/h2>/);
-  assert.match(page, /<WalletFundingScenarioSpecimen game=\{game\} \/>/);
+  assert.equal(new Set(fixtureKeys).size, 16, "wallet fixtures must remain unique as well as complete");
+  assert.match(page, /key: "funding", label: "Funding", hashId: "slip-funding", panelId: "slip-workspace-panel-funding"/);
+  assert.match(page, /SLIP_WORKSPACE_LEGACY_HASH_IDS = \[[^\]]*"slip-funding"[^\]]*\]/);
+  assert.match(documentation, /<h3>\{item\.title\}<\/h3>/);
+  assert.match(page, /case "funding": return <WalletFundingScenarioSpecimen game=\{game\} \/>/);
+  assert.match(documentation, /<SlipWorkspaceSupportSpecimen workspaceKey=\{item\.key\} game=\{game\} \/>/);
+  assert.doesNotMatch(documentation, /<section[^>]*id="slip-funding"/, "Funding must remain inside the consolidated workspace rather than return as a standalone section");
 });
 
 test("funding matrix rows open the real interactive wallet specimen for every domain", async () => {

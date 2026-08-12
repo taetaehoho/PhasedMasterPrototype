@@ -2,7 +2,7 @@
 
 This is the canonical product contract for Longshot slips across Sports, Mentions, Culture, and Crypto. Use it with the rendered review surface under Universal foundations at `?phase=0&section=slips`. Domain pages may supply different selections and settlement data, but they must not invent a different slip structure, vocabulary, responsive model, or submission flow.
 
-The rendered review page is demo-first. One URL-backed **Slip scenarios** workspace at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto specimens through tabs; it does not render those domains as four separate documentation sections. A second tabbed **Slip states** workspace consolidates composition conflicts, connection/submission recovery, and eligibility checks because each preserves and repairs the same configured slip. Funding and messaging remain separate because they carry substantially broader policy and copy inventories. The interactive coverage matrix closes the page as the final reference section.
+The rendered review page is demo-first. One URL-backed **Slip workspace** at `#slip-workspace` consolidates five review groups: **Core**, **Conflicts**, **Recovery**, **Eligibility**, and **Funding**. The Core panel at `#slip-scenarios` presents the Sports, Mentions, Culture, and Crypto shipping specimens through a nested domain tablist; it does not render those domains as four separate documentation sections. Conflicts, recovery, eligibility, and funding stay independently reviewable without becoming separate numbered sections. Messaging follows as section 02, and the interactive Coverage matrix closes the page as section 03.
 
 Every rendered slip on this page is a shipping component. Sports uses `Slip`; Mentions and Culture use `MarketSlip`; Crypto uses `BetSlip`, `MobileSlipBar`, and `ParlaySheet`. Documentation controls may configure those components, and shared recovery or eligibility content may enter through their supported notice/action inputs, but the documentation must never recreate the header, selections, multiplier, stake controls, bonus row, submit action, receipt, launcher, or sheet as a lookalike card.
 
@@ -14,7 +14,19 @@ Cross-cutting requirements that are not useful as standalone matrix rows live in
 
 ## Rendered documentation workspace
 
-The `slipDomain` query parameter selects the visible specimen in the shared workspace:
+The outer **Slip workspace groups** tablist contains exactly five tabs and retains every panel in the document while only the selected panel is visible:
+
+| Tab | Panel anchor | Purpose |
+| --- | --- | --- |
+| Core | `#slip-scenarios` | Domain specimens and focused scenario controls |
+| Conflicts | `#slip-composition` | Cross-market remove-one conflict resolution |
+| Recovery | `#slip-recovery` | Connection and submission certainty |
+| Eligibility | `#slip-eligibility` | Balance, amount, and bonus checks |
+| Funding | `#slip-funding` | Wallet funding and bonus-credit parity |
+
+Selecting a group replaces the hash with its panel anchor without leaving the workspace. Directly opening any panel anchor selects the matching group, and subsequent hash changes or browser Back/Forward navigation resynchronize the selected panel. The legacy `#slip-states` hash remains an alias for **Conflicts**, so existing links are not retired. All five panels remain mounted behind native `hidden` states; switching groups and returning therefore preserves each panel's in-session controls instead of rebuilding its specimen.
+
+Inside Core, the `slipDomain` query parameter selects the visible specimen:
 
 | Query value | Tab | Specimen |
 | --- | --- | --- |
@@ -23,7 +35,7 @@ The `slipDomain` query parameter selects the visible specimen in the shared work
 | `slipDomain=culture` | Culture | `CultureSlipScenarioSpecimen` |
 | `slipDomain=crypto` | Crypto | `CryptoSlipScenarioSpecimen` |
 
-Sports is the default when `slipDomain` is absent or invalid. Selecting a tab updates only `slipDomain` with history replacement; it does not scroll the page or change the section hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
+Sports is the default when `slipDomain` is absent or invalid. Selecting a domain tab updates only `slipDomain` with history replacement; it does not scroll the page or change the selected workspace-panel hash. A copied URL therefore restores the selected domain at `#slip-scenarios` without discarding unrelated review parameters.
 
 The focused review workspace adds a complete shareable configuration without changing the legacy core-workspace behavior. The Coverage matrix is the single complete scenario index; each row expands its applicable domain examples, while the focused workspace provides a compact scenario selector for targeted desktop/mobile review:
 
@@ -36,7 +48,7 @@ The focused review workspace adds a complete shareable configuration without cha
 
 Selecting a scenario creates a browser-history entry. Adjusting its domain, count, or variant updates the current review entry. Back and Forward restore the documented scenario configuration. Unsupported domain/scenario combinations normalize to the first applicable domain, and count zero is reserved for the Empty scenario. Every focused review renders the desktop shipping surface and mobile launcher plus sheet together; no surface or comparison control is required. Legacy `slipSurface` and `slipCompare` parameters are ignored and removed the next time the review URL is updated.
 
-The domain selector uses the same accessible documentation-tab primitive as the My entries and Portfolio audits:
+The Core domain selector uses the same accessible documentation-tab primitive as the outer workspace, My entries, and Portfolio audits:
 
 - One tablist named **Slip scenario domains** contains exactly four tabs: **Sports**, **Mentions**, **Culture**, and **Crypto**.
 - The selected tab has `aria-selected="true"` and is the only tab in the ordinary keyboard sequence. Left and Right Arrow wrap between tabs; Home and End select the first and last tab. Keyboard selection moves focus without scrolling the page.
@@ -46,19 +58,17 @@ The domain selector uses the same accessible documentation-tab primitive as the 
 - Inactive specimens stay mounted inside the core workspace. Returning to a tab therefore preserves their in-session state, including Sports, Mentions, and Culture state and pick count, plus Crypto state, timed-window edits, stake, and expanded/collapsed sheet state. The focused review configuration is URL-backed separately; direct manipulation inside a core specimen remains session state.
 - **Ready** starts with one selection in Sports, Mentions, and Culture. Crypto restores its source default: two complete future windows, six legs, a $50 amount, and bonus credits enabled. Changing tabs never substitutes a generic cross-domain default; each mounted specimen retains its own in-session edits after a round trip.
 
-The visible section order is fixed so demos and controls remain ahead of reference material:
+The visible numbered-section order is fixed so demos and controls remain ahead of reference material:
 
 | Number | Anchor | Section |
 | --- | --- | --- |
-| 01 | `#slip-scenarios` | Tabbed Sports, Mentions, Culture, and Crypto slip specimens |
-| 02 | `#slip-states` | Tabbed conflicts, recovery, and eligibility states |
-| 03 | `#slip-funding` | Wallet funding and bonus credits |
-| 04 | `#slip-messaging` | Warnings and domain language |
-| 05 | `#slip-coverage` | Coverage matrix |
+| 01 | `#slip-workspace` | Core, Conflicts, Recovery, Eligibility, and Funding tabs |
+| 02 | `#slip-messaging` | Warnings and domain language |
+| 03 | `#slip-coverage` | Coverage matrix |
 
-The **Slip states** tabs retain `#slip-composition`, `#slip-recovery`, and `#slip-eligibility` as direct panel anchors for existing links. Opening one of those hashes selects its matching tab; selecting a tab updates the hash without navigating away from the workspace. The navigation follows the consolidated section order. `#slip-coverage` is the final numbered section and sits immediately before the page footer.
+The Core, Conflicts, Recovery, Eligibility, and Funding panel anchors remain valid deep links inside section 01. Opening one selects its matching outer tab; `#slip-states` selects Conflicts as a compatibility alias. The sticky navigation follows the three numbered sections, and `#slip-coverage` is the final numbered section immediately before the page footer.
 
-Funding rows reuse one interactive wallet specimen across Sports, Mentions, Culture, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
+The Funding tab reuses one interactive wallet specimen across Sports, Mentions, Culture, and Crypto. It carries forward every runnable slip state from the earlier `wallet_betslip` review, including hidden and available credits, credit-only and mixed allocation, expiry, shortfall, quote recovery, submission, and funding-source persistence in the receipt.
 
 Sports and Mentions use the same review control labeled **Leg count**, with every value from 0 through 9 available. Culture exposes the available outcomes for the selected real-world event: the baby-gender example supports one binary selection, while the awards example demonstrates multiple independent outcomes. The documented Mentions fixture includes nine compatible phrases so the review surface can exercise the full shared range without changing the production market catalog.
 
@@ -199,7 +209,7 @@ These gates are blocking submission states, not selection-removal states. Their 
 
 ## Wallet funding and bonus-credit parity
 
-The rendered **Wallet funding and bonus credits** section is the parity surface for the earlier wallet slip. It is not a second slip design. The fixture selector sits outside the shipping slip and drives the real Sports, Mentions, Culture, or Crypto shell. There is no documentation-only `WalletFundingSlip` or wallet card facsimile.
+The rendered **Wallet funding and bonus credits** panel is the parity surface for the earlier wallet slip. It is not a second slip design. The fixture selector sits outside the shipping slip and drives the real Sports, Mentions, Culture, or Crypto shell. There is no documentation-only `WalletFundingSlip` or wallet card facsimile.
 
 The earlier prototype used a `$50` credit cap per entry, a three-pick minimum when credits are enabled, a `$1` minimum wager, and a `$999,999.99` payout cap. Those numbers are review inputs, not hard-coded universal product policy. If policy supplies different values, the same visibility, calculation, blocking, recovery, and disclosure behaviors still apply.
 
@@ -269,11 +279,12 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.
 - `slipScenario`, `slipVariant`, `slipDomain`, and `slipCount` reproduce the focused review and restore through browser history; desktop and mobile always render together.
 - Each focused surface places the unchanged shipping component on a clearly contrasting, padded documentation matte, so the component boundary remains obvious without restyling the in-context slip.
-- The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
-- The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
-- Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.
-- Sections remain ordered 01 through 05, and the coverage matrix is the final section immediately before the footer.
-- Conflicts, recovery, and eligibility remain independently reviewable inside the shared **Slip states** section rather than appearing as three separate numbered sections.
+- The rendered documentation uses one URL-backed `#slip-workspace` with exactly five outer tabs: Core, Conflicts, Recovery, Eligibility, and Funding. The panels retain `#slip-scenarios`, `#slip-composition`, `#slip-recovery`, `#slip-eligibility`, and `#slip-funding`; legacy `#slip-states` continues to select Conflicts.
+- The outer workspace tabs and nested Core domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose correctly labelled tabpanels.
+- Only the selected outer panel is visible, while all five remain mounted so their in-session controls survive group changes. Inside Core, only the selected domain specimen is visible, while all four remain mounted so their controls survive domain-tab changes.
+- The Core panel uses `slipDomain=sports|mentions|culture|crypto` and does not duplicate the four domain specimens as separate numbered sections.
+- Sections remain ordered 01 through 03, and the Coverage matrix is the final section immediately before the footer.
+- Conflicts, recovery, eligibility, and funding remain independently reviewable inside section 01 rather than appearing as separate numbered sections.
 - Sports, Mentions, Culture, and Crypto use the shared state names and anatomy above. Sports, Mentions, and Culture Ready specimens start with one selection; Crypto Ready restores its two-window, six-leg, $50 source fixture.
 - Picks from incompatible verticals use the real slip conflict state and cannot submit until one is removed.
 - Every represented event, call, or timed window has a visible group header.

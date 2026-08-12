@@ -11,6 +11,18 @@ const FUNDING_FIXTURES = [
   "credits-expiring", "cash-funded", "below-minimum", "payout-cap", "no-quote", "cash-shortfall", "submitting", "submitted",
 ];
 
+function sliceBetween(source, start, end) {
+  const startIndex = source.indexOf(start);
+  const endIndex = source.indexOf(end, startIndex + start.length);
+  assert.ok(startIndex >= 0, `Missing start marker: ${start}`);
+  assert.ok(endIndex > startIndex, `Missing end marker after: ${start}`);
+  return source.slice(startIndex, endIndex);
+}
+
+function recordKeys(source) {
+  return [...source.matchAll(/^\s{2}(?:"([^"]+)"|([a-z][a-z-]*)):\s*\{/gm)].map(([, quoted, bare]) => quoted ?? bare);
+}
+
 test("Slip documentation conserves all 40 matrix scenarios with explicit four-domain coverage", async () => {
   const contract = await readJson("docs/handoff/slip-scenarios/scenarios.json");
   assert.equal(contract.baselineScenarioCount, 40);
@@ -36,6 +48,17 @@ test("all sixteen wallet states and every recovery state retain a documented des
   ]).filter(Boolean));
   for (const fixture of FUNDING_FIXTURES) assert.ok(fixtures.has(fixture), `${fixture} was not conserved`);
   for (const recovery of ["stale", "disconnected", "reconnecting", "session-expired", "unknown-submit"]) assert.ok(fixtures.has(recovery), `${recovery} was not conserved`);
+});
+
+test("workspace consolidation preserves the exact executable support-state inventories", async () => {
+  const page = await read("app/page.tsx");
+  const funding = recordKeys(sliceBetween(page, "const WALLET_FUNDING_FIXTURES", "const WALLET_FUNDING_SCENARIO_ORDER"));
+  const recovery = recordKeys(sliceBetween(page, "const SLIP_RECOVERY_STATES", "function SlipRecoverySpecimen"));
+  const eligibility = recordKeys(sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen"));
+
+  assert.deepEqual(funding, FUNDING_FIXTURES, "all sixteen wallet states must survive workspace consolidation unchanged");
+  assert.deepEqual(recovery, ["stale", "disconnected", "reconnecting", "session-expired", "unknown-submit"]);
+  assert.deepEqual(eligibility, ["insufficient", "minimum", "maximum", "bonus"]);
 });
 
 test("every documented fixture has a named implementation adapter", async () => {
