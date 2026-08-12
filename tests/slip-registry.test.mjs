@@ -115,4 +115,9 @@ test("the master contract requires documentation-driven page updates and visible
   for (const retiredParameter of ["slipSurface", "slipCompare"]) assert.match(page, new RegExp(`delete\\("${retiredParameter}"\\)`));
   assert.doesNotMatch(page, /Compare surfaces|Focused slip surface|slipCompareToggle/);
   assert.match(page, /\["desktop", "mobile"\] as SlipSurface\[\]/);
+  assert.match(page, /function slipCategoryBehaviorCopy/);
+  assert.match(page, /Matches documented target/);
+  assert.match(page, /Intentional category difference/);
+  assert.match(page, /uses the behavior described above/);
+  assert.doesNotMatch(page, /<span>Category behavior<\/span><strong>/);
 });

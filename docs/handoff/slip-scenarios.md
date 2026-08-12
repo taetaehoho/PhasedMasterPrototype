@@ -264,6 +264,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Aggregate coverage totals remain in the structured contract and automated checks instead of occupying a public status strip. Each focused desktop/mobile pair still reports its implementation-fixture result.
 - Finder results, labels, expected behavior, applicability, variants, and Coverage content come from `slip-scenarios/scenarios.json`, not duplicated page constants.
 - Editing structured scenario documentation updates the affected in-context audit components. A changed fixture reference reconfigures the real shipping renderer through its domain adapter.
+- The focused expectation card names the selected domain and exposes coverage status, parity, and rationale separately. A shared boolean `Yes` becomes **Matches documented target** rather than appearing alone; exact non-generic values remain visible, and conditional, policy-dependent, intentional, and not-applicable states retain their explicit explanation.
 - A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.
 - `slipScenario`, `slipVariant`, `slipDomain`, and `slipCount` reproduce the focused review and restore through browser history; desktop and mobile always render together.
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.

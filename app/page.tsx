@@ -14696,6 +14696,33 @@ function SlipImplementationCheck({ scenario, domain, surface, fixture, children 
   </article>;
 }
 
+function slipCategoryBehaviorCopy(scenario: SlipScenarioDefinition, domain: SlipDomain) {
+  const coverage = scenario.domains[domain];
+  const domainLabel = SLIP_SCENARIO_DOMAIN_LABELS[domain];
+  const hasGenericValue = coverage.displayValue === "Yes" || coverage.displayValue === "Policy" || coverage.displayValue === "N/A";
+  const title = coverage.status === "not-applicable"
+    ? `Not used in ${domainLabel}`
+    : coverage.status === "policy"
+      ? "Set by product policy"
+      : coverage.status === "conditional"
+        ? hasGenericValue ? `Conditional in ${domainLabel}` : coverage.displayValue
+        : coverage.parity === "required"
+          ? hasGenericValue ? "Matches documented target" : coverage.displayValue
+          : hasGenericValue ? `Supported in ${domainLabel}` : coverage.displayValue;
+  const qualifier = coverage.status === "not-applicable"
+    ? "Not applicable"
+    : coverage.status === "policy"
+      ? "Policy-dependent"
+      : coverage.status === "conditional"
+        ? "Category-specific condition"
+        : coverage.parity === "required" ? "Shared across categories" : "Intentional category difference";
+  const description = coverage.rationale
+    ?? (coverage.parity === "required"
+      ? `${domainLabel} uses the behavior described above.`
+      : scenario.allowedDifferences[0]?.reason ?? `${domainLabel} uses a documented category-specific treatment.`);
+  return { label: `${domainLabel} behavior`, title, qualifier, description };
+}
+
 function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const game = GAMES.find((item) => item.id === "kc-buf") ?? GAMES[0];
   const [domain, setDomain] = useSpecimenUrlState("slipDomain", SLIP_DOMAIN_OPTIONS);
@@ -14720,6 +14747,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   const selectedVariant = reviewScenario.variants.find((variant) => variant.id === reviewVariantId);
   const supportedDomainOptions = SLIP_DOMAIN_OPTIONS.filter((option) => reviewScenario.domains[option.key].status !== "not-applicable");
   const reviewRow = SLIP_SCENARIO_AUDIT.find((row) => row.id === reviewScenario.id) ?? SLIP_SCENARIO_AUDIT[0];
+  const categoryBehavior = slipCategoryBehaviorCopy(reviewScenario, domain.key);
   const selectReviewScenario = (result: SlipScenarioSearchResult, push = true) => {
     const nextScenario = result.scenario;
     const nextDomainKey = firstSupportedSlipDomain(nextScenario, domain.key);
@@ -14783,7 +14811,7 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
           <div className="slipCountStepper"><span>Selection count</span><div><button type="button" onClick={() => selectReviewCount(reviewCount - 1)} aria-label="Decrease selection count">−</button><output>{reviewCount}</output><button type="button" onClick={() => selectReviewCount(reviewCount + 1)} aria-label="Increase selection count">+</button></div><small>{domain.key === "crypto" ? `${reviewCount} ${reviewCount === 1 ? "window" : "windows"}` : `${reviewCount} ${reviewCount === 1 ? "pick" : "picks"}`}</small></div>
         </div>
         <div className="slipFocusedReview__breadcrumb">{SLIP_SCENARIO_DOMAIN_LABELS[domain.key]} / {reviewScenario.matrixCategory} / {selectedVariant?.label ?? reviewScenario.label} / Desktop + mobile</div>
-        <aside className="slipFocusedReview__expectation"><div><span>Documented target</span><strong>{reviewScenario.summary}</strong><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><div><span>Category behavior</span><strong>{reviewScenario.domains[domain.key].displayValue}</strong><p>{reviewScenario.domains[domain.key].rationale ?? (reviewScenario.domains[domain.key].parity === "required" ? "Shared behavior is required across every applicable category." : "This category difference is documented below.")}</p></div>{reviewScenario.allowedDifferences.length ? <details><summary>{reviewScenario.allowedDifferences.length} intentional {reviewScenario.allowedDifferences.length === 1 ? "difference" : "differences"}</summary>{reviewScenario.allowedDifferences.map((difference) => <p key={`${difference.dimension}-${difference.reason}`}><strong>{difference.dimension}</strong> · {difference.reason}</p>)}</details> : null}</aside>
+        <aside className="slipFocusedReview__expectation"><div><span>Documented target</span><strong>{reviewScenario.summary}</strong><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><div><span>{categoryBehavior.label}</span><strong>{categoryBehavior.title}</strong><small>{categoryBehavior.qualifier}</small><p>{categoryBehavior.description}</p></div>{reviewScenario.allowedDifferences.length ? <details><summary>{reviewScenario.allowedDifferences.length} intentional {reviewScenario.allowedDifferences.length === 1 ? "difference" : "differences"}</summary>{reviewScenario.allowedDifferences.map((difference) => <p key={`${difference.dimension}-${difference.reason}`}><strong>{difference.dimension}</strong> · {difference.reason}</p>)}</details> : null}</aside>
         <div className="slipFocusedReview__surfaces" id="focused-slip-renderer">
           {(["desktop", "mobile"] as SlipSurface[]).map((surface) => <SlipImplementationCheck scenario={reviewScenario} domain={domain.key} surface={surface} fixture={selectedVariant?.fixture ?? reviewScenario.domains[domain.key].fixture} key={surface}><SlipScenarioDomainExample row={reviewRow} domain={domain.key} game={game} surface={surface} variantFixture={selectedVariant?.fixture} selectionCount={reviewCount} /></SlipImplementationCheck>)}
         </div>

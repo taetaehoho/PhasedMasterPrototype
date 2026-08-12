@@ -5816,6 +5816,7 @@ h1, h2, h3, p { margin: 0; }
 .slipFocusedReview__expectation > details { min-width: 0; padding: 14px; display: grid; gap: 5px; align-content: start; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-raised); }
 .slipFocusedReview__expectation span { color: var(--color-text-tertiary); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .slipFocusedReview__expectation strong { color: var(--color-text-primary); font-size: 14px; }
+.slipFocusedReview__expectation small { color: var(--color-text-secondary); font-size: 11px; font-weight: 650; line-height: 16px; }
 .slipFocusedReview__expectation p { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .slipFocusedReview__expectation summary { cursor: pointer; color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
 .slipFocusedReview__surfaces { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
