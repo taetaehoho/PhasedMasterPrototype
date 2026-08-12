@@ -42,6 +42,7 @@ function sliceTopLevelFunction(source, name) {
 
 test("demo phase catalog preserves the canonical cumulative order", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const catalog = sliceBetween(page, "const DEMO_PHASES", "function readComponentReviewLocation");
   const actual = [...catalog.matchAll(/\{ id: (\d+), name: "([^"]+)"/g)]
     .map(([, id, name]) => [Number(id), name]);
@@ -67,19 +68,32 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
   ]);
 
   assert.deepEqual(
-    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|WIP)" \}/g)]
+    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for handoff|WIP)" \}/g)]
       .map(([, id, status]) => [Number(id), status]),
     [
+      [0, "WIP"],
       [1, "Complete"],
       [2, "Complete"],
-      [3, "WIP"],
-      [4, "WIP"],
+      [3, "Ready for handoff"],
+      [4, "Ready for handoff"],
+      [5, "WIP"],
       [6, "WIP"],
+      [7, "WIP"],
       [8, "Complete"],
+      [9, "WIP"],
+      [10, "WIP"],
+      [11, "WIP"],
+      [12, "WIP"],
+      [13, "WIP"],
+      [14, "WIP"],
+      [15, "WIP"],
+      [16, "WIP"],
     ],
   );
-  assert.match(page, /item\.status \? ` — \$\{item\.status\}` : ""/);
-  assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhase\.status\.toLowerCase\(\)\}/);
+  assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\}/);
+  assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
+  assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhaseStatusClass\}/);
+  assert.match(css, /\.sportsDemoControls__phaseStatus--ready-for-handoff \{ color: var\(--color-text-primary\); \}/);
 });
 
 test("Mention fixtures use phrase outcomes and exclude count-threshold markets", async () => {
@@ -264,7 +278,7 @@ test("single generic outcome sections omit redundant helper copy", async () => {
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MentionEventRail");
 
   assert.doesNotMatch(detail, /Choose Yes or No\./);
-  assert.match(detail, /market\.contracts\.length > 1[\s\S]*?\? "Choose one or more\."[\s\S]*?: null/);
+  assert.match(detail, /market\.id === "more-awards-winners"[\s\S]*?\? "Select Yes or No for any film\. You can make multiple picks\."/);
   assert.match(detail, /outcomeHelper && <p>\{outcomeHelper\}<\/p>/);
 });
 
@@ -1760,7 +1774,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
 
   // The build milestone is specific while the product destination stays concise.
   assert.match(page, /\{ id: 3, name: "Earnings mentions"/);
-  assert.match(page, /const mentionSectionLabel = \(_phase: number\) => "Mentions"/);
+  assert.match(page, /const mentionSectionLabel = \(\) => "Mentions"/);
 
   // Cut 2026-08-06: schedule, its fixtures, its demo control and its specimen.
   assert.doesNotMatch(page, /EARNINGS_SCHEDULE/);
@@ -3153,7 +3167,6 @@ test("Portfolio varies submitted pick count independently from lifecycle", async
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', 'data-panel="ulta-closed"');
-  const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', '<!-- NBA Daily Mention Contest');
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
@@ -3627,8 +3640,8 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(countControl, /min="1"/);
   assert.match(countControl, /step="1"/);
   assert.doesNotMatch(countControl, /max=/);
-  assert.match(countControl, /aria-valuetext=.*no maximum/);
-  assert.match(countControl, /aria-describedby=\{noteId\}/);
+  assert.match(countControl, /aria-describedby={`\$\{noteId\} \$\{rangeId\}`}/);
+  assert.match(countControl, /className="srOnly" id={rangeId}>No maximum\.<\/span>/);
   assert.match(countControl, /disabled=\{empty\}/);
   assert.match(countControl, /aria-label="Decrease entry count"/);
   assert.match(countControl, /aria-label="Increase entry count"/);
@@ -4113,9 +4126,15 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
 
   assert.match(detail, /useState<MarketEventSectionKey>\("markets"\)/);
+  assert.match(detail, /const marketEventTabsRef = useRef<HTMLElement>\(null\)/);
+  assert.match(detail, /const \[marketEventTabsStuck, setMarketEventTabsStuck\] = useState\(false\)/);
+  assert.match(detail, /marketEventTabsProbeRef[\s\S]{0,900}new IntersectionObserver[\s\S]{0,360}setMarketEventTabsStuck\(!entry\.isIntersecting\)/, "the generic market rail should expose its pinned state using the Sports sentinel pattern");
+  assert.match(detail, /section !== "chat"[\s\S]{0,220}marketEventTabsRef\.current\?\.scrollIntoView\(\{ block: "start" \}\)/, "opening Chat should pin its section rail before the feed is measured");
   assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
   assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks" : "Markets"/, "open Culture event tabs should describe the selectable content as Picks");
-  assert.match(detail, /className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"/);
+  assert.match(detail, /data-tabs-stuck=\{marketEventTabsStuck \? "true" : undefined\}/);
+  assert.match(detail, /ref=\{marketEventTabsRef\} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"[\s\S]{0,180}ref=\{marketEventTabsProbeRef\} className="eventTabsProbe"/);
+  assert.match(detail, /onClick=\{\(\) => selectMobileSection\(item\.key\)\}/);
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);
   assert.match(detail, /className="marketEventSection" data-section="info"/);
@@ -4123,7 +4142,10 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(detail, /isMentionMarket \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
   assert.match(detail, /isMentionMarket \? mentionChatMessagesFor\(market\) : marketChatMessagesFor\(market\)/);
   assert.doesNotMatch(detail, /mentionEventActivityMobile/);
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.genericMarketDetail > \.marketEventSectionTabs \{[\s\S]*?top: var\(--nav-height-mobile\);/);
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.genericMarketDetail > \.marketEventSectionTabs \{[\s\S]*?top: var\(--nav-height-mobile\);[\s\S]*?scroll-margin-top: var\(--nav-height-mobile\);/, "the auto-pinned generic market rail must stop below the global navigation");
+  assert.match(css, /\.genericMarketDetail::before \{[\s\S]*?height: calc\(var\(--nav-height-mobile\) \+ var\(--event-tabs-height\)\);[\s\S]*?background: var\(--surface-canvas-scrolled\);[\s\S]*?backdrop-filter: blur\(20px\) saturate\(1\.15\);/, "generic market pinned chrome should use one shared glass slab");
+  assert.match(css, /\.genericMarketDetail\[data-tabs-stuck="true"\] > \.marketEventSectionTabs \{[\s\S]*?background: transparent;[\s\S]*?backdrop-filter: none;[\s\S]*?border-bottom-color: transparent;/, "the pinned market rail must stop painting the second translucent band");
+  assert.match(css, /\.appShell:has\(\.genericMarketDetail\[data-tabs-stuck="true"\]\) \.topNav \{[\s\S]*?background: transparent;[\s\S]*?backdrop-filter: none;/, "the nav must join the same pinned market slab instead of retaining its own band");
   assert.match(css, /\.genericMarketDetail\[data-event-section="markets"\] \.marketEventSection\[data-section="markets"\]/);
   assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\]/);
   assert.match(css, /\.marketEventSection--mobile \.mentionEntriesPanel \{ gap: 12px; \}/);
@@ -4131,10 +4153,11 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__panel \{[\s\S]*?height: auto;[\s\S]*?border-radius: 0;[\s\S]*?background: none;[\s\S]*?overflow: visible;/, "mobile chat should sit directly on the page instead of inside a nested card");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/, "every mobile event chat should keep its composer reachable at the viewport edge");
   assert.match(css, /\.eventChatRow__actions--visible,[\s\S]*?max-height: 44px;/, "visible mobile reaction controls must not be clipped to the desktop chip height");
-  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\] \{[\s\S]*?height: calc\(100dvh - var\(--nav-height-mobile\) - var\(--event-tabs-height\)\);[\s\S]*?overflow: hidden;/, "Mention and Culture Chat tabs must own the remaining mobile viewport");
-  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{[\s\S]*?max-height: none;[\s\S]*?flex: 1;[\s\S]*?overflow-y: auto;/, "the mobile event feed must scroll without pushing out the composer");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\] \{[\s\S]*?height: auto;[\s\S]*?max-height: calc\(100dvh - var\(--nav-height-mobile\) - var\(--event-tabs-height\) - var\(--tab-content-gap-mobile\)\);[\s\S]*?overflow: hidden;/, "short Mention and Culture chats should hug their content while long chats remain capped to the available viewport");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{[\s\S]*?max-height: none;[\s\S]*?flex: 0 1 auto;[\s\S]*?overflow-y: auto;/, "the mobile event feed must shrink and scroll before it can push out the composer");
   assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap \{[\s\S]*?position: relative;[\s\S]*?width: 100%;[\s\S]*?safe-area-inset-bottom/, "the composer must retain a visible, safe-area-aware row beneath the feed");
   assert.match(css, /\.appShell:has\(:is\(\.matchupDetail, \.genericMarketDetail\):not\(\[data-event-section="markets"\]\)\) \.mobileSlipBar \{ display: none; \}/, "the mobile slip launcher should not compete with Chat, Info, or My entries");
+  assert.match(css, /\.sportsDemoControls--minimized \{[\s\S]{0,220}width: 32px;[\s\S]{0,120}min-height: 32px;/, "prototype review chrome should collapse to a compact phone target");
 });
 
 test("Culture mobile outcomes follow the compact Mention tab treatment without Mention semantics", async () => {
@@ -4148,8 +4171,30 @@ test("Culture mobile outcomes follow the compact Mention tab treatment without M
   assert.match(css, /\.contractRow\.contractRow--mentionScheduled,\s*\.contractRow\.contractRow--cultureOpen \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractChance \{ display: none; \}/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractActions \{[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractRows \{[\s\S]*?overflow: visible;[\s\S]*?border-radius: 0;[\s\S]*?background: transparent;/, "mobile Mention and Culture outcomes should sit directly on the page surface without changing tablet or desktop cards");
+  assert.match(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractRow \{[\s\S]*?padding-inline: 0;/, "mobile outcome rows should use the full content measure without card inset padding");
   assert.match(rows, /market\.category !== "Mention" && lifecycle === "resolved"[\s\S]*?"Resolved Yes" : "Resolved No"/);
   assert.match(css, /\.marketResolution \{[^}]*justify-self: end;[^}]*font-weight: 500;[^}]*text-align: right;/);
   assert.doesNotMatch(css, /\.marketResolution \{[^}]*border-radius|\.marketResolution \{[^}]*background:/, "Culture facts should be plain result text, not chips");
   assert.doesNotMatch(cultureResolved, /Mentioned|Not mentioned/, "Culture must retain its own factual result language");
+});
+
+test("Culture selections can compare supplied thumbnails with the text-only baseline", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rows = sliceBetween(page, "const CULTURE_SELECTION_ARTWORK", "function MarketInfoPanel");
+  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+
+  assert.match(page, /type CultureSelectionArtwork = "with-images" \| "without-images";/);
+  assert.match(page, /useState<CultureSelectionArtwork>\("with-images"\)/);
+  assert.match(rows, /"more-bieber-baby": "\/assets\/markets\/culture-thumb-family\.jpg"/);
+  assert.match(rows, /"more-ai-model-release": "\/assets\/markets\/culture-thumb-technology\.jpg"/);
+  assert.match(rows, /"more-city-record": "\/assets\/markets\/culture-thumb-chicago\.jpg"/);
+  assert.match(rows, /"award-1": "\/assets\/markets\/film-poster-north-star\.jpg"/);
+  assert.match(rows, /<img className="contractArtwork" src=\{artwork\} alt="" loading="lazy" \/>/, "selection art stays decorative so the contract label remains the accessible name");
+  assert.match(detail, /showCultureArtwork=\{isCultureMarket && cultureSelectionArtwork === "with-images"\}/);
+  assert.match(controls, /<span>Selection artwork<\/span>[\s\S]*?With images[\s\S]*?Without images/);
+  assert.match(css, /\.contractArtwork \{ width: 48px; height: 64px;[\s\S]*?object-fit: cover;/);
+  assert.match(css, /\.genericMarketDetail \.contractArtwork \{ width: 44px; height: 56px;/);
 });

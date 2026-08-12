@@ -4441,6 +4441,8 @@ h1, h2, h3, p { margin: 0; }
 .contractRow + .contractRow { border-top: 1px solid var(--divider); }
 .contractCopy { min-width: 0; display: flex; flex-direction: column; }
 .contractCopy strong { font-family: var(--font-brand); font-size: var(--type-desktop-default-md-font-size); font-weight: 400; }
+.contractCopy--withArtwork { flex-direction: row; align-items: center; gap: 12px; }
+.contractArtwork { width: 48px; height: 64px; flex: 0 0 auto; display: block; object-fit: cover; border-radius: var(--radius-8); background: var(--color-surface-raised); }
 .contractChance { color: var(--color-text-primary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
@@ -5321,6 +5323,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsDemoControls__phaseCopy strong { display: block; color: var(--color-text-primary); font-size: 12px; }
 .sportsDemoControls__phaseStatus { flex: none; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .sportsDemoControls__phaseStatus--complete { color: var(--color-accent-default); }
+.sportsDemoControls__phaseStatus--ready-for-handoff { color: var(--color-text-primary); }
 .sportsDemoControls__phaseStatus--wip { color: var(--color-warning-content); }
 .sportsDemoControls__phaseCopy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 10px; line-height: 15px; }
 .sportsDemoControls__phaseActions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -11813,7 +11816,38 @@ h1, h2, h3, p { margin: 0; }
   .genericMarketDetail { --event-tabs-height: calc(var(--tab-section-mobile-height) + 1px); gap: 24px; }
   .genericMarketDetail > .marketEventSectionTabs {
     top: var(--nav-height-mobile);
+    scroll-margin-top: var(--nav-height-mobile);
     margin: -12px -16px calc(var(--tab-content-gap-mobile) - 24px);
+  }
+  /* Mentions and Culture use the same single-layer pinned chrome as mobile
+     Sports. Once the rail sticks, one fixed slab owns the nav + tabs material;
+     the two sticky children stop painting their own translucent fills and blur
+     passes. This removes the horizontal band where those layers overlapped. */
+  .genericMarketDetail::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--nav-height-mobile) + var(--event-tabs-height));
+    z-index: 7;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--surface-canvas-scrolled);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    backdrop-filter: blur(20px) saturate(1.15);
+  }
+  .genericMarketDetail[data-tabs-stuck="true"]::before { opacity: 1; }
+  .genericMarketDetail[data-tabs-stuck="true"] > .marketEventSectionTabs {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+  .appShell:has(.genericMarketDetail[data-tabs-stuck="true"]) .topNav {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .genericMarketDetail .marketEventSection { display: none; }
   .genericMarketDetail[data-event-section="markets"] .marketEventSection[data-section="markets"],
@@ -11892,6 +11926,21 @@ h1, h2, h3, p { margin: 0; }
     height: 44px;
     min-height: 44px;
   }
+
+  /* The selected tab already provides the section boundary on phone. Let
+     Mention and Culture outcomes use the full content measure instead of
+     nesting the list in a second padded card. Row dividers retain scanning
+     structure, and the controls keep their 44px touch targets. */
+  .genericMarketDetail .marketEventSection[data-section="markets"] .contractRows {
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+  }
+  .genericMarketDetail .marketEventSection[data-section="markets"] .contractRow {
+    padding-inline: 0;
+  }
+  .genericMarketDetail .contractCopy--withArtwork { gap: 10px; }
+  .genericMarketDetail .contractArtwork { width: 44px; height: 56px; border-radius: 6px; }
 
   .popularPlayersGrid { grid-template-columns: minmax(0, 1fr); }
   html,
@@ -12663,31 +12712,34 @@ h1, h2, h3, p { margin: 0; }
     max-height: 44px;
   }
 
-  /* Mentions and Culture make Chat a full mobile tab. Keep that tab to the
-     remaining viewport, let only its feed scroll, and reserve the last row for
-     the composer. This is more reliable than floating the composer relative to
-     the document, especially in a browser with dynamic mobile chrome. */
+  /* Mentions and Culture make Chat a full mobile tab. A short conversation
+     should hug its content instead of pushing the composer to the bottom of an
+     otherwise empty viewport. Cap the tab at the available height; only a long
+     feed consumes that cap and scrolls above the composer. */
   .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] {
-    height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height));
+    height: auto;
+    max-height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height) - var(--tab-content-gap-mobile));
     min-height: 0;
     gap: 0;
     overflow: hidden;
   }
   .genericMarketDetail[data-event-section="chat"] .eventChat {
     min-height: 0;
-    flex: 1;
+    max-height: 100%;
+    flex: 0 1 auto;
     padding-bottom: 0;
   }
   .genericMarketDetail[data-event-section="chat"] .eventChat__panel {
     min-height: 0;
     height: auto;
-    flex: 1;
+    max-height: 100%;
+    flex: 0 1 auto;
     overflow: hidden;
   }
   .genericMarketDetail[data-event-section="chat"] .eventChat__feed {
     min-height: 0;
     max-height: none;
-    flex: 1;
+    flex: 0 1 auto;
     padding-bottom: 8px;
     overflow-y: auto;
   }
@@ -12700,6 +12752,38 @@ h1, h2, h3, p { margin: 0; }
   }
   .genericMarketDetail[data-event-section="chat"] .eventChat__composer {
     margin: 12px 0 0;
+  }
+
+  /* Review chrome should remain reachable without covering product rows in a
+     phone capture. The expanded drawer is unchanged; only its resting launcher
+     collapses to a compact 32px target. */
+  .sportsDemoControls--minimized {
+    left: 8px;
+    bottom: 8px;
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
+  }
+  .sportsDemoControls--minimized .sportsDemoControls__head {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    grid-template-columns: 1fr;
+    place-items: center;
+  }
+  .sportsDemoControls--minimized .sportsDemoControls__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .sportsDemoControls--minimized .sportsDemoControls__icon {
+    width: 32px;
+    height: 32px;
   }
 }
 

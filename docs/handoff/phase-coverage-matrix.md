@@ -7,8 +7,9 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ## Engineering status · Aug 11, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
-- **WIP:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch.
-- All other phases remain unmarked in this tracker until engineering provides a status.
+- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets.
+- **WIP:** Phase 0 · Universal foundations; Phase 5 · Home Lobby; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phases 9–16.
+- Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
 
@@ -16,7 +17,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - **In Context** proves the component in the cumulative product at that phase, without future-phase leakage.
 - **Shared scenarios** prove behavior that spans more than one phase or product vertical. They use shipping renderers and fixtures where those integrations exist and explicitly label any remaining local lifecycle audit, such as Crypto Portfolio coverage, rather than presenting it as shipping UI.
 - Every Components review supports **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Phone-only overlays render as bottom sheets at 390px; 768px demonstrates the intermediate responsive composition.
-- State controls, viewport controls, and copied review links must reproduce the same specimen. Phase 3 remains WIP against this standard: header, outcome, and slip state controls are desktop-local, while Earnings Portfolio state is URL-backed but its selector is hidden at 768px/390px. Customer-facing lifecycles and operational/provider failures remain distinct.
+- State controls, viewport controls, and copied review links must reproduce the same specimen. Phase 3 meets this reviewability standard: the outer toolbar mirrors header, outcome, slip, and Earnings Portfolio state while `componentState` restores the selected fixture at 768px/390px. Customer-facing lifecycles and operational/provider failures remain distinct.
 
 ## Shared master coverage
 
@@ -80,7 +81,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 4 — Novel and culture
 
 - Components documentation owns only the two net-new collection-card compositions. Their binary Yes/No and multi-outcome quick-pick controls reuse `OutcomeSelectorButton`; the card-open target and each outcome remain separate keyboard controls, and activating an outcome opens detail with that exact side selected.
-- In Context deliberately reuses the shared detail, selection, rules, related-market and slip foundations with Culture data; multi-outcome guidance says **Choose one or more.**
+- In Context deliberately reuses the shared detail, selection, rules, related-market and slip foundations with Culture data; film guidance says **Select Yes or No for any film. You can make multiple picks.** The **Selection artwork** review control compares supplied thumbnails with the text-only baseline without changing behavior.
 - Unknown Culture event timing is omitted, while factual resolved dates remain available after confirmation. Submitted Culture selections persist into the event detail's **My entries** rail.
 - The Open/Resolved state control applies in Phase 4 and every later cumulative phase. Four shipping Portfolio fixtures cover binary and multi-outcome Open/Resolved.
 - The settled Culture winner fixture belongs to the Phase 4 data set but first appears in customer UI when the shared Recent Winners feed launches in Phase 7.

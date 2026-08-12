@@ -1,14 +1,15 @@
 # Verification ledger
 
-Last updated: 2026-08-10
+Last updated: 2026-08-11
 
 ## Automated evidence
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
 | Production artifact | `pnpm run build` | Pass | Vinext production build completed on the audited working tree; the existing large-chunk advisory remains non-blocking. |
-| Rendered contracts and handoff docs | `node --test tests/rendered-html.test.mjs tests/handoff-docs.test.mjs tests/wallet-slip-parity.test.mjs` | Pass | 216 passed; 0 failed. |
+| Rendered contracts and handoff docs | `node --test tests/*.test.mjs` | Pass | 243 passed; 0 failed. |
 | Typography contract | `node scripts/check-typography.mjs` | Pass | All 107 active source files use the established type scale. |
+| Lint | `eslint . --ignore-pattern dist --ignore-pattern .next` | Pass with audited legacy warnings | 0 errors; 148 warnings, down from 154. This remediation removed the Phase 3/4 state-sync warnings, the invalid number-input ARIA property, and the obsolete test binding. The remaining inventory is explicit: 108 direct-image advisories, 23 dormant/unused prototype bindings, 8 non-Phase-3/4 hook advisories, 8 imperative legacy-expression advisories, and 1 stale disable comment. |
 
 ## Remediation visual evidence
 
@@ -19,8 +20,13 @@ Last updated: 2026-08-10
 | `?phase=14&section=context` · Popular players and On a hot streak | 1440px | `visual/phase-14-context-home-desktop.png` | Pass · Codex in-app browser |
 | `?phase=15&section=context` · Experience: Logged out | 390px | `visual/phase-15-context-logged-out-mobile.png` | Pass · Codex in-app browser |
 | `?phase=16&section=components&component=0&viewport=responsive&embed=component-review` | 768px | `visual/phase-16-components-audit-responsive.png` | Pass · Codex in-app browser |
+| Phase 3 Mention + Phase 4 Culture mobile event chat | 390 × 844px | Shared implementation contract | Pass · both families use the same content-hugging short-chat and remaining-viewport long-chat rules; only the feed scrolls once content exceeds the cap |
+| `?phase=4` · Open Culture detail · Chat | 390 × 844px | Runtime geometry + sticky-chrome audit | Pass · 4-message feed ends at 558.89px; composer starts at 578.89px and ends at 622.89px; the 20px content handoff remains visible; section height is 510px; document width is 390px; pinned navigation and tabs share the Sports single-slab backdrop with no child fill, second blur, or divider band |
+| `?phase=4` · Open Culture detail | 1440 × 1000px | Runtime geometry audit | Pass · 1240px detail layout and 360px desktop rail remain within the shared shell; mobile tabs remain hidden |
 
 These remediation captures supplement the full route matrix in [Visual regression matrix](../visual-regression-matrix.md); they do not silently mark uncaptured phase routes complete.
+
+Browser-inspection note: the Codex in-app inspection layer reports `MutationObserver: parameter 1 is not of type Node` when it attaches to both the hosted preview and the rebuilt local production page. The error has no source URL or application stack, authored application source contains no `MutationObserver` constructor or call site, and the production UI continues to render and respond. That isolates the report to the inspection attachment path; do not add a global `MutationObserver` shim to product code. Re-open only if the same exception reproduces in a normal product browser with an application source URL or stack.
 
 ## Manual accessibility evidence
 

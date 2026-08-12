@@ -4,6 +4,8 @@
 
 Tuesday's reviewed responsive and follow-on product updates are implemented, verified, and ready for a GitHub update. This handoff covers the shared wide-screen shell, featured Contest cards, Portfolio responsiveness, the integrated Leaderboard destination, and the subsequent Culture, chat, and slip refinements. It supplements the detailed feature and acceptance contracts; it does not replace them.
 
+Phases 3 and 4 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Complete**; every other phase is explicitly **WIP** so an unmarked option cannot be mistaken for reviewed work.
+
 ## Included updates
 
 ### Shared wide-screen shell
@@ -39,13 +41,20 @@ Tuesday's reviewed responsive and follow-on product updates are implemented, ver
 - Culture navigation is inventory-backed across desktop, responsive, mobile, inline-category, and footer entry points; the zero-card review state removes the destination and returns an open Culture surface to the next available category.
 - Resolved Culture retains its historical probability chart and one concise **Final result** heading on desktop. On mobile, the selected **Results** tab already names the region, so the content begins directly with resolved facts while retaining an accessible region label.
 - Event-chat composers use the same finite-panel and state treatment across supported market families.
+- At 390px, selecting Mention or Culture **Chat** now pins the event-section rail beneath navigation. Short conversations keep the composer directly after the final message; long conversations cap at the available viewport and scroll only the feed above the safe-area-aware composer.
+- Pinned Mention and Culture section rails now reuse the mobile Sports single-slab chrome treatment, removing the doubled fill/blur seam between navigation and tabs.
+- Mobile Mention and Culture outcome lists now sit directly on the page surface: the redundant rounded card and horizontal row inset are removed while dividers and 44px outcome controls remain.
+- Culture market imagery now uses the supplied family, technology, Chicago, and awards-show thumbnails across discovery and detail. A review-only **Selection artwork** toggle compares the text-only baseline with compact imagery beside outcomes; the film market uses supplied poster artwork for its individual movie rows.
+- The multi-film helper now says **Select Yes or No for any film. You can make multiple picks.** so the independent binary choices are explicit.
+- The minimized prototype-only Demo launcher collapses to a 32px phone target so review chrome no longer obscures entry or result copy in mobile captures.
 - Short slips hug their content instead of stretching vertically, while long combinations retain their established contained scrolling limits.
 
 ## Verification
 
 - Production build: passed.
-- Rendered HTML and handoff documentation checks: `239` passed.
-- Latest reviewed private prototype: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275).
+- Rendered HTML and handoff documentation checks: `243` passed.
+- Lint: 0 errors. The Phase 3/4 state-sync and number-input accessibility warnings are resolved; the remaining 148 warnings are categorized in the verification ledger as legacy prototype inventory.
+- Prior review baseline: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275). The current private deployment supersedes it at the [live site](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1).
 
 Recommended visual checks before release:
 
@@ -54,7 +63,18 @@ Recommended visual checks before release:
 3. Portfolio at `768px` and `390px`: existing responsive cards and mobile sheet behavior.
 4. Leaderboard at wide desktop and mobile: shared navigation, controls, rankings, and no duplicate header.
 5. Resolved Culture at desktop and `390px`: retained probability chart, one desktop **Final result** heading, and no repeated heading beneath the mobile **Results** tab.
-6. Short and long slips plus event chat: content-hugging short states, contained long combinations, and a visible composer beneath the scrolling feed.
+6. Short and long slips plus event chat at `390px`: content-hugging short states, contained long combinations, a short-chat composer `20px` after the final message, and long feeds scrolling independently above the safe-area-aware composer.
+
+## Recommended commit
+
+**Summary:** `Refine Culture artwork and mobile chat handoff`
+
+**Description:**
+
+- Add supplied Culture discovery thumbnails and optional artwork beside selection rows.
+- Clarify the independent multi-film selection instruction.
+- Keep short mobile Mention/Culture chats content-hugging while preserving long-feed scrolling.
+- Reconcile the Phase 3/4 handoff, verification, and regression documentation.
 
 ## Commit map
 
@@ -77,4 +97,4 @@ Recommended visual checks before release:
 
 ## GitHub state
 
-The local `main` branch is clean and contains the changes above. This preparation does not push, merge, squash, or rewrite the GitHub remote; publishing remains a separate explicit action.
+The local working tree contains the prepared prototype, test, and handoff-document updates. This preparation does not commit, push, merge, squash, or rewrite the GitHub remote; publishing remains a separate explicit action.

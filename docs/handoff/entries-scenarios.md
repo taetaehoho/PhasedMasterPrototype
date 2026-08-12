@@ -215,7 +215,7 @@ The native numeric stepper accepts any positive integer and deliberately has no 
 | Crypto desktop | Omit the My entries panel from the co-movement row. | Render `EntriesList` with its title/count treatment beside the co-movement card. |
 | Crypto mobile | Keep the persistent My entries tab. Its shipping empty state reads `No entries yet`, explains that a placed entry will appear there, and offers `Make an entry`. | Render `EntriesList` with `bare` presentation and one full-width `LiveEntryCard` per entry. |
 | Culture desktop | Omit `MarketEntriesPanel`; preserve the market slip or resolved context and event chat. | Render `MarketEntriesPanel` in the event rail beside chat. |
-| Culture mobile | Omit the entry block and its tab while preserving Culture/Results, Info, and Chat. | Render the same `MarketEntryCard` facts in the optional My entries tab without repeating its heading or using a Portfolio sheet. |
+| Culture mobile | Omit the entry block and its tab while preserving Picks/Results, Info, and Chat. | Render the same `MarketEntryCard` facts in the optional My entries tab without repeating its heading or using a Portfolio sheet. |
 
 An omitted state is not a blank white-space reservation. An empty state is a deliberate rendered recovery surface. Documentation must demonstrate the Crypto mobile empty state and explain the omission rules for the other cases without fabricating generic empty cards.
 

@@ -47,7 +47,7 @@ Phase 0 exposes `section=portfolio` as the cross-vertical audit surface. `Shared
 | 3 | Earnings Portfolio card | `EarningsPortfolioCardsSpecimen` | The shipping Portfolio document, framed | `public/portfolio/index.html?phase=3&specimen=<key>` | Scheduled, live, closed/settlement-pending, won, lost, and void multi-term earnings entry | Direct |
 | 3 | Earnings Portfolio detail | `EarningsPortfolioDetailSpecimen` | The shipping Portfolio document, framed | `public/portfolio/index.html?phase=3&specimen=panel:<key>` | Scheduled, live call progress, closed/settlement-pending, won, lost, and void; desktop sidepanel, mobile bottom sheet | Direct |
 | 4 | Binary culture market card | `PhaseMarketCardSpecimen` | `CollectionMarketCard`, `OutcomeSelectorButton` | `phaseMarketFor` → `DETAIL_MARKETS` | Binary; separate card navigation plus shared Yes/No selectors; activating a selector opens detail with that side selected; unknown event timing omitted | State wrapper |
-| 4 | Multi-outcome culture market card | `PhaseMarketCardSpecimen` | `CollectionMarketCard`, `OutcomeSelectorButton` | `phaseMarketFor` → `DETAIL_MARKETS` | Multi-outcome; the first three independently resolving contracts use shared Yes shortcuts, `+N more` is plain overflow text within the card-open area, and **Choose one or more.** remains the detail instruction | State wrapper |
+| 4 | Multi-outcome culture market card | `PhaseMarketCardSpecimen` | `CollectionMarketCard`, `OutcomeSelectorButton` | `phaseMarketFor` → `DETAIL_MARKETS` | Multi-outcome; the first three independently resolving contracts use shared Yes shortcuts, `+N more` is plain overflow text within the card-open area, and detail clarifies that any film may receive a Yes or No pick | State wrapper |
 | 4 | Single-market Culture lobby card | `PhaseMarketCardSpecimen` | `CollectionMarketCard` inside `collectionGrid--oneMarket` | `phaseMarketFor` → binary Culture fixture in `DETAIL_MARKETS` | Full-width, content-hugging collection state with a larger identity and event heading | Direct |
 | 5 | Featured contest card • roster • action-free | `PhaseContestFeaturedSpecimen` | `ContestFeaturedCards` | Core featured contest fixture | Home roster variant without card actions | Molecule |
 | 5 | Featured contest card • survivor • action-free | `PhaseContestFeaturedSpecimen` | `ContestFeaturedCards` | Core featured contest fixture | Home survivor variant without card actions | Molecule |
@@ -114,6 +114,13 @@ Phase 0 exposes `section=portfolio` as the cross-vertical audit surface. `Shared
 
 ## Porting rule
 
-Phase 4 intentionally adds only the two net-new culture collection cards above. Its in-context detail route reuses the Phase 3 detail header, outcome, rules, related-market, slip, and Portfolio foundations with culture fixtures; those shared renderers are not duplicated as Phase 4 Components-page specimens.
+Phase 4 intentionally adds only the two net-new culture collection cards above. Its in-context detail route reuses the Phase 3 detail header, outcome, rules, related-market, slip, entries, chat, and Portfolio foundations with Culture fixtures; those shared renderers are not duplicated as Phase 4 Components-page specimens. Review ownership is explicit:
+
+- Open and Resolved detail shells, binary and multi-outcome facts, Info, related markets, and mobile Chat are proved in Phase 4 **In Context** through `GenericMarketDetail`.
+- Culture selection, validation, provider recovery, submission, and settlement are proved by Phase 0 **Slip scenarios** through the shipping `MarketSlip`.
+- Binary and multi-outcome Active/Won/Lost entry evidence is proved by Phase 0 **My entries scenarios** through `MarketEntriesPanel` / `MarketEntryCard`.
+- Binary and multi-outcome Open/Resolved Portfolio card and detail fixtures are proved by Phase 0 **Portfolio scenarios** through `public/portfolio/index.html`.
+
+This reuse is the Phase 4 traceability contract; the smaller Components inventory is deliberate rather than missing product coverage.
 
 Port the **Product renderer(s)** and their data contracts. `Phase…Specimen` wrappers are prototype-only controls for selecting states and must not become production components. If a card cannot point to an existing product renderer or a shared fixture factory, it fails the parity contract and must be corrected or explicitly documented as a proposed component before implementation begins.
