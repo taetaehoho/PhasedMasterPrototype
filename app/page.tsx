@@ -25,6 +25,15 @@ import {
 } from "./portfolio/registry";
 import type { PortfolioDomain, PortfolioReviewScenario } from "./portfolio/model";
 import { buildLocalCryptoAuditPresentation } from "./portfolio/local-audit";
+import { PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS } from "./portfolio/shipping-template-classification";
+import {
+  PORTFOLIO_MENTION_PARTIAL_VOID_ID,
+  PORTFOLIO_MENTION_SINGLE_ACTIVE_ID,
+  changePortfolioMentionComposition,
+  normalizePortfolioMentionControlState,
+  portfolioMentionScenarioIsCompatible,
+  type PortfolioMentionComposition,
+} from "./portfolio/control-invariants";
 import {
   ENTRY_COMPARISON_GROUPS,
   ENTRY_EVIDENCE_OPTIONS,
@@ -12257,6 +12266,16 @@ function usePortfolioPickCountUrlState<T extends { key: string }>(param: string,
     if (legacyParam) url.searchParams.delete(legacyParam);
     window.history.replaceState({}, "", url.toString());
   };
+  useEffect(() => {
+    const syncFromHistory = () => {
+      const fallback = states.find((item) => item.key === defaultKey) ?? states[0];
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get(param) ?? (legacyParam ? params.get(legacyParam) : null);
+      setState(states.find((item) => item.key === requested) ?? fallback);
+    };
+    window.addEventListener("popstate", syncFromHistory);
+    return () => window.removeEventListener("popstate", syncFromHistory);
+  }, [defaultKey, legacyParam, param, states]);
   return [state, select] as const;
 }
 
@@ -13800,8 +13819,11 @@ type PortfolioAuditOption = {
   choiceLabel?: string;
   auditKind?: "crypto";
   lifecycle?: "active" | "settling" | "won" | "lost" | "voided";
+  lifecycleKey: string;
   composition?: "single-window" | "multi-window";
   result?: PortfolioReviewScenario["result"];
+  financialMeaning: PortfolioReviewScenario["expectations"]["financialMeaning"];
+  pickCount?: { min: number; max: number };
   provenance: "shipping" | "local-audit";
 };
 
@@ -13822,12 +13844,19 @@ const registeredPortfolioAuditOptions = (scenarios: PortfolioReviewScenario[]): 
   label: scenario.label,
   note: scenario.note,
   groupKey: portfolioAuditGroupKey(scenario),
-  groupLabel: scenario.groupLabel,
+  groupLabel: scenario.domain === "crypto"
+    ? scenario.axes.composition === "single-window"
+      ? "BTC · 8 windows"
+      : "BTC + ETH + SOL · 2 windows"
+    : scenario.groupLabel,
   choiceLabel: scenario.choiceLabel,
   auditKind: scenario.reviewKind ? "crypto" : undefined,
   lifecycle: scenario.lifecycle,
+  lifecycleKey: scenario.axes.lifecycle,
   composition: scenario.composition,
   result: scenario.result,
+  financialMeaning: scenario.expectations.financialMeaning,
+  pickCount: scenario.axes.pickCount,
   provenance: scenario.provenance,
 }));
 
@@ -13844,6 +13873,7 @@ const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS: PortfolioPickCountOption[] = Array.
   { length: 9 },
   (_, index) => ({ key: String(index + 1), label: String(index + 1) }),
 );
+const PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS = PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS.filter((item) => Number(item.key) >= 2);
 
 function PortfolioAuditButtonGroup({ label, options, value, onChange, descriptionId }: { label: string; options: { key: string; label: string; option: PortfolioAuditOption }[]; value: string; onChange: (next: PortfolioAuditOption) => void; descriptionId?: string }) {
   return <fieldset className="portfolioAuditPicker__group" aria-describedby={descriptionId}><legend>{label}</legend><div className="portfolioAuditPicker__buttons">{options.map((item) => <button key={item.key} type="button" aria-pressed={item.key === value} onClick={() => onChange(item.option)}>{item.label}</button>)}</div></fieldset>;
@@ -13879,12 +13909,18 @@ function PortfolioAuditPicker({ label, groupLegend, choiceLegend, options, value
 
 function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPickCountChange }: { options: PortfolioAuditOption[]; value: PortfolioAuditOption; onChange: (next: PortfolioAuditOption) => void; pickCount: PortfolioPickCountOption; onPickCountChange: (next: PortfolioPickCountOption) => void }) {
   const entryTypeFor = (option: PortfolioAuditOption) => option.groupKey === "combo" ? "combo" : option.groupKey === "operations" ? "operations" : "single";
-  const scenarioStageFor = (option: PortfolioAuditOption) => {
-    const text = `${option.choiceLabel ?? ""} ${option.label}`.toLowerCase();
-    return ["pregame", "live", "won", "lost", "push", "void", "pending", "resolved"].find((stage) => text.includes(stage)) ?? null;
+  const semanticStateFor = (option: PortfolioAuditOption) => {
+    if (option.financialMeaning === "recalculated") return "recalculated";
+    if (option.financialMeaning === "refund") return "refund";
+    if (option.result) return option.result;
+    const lifecycle = option.lifecycleKey.toLowerCase();
+    if (lifecycle.includes("pregame")) return "pregame";
+    if (lifecycle.includes("live")) return "live";
+    if (lifecycle.includes("pending")) return "pending";
+    return lifecycle;
   };
-  const currentStage = scenarioStageFor(value);
-  const preferredOption = (candidates: PortfolioAuditOption[]) => candidates.find((option) => currentStage && scenarioStageFor(option) === currentStage) ?? candidates[0];
+  const currentSemanticState = semanticStateFor(value);
+  const preferredOption = (candidates: PortfolioAuditOption[]) => candidates.find((option) => semanticStateFor(option) === currentSemanticState) ?? candidates[0];
   const entryTypes = [
     { key: "single", label: "Single" },
     { key: "combo", label: "Combo" },
@@ -13910,13 +13946,36 @@ function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPic
   </div>;
 }
 
+function MentionsPortfolioAuditPicker({ options, value, pickCount, onScenarioChange, onCompositionChange, onPickCountChange }: {
+  options: PortfolioAuditOption[];
+  value: PortfolioAuditOption;
+  pickCount: PortfolioPickCountOption;
+  onScenarioChange: (next: PortfolioAuditOption) => void;
+  onCompositionChange: (next: PortfolioMentionComposition) => void;
+  onPickCountChange: (next: PortfolioPickCountOption) => void;
+}) {
+  const count = Number(pickCount.key);
+  const composition = count === 1 ? "single" : "multiple";
+  const compatibleOptions = options.filter((option) => portfolioMentionScenarioIsCompatible(option.key, count));
+  return <div className="portfolioAuditPicker portfolioAuditPicker--mentions" role="group" aria-label="Mentions scenario">
+    <span className="portfolioAuditPicker__label">Mentions scenario</span>
+    <fieldset className="portfolioAuditPicker__group"><legend>Selection composition</legend><div className="portfolioAuditPicker__buttons">
+      <button type="button" aria-pressed={composition === "single"} onClick={() => onCompositionChange("single")}>Single selection</button>
+      <button type="button" aria-pressed={composition === "multiple"} onClick={() => onCompositionChange("multiple")}>Multiple selections</button>
+    </div></fieldset>
+    {composition === "multiple" ? <PortfolioPickCountControl domain="Mentions" options={PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}
+    <PortfolioAuditButtonGroup label="Lifecycle" options={compatibleOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onScenarioChange} descriptionId="portfolio-mentions-scenario-note" />
+    <p className="portfolioAuditPicker__note" id="portfolio-mentions-scenario-note">{value.note}</p>
+  </div>;
+}
+
 function PortfolioAuditViewportPair({ option, viewport, phase, legCount }: { option: PortfolioAuditOption; viewport: PortfolioSingleViewport; phase: number; legCount?: number }) {
   const mobile = viewport === "mobile";
   const responsive = viewport === "responsive";
   const detailSurface = mobile ? "Mobile bottom sheet" : responsive ? "Responsive sidepanel" : "Desktop sidepanel";
   if (option.provenance === "local-audit") return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
-    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} mobile={mobile} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail mobile={mobile} /></div></article>
+    <article className="portfolioAuditPane"><header><span>Portfolio card</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail={false} viewport={viewport} /></div></article>
+    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Local lifecycle audit · non-shipping</strong></header><div className="portfolioAuditPane__frame"><PortfolioLifecycleAuditSpecimen option={option} detail viewport={viewport} /></div></article>
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
     <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
@@ -13938,10 +13997,11 @@ function PortfolioAuditPair({ option, viewport, phase, legCount }: { option: Por
   return <PortfolioAuditViewportPair option={option} viewport={viewport} phase={phase} legCount={legCount} />;
 }
 
-function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: PortfolioAuditOption; detail: boolean; mobile: boolean }) {
+function PortfolioLifecycleAuditSpecimen({ option, detail, viewport }: { option: PortfolioAuditOption; detail: boolean; viewport: PortfolioSingleViewport }) {
+  const mobile = viewport === "mobile";
   const lifecycle = option.lifecycle ?? "active";
   const presentation = buildLocalCryptoAuditPresentation({ lifecycle, composition: option.composition ?? "single-window" });
-  return <div className={`portfolioLifecycleAudit${detail ? " portfolioLifecycleAudit--detail" : ""}${mobile && detail ? " portfolioLifecycleAudit--sheet" : ""}`}>
+  return <div className={`portfolioLifecycleAudit portfolioLifecycleAudit--${viewport}${detail ? " portfolioLifecycleAudit--detail" : ""}${mobile && detail ? " portfolioLifecycleAudit--sheet" : ""}`}>
     {mobile && detail ? <span className="sheetHandle" aria-hidden="true" /> : null}
     <header><span className={`portfolioLifecycleAudit__icon portfolioLifecycleAudit__icon--${option.auditKind}`}>₿</span><div><strong>{presentation.title}</strong><small>{presentation.context}</small></div><b data-state={presentation.statusState}>{presentation.status}</b></header>
     <div className="portfolioLifecycleAudit__metrics">{presentation.metrics.map((metric) => <span key={metric.label}><strong>{metric.value}</strong><small>{metric.label}</small></span>)}</div>
@@ -13951,13 +14011,14 @@ function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: P
 
 type PortfolioDomainKey = PortfolioDomain;
 const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
-  { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
-  { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
-  { key: "crypto", label: "Crypto", note: "Single- and multi-window entries preserve every timed direction through active, settling, won, lost, and voided states." },
-  { key: "culture", label: "Culture / general", note: "Standalone Yes/No, Culture binary, and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
-  { key: "contests", label: "Contests", note: "One Portfolio object owns one or multiple submissions, with entry switching contained inside its shared detail surface." },
-  { key: "streaks", label: "Streaks", note: "Active and resolved Streaks preserve progress, pick history, terminal reasons, rewards, and the next valid action." },
+  { key: "sports", label: "Sports · WIP", note: "Singles, combos, league variants, and operational exceptions remain work in progress." },
+  { key: "mentions", label: "Mentions · Ready", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
+  { key: "crypto", label: "Crypto · WIP", note: "Timed-window lifecycle documentation remains work in progress." },
+  { key: "culture", label: "Culture / general · Ready", note: "Standalone Yes/No, Culture binary, and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
+  { key: "contests", label: "Contests · WIP", note: "Contest-mechanic coverage and financial contracts remain work in progress." },
+  { key: "streaks", label: "Streaks · WIP", note: "Streak lifecycle documentation remains work in progress." },
 ];
+const PORTFOLIO_HANDOFF_READY_DOMAINS = new Set<PortfolioDomainKey>(["mentions", "culture"]);
 const PORTFOLIO_DOMAIN_ALIASES = { master: "sports" };
 
 function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
@@ -13966,45 +14027,122 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [sports, setSports] = useSpecimenUrlState("portfolioSports", REGISTERED_PORTFOLIO_AUDIT_SPORTS);
   const [sportsPickCount, setSportsPickCount] = usePortfolioPickCountUrlState("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize");
   const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", REGISTERED_PORTFOLIO_AUDIT_MENTIONS);
-  const [mentionsPickCount, setMentionsPickCount] = usePortfolioPickCountUrlState("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8");
+  const [mentionsPickCount, setMentionsPickCount] = usePortfolioPickCountUrlState("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "1");
   const [crypto, setCrypto] = useSpecimenUrlState("portfolioCrypto", REGISTERED_PORTFOLIO_AUDIT_CRYPTO);
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", REGISTERED_PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", REGISTERED_PORTFOLIO_AUDIT_CONTESTS);
   const [streaks, setStreaks] = useSpecimenUrlState("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS);
+  const normalizedMentionControls = normalizePortfolioMentionControlState(mentions.key, Number(mentionsPickCount.key));
+  const activeMentions = REGISTERED_PORTFOLIO_AUDIT_MENTIONS.find((option) => option.key === normalizedMentionControls.scenarioId) ?? mentions;
+  const activeMentionsPickCount = PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS.find((option) => option.key === String(normalizedMentionControls.pickCount)) ?? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS[0];
+  const lastMultipleMentionPickCount = useRef(Number(mentionsPickCount.key) >= 2 ? Number(mentionsPickCount.key) : 2);
+  useEffect(() => {
+    if (normalizedMentionControls.pickCount >= 2) lastMultipleMentionPickCount.current = normalizedMentionControls.pickCount;
+  }, [normalizedMentionControls.pickCount]);
+
+  const applyMentionControlState = (scenarioId: string, requestedPickCount: number) => {
+    const normalized = normalizePortfolioMentionControlState(scenarioId, requestedPickCount);
+    const nextScenario = REGISTERED_PORTFOLIO_AUDIT_MENTIONS.find((option) => option.key === normalized.scenarioId);
+    const nextPickCount = PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS.find((option) => option.key === String(normalized.pickCount));
+    if (!nextScenario || !nextPickCount) return;
+    if (normalized.pickCount >= 2) lastMultipleMentionPickCount.current = normalized.pickCount;
+    if (mentions.key !== nextScenario.key) setMentions(nextScenario);
+    if (mentionsPickCount.key !== nextPickCount.key) setMentionsPickCount(nextPickCount);
+  };
+  const selectMentionScenario = (next: PortfolioAuditOption) => {
+    const requestedPickCount = next.key === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID
+      ? 1
+      : next.key === PORTFOLIO_MENTION_PARTIAL_VOID_ID && normalizedMentionControls.pickCount === 1
+        ? 1
+        : normalizedMentionControls.pickCount;
+    applyMentionControlState(next.key, requestedPickCount);
+  };
+  const selectMentionComposition = (composition: PortfolioMentionComposition) => {
+    const next = changePortfolioMentionComposition({
+      scenarioId: activeMentions.key,
+      requestedPickCount: normalizedMentionControls.pickCount,
+      composition,
+      lastMultiplePickCount: lastMultipleMentionPickCount.current,
+    });
+    applyMentionControlState(next.scenarioId, next.pickCount);
+  };
+  const selectMentionPickCount = (next: PortfolioPickCountOption) => applyMentionControlState(activeMentions.key, Number(next.key));
+
   useEffect(() => {
     const url = new URL(window.location.href);
     let changed = false;
-    if (url.searchParams.get("portfolioDomain") === "master") {
-      url.searchParams.set("portfolioDomain", "sports");
+    const canonicalizeOption = <T extends { key: string },>(parameter: string, selected: T, options: T[], aliases: Record<string, string> = {}) => {
+      const rawValue = url.searchParams.get(parameter);
+      if (rawValue === null) return;
+      const mappedValue = aliases[rawValue] ?? rawValue;
+      const canonicalValue = options.some((option) => option.key === mappedValue) ? mappedValue : selected.key;
+      if (rawValue === canonicalValue) return;
+      url.searchParams.set(parameter, canonicalValue);
+      changed = true;
+    };
+    if (url.searchParams.has("comboSize")) {
+      if (!url.searchParams.has("portfolioSportsPicks")) url.searchParams.set("portfolioSportsPicks", sportsPickCount.key);
+      url.searchParams.delete("comboSize");
       changed = true;
     }
+    canonicalizeOption("portfolioDomain", domain, PORTFOLIO_DOMAIN_OPTIONS, PORTFOLIO_DOMAIN_ALIASES);
+    canonicalizeOption("portfolioViewport", viewport, PORTFOLIO_VIEWPORT_OPTIONS);
+    canonicalizeOption("portfolioSports", sports, REGISTERED_PORTFOLIO_AUDIT_SPORTS);
+    canonicalizeOption("portfolioSportsPicks", sportsPickCount, PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS);
+    // Mentions is a coordinated pair rather than two independent filters. A
+    // syntactically valid value can still contradict its companion control, so
+    // canonicalize both to the state that is actually rendered.
+    if (url.searchParams.has("portfolioMentions") && url.searchParams.get("portfolioMentions") !== activeMentions.key) {
+      url.searchParams.set("portfolioMentions", activeMentions.key);
+      changed = true;
+    }
+    if (url.searchParams.has("portfolioMentionsPicks") && url.searchParams.get("portfolioMentionsPicks") !== activeMentionsPickCount.key) {
+      url.searchParams.set("portfolioMentionsPicks", activeMentionsPickCount.key);
+      changed = true;
+    }
+    canonicalizeOption("portfolioCrypto", crypto, REGISTERED_PORTFOLIO_AUDIT_CRYPTO);
+    canonicalizeOption("portfolioCulture", culture, REGISTERED_PORTFOLIO_AUDIT_CULTURE);
+    canonicalizeOption("portfolioContests", contests, REGISTERED_PORTFOLIO_AUDIT_CONTESTS);
+    canonicalizeOption("portfolioStreaks", streaks, REGISTERED_PORTFOLIO_AUDIT_STREAKS);
     for (const parameter of ["portfolioMasterArchetype", "portfolioMasterLifecycle"]) {
       if (!url.searchParams.has(parameter)) continue;
       url.searchParams.delete(parameter);
       changed = true;
     }
     if (changed) window.history.replaceState({}, "", url.toString());
-  }, []);
+  }, [activeMentions, activeMentionsPickCount, contests, crypto, culture, domain, sports, sportsPickCount, streaks, viewport]);
   const activeDomain = {
     sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: REGISTERED_PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
-    mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
-    crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
+    mentions: { label: "Mentions scenario", groupLegend: "Selection composition", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_MENTIONS, value: activeMentions, onChange: selectMentionScenario },
+    crypto: { label: "Crypto scenario", groupLegend: "Entry shape", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
     culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "State or result", options: REGISTERED_PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
-    contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "State or result", options: REGISTERED_PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
+    contests: { label: "Contest scenario", groupLegend: "Entry shape", choiceLegend: "State or result", options: REGISTERED_PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
     streaks: { label: "Streaks scenario", groupLegend: "State family", choiceLegend: "Lifecycle or result", options: REGISTERED_PORTFOLIO_AUDIT_STREAKS, value: streaks, onChange: setStreaks },
   }[domain.key];
+  const activeDomainReady = PORTFOLIO_HANDOFF_READY_DOMAINS.has(domain.key);
   const activeLegCount = domain.key === "mentions"
-    ? Number(mentionsPickCount.key)
+    ? activeMentions.key === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID ? undefined : Number(activeMentionsPickCount.key)
     : domain.key === "sports" && sports.groupKey === "combo"
       ? Number(sportsPickCount.key)
       : undefined;
+  const shippingTemplateClosure = PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.reduce<Record<string, number>>((counts, item) => {
+    counts[item.classification] = (counts[item.classification] ?? 0) + 1;
+    return counts;
+  }, {});
   const openRegisteredPortfolioScenario = (scenario: PortfolioReviewScenario) => {
     const nextDomain = PORTFOLIO_DOMAIN_OPTIONS.find((option) => option.key === scenario.domain);
     const nextOption = registeredPortfolioAuditOptions([scenario])[0];
     if (!nextDomain || !nextOption) return;
     setDomain(nextDomain);
     if (scenario.domain === "sports") setSports(nextOption);
-    else if (scenario.domain === "mentions") setMentions(nextOption);
+    else if (scenario.domain === "mentions") {
+      const requestedPickCount = scenario.id === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID
+        ? 1
+        : scenario.id === PORTFOLIO_MENTION_PARTIAL_VOID_ID
+          ? Math.max(2, lastMultipleMentionPickCount.current)
+          : normalizedMentionControls.pickCount;
+      applyMentionControlState(nextOption.key, requestedPickCount);
+    }
     else if (scenario.domain === "crypto") setCrypto(nextOption);
     else if (scenario.domain === "culture") setCulture(nextOption);
     else if (scenario.domain === "contests") setContests(nextOption);
@@ -14015,7 +14153,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     });
   };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">{REGISTERED_PORTFOLIO_SCENARIOS.length} scenarios · 68 protected + {REGISTERED_PORTFOLIO_SCENARIOS.length - 68} added</span><h1>Portfolio components</h1><p>Review each category’s shipping card and detail components, complete lifecycle coverage, and intentional exceptions.</p></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Culture + Mentions · Ready for handoff</span><h1>Portfolio components</h1><p>Culture/general and Mentions are handoff-ready. Sports, Crypto, Contests, and Streaks remain clearly marked work in progress without removing their existing scenarios.</p></header>
     <div className="portfolioScenarioToolbar">
       <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Components</a><a href="#portfolio-coverage">Coverage</a></nav>
       <div className="portfolioAuditViewport"><span>Review layout</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
@@ -14025,12 +14163,14 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className={`portfolioScenarioWorkspace${viewport.key === "both" ? " portfolioScenarioWorkspace--compare" : ""}`}>
           <aside className="portfolioScenarioControls" aria-label={`${activeDomain.label} controls`}>
+            <div className={`portfolioReadiness portfolioReadiness--${activeDomainReady ? "ready" : "wip"}`}><strong>{activeDomainReady ? "Ready for handoff" : "Work in progress"}</strong><span>{activeDomainReady ? "Scenario coverage, paired in-context card/detail evidence, and responsive presentation are ready for review." : "Existing scenarios remain available, but this category is not represented as handoff-complete."}</span></div>
             {domain.key === "sports"
               ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
-              : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}
+              : domain.key === "mentions"
+                ? <MentionsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_MENTIONS} value={activeMentions} pickCount={activeMentionsPickCount} onScenarioChange={selectMentionScenario} onCompositionChange={selectMentionComposition} onPickCountChange={selectMentionPickCount} />
+                : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />}
             {domain.key === "culture" ? <p className="portfolioAuditPicker__note"><strong>Void / refund:</strong> Product decision required before this result becomes part of the Culture contract.</p> : null}
-            {domain.key === "contests" ? <p className="portfolioAuditPicker__note"><strong>Void / refund:</strong> Product decision required for contest cancellation and returned-entry treatment.</p> : null}
-            {domain.key === "crypto" ? <p className="portfolioAuditPicker__note"><strong>Legacy composition labels:</strong> “Single window” maps to the BTC · 8 windows fixture; “Multiple windows” maps to BTC + ETH + SOL · 2 windows. Renaming or remapping is a product decision.</p> : null}
+            {domain.key === "contests" ? <><p className="portfolioAuditPicker__note"><strong>Entry shape:</strong> “Multiple entries” means more than one; the shipping fixture shows the exact count for each lifecycle.</p><p className="portfolioAuditPicker__note"><strong>Void / refund:</strong> Product decision required for contest cancellation and returned-entry treatment.</p></> : null}
           </aside>
           <div className="portfolioScenarioPreview">
             <header><span>Shipping category evidence</span><strong>{viewport.label}</strong></header>
@@ -14045,6 +14185,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <h3>Result completeness</h3>
       <p>Lifecycle and customer result are reviewed separately. Required cells are enforced for every applicable component shape, not only once per category.</p>
       <div className="slipScenarioTableWrap"><table className="slipScenarioTable" style={{ minWidth: 0 }}><thead><tr><th>Category</th><th>Won</th><th>Lost</th><th>Voided / refunded</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_RESULT_COMPLETENESS.map((row) => <tr key={row.domain}><th scope="row">{row.label}</th>{(["won", "lost", "voided"] as const).map((result) => { const cell = row.results[result]; const label = cell.status === "covered" ? `Covered (${cell.scenarioIds.length})` : cell.status === "decision-required" ? "Decision required" : cell.status === "not-applicable" ? "N/A · pick stays active" : "Missing"; return <td key={result} title={cell.note ?? cell.scenarioIds.join(", ")}>{label}</td>; })}</tr>)}</tbody></table></div>
+      <details className="portfolioCoverageDecision"><summary>Contest-mechanic coverage · Decision required</summary><div><p>The 75-scenario registry remains intact, but it is not claimed as complete across every contest mechanic. Reverse-closure checks classify all {PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.length} additional shipping details: {shippingTemplateClosure["count-variant"]} count variants, {shippingTemplateClosure["phase-gated"]} later-phase fixture, {shippingTemplateClosure["shared-partial"]} category-specific roster partials, and {shippingTemplateClosure["decision-required-gap"]} mechanic gaps.</p><p>Daily Mention, closest-price, Tweet-wars, and Outcast need mechanic-specific lifecycle, evidence, entry-count, and financial contracts before registration. Survivor and Lineups currently have no Portfolio fixture. These gaps stay visible and fail closed; they are not silently counted as covered or filled with invented states.</p></div></details>
       <h3>Category and viewport coverage</h3>
       <div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_COVERAGE.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>Card → sidepanel</td><td>Reflowed card → sidepanel</td><td>Card → bottom sheet</td><td>{row.rule}</td></tr>)}</tbody></table></div>
     </section>

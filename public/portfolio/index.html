@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('[data-min-phase]').forEach(node=>{
     if(Number(node.dataset.minPhase)>portfolioDemoPhase)node.dataset.phaseHidden='true';
   });
+  portfolioPruneZeroReturnedMetrics(document);
   const profileName=embeddedPortfolioParams.get('profile');
   const profileHandle=embeddedPortfolioParams.get('handle');
   const profileAvatar=embeddedPortfolioParams.get('avatar');
@@ -2600,7 +2601,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">2.14x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$15</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv">$0</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('ai-launch-no-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
@@ -2635,7 +2635,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv">$0</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('culture-bieber-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
@@ -2670,7 +2669,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Picks</span><span class="mv">2 / 3</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv">$0</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('culture-awards-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
@@ -2728,7 +2726,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">2.14x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv">$0</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('ravens-winner-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
@@ -3607,7 +3604,17 @@ function svg(name){
   if(!src) return '';
   return `<span class="ic iconAsset" style="--icon-src:url('${src}')" aria-hidden="true"></span>`;
 }
+const portfolioMetricIsZeroReturned=metric=>metric?.[1]==='Returned'
+  && Number(String(metric[0]).replace(/[^0-9.]/g,''))===0;
+function portfolioPruneZeroReturnedMetrics(root){
+  (root||document).querySelectorAll('.metric').forEach(metric=>{
+    const label=metric.querySelector('.mk')?.textContent?.trim();
+    const value=metric.querySelector('.mv')?.textContent||'';
+    if(label==='Returned'&&Number(String(value).replace(/[^0-9.]/g,''))===0)metric.remove();
+  });
+}
 function hydrate(root){
+  portfolioPruneZeroReturnedMetrics(root);
   (root||document).querySelectorAll('[data-ic]').forEach(el=>{
     el.innerHTML=svg(el.dataset.ic);
     el.style.display='inline-flex';
@@ -4346,7 +4353,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'ai-launch-no-lost':{ kind:'resolved', brand:pbrand('/assets/markets/mention-tech-unsplash.jpg','No new flagship AI model before October','Lost',null,1), shareLabel:'AI model launch • No • lost',
-    metrics:[['2.14x','Multiplier'],['$15','Amount'],['Sep 30','Settled'],['$0','Returned']], showZeroReturned:true,
+    metrics:[['2.14x','Multiplier'],['$15','Amount'],['Sep 30','Settled'],['$0','Returned']],
     listHead:['Your pick','Official result'], listType:'mentions',
     rows:[{state:'miss', label:'New flagship AI model before October • No', result:'Resolved Yes • Qualifying model announced before Oct 1'}],
     note:{after:0, cls:'muted', text:'The listed official resolution source recorded a qualifying launch before the deadline, so the No position lost.'},
@@ -4360,7 +4367,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'culture-bieber-lost':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Next child is a boy','Lost',null,1), shareLabel:'Justin Bieber baby market • lost',
-    metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$0','Returned']], showZeroReturned:true,
+    metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$0','Returned']],
     listHead:['Your pick','Official result'], listType:'mentions',
     rows:[{state:'miss', label:'Next child is a boy • Yes', result:'Resolved No • Child was not a boy'}],
     note:{after:0, cls:'muted', text:'The listed official resolution source resolved the market to No. That did not match the submitted Yes selection, so the entry lost.'},
@@ -4378,7 +4385,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'culture-awards-lost':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Lost',null,1), shareLabel:'Awards market • lost',
-    metrics:[['2 / 3','Picks'],['6.88x','Multiplier'],['$10','Amount'],['$0','Returned']], showZeroReturned:true,
+    metrics:[['2 / 3','Picks'],['6.88x','Multiplier'],['$10','Amount'],['$0','Returned']],
     listHead:['Your picks','Official result'], listType:'mentions',
     rows:[
       {state:'done', label:'North Star • Yes', result:'Resolved Yes • Won an award'},
@@ -5182,12 +5189,13 @@ function openPanel(key,trigger){
   /* A single-pick entry's "1 / 1" only says the one pick is the whole entry, and
      the row below already shows that. The denominator is the tell: anything over
      one pick keeps the column, because there the ratio is the result. */
-  /* A zero Returned is normally the absence of a figure. Outcome-audit fixtures
-     can opt in when showing the financial consequence is part of the contract. */
+  /* A zero Returned is the absence of a customer-visible figure. The loss is
+     already carried by lifecycle/status and result evidence, so every category
+     omits this redundant metric while positive returns remain explicit. */
   const mobileSheet = document.documentElement.classList.contains('mobile-preview') || window.matchMedia('(max-width:600px)').matches;
   const panelMetrics = (t.metrics||[]).filter(m=>
     !(m[1]==='Picks' && /^\s*\d+\s*\/\s*1\s*$/.test(m[0])) &&
-    !(m[1]==='Returned' && Number(String(m[0]).replace(/[^0-9.]/g,''))===0 && !t.showZeroReturned) &&
+    !portfolioMetricIsZeroReturned(m) &&
     /* The event line already gives the scheduled time on a phone. Repeating it
        as a fourth metric crowds the sheet without adding information. */
     !(mobileSheet && m[1]==='Starts'));
@@ -5708,7 +5716,8 @@ function portfolioWriteCardMetrics(card,metrics){
   const box=card.querySelector(card.classList.contains('rrow')?'.rmetrics':'.fmoney');
   if(!box)return;
   const firstWasLeft=!!box.querySelector('.metric:first-child.left');
-  box.innerHTML=metrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
+  const visibleMetrics=metrics.filter(metric=>!portfolioMetricIsZeroReturned(metric));
+  box.innerHTML=visibleMetrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
 }
 function portfolioWriteCardChips(card,rows){
   if(!card)return;

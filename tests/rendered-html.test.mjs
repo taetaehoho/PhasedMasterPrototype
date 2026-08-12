@@ -3141,6 +3141,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
   const pickCount = sliceTopLevelFunction(page, "PortfolioPickCountControl");
   const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
+  const mentionsPicker = sliceTopLevelFunction(page, "MentionsPortfolioAuditPicker");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
   assert.match(page, /requestedSection === "portfolio" && phase === 0/);
@@ -3151,12 +3152,12 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.deepEqual(
     [...reviewOptions.matchAll(/\{\s*key: "([^"]+)",\s*label: "([^"]+)"/g)].map(([, key, label]) => [key, label]),
     [
-      ["sports", "Sports"],
-      ["mentions", "Mentions"],
-      ["crypto", "Crypto"],
-      ["culture", "Culture / general"],
-      ["contests", "Contests"],
-      ["streaks", "Streaks"],
+      ["sports", "Sports · WIP"],
+      ["mentions", "Mentions · Ready"],
+      ["crypto", "Crypto · WIP"],
+      ["culture", "Culture / general · Ready"],
+      ["contests", "Contests · WIP"],
+      ["streaks", "Streaks · WIP"],
     ],
     "Portfolio review must expose exactly the six shipping categories in their canonical order",
   );
@@ -3166,11 +3167,14 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.doesNotMatch(page, /from "\.\/portfolio\/master"/);
   assert.doesNotMatch(documentation, /<PortfolioMaster|function PortfolioMasterControls|domain\.key === "master"|Master contract preview|Master is a reference shell/);
   assert.match(page, /const PORTFOLIO_DOMAIN_ALIASES = \{ master: "sports" \}/, "retired Master URLs must fall back to the first shipping category");
-  assert.match(documentation, /portfolioDomain"\) === "master"[\s\S]*set\("portfolioDomain", "sports"\)[\s\S]*\["portfolioMasterArchetype", "portfolioMasterLifecycle"\]/, "legacy Master-only URL state must be cleaned without exposing a seventh tab");
-  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: <PortfolioAuditPicker/);
+  assert.match(documentation, /canonicalizeOption\("portfolioDomain", domain, PORTFOLIO_DOMAIN_OPTIONS, PORTFOLIO_DOMAIN_ALIASES\)/, "legacy Master URLs must canonicalize through the domain alias without exposing a seventh tab");
+  assert.match(documentation, /\["portfolioMasterArchetype", "portfolioMasterLifecycle"\][\s\S]*url\.searchParams\.delete\(parameter\)/, "retired Master-only parameters must be removed");
+  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?domain\.key === "mentions"[\s\S]*?<MentionsPortfolioAuditPicker[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
   assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
-  assert.match(documentation, /\{REGISTERED_PORTFOLIO_SCENARIOS\.length\} scenarios · 68 protected \+ \{REGISTERED_PORTFOLIO_SCENARIOS\.length - 68\} added/);
+  assert.match(documentation, /Culture \+ Mentions · Ready for handoff/);
+  assert.match(documentation, /PORTFOLIO_HANDOFF_READY_DOMAINS\.has\(domain\.key\)/);
+  assert.match(documentation, /activeDomainReady \? "Ready for handoff" : "Work in progress"/);
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.match(documentation, /REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
@@ -3184,7 +3188,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(pickCount, /<legend>Picks in entry<\/legend>/);
   assert.match(pickCount, /aria-pressed=\{item\.key === value\.key\}/);
   assert.match(pickCount, /<output className="srOnly" aria-live="polite">/);
-  assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
+  assert.doesNotMatch(`${sportsPicker}${mentionsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
   assert.equal((documentation.match(/<PortfolioAuditPair\b/g) ?? []).length, 1, "category tabs should keep one evidence renderer");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
   assert.match(documentation, /className="portfolioScenarioToolbar"/);
@@ -3248,6 +3252,8 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="mobile" phase=\{phase\} legCount=\{legCount\} \/>/);
   assert.match(pair, /return <PortfolioAuditViewportPair option=\{option\} viewport=\{viewport\}/, "focused category modes must keep the existing evidence renderer");
   assert.match(viewportPair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
+  assert.match(viewportPair, /<PortfolioLifecycleAuditSpecimen option=\{option\} detail=\{false\} viewport=\{viewport\}/, "local audit cards must receive the selected review viewport explicitly");
+  assert.match(viewportPair, /<PortfolioLifecycleAuditSpecimen option=\{option\} detail viewport=\{viewport\}/, "local audit details must receive the selected review viewport explicitly");
   assert.match(viewportPair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
@@ -3266,6 +3272,7 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(css, /\.portfolioAuditPair--responsive \{ grid-template-columns: minmax\(0, 810px\); \}/);
   assert.match(css, /\.portfolioAuditPair--responsive \.portfolioSpecimenFrame \{ width: 768px; min-width: 768px; \}/);
   assert.match(css, /\.portfolioAuditPair--mobile \.portfolioSpecimenFrame \{ width: 390px; min-width: 390px; \}/);
+  assert.match(css, /\.portfolioLifecycleAudit--mobile \.portfolioLifecycleAudit__metrics \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, "host-rendered local audits must not depend on the outer browser width for mobile reflow");
   assert.match(portfolio, /viewport'\)==='responsive'\)document\.documentElement\.classList\.add\('responsive-preview','sidepanel-preview'\)/);
   assert.match(portfolio, /html\.sidepanel-preview\.specimen-panel \.panel\{width:480px;max-width:92vw;margin-left:auto\}/);
   assert.match(portfolio, /--page-max:1760px;/, "Portfolio should share the wide desktop shell cap");
@@ -3277,9 +3284,21 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(portfolio, /'multi-parlay-won':\{[\s\S]{0,300}chart:\{ multi:true, settled:true \}/, "settled multi-window Crypto detail must retain its resulted graph");
 });
 
-test("Portfolio visibly flags the protected Crypto taxonomy mismatch", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /Legacy composition labels:[\s\S]*Single window[\s\S]*BTC · 8 windows[\s\S]*Multiple windows[\s\S]*BTC \+ ETH \+ SOL · 2 windows[\s\S]*product decision/);
+test("Portfolio labels Crypto controls with the actual shipping entry shapes", async () => {
+  const [page, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+  const optionProjection = sliceBetween(page, "const registeredPortfolioAuditOptions", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
+  const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const btcCard = sliceBetween(portfolio, 'data-panel="btc"', 'data-panel="multi-parlay"');
+  const multiAssetCard = sliceBetween(portfolio, 'data-panel="multi-parlay"', 'data-panel="sgp-kc-buf"');
+
+  assert.match(optionProjection, /scenario\.domain === "crypto"[\s\S]*scenario\.axes\.composition === "single-window"[\s\S]*"BTC · 8 windows"[\s\S]*"BTC \+ ETH \+ SOL · 2 windows"/);
+  assert.match(documentation, /crypto: \{ label: "Crypto scenario", groupLegend: "Entry shape"/);
+  assert.doesNotMatch(documentation, /Legacy composition labels|“Single window” maps|“Multiple windows” maps/, "reviewer controls must not expose stale internal composition names");
+  assert.match(btcCard, /BTC entry[\s\S]*Crypto • 8 windows[\s\S]*<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
+  assert.match(multiAssetCard, /alt="BTC"[\s\S]*alt="ETH"[\s\S]*alt="SOL"[\s\S]*Crypto • 2 windows[\s\S]*<span class="mk">Amount<\/span><span class="mv">\$50<\/span>/);
 });
 
 test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
@@ -3335,6 +3354,9 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   assert.match(viewportPair, /Local lifecycle audit · non-shipping/g);
   assert.match(page, /PORTFOLIO_RESULT_COMPLETENESS_MATRIX as REGISTERED_PORTFOLIO_RESULT_COMPLETENESS/);
   assert.match(page, /<h3>Result completeness<\/h3>/);
+  assert.match(page, /Contest-mechanic coverage · Decision required/);
+  assert.match(page, /PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS\.length/);
+  assert.match(page, /Survivor and Lineups currently have no Portfolio fixture/);
   assert.match(page, /Product decision required before this result becomes part of the Culture contract/);
   assert.match(page, /Product decision required for contest cancellation and returned-entry treatment/);
 });
@@ -3356,7 +3378,11 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(picker, /label="Scenario family"/);
   assert.match(picker, /label="Selection type"/);
   assert.match(picker, /descriptionId="portfolio-sports-scenario-note"/);
-  assert.match(picker, /scenarioStageFor/);
+  assert.match(picker, /semanticStateFor/);
+  assert.match(picker, /option\.financialMeaning === "recalculated"/);
+  assert.match(picker, /if \(option\.result\) return option\.result/);
+  assert.match(picker, /option\.lifecycleKey\.toLowerCase\(\)/);
+  assert.doesNotMatch(picker, /const text = `\$\{option\.choiceLabel/, "cross-family preservation must use structured semantics rather than parse visible labels");
   assert.match(picker, /preferredOption\(group\.options\)/);
   assert.ok(PORTFOLIO_SPORTS_SCENARIOS.some(({ fixture, choiceLabel }) => fixture === "first-half-total-pre" && choiceLabel === "First-half total · Pregame"));
   assert.match(portfolio, /data-panel="first-half-total-pre"[^>]*data-doc-only/);
@@ -3368,7 +3394,7 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });
 
-test("Portfolio varies submitted pick count independently from lifecycle", async () => {
+test("Portfolio enforces composition-aware pick counts without losing lifecycle state", async () => {
   const [page, css, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -3377,20 +3403,29 @@ test("Portfolio varies submitted pick count independently from lifecycle", async
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
   const frame = sliceTopLevelFunction(page, "PortfolioSpecimenFrame");
   const sportsPicker = sliceTopLevelFunction(page, "SportsPortfolioAuditPicker");
-  const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
+  const mentionsPicker = sliceTopLevelFunction(page, "MentionsPortfolioAuditPicker");
   const countControl = sliceTopLevelFunction(page, "PortfolioPickCountControl");
+  const pickCountUrlState = sliceTopLevelFunction(page, "usePortfolioPickCountUrlState");
   const sportsOptions = sliceBetween(page, "const PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS", "const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS");
   const mentionsOptions = sliceBetween(page, "const PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS", "function PortfolioAuditButtonGroup");
 
   assert.match(documentation, /usePortfolioPickCountUrlState\("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize"\)/);
-  assert.match(documentation, /usePortfolioPickCountUrlState\("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "8"\)/);
+  assert.match(documentation, /usePortfolioPickCountUrlState\("portfolioMentionsPicks", PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS, "1"\)/, "the default standalone Mention fixture must start at one pick");
   assert.match(sportsOptions, /= COMBO_SIZE_OPTIONS/);
   assert.match(mentionsOptions, /length: 9/);
   assert.match(mentionsOptions, /String\(index \+ 1\)/);
   assert.doesNotMatch(mentionsOptions, /key: "0"/);
+  assert.match(mentionsOptions, /PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS = PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS\.filter\(\(item\) => Number\(item\.key\) >= 2\)/, "Multiple selections must expose only 2–9 picks");
   assert.match(sportsPicker, /entryType === "combo" \? <PortfolioPickCountControl domain="Sports combo"/);
-  assert.match(picker, /pickCount && pickCountOptions && onPickCountChange \? <PortfolioPickCountControl/);
-  assert.match(documentation, /domain\.key === "mentions"[\s\S]*?Number\(mentionsPickCount\.key\)[\s\S]*?sports\.groupKey === "combo"[\s\S]*?Number\(sportsPickCount\.key\)/);
+  assert.match(mentionsPicker, /<legend>Selection composition<\/legend>/);
+  assert.match(mentionsPicker, />Single selection<\/button>[\s\S]*>Multiple selections<\/button>/);
+  assert.match(mentionsPicker, /composition === "multiple" \? <PortfolioPickCountControl domain="Mentions" options=\{PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS\}/, "Single must hide the redundant count control while Multiple exposes 2–9");
+  assert.match(mentionsPicker, /options\.filter\(\(option\) => portfolioMentionScenarioIsCompatible\(option\.key, count\)\)/, "incompatible lifecycle/count combinations must not remain selectable");
+  assert.match(documentation, /normalizePortfolioMentionControlState\(mentions\.key, Number\(mentionsPickCount\.key\)\)/);
+  assert.match(documentation, /activeMentions\.key === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID \? undefined : Number\(activeMentionsPickCount\.key\)/, "the fixed Nvidia single must never receive a stale multi-pick legCount");
+  assert.match(documentation, /url\.searchParams\.has\("portfolioMentions"\)[\s\S]*url\.searchParams\.get\("portfolioMentions"\) !== activeMentions\.key[\s\S]*url\.searchParams\.set\("portfolioMentions", activeMentions\.key\)[\s\S]*url\.searchParams\.has\("portfolioMentionsPicks"\)[\s\S]*url\.searchParams\.get\("portfolioMentionsPicks"\) !== activeMentionsPickCount\.key[\s\S]*url\.searchParams\.set\("portfolioMentionsPicks", activeMentionsPickCount\.key\)/, "invalid or dependent direct-link values must be replaced with the normalized pair");
+  assert.match(documentation, /lastMultipleMentionPickCount[\s\S]*changePortfolioMentionComposition[\s\S]*lastMultiplePickCount: lastMultipleMentionPickCount\.current/, "switching back to Multiple must retain the prior valid count");
+  assert.match(pickCountUrlState, /window\.addEventListener\("popstate", syncFromHistory\)/, "back and forward navigation must resynchronize pick-count state");
   assert.match(frame, /legCount \? `&legCount=\$\{legCount\}` : ""/);
   assert.match(countControl, /<legend>Picks in entry<\/legend>/);
   assert.match(countControl, /aria-live="polite"/);
@@ -3455,10 +3490,12 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(activeAwardsPanel, /Awaiting ceremony/);
   assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
   assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Resolved No/);
-  assert.match(lostBinaryCard, /Next child is a boy[\s\S]*Lost[\s\S]*Returned[\s\S]*\$0/);
+  assert.match(lostBinaryCard, /Next child is a boy[\s\S]*Lost/);
+  assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
   assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'[\s\S]*combined entry lost/);
-  assert.match(lostAwardsCard, /Lost[\s\S]*Returned[\s\S]*\$0/);
+  assert.match(lostAwardsCard, /Lost/);
+  assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
 });
 
@@ -3472,6 +3509,27 @@ test("standalone Culture/general No exposes explicit Won and Lost shipping outco
   const lost = sliceBetween(portfolio, "'ai-launch-no-lost':", "'culture-bieber-won':");
   assert.match(won, /\['\$32\.10','Won','won'\][\s\S]*Official result[\s\S]*Resolved No/);
   assert.match(lost, /\['\$0','Returned'\][\s\S]*Official result[\s\S]*Resolved Yes/);
+});
+
+test("Portfolio universally omits zero Returned metrics while preserving real returns", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const lostCards = [
+    sliceBetween(portfolio, 'data-panel="ai-launch-no-lost"', 'data-panel="culture-bieber-won"'),
+    sliceBetween(portfolio, 'data-panel="culture-bieber-lost"', 'data-panel="culture-awards-won"'),
+    sliceBetween(portfolio, 'data-panel="culture-awards-lost"', "<!-- NFL winner single"),
+    sliceBetween(portfolio, 'data-panel="ravens-winner-lost"', "<!-- A canceled game"),
+  ];
+
+  for (const card of lostCards) {
+    assert.doesNotMatch(card, /<span class="mk">Returned<\/span>/, "zero-return loss cards must omit the Returned metric before hydration");
+  }
+  assert.match(portfolio, /const portfolioMetricIsZeroReturned=metric=>metric\?\.\[1\]==='Returned'[\s\S]*?===0;/);
+  assert.match(portfolio, /function portfolioPruneZeroReturnedMetrics\(root\)[\s\S]*?label==='Returned'[\s\S]*?metric\.remove\(\)/, "legacy or future static fixtures must be pruned by the same universal rule");
+  assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsZeroReturned\(m\)/, "details must filter zero Returned metrics");
+  assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>!portfolioMetricIsZeroReturned\(metric\)\)/, "parameterized cards must filter zero Returned metrics");
+  assert.doesNotMatch(portfolio, /showZeroReturned/, "zero Returned must not be controlled by per-fixture exceptions");
+  assert.match(portfolio, /<span class="mk">Returned<\/span><span class="mv">\$25<\/span>/, "a real refund must remain visible on cards");
+  assert.match(portfolio, /\['\$25','Returned'\]/, "a real refund must remain visible in details");
 });
 
 test("Contest Portfolio completes Won and out-of-money results for one and multiple entries", async () => {

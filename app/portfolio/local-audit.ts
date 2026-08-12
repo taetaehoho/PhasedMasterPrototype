@@ -18,7 +18,11 @@ export function buildLocalCryptoAuditPresentation({
   lifecycle: LocalCryptoAuditLifecycle;
   composition: LocalCryptoAuditComposition;
 }): LocalCryptoAuditPresentation {
-  const windowCount = composition === "multi-window" ? 3 : 1;
+  const isMultiAsset = composition === "multi-window";
+  const windowCount = isMultiAsset ? 2 : 8;
+  const amount = isMultiAsset ? "$50" : "$10";
+  const potentialPayout = isMultiAsset ? "$569.53" : "$16.13";
+  const wonPayout = isMultiAsset ? "$569.53" : "$16.10";
   const status = lifecycle === "active" ? "Active"
     : lifecycle === "settling" ? "Settling"
       : lifecycle === "voided" ? "Voided"
@@ -29,28 +33,40 @@ export function buildLocalCryptoAuditPresentation({
       : lifecycle === "lost" ? "Miss"
         : lifecycle === "won" ? "Hit"
           : "Live";
-  const settlementMetric = lifecycle === "voided" ? { value: "$10", label: "Refunded" }
-    : lifecycle === "lost" ? { value: "$0", label: "Return" }
-      : lifecycle === "won" ? { value: "$32", label: "Won" }
-        : { value: "$32", label: "Potential payout" };
-  const rows = composition === "multi-window"
-    ? ["10–10:05am · BTC Up", "10:05–10:10am · ETH Down", "10:10–10:15am · BTC Up"]
-    : ["BTC Up · 10–10:05am"];
+  const settlementMetric = lifecycle === "voided" ? { value: amount, label: "Refunded" }
+    : lifecycle === "lost" ? null
+      : lifecycle === "won" ? { value: wonPayout, label: "Won" }
+        : { value: potentialPayout, label: "Potential payout" };
+  const rows = isMultiAsset
+    ? [
+        "10:05–10:10am · BTC Up · ETH Down · SOL Up",
+        "10:10–10:15am · BTC Up · ETH Down · SOL Up",
+      ]
+    : [
+        "11:35–11:40am · BTC Up",
+        "11:40–11:45am · BTC Up",
+        "11:45–11:50am · BTC Up",
+        "11:50–11:55am · BTC Up",
+        "11:55am–12pm · BTC Up",
+        "12–12:05pm · BTC Up",
+        "12:05–12:10pm · BTC Up",
+        "12:10–12:15pm · BTC Up",
+      ];
   const message = lifecycle === "settling" ? "Reference prices are being verified. Submitted terms are locked."
-    : lifecycle === "voided" ? "Reference price unavailable. The submitted amount was refunded."
+    : lifecycle === "voided" ? `Reference price unavailable. The ${amount} submitted amount was refunded.`
       : lifecycle === "lost" ? "Official results confirmed this entry lost."
         : lifecycle === "won" ? "Official results confirmed this entry won."
           : "Timed windows are still active.";
 
   return {
-    title: composition === "multi-window" ? "BTC + ETH · 3 windows" : "BTC · 10–10:05am",
-    context: "Crypto position",
+    title: isMultiAsset ? "Multi entry" : "BTC entry",
+    context: isMultiAsset ? "BTC + ETH + SOL · 2 windows" : "Crypto · 8 windows",
     status,
     statusState: lifecycle,
     metrics: [
-      { value: String(windowCount), label: windowCount === 1 ? "Window" : "Windows" },
-      { value: "$10", label: "Amount" },
-      settlementMetric,
+      { value: String(windowCount), label: "Windows" },
+      { value: amount, label: "Amount" },
+      ...(settlementMetric ? [settlementMetric] : []),
     ],
     rows: rows.map((label) => ({ label, result })),
     message,

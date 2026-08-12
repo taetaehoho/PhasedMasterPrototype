@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "2418279d0c440a4a884d2e02b7ac1f8b9be93a23c7d41c5420babe5552c2c274";
+const PROTECTED_DOCUMENTATION_DIGEST = "8bd9c27765d4ebe920615cca87331be7e2c04e836ed8018954b7d0c34d2b1ad5";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -153,7 +153,82 @@ const localAuditModule = (async () => {
   return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
 })();
 
+const controlInvariantsModule = (async () => {
+  const source = await read("app/portfolio/control-invariants.ts");
+  const javascript = stripTypeScriptTypes(source, { mode: "transform" });
+  return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
+})();
+
+const shippingTemplateClassificationModule = (async () => {
+  const source = await read("app/portfolio/shipping-template-classification.ts");
+  const javascript = stripTypeScriptTypes(source, { mode: "transform" });
+  return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
+})();
+
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function portfolioTemplateKeys(portfolio) {
+  const declaration = "const TPL = {";
+  const declarationAt = portfolio.indexOf(declaration);
+  assert.notEqual(declarationAt, -1, "shipping detail template registry must remain present");
+  const openAt = portfolio.indexOf("{", declarationAt);
+  const closeAt = matchingBrace(portfolio, openAt);
+  assert.notEqual(closeAt, -1, "shipping detail template registry must remain parseable");
+  const source = portfolio.slice(openAt + 1, closeAt);
+  const keys = [];
+  let depth = 0;
+  let quote = null;
+  let lineComment = false;
+  let blockComment = false;
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (lineComment) {
+      if (char === "\n") lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char === "*" && next === "/") {
+        blockComment = false;
+        index += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (char === "\\") index += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "/" && next === "/") {
+      lineComment = true;
+      index += 1;
+      continue;
+    }
+    if (char === "/" && next === "*") {
+      blockComment = true;
+      index += 1;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === "`") {
+      quote = char;
+      continue;
+    }
+    if (char === "{") depth += 1;
+    if (char === "}") depth -= 1;
+    if (char !== "\n" || depth !== 0) continue;
+    const key = /^\s*(?:['"]([^'"]+)['"]|([A-Za-z0-9_-]+))\s*:\s*\{/.exec(source.slice(index + 1))?.slice(1).find(Boolean);
+    if (key) keys.push(key);
+  }
+  return new Set(keys);
+}
+
+const literalDataPanelKeys = (portfolio) => new Set(
+  [...portfolio.matchAll(/\bdata-panel="([^"]+)"/g)].map((match) => match[1]).filter((key) => !key.includes("${")),
+);
+
+const literalOpenPanelKeys = (portfolio) => new Set(
+  [...portfolio.matchAll(/\bopenPanel\((['"])([^'"]+)\1\)/g)].map((match) => match[2]),
+);
 
 function matchingBrace(source, openAt) {
   let depth = 0;
@@ -253,6 +328,13 @@ function observedShippingFixture(portfolio, scenario) {
   if (blocks.has("streak-history") && (/\bstreakNav\s*:\s*true/.test(detail) || /(?:25\/25|in a row|Result)/.test(detail))) blocks.add("streak-progress");
 
   const fixtureSource = `${card.source}\n${detail}`;
+  const contestCustomerResult = blocks.has("contest-roster") && detailKind === "resolved"
+    ? /\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]|\bbrand\s*:\s*pbrand\([^)]*,\s*['"]Won(?:\s*•[^'"]*)?['"]/.test(detail)
+      ? "won"
+      : /\bOut of money\b|\[\s*['"]\$0(?:\.00)?['"]\s*,\s*['"]Prize['"]|\[\s*['"]-\$[^'"]+['"]\s*,\s*['"]Net result['"]/.test(detail)
+        ? "lost"
+        : undefined
+    : undefined;
   let financialMeaning;
   if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
   else if (blocks.has("streak-history")) {
@@ -266,7 +348,7 @@ function observedShippingFixture(portfolio, scenario) {
   else if (detailKind === "active") financialMeaning = "potential-payout";
   else financialMeaning = "not-applicable";
 
-  return { blocks, financialMeaning };
+  return { blocks, financialMeaning, contestCustomerResult };
 }
 
 test("Portfolio registry matches the locked conservation baseline exactly", async () => {
@@ -484,6 +566,84 @@ test("every shipping scenario has paired in-context card and detail hooks", asyn
   }
 });
 
+test("shipping detail templates are reverse-closed against the registry or an explicit classification", async () => {
+  const [
+    { PORTFOLIO_SCENARIOS },
+    { PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS },
+    portfolio,
+  ] = await Promise.all([
+    registryModule,
+    shippingTemplateClassificationModule,
+    read("public/portfolio/index.html"),
+  ]);
+
+  const templates = portfolioTemplateKeys(portfolio);
+  const dataPanels = literalDataPanelKeys(portfolio);
+  const openPanels = literalOpenPanelKeys(portfolio);
+  const shippingScenarios = PORTFOLIO_SCENARIOS.filter(({ provenance }) => provenance === "shipping");
+  const shippingFixtures = new Set(shippingScenarios.map(({ fixture }) => fixture));
+  const scenariosById = new Map(PORTFOLIO_SCENARIOS.map((scenario) => [scenario.id, scenario]));
+  const exceptionsByKey = new Map(PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.map((exception) => [exception.key, exception]));
+
+  assert.equal(exceptionsByKey.size, PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.length, "reverse-closure classifications must not repeat a template key");
+  assert.deepEqual(
+    Object.fromEntries(["count-variant", "phase-gated", "shared-partial", "decision-required-gap"].map((classification) => [
+      classification,
+      PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.filter((exception) => exception.classification === classification).length,
+    ])),
+    { "count-variant": 2, "phase-gated": 1, "shared-partial": 10, "decision-required-gap": 15 },
+    "the reviewed reverse-closure inventory changed; classify and review every addition instead of silently widening the exception set",
+  );
+
+  const unmatchedTemplates = [...templates].filter((key) => !shippingFixtures.has(key)).sort();
+  assert.deepEqual(
+    unmatchedTemplates,
+    [...exceptionsByKey.keys()].sort(),
+    "every TPL-only key must have exactly one reviewed reverse-closure classification",
+  );
+
+  assert.deepEqual([...dataPanels].filter((key) => !templates.has(key)).sort(), [], "every literal data-panel hook must resolve to a TPL detail");
+  assert.deepEqual([...openPanels].filter((key) => !templates.has(key)).sort(), [], "every literal openPanel hook must resolve to a TPL detail");
+
+  for (const scenario of shippingScenarios) {
+    assert.ok(templates.has(scenario.fixture), `${scenario.id} must retain its shipping detail template`);
+    assert.ok(dataPanels.has(scenario.fixture), `${scenario.id} must retain its literal in-context card hook`);
+    cardFixtureSource(portfolio, scenario.fixture);
+    detailFixtureSource(portfolio, scenario.fixture);
+  }
+
+  for (const exception of PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS) {
+    assert.ok(exception.rationale.trim().length >= 20, `${exception.key} needs a meaningful reverse-closure rationale`);
+    const observedReachability = dataPanels.has(exception.key)
+      ? "literal-data-panel"
+      : openPanels.has(exception.key)
+        ? "literal-open-panel"
+        : "template-only";
+    assert.equal(observedReachability, exception.reachability, `${exception.key} reachability drifted`);
+
+    if (exception.classification === "count-variant" || exception.classification === "shared-partial") {
+      const related = scenariosById.get(exception.relatedScenarioId);
+      assert.ok(related?.provenance === "shipping", `${exception.key} must point to an existing shipping scenario`);
+    }
+    if (exception.classification === "phase-gated") {
+      assert.ok(Number.isInteger(exception.minimumPhase) && exception.minimumPhase > 0, `${exception.key} needs an explicit minimum phase`);
+      const openingTag = cardFixtureSource(portfolio, exception.key).source.match(/^<div\b[^>]*>/)?.[0] ?? "";
+      assert.match(openingTag, new RegExp(`\\bdata-min-phase="${exception.minimumPhase}"`), `${exception.key} must retain its declared phase gate`);
+    }
+    if (exception.classification === "shared-partial") {
+      assert.equal(exception.mechanic, "roster", `${exception.key} must remain an explicitly partial roster-category example`);
+    }
+    if (exception.classification === "decision-required-gap") {
+      assert.ok(exception.mechanic, `${exception.key} must name the unresolved contest mechanic`);
+      assert.equal(exception.relatedScenarioId, undefined, `${exception.key} must not masquerade as a registered scenario before the product decision`);
+    }
+  }
+
+  const unreachableTemplates = [...templates].filter((key) => !dataPanels.has(key) && !openPanels.has(key)).sort();
+  assert.deepEqual(unreachableTemplates, ["x-personality-live"], "new unreachable templates must fail until explicitly reviewed and classified");
+  assert.equal(exceptionsByKey.get("x-personality-live")?.reachability, "template-only");
+});
+
 test("shipping card and detail source independently satisfy registry anatomy and financial meaning", async () => {
   const { PORTFOLIO_SCENARIOS } = await registryModule;
   const portfolio = await read("public/portfolio/index.html");
@@ -505,6 +665,13 @@ test("shipping card and detail source independently satisfy registry anatomy and
       assert.ok(!observed.blocks.has(block), `${scenario.id} shipping source unexpectedly renders prohibited ${block}`);
     }
     assert.equal(observed.financialMeaning, scenario.expectations.financialMeaning, `${scenario.id} shipping financial meaning drifted`);
+    if (scenario.archetype === "contest-entry") {
+      assert.equal(
+        observed.contestCustomerResult,
+        scenario.result,
+        `${scenario.id} shipping prize/result evidence drifted from its registered customer result`,
+      );
+    }
   }
 });
 
@@ -531,6 +698,9 @@ test("local Crypto audit presentations independently satisfy their registry sema
       lifecycle: scenario.lifecycle,
       composition: scenario.composition,
     });
+    const isMultiAsset = scenario.composition === "multi-window";
+    const expectedAmount = isMultiAsset ? "$50" : "$10";
+    const expectedWindowCount = isMultiAsset ? 2 : 8;
     const observedBlocks = new Set();
     if (presentation.title && presentation.context) observedBlocks.add("identity");
     if (presentation.status && presentation.statusState) observedBlocks.add("status");
@@ -541,7 +711,7 @@ test("local Crypto audit presentations independently satisfy their registry sema
     const metricLabels = presentation.metrics.map(({ label }) => label.toLowerCase());
     const financialMeaning = metricLabels.includes("refunded") ? "refund"
       : metricLabels.includes("won") ? "won"
-        : presentation.statusState === "lost" && presentation.metrics.some(({ label, value }) => label === "Return" && value === "$0") ? "lost"
+        : presentation.statusState === "lost" ? "lost"
           : metricLabels.includes("potential payout") ? "potential-payout"
             : "not-applicable";
 
@@ -552,11 +722,115 @@ test("local Crypto audit presentations independently satisfy their registry sema
       assert.ok(!observedBlocks.has(block), `${scenario.id} local audit unexpectedly renders prohibited ${block}`);
     }
     assert.equal(financialMeaning, scenario.expectations.financialMeaning, `${scenario.id} local audit financial meaning drifted`);
-    assert.ok(presentation.metrics.some(({ label, value }) => label === "Amount" && value === "$10"), `${scenario.id} must retain its submitted amount`);
+    assert.ok(presentation.metrics.some(({ label, value }) => label === "Amount" && value === expectedAmount), `${scenario.id} must retain its submitted amount`);
+    assert.ok(presentation.metrics.some(({ label, value }) => label === "Windows" && value === String(expectedWindowCount)), `${scenario.id} must expose its actual window count`);
+    assert.equal(presentation.rows.length, expectedWindowCount, `${scenario.id} must render one row per actual window`);
+    assert.equal(
+      presentation.context,
+      isMultiAsset ? "BTC + ETH + SOL · 2 windows" : "Crypto · 8 windows",
+      `${scenario.id} must name the actual shipping shape instead of the legacy composition key`,
+    );
+    for (const { label } of presentation.rows) {
+      assert.match(label, /BTC/, `${scenario.id} must retain BTC in every window`);
+      if (isMultiAsset) {
+        assert.match(label, /ETH/, `${scenario.id} must retain ETH in every multi-asset window`);
+        assert.match(label, /SOL/, `${scenario.id} must retain SOL in every multi-asset window`);
+      } else {
+        assert.doesNotMatch(label, /ETH|SOL/, `${scenario.id} must remain a one-asset fixture`);
+      }
+    }
     if (scenario.lifecycle === "voided") {
-      assert.ok(presentation.metrics.some(({ label, value }) => label === "Refunded" && value === "$10"), `${scenario.id} must distinguish the refund from the submitted amount`);
+      assert.ok(presentation.metrics.some(({ label, value }) => label === "Refunded" && value === expectedAmount), `${scenario.id} must distinguish the refund from the submitted amount`);
       assert.ok(!presentation.metrics.some(({ label }) => label === "Returned"), `${scenario.id} must not repeat the refund under two labels`);
     }
+    if (scenario.lifecycle === "lost") {
+      assert.ok(!presentation.metrics.some(({ label, value }) => /return(?:ed)?/i.test(label) && /^\$?0(?:\.00)?$/.test(value)), `${scenario.id} must omit an empty zero-return metric`);
+    }
+  }
+});
+
+test("Mentions controls normalize composition and pick count without inventing or dropping scenarios", async () => {
+  const [
+    { PORTFOLIO_MENTION_SCENARIOS },
+    {
+      PORTFOLIO_MENTION_PARTIAL_VOID_ID,
+      PORTFOLIO_MENTION_SCHEDULED_ID,
+      PORTFOLIO_MENTION_SINGLE_ACTIVE_ID,
+      PORTFOLIO_MENTION_VOID_ID,
+      changePortfolioMentionComposition,
+      normalizePortfolioMentionControlState,
+      normalizePortfolioMentionPickCount,
+      portfolioMentionComposition,
+      portfolioMentionScenarioIsCompatible,
+    },
+  ] = await Promise.all([registryModule, controlInvariantsModule]);
+
+  const scenariosById = new Map(PORTFOLIO_MENTION_SCENARIOS.map((scenario) => [scenario.id, scenario]));
+  const single = scenariosById.get(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID);
+  assert.deepEqual(single?.axes.pickCount, { min: 1, max: 1 }, "the protected Nvidia single fixture must remain exactly one pick");
+  assert.deepEqual(
+    normalizePortfolioMentionControlState(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 8),
+    { scenarioId: PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, pickCount: 1, composition: "single" },
+    "a stale multi-pick URL must not turn the standalone single fixture into an eight-pick entry",
+  );
+  assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 1), true);
+  assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 2), false);
+
+  const parameterized = PORTFOLIO_MENTION_SCENARIOS.filter(({ axes }) => axes.family === "multiple");
+  assert.deepEqual(parameterized.map(({ id }) => id), [
+    "mentions-scheduled",
+    "mentions-live",
+    "mentions-closed",
+    "mentions-won",
+    "mentions-lost",
+    "mentions-partial-void",
+    "mentions-void",
+  ]);
+  for (const scenario of parameterized) {
+    assert.deepEqual(scenario.axes.pickCount, { min: 1, max: 9 }, `${scenario.id} must retain its protected parameter range`);
+    for (let count = 2; count <= 9; count += 1) {
+      assert.equal(portfolioMentionComposition(count), "multiple");
+      assert.equal(portfolioMentionScenarioIsCompatible(scenario.id, count), true, `${scenario.id} must support ${count} picks`);
+      assert.deepEqual(
+        normalizePortfolioMentionControlState(scenario.id, count),
+        { scenarioId: scenario.id, pickCount: count, composition: "multiple" },
+      );
+    }
+  }
+
+  assert.equal(portfolioMentionComposition(1), "single");
+  assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_PARTIAL_VOID_ID, 1), false);
+  assert.deepEqual(
+    normalizePortfolioMentionControlState(PORTFOLIO_MENTION_PARTIAL_VOID_ID, 1),
+    { scenarioId: PORTFOLIO_MENTION_VOID_ID, pickCount: 1, composition: "single" },
+    "voiding the only submitted pick must normalize to a full void rather than an impossible partial void",
+  );
+  assert.deepEqual(
+    changePortfolioMentionComposition({ scenarioId: "mentions-live", requestedPickCount: 8, composition: "single" }),
+    { scenarioId: "mentions-live", pickCount: 1, composition: "single" },
+    "compatible lifecycle state must survive a composition change",
+  );
+  assert.deepEqual(
+    changePortfolioMentionComposition({ scenarioId: "mentions-live", requestedPickCount: 1, composition: "multiple", lastMultiplePickCount: 8 }),
+    { scenarioId: "mentions-live", pickCount: 8, composition: "multiple" },
+    "returning to Multiple must restore the prior multi-pick count without losing lifecycle",
+  );
+  assert.deepEqual(
+    changePortfolioMentionComposition({ scenarioId: PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, requestedPickCount: 1, composition: "multiple", lastMultiplePickCount: 8 }),
+    { scenarioId: PORTFOLIO_MENTION_SCHEDULED_ID, pickCount: 8, composition: "multiple" },
+    "the standalone Active fixture must move to a real parameterized scenario when Multiple is selected",
+  );
+
+  for (const [requested, canonical] of [
+    [0, 1],
+    [-4, 1],
+    [10, 9],
+    [99, 9],
+    [1.5, 1],
+    [Number.NaN, 1],
+    [Number.POSITIVE_INFINITY, 1],
+  ]) {
+    assert.equal(normalizePortfolioMentionPickCount(requested), canonical, `invalid direct-link count ${String(requested)} must canonicalize safely`);
   }
 });
 
@@ -595,6 +869,8 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   }
   const normativeSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \| Normative \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(Object.keys(documentationBaseline.sources).sort(), normativeSources, "every and only normative Portfolio source needs protected content coverage");
+  assert.ok(normativeSources.includes("docs/handoff/visual-regression-matrix.md"), "the required Portfolio visual plan must be protected as Normative");
+  assert.ok(!normativeSources.includes("docs/handoff/evidence/verification-ledger.md"), "dated verification results must remain Evidence rather than becoming product contract");
   const protectedDocumentationDigest = createHash("sha256").update(canonicalJson(documentationBaseline.sources)).digest("hex");
   assert.equal(protectedDocumentationDigest, PROTECTED_DOCUMENTATION_DIGEST, "the protected Portfolio documentation snapshot changed; review the requirement diff before updating the anchored digest");
   for (const [source, protection] of Object.entries(documentationBaseline.sources)) {
@@ -618,5 +894,7 @@ test("Portfolio self-review records drift decisions and verification gates", asy
   assert.match(review, /Streak weather-history rows intentionally have no category artwork/);
   assert.match(review, /Dismissal behavior is not part of this open queue/);
   assert.match(review, /complete repository test command passed/);
+  assert.match(review, /Visual evidence matrix \| Pending/);
+  assert.match(review, /18 saved focused captures[\s\S]+historical\/superseded/);
   assert.match(review, /Update the shipping in-context card\/detail and the canonical review mapping in the same change/);
 });

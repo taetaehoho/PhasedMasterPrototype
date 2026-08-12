@@ -507,18 +507,21 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   }
   assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*source of truth/i);
   assert.match(docs.portfolio, /preserves the current lifecycle/i);
-  assert.match(docs.portfolio, /Picks in entry[\s\S]*Sports Combo exposes 2–9 picks[\s\S]*Mentions exposes 1–9 picks/i);
+  assert.match(docs.portfolio, /Sports Combo exposes \*\*Picks in entry\*\* values 2–9/i);
+  assert.match(docs.portfolio, /Single selection[\s\S]{0,120}exactly one pick[\s\S]{0,160}Multiple selections[\s\S]{0,120}2–9/i);
+  assert.match(docs.portfolio, /page can never show Single with 2–9 picks or Multiple with one pick/i);
   assert.match(docs.portfolio, /portfolioSportsPicks=2\|3\|4\|5\|6\|7\|8\|9/);
   assert.match(docs.portfolio, /portfolioMentionsPicks=1\|2\|3\|4\|5\|6\|7\|8\|9/);
   assert.match(docs.portfolio, /zero picks is never a valid state/i);
   assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
-  assert.match(docs.routes, /portfolioSportsPicks=2\.\.9[\s\S]*portfolioMentionsPicks=1\.\.9/);
+  assert.match(docs.routes, /`portfolioSportsPicks=2\.\.9` controls Sports Combo composition/i);
+  assert.match(docs.routes, /portfolioMentionsPicks[\s\S]{0,160}`1` is Single and `2\.\.9` are Multiple/i);
   assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
   assert.match(docs.portfolio, /portfolioViewport=both\|desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /Desktop \+ mobile[^\n]{0,120}(?:first|default)|(?:first|default)[^\n]{0,120}Desktop \+ mobile/i);
-  assert.match(docs.portfolio, /default combined stage stacks the fluid full-width desktop card \+ sidepanel first, then the true 390px mobile card \+ bottom sheet below, for every category/i);
+  assert.match(docs.portfolio, /Desktop \+ mobile[\s\S]{0,80}default review mode for every category tab[\s\S]{0,180}full-width desktop card\/sidepanel renders first[\s\S]{0,120}mobile card\/bottom-sheet follows below/i);
   assert.match(docs.portfolio, /Focused Desktop, Responsive · 768px, and Mobile · 390px modes remain available and URL-addressable/i);
-  assert.match(docs.portfolio, /actual 768px CSS width/i);
+  assert.match(docs.portfolio, /actual isolated 768px CSS viewport/i);
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
   assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
   assert.match(docs.portfolio, /Local lifecycle audit · non-shipping[\s\S]{0,160}active card\/detail pair/i);
