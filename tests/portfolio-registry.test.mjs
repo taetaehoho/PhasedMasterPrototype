@@ -1,0 +1,524 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { stripTypeScriptTypes } from "node:module";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
+const DOCUMENTATION_SCAN_IGNORES = new Set([
+  ".claude", ".git", ".next", ".vinext", ".wrangler", "coverage", "dist", "node_modules", "out", "outputs", "work",
+]);
+
+const portfolioMarkdownSources = async () => {
+  const matches = [];
+  const pending = [repositoryRoot];
+  while (pending.length) {
+    const directory = pending.pop();
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!DOCUMENTATION_SCAN_IGNORES.has(entry.name)) pending.push(join(directory, entry.name));
+        continue;
+      }
+      if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+      const absolutePath = join(directory, entry.name);
+      if (/\bportfolio\b/i.test(await readFile(absolutePath, "utf8"))) {
+        matches.push(relative(repositoryRoot, absolutePath));
+      }
+    }
+  }
+  return matches.sort();
+};
+
+const normalizedMarkdown = (source) => source.replaceAll("\r\n", "\n").replace(/[ \t]+$/gm, "").trim();
+const protectedDocumentationContent = (source, selection) => {
+  const normalized = normalizedMarkdown(source);
+  if (selection === "entire-file") return normalized;
+  assert.equal(selection, "portfolio-blocks", `unknown documentation protection selection: ${selection}`);
+  return normalized.split(/\n\s*\n/).filter((block) => /\bportfolio\b/i.test(block)).join("\n\n");
+};
+
+const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
+const PROTECTED_DOCUMENTATION_DIGEST = "16eef8aeaae14503173e323c8a5b27af298abc5df005bd6172f236df5a935bd5";
+const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
+
+const canonicalJson = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+};
+
+const sameMapping = (left, right) => canonicalJson(left) === canonicalJson(right);
+const expectedChangeType = (before, after) => {
+  if (after === undefined) return "retire";
+  if (!sameMapping(before.mapping.slice(0, 3), after.mapping.slice(0, 3))) return "remap";
+  if (before.mapping[3] !== after.mapping[3]) return "provenance-change";
+  return "semantic-change";
+};
+
+const normalizedSemanticContract = (scenario) => ({
+  axes: JSON.parse(JSON.stringify(scenario.axes)),
+  parityGroups: [...scenario.parityGroups].sort(),
+  expectations: {
+    requiredBlocks: [...scenario.expectations.requiredBlocks].sort(),
+    prohibitedBlocks: [...scenario.expectations.prohibitedBlocks].sort(),
+    financialMeaning: scenario.expectations.financialMeaning,
+  },
+  viewports: [...scenario.viewports].sort(),
+  legacyStateIds: [...scenario.legacyStateIds].sort(),
+  reviewKind: scenario.reviewKind ?? null,
+  rendererLifecycle: scenario.lifecycle ?? null,
+  rendererComposition: scenario.composition ?? null,
+});
+
+const scenarioBaselineRecord = (scenario) => ({
+  mapping: [scenario.domain, scenario.archetype, scenario.fixture, scenario.provenance],
+  semanticContract: normalizedSemanticContract(scenario),
+});
+
+const assertBaselineGovernance = ({ baseline, protection, conservation }) => {
+  assert.equal(baseline.schemaVersion, 3, "the live baseline must use the governed semantic schema");
+  assert.equal(protection.schemaVersion, 2, "the approval ledger schema changed without a validator update");
+
+  const protectedDigest = createHash("sha256").update(canonicalJson(protection.protectedScenarios)).digest("hex");
+  assert.equal(protectedDigest, PROTECTED_SCENARIO_DIGEST, "the immutable 68-state protection snapshot changed; restore it and record an approved exception instead");
+  assert.equal(Object.keys(protection.protectedScenarios).length, 68);
+
+  const changesByScenario = new Map();
+  for (const change of protection.approvedChanges) {
+    assert.match(change.decisionId ?? "", /^PORT-D\d{3}$/, "an approved change needs a stable PORT-D### decision ID");
+    assert.ok(!changesByScenario.has(change.scenarioId), `${change.scenarioId} has more than one active approval record`);
+    changesByScenario.set(change.scenarioId, change);
+  }
+
+  const usedApprovals = new Set();
+  for (const [scenarioId, protectedMapping] of Object.entries(protection.protectedScenarios)) {
+    const currentMapping = baseline.scenarios[scenarioId];
+    if (sameMapping(currentMapping, protectedMapping)) continue;
+
+    const approval = changesByScenario.get(scenarioId);
+    assert.ok(approval, `${scenarioId} changed without an explicit product-owner approval record`);
+    assert.equal(approval.status, "approved", `${approval.decisionId} is not approved`);
+    assert.equal(approval.changeType, expectedChangeType(protectedMapping, currentMapping), `${approval.decisionId} describes the wrong change type`);
+    assert.deepEqual(approval.from, protectedMapping, `${approval.decisionId} must retain the protected before mapping`);
+    assert.deepEqual(approval.to, currentMapping ?? null, `${approval.decisionId} does not approve the live baseline mapping`);
+    assert.match(approval.approvedOn ?? "", /^\d{4}-\d{2}-\d{2}$/, `${approval.decisionId} needs an ISO approval date`);
+    assert.ok((approval.approvedBy ?? "").trim().length >= 3 && !PLACEHOLDER_APPROVAL.test(approval.approvedBy.trim()), `${approval.decisionId} needs the approving product owner's name`);
+    assert.ok((approval.approvalReference ?? "").trim().length >= 3 && !PLACEHOLDER_APPROVAL.test(approval.approvalReference.trim()), `${approval.decisionId} needs traceable approval evidence`);
+    assert.ok((approval.rationale ?? "").trim().length >= 20, `${approval.decisionId} needs a meaningful rationale`);
+    assert.match(conservation, new RegExp(`\\|\\s*${approval.decisionId}\\s*\\|[^\\n]*\\|\\s*Approved\\s*\\|`, "i"), `${approval.decisionId} must also be recorded as Approved in the conservation ledger`);
+    usedApprovals.add(approval.decisionId);
+  }
+
+  for (const [scenarioId, record] of Object.entries(baseline.scenarios)) {
+    if (Object.hasOwn(protection.protectedScenarios, scenarioId)) continue;
+    assert.ok(Array.isArray(record.mapping) && record.mapping.length === 4, `${scenarioId} needs a complete baseline mapping`);
+    assert.ok(record.semanticContract?.axes && record.semanticContract?.expectations, `${scenarioId} needs a complete semantic contract`);
+    const addition = baseline.additionDocumentation?.[scenarioId];
+    assert.ok(addition, `${scenarioId} is an addition and needs additionDocumentation`);
+    assert.match(addition.addedOn ?? "", /^\d{4}-\d{2}-\d{2}$/, `${scenarioId} needs an ISO addition date`);
+    assert.match(addition.documentedIn ?? "", /^docs\/handoff\/(?!.*\.\.)[^\s]+\.md$/, `${scenarioId} needs a safe handoff-document path`);
+    assert.ok((addition.summary ?? "").trim().length >= 20, `${scenarioId} needs a meaningful addition summary`);
+  }
+
+  for (const scenarioId of Object.keys(baseline.additionDocumentation ?? {})) {
+    assert.ok(Object.hasOwn(baseline.scenarios, scenarioId), `${scenarioId} has orphaned addition documentation`);
+    assert.ok(!Object.hasOwn(protection.protectedScenarios, scenarioId), `${scenarioId} is already protected and must not be described as an addition`);
+  }
+
+  assert.deepEqual([...usedApprovals].sort(), protection.approvedChanges.map(({ decisionId }) => decisionId).sort(), "the approval ledger contains a stale or unused decision");
+};
+
+const registryModule = (async () => {
+  const source = await read("app/portfolio/registry.ts");
+  const javascript = stripTypeScriptTypes(source, { mode: "transform" });
+  return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
+})();
+
+const localAuditModule = (async () => {
+  const source = await read("app/portfolio/local-audit.ts");
+  const javascript = stripTypeScriptTypes(source, { mode: "transform" });
+  return import(`data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`);
+})();
+
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function matchingBrace(source, openAt) {
+  let depth = 0;
+  let quote = null;
+  let lineComment = false;
+  let blockComment = false;
+  for (let index = openAt; index < source.length; index += 1) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (lineComment) {
+      if (char === "\n") lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char === "*" && next === "/") {
+        blockComment = false;
+        index += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (char === "\\") index += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "/" && next === "/") {
+      lineComment = true;
+      index += 1;
+      continue;
+    }
+    if (char === "/" && next === "*") {
+      blockComment = true;
+      index += 1;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === "`") {
+      quote = char;
+      continue;
+    }
+    if (char === "{") depth += 1;
+    if (char === "}" && --depth === 0) return index;
+  }
+  return -1;
+}
+
+function detailFixtureSource(portfolio, fixture) {
+  const templateStart = portfolio.indexOf("const TPL = {");
+  assert.notEqual(templateStart, -1, "shipping detail template registry must remain present");
+  const key = escapeRegExp(fixture);
+  const match = new RegExp(`(?:^|\\n)\\s*(?:['\"]${key}['\"]|${key})\\s*:\\s*\\{`, "m").exec(portfolio.slice(templateStart));
+  assert.ok(match, `missing detail source for ${fixture}`);
+  const start = templateStart + match.index + match[0].lastIndexOf("{");
+  const end = matchingBrace(portfolio, start);
+  assert.notEqual(end, -1, `unterminated detail source for ${fixture}`);
+  return portfolio.slice(start, end + 1);
+}
+
+function cardFixtureSource(portfolio, fixture) {
+  const match = new RegExp(`<div\\b(?=[^>]*class="[^"]*\\bcard\\b)(?=[^>]*data-panel="${escapeRegExp(fixture)}")[^>]*>`, "i").exec(portfolio);
+  assert.ok(match, `missing in-context card source for ${fixture}`);
+  const tags = /<div\b[^>]*>|<\/div\s*>/gi;
+  tags.lastIndex = match.index;
+  let depth = 0;
+  for (let tag = tags.exec(portfolio); tag; tag = tags.exec(portfolio)) {
+    depth += /^<div\b/i.test(tag[0]) ? 1 : -1;
+    if (depth === 0) return { source: portfolio.slice(match.index, tags.lastIndex), index: match.index };
+  }
+  assert.fail(`unterminated in-context card source for ${fixture}`);
+}
+
+/* This observer derives evidence from the shipping card markup and the TPL
+   fields consumed by openPanel; it never copies the registry's expectations.
+   It proves structural/semantic wiring, while pixel-level layout remains a
+   browser-review responsibility. */
+function observedShippingFixture(portfolio, scenario) {
+  const card = cardFixtureSource(portfolio, scenario.fixture);
+  const detail = detailFixtureSource(portfolio, scenario.fixture);
+  const blocks = new Set();
+  const detailKind = /\bkind\s*:\s*['"](active|resolved)['"]/.exec(detail)?.[1];
+  const resolvedScreen = portfolio.indexOf('id="screen-resolved"');
+  const cardKind = card.index > resolvedScreen ? "resolved" : "active";
+  const hasRows = /\b(?:rows|entryTabs)\s*:/.test(detail);
+  const hasDetailProgress = /\bstreakNav\s*:\s*true/.test(detail) || /\bmetrics\s*:/.test(detail);
+
+  if (/class="[^"]*\b(?:fid|sr-identity)\b/.test(card.source) && /\bbrand\s*:/.test(detail)) blocks.add("identity");
+  if (detailKind && detailKind === cardKind) blocks.add("status");
+  if (/class="[^"]*\b(?:metric|sr-dots)\b/.test(card.source) && hasDetailProgress) blocks.add("metrics");
+  if (/<button\b/.test(card.source) && /\bcta\s*:/.test(detail)) blocks.add("actions");
+
+  if (hasRows && /\blistType\s*:\s*['"]mentions['"]/.test(detail)) blocks.add("pick-list");
+  if (hasRows && /\b(?:mention|mentioned|listening|earnings[ -]call|call record|phrase result)\b/i.test(detail)) blocks.add("phrase-evidence");
+  if (hasRows && /(?:\bOfficial result\b|official outcome|official confirmation|ceremony|(?:^|[ '\"])(?:Yes|No)(?:\b|\s*['"]))/im.test(detail)) blocks.add("outcome-evidence");
+  if (hasRows && /(?:\bPrize pool\b|\bBest position\b|\bPosition\b)[\s\S]*(?:\bTier\s*\d\b|\bTiebreaker\b|\bQB\s*•|\bFavorites\s*•)/i.test(detail)) blocks.add("contest-roster");
+  if (/\bentryTabs\s*:/.test(detail)) blocks.add("contest-entry-switcher");
+  if (hasRows && /\blistType\s*:\s*['"](?:legs|mwindows)['"]/.test(detail)) blocks.add("window-groups");
+  if (hasRows && /\blistHead\s*:\s*\[['"]Your predictions['"],\s*['"]Result['"]\]/.test(detail) && /\b(?:pwordmark|PLOGO|PSTREAKS|STREAK_PICKS)\b|\bshareLabel\s*:\s*['"]Streaks['"]/.test(detail)) blocks.add("streak-history");
+  if (blocks.has("streak-history") && (/\bstreakNav\s*:\s*true/.test(detail) || /(?:25\/25|in a row|Result)/.test(detail))) blocks.add("streak-progress");
+
+  const fixtureSource = `${card.source}\n${detail}`;
+  let financialMeaning;
+  if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
+  else if (blocks.has("streak-history")) {
+    financialMeaning = /\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)
+      ? "won"
+      : detailKind === "active" ? "potential-payout" : "not-applicable";
+  } else if (/recalculat/i.test(fixtureSource)) financialMeaning = "recalculated";
+  else if (/\b(?:void|push|refund)/i.test(fixtureSource) && /\bReturned\b|\bRefunded\b/i.test(fixtureSource)) financialMeaning = "refund";
+  else if (/\bbrand\s*:[^\n]*['"]Lost['"]|\bLost\b[\s\S]*\$0|['"]\$?0(?:\.00)?['"]\s*,\s*['"]Returned['"]/i.test(fixtureSource)) financialMeaning = "lost";
+  else if (/\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)) financialMeaning = "won";
+  else if (detailKind === "active") financialMeaning = "potential-payout";
+  else financialMeaning = "not-applicable";
+
+  return { blocks, financialMeaning };
+}
+
+test("Portfolio registry matches the locked conservation baseline exactly", async () => {
+  const [{ PORTFOLIO_SCENARIOS }, baselineSource, protectionSource, conservation] = await Promise.all([
+    registryModule,
+    read("docs/handoff/portfolio-scenario-baseline.json"),
+    read("docs/handoff/portfolio-state-change-approvals.json"),
+    read("docs/handoff/portfolio-state-conservation.md"),
+  ]);
+  const baseline = JSON.parse(baselineSource);
+  const protection = JSON.parse(protectionSource);
+  assertBaselineGovernance({ baseline, protection, conservation });
+
+  for (const [scenarioId, addition] of Object.entries(baseline.additionDocumentation)) {
+    const documentation = await read(addition.documentedIn);
+    assert.match(documentation, new RegExp(`\\b${scenarioId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`), `${scenarioId} must appear in its declared documentation`);
+  }
+
+  const actual = Object.fromEntries(PORTFOLIO_SCENARIOS.map((scenario) => [scenario.id, scenarioBaselineRecord(scenario)]));
+  assert.deepEqual(actual, baseline.scenarios, "the runtime registry must match the governed baseline");
+});
+
+test("Portfolio baseline governance fails closed for unapproved destructive changes", async () => {
+  const [baselineSource, protectionSource, conservation] = await Promise.all([
+    read("docs/handoff/portfolio-scenario-baseline.json"),
+    read("docs/handoff/portfolio-state-change-approvals.json"),
+    read("docs/handoff/portfolio-state-conservation.md"),
+  ]);
+  const baseline = JSON.parse(baselineSource);
+  const protection = JSON.parse(protectionSource);
+  const mutate = (update) => {
+    const candidate = structuredClone(baseline);
+    update(candidate);
+    return () => assertBaselineGovernance({ baseline: candidate, protection, conservation });
+  };
+
+  assert.throws(mutate((candidate) => delete candidate.scenarios["nfl-single-pregame"]), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["nfl-single-pregame"].mapping[2] = "replacement-fixture"; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["nfl-single-pregame"].mapping[3] = "local-audit"; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["nfl-combo-live"].semanticContract.axes.pickCount.max = 8; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["contest-resolved-multi"].semanticContract.axes.entryCount = "one"; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["crypto-multi-window-lost"].semanticContract.rendererComposition = "single-window"; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["nfl-single-won"].semanticContract.expectations.financialMeaning = "lost"; }), /changed without an explicit product-owner approval/);
+  assert.throws(mutate((candidate) => { candidate.scenarios["new-state"] = structuredClone(candidate.scenarios["nfl-single-pregame"]); }), /needs additionDocumentation/);
+
+  const tamperedProtection = structuredClone(protection);
+  tamperedProtection.protectedScenarios["nfl-single-pregame"].mapping[2] = "replacement-fixture";
+  assert.throws(() => assertBaselineGovernance({ baseline, protection: tamperedProtection, conservation }), /immutable 68-state protection snapshot changed/);
+
+  const documentedAddition = structuredClone(baseline);
+  documentedAddition.scenarios["new-state"] = structuredClone(documentedAddition.scenarios["nfl-single-pregame"]);
+  documentedAddition.scenarios["new-state"].mapping[2] = "new-fixture";
+  documentedAddition.scenarios["new-state"].semanticContract.legacyStateIds = ["new-state"];
+  documentedAddition.additionDocumentation["new-state"] = {
+    addedOn: "2026-08-12",
+    documentedIn: "docs/handoff/portfolio-scenarios.md",
+    summary: "Synthetic coverage proving the documented-addition path.",
+  };
+  assert.doesNotThrow(() => assertBaselineGovernance({ baseline: documentedAddition, protection, conservation }));
+
+  const approvedRemap = structuredClone(baseline);
+  const approvalLedger = structuredClone(protection);
+  const before = protection.protectedScenarios["nfl-single-pregame"];
+  const after = structuredClone(before);
+  after.mapping[2] = "replacement-fixture";
+  approvedRemap.scenarios["nfl-single-pregame"] = after;
+  approvalLedger.approvedChanges.push({
+    decisionId: "PORT-D999",
+    scenarioId: "nfl-single-pregame",
+    changeType: "remap",
+    from: before,
+    to: after,
+    status: "approved",
+    approvedBy: "Example Owner",
+    approvedOn: "2026-08-12",
+    approvalReference: "TEST-APPROVAL-999",
+    rationale: "Synthetic coverage proving the explicit approval path.",
+  });
+  const conservationWithApproval = `${conservation}\n| PORT-D999 | nfl-single-pregame | Synthetic fixture remap | TEST-APPROVAL-999 | Approved |\n`;
+  assert.doesNotThrow(() => assertBaselineGovernance({ baseline: approvedRemap, protection: approvalLedger, conservation: conservationWithApproval }));
+
+  const approvedSemanticChange = structuredClone(baseline);
+  const semanticApprovalLedger = structuredClone(protection);
+  const semanticBefore = protection.protectedScenarios["nfl-combo-live"];
+  const semanticAfter = structuredClone(semanticBefore);
+  semanticAfter.semanticContract.axes.pickCount.max = 8;
+  approvedSemanticChange.scenarios["nfl-combo-live"] = semanticAfter;
+  semanticApprovalLedger.approvedChanges.push({
+    decisionId: "PORT-D998",
+    scenarioId: "nfl-combo-live",
+    changeType: "semantic-change",
+    from: semanticBefore,
+    to: semanticAfter,
+    status: "approved",
+    approvedBy: "Example Owner",
+    approvedOn: "2026-08-12",
+    approvalReference: "TEST-APPROVAL-998",
+    rationale: "Synthetic coverage proving the semantic approval path.",
+  });
+  const conservationWithSemanticApproval = `${conservation}\n| PORT-D998 | nfl-combo-live | Synthetic pick-range change | TEST-APPROVAL-998 | Approved |\n`;
+  assert.doesNotThrow(() => assertBaselineGovernance({ baseline: approvedSemanticChange, protection: semanticApprovalLedger, conservation: conservationWithSemanticApproval }));
+});
+
+test("Portfolio registry includes every required domain and Streaks state", async () => {
+  const [{ PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
+  for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
+    assert.ok(PORTFOLIO_SCENARIOS_BY_DOMAIN[domain]?.length, `${domain} must have a non-optional registry collection`);
+  }
+  for (const id of ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]) {
+    assert.match(registry, new RegExp(`"${id}"`));
+  }
+  assert.match(registry, /if \(ids\.has\(scenario\.id\)\) errors\.push\(`Duplicate scenario id:/);
+  assert.match(registry, /Missing conservation mapping/);
+  assert.match(registry, /Missing parity group/);
+  assert.match(registry, /Incomplete viewport coverage/);
+  assert.match(registry, /Invalid zero-pick range/);
+  assert.match(registry, /Unlabelled local audit/);
+  assert.deepEqual(PORTFOLIO_REGISTRY_ERRORS, [], "the executable registry validator must pass");
+});
+
+test("every shipping scenario has paired in-context card and detail hooks", async () => {
+  const { PORTFOLIO_SCENARIOS } = await registryModule;
+  const portfolio = await read("public/portfolio/index.html");
+  for (const { id, fixture, provenance } of PORTFOLIO_SCENARIOS) {
+    if (provenance !== "shipping") continue;
+    assert.match(portfolio, new RegExp(`data-panel="${fixture}"`));
+    assert.match(portfolio, new RegExp(`['"]?${fixture.replaceAll("-", "[-]?")}['"]?\\s*:`), `${id} must retain a matching shipping detail template`);
+  }
+});
+
+test("shipping card and detail source independently satisfy registry anatomy and financial meaning", async () => {
+  const { PORTFOLIO_SCENARIOS } = await registryModule;
+  const portfolio = await read("public/portfolio/index.html");
+  assert.match(portfolio, /class="pv-brand">\$\{t\.brand\}/, "the observed brand field must remain connected to rendered identity");
+  assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)/, "the observed metrics field must remain connected to rendered metrics");
+  assert.match(portfolio, /const activeRows = \(et \? et\[panelEntryTab\]\.rows : t\.rows\)/, "the observed rows must remain connected to rendered evidence");
+  assert.match(portfolio, /class="pv-btn \$\{t\.cta\.cls/, "the observed CTA field must remain connected to rendered actions");
+  assert.match(portfolio, /const et = t\.entryTabs;/, "the observed entryTabs field must remain connected to the rendered detail switcher");
+  assert.match(portfolio, /class="pv-etabs"/, "the multiple-entry detail switcher must remain rendered as interactive anatomy");
+  assert.match(portfolio, /key==='sgp-recalc'[\s\S]{0,900}subtitle=`\$\{portfolioPickLabel\(count\)\} • Sep 13 • Recalculated`[\s\S]{0,300}Won • recalculated/, "parameterized recalculated combos must preserve that settlement meaning in card and detail");
+
+  for (const scenario of PORTFOLIO_SCENARIOS) {
+    if (scenario.provenance !== "shipping") continue;
+    const observed = observedShippingFixture(portfolio, scenario);
+    for (const block of scenario.expectations.requiredBlocks) {
+      assert.ok(observed.blocks.has(block), `${scenario.id} shipping source is missing required ${block}`);
+    }
+    for (const block of scenario.expectations.prohibitedBlocks) {
+      assert.ok(!observed.blocks.has(block), `${scenario.id} shipping source unexpectedly renders prohibited ${block}`);
+    }
+    assert.equal(observed.financialMeaning, scenario.expectations.financialMeaning, `${scenario.id} shipping financial meaning drifted`);
+  }
+});
+
+test("local Crypto audit presentations independently satisfy their registry semantics", async () => {
+  const [{ PORTFOLIO_SCENARIOS }, { buildLocalCryptoAuditPresentation }, page] = await Promise.all([
+    registryModule,
+    localAuditModule,
+    read("app/page.tsx"),
+  ]);
+  const localScenarios = PORTFOLIO_SCENARIOS.filter(({ provenance }) => provenance === "local-audit");
+  assert.deepEqual(localScenarios.map(({ id }) => id), [
+    "crypto-single-window-settling",
+    "crypto-single-window-voided",
+    "crypto-multi-window-settling",
+    "crypto-multi-window-lost",
+    "crypto-multi-window-voided",
+  ]);
+  assert.match(page, /const presentation = buildLocalCryptoAuditPresentation/);
+  assert.match(page, /presentation\.metrics\.map/);
+  assert.match(page, /presentation\.rows\.map/);
+
+  for (const scenario of localScenarios) {
+    const presentation = buildLocalCryptoAuditPresentation({
+      lifecycle: scenario.lifecycle,
+      composition: scenario.composition,
+    });
+    const observedBlocks = new Set();
+    if (presentation.title && presentation.context) observedBlocks.add("identity");
+    if (presentation.status && presentation.statusState) observedBlocks.add("status");
+    if (presentation.metrics.length) observedBlocks.add("metrics");
+    if (presentation.rows.length && presentation.rows.every(({ label, result }) => label && result)) observedBlocks.add("window-groups");
+    if (presentation.actions?.length) observedBlocks.add("actions");
+
+    const metricLabels = presentation.metrics.map(({ label }) => label.toLowerCase());
+    const financialMeaning = metricLabels.includes("refunded") ? "refund"
+      : metricLabels.includes("won") ? "won"
+        : presentation.statusState === "lost" && presentation.metrics.some(({ label, value }) => label === "Return" && value === "$0") ? "lost"
+          : metricLabels.includes("potential payout") ? "potential-payout"
+            : "not-applicable";
+
+    for (const block of scenario.expectations.requiredBlocks) {
+      assert.ok(observedBlocks.has(block), `${scenario.id} local audit is missing required ${block}`);
+    }
+    for (const block of scenario.expectations.prohibitedBlocks) {
+      assert.ok(!observedBlocks.has(block), `${scenario.id} local audit unexpectedly renders prohibited ${block}`);
+    }
+    assert.equal(financialMeaning, scenario.expectations.financialMeaning, `${scenario.id} local audit financial meaning drifted`);
+    assert.ok(presentation.metrics.some(({ label, value }) => label === "Amount" && value === "$10"), `${scenario.id} must retain its submitted amount`);
+    if (scenario.lifecycle === "voided") {
+      assert.ok(presentation.metrics.some(({ label, value }) => label === "Refunded" && value === "$10"), `${scenario.id} must distinguish the refund from the submitted amount`);
+      assert.ok(!presentation.metrics.some(({ label }) => label === "Returned"), `${scenario.id} must not repeat the refund under two labels`);
+    }
+  }
+});
+
+test("parity contracts have executable anatomy and financial expectations", async () => {
+  const { PORTFOLIO_SCENARIOS, PORTFOLIO_PARITY_CONTRACTS } = await registryModule;
+  assert.ok(Object.keys(PORTFOLIO_PARITY_CONTRACTS).length > 10);
+  for (const scenario of PORTFOLIO_SCENARIOS) {
+    assert.ok(scenario.expectations.requiredBlocks.length, `${scenario.id} needs required anatomy`);
+    assert.ok(scenario.expectations.prohibitedBlocks.length, `${scenario.id} needs prohibited anatomy`);
+    assert.ok(scenario.expectations.financialMeaning, `${scenario.id} needs financial meaning`);
+    for (const group of scenario.parityGroups) assert.ok(PORTFOLIO_PARITY_CONTRACTS[group], `${scenario.id} has unknown parity group ${group}`);
+  }
+});
+
+test("Portfolio state and documentation conservation policies are explicit", async () => {
+  const [states, docs, discoveredSources, documentationBaselineSource] = await Promise.all([
+    read("docs/handoff/portfolio-state-conservation.md"),
+    read("docs/handoff/portfolio-documentation-conservation.md"),
+    portfolioMarkdownSources(),
+    read("docs/handoff/portfolio-documentation-baseline.json"),
+  ]);
+  const documentationBaseline = JSON.parse(documentationBaselineSource);
+  assert.match(states, /Preserve every state by default/);
+  assert.match(states, /decision for the product owner/i);
+  assert.match(states, /Streaks is required Portfolio scope/);
+  assert.match(states, /None approved/);
+  assert.match(docs, /Comprehensive source-discovery method/);
+  assert.match(docs, /no returned source is intentionally omitted/i);
+  assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
+  assert.equal(discoveredSources.length, 25, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
+  const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
+  assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");
+  for (const source of discoveredSources) {
+    assert.ok(docs.includes(`| \`${source}\` |`), `${source} is missing from the Portfolio documentation conservation ledger`);
+  }
+  const normativeSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \| Normative \|/gm)].map(([, source]) => source).sort();
+  assert.deepEqual(Object.keys(documentationBaseline.sources).sort(), normativeSources, "every and only normative Portfolio source needs protected content coverage");
+  const protectedDocumentationDigest = createHash("sha256").update(canonicalJson(documentationBaseline.sources)).digest("hex");
+  assert.equal(protectedDocumentationDigest, PROTECTED_DOCUMENTATION_DIGEST, "the protected Portfolio documentation snapshot changed; review the requirement diff before updating the anchored digest");
+  for (const [source, protection] of Object.entries(documentationBaseline.sources)) {
+    const content = protectedDocumentationContent(await read(source), protection.selection);
+    const digest = createHash("sha256").update(content).digest("hex");
+    assert.equal(digest, protection.sha256, `${source} lost or changed protected Portfolio documentation; reconcile the requirement and affected prototype before updating the snapshot`);
+  }
+});
+
+test("Portfolio self-review records drift decisions and verification gates", async () => {
+  const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
+  assert.match(review, /68 registered scenarios/);
+  assert.match(review, /Compact controls versus the documented visible-button contract/);
+  assert.match(review, /Shipping renderer normalization/);
+  assert.match(review, /Reviewer taxonomy:[\s\S]+Sports uses \*\*Operations\*\*[\s\S]+Standalone Yes\/No/);
+  assert.match(review, /resolved multiple-entry Contest card[\s\S]+Resolved[\s\S]+Settled/);
+  assert.match(review, /Share changes between primary and neutral emphasis/);
+  assert.match(review, /Streak weather-history rows intentionally have no category artwork/);
+  assert.match(review, /Dismissal behavior is not part of this open queue/);
+  assert.match(review, /complete repository test command passed/);
+  assert.match(review, /Update the shipping in-context card\/detail and the canonical review mapping in the same change/);
+});

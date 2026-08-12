@@ -1,25 +1,53 @@
 # Portfolio scenario contract
 
-The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched sports, earnings-call Mentions, Crypto, Culture, and contests. Open it under Universal foundations with `?phase=0&section=portfolio`.
+The shared **Portfolio scenarios** section is the canonical review surface for Portfolio summary cards and entry details across launched Sports, Mentions, Crypto, Culture, Contests, and Streaks. Open it under Universal foundations with `?phase=0&section=portfolio`.
 
-The audit identifies renderer provenance per family. Sports, Mentions, Culture, and contest scenarios render card and panel fixtures from the shipping Portfolio document. Crypto Active and available terminal examples reuse the shipping BTC and multi-window Portfolio fixtures, including their live and settled price graphs. Settling, Voided, and terminal combinations not present in the shipping document remain explicitly labelled local lifecycle audits; they must not be described as shipping Portfolio cards. Each scenario is reviewed at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet.
+The audit identifies renderer provenance per family. Sports, Mentions, Culture, Contest, and Streaks scenarios render card and panel fixtures from the shipping Portfolio document. Crypto Active and available terminal examples reuse the shipping BTC and multi-window Portfolio fixtures, including their live and settled price graphs. Settling, Voided, and terminal combinations not present in the shipping document remain explicitly labelled **Local lifecycle audit · non-shipping** in the active card/detail pair as well as Browse all; they must not be described as shipping Portfolio cards. Those local audits use one pure presentation builder shared by the review card and detail, show submitted amount plus Potential payout, Won, Return, or Refunded as applicable, and preserve every timed-window row. Because they are audit fallbacks rather than shipping UI, they do not invent a customer action. Every scenario is available at a true 1200px desktop product viewport, a true 768px responsive viewport, and a true 390px mobile viewport. Desktop and responsive details retain the right-hand sidepanel; only mobile uses the bottom sheet. Dated visual evidence records the representative scenario actually inspected in each domain × viewport cell; availability is not itself a claim that all 204 scenario × viewport combinations received manual inspection.
 
-The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render five long Sports, Mentions, Crypto, Culture, and Contest specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
+The rendered page leads with the shared viewport control and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render six long Sports, Mentions, Crypto, Culture, Contest, and Streaks specimen sections. Instead, one domain tablist swaps the selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL.
 
-The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The remaining numbered reference sections are **01 Responsive behavior contract** and **02 Coverage matrix**. The demonstrations therefore come first, and the coverage matrix remains the final reference section immediately before the page footer.
+The scenario workspace begins directly with its domain tabs and active controls; it does not repeat the page title or add a second explanatory intro. The coverage matrix remains the final reference section, is the sole numbered reference section, and remains last. The completed implementation audit, drift decisions, and repeatable verification gate are recorded in [Portfolio drift and self-review](./portfolio-drift-and-self-review.md).
 
 ## Tabbed scenario workspace
 
-- The **Portfolio scenario domains** tablist contains exactly five tabs: **Sports**, **Mentions**, **Crypto**, **Culture**, and **Contests**.
+- The **Portfolio scenario domains** tablist contains exactly six tabs: **Sports**, **Mentions**, **Crypto**, **Culture / general**, **Contests**, and **Streaks**.
 - Exactly one tabpanel is visible and mounted. Its accessible name comes from the active `portfolio-domain-tab-*` tab, and its stable panel ID is `portfolio-scenarios-panel`.
 - Selecting a tab changes only `portfolioDomain`; it does not reset the shared viewport or any family's selected scenario.
-- Each inactive family retains its existing `portfolioSports`, `portfolioMentions`, `portfolioCrypto`, `portfolioCulture`, or `portfolioContests` query-backed setting. Returning to a tab restores that family's selector and matching card/detail pair.
-- Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Contests. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
-- Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The five tabs use one content-width track and remain horizontally scrollable at narrow widths rather than stretching or squeezing their labels.
-- `portfolioViewport` is shared by all five domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
+- Each inactive family retains its existing `portfolioSports`, `portfolioMentions`, `portfolioCrypto`, `portfolioCulture`, `portfolioContests`, or `portfolioStreaks` query-backed setting. Returning to a tab restores that family's selector and matching card/detail pair.
+- Left and Right Arrow move between tabs and wrap at either end. Home moves to Sports and End moves to Streaks. The tablist uses roving keyboard focus, so only the selected tab is in the ordinary Tab sequence.
+- Pointer selection and Arrow-key navigation replace the active panel without moving the page scroll. The six tabs use one content-width track and remain horizontally scrollable at narrow widths rather than stretching or squeezing their labels.
+- Any programmatic domain change, including **Browse all scenarios**, reveals the selected tab inside that horizontal track before returning the workspace to view.
+- `portfolioViewport` is shared by all six domains. Changing it updates the active card/detail pair and remains in effect when another domain tab is selected.
 - Scenario controls are visible labelled pressed-button groups, not native dropdowns. The **Scenario family** group first separates **Single**, **Combo**, and **Operations**. A Single then exposes **Moneyline**, **Spread / puck line**, **Full-game total**, **Game props**, and **Player props** before showing only the applicable lifecycle or example choices. Combo and Operations skip the irrelevant market row and show their own contextual choices.
 - Composition is a separate **Picks in entry** pressed-button group wherever it can vary. Sports Combo exposes 2–9 picks; Mentions exposes 1–9 picks for every lifecycle. Sports Single and Operations stay fixed at one pick and do not render a redundant count control. Portfolio documents submitted entries, so zero picks is never a valid state.
-- Other families use the same button treatment at the axes they need: Crypto chooses window structure then lifecycle, Culture chooses market type then lifecycle, Contests chooses entry count then lifecycle, and Mentions chooses lifecycle plus **Picks in entry**. Every segmented track hugs its labels rather than filling the documentation column; buttons wrap only when the available width requires it, retain 44px targets, and use `aria-pressed`; they are filters, not tablists.
+- Other families use the same button treatment at the axes they need: Crypto chooses window structure then lifecycle, Culture chooses market type then lifecycle, Contests chooses entry count then lifecycle, and Mentions chooses lifecycle plus **Picks in entry**. Crypto groups by `composition`, not its shared `crypto` family value; Contests groups by `entryCount`, not its shared `contest` family value, so neither control may collapse into repeated unlabeled lifecycle buttons. Switching between equivalent groups preserves the current lifecycle when that lifecycle exists in the destination group. Every segmented track hugs its labels rather than filling the documentation column; buttons wrap only when the available width requires it, retain 44px targets, and use `aria-pressed`; they are filters, not tablists.
+- Streaks chooses Active or Resolved and then Ready, Voided pick, Pending pick, Completed 25/25, Time expired, or Incorrect pick. These controls frame the shipping cards and details.
+- **Browse all scenarios** exposes every registry entry and its shipping or local-audit provenance. Selecting an item updates the same URL-backed domain and scenario controls and horizontally reveals its selected domain tab at 390px.
+
+## Master anatomy and ownership
+
+`PortfolioItemShell` is the category-agnostic structural contract. It is not permission to force every category into identical evidence or terminology. The rendered order is invariant unless a product decision explicitly changes it:
+
+| Slot | Required | Shell responsibility | Category responsibility |
+| --- | --- | --- | --- |
+| Identity | Yes | Image/title/subtitle placement, truncation, and responsive order | The customer-facing title, domain identity, matchup/event/window context |
+| Lifecycle/status | Yes | Status position and semantic styling | The valid vocabulary and whether the state is entry-, event-, pick-, or evidence-level |
+| Metrics | Yes | Layout, alignment, omission of empty values, and responsive distribution | Applicable values and labels; the shared default order is progress/result, multiplier/rank, amount/entry, then payout/prize/refund, while current archetype-specific shipping order remains preserved under PORT-D002 |
+| Summary evidence | Optional | Spacing and overflow behavior | Selection chips, current pick, compact score/progress, or roster summary |
+| Detail blocks | At least one | Sidepanel/bottom-sheet order, dividers, scroll, and focus behavior | The approved evidence blocks listed below |
+| Actions | Yes when an action exists | Placement, touch target, focus return, and responsive visibility | Capability and copy: details, share, switch entry, history, or make pick |
+
+The closed detail-block set is `pick-list`, `scoreboard`, `numeric-progress`, `price-chart`, `window-groups`, `phrase-evidence`, `outcome-evidence`, `contest-roster`, `contest-entry-switcher`, `adjustment-notice`, `streak-progress`, and `streak-history`. Adding a new block changes the master contract and requires documentation, registry expectations, an in-context renderer, and parity evidence in the same change.
+
+| Archetype | Domains | Required category blocks | Blocks it must not inherit |
+| --- | --- | --- | --- |
+| `market-entry` | Sports, Mentions, Crypto, Culture/general | Sports `pick-list`; Mentions `phrase-evidence`; Crypto `window-groups`; Culture `outcome-evidence` | `contest-roster`, `streak-history` |
+| `contest-entry` | Contests | `contest-roster`; `contest-entry-switcher` when multiple entries exist | Mention, Crypto, and Streak-specific evidence |
+| `streak-entry` | Streaks | `streak-progress`, `streak-history` | Contest rank/roster and market multiplier/window evidence |
+
+`app/portfolio/registry.ts` owns scenario selection, axes, provenance, parity groups, required/prohibited blocks, financial meaning, and viewport coverage. The live [Portfolio scenario baseline](./portfolio-scenario-baseline.json) owns the conserved ID → domain/archetype/fixture/provenance mapping; the separately protected snapshot and approval ledger prevent an unapproved retirement, remap, or provenance change from being hidden by editing the registry and live baseline together. Shipping summary-card markup and detail-template data are separate authored structures in `public/portfolio/index.html`, joined by one fixture key. One gate proves that every shipping registry record has both hooks. A second, independently derived source observer extracts the real card subtree and matching detail template to check shared anatomy, category-owned evidence, contest entry-switcher behavior, and financial meaning. Browser review remains required for pixel-level and responsive parity.
+
+Markdown is not a runtime data source. A behavioral documentation change must therefore update the registry, locked baseline when applicable, affected shipping in-context card/detail, and proving test in one change. Editing this file alone does not update the prototype.
 
 ## Scenario families
 
@@ -58,7 +86,7 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Single-window and multi-window entries are independently demonstrated.
 - Both shapes cover Active, Settling, Won, Lost, and Voided lifecycles.
 - Single-window Active, Won, and Lost plus multi-window Active and Won use the shipping Portfolio card/detail fixtures. Their live and settled price graphs are part of the proof, not documentation-only redraws.
-- Settling, Voided, multi-window Lost, and other unsupported terminal combinations use the labelled local lifecycle renderer until equivalent shipping fixtures exist.
+- Settling, Voided, multi-window Lost, and other unsupported terminal combinations use the labelled local lifecycle renderer until equivalent shipping fixtures exist. An independent test executes that renderer's presentation builder for all five local states and derives identity, status, metrics, timed-window evidence, and financial meaning from the rendered labels rather than from registry expectations.
 - Active cards identify the open window and current directions without implying an outcome. Settling keeps the entry Active and explains that close prices are being verified.
 - Multi-window details group legs beneath their original window headers and preserve each window's close time, asset directions, and partial resolution.
 - Won and Lost cards show the terminal multiplier and return consistently with their detail. Voided entries show the returned stake and provider explanation rather than a zero win.
@@ -81,11 +109,19 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - The selected entry remains stable when the viewport changes or the detail is reopened.
 - Contest cards stay contest-owned; they do not inherit sports-market payout or pick-progress rules that do not apply.
 
+### Streak entries
+
+- Active Streaks cover Ready, Voided pick, and Pending pick.
+- Resolved Streaks cover Completed 25/25, Time expired, and Incorrect pick.
+- The summary card preserves progress and the next valid action. Detail preserves the same progress, complete pick history, terminal reason, and reward where applicable.
+- Streaks has its own archetype. It shares Portfolio containers, focus behavior, responsive destinations, and formatting without inheriting market multiplier or contest rank rules.
+- All six states use the shipping in-context Portfolio cards and detail templates rather than documentation-only recreations.
+
 ## Desktop behavior
 
 - The summary card is concise and remains in the Portfolio feed.
 - `Details` opens a right-hand sidepanel without replacing or reflowing the feed.
-- The panel owns its internal scroll, places the close control first in its action order, closes with Escape, and returns focus to the invoking card.
+- The panel owns its internal scroll, uses modal dialog semantics while open, places the close control first in its action order, traps Tab/Shift+Tab, closes with Escape, and returns focus to the exact invoking Details control.
 - Previous/next entry navigation may appear when adjacent entries exist.
 - Missing data removes the metric or section completely, including its divider; it never leaves an empty label or placeholder row.
 
@@ -93,22 +129,25 @@ The scenario workspace begins directly with its domain tabs and active controls;
 
 - The review renders the product at an actual 768px CSS width rather than scaling or narrowing the documentation canvas around a desktop specimen.
 - Cards, metrics, and controls use the Portfolio implementation's tablet/narrow-desktop reflow.
+- Compact cards retain a keyboard-reachable Details control even when the visible inline CTA is removed; Enter or Space opens the same sidepanel and focus moves to Close.
 - `Details` remains a 480px right-hand sidepanel. The 768px state must not receive the phone-only grab handle, safe-area bottom-sheet padding, sheet height cap, or hidden previous/next controls.
 - Card and detail specimens stack vertically in the documentation stage so each keeps its full 768px product viewport without introducing page-level horizontal overflow. If the host page is narrower, the fixed-width specimen is contained by a local scroller.
 
 ## Mobile behavior
 
 - Every entry is its own full-width card.
-- `Details` opens a bottom sheet with the shared grab handle, top-only radius, safe-area padding, and contained scrolling.
+- `Details` opens a bottom sheet with the shared grab handle, top-only radius, `env(safe-area-inset-bottom)` padding, and contained scrolling.
 - The sheet starts at the bottom edge and may expand to the viewport; it is never presented as a narrow desktop sidepanel inside the page.
-- Previous/next entry controls are omitted. Dismissal uses the close action, backdrop, Escape where available, or the supported sheet gesture.
+- The grab handle is orientation, not an action. Previous/next entry controls are omitted, while an explicit 44 × 44px Close action remains visible. Dismissal uses Close, backdrop, Escape where available, or the supported sheet gesture.
+- When the card's visible inline Details button is omitted, a native keyboard Details trigger remains in the card's focus order with dialog relationship and a visible focus outline. Opening moves focus to Close; Tab stays inside the sheet; dismissal returns focus to that exact trigger.
+- Multi-entry Contest switcher buttons retain a minimum 44px mobile target.
 - Summary metrics distribute across the available width. When only three metrics exist, all three flex evenly and the middle value is centered.
 - The card and sheet use the same entry data and selected contest entry as desktop.
 
 ## Cross-surface parity rules
 
 - Card and detail always agree on entry type, lifecycle, amount, multiplier, payout/refund, and affected-pick count.
-- Composition controls mutate the one shared fixture consumed by both surfaces. A selected Sports or Mentions count therefore produces exactly the same pick identities, ordering, result facts, and count in the summary card and detail; neither surface owns an independent slice.
+- The scenario registry selects a paired card and detail with one fixture key. Shipping card markup and detail-template data remain independently authored: hook pairing and source-level semantic agreement are enforced by separate observations, while visual parity remains a browser-review obligation. Sports and Mentions composition controls additionally generate both presentations from the same deterministic selection input.
 - Desktop, responsive, and mobile change presentation only; they do not change state naming, financial meaning, or available recovery.
 - At 1099px and below, Portfolio follows the compact shared-navigation boundary: the analytics rail moves above the tabs and the entry feed receives the full content width. It must not preserve the two-column desktop rail after navigation has collapsed, because that compresses entry identities and metric columns into collisions. The 768px card reflow and 600px bottom-sheet transition remain separate later breakpoints.
 - Active Crypto window ranges reserve a 112px non-wrapping desktop rail so compact values such as `11:50–11:55am` remain one readable line even though the card retains its two-row identity-and-live-window anatomy.
@@ -117,12 +156,13 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - `Lost` is entry state, not a metric. Resolved-loss cards place it in the subtitle or status treatment and never reserve a `Result / Lost` column; value columns remain for meaningful pick, money, score, or progress data.
 - Mention lifecycles use Scheduled → Live → Closed → Resolved. Contest lifecycles use Scheduled → Live → Resolved.
 - Crypto lifecycles use Active → Settling → Won/Lost/Voided. The current Culture Portfolio fixtures use Active → Resolved and reuse the Portfolio shell without reusing Mention-specific factual language.
+- Streaks uses Active → Won/Lost/Expired, with Voided and Pending pick facts inside the active lifecycle.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
 
 ## Review controls and URL contract
 
 - `?phase=0&section=portfolio` opens the shared section from Universal foundations.
-- `portfolioDomain=sports|mentions|crypto|culture|contests` selects the visible domain tab in the `#portfolio-scenarios` workspace.
+- `portfolioDomain=sports|mentions|crypto|culture|contests|streaks` selects the visible domain tab in the `#portfolio-scenarios` workspace.
 - `portfolioViewport=desktop|responsive|mobile` changes both the card and detail presentation. The selected viewport persists while domain and scenario controls change.
 - `portfolioSports=<scenario-key>` remains the source of truth for the selected sports example. Scenario family, selection type, and lifecycle are derived from that value, so older copied links remain valid and impossible type/scenario combinations are not introduced. When a reviewer changes selection type, the control preserves the current lifecycle when the destination type has a matching example.
 - `portfolioSportsPicks=2|3|4|5|6|7|8|9` selects the composition for Sports Combo scenarios. Canonical review links write `portfolioSportsPicks`; the legacy `comboSize=2..9` parameter remains accepted when an older Sports link does not already provide the canonical parameter. Single and Operations scenarios ignore both count parameters and remain one pick.
@@ -131,14 +171,15 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - `portfolioCrypto=<scenario-key>` selects a single-window or multi-window Crypto lifecycle.
 - `portfolioCulture=culture-binary-active|culture-binary-resolved|culture-awards-active|culture-awards-resolved` selects the shipping binary or multi-outcome Culture fixture in Open or Resolved state.
 - `portfolioContests=<scenario-key>` selects a contest lifecycle and entry-count fixture.
+- `portfolioStreaks=streak-ready|streak-voided|streak-pending|streak-completed|streak-expired|streak-ended` selects a shipping Streaks card and matching detail.
 - Review links preserve the selected domain, shared viewport, every family selector, and the two applicable pick counts so a specific issue can be reopened directly. Changing domains writes `portfolioDomain` without deleting inactive-family parameters.
 
 ## Acceptance checklist
 
 - Every family above has at least one summary card and matching detail specimen.
 - One URL-backed tabbed workspace renders exactly one active family panel; separate per-family documentation sections are not reintroduced.
-- The selected domain, shared viewport, all five family scenario selections, and the Sports/Mentions pick counts survive direct load and refresh.
-- The five domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
+- The selected domain, shared viewport, all six family scenario selections, and the Sports/Mentions pick counts survive direct load and refresh.
+- The six domain tabs expose selected state, panel ownership, roving focus, Arrow-key navigation, and Home/End navigation.
 - The Portfolio scenario panel contains no scenario dropdown. Sports visibly exposes Single/Combo/Operations and every supported selection type; its contextual example buttons update the existing `portfolioSports` value and matching card/detail pair.
 - Sports Combo exposes **Picks in entry** values 2–9 and Mentions exposes 1–9 across every lifecycle. Sports Single and Operations remain one pick without a count control; no Portfolio control can create a zero-pick entry.
 - Every terminal state has unambiguous customer language and the correct financial result.
@@ -146,10 +187,11 @@ The scenario workspace begins directly with its domain tabs and active controls;
 - Desktop and responsive details are sidepanels; mobile details are bottom sheets.
 - The viewport selector is a labelled three-selection pressed-button group with **Desktop**, **Responsive · 768px**, and **Mobile · 390px**. Its selected state is exposed programmatically, and each native button supports keyboard activation and visible focus.
 - Desktop, responsive, and mobile stages render at true 1200px, 768px, and 390px product widths respectively. Responsive must exercise the 768px reflow without activating any phone-only bottom-sheet treatment.
-- Cards and details share one data source within each scenario, including the selected pick count and resulting selection list. Sports, Mentions, Culture, and contests use the shipping Portfolio renderer. Crypto uses shipping BTC/multi-window fixtures for supported Active and terminal cases and labels every remaining local lifecycle audit; local cases are not counted as shipping fixtures.
+- Every shipping scenario has a registered summary-card hook and matching detail-template hook under the same fixture key. The independent source observer checks the extracted pair's required/prohibited anatomy and financial meaning; multiple-entry contests must expose `entryTabs`, and one-entry contests must not. Sports and Mentions generated composition states also share their selected pick input. Sports, Mentions, Culture, contests, and Streaks use the shipping Portfolio document. Crypto uses shipping BTC/multi-window fixtures for supported Active and terminal cases and labels every remaining local lifecycle audit; local cases are not counted as shipping fixtures. Independently authored card/detail values still require browser visual review.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents single-window and multi-window Active, Settling, Won, Lost, and Voided states.
 - Culture demonstrates all four shipping fixtures: binary Open/Resolved and multi-outcome Open/Resolved, including omitted unknown timing and factual Yes/No resolution semantics.
 - Contest documentation covers both one-entry and multiple-entry behavior.
+- Streaks documentation covers Ready, Voided, Pending, Completed, Expired, and Incorrect/ended through shipping in-context cards and details.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - Coverage matrix is the sole numbered reference section (`01`) and remains last.

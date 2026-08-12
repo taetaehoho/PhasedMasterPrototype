@@ -61,7 +61,8 @@ test("funding matrix rows open the real interactive wallet specimen for every do
     assert.match(auditMap, new RegExp(`"${scenario.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   }
 
-  assert.match(domainExample, /const walletScenario = WALLET_AUDIT_SCENARIOS\[row\.scenario\]/);
+  assert.match(domainExample, /const documentedFixture = row\.definition\.domains\[domain\]\.fixture/);
+  assert.match(domainExample, /const walletScenario = variantWalletScenario \?\? documentedWalletScenario \?\? WALLET_AUDIT_SCENARIOS\[row\.scenario\]/);
   assert.match(domainExample, /<WalletFundingScenarioSpecimen game=\{game\} initialScenario=\{walletScenario\} compact domain=\{domain\} \/>/);
 });
 

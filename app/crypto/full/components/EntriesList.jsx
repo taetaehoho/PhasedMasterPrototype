@@ -27,7 +27,7 @@ export default function EntriesList({
   const ordered = entries.map((e, i) => ({ entry: e, resolution: resolutions[i] })).reverse();
 
   return (
-    <section className={`${styles.panel} ${bare ? styles.bare : ""}`}>
+    <section className={`${styles.panel} ${bare ? styles.bare : ""}`} data-entry-domain="crypto">
       {title && (
         <div className={styles.titleRow}>
           <h2 className={styles.title}>{title}</h2>

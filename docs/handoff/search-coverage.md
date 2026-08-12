@@ -1,0 +1,70 @@
+# Search coverage and drift contract
+
+This document is the canonical coverage contract for Phase 12 Search foundation and Phase 13 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory.
+
+## Eligibility
+
+Search includes public, launched content with a useful destination. Open and live content is indexed alongside resolved markets and settled contests when their historical detail remains useful. Private activity, content without a route, and players without enough identity data for a destination are excluded with an explicit reason.
+
+The source-to-index pipeline is:
+
+`source registries → candidate inventory → indexed or explicitly excluded`
+
+The audit is not calculated from the final index alone. Candidates are derived independently from leagues, games, detail markets, contest instances, teams, player/team mappings, Social profiles, topics, and aggregate concepts.
+
+## Canonical entities by phase
+
+| Phase | First-class result entities | Alias-only entities |
+| --- | --- | --- |
+| 12 | League, game/event, market, specific contest, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within events |
+| 13 | Phase 12 plus team, player, profile, market concept | Concept synonyms and all Phase 12 aliases |
+
+Aliases never create a standalone Contract, Outcome, Asset, Organization, or Subject result. They return the canonical parent and may add supporting copy such as `Matched outcome: Above $70,000`.
+
+## Lifecycle contract
+
+Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavailable`.
+
+- Open and live results may carry current, actionable context.
+- Closed, resolved, and settled results are non-actionable and show an explicit lifecycle label.
+- Historical subtitles use factual language such as `Final result available`; they never show current odds, entry fees, or countdowns.
+- Unavailable results explain that state and never imply that a selection can be placed.
+- An exact historical title or alias match remains findable. For otherwise equivalent broad matches, live and open results rank above historical results.
+
+## Destinations
+
+Every indexed result has a typed destination: sports game, detail market, specific contest instance and lifecycle tab, league filter, market section, team, player, public profile, or aggregate concept. Selecting a specific contest opens its matching Open, Live, or Settled directory state and focuses the named row.
+
+Contract and outcome aliases open the neutral parent market. They do not preselect a side.
+
+## Ranking and ambiguity
+
+Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
+
+Ambiguous team terms return every canonical match. `Dallas`, for example, may return the Cowboys and Stars; Search must not silently choose the first registry entry.
+
+## Recent searches
+
+Recent history stores stable canonical result IDs, keeps at most four items, moves reopened results to the front, and restores dynamic team, player, profile, and concept results. The versioned storage contract maps supported legacy IDs to their canonical replacement and safely drops unknown IDs.
+
+## Component documentation
+
+Phase 12 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 12 coverage audit.
+
+Phase 13 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 13 coverage audit.
+
+The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={12|13}` renders the complete candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason.
+
+## Acceptance gates
+
+- Candidate and indexed IDs are unique.
+- Every eligible candidate is indexed or explicitly excluded.
+- Every exclusion has a reason.
+- Every indexed result has a valid destination.
+- Phase 12 contains no Team, Player, Profile, or Concept results.
+- Phase 13 is cumulative.
+- Historical results are visibly non-actionable.
+- Every alias resolves to one canonical parent.
+- Specific contest results preserve the selected contest and lifecycle.
+- The generated audit has zero unexplained missing entities.
+- Keyboard review verifies combobox/listbox semantics, active descendant, Arrow Up/Down, Enter, Escape, and normal Tab exit.

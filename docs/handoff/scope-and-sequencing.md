@@ -23,7 +23,7 @@
 - Normalize color, typography, spacing, radius, surface, divider, icon, focus, and motion tokens; establish Steradian and Inter roles.
 - Establish responsive container, sticky-header, gutter, navigation, and footer contracts while preserving Contests as the default route.
 - Implement shared buttons, tabs, segmented controls, pills, directional links, toggles, accordions, focus/locked/error states, and reduced-motion behavior.
-- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Culture/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto/Culture while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests while preserving the shared viewport and each family's scenario query. Cross-market slip conflicts reuse the shipping slip and its standard remove-one behavior; they do not create a separate-slip flow or CTA. Their coverage matrices remain last. My entries audits market/composition, entry and pick results, a separate No entries state and unbounded positive entry counts, desktop rails, and each domain's mobile My entries tab; it is not a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./entries-scenarios.md).
+- Centralize the shared Slip, My entries, and Portfolio scenario contracts as dedicated Phase 0 sections. All three use the same URL-backed accessible tab primitive and one visible panel: Slip selects Sports/Mentions/Culture/Crypto while preserving mounted in-session controls, My entries selects Sports/Mentions/Crypto/Culture while preserving each family's query-backed controls, and Portfolio selects Sports/Mentions/Crypto/Culture/Contests/Streaks while preserving the shared viewport and all six families' scenario queries. Streaks is required Portfolio scope and covers the six shipping Ready, Voided, Pending, Completed, Expired, and Incorrect/ended states. Cross-market slip conflicts reuse the shipping slip and its standard remove-one behavior; they do not create a separate-slip flow or CTA. Their coverage matrices remain last. My entries audits market/composition, entry and pick results, a separate No entries state and unbounded positive entry counts, desktop rails, and each domain's mobile My entries tab; it is not a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./entries-scenarios.md).
 - Keep the main foundation inventory limited to system-level primitives. Do not preview product components, Home, Search, future routes, Search-result rows, or Deposit Match there.
 
 ### Phase 1 — Contest lobby UI refresh (denser UI)
@@ -102,7 +102,7 @@ from the lobby.
 - Enable the already-visible first-position Home label and switch the default landing route from Contests to Home. Its route and content remain unavailable before this phase.
 - Assemble core Contest, market, Crypto, Mentions, Culture, Deposit Match, referral, and the shared tabbed leaderboard contest with PnL and winning-combo conditions. Recent Winners is intentionally absent until Phase 7.
 - Do not expose NFL fixtures, matchup cards, sports combo modules, sports slip selections, or sports Portfolio entries. Those join the cumulative Home only when NFL launches in Phase 6.
-- Keep NFL, NHL, Social, NBA, Search, and Pick Back Up hidden until their phases.
+- Keep NFL, NHL, Social, NBA, Search, and Your updates hidden until their phases.
 - Support logged-in and logged-out Home without fabricating personal activity.
 - `5.a Components`: the individual cards, rows, controls, banners, charts, and actions that Home introduces. It does not recreate any complete Home section or the Home page; unchanged foundations remain visible only in context.
 - `5.b In context`: logged-in and logged-out Home Lobby.
@@ -172,24 +172,27 @@ from the lobby.
 
 ### Phase 12 — Search foundation
 
-- Introduce the search bar and overlay, recent and suggested searches, and results for launched leagues, markets, contests, and topics.
+- Introduce the search bar and overlay, recent and suggested searches, and canonical results for launched leagues, games/events, markets, specific contests, and topics.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
-- Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.
-- Include both launched Culture market shapes in the complete market-result inventory: binary Bieber and multi-outcome awards. Their rows open the exact Culture detail destinations and do not fabricate unknown timing.
+- Include useful historical content with explicit Resolved/Settled non-actionable treatment and valid detail/results destinations.
+- Treat contracts, outcomes, thresholds, assets, organizations, and subjects as aliases that open their canonical parent without preselecting a side.
+- Selecting a result opens the relevant league markets, a specific game or market detail, a specific contest in its correct lifecycle tab, or a filtered market list for a topic such as Crypto.
+- Include both launched Culture market shapes in the source-derived candidate inventory: binary Bieber and multi-outcome awards. Their rows open the exact Culture detail destinations and do not fabricate unknown timing.
 - Do not index profiles yet; people search arrives in Advanced Search.
 - Before Phase 12, Search is absent rather than disabled or faded.
-- `12.a Components`: search input, recent and suggested rows, league/market/contest/topic results, and generic empty-state recovery. Player, team, aggregate-market, and profile results are excluded.
+- `12.a Components`: representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard, and recovery specimens, followed by the complete generated Phase 12 coverage audit. Player, team, aggregate-market, and profile results are excluded.
 - `12.b In context`: overlay, keyboard flow, and destination opening.
 
 ### Phase 13 — Advanced search
 
 - Suggest complete queries as the user types.
 - Player searches open a player-specific page with every open prop, all available thresholds, the next matchup, team/position context, and current injury or availability status.
-- Team searches show the next scheduled game or a relevant alternative when no game is available.
+- Team searches are first-class, return every canonical match for ambiguous city/abbreviation queries, and show the next scheduled game or a relevant alternative when no game is available.
 - Queries such as Winner, Moneyline, and Passing yards open matching options across every available game.
 - Add people search by display name or handle while preserving follow state from Phase 10.
 - Avoid dead ends by explaining unavailable results and offering relevant alternatives.
-- `13.a Components`: predictive completion, available player result, player page identity/matchup/availability, all open prop groups and thresholds, available team result, unavailable player/team recovery, aggregate-market result, and profile result.
+- Dynamic team, player, profile, and concept results participate in versioned recent history.
+- `13.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 13 coverage audit.
 - `13.b In context`: player, team, aggregate-market, and people-search flows.
 
 ### Phase 14 — Popular players
@@ -199,12 +202,14 @@ from the lobby.
 - `14.a Components`: the popular-player line card and the hot-streak card.
 - `14.b In context`: both sections on Home and on the Markets lobby.
 
-### Phase 15 — Pick Back Up (Personalized home section)
+### Phase 15 — Your updates (Personalized home section)
 
-- Add personalized active contest entries, market positions, previously visited items, and return nudges to Home.
-- Provide logged-out alternatives without fabricating activity.
-- `15.a Components`: active-entry, live-position, visited-item, and logged-out cards.
-- `15.b In context`: Pick Back Up on Home.
+- Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
+- Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then result, achievement, and reminder; never fill a vacancy with generic discovery.
+- Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
+- `15.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
+- `15.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
+- Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
 
 ### Phase 16 — Final
 
@@ -237,4 +242,4 @@ from the lobby.
 | Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/resolved presentation ship with that market launch |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
-| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, and personalized Pick Back Up in Phase 15 |
+| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, and personalized Your updates in Phase 15 |

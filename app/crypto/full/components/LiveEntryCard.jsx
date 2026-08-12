@@ -55,6 +55,10 @@ export default function LiveEntryCard({
   return (
     <article
       className={`${styles.card} ${flat ? styles.flat : ""} ${share ? styles.tappable : ""}`}
+      data-entry-card
+      data-entry-domain="crypto"
+      data-entry-state={status}
+      data-entry-financial-mode={status === "won" ? "settled" : status === "lost" ? "zero" : "potential"}
       role={share ? "button" : undefined}
       tabIndex={share ? 0 : undefined}
       aria-label={share ? "Share this entry" : undefined}
@@ -130,7 +134,7 @@ export default function LiveEntryCard({
             state === "resolved" && Object.values(res?.legs ?? {}).some((l) => l === "wrong");
           const isLive = state === "live";
           return (
-            <div key={w.startMin} className={styles.winRow}>
+            <div key={w.startMin} className={styles.winRow} data-entry-evidence={state}>
               {/* status mark: green ✓ / red ✕ once resolved; else an empty ring
                   (upcoming AND live — the live window also carries the red glint
                   dot beside its range, per Figma 4331:47007) */}
