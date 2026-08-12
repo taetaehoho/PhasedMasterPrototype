@@ -20,7 +20,7 @@ Last updated: 2026-08-11
 | `?phase=14&section=context` · Popular players and On a hot streak | 1440px | `visual/phase-14-context-home-desktop.png` | Pass · Codex in-app browser |
 | `?phase=15&section=context` · Experience: Logged out | 390px | `visual/phase-15-context-logged-out-mobile.png` | Pass · Codex in-app browser |
 | `?phase=16&section=components&component=0&viewport=responsive&embed=component-review` | 768px | `visual/phase-16-components-audit-responsive.png` | Pass · Codex in-app browser |
-| Phase 3 Mention + Phase 4 Culture mobile event chat | 390 × 844px | Shared implementation contract | Pass · both families use the same content-hugging short-chat and remaining-viewport long-chat rules; only the feed scrolls once content exceeds the cap |
+| Phase 3 Mention + Phase 4 Culture mobile event chat | 390 × 844px | Shared implementation contract | Pass · Sports, Mention, and Culture share a bottom-pinned safe-area-aware composer; only the message feed scrolls, and mobile event pages omit the feedback hat and site footer |
 | `?phase=4` · Open Culture detail · Chat | 390 × 844px | Runtime geometry + sticky-chrome audit | Pass · 4-message feed ends at 558.89px; composer starts at 578.89px and ends at 622.89px; the 20px content handoff remains visible; section height is 510px; document width is 390px; pinned navigation and tabs share the Sports single-slab backdrop with no child fill, second blur, or divider band |
 | `?phase=4` · Open Culture detail | 1440 × 1000px | Runtime geometry audit | Pass · 1240px detail layout and 360px desktop rail remain within the shared shell; mobile tabs remain hidden |
 

@@ -540,6 +540,9 @@ h1, h2, h3, p { margin: 0; }
    wordmark reads above the 24px menu glyph beside it. 1px settles it; 2px
    overshot and dropped it below. */
 .mobileBrandLogo { height: 20px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 20px; font-weight: 700; line-height: 20px; letter-spacing: -1px; transform: translateY(1px); }
+/* As a button it keeps the wordmark's exact geometry; only the hit area grows
+   to the 44px minimum, which the header row already reserves. */
+.mobileBrandLogo--home { padding: 12px 4px; margin: -12px -4px; background: none; border: 0; height: auto; cursor: pointer; }
 .mobileDrawer { display: none; }
 
 @media (max-width: 1800px) {
@@ -6793,6 +6796,9 @@ h1, h2, h3, p { margin: 0; }
   transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard);
 }
 .phaseStateTabs button[aria-selected="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
+/* Stands in for a component that is absent in the selected state, so the card
+   still says what happens instead of rendering nothing. */
+.phaseStateNote { max-width: 560px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .phaseScoreboardSpecimen { padding: 24px; }
 .phaseComponentCard__head { display: flex; align-items: center; gap: 12px; }
 .phaseComponentCard__head > span:last-child { display: flex; flex-direction: column; gap: 4px; }
@@ -8332,6 +8338,10 @@ h1, h2, h3, p { margin: 0; }
   /* 32px is the desktop size; on a 358px column both prompts wrapped to two
      lines at it. */
   .footerHat__copy h2 { font-size: 24px; }
+
+  /* Balancing a two-line paragraph in a 358px column only buys a ragged short
+     first line, so the mobile column fills each line instead. */
+  .footerHat__copy p { text-wrap: wrap; }
 
   .footerHat__prompt { gap: 22px; }
   .footerHat__prompt button {
@@ -12712,47 +12722,13 @@ h1, h2, h3, p { margin: 0; }
     max-height: 44px;
   }
 
-  /* Mentions and Culture make Chat a full mobile tab. A short conversation
-     should hug its content instead of pushing the composer to the bottom of an
-     otherwise empty viewport. Cap the tab at the available height; only a long
-     feed consumes that cap and scrolls above the composer. */
-  .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] {
-    height: auto;
-    max-height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height) - var(--tab-content-gap-mobile));
-    min-height: 0;
-    gap: 0;
-    overflow: hidden;
-  }
-  .genericMarketDetail[data-event-section="chat"] .eventChat {
-    min-height: 0;
-    max-height: 100%;
-    flex: 0 1 auto;
-    padding-bottom: 0;
-  }
-  .genericMarketDetail[data-event-section="chat"] .eventChat__panel {
-    min-height: 0;
-    height: auto;
-    max-height: 100%;
-    flex: 0 1 auto;
-    overflow: hidden;
-  }
-  .genericMarketDetail[data-event-section="chat"] .eventChat__feed {
-    min-height: 0;
-    max-height: none;
-    flex: 0 1 auto;
-    padding-bottom: 8px;
-    overflow-y: auto;
-  }
-  .genericMarketDetail[data-event-section="chat"] .eventChat__composerWrap {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    padding: 0 0 max(12px, env(safe-area-inset-bottom));
-    background: transparent;
-  }
-  .genericMarketDetail[data-event-section="chat"] .eventChat__composer {
-    margin: 12px 0 0;
-  }
+  /* Mention and Culture Chat share the Sports mobile contract: the section
+     owns the remaining viewport, the message feed scrolls, and the shared
+     composer rule above pins the field to the bottom safe area. Do not add a
+     generic-market override here; it would make the composer follow short
+     feeds and diverge from Sports again. */
+  .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] { gap: 0; }
+  .genericMarketDetail[data-event-section="chat"] .eventChat__feed { max-height: none; }
 
   /* Review chrome should remain reachable without covering product rows in a
      phone capture. The expanded drawer is unchanged; only its resting launcher

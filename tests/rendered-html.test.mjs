@@ -1860,7 +1860,7 @@ test("the Culture lobby demo control exposes every supported visible-card count"
   assert.match(page, /if \(section === "more" && !cultureMarketsAvailable\) return;/, "direct Culture navigation must share the inventory gate");
   assert.match(page, /if \(market\.category === "More" && !cultureMarketsAvailable\) return;/, "Culture detail routes must share the inventory gate");
   assert.match(page, /\.\.\.\(cultureMarketsAvailable\s*\? \[\{\s*label: "Culture markets"/, "the mobile drawer must omit Culture when its inventory is empty");
-  assert.match(controls, /section === "context" && phase === 4/);
+  assert.match(controls, /section === "context" && phase >= 4 && phase <= 5/, "Culture inventory controls should remain available on its launch phase and the Home phase that consumes the gate");
   assert.match(controls, /Available Culture markets/);
   assert.match(controls, /id="demo-culture-market-count"/);
   assert.match(controls, /onCultureMarketCount\(CULTURE_MARKET_COUNTS\[Number\(event\.target\.value\)\]\?\.count \?\? 0\)/);
@@ -4157,9 +4157,10 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__panel \{[\s\S]*?height: auto;[\s\S]*?border-radius: 0;[\s\S]*?background: none;[\s\S]*?overflow: visible;/, "mobile chat should sit directly on the page instead of inside a nested card");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/, "every mobile event chat should keep its composer reachable at the viewport edge");
   assert.match(css, /\.eventChatRow__actions--visible,[\s\S]*?max-height: 44px;/, "visible mobile reaction controls must not be clipped to the desktop chip height");
-  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\] \{[\s\S]*?height: auto;[\s\S]*?max-height: calc\(100dvh - var\(--nav-height-mobile\) - var\(--event-tabs-height\) - var\(--tab-content-gap-mobile\)\);[\s\S]*?overflow: hidden;/, "short Mention and Culture chats should hug their content while long chats remain capped to the available viewport");
-  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{[\s\S]*?max-height: none;[\s\S]*?flex: 0 1 auto;[\s\S]*?overflow-y: auto;/, "the mobile event feed must shrink and scroll before it can push out the composer");
-  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap \{[\s\S]*?position: relative;[\s\S]*?width: 100%;[\s\S]*?safe-area-inset-bottom/, "the composer must retain a visible, safe-area-aware row beneath the feed");
+  assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{ max-height: none; \}/, "generic market chat feeds should use the available event viewport above the fixed composer");
+  assert.doesNotMatch(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap/, "generic market chat must not override the shared Sports composer position");
+  assert.match(page, /data-event-detail=\{sportsDetailGame \|\| displayedDetailMarket \? "true" : undefined\}/, "the mobile footer guard must recognize Sports, Mention, and Culture detail pages");
+  assert.match(css, /\.appShell\[data-event-detail="true"\] \.footerHat,[\s\S]*?\.appShell\[data-event-detail="true"\] \.lobbyFooter \{ display: none; \}/, "mobile event pages must not fall through into the marketing footer");
   assert.match(css, /\.appShell:has\(:is\(\.matchupDetail, \.genericMarketDetail\):not\(\[data-event-section="markets"\]\)\) \.mobileSlipBar \{ display: none; \}/, "the mobile slip launcher should not compete with Chat, Info, or My entries");
   assert.match(css, /\.sportsDemoControls--minimized \{[\s\S]{0,220}width: 32px;[\s\S]{0,120}min-height: 32px;/, "prototype review chrome should collapse to a compact phone target");
 });

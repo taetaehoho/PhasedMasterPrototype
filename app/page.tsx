@@ -4185,14 +4185,18 @@ export default function Home() {
 
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
-    <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame ? "true" : undefined}>
+    <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame || displayedDetailMarket ? "true" : undefined}>
       {!isComponentReviewEmbed && !isComponentCatalogView && <header className={searchOpen ? "topNav topNav--searchOpen" : activePage === "Markets" && !detailMarket && !sportsDetailGame && !activeAggregateSearch ? "topNav topNav--markets" : "topNav"}>
         <div className="topNav__inner">
           <div className="mobileNavLeft" data-ds-node="3455:1832">
             <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
               <LibraryIcon name={drawerOpen ? "X" : "List"} />
             </button>
-            <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>
+            {/* Mobile has no Home row and no drawer entry for it, so the
+                wordmark is the way back once Home exists in Phase 5. */}
+            {demoPhase >= 5
+              ? <button type="button" className="mobileBrandLogo mobileBrandLogo--home" aria-label="Longshot home" onClick={() => navigatePrimary("Home")}>longshot</button>
+              : <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>}
           </div>
           <div className="topNav__left">
             <span className="brandLogo" aria-label="Longshot">longshot</span>
@@ -4359,6 +4363,8 @@ export default function Home() {
             onCopySelections={copySelectionsToSlip}
             selected={slip}
             demoPhase={demoPhase}
+            mentionMarketsAvailable={mentionMarketsAvailable}
+            cultureMarketsAvailable={cultureMarketsAvailable}
           />
         ) : activePage === "Contests" ? (
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} />
@@ -6364,12 +6370,15 @@ function FeaturedMarketCard({ market, onOpenMarket }: { market: DetailMarket; on
   );
 }
 
-function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE }: { onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; demoPhase?: number }) {
+function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentionMarketsAvailable = true, cultureMarketsAvailable = true }: { onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; demoPhase?: number; mentionMarketsAvailable?: boolean; cultureMarketsAvailable?: boolean }) {
   const markets = FEATURED_TECH_MARKET_IDS
     .map((id) => DETAIL_MARKETS.find((market) => market.id === id))
     .filter((market): market is DetailMarket => Boolean(market))
     .filter((market) => marketAvailable(market, demoPhase))
-    .filter((market) => market.category === "Mention" ? demoPhase >= 3 : market.category === "More" ? demoPhase >= 4 : true);
+    /* The same open-inventory gate the header, drawer, and footer use. A
+       category with zero open markets has no destination to route to, so
+       featuring one of its markets would leave a card that cannot open. */
+    .filter((market) => market.category === "Mention" ? demoPhase >= 3 && mentionMarketsAvailable : market.category === "More" ? demoPhase >= 4 && cultureMarketsAvailable : true);
 
   if (markets.length === 0) return null;
 
@@ -7050,9 +7059,9 @@ function HomeLeaderboard({ onOpenLeaderboard }: { onOpenLeaderboard: () => void 
   return <HomeLeaderboardModule onOpenLeaderboard={onOpenLeaderboard} />;
 }
 
-function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, demoPhase }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; demoPhase: number }) {
-  const hasFeaturedMarketRail = demoPhase >= 3;
-  return <section className="homeSection homeMarketsFeature" aria-label="Featured markets"><div className={hasFeaturedMarketRail ? "marketFeatureSplit" : "marketFeatureSplit marketFeatureSplit--cryptoOnly"}><div className="homeCrypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></div>{hasFeaturedMarketRail && <FeaturedMarketRail onOpenMarket={onOpenMarket} demoPhase={demoPhase} />}</div></section>;
+function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, demoPhase, mentionMarketsAvailable, cultureMarketsAvailable }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean }) {
+  const hasFeaturedMarketRail = demoPhase >= 3 && (mentionMarketsAvailable || cultureMarketsAvailable);
+  return <section className="homeSection homeMarketsFeature" aria-label="Featured markets"><div className={hasFeaturedMarketRail ? "marketFeatureSplit" : "marketFeatureSplit marketFeatureSplit--cryptoOnly"}><div className="homeCrypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></div>{hasFeaturedMarketRail && <FeaturedMarketRail onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}</div></section>;
 }
 
 function HomeOverview({
@@ -7075,6 +7084,8 @@ function HomeOverview({
   onCopySelections,
   selected,
   demoPhase,
+  mentionMarketsAvailable,
+  cultureMarketsAvailable,
 }: {
   isLoggedOut: boolean;
   onSignIn: () => void;
@@ -7095,6 +7106,8 @@ function HomeOverview({
   onCopySelections: (selections: Selection[]) => void;
   selected: Selection[];
   demoPhase: number;
+  mentionMarketsAvailable: boolean;
+  cultureMarketsAvailable: boolean;
 }) {
   return (
     <div className="homeOverview">
@@ -7120,7 +7133,7 @@ function HomeOverview({
 
       {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} onDiscoverPeople={onDiscoverPeople} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
-      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} />}
+      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
@@ -10984,7 +10997,10 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           </select>
           <p>{NOTIFICATION_DEMO_STATES[pushState].summary}</p>
         </div>}
-        {section === "context" && phase === 3 && <div className="sportsDemoControls__scenario">
+        {/* Phase 5 owns the zero-inventory acceptance rule for the Home header,
+            drawer, footer, and featured rail, so its controls stay in reach
+            rather than living only in the launch phase. */}
+        {section === "context" && phase >= 3 && phase <= 5 && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-phase-five-mentions">Available Mention markets</label>
           <div className="mentionMarketSlider">
             <div className="mentionMarketSlider__value"><output htmlFor="demo-phase-five-mentions">{currentPhaseFiveMentionState.label}</output><span>{currentPhaseFiveMentionState.count} available</span></div>
@@ -11004,7 +11020,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
           </div>
           <p>{currentPhaseFiveMentionState.summary}</p>
         </div>}
-        {section === "context" && phase === 4 && <div className="sportsDemoControls__scenario">
+        {section === "context" && phase >= 4 && phase <= 5 && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-culture-market-count">Available Culture markets</label>
           <div className="mentionMarketSlider mentionMarketSlider--culture">
             <div className="mentionMarketSlider__value"><output htmlFor="demo-culture-market-count">{currentCultureMarketCount.label}</output><span>{currentCultureMarketCount.count} available</span></div>
@@ -12729,6 +12745,30 @@ function PhaseHomeMatchupSpecimen() {
 
 function PhaseHomeLeaderboardSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--leaderboard"><HomeLeaderboardModule /></div>;
+}
+
+/* The rail's real states are inventory states: a featured market whose category
+   has no open inventory has no destination, so it leaves the rail entirely. */
+const FEATURED_RAIL_INVENTORY = [
+  { key: "both", label: "both open", mention: true, culture: true },
+  { key: "no-mentions", label: "no mentions", mention: false, culture: true },
+  { key: "no-culture", label: "no culture", mention: true, culture: false },
+  { key: "neither", label: "none open", mention: false, culture: false },
+] as const;
+
+function PhaseFeaturedMarketRailSpecimen() {
+  const [state, setState] = useState<(typeof FEATURED_RAIL_INVENTORY)[number]["key"]>(() => initialComponentState(FEATURED_RAIL_INVENTORY.map((item) => item.key), "both"));
+  const inventory = FEATURED_RAIL_INVENTORY.find((item) => item.key === state) ?? FEATURED_RAIL_INVENTORY[0];
+  return (
+    <div className="phaseActualComponent phaseActualComponent--page">
+      <div className="phaseStateTabs" role="tablist" aria-label="Featured market rail inventory">
+        {FEATURED_RAIL_INVENTORY.map((item) => <button key={item.key} type="button" role="tab" aria-selected={state === item.key} onClick={() => setState(item.key)}>{item.label}</button>)}
+      </div>
+      {inventory.mention || inventory.culture
+        ? <FeaturedMarketRail onOpenMarket={() => {}} demoPhase={5} mentionMarketsAvailable={inventory.mention} cultureMarketsAvailable={inventory.culture} />
+        : <p className="phaseStateNote">With no open Mention or Culture inventory the rail is absent and Home renders the Crypto module alone.</p>}
+    </div>
+  );
 }
 
 function PhaseSettingsProfileSpecimen() {
@@ -14527,6 +14567,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
+    {actualCard("Featured market rail", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home featured-market rail with its open-inventory states: a Mention or Culture card is present only while that category has open markets, and the rail is absent when neither does. One card per view on mobile.")}
     {actualCard("Deposit Match offer", <div className="phaseActualComponent phaseActualComponent--page"><HomeDepositOffer /></div>, "The exact standalone Home deposit offer, including its artwork and primary action.")}
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
@@ -15242,7 +15283,7 @@ function FooterHat() {
     },
     {
       title: "What’s on your mind?",
-      copy: "Tell us what’s working, what’s\u00a0broken, or what you wish existed.",
+      copy: "Tell us what’s working, what’s broken, or what you wish existed.",
       action: "Take a 2 minute survey",
       icon: null,
     },

@@ -41,7 +41,7 @@ Phases 3 and 4 are marked **Ready for handoff**. Phases 1, 2, and 8 remain **Com
 - Culture navigation is inventory-backed across desktop, responsive, mobile, inline-category, and footer entry points; the zero-card review state removes the destination and returns an open Culture surface to the next available category.
 - Resolved Culture retains its historical probability chart and one concise **Final result** heading on desktop. On mobile, the selected **Results** tab already names the region, so the content begins directly with resolved facts while retaining an accessible region label.
 - Event-chat composers use the same finite-panel and state treatment across supported market families.
-- At 390px, selecting Mention or Culture **Chat** now pins the event-section rail beneath navigation. Short conversations keep the composer directly after the final message; long conversations cap at the available viewport and scroll only the feed above the safe-area-aware composer.
+- At 390px, selecting Sports, Mention, or Culture **Chat** pins the event-section rail beneath navigation. Chat owns the remaining viewport, keeps the safe-area-aware composer fixed to the bottom edge, and scrolls only the message feed above it. Mobile event/detail pages render neither the feedback hat nor the site footer.
 - Pinned Mention and Culture section rails now reuse the mobile Sports single-slab chrome treatment, removing the doubled fill/blur seam between navigation and tabs.
 - Mobile Mention and Culture outcome lists now sit directly on the page surface: the redundant rounded card and horizontal row inset are removed while dividers and 44px outcome controls remain.
 - Culture market imagery now uses the supplied family, technology, Chicago, and awards-show thumbnails across discovery and detail. A review-only **Selection artwork** toggle compares the text-only baseline with compact imagery beside outcomes; the film market uses supplied poster artwork for its individual movie rows.
@@ -66,7 +66,7 @@ Recommended visual checks before release:
 3. Portfolio at `768px` and `390px`: existing responsive cards and mobile sheet behavior.
 4. Leaderboard at wide desktop and mobile: shared navigation, controls, rankings, and no duplicate header.
 5. Resolved Culture at desktop and `390px`: retained probability chart, one desktop **Final result** heading, and no repeated heading beneath the mobile **Results** tab.
-6. Short and long slips plus event chat at `390px`: content-hugging short states, contained long combinations, a short-chat composer `20px` after the final message, and long feeds scrolling independently above the safe-area-aware composer.
+6. Short and long slips plus event chat at `390px`: content-hugging short slip states, contained long combinations, a bottom-pinned event-chat composer, independently scrolling message feeds, and no event-page feedback/site footer.
 
 ## Recommended commit
 
@@ -76,7 +76,7 @@ Recommended visual checks before release:
 
 - Add supplied Culture discovery thumbnails and optional artwork beside selection rows.
 - Clarify the independent multi-film selection instruction.
-- Keep short mobile Mention/Culture chats content-hugging while preserving long-feed scrolling.
+- Keep the Sports, Mention, and Culture mobile Chat contract unified: bottom-pinned composer, independently scrolling feed, and no event-page footer.
 - Reconcile the Phase 3/4 handoff, verification, and regression documentation.
 
 ## Commit map
