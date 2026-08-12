@@ -36,7 +36,6 @@ import {
 } from "./entries/registry";
 import type { EntryComparisonGroup, EntryDomain, EntryScenarioDefinition, SurfaceExpectation } from "./entries/model";
 import {
-  SLIP_COMPLETENESS,
   SLIP_COVERAGE_ROWS,
   isSlipImplementationFixture,
   SLIP_SCENARIO_BY_ID,
@@ -14792,7 +14791,6 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     <main className="phaseSpecimen slipScenarioPage">
       <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus">Ready for review</span><h1>Slip scenarios</h1><p>One audit surface for the complete Sports, Mentions, Culture, and Crypto slip contract. Each distinct behavior is rendered once below; the matrix separates universal rules from intentional domain exceptions.</p></header>
       <nav className="slipScenarioNav" aria-label="Slip scenario sections"><a href="#slip-scenarios">Core scenarios</a><a href="#slip-states">Exceptions &amp; recovery</a><a href="#slip-funding">Funding</a><a href="#slip-messaging">Messages &amp; accessibility</a><a href="#slip-coverage">Coverage &amp; parity</a></nav>
-      <div className={`slipContractStatus${SLIP_COMPLETENESS.valid ? "" : " is-drift"}`} role="status"><strong>{SLIP_COMPLETENESS.valid ? "Contract mapped" : "Attention required"}</strong><span>{SLIP_COMPLETENESS.scenarioCount}/40 scenarios · {SLIP_COMPLETENESS.fundingFixtureCount}/16 funding fixtures · {SLIP_COMPLETENESS.intentionalDifferenceCount} intentional differences · {SLIP_COMPLETENESS.errors.length} unexplained issues</span></div>
       <SlipScenarioFinder query={finderQuery} onQuery={setFinderQuery} onSelect={selectReviewScenario} />
       <section className="slipFocusedReview" id="slip-focused-review" tabIndex={-1} aria-labelledby="slip-focused-review-title">
         <header><div><span>{reviewScenario.matrixCategory} · {reviewScenario.journeyGroup}</span><h2 id="slip-focused-review-title">{selectedVariant?.label ?? reviewScenario.label}</h2><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><a href="#slip-coverage" title={`${reviewScenario.documentation.file}#${reviewScenario.documentation.anchor}`}>View in matrix</a></header>

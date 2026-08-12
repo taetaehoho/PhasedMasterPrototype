@@ -5771,23 +5771,6 @@ h1, h2, h3, p { margin: 0; }
 
 /* Documentation-driven Slip directory and focused audit workspace. The copy,
    coverage, and adapter targets come from docs/handoff/slip-scenarios. */
-.slipContractStatus {
-  min-width: 0;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-16);
-  background: var(--color-surface-raised);
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-.slipContractStatus strong { color: var(--color-positive-content, var(--color-text-primary)); font-size: 14px; }
-.slipContractStatus.is-drift { border-color: var(--color-warning-content); background: var(--color-warning-bg); }
-.slipContractStatus.is-drift strong { color: var(--color-warning-content); }
 .slipStateFinder { min-width: 0; display: grid; gap: 16px; }
 .slipStateFinder__intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 480px); gap: 24px; align-items: end; }
 .slipStateFinder__intro > div { display: grid; gap: 5px; }
@@ -5858,7 +5841,6 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 720px) {
-  .slipContractStatus { align-items: flex-start; flex-direction: column; gap: 2px; }
   .slipStateFinder__intro,
   .slipStateFinder__results { grid-template-columns: 1fr; }
   .slipFocusedReview { padding: 14px; }
