@@ -1647,9 +1647,6 @@ h1, h2, h3, p { margin: 0; }
 .slip { display: flex; flex-direction: column; min-height: 0; max-height: min(746px, calc(100vh - 128px)); padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .slip__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .slip__head h2 { font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
-@media (min-width: 901px) {
-  .tradeTicket .slip__head--single-market { display: none; }
-}
 .clearButton { padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
 .clearButton:hover { color: var(--color-text-secondary); }
 

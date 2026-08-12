@@ -138,9 +138,9 @@ test("desktop slips hug short content without losing long-combo limits", async (
   assert.match(css, /\.slip \{[^}]*min-height: 0;[^}]*max-height: min\(746px, calc\(100vh - 128px\)\);/);
   assert.match(css, /\.slipLegs \{[^}]*max-height: 458px;[^}]*overflow-y: auto;/);
   assert.doesNotMatch(css, /\.tradeTicket \{[^}]*min-height: 500px;/);
-  assert.match(marketSlip, /const desktopPickCountRedundant = market\.contracts\.length === 1 && legs\.length === 1;/, "only a populated one-contract market should suppress the desktop count");
-  assert.match(marketSlip, /desktopPickCountRedundant \? "slip__head slip__head--single-market" : "slip__head"/);
-  assert.match(css, /@media \(min-width: 901px\) \{\s*\.tradeTicket \.slip__head--single-market \{ display: none; \}\s*\}/, "the one-pick header should remain available in mobile slips");
+  assert.match(marketSlip, /<header className="slip__head"><h2>\{legs\.length\} \{legs\.length === 1 \? "pick" : "picks"\}<\/h2>/, "the shared slip should expose its live zero, singular, or plural pick count");
+  assert.doesNotMatch(marketSlip, /desktopPickCountRedundant|slip__head--single-market/, "single-outcome desktop slips must not hide the one-pick count");
+  assert.doesNotMatch(css, /\.tradeTicket \.slip__head--single-market/, "the singular pick count should remain visible at every viewport");
 });
 
 test("mobile prop-surface control uses destination-specific canonical icons", async () => {
