@@ -22,8 +22,15 @@ import {
   PORTFOLIO_SPORTS_SCENARIOS as REGISTERED_PORTFOLIO_SPORTS,
   PORTFOLIO_STREAK_SCENARIOS as REGISTERED_PORTFOLIO_STREAKS,
 } from "./portfolio/registry";
-import type { PortfolioDomain, PortfolioReviewScenario } from "./portfolio/model";
+import type { PortfolioArchetype, PortfolioDomain, PortfolioReviewScenario } from "./portfolio/model";
 import { buildLocalCryptoAuditPresentation } from "./portfolio/local-audit";
+import {
+  PORTFOLIO_MASTER_ARCHETYPES,
+  PORTFOLIO_MASTER_LIFECYCLES,
+  PortfolioMasterPair,
+  buildMasterPortfolioItem,
+  type PortfolioMasterLifecycle,
+} from "./portfolio/master";
 import {
   ENTRY_COMPARISON_GROUPS,
   ENTRY_EVIDENCE_OPTIONS,
@@ -13930,8 +13937,9 @@ function PortfolioLifecycleAuditSpecimen({ option, detail, mobile }: { option: P
   </div>;
 }
 
-type PortfolioDomainKey = PortfolioDomain;
+type PortfolioDomainKey = "master" | PortfolioDomain;
 const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
+  { key: "master", label: "Master", note: "The category-agnostic Portfolio shell owns structure and responsive behavior; category adapters supply approved content blocks without controlling layout." },
   { key: "sports", label: "Sports", note: "Singles, combos, league variants, and operational exceptions use one Portfolio card-and-detail contract." },
   { key: "mentions", label: "Mentions", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
   { key: "crypto", label: "Crypto", note: "Single- and multi-window entries preserve every timed direction through active, settling, won, lost, and voided states." },
@@ -13940,9 +13948,23 @@ const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
   { key: "streaks", label: "Streaks", note: "Active and resolved Streaks preserve progress, pick history, terminal reasons, rewards, and the next valid action." },
 ];
 
+function PortfolioMasterControls({ archetype, lifecycle, onArchetypeChange, onLifecycleChange }: { archetype: { key: PortfolioArchetype; label: string }; lifecycle: { key: PortfolioMasterLifecycle; label: string }; onArchetypeChange: (next: { key: PortfolioArchetype; label: string }) => void; onLifecycleChange: (next: { key: PortfolioMasterLifecycle; label: string }) => void }) {
+  return <div className="portfolioAuditPicker portfolioMasterControls" role="group" aria-label="Master Portfolio shell controls">
+    <div className="portfolioMasterControls__intro"><span>Universal Portfolio shell</span><p>One shared structure for cards and entry details. The examples below are category-neutral references, not a 69th scenario or a replacement for the shipping category views.</p></div>
+    <fieldset className="portfolioAuditPicker__group"><legend>Entry archetype</legend><div className="portfolioAuditPicker__buttons">{PORTFOLIO_MASTER_ARCHETYPES.map((item) => <button key={item.key} type="button" aria-pressed={item.key === archetype.key} onClick={() => onArchetypeChange(item)}>{item.label}</button>)}</div></fieldset>
+    <fieldset className="portfolioAuditPicker__group"><legend>Lifecycle</legend><div className="portfolioAuditPicker__buttons">{PORTFOLIO_MASTER_LIFECYCLES.map((item) => <button key={item.key} type="button" aria-pressed={item.key === lifecycle.key} onClick={() => onLifecycleChange(item)}>{item.label}</button>)}</div></fieldset>
+    <div className="portfolioMasterOwnership" aria-label="Portfolio ownership boundary">
+      <div><span>Shared shell owns</span><p>Identity and status placement, metric rhythm, actions, sidepanel and bottom-sheet behavior.</p></div>
+      <div><span>Category adapters own</span><p>Customer language, imagery, values, evidence, roster, charts, history, and terminal reasons.</p></div>
+    </div>
+  </div>;
+}
+
 function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [domain, setDomain] = useSpecimenUrlState("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS);
   const [viewport, setViewport] = useSpecimenUrlState("portfolioViewport", PORTFOLIO_VIEWPORT_OPTIONS);
+  const [masterArchetype, setMasterArchetype] = useSpecimenUrlState("portfolioMasterArchetype", PORTFOLIO_MASTER_ARCHETYPES);
+  const [masterLifecycle, setMasterLifecycle] = useSpecimenUrlState("portfolioMasterLifecycle", PORTFOLIO_MASTER_LIFECYCLES);
   const [sports, setSports] = useSpecimenUrlState("portfolioSports", REGISTERED_PORTFOLIO_AUDIT_SPORTS);
   const [sportsPickCount, setSportsPickCount] = usePortfolioPickCountUrlState("portfolioSportsPicks", PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS, "2", "comboSize");
   const [mentions, setMentions] = useSpecimenUrlState("portfolioMentions", REGISTERED_PORTFOLIO_AUDIT_MENTIONS);
@@ -13951,14 +13973,16 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   const [culture, setCulture] = useSpecimenUrlState("portfolioCulture", REGISTERED_PORTFOLIO_AUDIT_CULTURE);
   const [contests, setContests] = useSpecimenUrlState("portfolioContests", REGISTERED_PORTFOLIO_AUDIT_CONTESTS);
   const [streaks, setStreaks] = useSpecimenUrlState("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS);
-  const activeDomain = {
+  const registeredDomains = {
     sports: { label: "Sports scenario", groupLegend: "Selection type", choiceLegend: "Lifecycle or example", options: REGISTERED_PORTFOLIO_AUDIT_SPORTS, value: sports, onChange: setSports },
     mentions: { label: "Mentions scenario", groupLegend: "Entry type", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_MENTIONS, value: mentions, onChange: setMentions },
     crypto: { label: "Crypto scenario", groupLegend: "Window structure", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CRYPTO, value: crypto, onChange: setCrypto },
     culture: { label: "Culture scenario", groupLegend: "Market type", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CULTURE, value: culture, onChange: setCulture },
     contests: { label: "Contest scenario", groupLegend: "Entry count", choiceLegend: "Lifecycle", options: REGISTERED_PORTFOLIO_AUDIT_CONTESTS, value: contests, onChange: setContests },
     streaks: { label: "Streaks scenario", groupLegend: "State family", choiceLegend: "Lifecycle or result", options: REGISTERED_PORTFOLIO_AUDIT_STREAKS, value: streaks, onChange: setStreaks },
-  }[domain.key];
+  };
+  const activeDomain = domain.key === "master" ? null : registeredDomains[domain.key];
+  const masterItem = useMemo(() => buildMasterPortfolioItem(masterArchetype.key, masterLifecycle.key), [masterArchetype.key, masterLifecycle.key]);
   const activeLegCount = domain.key === "mentions"
     ? Number(mentionsPickCount.key)
     : domain.key === "sports" && sports.groupKey === "combo"
@@ -13981,21 +14005,34 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     });
   };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · all launched verticals</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Portfolio audit complete</span><h1>Portfolio scenarios</h1><p>A single contract for summary cards and entry details across Sports, Mentions, Crypto, Culture, Contests, and Streaks. Every registered lifecycle is available at desktop, responsive, and mobile widths.</p></header>
-    <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Portfolio scenarios</a><a href="#portfolio-coverage">Coverage</a></nav>
-    <div className="portfolioAuditViewport"><span>Review viewport</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
+    <header className="phaseSpecimenHeader"><span>Shared system · master contract</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">68 scenarios conserved</span><h1>Portfolio components</h1><p>Start with the category-agnostic Master shell, then use each category view to inspect its shipping language, evidence, lifecycle, and intentional exceptions.</p></header>
+    <div className="portfolioScenarioToolbar">
+      <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Components</a><a href="#portfolio-coverage">Coverage</a></nav>
+      <div className="portfolioAuditViewport"><span>Preview size</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
+    </div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
-      <ScenarioDomainTabs ariaLabel="Portfolio scenario domains" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
+      <ScenarioDomainTabs ariaLabel="Portfolio scenario views" options={PORTFOLIO_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="portfolio-domain" panelId="portfolio-scenarios-panel" />
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
-        {domain.key === "sports"
-          ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
-          : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} />}
-        <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} />
+        <div className={`portfolioScenarioWorkspace${domain.key === "master" ? " portfolioScenarioWorkspace--master" : ""}`}>
+          <aside className="portfolioScenarioControls" aria-label={domain.key === "master" ? "Master Portfolio controls" : `${activeDomain?.label ?? "Portfolio"} controls`}>
+            {domain.key === "master"
+              ? <PortfolioMasterControls archetype={masterArchetype} lifecycle={masterLifecycle} onArchetypeChange={setMasterArchetype} onLifecycleChange={setMasterLifecycle} />
+              : domain.key === "sports"
+                ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} />
+                : activeDomain ? <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} pickCount={domain.key === "mentions" ? mentionsPickCount : undefined} pickCountOptions={domain.key === "mentions" ? PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS : undefined} onPickCountChange={domain.key === "mentions" ? setMentionsPickCount : undefined} /> : null}
+          </aside>
+          <div className="portfolioScenarioPreview">
+            <header><span>{domain.key === "master" ? "Master contract preview" : "Shipping category evidence"}</span><strong>{domain.key === "master" && viewport.key !== "mobile" ? `${viewport.label} + Mobile` : viewport.label}</strong></header>
+            {domain.key === "master"
+              ? <PortfolioMasterPair item={masterItem} viewport={viewport.key} />
+              : activeDomain ? <PortfolioAuditPair option={activeDomain.value} viewport={viewport.key} phase={phase} legCount={activeLegCount} /> : null}
+          </div>
+        </div>
       </div>
+      <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} category scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
     </section>
-    <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
-    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every registered entry shape, lifecycle, operational exception, and responsive destination is represented.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_COVERAGE.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>Card → sidepanel</td><td>Reflowed card → sidepanel</td><td>Card → bottom sheet</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
-    <footer className="slipScenarioFooter">Reviewing from phase {phase}. The Portfolio audit is complete; Phase 0 remains WIP while its other shared foundations continue. Domain composition and settlement rules remain owned by their source phases.</footer>
+    <section className="slipScenarioSection" id="portfolio-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>The Master defines the shell; every registered category shape, lifecycle, operational exception, and responsive destination remains represented below.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_COVERAGE.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>Card → sidepanel</td><td>Reflowed card → sidepanel</td><td>Card → bottom sheet</td><td>{row.rule}</td></tr>)}</tbody></table></div></section>
+    <footer className="slipScenarioFooter">Reviewing from phase {phase}. Master is a reference shell, not a shipping migration. Category composition, evidence, terminology, and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
 

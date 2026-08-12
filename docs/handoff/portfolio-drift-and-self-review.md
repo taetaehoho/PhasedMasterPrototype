@@ -1,10 +1,11 @@
 # Portfolio drift and self-review
 
-This is the final implementation audit for the category-agnostic Portfolio registry and six-domain review workspace. Read it with the [Portfolio scenario contract](./portfolio-scenarios.md), [state conservation ledger](./portfolio-state-conservation.md), and [documentation conservation ledger](./portfolio-documentation-conservation.md).
+This is the final implementation audit for the category-agnostic Portfolio contract and its seven-view review workspace: one non-registry Master architecture reference plus six registry-domain evidence views. Read it with the [Portfolio scenario contract](./portfolio-scenarios.md), [state conservation ledger](./portfolio-state-conservation.md), and [documentation conservation ledger](./portfolio-documentation-conservation.md).
 
 ## Outcome
 
 - **68 registered scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks.
+- The Master tab is architecture/reference only. It composes separate neutral card and detail shells from one model, does not enter the registry, Browse all, coverage, provenance, or baseline, and does not resolve PORT-D002.
 - Every conserved state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if a state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together.
 - Streaks contributes all six shipping states: Ready, Voided pick, Pending pick, Completed 25/25, Time expired, and Incorrect pick.
 - No state, URL parameter, fixture, or documentation source was retired.

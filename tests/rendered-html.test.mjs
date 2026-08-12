@@ -3128,12 +3128,15 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
     PORTFOLIO_CULTURE_SCENARIOS,
     PORTFOLIO_MENTION_SCENARIOS,
     PORTFOLIO_STREAK_SCENARIOS,
-  }, page, shippingPortfolio] = await Promise.all([
+  }, page, css, master, shippingPortfolio] = await Promise.all([
     portfolioRegistryModule,
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/portfolio/master.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
   ]);
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
+  const reviewOptions = sliceBetween(page, "const PORTFOLIO_DOMAIN_OPTIONS", "function SharedPortfolioScenarioDocumentation");
   const pair = sliceBetween(page, "function PortfolioAuditPair", "function PortfolioLifecycleAuditSpecimen");
   const buttonGroup = sliceTopLevelFunction(page, "PortfolioAuditButtonGroup");
   const pickCount = sliceTopLevelFunction(page, "PortfolioPickCountControl");
@@ -3145,14 +3148,16 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /function SharedPortfolioScenarioDocumentation/);
   assert.doesNotMatch(page, /const PORTFOLIO_AUDIT_(?:SPORTS|MENTIONS|CRYPTO|CULTURE|CONTESTS)/, "the page must not retain a shadow scenario registry");
   assert.match(page, /registeredPortfolioAuditOptions\(REGISTERED_PORTFOLIO_SPORTS\)/, "the rendered controls must derive from the executable registry");
+  assert.match(reviewOptions, /\{\s*key: "master",\s*label: "Master"[\s\S]*?\},\s*\{\s*key: "sports",\s*label: "Sports"/, "Master must be the first review option without becoming a registry domain");
   assert.match(documentation, /useSpecimenUrlState\("portfolioDomain", PORTFOLIO_DOMAIN_OPTIONS\)/);
-  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario domains"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
-  assert.match(documentation, /const activeDomain = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*\}\[domain\.key\]/);
-  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: <PortfolioAuditPicker/);
+  assert.match(documentation, /<ScenarioDomainTabs ariaLabel="Portfolio scenario views"[^>]*options=\{PORTFOLIO_DOMAIN_OPTIONS\}[^>]*tabIdPrefix="portfolio-domain"[^>]*panelId="portfolio-scenarios-panel"/);
+  assert.match(documentation, /const registeredDomains = \{[\s\S]*sports:[\s\S]*mentions:[\s\S]*crypto:[\s\S]*culture:[\s\S]*contests:[\s\S]*streaks:/);
+  assert.match(documentation, /const activeDomain = domain\.key === "master" \? null : registeredDomains\[domain\.key\]/, "Master must branch outside the six registered domain records");
+  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?: activeDomain \? <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
-  assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} scenarios/);
-  assert.match(documentation, /Portfolio audit complete/);
-  assert.match(documentation, /Phase 0 remains WIP/);
+  assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/, "Master must stay out of the registered Browse all count");
+  assert.match(documentation, /68 scenarios conserved/);
+  assert.match(documentation, /Master is a reference shell, not a shipping migration/);
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.match(documentation, /REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
@@ -3167,7 +3172,22 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(pickCount, /aria-pressed=\{item\.key === value\.key\}/);
   assert.match(pickCount, /<output className="srOnly" aria-live="polite">/);
   assert.doesNotMatch(`${sportsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
+  assert.equal((documentation.match(/<PortfolioMasterPair\b/g) ?? []).length, 1, "Master should have one reference renderer");
+  assert.equal((documentation.match(/<PortfolioAuditPair\b/g) ?? []).length, 1, "category tabs should keep one evidence renderer");
+  assert.match(documentation, /domain\.key === "master"[\s\S]{0,240}<PortfolioMasterPair[^>]*viewport=\{viewport\.key\}/, "only the Master tab should render the category-neutral pair");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
+  assert.match(master, /export function buildMasterPortfolioItem/);
+  assert.match(master, /export function PortfolioItemShell/);
+  assert.match(master, /export function PortfolioMasterPair/);
+  assert.match(master, /<PortfolioItemShell[\s\S]*surface="card"[\s\S]*<PortfolioItemShell[\s\S]*surface="detail"/, "Master must compose separate card and detail shells instead of one mega-component");
+  assert.match(documentation, /className="portfolioScenarioToolbar"/);
+  assert.match(documentation, /className={`portfolioScenarioWorkspace/);
+  assert.match(documentation, /className="portfolioScenarioControls"/);
+  assert.match(documentation, /className="portfolioScenarioPreview"/);
+  assert.match(css, /\.portfolioScenarioToolbar\s*\{/);
+  assert.match(css, /\.portfolioScenarioWorkspace\s*\{[\s\S]{0,240}grid-template-columns:/);
+  assert.match(css, /\.portfolioScenarioControls\s*\{/);
+  assert.match(css, /\.portfolioScenarioPreview\s*\{/);
   assert.doesNotMatch(`${documentation}${pair}`, /portfolio-behavior|slipAuditSummary|Scan and compare/);
   assert.doesNotMatch(documentation, /Switch domains inside one shared review workspace/);
   assert.doesNotMatch(documentation, /scenarioDomainIntro/, "Portfolio should begin with domain tabs and controls without a repeated domain intro");
@@ -3256,6 +3276,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
 
   assert.equal(PORTFOLIO_SCENARIOS.length, 68);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
+  assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
     [...new Set(PORTFOLIO_SCENARIOS_BY_DOMAIN.sports.map(({ groupLabel }) => groupLabel))],
     ["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props", "Combo", "Operations"],
@@ -3300,7 +3321,7 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(portfolio, /'first-half-total-pre':\{ kind:'active'/);
   assert.match(portfolio, /First-half total points · Over 24\.5/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,180}min-height: 44px;/);
-  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(144px, 220px\)\); justify-content: start; \}/);
+  assert.match(css, /\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); justify-content: start; \}/);
   assert.match(css, /\.portfolioAuditPicker__buttons button \{[\s\S]{0,420}cursor: pointer;/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.portfolioAuditPicker__group:last-of-type \.portfolioAuditPicker__buttons \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
 });

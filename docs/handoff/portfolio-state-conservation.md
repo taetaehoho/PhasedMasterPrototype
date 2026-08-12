@@ -38,14 +38,14 @@ The automated gate validates the approval record and its exact before/after mapp
 
 ## Existing URL state
 
-The migration preserves the existing `portfolioDomain`, `portfolioViewport`, `portfolioSports`, `portfolioSportsPicks`, `portfolioMentions`, `portfolioMentionsPicks`, `portfolioCrypto`, `portfolioCulture`, and `portfolioContests` parameters. It adds `portfolioStreaks` without deleting or repurposing an existing parameter. The legacy Sports `comboSize` alias remains accepted when the canonical pick-count parameter is absent.
+The migration preserves the existing `portfolioDomain`, `portfolioViewport`, `portfolioSports`, `portfolioSportsPicks`, `portfolioMentions`, `portfolioMentionsPicks`, `portfolioCrypto`, `portfolioCulture`, and `portfolioContests` parameters. It adds `portfolioStreaks` without deleting or repurposing an existing parameter. `portfolioDomain=master` is a documentation destination only: it selects the category-agnostic architecture reference while preserving all six family selectors, but it does not add a domain, state, scenario, fixture, provenance value, or baseline record. The legacy Sports `comboSize` alias remains accepted when the canonical pick-count parameter is absent.
 
 ## Conflicts requiring a product decision
 
 | Decision | Conflict | Current disposition | Approval required before |
 | --- | --- | --- | --- |
 | PORT-D001 | The proposed compact combobox toolbar conflicts with the current visible pressed-button/no-dropdown contract. | Open; preserve the current buttons and Browse all disclosure. | Changing the control model or its acceptance tests |
-| PORT-D002 | A visually normalized shipping master could remove meaningful category-specific metric, evidence, action, or terminology differences. | Open; enforce shared structural expectations without changing existing presentation. | Applying a normalization to any category |
+| PORT-D002 | A visually normalized shipping master could remove meaningful category-specific metric, evidence, action, or terminology differences. | Open; the Master documentation reference demonstrates shared structure without changing existing category presentation. | Applying a normalization to any category |
 
 New conflicts discovered during implementation must be added here before either documentation or in-context behavior changes.
 
