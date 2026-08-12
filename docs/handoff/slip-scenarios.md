@@ -267,6 +267,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - The focused expectation card names the selected domain and exposes coverage status, parity, and rationale separately. A shared boolean `Yes` becomes **Matches documented target** rather than appearing alone; exact non-generic values remain visible, and conditional, policy-dependent, intentional, and not-applicable states retain their explicit explanation.
 - A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.
 - `slipScenario`, `slipVariant`, `slipDomain`, and `slipCount` reproduce the focused review and restore through browser history; desktop and mobile always render together.
+- Each focused surface places the unchanged shipping component on a clearly contrasting, padded documentation matte, so the component boundary remains obvious without restyling the in-context slip.
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.

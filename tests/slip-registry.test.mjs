@@ -97,11 +97,12 @@ test("retirement is fail-closed and reserved for the product owner", async () =>
 });
 
 test("the master contract requires documentation-driven page updates and visible implementation drift", async () => {
-  const [contract, conservation, drift, page] = await Promise.all([
+  const [contract, conservation, drift, page, styles] = await Promise.all([
     read("docs/handoff/slip-scenarios.md"),
     read("docs/handoff/slip-state-conservation.md"),
     read("docs/handoff/slip-drift-and-self-review.md"),
     read("app/page.tsx"),
+    read("app/globals.css"),
   ]);
   assert.match(contract, /content source for the in-context audit page/);
   assert.match(contract, /marks the implementation out of compliance/);
@@ -120,4 +121,6 @@ test("the master contract requires documentation-driven page updates and visible
   assert.match(page, /Intentional category difference/);
   assert.match(page, /uses the behavior described above/);
   assert.doesNotMatch(page, /<span>Category behavior<\/span><strong>/);
+  assert.match(styles, /\.slipFocusedSurface > \.slipScenarioExampleCard \{[^}]*background: var\(--color-surface-subtle\)/s);
+  assert.match(styles, /\.slipFocusedSurface \.slipScenarioExampleCard__renderer \{[^}]*padding: 24px/s);
 });

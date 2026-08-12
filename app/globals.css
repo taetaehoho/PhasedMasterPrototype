@@ -5825,9 +5825,9 @@ h1, h2, h3, p { margin: 0; }
 .slipFocusedSurface > header span { color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
 .slipFocusedSurface > header strong { color: var(--color-positive-content, var(--color-text-secondary)); font-size: 10px; font-weight: 650; }
 .slipFocusedSurface > header strong.is-drift { color: var(--color-warning-content); }
-.slipFocusedSurface > .slipScenarioExampleCard { border: 0; border-radius: 0; }
+.slipFocusedSurface > .slipScenarioExampleCard { border: 0; border-radius: 0; background: var(--color-surface-subtle); }
 .slipFocusedSurface > .slipScenarioExampleCard > header { display: none; }
-.slipFocusedSurface .slipScenarioExampleCard__renderer { min-height: 400px; }
+.slipFocusedSurface .slipScenarioExampleCard__renderer { min-height: 400px; padding: 24px; }
 .slipParityStatus { display: inline-flex; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 10px; font-weight: 700; }
 .slipParityStatus.is-intentional { background: var(--color-warning-bg); color: var(--color-warning-content); }
 
