@@ -33,10 +33,8 @@ The focused review directory adds a complete shareable configuration without cha
 | `slipVariant` | Optional documented variant or retained legacy fixture |
 | `slipDomain` | Sports, Mentions, Culture, or Crypto |
 | `slipCount` | Selection count, or timed-window count for Crypto |
-| `slipSurface` | `desktop` or `mobile` |
-| `slipCompare` | `1` for side-by-side desktop/mobile review; `0` for one surface |
 
-Selecting a scenario creates a browser-history entry. Adjusting its domain, count, variant, or surface updates the current review entry. Back and Forward restore the documented scenario configuration. Unsupported domain/scenario combinations normalize to the first applicable domain, and count zero is reserved for the Empty scenario.
+Selecting a scenario creates a browser-history entry. Adjusting its domain, count, or variant updates the current review entry. Back and Forward restore the documented scenario configuration. Unsupported domain/scenario combinations normalize to the first applicable domain, and count zero is reserved for the Empty scenario. Every focused review renders the desktop shipping surface and mobile launcher plus sheet together; no surface or comparison control is required. Legacy `slipSurface` and `slipCompare` parameters are ignored and removed the next time the review URL is updated.
 
 The domain selector uses the same accessible documentation-tab primitive as the My entries and Portfolio audits:
 
@@ -263,11 +261,11 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - All sixteen wallet funding fixtures, five recovery conditions, four eligibility conditions, and documented settlement variants retain a canonical scenario or named variant destination.
 - Every scenario explicitly classifies Sports, Mentions, Culture, and Crypto; missing coverage is an error rather than an implicit N/A.
 - Every policy, conditional, not-applicable, or domain-specific result includes a visible rationale. New exceptions require product-owner approval.
-- The public audit page shows a concise scenario, funding-fixture, intentional-difference, and unexplained-issue status.
+- Aggregate coverage totals remain in the structured contract and automated checks instead of occupying a public status strip. Each focused desktop/mobile pair still reports its implementation-fixture result.
 - Finder results, labels, expected behavior, applicability, variants, and Coverage content come from `slip-scenarios/scenarios.json`, not duplicated page constants.
 - Editing structured scenario documentation updates the affected in-context audit components. A changed fixture reference reconfigures the real shipping renderer through its domain adapter.
 - A documented target that disagrees with its renderer is shown as implementation drift; the contract is never silently changed to match the component.
-- `slipScenario`, `slipVariant`, `slipDomain`, `slipCount`, `slipSurface`, and `slipCompare` reproduce the focused review and restore through browser history.
+- `slipScenario`, `slipVariant`, `slipDomain`, and `slipCount` reproduce the focused review and restore through browser history; desktop and mobile always render together.
 - The rendered documentation uses one URL-backed `#slip-scenarios` workspace with `slipDomain=sports|mentions|culture|crypto`; it does not duplicate the four domain specimens as separate numbered sections.
 - The shared domain tabs implement roving focus, Arrow Left/Right, Home, and End, and expose one correctly labelled tabpanel.
 - Only the selected specimen is visible, while all four remain mounted so their in-session controls survive domain-tab changes.

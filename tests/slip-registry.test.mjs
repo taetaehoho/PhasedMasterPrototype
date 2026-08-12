@@ -111,5 +111,8 @@ test("the master contract requires documentation-driven page updates and visible
   assert.match(page, /SLIP_COVERAGE_ROWS/);
   assert.match(page, /function SlipScenarioFinder/);
   assert.match(page, /function SlipImplementationCheck/);
-  for (const parameter of ["slipScenario", "slipVariant", "slipDomain", "slipCount", "slipSurface", "slipCompare"]) assert.match(page, new RegExp(`"${parameter}"`));
+  for (const parameter of ["slipScenario", "slipVariant", "slipDomain", "slipCount"]) assert.match(page, new RegExp(`"${parameter}"`));
+  for (const retiredParameter of ["slipSurface", "slipCompare"]) assert.match(page, new RegExp(`delete\\("${retiredParameter}"\\)`));
+  assert.doesNotMatch(page, /Compare surfaces|Focused slip surface|slipCompareToggle/);
+  assert.match(page, /\["desktop", "mobile"\] as SlipSurface\[\]/);
 });

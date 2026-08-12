@@ -5799,7 +5799,7 @@ h1, h2, h3, p { margin: 0; }
 .slipFocusedReview > header h2 { font-size: 28px; line-height: 34px; }
 .slipFocusedReview > header p { max-width: 760px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .slipFocusedReview > header a { flex: none; color: var(--color-text-primary); font-size: 12px; font-weight: 650; }
-.slipFocusedReview__controls { padding: 14px; display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(140px, 1fr) minmax(220px, auto) auto auto auto; gap: 14px; align-items: end; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.slipFocusedReview__controls { padding: 14px; display: grid; grid-template-columns: minmax(180px, 1.3fr) minmax(140px, 1fr) minmax(220px, auto) auto; gap: 14px; align-items: end; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
 .slipFocusedReview__controls > label,
 .slipFocusedReview__controls > div { min-width: 0; display: grid; gap: 7px; }
 .slipFocusedReview__controls > label > span,
@@ -5810,8 +5810,6 @@ h1, h2, h3, p { margin: 0; }
 .slipCountStepper button { height: 100%; border: 0; background: transparent; color: var(--color-text-primary); font: inherit; font-size: 18px; cursor: pointer; }
 .slipCountStepper output { color: var(--color-text-primary); font-size: 14px; font-weight: 700; text-align: center; }
 .slipCountStepper small { color: var(--color-text-tertiary); font-size: 10px; }
-.slipCompareToggle { min-height: 40px; padding: 0 14px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: var(--color-surface-base); color: var(--color-text-primary); font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; }
-.slipCompareToggle[aria-pressed="true"] { border-color: var(--color-surface-strong); background: var(--color-surface-strong); }
 .slipFocusedReview__breadcrumb { color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; text-transform: capitalize; }
 .slipFocusedReview__expectation { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr) minmax(220px, 1fr); gap: 12px; }
 .slipFocusedReview__expectation > div,
@@ -5820,8 +5818,7 @@ h1, h2, h3, p { margin: 0; }
 .slipFocusedReview__expectation strong { color: var(--color-text-primary); font-size: 14px; }
 .slipFocusedReview__expectation p { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .slipFocusedReview__expectation summary { cursor: pointer; color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
-.slipFocusedReview__surfaces { min-width: 0; display: grid; gap: 16px; }
-.slipFocusedReview__surfaces.is-comparing { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.slipFocusedReview__surfaces { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .slipFocusedSurface { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
 .slipFocusedSurface > header { min-height: 46px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--color-border-default); }
 .slipFocusedSurface > header span { color: var(--color-text-primary); font-size: 12px; font-weight: 700; }
@@ -5837,7 +5834,7 @@ h1, h2, h3, p { margin: 0; }
   .slipFocusedReview__controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slipFocusedReview__expectation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slipFocusedReview__expectation > details { grid-column: 1 / -1; }
-  .slipFocusedReview__surfaces.is-comparing { grid-template-columns: 1fr; }
+  .slipFocusedReview__surfaces { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {

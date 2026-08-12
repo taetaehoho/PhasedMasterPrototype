@@ -14638,11 +14638,6 @@ const SLIP_SUPPORT_OPTIONS: ScenarioDomainOption<SlipSupportKey>[] = [
   { key: "eligibility", label: "Eligibility", note: "Balance, amount, and bonus checks provide one direct repair path." },
 ];
 
-const SLIP_SURFACE_OPTIONS: ScenarioDomainOption<SlipSurface>[] = [
-  { key: "desktop", label: "Desktop", note: "The domain's supported embedded, drawer, or rail presentation." },
-  { key: "mobile", label: "Mobile", note: "The domain's launcher and expanded bottom-sheet presentation." },
-];
-
 const SLIP_JOURNEY_GROUPS = [...new Set(SLIP_SCENARIOS.map((scenario) => scenario.journeyGroup))];
 
 function defaultSlipSelectionCount(scenario: SlipScenarioDefinition, domain: SlipDomain) {
@@ -14660,7 +14655,7 @@ function normalizeSlipSelectionCount(scenario: SlipScenarioDefinition, domain: S
   return Math.min(maximum, Math.max(minimum, Number.isFinite(requested) ? Math.round(requested) : minimum));
 }
 
-function writeSlipReviewUrl(values: { scenarioId: string; variantId?: string; domain: SlipDomain; count: number; surface: SlipSurface; compare: boolean }, push = false) {
+function writeSlipReviewUrl(values: { scenarioId: string; variantId?: string; domain: SlipDomain; count: number }, push = false) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
   url.searchParams.set("slipScenario", values.scenarioId);
@@ -14668,8 +14663,8 @@ function writeSlipReviewUrl(values: { scenarioId: string; variantId?: string; do
   else url.searchParams.delete("slipVariant");
   url.searchParams.set("slipDomain", values.domain);
   url.searchParams.set("slipCount", String(values.count));
-  url.searchParams.set("slipSurface", values.surface);
-  url.searchParams.set("slipCompare", values.compare ? "1" : "0");
+  url.searchParams.delete("slipSurface");
+  url.searchParams.delete("slipCompare");
   window.history[push ? "pushState" : "replaceState"]({}, "", url.toString());
 }
 
@@ -14710,8 +14705,6 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
   })();
   const [reviewScenario, setReviewScenario] = useState(initialScenario);
   const [reviewVariantId, setReviewVariantId] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("slipVariant") ?? "");
-  const [reviewSurface, setReviewSurface] = useState<SlipSurface>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("slipSurface") === "mobile" ? "mobile" : "desktop");
-  const [compareSurfaces, setCompareSurfaces] = useState(() => typeof window === "undefined" || new URLSearchParams(window.location.search).get("slipCompare") !== "0");
   const [reviewCount, setReviewCount] = useState(() => {
     if (typeof window === "undefined") return defaultSlipSelectionCount(initialScenario, "sports");
     const requested = Number(new URLSearchParams(window.location.search).get("slipCount"));
@@ -14736,28 +14729,19 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
     setReviewVariantId(result.variant?.id ?? "");
     setReviewCount(nextCount);
     setDomain(nextDomain);
-    writeSlipReviewUrl({ scenarioId: nextScenario.id, variantId: result.variant?.id, domain: nextDomainKey, count: nextCount, surface: reviewSurface, compare: compareSurfaces }, push);
+    writeSlipReviewUrl({ scenarioId: nextScenario.id, variantId: result.variant?.id, domain: nextDomainKey, count: nextCount }, push);
     window.requestAnimationFrame(() => document.getElementById("slip-focused-review")?.focus({ preventScroll: false }));
   };
   const selectReviewDomain = (next: ScenarioDomainOption<SlipDomain>) => {
     const nextCount = normalizeSlipSelectionCount(reviewScenario, next.key, reviewCount);
     setDomain(next);
     setReviewCount(nextCount);
-    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: next.key, count: nextCount, surface: reviewSurface, compare: compareSurfaces });
-  };
-  const selectReviewSurface = (next: SlipSurface) => {
-    setReviewSurface(next);
-    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: reviewCount, surface: next, compare: compareSurfaces });
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: next.key, count: nextCount });
   };
   const selectReviewCount = (requested: number) => {
     const next = normalizeSlipSelectionCount(reviewScenario, domain.key, requested);
     setReviewCount(next);
-    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: next, surface: reviewSurface, compare: compareSurfaces });
-  };
-  const toggleCompareSurfaces = () => {
-    const next = !compareSurfaces;
-    setCompareSurfaces(next);
-    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: reviewCount, surface: reviewSurface, compare: next });
+    writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: selectedVariant?.id, domain: domain.key, count: next });
   };
   useEffect(() => {
     const syncReviewFromHistory = () => {
@@ -14767,8 +14751,6 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
       const requestedCount = Number(params.get("slipCount"));
       setReviewScenario(nextScenario);
       setReviewVariantId(params.get("slipVariant") ?? "");
-      setReviewSurface(params.get("slipSurface") === "mobile" ? "mobile" : "desktop");
-      setCompareSurfaces(params.get("slipCompare") !== "0");
       setReviewCount(normalizeSlipSelectionCount(nextScenario, nextDomain, requestedCount || defaultSlipSelectionCount(nextScenario, nextDomain)));
     };
     window.addEventListener("popstate", syncReviewFromHistory);
@@ -14796,16 +14778,14 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
         <header><div><span>{reviewScenario.matrixCategory} · {reviewScenario.journeyGroup}</span><h2 id="slip-focused-review-title">{selectedVariant?.label ?? reviewScenario.label}</h2><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><a href="#slip-coverage" title={`${reviewScenario.documentation.file}#${reviewScenario.documentation.anchor}`}>View in matrix</a></header>
         <div className="slipFocusedReview__controls">
           <label><span>Scenario</span><select value={reviewScenario.id} onChange={(event) => { const next = SLIP_SCENARIO_BY_ID.get(event.target.value); if (next) selectReviewScenario({ scenario: next }); }}>{SLIP_JOURNEY_GROUPS.map((group) => <optgroup label={group} key={group}>{SLIP_SCENARIOS.filter((scenario) => scenario.journeyGroup === group).map((scenario) => <option value={scenario.id} key={scenario.id}>{scenario.label}</option>)}</optgroup>)}</select></label>
-          {reviewScenario.variants.length ? <label><span>Variant</span><select value={selectedVariant?.id ?? ""} onChange={(event) => { const variant = reviewScenario.variants.find((item) => item.id === event.target.value); setReviewVariantId(variant?.id ?? ""); writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: variant?.id, domain: domain.key, count: reviewCount, surface: reviewSurface, compare: compareSurfaces }); }}><option value="">Base scenario</option>{reviewScenario.variants.map((variant) => <option value={variant.id} key={variant.id}>{variant.label}</option>)}</select></label> : null}
+          {reviewScenario.variants.length ? <label><span>Variant</span><select value={selectedVariant?.id ?? ""} onChange={(event) => { const variant = reviewScenario.variants.find((item) => item.id === event.target.value); setReviewVariantId(variant?.id ?? ""); writeSlipReviewUrl({ scenarioId: reviewScenario.id, variantId: variant?.id, domain: domain.key, count: reviewCount }); }}><option value="">Base scenario</option>{reviewScenario.variants.map((variant) => <option value={variant.id} key={variant.id}>{variant.label}</option>)}</select></label> : null}
           <div><span>Domain</span><ScenarioDomainTabs ariaLabel="Focused slip domain" options={supportedDomainOptions} value={domain} onChange={selectReviewDomain} tabIdPrefix="focused-slip-domain" panelId="focused-slip-renderer" /></div>
           <div className="slipCountStepper"><span>Selection count</span><div><button type="button" onClick={() => selectReviewCount(reviewCount - 1)} aria-label="Decrease selection count">−</button><output>{reviewCount}</output><button type="button" onClick={() => selectReviewCount(reviewCount + 1)} aria-label="Increase selection count">+</button></div><small>{domain.key === "crypto" ? `${reviewCount} ${reviewCount === 1 ? "window" : "windows"}` : `${reviewCount} ${reviewCount === 1 ? "pick" : "picks"}`}</small></div>
-          <div><span>Surface</span><div className="phaseStateTabs" role="group" aria-label="Focused slip surface">{SLIP_SURFACE_OPTIONS.map((option) => <button type="button" key={option.key} aria-pressed={reviewSurface === option.key} onClick={() => selectReviewSurface(option.key)}>{option.label}</button>)}</div></div>
-          <button type="button" className="slipCompareToggle" aria-pressed={compareSurfaces} onClick={toggleCompareSurfaces}>Compare surfaces</button>
         </div>
-        <div className="slipFocusedReview__breadcrumb">{SLIP_SCENARIO_DOMAIN_LABELS[domain.key]} / {reviewScenario.matrixCategory} / {selectedVariant?.label ?? reviewScenario.label} / {compareSurfaces ? "Desktop + mobile" : reviewSurface}</div>
+        <div className="slipFocusedReview__breadcrumb">{SLIP_SCENARIO_DOMAIN_LABELS[domain.key]} / {reviewScenario.matrixCategory} / {selectedVariant?.label ?? reviewScenario.label} / Desktop + mobile</div>
         <aside className="slipFocusedReview__expectation"><div><span>Documented target</span><strong>{reviewScenario.summary}</strong><p>{selectedVariant?.expectedBehavior ?? reviewScenario.expectedBehavior}</p></div><div><span>Category behavior</span><strong>{reviewScenario.domains[domain.key].displayValue}</strong><p>{reviewScenario.domains[domain.key].rationale ?? (reviewScenario.domains[domain.key].parity === "required" ? "Shared behavior is required across every applicable category." : "This category difference is documented below.")}</p></div>{reviewScenario.allowedDifferences.length ? <details><summary>{reviewScenario.allowedDifferences.length} intentional {reviewScenario.allowedDifferences.length === 1 ? "difference" : "differences"}</summary>{reviewScenario.allowedDifferences.map((difference) => <p key={`${difference.dimension}-${difference.reason}`}><strong>{difference.dimension}</strong> · {difference.reason}</p>)}</details> : null}</aside>
-        <div className={compareSurfaces ? "slipFocusedReview__surfaces is-comparing" : "slipFocusedReview__surfaces"} id="focused-slip-renderer">
-          {(compareSurfaces ? ["desktop", "mobile"] as SlipSurface[] : [reviewSurface]).map((surface) => <SlipImplementationCheck scenario={reviewScenario} domain={domain.key} surface={surface} fixture={selectedVariant?.fixture ?? reviewScenario.domains[domain.key].fixture} key={surface}><SlipScenarioDomainExample row={reviewRow} domain={domain.key} game={game} surface={surface} variantFixture={selectedVariant?.fixture} selectionCount={reviewCount} /></SlipImplementationCheck>)}
+        <div className="slipFocusedReview__surfaces" id="focused-slip-renderer">
+          {(["desktop", "mobile"] as SlipSurface[]).map((surface) => <SlipImplementationCheck scenario={reviewScenario} domain={domain.key} surface={surface} fixture={selectedVariant?.fixture ?? reviewScenario.domains[domain.key].fixture} key={surface}><SlipScenarioDomainExample row={reviewRow} domain={domain.key} game={game} surface={surface} variantFixture={selectedVariant?.fixture} selectionCount={reviewCount} /></SlipImplementationCheck>)}
         </div>
       </section>
       <section className="slipScenarioSection" id="slip-scenarios">

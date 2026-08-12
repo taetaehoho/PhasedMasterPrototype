@@ -12,13 +12,13 @@ Shared customer outcomes are the default. A difference is permitted only when it
 
 Examples include Crypto timed-window composition, domain-specific unavailable language, and policy-controlled mixed funding. Presentation or implementation drift without one of these documented reasons is unnecessary drift.
 
-## Concise public status
+## Concise review without a status strip
 
-The page exposes a compact status such as:
+The page does not repeat aggregate registry totals in a public status strip. Coverage remains explicit in the structured contract and automated validation:
 
 > 40/40 scenarios · 16/16 funding fixtures · 13 intentional differences · 0 unexplained issues
 
-Detailed explanations remain in each scenario's expectation panel and the structured contract so the page stays understandable to an outsider.
+Each focused review instead keeps the relevant expectation and category rationale next to the desktop and mobile shipping surfaces, with an implementation-fixture result on each surface. This keeps the page understandable to an outsider without adding release bookkeeping to the product review flow.
 
 ## Atomic update rule
 
