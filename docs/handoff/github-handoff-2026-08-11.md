@@ -60,7 +60,7 @@ Phase 5 received a complete post-fix acceptance pass at 390px, 1280px, and 1800p
 - Rendered HTML and handoff documentation checks: `243` passed.
 - Phase 5 browser acceptance: passed at 390px, 1280px, and 1800px, including logged-out behavior and the no-future-content boundary.
 - Lint: 0 errors. The Phase 3/4 state-sync and number-input accessibility warnings are resolved; the remaining 148 warnings are categorized in the verification ledger as legacy prototype inventory.
-- Prior review baseline: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275). The current private deployment supersedes it at the [live site](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1).
+- Prior review baseline: [version 275](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1&prototypeVersion=275). The August 11 private deployment superseded it at the [live site](https://longshot-sports-markets.kia1400.chatgpt.site/?phase=1); this dated handoff does not describe the later August 12 candidate.
 
 Recommended visual checks before release:
 

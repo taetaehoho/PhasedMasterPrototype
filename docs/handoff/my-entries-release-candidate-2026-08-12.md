@@ -2,9 +2,9 @@
 
 ## Status
 
-**Combined candidate selected, prepared, and held. Nothing in this candidate has been committed, pushed, tagged, or deployed.** The live private site remains on its prior deployment.
+**Combined candidate selected and committed locally. Nothing in this candidate has been pushed, tagged, or deployed.** The live private site remains on its prior deployment.
 
-This candidate is based on local branch `main` at `11021cd3c6a48b25d278dfc23a3b395b70b836ca` (`Square Culture outcome artwork`). All candidate changes remain unstaged in the working tree so publication still requires a separate, explicit instruction.
+The combined implementation was committed locally as `64539bb` (`Add comprehensive scenario coverage and conservation`) from base `11021cd3c6a48b25d278dfc23a3b395b70b836ca`. Handoff-only alignment may follow that implementation commit before publication. The exact local release tip must pass the same gates below; publication still requires a separate, explicit instruction.
 
 ## Release decision
 
@@ -82,7 +82,7 @@ The prior release handoff recorded `148` lint warnings. This tree currently reco
 - No registered scenario, legacy URL, market row, evidence arrangement, surface rule, fixture, or handoff requirement may be retired or remapped without the conservation process in `entries-state-conservation.md`.
 - A true comparison drift must be corrected in every affected shipping and in-context component in the same release.
 
-## Recommended commit
+## Local implementation commit
 
 **Summary:** `Add comprehensive scenario coverage and conservation`
 
@@ -94,7 +94,7 @@ The prior release handoff recorded `148` lint warnings. This tree currently reco
 - Add integrated Portfolio, Search, Slip, and Your Updates registries with their documented conservation and executable regression coverage.
 - Preserve the cumulative shared-page, shipping-component, handoff, and visual-evidence updates as one verified artifact.
 
-The recommended commit remains intentionally uncreated. Commit, push, and deployment still require separate explicit authorization.
+The combined implementation commit is `64539bb`. Any handoff-only alignment commit must remain local until push and deployment receive separate explicit authorization.
 
 ## Publication checklist — intentionally not executed
 
@@ -102,7 +102,7 @@ The recommended commit remains intentionally uncreated. Commit, push, and deploy
 2. Confirm no registered state, legacy URL, visual evidence file, or normative handoff section was lost during commit preparation.
 3. Rerun production build, all tests, lint, desktop comparison, mobile comparison, and canonical URL recovery on the exact commit to publish.
 4. Record the exact commit hash and the accepted `152`-warning disposition in this handoff.
-5. Commit only after approval.
+5. Confirm the local release-tip commit after all checks pass.
 6. Push, deploy, and verify the live URL only after a separate explicit publication instruction.
 
-No step in this publication checklist was performed during release preparation.
+The combined implementation has been committed locally. Push, deployment, and live verification remain intentionally unexecuted.

@@ -62,7 +62,8 @@ test("Tuesday GitHub handoff records the reviewed responsive release", () => {
   assert.match(docs.githubHandoff, /Leaderboard/);
   assert.match(docs.githubHandoff, /243/);
   assert.match(docs.githubHandoff, /prototypeVersion=275/);
-  assert.match(docs.githubHandoff, /current private deployment supersedes it/i);
+  assert.match(docs.githubHandoff, /August 11 private deployment superseded it/i);
+  assert.match(docs.githubHandoff, /does not describe the later August 12 candidate/i);
   assert.match(docs.githubHandoff, /resolved Culture/i);
   assert.match(docs.githubHandoff, /Culture navigation is inventory-backed/i);
   assert.match(docs.githubHandoff, /one-market Culture lobby expands/i);
