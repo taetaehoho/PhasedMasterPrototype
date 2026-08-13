@@ -3463,6 +3463,8 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(countControl, /aria-live="polite"/);
   assert.match(css, /\.portfolioAuditPicker__count \.portfolioAuditPicker__buttons button \{ min-width: 44px;/);
   assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-partial-void','ulta-void'\]/);
+  assert.doesNotMatch(portfolio, /Ulta earnings-call terms/, "Mentions portfolio titles must not describe submitted phrases as terms");
+  assert.match(portfolio, /Ulta earnings call/, "Mentions portfolio fixtures must use the concise source title");
   assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
   assert.match(portfolio, /function applySportsOperationLegCount\(key,count\)/);
