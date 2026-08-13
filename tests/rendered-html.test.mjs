@@ -3468,7 +3468,8 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
   assert.match(portfolio, /portfolioWriteCardChips\(card,rows\);[\s\S]{0,100}chipRow\.hidden=count===1/, "every Mention lifecycle must show chips for multiple selections and hide them for single selections");
   assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
-  assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Returned','won'\][\s\S]{0,220}subtitle=`May 30 • Recalculated • 1 pick voided`/, "recalculated cards must explain the void once and label the stake-inclusive total Returned");
+  assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Returned','won'\][\s\S]{0,220}subtitle=`May 30 • Won after 1 selection was voided`/, "recalculated cards must distinguish a partial void from a voided entry and label the stake-inclusive total Returned");
+  assert.match(portfolio, /row\.state==='void'\?'<span data-ic="minus" class="optchip__void" aria-label="Voided"><\/span>'/, "voided selection chips must show the canonical void icon");
   const partialVoidCard = sliceBetween(portfolio, 'data-panel="ulta-partial-void"', 'data-panel="ulta-void"');
   assert.doesNotMatch(partialVoidCard, /<span class="tag void">/, "the recalculated subtitle must not be repeated in a status badge");
   assert.match(portfolio, /portfolioRowsWithRequiredState\(TPL\['sgp-kc-buf-9'\]\.rows,count,'live'\)/, "every resized live combo must retain an unresolved pick");
