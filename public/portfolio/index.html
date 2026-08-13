@@ -140,6 +140,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .optchip__hit .iconAsset{width:14px;height:14px}
 .optchip__void{width:16px;height:16px;border-radius:var(--r-pill);flex:none;display:inline-grid;place-items:center;margin-right:6px;background:rgba(255,181,22,.14);color:var(--warning)}
 .optchip__void .iconAsset{width:8px;height:8px}
+.optchip__miss{width:16px;height:16px;display:inline-block;flex:none;margin-right:6px}
 
 /* type roles */
 .t-heading-sm{font:600 24px/32px Inter}
@@ -5791,7 +5792,7 @@ function portfolioWriteCardChips(card,rows){
   if(!card)return;
   let chips=card.querySelector('.optrow');
   if(!chips){chips=document.createElement('div');chips.className='optrow';card.appendChild(chips);}
-  chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':row.state==='void'?'<span data-ic="minus" class="optchip__void" aria-label="Voided"></span>':''}${row.label}</span>`).join('');
+  chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':row.state==='miss'?'<img src="assets/figma/miss.svg" class="optchip__miss" alt="Miss">':row.state==='void'?'<span data-ic="minus" class="optchip__void" aria-label="Voided"></span>':''}${row.label}</span>`).join('');
 }
 function portfolioFinishCard(card){
   if(!card)return;
