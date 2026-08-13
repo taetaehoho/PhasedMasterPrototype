@@ -2562,7 +2562,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <div class="metric"><span class="mk">Won</span><span class="mv won">$14.20</span></div>
         </div>
         <div class="rbtns">
-          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Ulta earnings call • recalculated win')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Ulta earnings call • win')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
           <button class="btn btn-tertiary" onclick="openPanel('ulta-partial-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
@@ -4384,7 +4384,7 @@ const TPL = {
     note:{after:7, cls:'muted', text:'Target was not mentioned on the certified call record. That prediction missed, so the combined entry lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
-  'ulta-partial-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won after recalculation','won',1), shareLabel:'Ulta earnings mentions',
+  'ulta-partial-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won','won',1), shareLabel:'Ulta earnings mentions',
     metrics:[['7 / 7','Picks'],['1.42x','Multiplier'],['$10','Amount'],['$14.20','Won','won']],
     listHead:['Your predictions','Result'], listType:'mentions',
     rows:[
@@ -5957,7 +5957,7 @@ function applyMentionLegCount(key,count){
       const recalculatedPayout=stake*recalculatedMultiplier;
       metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[recalculatedLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(recalculatedPayout),'Won','won']];
       cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`May 30 • Won after 1 selection was voided`;
-      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won • recalculated','won',1);
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won','won',1);
       target.note={after:rows.length-1,cls:'muted',text:`One of the ${count} submitted predictions could not be certified and was voided. The remaining ${priced.length} ${priced.length===1?'prediction was':'predictions were'} repriced to ${recalculatedLabel} and won.`};
       target.cta={label:'Share',icon:'share-fat.svg',cls:'primary'};
     }else{

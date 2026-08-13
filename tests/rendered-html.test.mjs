@@ -2923,6 +2923,7 @@ test("voided portfolio legs wrap their full pick label instead of truncating it"
   assert.match(portfolio, /\.pm-row\.is-void \.pm-label\{white-space:normal;overflow:visible;text-overflow:clip\}/);
   assert.match(portfolio, /\.pm-row\.is-void \.pm-l\{align-items:center;flex:1\}/);
   assert.match(portfolio, /cardSubtitle\.textContent=subtitle\.replace\(\/May 30\/g,'May\\u00a030'\)/);
+  assert.doesNotMatch(portfolio, /pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Won(?: after recalculation| • recalculated)'/);
   assert.match(portfolio, /\$\{r\.state==='void'\?' is-void':''\}/);
   assert.match(portfolio, /label:'De\\u2019Von Achane rushing yds', result:'Inactive \\u2022 pick voided'/);
 });
