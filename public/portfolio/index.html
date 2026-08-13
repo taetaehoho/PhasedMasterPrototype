@@ -5299,7 +5299,7 @@ function openPanel(key,trigger){
      positive payouts and refunds remain explicit. */
   const mobileSheet = document.documentElement.classList.contains('mobile-preview') || window.matchMedia('(max-width:600px)').matches;
   const panelMetrics = (t.metrics||[]).filter(m=>
-    !(m[1]==='Picks' && /^\s*\d+\s*\/\s*1\s*$/.test(m[0])) &&
+    !(m[1]==='Picks' && ((t.rows||[]).length===1 || /^\s*\d+\s*\/\s*1\s*$/.test(m[0]))) &&
     !portfolioMetricIsHiddenZeroOutcome(m) &&
     /* The event line already gives the scheduled time on a phone. Repeating it
        as a fourth metric crowds the sheet without adding information. */
@@ -5823,7 +5823,11 @@ function portfolioWriteCardMetrics(card,metrics){
   const box=card.querySelector(card.classList.contains('rrow')?'.rmetrics':'.fmoney');
   if(!box)return;
   const firstWasLeft=!!box.querySelector('.metric:first-child.left');
-  const visibleMetrics=metrics.filter(metric=>!portfolioMetricIsHiddenZeroOutcome(metric));
+  const singleSelection=card.querySelectorAll('.optrow .optchip').length===1 ||
+    metrics.some(metric=>metric[1]==='Picks' && /^\s*\d+\s*(?:\/\s*1)?\s*$/.test(metric[0]) && Number.parseInt(metric[0],10)<=1);
+  const visibleMetrics=metrics.filter(metric=>
+    !(singleSelection && metric[1]==='Picks') &&
+    !portfolioMetricIsHiddenZeroOutcome(metric));
   box.innerHTML=visibleMetrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
 }
 function portfolioWriteCardChips(card,rows){

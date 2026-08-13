@@ -3598,7 +3598,7 @@ test("Portfolio universally omits zero Returned metrics while preserving real re
   assert.match(portfolio, /const portfolioMetricIsHiddenZeroOutcome=metric=>\['Payout','Returned'\]\.includes\(metric\?\.\[1\]\)[\s\S]*?===0;/);
   assert.match(portfolio, /function portfolioPruneHiddenZeroOutcomeMetrics\(root\)[\s\S]*?\['Payout','Returned'\]\.includes\(label\)[\s\S]*?metric\.remove\(\)/, "legacy or future static fixtures must prune zero Payout and Returned metrics by the same universal rule");
   assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsHiddenZeroOutcome\(m\)/, "details must filter zero Payout and Returned metrics");
-  assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>!portfolioMetricIsHiddenZeroOutcome\(metric\)\)/, "parameterized cards must filter zero Payout and Returned metrics");
+  assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>[\s\S]{0,180}!portfolioMetricIsHiddenZeroOutcome\(metric\)\)/, "parameterized cards must filter zero Payout and Returned metrics");
   assert.doesNotMatch(portfolio, /showZeroReturned/, "zero Returned must not be controlled by per-fixture exceptions");
   assert.match(portfolio, /<span class="mk">Returned<\/span><span class="mv">\$25<\/span>/, "a real refund must remain visible on cards");
   assert.match(portfolio, /\['\$25','Returned'\]/, "a real refund must remain visible in details");
@@ -4252,6 +4252,12 @@ test("Mention detail and documentation share the compact entry card without repe
   assert.match(card, /<EntryLegResultMark correct=\{singlePredictionMatched\}/);
   assert.match(card, /\{legs\.length > 1 && <div className="entryCard__legs">/);
   assert.doesNotMatch(card, /"Active"/, "live Mention entries should not add the generic Active/Open row beneath the compact heading");
+});
+
+test("single-selection Portfolio surfaces omit the redundant Picks metric", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  assert.match(portfolio, /m\[1\]==='Picks'[\s\S]{0,120}\(t\.rows\|\|\[\]\)\.length===1/, "detail surfaces must hide Picks whenever the entry has one selection");
+  assert.match(portfolio, /singleSelection && metric\[1\]==='Picks'/, "cards must hide the Picks metric for one-selection entries");
 });
 test("Mention entry selections stay subdued beside the phrase label", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
