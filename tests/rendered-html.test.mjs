@@ -1931,6 +1931,9 @@ test("the combined Markets lobby keeps Mention discovery concise and leaves over
   assert.doesNotMatch(allMarkets, /More mention markets/);
   assert.doesNotMatch(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
   assert.doesNotMatch(allMarkets, /overflowMentionMarkets/);
+  assert.match(allMarkets, /const featuredMixedMarkets = MIXED_MARKETS\.filter[\s\S]*?\.slice\(0, 3\);/);
+  assert.match(allMarkets, /<h2 id="featured-topics-title">Featured topics<\/h2>/);
+  assert.doesNotMatch(allMarkets, />Browse markets<\/h2>/);
   assert.match(controls, /demo-phase-five-mentions/);
   assert.match(page, /type PhaseFiveMentionState = "none" \| "one" \| "two" \| "overflow";/);
   assert.match(page, /\{ id: "two", label: "2", count: 2, summary: "Two Mention markets are available\." \}/);

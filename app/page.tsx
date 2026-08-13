@@ -7651,11 +7651,11 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   // part of the supported market taxonomy.
   const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
   const railMentionMarkets = availableMentionMarkets.slice(0, 2);
-  const launchedMixedMarkets = MIXED_MARKETS.filter((market) => {
+  const featuredMixedMarkets = MIXED_MARKETS.filter((market) => {
     if (market.category === "Mention") return false;
     if (demoPhase < 4) return false;
     return market.category !== "Sports" || demoPhase >= 6;
-  });
+  }).slice(0, 3);
   return (
     <>
       <div className="sportsLeagueSections" aria-label="Sports markets by league">
@@ -7677,10 +7677,10 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
 
       {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
-      {launchedMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="browse-markets-title">
-        <div className="marketListHead"><div><h2 id="browse-markets-title">Browse markets</h2></div></div>
+      {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
+        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div></div>
         <div className="mixedMarketRows">
-          {launchedMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
+          {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
         </div>
       </section>}
     </>
