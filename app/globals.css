@@ -4807,6 +4807,7 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardTeam__possession { width: 15px; height: 15px; }
 .scoreboardTeam__copy em.scoreboardTeam__situation { margin-top: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .scoreboardTeam__leagueMeta { display: inline-flex; align-items: center; white-space: nowrap; }
+.scoreboardTeam__leagueMeta--nba { gap: 8px; }
 .scoreboardShootout { display: inline-flex; align-items: center; gap: 6px; }
 .scoreboardShootout__attempt { width: 10px; height: 10px; display: grid; place-items: center; position: relative; }
 .scoreboardShootout__attempt--made { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-text-primary); }
@@ -9032,7 +9033,7 @@ h1, h2, h3, p { margin: 0; }
     text-align: center;
   }
   /* Shots on goal and team fouls belong to the expanded scoreboard. The phone
-     header keeps only the essential live facts: NBA timeouts and possession;
+     header keeps only the essential live facts: NBA timeout notches and possession;
      NHL manpower and penalty clocks in the contextual row. */
   .matchupScoreboard--nhl .scoreboardTeam__situation { display: none; }
   .matchupScoreboard--nba.matchupScoreboard--live .scoreboardTeam__situation {

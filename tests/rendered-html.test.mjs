@@ -969,6 +969,13 @@ test("live mobile timeout bars align to the team-mark width", async () => {
   assert.match(css, /\.matchupScoreboard--nfl\.matchupScoreboard--live \.scoreboardTeam__situation \{\s*margin-top: 0;\s*line-height: 3px;/);
 });
 
+test("NBA reuses the NFL timeout-notch treatment instead of numeric timeout copy", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const situation = sliceBetween(page, "function ScoreboardTeamSituation", "function LiveClock");
+  assert.match(situation, /<TimeoutIndicator timeouts=\{timeouts\} maximum=\{4\} \/>/);
+  assert.doesNotMatch(situation, /\{timeouts\} TO/);
+});
+
 test("mobile overlay reviews stage sheets by default", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

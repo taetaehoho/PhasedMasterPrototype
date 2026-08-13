@@ -10165,9 +10165,9 @@ function PossessionMark({ game, team, live }: { game: Game; team: Team; live: Li
   return <><LibraryIcon name={icon} className="scoreboardTeam__possession" /><span className="srOnly">in possession</span></>;
 }
 
-function TimeoutIndicator({ timeouts }: { timeouts: number }) {
+function TimeoutIndicator({ timeouts, maximum = 3 }: { timeouts: number; maximum?: number }) {
   return <span className="scoreboardTimeouts" role="img" aria-label={`${timeouts} ${timeouts === 1 ? "timeout" : "timeouts"} remaining`}>
-    {[0, 1, 2].map((index) => <i key={index} className={index < timeouts ? "scoreboardTimeouts__bar scoreboardTimeouts__bar--remaining" : "scoreboardTimeouts__bar"} aria-hidden="true" />)}
+    {Array.from({ length: maximum }, (_, index) => <i key={index} className={index < timeouts ? "scoreboardTimeouts__bar scoreboardTimeouts__bar--remaining" : "scoreboardTimeouts__bar"} aria-hidden="true" />)}
   </span>;
 }
 
@@ -10235,7 +10235,7 @@ function ScoreboardTeamSituation({ game, gameState, live, side }: { game: Game; 
   const timeouts = isOt ? (gameState === "nba-double-overtime" ? 1 : 2) : ((side === "home" ? live.homeTimeouts : live.awayTimeouts) ?? 0);
   const fouls = isOt ? 0 : ((side === "home" ? live.homeTeamFouls : live.awayTeamFouls) ?? 0);
   return <span className="scoreboardTeam__leagueMeta scoreboardTeam__leagueMeta--nba">
-    <span>{timeouts} TO</span><span className="scoreboardTeam__expandedMeta"> · {fouls} fouls</span>
+    <TimeoutIndicator timeouts={timeouts} maximum={4} /><span className="scoreboardTeam__expandedMeta">{fouls} fouls</span>
   </span>;
 }
 
@@ -15755,7 +15755,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} scoreboard states</strong>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Periods, shots on goal, power plays, penalties, empty nets, hockey overtime, and shootouts; no football timeouts or basketball bonus and shot-clock states." : "Quarter, shot-clock, bonus, halftime, and numeric-timeout states; no football timeout bars or hockey power-play and shootout states."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Periods, shots on goal, power plays, penalties, empty nets, hockey overtime, and shootouts; no football timeouts or basketball bonus and shot-clock states." : "Quarter, shot-clock, bonus, halftime, and basketball timeout states; no hockey power-play and shootout states."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} slip states</strong>

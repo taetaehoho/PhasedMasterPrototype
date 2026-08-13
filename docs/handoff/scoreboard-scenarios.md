@@ -52,7 +52,7 @@ Required NHL controls: lifecycle/period, manpower, power-play team, empty-net te
 | State | Scoreboard | Context row | Market and slip | Portfolio |
 | --- | --- | --- | --- | --- |
 | Pregame | Teams, records, start time | Coverage when useful | Open | Scheduled |
-| Live | Score, quarter, running clock | Possession, numeric timeouts | Open live markets only | Active |
+| Live | Score, quarter, running clock | Possession, timeout notches | Open live markets only | Active |
 | Bonus / both in bonus | Preserve score and clock | `Bonus` for the eligible team(s) | Open live markets only | Active |
 | End of quarter / end of third | Preserve score | Explicit period-end label | Pause repricing and probability motion | Active |
 | Halftime | Preserve score | `Halftime` | Pause repricing and probability motion | Active |
