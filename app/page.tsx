@@ -12099,10 +12099,9 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   );
 }
 
-/* The event page has no pregame variant of this panel to document: before
-   kickoff the aside holds the slip, and the entries panel only takes the column
-   once the game is running. Pregame entries live in the portfolio, which is
-   where that state is catalogued. */
+/* Pregame documents the placed-entry state before kickoff. It deliberately
+   keeps the selection and potential payout while withholding live progress,
+   because no game stats have started moving yet. */
 /* Every market settles and reads differently, so one of them is not a stand-in
    for the others: a moneyline or a spread takes the box score and has no rail to
    run, a total takes both, a player prop takes only the rail. A combo is a
@@ -12122,13 +12121,13 @@ const ENTRY_SHAPE_OPTIONS = ENTRY_SHAPES.map((item) => ({ key: item.key as strin
 const ENTRY_COUNT_OPTIONS = [{ key: "single", label: "1 entry" }, { key: "multiple", label: "Multiple entries" }];
 
 function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
-  const [localState, setLocalState] = useState<"live" | SettledEntryOutcome>("live");
+  const [localState, setLocalState] = useState<"pregame" | "live" | SettledEntryOutcome>("pregame");
   const [shapeState, setShape] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [countState, setEntryCount] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const shape = shapeState.key as (typeof ENTRY_SHAPES)[number]["key"];
   const entryCount = countState.key;
   const combo = shape === "combo";
-  const requested = reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
+  const requested = reviewState === "pregame" || reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
   /* Recalculated is a combo outcome: it is what is left when one pick of several
      voids. A single with a voided pick is simply void, so the state cannot be
      reached from here and the tab goes with it. */
@@ -12144,7 +12143,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
     : shape === "prop" ? [railProp].filter(Boolean)
     : pick(shape);
   const multiplier = multiplierFor(selections);
-  const outcome = state === "live" ? undefined : state;
+  const outcome = state === "pregame" || state === "live" ? undefined : state;
   const entries = sportsEntriesFor(game, { selections, stake: 10, multiplier, payout: 10 * multiplier }, outcome, entryCount === "multiple");
   return (
     <div className="phaseActualComponent phaseActualComponent--entry">
@@ -12152,7 +12151,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
         {ENTRY_SHAPE_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={shape === item.key} onClick={() => setShape(item)}>{item.label}</button>)}
       </div>
       <div className="phaseStateTabs" role="tablist" aria-label="Entry lifecycle state">
-        {(["live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "live" ? "Live" : item}</button>)}
+        {(["pregame", "live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "pregame" ? "Pregame" : item === "live" ? "Live" : item}</button>)}
       </div>
       <div className="phaseStateTabs phaseEntryCountTabs" role="tablist" aria-label="Number of entries">
         {ENTRY_COUNT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={entryCount === item.key} onClick={() => setEntryCount(item)}>{item.label}</button>)}
@@ -12162,7 +12161,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
           when the entries panel replaced them - so the card documented a
           component that no longer existed in the product. One entry is the same
           panel holding one card. */}
-      <SportsEntriesPanel game={game} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} />
+      <SportsEntriesPanel game={game} gameState={state === "pregame" ? "pregame" : "live"} started={state !== "pregame"} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} />
     </div>
   );
 }
@@ -15636,7 +15635,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · sports market detail slip, phase 6 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside once the game is running (desktop only) · Event page Entry tab, live and final (mobile only). It replaces the slip in that column at kickoff.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} /><small>The entries panel that takes the aside once a game is running. Walk a single on any market - moneyline, spread, total, player prop - or a combo through live, won, lost and void; a combo adds the 1 pick voided state. Pregame has no variant here: the slip holds that column until kickoff.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
