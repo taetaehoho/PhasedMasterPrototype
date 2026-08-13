@@ -3560,7 +3560,7 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(activeBinaryPanel, /Awaiting official confirmation/);
   assert.doesNotMatch(activeBinaryCard + activeBinaryPanel, /Dec 31|11:59|Scheduled|Resolves/);
   assert.match(activeAwardsPanel, /North Star • Yes[\s\S]*Afterlight • No[\s\S]*Second City • Yes/);
-  assert.match(activeAwardsPanel, /Awaiting ceremony/);
+  assert.doesNotMatch(activeAwardsPanel, /Awaiting ceremony/, "unresolved Culture selections do not need a repeated status label");
   assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
   assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Resolved No/);
   assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
