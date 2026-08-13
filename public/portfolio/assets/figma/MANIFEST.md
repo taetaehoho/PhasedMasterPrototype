@@ -22,7 +22,7 @@ Per design-system rules, topic/contest identity is imagery (exported), never red
 | caret-down.svg | Icon / CaretDown (4002:1202) | Dropdown Filter / Trigger | |
 | arrow-fat-up.svg | Icon Library / ArrowFatUp (4002:1553) | BTC leg direction | |
 | checkfat-6.svg | CheckFat 6px (4002:1505) | Matchup check dot | inside 12px brand-active dot |
-| void.svg | Icon Library `2UNbKSSmp2J1d4LZy6k81g` 1:4363 (`MinusCircle`, Fill=True) | Voided selection state on Portfolio cards and detail rows | Exact exported asset, rendered 16px |
+| void.svg | Icon Library `2UNbKSSmp2J1d4LZy6k81g` 1:4363 (`MinusCircle`, Fill=True) | Voided selection state on Portfolio cards and detail rows | Exact exported geometry, rendered 16px; fill uses warning `#FFB516` per review direction |
 | footer-logomark.svg | I4002:1633;2768:141 (Union) | Footer logo mark | 36px |
 | footer-logotype.svg | I4002:1633;2768:142 (logo) | Footer logotype | 80×21 |
 | footer-x-avatar.svg | I4002:1633;2768:153 (Avatar Container) | Footer @longshot chip | 40px |

@@ -3477,6 +3477,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Returned','won'\][\s\S]{0,220}subtitle=`May 30 • Won after 1 selection was voided`/, "recalculated cards must distinguish a partial void from a voided entry and label the stake-inclusive total Returned");
   assert.match(portfolio, /const voidOutcomeIcon='<img class="pl-outcome-icon" src="assets\/figma\/void\.svg" alt="Voided">'/, "voided detail rows must use the Icon Library MinusCircle asset");
   assert.match(portfolio, /row\.state==='void'\?'<img src="assets\/figma\/void\.svg" class="optchip__void" alt="Voided">'/, "voided selection chips must use the Icon Library MinusCircle asset");
+  assert.match(await readFile(new URL("../public/portfolio/assets/figma/void.svg", import.meta.url), "utf8"), /fill="#FFB516"/, "the canonical void icon must use warning yellow");
   assert.match(portfolio, /row\.state==='miss'\?'<img src="assets\/figma\/miss\.svg" class="optchip__miss" alt="Miss">'/, "lost selection chips must show the canonical miss icon");
   const partialVoidCard = sliceBetween(portfolio, 'data-panel="ulta-partial-void"', 'data-panel="ulta-void"');
   assert.doesNotMatch(partialVoidCard, /<span class="tag void">/, "the recalculated subtitle must not be repeated in a status badge");
