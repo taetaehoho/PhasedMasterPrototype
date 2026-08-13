@@ -141,7 +141,7 @@ const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHa
 // not the probability history already established for the matchup. Terminal
 // states remove it; a postponed chart remains visible as a paused snapshot.
 const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "canceled" || state === "no-contest";
-const sportsStateHidesAvailability = (state: SportsDemoGameState) => state === "canceled" || state === "no-contest";
+const sportsStateHidesAvailability = (state: SportsDemoGameState) => ["suspended", "rescheduled", "canceled", "no-contest"].includes(state);
 const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed" || state === "rescheduled";
 const sportsStateUsesPregameProbabilityTimeline = (state: SportsDemoGameState) => sportsStatePreservesPregameContext(state) || state === "postponed";
 // A drawer row is either a destination or a titled group of them.

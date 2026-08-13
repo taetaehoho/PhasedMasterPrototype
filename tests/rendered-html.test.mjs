@@ -2178,7 +2178,7 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const probabilityRule = page.match(/const sportsStateHidesProbability[^\n]+/)?.[0] ?? "";
   const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
@@ -2298,12 +2298,12 @@ test("scoreboard-only event heroes use even vertical padding", async () => {
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 16px; \}/);
 });
 
-test("canceled and no-contest sports events omit lineups and injuries", async () => {
+test("interrupted, rescheduled, and voided sports events omit lineups and injuries", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const helpers = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "function SportsScoreboardSpecimen");
 
-  assert.match(helpers, /sportsStateHidesAvailability = \(state: SportsDemoGameState\) => state === "canceled" \|\| state === "no-contest"/);
+  assert.match(helpers, /sportsStateHidesAvailability = \(state: SportsDemoGameState\) => \["suspended", "rescheduled", "canceled", "no-contest"\]\.includes\(state\)/);
   assert.match(detail, /!sportsStateHidesAvailability\(gameState\) && <div className="eventSection" data-section="info"><LineupsAndInjuries/);
 });
 
