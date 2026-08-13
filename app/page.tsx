@@ -11230,7 +11230,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const priorityProgress = !isCombo && single?.group === "total";
   const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean(singleStat);
   const singleSubheader = singleStat
-    ? compactPregamePlayerProp ? `${singleStat} · ${single!.label}` : singleStat
+    ? compactPregamePlayerProp ? single!.label : singleStat
     : undefined;
   /* A winner or a spread has no number to run toward, so its leg carries no rail
      and only ever restated the header: "Winner" over "Chiefs". Those two fold
