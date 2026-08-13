@@ -5064,6 +5064,9 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
 .entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; }
+/* Sports result icons belong to the pick label, not the combined label + stat
+   description block. A 2px inset centers the 16px icon on the 20px first line. */
+.entriesPanel[data-entry-domain="sports"] :is(.entryCard__mark, .entryCard__resultIcon) { align-self: start; margin-top: 2px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }
@@ -5084,6 +5087,10 @@ h1, h2, h3, p { margin: 0; }
    reading as an indented detail of the line above it. */
 .entryCard__leg--progress > .legProgress { grid-column: 1 / -1; }
 .legProgress__track { position: relative; height: 24px; display: block; }
+/* Live gain pills are centered over the value marker and can be wider than the
+   marker itself. Keep a small trailing gutter inside sports entry rails so the
+   widest stat update remains inside the scrolling panel instead of clipping. */
+.entriesPanel[data-entry-domain="sports"] .legProgress__track { margin-inline-end: 24px; }
 .legProgress__track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: var(--radius-pill); background: var(--divider); }
 .legProgress__fill { position: absolute; left: 0; top: 10px; width: var(--progress); height: 3px; border-radius: var(--radius-pill); background: var(--color-text-secondary); animation: legProgressFill 650ms var(--ease-sheet) both; }
 /* The marker carries the live value, so it is a pill sized to its digits rather
