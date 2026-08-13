@@ -2238,7 +2238,8 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
     assert.match(page, new RegExp(`\\{ id: "${id}", label: "${label}" \\}`));
   }
   assert.match(page, /New date to be announced/);
-  assert.match(page, /New start time pending/);
+  assert.doesNotMatch(page, /New start time pending/);
+  assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">\{eventMessage\}<\/small>/);
   assert.match(scenario, /Game suspended/);
   assert.match(scenario, /Settlement pending/);
   assert.match(scenario, /Official stats corrected/);
