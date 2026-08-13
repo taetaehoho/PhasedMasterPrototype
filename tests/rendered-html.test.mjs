@@ -4053,12 +4053,13 @@ test("My entries controls cover every requested Sports, Mentions, Crypto, and Cu
   assert.match(resultToggle, /onClick=\{\(\) => onChange\(item\)\}/);
   assert.equal((documentation.match(/<EntriesScenarioToggle\b/g) ?? []).length, 4, "every Entries domain must use the same result toggle");
   assert.doesNotMatch(documentation, /<EntriesScenarioSelect label="(?:Entry and pick result|Call and entry result|Entry and direction result|Entry and outcome result)"/);
-  assert.match(css, /\.entriesScenarioToggle \{[^}]*width: fit-content;[^}]*display: inline-flex;[^}]*flex-wrap: wrap;[^}]*justify-self: start;/);
+  assert.match(css, /\.entriesScenarioToggle \{[^}]*width: fit-content;[^}]*display: inline-flex;[^}]*flex-wrap: nowrap;[^}]*justify-self: start;[^}]*overflow-x: auto;[^}]*scrollbar-width: none;/);
   assert.match(css, /\.entriesScenarioToggle button \{[^}]*padding: 0 14px;[^}]*flex: 0 0 auto;/);
   assert.doesNotMatch(css, /\.entriesScenarioToggle(?:\[data-option-count="[2-6]"\])? \{[^}]*grid-template-columns/);
   assert.doesNotMatch(css, /\.entriesScenarioToggle button \{[^}]*text-overflow: ellipsis/);
   assert.match(css, /\.entriesScenarioToggle button\[aria-pressed="true"\]/);
   assert.match(css, /\.entriesScenarioToggle button:focus-visible/);
+  assert.match(css, /\.entriesScenarioToggle::\-webkit-scrollbar \{ display: none; \}/);
 
   const mentionsComposition = sliceTopLevelFunction(page, "MentionsEntryCompositionControl");
   assert.match(mentionsComposition, /<label htmlFor=\{id\}>Leg count<\/label>/);
@@ -4082,7 +4083,7 @@ test("My entries control grids use the number of controls shown by each domain",
   assert.match(css, /\.entriesScenarioControls \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);[^}]*align-items: start;/s);
   assert.match(css, /\.entriesScenarioControls--sports \{ grid-template-columns: repeat\(5, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /\.entriesScenarioControls--mentions \{ grid-template-columns: minmax\(0, 1\.2fr\) minmax\(0, 1\.35fr\) minmax\(0, 1fr\) minmax\(0, \.85fr\); \}/);
-  assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.entriesScenarioToggle\[data-option-count="5"\] \{ flex-wrap: nowrap; \}[\s\S]*?padding-inline: 10px;/);
+  assert.match(css, /\.entriesScenarioToggle\[data-option-count="5"\] button \{ padding-inline: 10px; \}/);
 });
 
 test("entry combo counts use unhyphenated customer labels", async () => {

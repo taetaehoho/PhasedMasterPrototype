@@ -5995,9 +5995,12 @@ h1, h2, h3, p { margin: 0; }
   max-width: 100%;
   padding: var(--tab-track-inset);
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-self: start;
   gap: var(--tab-track-gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
   border: var(--tab-track-border);
   border-radius: var(--tab-track-radius);
   background: var(--color-surface-canvas);
@@ -6023,10 +6026,8 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioToggle button:hover { color: var(--color-text-primary); }
 .entriesScenarioToggle button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .entriesScenarioToggle button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 1px; }
-@media (min-width: 601px) {
-  .entriesScenarioToggle[data-option-count="5"] { flex-wrap: nowrap; }
-  .entriesScenarioToggle[data-option-count="5"] button { padding-inline: 10px; }
-}
+.entriesScenarioToggle::-webkit-scrollbar { display: none; }
+.entriesScenarioToggle[data-option-count="5"] button { padding-inline: 10px; }
 .entriesScenarioControl small {
   color: var(--color-text-tertiary);
   font-size: 12px;
