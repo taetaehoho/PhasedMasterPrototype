@@ -2582,7 +2582,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Picks</span><span class="mv">8</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv">$10</span></div>
+          <div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary" onclick="openPanel('ulta-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
@@ -4398,7 +4398,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'ulta-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1), shareLabel:'Ulta earnings mentions',
-    metrics:[['8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$10','Returned']],
+    metrics:[['8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$10','Refunded']],
     listHead:['Your predictions','Settlement'], listType:'mentions',
     rows:[
       {state:'void', label:'AI <span class="sep">or</span> Artificial Intelligence • Yes', result:'Voided'},
@@ -5953,14 +5953,14 @@ function applyMentionLegCount(key,count){
       target.note={after:rows.length-1,cls:'muted',text:`One of the ${count} submitted predictions could not be certified and was voided. The remaining ${priced.length} ${priced.length===1?'prediction was':'predictions were'} repriced to ${recalculatedLabel} and won.`};
       target.cta={label:'Share',icon:'share-fat.svg',cls:'primary'};
     }else{
-      metrics=[[String(count),'Picks'],['1.00x','Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
+      metrics=[[String(count),'Picks'],['1.00x','Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Refunded']];
       cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`May 30 • Refunded`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1);
       target.note={after:0,cls:'muted',text:'The only submitted prediction could not be certified, so it was voided and your $10 was returned.'};
       target.cta={label:'Back to markets',icon:'arrow-right-light.svg',cls:'tertiary'};
     }
   }else{
-    metrics=[[String(count),'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
+    metrics=[[String(count),'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Refunded']];
     cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Refunded';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1);
     if(target.note)target.note.after=count-1;

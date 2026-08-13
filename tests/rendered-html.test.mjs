@@ -3628,7 +3628,7 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.equal((voided.match(/state:'void'/g) ?? []).length, 8);
   assert.equal((voided.match(/result:'Voided'/g) ?? []).length, 8);
   assert.doesNotMatch(voided, /result:'(?:Mentioned|Not mentioned)'/);
-  assert.match(voided, /\['\$10','Returned'\]/);
+  assert.match(voided, /\['\$10','Refunded'\]/);
   assert.match(voided, /no phrase result was declared/);
 });
 
