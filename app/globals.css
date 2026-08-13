@@ -5793,26 +5793,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioGlossary > span { min-width: 0; padding: 12px 14px; display: grid; gap: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .entriesScenarioGlossary > span + span { border-left: 1px solid var(--color-border-default); }
 .entriesScenarioGlossary strong { color: var(--color-text-primary); font-size: 12px; }
-.entriesStateFinder { min-width: 0; display: grid; gap: 16px; }
-.entriesStateFinder__intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 480px); gap: 24px; align-items: end; }
-.entriesStateFinder__intro > div { display: grid; gap: 5px; }
-.entriesStateFinder__intro > div > span,
 .entriesCategoryComparison > header > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.entriesStateFinder__intro h2 { font-size: 24px; line-height: 30px; }
-.entriesStateFinder__intro p { max-width: 600px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.entriesStateFinder__intro > label { min-height: 48px; padding: 0 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); }
-.entriesStateFinder__intro > label:focus-within { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.entriesStateFinder__intro input { min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: inherit; }
-.entriesStateFinder__results { max-height: 340px; overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.entriesStateFinder__group { min-width: 0; padding: 12px; display: grid; gap: 8px; align-content: start; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-base); }
-.entriesStateFinder__group > strong { color: var(--color-text-secondary); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
-.entriesStateFinder__group > div { display: grid; gap: 4px; }
-.entriesStateFinder__group button { min-width: 0; min-height: 52px; padding: 8px 10px; display: grid; gap: 2px; border: 0; border-radius: var(--radius-12); background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
-.entriesStateFinder__group button:hover { background: var(--color-surface-raised); }
-.entriesStateFinder__group button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
-.entriesStateFinder__group button span { overflow: hidden; font-size: 14px; font-weight: 650; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.entriesStateFinder__group button small { overflow: hidden; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
-.entriesStateFinder__empty { grid-column: 1 / -1; padding: 24px; border: 1px dashed var(--color-border-default); border-radius: var(--radius-16); color: var(--color-text-secondary); text-align: center; }
 .entriesScenarioToolbar { padding: 14px 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border: 1px solid var(--color-border-default); border-bottom: 0; border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--color-surface-raised); }
 .entriesScenarioToolbar > div { min-width: 0; display: grid; gap: 7px; }
 .entriesScenarioToolbar > div > span { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
@@ -6368,7 +6349,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioGlossary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .entriesScenarioGlossary > span:nth-child(3) { border-left: 0; border-top: 1px solid var(--color-border-default); }
   .entriesScenarioGlossary > span:nth-child(4) { border-top: 1px solid var(--color-border-default); }
-  .entriesStateFinder__intro { grid-template-columns: minmax(0, 1fr); }
   .entriesCategoryComparison__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -6443,7 +6423,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane > header { min-height: 0; }
   .entriesScenarioGlossary { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioGlossary > span + span { border-top: 1px solid var(--color-border-default); border-left: 0; }
-  .entriesStateFinder__results,
   .entriesStateCoverage { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioToolbar { align-items: stretch; flex-direction: column; }
   .entriesScenarioToolbar .phaseStateTabs { width: 100%; overflow-x: auto; }

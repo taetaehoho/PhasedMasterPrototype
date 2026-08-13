@@ -39,7 +39,6 @@ import {
   canonicalizeEntrySearchParams,
   entryEvidenceOptions,
   entryScenarioQuery,
-  findEntryScenarios,
 } from "./entries/registry";
 import type { EntryComparisonGroup, EntryDomain, EntryScenarioDefinition, SurfaceExpectation } from "./entries/model";
 import {
@@ -12807,42 +12806,6 @@ function renderRegisteredEntryScenario(scenario: EntryScenarioDefinition, mobile
   return <CultureEntriesScenarioSpecimen type={route.composition} state={route.state} count="1" mobile={mobile} />;
 }
 
-const entryIntentLabel = (scenario: EntryScenarioDefinition) => scenario.intent.lifecycle === "empty"
-  ? "No entries"
-  : scenario.intent.condition === "data-gap"
-    ? "Exceptional evidence"
-    : scenario.intent.condition === "early-loss"
-      ? "Lost early"
-      : scenario.intent.outcome === "won"
-        ? "Won"
-        : scenario.intent.outcome === "lost"
-          ? "Lost"
-          : scenario.intent.outcome === "voided"
-            ? "Void / refund"
-            : scenario.intent.outcome === "recalculated"
-              ? "Recalculated"
-              : scenario.intent.lifecycle === "pending"
-                ? "Pending / settling"
-                : scenario.intent.lifecycle === "upcoming"
-                  ? "Upcoming"
-                  : "Live / unresolved";
-
-function EntryScenarioFinder({ query, onQuery, onSelect }: { query: string; onQuery: (query: string) => void; onSelect: (scenario: EntryScenarioDefinition) => void }) {
-  const results = useMemo(() => findEntryScenarios(query, query.trim() ? 36 : 12), [query]);
-  const grouped = useMemo(() => results.reduce<Record<string, EntryScenarioDefinition[]>>((groups, scenario) => {
-    const label = entryIntentLabel(scenario);
-    (groups[label] ??= []).push(scenario);
-    return groups;
-  }, {}), [results]);
-  return <section className="entriesStateFinder" aria-labelledby="entries-state-finder-title">
-    <div className="entriesStateFinder__intro"><div><span>Scenario finder</span><h2 id="entries-state-finder-title">Find an entry state</h2><p>Search customer language, internal state names, market shapes, evidence, exceptions, or empty behavior.</p></div><label><span className="srOnly">Search entry scenarios</span><LibraryIcon name="MagnifyingGlass" /><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Try “lost with pending picks” or “mobile empty”" /></label></div>
-    <div className="entriesStateFinder__results" aria-live="polite">
-      {Object.entries(grouped).map(([group, scenarios]) => <div className="entriesStateFinder__group" key={group}><strong>{group}</strong><div>{scenarios.map((scenario) => <button type="button" key={scenario.id} onClick={() => onSelect(scenario)}><span>{scenario.title}</span><small>{scenario.domain} · {scenario.route.state === "no-entries" ? "surface behavior" : scenario.route.evidence}</small></button>)}</div></div>)}
-      {results.length === 0 && <p className="entriesStateFinder__empty">No matching scenario. Try a result, evidence term, category, or market shape.</p>}
-    </div>
-  </section>;
-}
-
 type ObservedEntryContract = { outcome: "Pass" | "Intentional difference" | "Unsupported" | "Drift"; details: string[] };
 
 function EntriesObservedSpecimen({ scenario, expected, classification, mobile, children }: { scenario: EntryScenarioDefinition; expected: SurfaceExpectation; classification: "shared" | "intentional"; mobile: boolean; children: ReactNode }) {
@@ -12922,7 +12885,6 @@ function SharedEntriesScenarioDocumentation() {
   const [cultureState, setCultureState] = useSpecimenUrlState("entriesCultureState", ENTRIES_CULTURE_STATES);
   const [cultureEvidence, setCultureEvidence] = useSpecimenUrlState("entriesCultureEvidence", ENTRIES_CULTURE_EVIDENCE_OPTIONS);
   const [cultureCount, setCultureCount] = useEntriesCountUrlState("entriesCultureCount", ENTRIES_COUNT_URL_ALIASES);
-  const [finderQuery, setFinderQuery] = useState("");
   useEffect(() => {
     const url = new URL(window.location.href);
     const canonical = canonicalizeEntrySearchParams(url.searchParams);
@@ -13129,7 +13091,6 @@ function SharedEntriesScenarioDocumentation() {
   return <main className="phaseSpecimen slipScenarioPage entriesScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · event tracking</span><span className="phaseSpecimenStatus">WIP</span><h1>My entries scenarios</h1><p>Review the shipping entry components by market shape, entry state, pick evidence, count, and surface. Shared invariants are compared without erasing useful domain terminology.</p></header>
     <div className="entriesScenarioGlossary" aria-label="Scenario terminology"><span><strong>Entry state</strong> Overall wager lifecycle or result</span><span><strong>Pick evidence</strong> The facts explaining each leg</span><span><strong>Intentional difference</strong> Documented domain behavior</span><span><strong>Drift</strong> Rendered behavior outside the contract</span></div>
-    <EntryScenarioFinder query={finderQuery} onQuery={setFinderQuery} onSelect={openRegisteredEntriesScenario} />
     <section className="slipScenarioSection" id="entries-scenarios" aria-label="Entry scenarios">
       <div className="entriesScenarioToolbar"><div><span>Review mode</span><div className="phaseStateTabs" role="group" aria-label="Entry scenario review mode">{ENTRIES_MODE_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={mode.key === item.key} onClick={() => setMode(item)}>{item.label}</button>)}</div></div><div><span>Surfaces shown</span><div className="phaseStateTabs" role="group" aria-label="My entries review surfaces">{ENTRIES_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div></div>
       {mode.key === "review" ? <>

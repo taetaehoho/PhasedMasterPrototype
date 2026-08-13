@@ -3905,6 +3905,8 @@ test("My entries documentation renders the shipping entry components in desktop 
 
   assert.match(pair, /Desktop event rail/i);
   assert.match(pair, /Mobile My entries tab/i);
+  assert.doesNotMatch(page, /EntryScenarioFinder|Find an entry state|entriesStateFinder/, "the redundant entry scenario finder must stay out of the documentation UI");
+  assert.doesNotMatch(css, /entriesStateFinder/, "removed finder styles must not linger");
   assert.match(css, /\.entriesScenarioPane--desktop \.entriesScenarioPane__frame \{ padding-top: 16px; \}/, "desktop documentation headers must not touch their shipping component");
   assert.match(documentation, /entriesViewport/);
   assert.match(documentation, /both/);
