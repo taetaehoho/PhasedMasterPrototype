@@ -33,7 +33,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Regular-season OT | Score and OT clock | — | Eligible live markets only | Active |
 | Playoff OT / 2OT | Score and overtime label | — | Eligible live markets only | Active |
 | Shootout | Tied game score, `Shootout`, and round | Attempt-result dots replace SOG under each team | Closed except explicitly supported shootout markets | Active |
-| Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled, or settlement pending on the affected entry |
+| Final / Final OT / Final SO | Final score and explicit ending | Final SO also names the shootout winner and result | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |

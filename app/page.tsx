@@ -9814,7 +9814,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
       "nhl-playoff-overtime": { score: { ...base, awayScore: 2, homeScore: 2, period: "2OT", clock: "12:41", awayShots: 47, homeShots: 51 }, targetScore: { awayScore: 2, homeScore: 3 }, presentation: { running: true, status: "12:41", period: "2OT" } },
       "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3" } },
       "nhl-final-ot": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · OT", clock: "0:00", awayShots: 34, homeShots: 38 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • OT" } },
-      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • SO" } },
+      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • SO", context: `${game.home.abbr} won shootout 2–1` } },
     };
     const state = stateMap[gameState];
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
@@ -10239,9 +10239,10 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
   const powerPlay = gameState === "nhl-power-play" ? { team: game.home.abbr, time: "1:12" } : null;
   const activeStatus = presentation.status;
-  const activeDetail = isForfeit ? presentation.context ?? "Forfeit" : "";
+  const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
+  const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
-  const accessibleContext = isSuspended ? "" : [presentation.period, isForfeit ? null : presentation.context].filter(Boolean).join(". ");
+  const accessibleContext = isSuspended ? "" : [presentation.period, showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
     <div
@@ -10265,7 +10266,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
             period immediately above it. Rendering activeDetail here repeated
             both values; keep this extra line for settled-score states whose
             detail is not otherwise visible. */}
-        {isForfeit && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+        {showsSettledDetail && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}>{powerPlay ? <span className="scoreTick">{powerPlay.time}</span> : <span key={presentation.context} className="scoreTick">{presentation.context}</span>}</div>}

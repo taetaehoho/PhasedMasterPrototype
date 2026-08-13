@@ -2239,7 +2239,7 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(scoreboard, /presentation\.period && !isSuspended && <small>/);
   assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/);
   assert.equal((scoreboard.match(/hasLiveScore && !isSuspended && <PossessionMark/g) ?? []).length, 2);
-  assert.match(scoreboard, /\{isForfeit && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
+  assert.match(scoreboard, /\{showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
   assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
@@ -2316,6 +2316,18 @@ test("NHL shootouts replace SOG with accessible attempt dots", async () => {
   assert.match(css, /\.scoreboardShootout__attempt--made \{[^}]*background: var\(--color-text-primary\);/);
 });
 
+test("NHL final shootout scoreboards state the shootout result", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const finalShootout = scenario.match(/"nhl-final-so": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(finalShootout, /status: "Final • SO", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
+  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>/);
+  assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/, "mobile scoreline should retain the result context");
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2342,8 +2354,9 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
   assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.abbr\} forfeited`/);
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
-  assert.match(scoreboard, /isForfeit \? presentation\.context \?\? "Forfeit" : ""/);
-  assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
+  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /showsSettledDetail \? presentation\.context \?\? \(isForfeit \? "Forfeit" : ""\) : ""/);
+  assert.match(scoreboard, /showsSettledDetail \? null : presentation\.context/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && <span/);
   assert.match(page, /Affected entries will be refunded/);
   assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
