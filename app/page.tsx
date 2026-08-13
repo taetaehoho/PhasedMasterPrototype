@@ -14138,7 +14138,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className={`portfolioScenarioWorkspace${viewport.key === "both" ? " portfolioScenarioWorkspace--compare" : ""}`}>
           <aside className="portfolioScenarioControls" aria-label={`${activeDomain.label} controls`}>
-            <div className={`portfolioReadiness portfolioReadiness--${activeDomainReady ? "ready" : "wip"}`}><strong>{activeDomainReady ? "Ready for handoff" : "Work in progress"}</strong><span>{activeDomainReady ? "Scenario coverage, paired in-context card/detail evidence, and responsive presentation are ready for review." : "Existing scenarios remain available, but this category is not represented as handoff-complete."}</span></div>
+            <div className={`portfolioReadiness portfolioReadiness--${activeDomainReady ? "ready" : "wip"}`}>{activeDomainReady ? "Ready for handoff" : "Work in progress"}</div>
             {domain.key === "sports"
               ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} operationEntry={sportsOperationEntry} onOperationEntryChange={setSportsOperationEntry} />
               : domain.key === "mentions"

@@ -3206,6 +3206,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /Culture \+ Mentions · Ready for handoff/);
   assert.match(documentation, /PORTFOLIO_HANDOFF_READY_DOMAINS\.has\(domain\.key\)/);
   assert.match(documentation, /activeDomainReady \? "Ready for handoff" : "Work in progress"/);
+  assert.doesNotMatch(documentation, /Scenario coverage, paired in-context|Existing scenarios remain available/, "readiness must remain a compact label rather than a callout");
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.doesNotMatch(documentation, /Coverage matrix|portfolio-coverage|REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
