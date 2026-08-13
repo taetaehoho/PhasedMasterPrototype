@@ -3593,10 +3593,10 @@ test("Portfolio universally omits zero Returned metrics while preserving real re
   for (const card of lostCards) {
     assert.doesNotMatch(card, /<span class="mk">Returned<\/span>/, "zero-return loss cards must omit the Returned metric before hydration");
   }
-  assert.match(portfolio, /const portfolioMetricIsZeroReturned=metric=>metric\?\.\[1\]==='Returned'[\s\S]*?===0;/);
-  assert.match(portfolio, /function portfolioPruneZeroReturnedMetrics\(root\)[\s\S]*?label==='Returned'[\s\S]*?metric\.remove\(\)/, "legacy or future static fixtures must be pruned by the same universal rule");
-  assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsZeroReturned\(m\)/, "details must filter zero Returned metrics");
-  assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>!portfolioMetricIsZeroReturned\(metric\)\)/, "parameterized cards must filter zero Returned metrics");
+  assert.match(portfolio, /const portfolioMetricIsHiddenZeroOutcome=metric=>\['Payout','Returned'\]\.includes\(metric\?\.\[1\]\)[\s\S]*?===0;/);
+  assert.match(portfolio, /function portfolioPruneHiddenZeroOutcomeMetrics\(root\)[\s\S]*?\['Payout','Returned'\]\.includes\(label\)[\s\S]*?metric\.remove\(\)/, "legacy or future static fixtures must prune zero Payout and Returned metrics by the same universal rule");
+  assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsHiddenZeroOutcome\(m\)/, "details must filter zero Payout and Returned metrics");
+  assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>!portfolioMetricIsHiddenZeroOutcome\(metric\)\)/, "parameterized cards must filter zero Payout and Returned metrics");
   assert.doesNotMatch(portfolio, /showZeroReturned/, "zero Returned must not be controlled by per-fixture exceptions");
   assert.match(portfolio, /<span class="mk">Returned<\/span><span class="mv">\$25<\/span>/, "a real refund must remain visible on cards");
   assert.match(portfolio, /\['\$25','Returned'\]/, "a real refund must remain visible in details");

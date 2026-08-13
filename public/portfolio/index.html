@@ -3659,17 +3659,17 @@ function svg(name){
   if(!src) return '';
   return `<span class="ic iconAsset" style="--icon-src:url('${src}')" aria-hidden="true"></span>`;
 }
-const portfolioMetricIsZeroReturned=metric=>metric?.[1]==='Returned'
+const portfolioMetricIsHiddenZeroOutcome=metric=>['Payout','Returned'].includes(metric?.[1])
   && Number(String(metric[0]).replace(/[^0-9.]/g,''))===0;
-function portfolioPruneZeroReturnedMetrics(root){
+function portfolioPruneHiddenZeroOutcomeMetrics(root){
   (root||document).querySelectorAll('.metric').forEach(metric=>{
     const label=metric.querySelector('.mk')?.textContent?.trim();
     const value=metric.querySelector('.mv')?.textContent||'';
-    if(label==='Returned'&&Number(String(value).replace(/[^0-9.]/g,''))===0)metric.remove();
+    if(['Payout','Returned'].includes(label)&&Number(String(value).replace(/[^0-9.]/g,''))===0)metric.remove();
   });
 }
 function hydrate(root){
-  portfolioPruneZeroReturnedMetrics(root);
+  portfolioPruneHiddenZeroOutcomeMetrics(root);
   (root||document).querySelectorAll('[data-ic]').forEach(el=>{
     el.innerHTML=svg(el.dataset.ic);
     el.style.display='inline-flex';
@@ -5294,13 +5294,13 @@ function openPanel(key,trigger){
   /* A single-pick entry's "1 / 1" only says the one pick is the whole entry, and
      the row below already shows that. The denominator is the tell: anything over
      one pick keeps the column, because there the ratio is the result. */
-  /* A zero Returned is the absence of a customer-visible figure. The loss is
-     already carried by lifecycle/status and result evidence, so every category
-     omits this redundant metric while positive returns remain explicit. */
+  /* A zero Payout or Returned value is the absence of a customer-visible
+     outcome. Lifecycle and result evidence already explain the loss, while
+     positive payouts and refunds remain explicit. */
   const mobileSheet = document.documentElement.classList.contains('mobile-preview') || window.matchMedia('(max-width:600px)').matches;
   const panelMetrics = (t.metrics||[]).filter(m=>
     !(m[1]==='Picks' && /^\s*\d+\s*\/\s*1\s*$/.test(m[0])) &&
-    !portfolioMetricIsZeroReturned(m) &&
+    !portfolioMetricIsHiddenZeroOutcome(m) &&
     /* The event line already gives the scheduled time on a phone. Repeating it
        as a fourth metric crowds the sheet without adding information. */
     !(mobileSheet && m[1]==='Starts'));
@@ -5823,7 +5823,7 @@ function portfolioWriteCardMetrics(card,metrics){
   const box=card.querySelector(card.classList.contains('rrow')?'.rmetrics':'.fmoney');
   if(!box)return;
   const firstWasLeft=!!box.querySelector('.metric:first-child.left');
-  const visibleMetrics=metrics.filter(metric=>!portfolioMetricIsZeroReturned(metric));
+  const visibleMetrics=metrics.filter(metric=>!portfolioMetricIsHiddenZeroOutcome(metric));
   box.innerHTML=visibleMetrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
 }
 function portfolioWriteCardChips(card,rows){
