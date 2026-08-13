@@ -2178,7 +2178,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
-  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\)\.filter\(\(\{ id \}\) => game\.league !== "NHL" \|\| id !== "forfeit"\);/);
+  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\);/);
   assert.match(scoreboard, /availableStates\.map/);
   const productionScoreboard = sliceBetween(page, "function SportsScoreboard({", "function sportsLiveInventoryFor");
   assert.match(productionScoreboard, /game\.league !== "NBA" && presentation\.context/, "NBA matchup headers must omit launch-day possession and shot-clock context");
@@ -2429,9 +2429,11 @@ test("sports event controls exclude entry-only settlement and correction states 
     assert.doesNotMatch(catalog, /settlement-pending|Settlement pending|stat-correction|Stat correction/);
   }
   assert.doesNotMatch(nhlEventStates, /forfeit/i, "NHL should not offer a forfeit scenario");
+  assert.doesNotMatch(nbaEventStates, /forfeit/i, "NBA should not offer a forfeit scenario");
   assert.match(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
-  assert.match(page, /sportsDemoStatesForLeague\(phaseLeague\)\.filter\(\(\{ id \}\) => phaseLeague !== "NHL" \|\| id !== "forfeit"\)/);
-  assert.match(page, /sportsDemoStatesForLeague\(game\.league\)\.filter\(\(\{ id \}\) => game\.league !== "NHL" \|\| id !== "forfeit"\)/);
+  assert.match(nbaEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
+  assert.match(page, /const phaseGameStates = sportsDemoStatesForLeague\(phaseLeague\);/);
+  assert.match(page, /const availableStates = sportsDemoStatesForLeague\(game\.league\);/);
   assert.match(page, /if \(!supportsState\) setSportsDemoGameState\("pregame"\);/);
   assert.match(page, /const gameState = availableStates\.some\(\(item\) => item\.id === requestedState\) \? requestedState : "pregame";/);
   assert.match(page, /New date to be announced/);

@@ -127,7 +127,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "final", label: "Final" },
   { id: "nba-final-ot", label: "Final OT" },
   { id: "nba-final-2ot", label: "Final 2OT" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"].includes(id)),
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
@@ -11457,7 +11457,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
   const phaseLeague = sportsLeagueForPhase(phase);
-  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague).filter(({ id }) => phaseLeague !== "NHL" || id !== "forfeit");
+  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague);
   const phaseFiveMentionIndex = Math.max(0, PHASE_FIVE_MENTION_STATES.findIndex((state) => state.id === phaseFiveMentionState));
   const currentPhaseFiveMentionState = PHASE_FIVE_MENTION_STATES[phaseFiveMentionIndex] ?? PHASE_FIVE_MENTION_STATES[0];
   const cultureMarketIndex = Math.max(0, CULTURE_MARKET_COUNTS.findIndex((state) => state.count === cultureMarketCount));
@@ -11763,7 +11763,7 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
   const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
-  const availableStates = sportsDemoStatesForLeague(game.league).filter(({ id }) => game.league !== "NHL" || id !== "forfeit");
+  const availableStates = sportsDemoStatesForLeague(game.league);
   const requestedState = state ?? localGameState;
   const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;

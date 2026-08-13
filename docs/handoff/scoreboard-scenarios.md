@@ -41,6 +41,8 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Suspended | Preserve score, period, and clock | Customer-facing status is `Game paused` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 
+Forfeit is omitted from NBA review scenarios. The NBA rules allow forfeiture as an exceptional league penalty, but it is not a practical recurring game-page state; the prototype retains the scenario only where a league-specific contract requires it.
+
 NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data except during a shootout, when team-level attempt indicators replace them: filled dots for goals and `×` marks for misses. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
