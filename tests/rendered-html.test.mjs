@@ -2887,6 +2887,13 @@ test("sports entry result icons align with the pick label line", async () => {
   assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon\) \{ align-self: start; margin-top: 2px; \}/);
 });
 
+test("sports hit and miss icons have matching visible diameters", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.entryCard__mark--correct \{ width: 16px; height: 16px;/);
+  assert.match(css, /\.entryCard__resultIcon \{ width: 16px; height: 16px; padding: 1\.5px;/);
+});
+
 test("live Under progress uses concise left copy", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const rail = sliceTopLevelFunction(page, "LiveLegProgressRail");

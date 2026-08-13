@@ -5063,7 +5063,10 @@ h1, h2, h3, p { margin: 0; }
    for a masked icon, so it carries the accent rather than being cleared. */
 .entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
-.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; }
+/* The supplied miss SVG paints to all four edges, while CheckCircle's visible
+   ring is inset inside the same 16px box. Preserve equal layout boxes and inset
+   the miss artwork so hit and miss have the same visible diameter. */
+.entryCard__resultIcon { width: 16px; height: 16px; padding: 1.5px; display: block; align-self: center; flex: none; }
 /* Sports result icons belong to the pick label, not the combined label + stat
    description block. A 2px inset centers the 16px icon on the 20px first line. */
 .entriesPanel[data-entry-domain="sports"] :is(.entryCard__mark, .entryCard__resultIcon) { align-self: start; margin-top: 2px; }
