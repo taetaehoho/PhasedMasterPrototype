@@ -5861,7 +5861,8 @@ function applySportsComboSize(key,count){
   }
   target.rows=rows; target.metrics=metrics;
   const cardTitle=card.querySelector('.fid .ft'); if(title&&cardTitle)cardTitle.textContent=title;
-  const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
+  const cardSubtitle=card.querySelector('.fid .fs');
+  if(cardSubtitle)cardSubtitle.textContent=subtitle.replace(/May 30/g,'May\u00a030');
   portfolioWriteCardMetrics(card,cardMetrics);
   portfolioFinishCard(card);
 }
