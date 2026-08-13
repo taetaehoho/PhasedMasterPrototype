@@ -2639,7 +2639,8 @@ test("scheduled Mention card and detail keep their date in the header subtitle i
   const mention = sliceBetween(portfolio, "'nvidia-ai-mention-single':", "'ai-launch-no-single':");
 
   assert.match(card, /Q3 earnings call • Aug 6 4:30pm/);
-  assert.match(mention, /'Mention • Aug 6 4:30pm'/);
+  assert.match(mention, /'Aug 6 4:30pm'/);
+  assert.doesNotMatch(mention, /'Mention • Aug 6 4:30pm'/);
   assert.doesNotMatch(card, /Aug 6 • 4:30pm/);
   assert.match(mention, /metrics:\[\['1\.28x','Multiplier'\],\['\$20','Amount'\],\['\$25\.60','Potential payout'\]\]/);
   assert.doesNotMatch(mention, /\['Aug 6 • 4:30pm','Scheduled'\]/);
@@ -3585,6 +3586,8 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   ]);
   const documentation = sliceTopLevelFunction(page, "SharedPortfolioScenarioDocumentation");
   const frame = sliceTopLevelFunction(page, "PortfolioSpecimenFrame");
+  assert.match(frame, /const specimenIdentity = `\$\{specimen\}:\$\{reviewViewport[\s\S]*:\$\{legCount[\s\S]*:\$\{phase\}`/, "Portfolio evidence frames must have an identity that changes with the selected fixture and count");
+  assert.match(frame, /<iframe[\s\S]*key=\{specimenIdentity\}/, "changing a Portfolio scenario must remount its evidence frame instead of retaining stale lifecycle content");
   const viewportPair = sliceTopLevelFunction(page, "PortfolioAuditViewportPair");
   const pair = sliceTopLevelFunction(page, "PortfolioAuditPair");
 
@@ -3798,7 +3801,8 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /portfolioWriteCardChips\(card,rows\);[\s\S]{0,100}chipRow\.hidden=count===1/, "every Mention lifecycle must show chips for multiple selections and hide them for single selections");
   assert.match(portfolio, /\.optrow\[hidden\]\{display:none!important\}/, "single-selection cards must not let the option-row display rule override the hidden state");
   assert.match(portfolio, /if\(count===1&&rows\[0\]\)[\s\S]*?const selection=[\s\S]*?subtitle=`\$\{selection\}/, "single-selection Mention states must move the selected phrase into the card header context");
-  assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?`Live • \$\{selection\}`[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Entry voided • \$\{selection\}`/, "single-selection detail headers must retain the selected phrase across lifecycle results");
+  assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?'Live','live',1\)[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Entry voided • \$\{selection\}`/, "live details must use a lifecycle-only subtitle while terminal single-selection headers retain the selected phrase");
+  assert.doesNotMatch(portfolio, /`Live • \$\{selection\}`/, "Mentions and Culture live detail subtitles must not repeat the selected option");
   assert.match(portfolio, /if\(key==='ulta-lost'\)rows\.sort\(\(a,b\)=>\(a\.state==='miss'\?0:1\)-\(b\.state==='miss'\?0:1\)\)/, "lost multi-selection Mentions entries must keep the incorrect pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(key==='ulta-partial-void'\)rows\.sort\(\(a,b\)=>\(a\.state==='void'\?0:1\)-\(b\.state==='void'\?0:1\)\)/, "recalculated multi-selection Mentions entries must keep the voided pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
@@ -3829,7 +3833,9 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /data-panel="ulta-closed"[^>]*data-doc-only/);
   assert.match(portfolio, /'ulta-live':\{ kind:'active'/);
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
-  assert.match(portfolio, /'Ulta earnings call','Settlement pending'/);
+  assert.match(portfolio, /'ulta-closed':\{ kind:'active', brand:pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call',''/);
+  assert.doesNotMatch(portfolio, /target\.brand=pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Settlement pending'/);
+  assert.doesNotMatch(portfolio, /subtitle=`\$\{selection\} • Settlement pending`/, "the pending-settlement metric must own that state without repeating it in the detail subtitle");
   assert.doesNotMatch(portfolio, /Closed • settlement pending/);
   assert.match(portfolio, /official call record is certified/);
   assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);

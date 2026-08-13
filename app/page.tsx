@@ -12279,6 +12279,7 @@ const PORTFOLIO_VIEWPORT_OPTIONS: { key: PortfolioReviewViewport; label: string 
 function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewport, comboSize, legCount, phase = 3 }: { specimen: string; label: string; mobile?: boolean; reviewViewport?: PortfolioSingleViewport; comboSize?: number; legCount?: number; phase?: number }) {
   const [height, setHeight] = useState(220);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const specimenIdentity = `${specimen}:${reviewViewport ?? (mobile ? "mobile" : "default")}:${comboSize ?? ""}:${legCount ?? ""}:${phase}`;
   // The mobile catalogue is itself rendered in an iframe. Its URL is already
   // mobile, but the nested portfolio frame needs the flag again so it does not
   // fall back to its desktop-width document while the review is mounted.
@@ -12299,6 +12300,7 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
   }, []);
   return (
     <iframe
+      key={specimenIdentity}
       ref={frameRef}
       className={frameViewport ? `portfolioSpecimenFrame portfolioSpecimenFrame--${frameViewport}` : "portfolioSpecimenFrame"}
       style={{ height }}
