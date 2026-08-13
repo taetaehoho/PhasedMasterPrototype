@@ -2272,6 +2272,15 @@ test("NHL multiple-penalty scoreboards show manpower without unsupported penalty
   assert.doesNotMatch(penalties, /\d+:\d+[^\"]*\d+:\d+/);
 });
 
+test("NHL empty-net scoreboards lead with the affected team", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const emptyNet = scenario.match(/"nhl-empty-net": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(emptyNet, /context: `\$\{game\.away\.abbr\} empty net`/);
+  assert.doesNotMatch(emptyNet, /Empty net ·/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
