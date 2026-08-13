@@ -9812,7 +9812,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
       "nhl-intermission": { score: { ...base, awayScore: 1, homeScore: 2, period: "End 2nd", clock: "0:00", awayShots: 16, homeShots: 19 }, presentation: { running: false, status: "End 2nd" } },
       "nhl-overtime": { score: { ...base, awayScore: 3, homeScore: 3, period: "OT", clock: "2:14", awayShots: 32, homeShots: 35 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: true, status: "2:14", period: "OT" } },
       "nhl-playoff-overtime": { score: { ...base, awayScore: 2, homeScore: 2, period: "2OT", clock: "12:41", awayShots: 47, homeShots: 51 }, targetScore: { awayScore: 2, homeScore: 3 }, presentation: { running: true, status: "12:41", period: "2OT" } },
-      "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3", context: `${game.home.abbr} leads shootout 2–1` } },
+      "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3" } },
       "nhl-final-ot": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · OT", clock: "0:00", awayShots: 34, homeShots: 38 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • OT" } },
       "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • SO" } },
     };
@@ -10138,6 +10138,13 @@ function TimeoutIndicator({ timeouts }: { timeouts: number }) {
   </span>;
 }
 
+function ShootoutAttempts({ results }: { results: boolean[] }) {
+  const made = results.filter(Boolean).length;
+  return <span className="scoreboardShootout" role="img" aria-label={`${made} of ${results.length} shootout attempts scored`}>
+    {results.map((scored, index) => <i key={index} className={scored ? "scoreboardShootout__attempt scoreboardShootout__attempt--made" : "scoreboardShootout__attempt"} aria-hidden="true" />)}
+  </span>;
+}
+
 // The scoreboard's ticker treatments had nothing to animate: liveGameState is a
 // fixture, so the clock and the drive never changed and the keyed re-mount never
 // fired. This advances them, which is what makes the tick visible.
@@ -10186,6 +10193,7 @@ function ScoreboardTeamSituation({ game, gameState, live, side }: { game: Game; 
   if (!sportsStateHasLiveScore(gameState)) return null;
   if (game.league === "NFL") return <TimeoutIndicator timeouts={(side === "home" ? live.homeTimeouts : live.awayTimeouts) ?? 0} />;
   if (game.league === "NHL") {
+    if (gameState === "nhl-shootout") return <ShootoutAttempts results={side === "home" ? [true, true, false] : [true, false, false]} />;
     const shots = side === "home" ? live.homeShots : live.awayShots;
     return <span className="scoreboardTeam__leagueMeta scoreboardTeam__leagueMeta--shots">{shots} SOG</span>;
   }

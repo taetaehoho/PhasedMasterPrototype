@@ -2301,6 +2301,21 @@ test("NHL default and overtime scoreboards omit routine manpower metadata", asyn
   assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
 });
 
+test("NHL shootouts replace SOG with accessible attempt dots", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const situation = sliceTopLevelFunction(page, "ScoreboardTeamSituation");
+  const shootout = scenario.match(/"nhl-shootout": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(shootout, /presentation: \{ running: false, status: "Shootout", period: "Round 3" \}/);
+  assert.doesNotMatch(shootout, /leads shootout/);
+  assert.match(situation, /gameState === "nhl-shootout"/);
+  assert.match(situation, /side === "home" \? \[true, true, false\] : \[true, false, false\]/);
+  assert.match(page, /aria-label=\{`\$\{made\} of \$\{results\.length\} shootout attempts scored`\}/);
+  assert.match(css, /\.scoreboardShootout__attempt--made \{[^}]*background: var\(--color-text-primary\);/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

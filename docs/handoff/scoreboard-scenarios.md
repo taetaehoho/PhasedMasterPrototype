@@ -26,19 +26,19 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | --- | --- | --- | --- | --- |
 | Pregame | Teams, records, start time | Expected goalies, when known | Open | Scheduled |
 | Live, even strength | Score, period, running clock | — | Open live markets only | Active |
-| Power play | Preserve score and clock | `5-on-4 · [TEAM] PP 1:12` | Eligible live markets only | Active |
-| Multiple penalties | Preserve score and clock | Independent manpower and penalty clocks | Eligible live markets only | Active |
+| Power play | Preserve score and clock | `PP` badge on the advantaged team and remaining time | Eligible live markets only | Active |
+| Multiple penalties | Preserve score and clock | Manpower only, such as `4-on-3` | Eligible live markets only | Active |
 | Empty net | Preserve score and clock | Empty-net team | Eligible live markets only | Active |
-| Intermission | Preserve score and completed period | `Intermission` | Pause repricing and probability motion | Active |
+| Intermission | Preserve score and completed period | `End 2nd` only | Pause repricing and probability motion | Active |
 | Regular-season OT | Score and OT clock | — | Eligible live markets only | Active |
 | Playoff OT / 2OT | Score and overtime label | — | Eligible live markets only | Active |
-| Shootout | Score and `SO` status | `Shootout` | Closed except explicitly supported shootout markets | Active |
+| Shootout | Tied game score, `Shootout`, and round | Attempt-result dots replace SOG under each team | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 
-NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
+NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data except during a shootout, when team-level made/missed attempt dots replace them. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 
