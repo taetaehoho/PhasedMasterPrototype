@@ -2364,11 +2364,13 @@ test("every sports scoreboard offers an optional postseason context header", asy
   assert.match(page, /return \{ stage: "NFC Championship", detail: `\$\{game\.home\.abbr\} \$\{game\.home\.record\} · \$\{game\.away\.abbr\} \$\{game\.away\.record\}` \}/);
   assert.match(scoreboard, /postseason \? " matchupScoreboard--postseason"/);
   assert.match(scoreboard, /className="scoreboardPostseasonHeader"/);
+  assert.doesNotMatch(scoreboard, /<strong>\{postseason\.stage\}<\/strong>/);
   assert.match(specimen, /aria-label="Season context"/);
   assert.match(specimen, />Regular season<\/button>/);
   assert.match(specimen, />Postseason<\/button>/);
   assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(game\) : undefined\}/);
   assert.match(css, /\.scoreboardPostseasonHeader \{[^}]*grid-column: 1 \/ -1;[^}]*border-bottom:/);
+  assert.match(css, /\.scoreboardPostseasonHeader > span \{ color: inherit; font: inherit; \}/);
   assert.match(css, /\.matchupDetail\[data-hero-stuck="true"\] \.scoreboardPostseasonHeader \{ display: none; \}/);
 });
 

@@ -10267,7 +10267,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
     >
       <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
       {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
-        <strong>{postseason.stage}</strong>
+        <span>{postseason.stage}</span>
         <span>{postseason.detail}</span>
       </div>}
       <div className="scoreboardTeam scoreboardTeam--away">

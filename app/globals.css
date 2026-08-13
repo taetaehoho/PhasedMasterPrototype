@@ -4780,7 +4780,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: 16px;
   text-align: center;
 }
-.scoreboardPostseasonHeader strong { color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
+.scoreboardPostseasonHeader > span { color: inherit; font: inherit; }
 /* The suspension label is materially wider than the live clock and final-state
    labels. Reserve extra desktop space for it without squeezing every other
    active scoreboard or changing the compact mobile score grid. */
