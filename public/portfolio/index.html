@@ -4183,6 +4183,7 @@ const TPL = {
      is ruled out there is nothing left to price and the whole stake returns.
      Same ruling as kelce-receptions-void, which is that single's version of it. */
   'sgp-kelce-void':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Chiefs 2-pick Combo','Void'), shareLabel:'Chiefs 2-pick Combo',
+    hideCta:true,
     metrics:[['2 / 2','Picks'],['4.3x','Multiplier'],['$25','Amount'],['$25','Returned']],
     listHead:['Your picks','Result'], listType:'mentions',
     rows:[
@@ -4216,6 +4217,7 @@ const TPL = {
     rows:[{state:'miss', label:'CIN @ BAL • Winner', result:'Bengals 24–21'}],
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
   'phi-ml-canceled':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','Canceled • Refunded'), shareLabel:'PHI Eagles to win',
+    hideCta:true,
     metrics:[['1 / 1','Picks'],['1.74x','Multiplier'],['$25','Amount'],['$25','Returned']],
     listHead:['Your pick','Result'], listType:'mentions',
     rows:[{state:'void', label:'SF @ PHI • Winner', result:'Game canceled'}],
@@ -4228,6 +4230,7 @@ const TPL = {
     note:{after:0, cls:'muted', text:'The official statistic changed from 225 to 224 passing yards after review. This entry was recalculated from Won to Lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
   'phi-ml-no-contest':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','No contest • Refunded'), shareLabel:'PHI Eagles to win',
+    hideCta:true,
     metrics:[['0 / 1','Picks'],['1.74x','Multiplier'],['$25','Amount'],['$25','Returned']],
     listHead:['Your pick','Result'], listType:'mentions',
     rows:[{state:'void', label:'SF @ PHI • Winner', result:'No contest'}],
@@ -4298,6 +4301,7 @@ const TPL = {
   /* Void: the market was cancelled before it could settle, so the stake returns.
      Kelce was ruled out, so every market on him voided. */
   'kelce-receptions-void':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Travis Kelce receptions','Void'), shareLabel:'Travis Kelce 6+ receptions',
+    hideCta:true,
     metrics:[['1 / 1','Picks'],['1.74x','Multiplier'],['$10','Amount'],['$10','Returned']],
     listHead:['Your pick','Result'], listType:'mentions',
     rows:[
@@ -4399,6 +4403,7 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
   'ulta-void':{ kind:'resolved', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Void',null,1), shareLabel:'Ulta earnings mentions',
+    hideCta:true,
     metrics:[['8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['$10','Refunded']],
     listHead:['Your predictions','Settlement'], listType:'mentions',
     rows:[
@@ -5341,7 +5346,8 @@ function openPanel(key,trigger){
   const fill = t.fill?`<div class="pv-fill"><img src="assets/nav-logo.svg" alt="Longshot"><span>Some shots are worth taking</span></div>`:'';
   const hasDetailBelowMetrics = Boolean(chart || etabs || rows || linescore || fill);
   const detailDivider = hasDetailBelowMetrics ? `<div class="pv-divider${t.linescore&&!chart&&!etabs?' pv-divider--linescore':''}"></div>` : '';
-  const ctaClick = (t.cta.cls==='primary'||t.cta.icon==='share-network.svg'||t.cta.icon==='share-fat.svg') ? 'sharePanel()' : `goContest('${t.shareLabel}')`;
+  const ctaClick = t.hideCta ? '' : (t.cta.cls==='primary'||t.cta.icon==='share-network.svg'||t.cta.icon==='share-fat.svg') ? 'sharePanel()' : `goContest('${t.shareLabel}')`;
+  const detailCta = t.hideCta ? '' : `<button class="pv-btn ${t.cta.cls||'tertiary'}" onclick="${ctaClick}">${t.cta.label}<img src="assets/figma/${t.cta.icon||'share-network.svg'}" alt=""></button>`;
   /* The component catalogue keeps the explicit dismissal control active. Its
      neighbouring-entry navigation is static in a mobile specimen, so only
      those hidden arrows are disabled; Close must still read and behave like
@@ -5362,7 +5368,7 @@ function openPanel(key,trigger){
     ${linescore}
     <div class="pv-scroll"><div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}${t.restatesScore?' restates-score':''}">${rows}</div>${fill}</div>
     <div class="pv-bottom"><span class="pv-fade" id="pvFade"></span>
-      <button class="pv-btn ${t.cta.cls||'tertiary'}" onclick="${ctaClick}">${t.cta.label}<img src="assets/figma/${t.cta.icon||'share-network.svg'}" alt=""></button>
+      ${detailCta}
       ${dots}
     </div>
   </div>`;
@@ -5960,7 +5966,8 @@ function applyMentionLegCount(key,count){
       cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30';
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Void',null,1);
       target.note={after:0,cls:'muted',text:'The only submitted prediction could not be certified, so it was voided and your $10 was returned.'};
-      target.cta={label:'Back to markets',icon:'arrow-right-light.svg',cls:'tertiary'};
+      target.hideCta=true;
+      delete target.cta;
     }
   }else{
     metrics=[[String(count),'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Refunded']];

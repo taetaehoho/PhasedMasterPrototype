@@ -3469,6 +3469,9 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.doesNotMatch(portfolio, /Ulta earnings-call terms/, "Mentions portfolio titles must not describe submitted phrases as terms");
   assert.match(portfolio, /The official call recording was invalidated, so no phrase result was declared\./, "the fully voided Mentions detail must explain why no phrase result exists");
   assert.doesNotMatch(portfolio, /Every prediction was voided and your \$10 was returned\./, "the fully voided Mentions detail must not repeat the visible void and refund values");
+  assert.match(portfolio, /'ulta-void':\{[\s\S]{0,220}hideCta:true,/, "fully voided Mentions details must suppress terminal CTAs");
+  assert.match(portfolio, /const detailCta = t\.hideCta \? '' : `<button class="pv-btn/, "the shared detail renderer must omit CTAs for fully voided entries");
+  assert.match(portfolio, /target\.hideCta=true;[\s\S]{0,40}delete target\.cta;/, "one-selection full voids must not inherit the recalculated-entry Share action");
   assert.doesNotMatch(portfolio, /subtitle=(?:`|'|\")\$?\{?selection\}?[\s\S]{0,30}Refunded|subtitle=(?:`|'|\")May 30 • Refunded/, "fully voided Mentions cards must not repeat Refunded in the subtitle and financial metric");
   assert.match(portfolio, /Ulta earnings call/, "Mentions portfolio fixtures must use the concise source title");
   assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
