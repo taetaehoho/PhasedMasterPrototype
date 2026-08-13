@@ -2245,6 +2245,20 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
 });
 
+test("NHL power plays identify the advantaged team with an inverse warning badge", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+
+  assert.doesNotMatch(scenario, /5-on-4/);
+  assert.match(scenario, /context: `\$\{game\.home\.abbr\} power play · 1:12 remaining`/);
+  assert.match(scoreboard, /gameState === "nhl-power-play" \? \{ team: game\.home\.abbr, time: "1:12" \}/);
+  assert.equal((scoreboard.match(/<NhlPowerPlayMeta team=\{powerPlay\.team\} time=\{powerPlay\.time\} \/>/g) ?? []).length, 2);
+  assert.match(page, /className="scoreboardPowerPlay__badge">PP<\/b>/);
+  assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2273,7 +2287,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
   assert.match(scoreboard, /isForfeit \? presentation\.context \?\? "Forfeit" : ""/);
   assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
-  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && <span[^>]*>\{presentation\.context\}<\/span>\}/);
+  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && <span/);
   assert.match(page, /Affected entries will be refunded/);
   assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
   assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);

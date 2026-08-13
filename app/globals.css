@@ -4835,6 +4835,9 @@ h1, h2, h3, p { margin: 0; }
 /* Only the down and distance is left here — possession and timeouts belong to
    their teams, so the center column carries what is true of the game itself. */
 .scoreboardCenter__meta { margin-top: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); font-size: 12px; }
+.scoreboardPowerPlay { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--color-text-secondary); white-space: nowrap; }
+.scoreboardPowerPlay > strong { color: var(--color-text-primary); font-weight: 600; }
+.scoreboardPowerPlay__badge { padding: 1px 6px; border-radius: var(--radius-pill); background: var(--color-warning-content); color: var(--color-text-inverse); font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .04em; }
 .matchupScoreboard--urgent .scoreboardCenter__meta,
 .matchupScoreboard--urgent .scoreboardMobileScoreline__meta { color: var(--color-warning-content); font-weight: 600; }
 .scoreboardMobileScoreline { display: none; }
