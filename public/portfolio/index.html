@@ -138,8 +138,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
    collapses to 0 and leaves an empty gap in the chip. */
 .optchip__hit{display:inline-flex;align-items:center;margin-right:6px;color:var(--text-primary)}
 .optchip__hit .iconAsset{width:14px;height:14px}
-.optchip__void{width:16px;height:16px;border-radius:var(--r-pill);flex:none;display:inline-grid;place-items:center;margin-right:6px;background:rgba(255,181,22,.14);color:var(--warning)}
-.optchip__void .iconAsset{width:8px;height:8px}
+.optchip__void{width:16px;height:16px;display:inline-block;flex:none;margin-right:6px}
 .optchip__miss{width:16px;height:16px;display:inline-block;flex:none;margin-right:6px}
 
 /* type roles */
@@ -1007,8 +1006,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pl-state .pl-outcome-icon{display:block;width:16px;height:16px}
 /* void / push: the stake came back, so the marker takes the same warning wash as
    the Push and Void pills rather than reading as another neutral chip. */
-.pl-state.void{background:rgba(255,181,22,.14)}
-.pl-state.void .ic{width:8px;height:8px;color:var(--warning);display:block}
+.pl-state.void{background:transparent}
 .pl-state.pending,.pl-state.live{background:url(assets/figma/live-ring-16.svg) center/112.5% 112.5% no-repeat}
 /* A sports leg still in play shows no marker at all - the ring read as a
    spinner, and the rail beneath it already says the leg is running. */
@@ -3830,9 +3828,10 @@ const sparkUp='<svg class="pl-spark" viewBox="0 0 40 21" preserveAspectRatio="no
 const sparkDown='<svg class="pl-spark" viewBox="0 0 40 21" preserveAspectRatio="none"><polyline fill="none" stroke="#FF9641" stroke-width="1.6" points="1,5 10,7 18,6 27,12 39,16"/></svg>';
 const hitOutcomeIcon='<img class="pl-outcome-icon" src="assets/figma/hit.svg" alt="Hit">';
 const missOutcomeIcon='<img class="pl-outcome-icon" src="assets/figma/miss.svg" alt="Miss">';
+const voidOutcomeIcon='<img class="pl-outcome-icon" src="assets/figma/void.svg" alt="Voided">';
 const plState=st=> st==='done'?`<span class="pl-state done">${hitOutcomeIcon}</span>`
   : st==='miss'?`<span class="pl-state miss">${missOutcomeIcon}</span>`
-  : st==='void'?`<span class="pl-state void"><span class="ic">${svg('minus')}</span></span>`
+  : st==='void'?`<span class="pl-state void">${voidOutcomeIcon}</span>`
   : st==='outcast'?`<img class="pl-outcast" src="assets/figma/person-outcast-16.svg" alt="outcast">`
   : `<span class="pl-state ${st}"></span>`;
 const plDir=d=>`<img class="pl-dir${d==='down'?' down':''}" src="assets/figma/arrow-thin-up.svg" alt="${d}">`;
@@ -5793,7 +5792,7 @@ function portfolioWriteCardChips(card,rows){
   if(!card)return;
   let chips=card.querySelector('.optrow');
   if(!chips){chips=document.createElement('div');chips.className='optrow';card.appendChild(chips);}
-  chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':row.state==='miss'?'<img src="assets/figma/miss.svg" class="optchip__miss" alt="Miss">':row.state==='void'?'<span data-ic="minus" class="optchip__void" aria-label="Voided"></span>':''}${row.label}</span>`).join('');
+  chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':row.state==='miss'?'<img src="assets/figma/miss.svg" class="optchip__miss" alt="Miss">':row.state==='void'?'<img src="assets/figma/void.svg" class="optchip__void" alt="Voided">':''}${row.label}</span>`).join('');
 }
 function portfolioFinishCard(card){
   if(!card)return;
