@@ -2262,6 +2262,16 @@ test("NHL power plays identify the advantaged team with an inverse warning badge
   assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
 });
 
+test("NHL multiple-penalty scoreboards show manpower without unsupported penalty clocks", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const penalties = scenario.match(/"nhl-penalties": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(penalties, /context: "4-on-3"/);
+  assert.doesNotMatch(penalties, /game\.(?:home|away)\.abbr/);
+  assert.doesNotMatch(penalties, /\d+:\d+[^\"]*\d+:\d+/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
