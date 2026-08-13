@@ -2279,7 +2279,7 @@ test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   assert.match(portfolio, /\.rrow \.fid:has\(> \.tag\)\{padding-right:88px\}/, "mobile Portfolio titles must reserve the status-chip corner");
   assert.match(portfolio, /\.rrow \.fid > \.tag\{position:absolute;top:16px;right:16px;margin:0\}/, "mobile resolved-card status chips must stay in the top-right corner");
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);
-  assert.match(page, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
+  assert.match(page, /isMobileReview \? "&viewport=mobile" : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 });
 
 test("mobile settled market cards keep the payout in their metric row", async () => {
@@ -3292,7 +3292,7 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(viewportPair, /<PortfolioLifecycleAuditSpecimen option=\{option\} detail viewport=\{viewport\}/, "local audit details must receive the selected review viewport explicitly");
   assert.match(viewportPair, /reviewViewport=\{viewport\}/);
   assert.match(frame, /reviewViewport\s*\? reviewViewport === "mobile"/);
-  assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
+  assert.match(frame, /isMobileReview \? "&viewport=mobile" : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 
   assert.match(css, /\.portfolioScenarioWorkspace--compare \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioControls \{ width: 100%; \}/);

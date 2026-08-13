@@ -12189,11 +12189,6 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
       mobile || new URLSearchParams(window.location.search).get("viewport") === "mobile"
     );
   const frameViewport = reviewViewport ?? (mobile ? "mobile" : null);
-  /* The sheet's own document is sized by the height it reports back, so a `vh`
-     cap inside it would be circular - it would measure the frame it is asking
-     for. The phone frame's height is only knowable out here, so the 92vh the
-     real bottom sheet takes is resolved here and passed in. */
-  const sheetMax = typeof window !== "undefined" && isMobileReview ? Math.round(window.innerHeight * 0.92) : 0;
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
@@ -12208,7 +12203,7 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
       ref={frameRef}
       className={frameViewport ? `portfolioSpecimenFrame portfolioSpecimenFrame--${frameViewport}` : "portfolioSpecimenFrame"}
       style={{ height }}
-      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? `&viewport=mobile&sheetMax=${sheetMax}` : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}${legCount ? `&legCount=${legCount}` : ""}`}
+      src={`/portfolio/index.html?embed&phase=${phase}&specimen=${encodeURIComponent(specimen)}${isMobileReview ? "&viewport=mobile" : reviewViewport ? `&viewport=${reviewViewport}` : ""}${comboSize ? `&comboSize=${comboSize}` : ""}${legCount ? `&legCount=${legCount}` : ""}`}
       title={label}
     />
   );

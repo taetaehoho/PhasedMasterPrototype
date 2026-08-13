@@ -398,11 +398,9 @@ html.mobile-preview .fcard .optrow{display:none}
 /* A specimen normally lays the panel in flow so its full content can be
    inspected. Preserve the mobile bottom-sheet anatomy in mobile reviews rather
    than flattening it into a desktop panel card. */
-/* The sheet takes at most the 92vh the real one does, resolved by the host and
-   handed in as --specimen-sheet-max. Without it a nine-leg combo grew the
-   specimen past the bottom of the phone it was being reviewed in. .pv is a flex
-   column, so the cap lands on .pv-scroll and the legs scroll inside the sheet -
-   the same thing they do on a phone. */
+/* Product pages can provide --specimen-sheet-max to demonstrate the real
+   viewport cap. Documentation specimens intentionally omit it so the complete
+   sheet remains visible for review instead of being clipped by the stage. */
 html.mobile-preview.specimen-panel .panel{position:relative;inset:auto;width:100%;max-width:none;
   margin-top:24px;border:0;border-radius:24px 24px 0 0;overflow:hidden;
   max-height:var(--specimen-sheet-max,none)}
