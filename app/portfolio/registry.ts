@@ -134,7 +134,7 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
 
 const marketScenario = (domain: PortfolioDomain, id: string, fixture: string, groupLabel: string, choiceLabel: string, note: string, axes: PortfolioReviewScenario["axes"], result?: PortfolioTerminalResult): PortfolioReviewScenario => shipping({
   id, fixture, domain, groupLabel, choiceLabel, label: `${domain === "mentions" ? "Mentions" : domain === "culture" ? "Culture / general" : domain} · ${groupLabel} · ${choiceLabel}`,
-  axes, result, parityGroups: [result === "won" ? "settled-win" : result === "lost" ? "settled-loss" : choiceLabel.toLowerCase().includes("won") || choiceLabel === "Resolved" ? "settled-win" : choiceLabel.toLowerCase().includes("lost") ? "settled-loss" : "market-entry"], note,
+  axes, result, parityGroups: [result === "won" ? "settled-win" : result === "lost" ? "settled-loss" : result === "voided" ? "market-voided" : choiceLabel.toLowerCase().includes("won") || choiceLabel === "Resolved" ? "settled-win" : choiceLabel.toLowerCase().includes("lost") ? "settled-loss" : "market-entry"], note,
 });
 
 export const PORTFOLIO_MENTION_SCENARIOS: PortfolioReviewScenario[] = [
@@ -187,12 +187,15 @@ export const PORTFOLIO_CULTURE_SCENARIOS: PortfolioReviewScenario[] = [
   marketScenario("culture", "general-binary-no-active", "ai-launch-no-single", "Standalone Yes / No", "Open · No", "Selected No proposition with shared financial metrics.", { family: "general-binary", composition: "binary", lifecycle: "active" }),
   marketScenario("culture", "general-binary-no-won", "ai-launch-no-won", "Standalone Yes / No", "Won · No", "The selected No proposition is paired with the factual outcome and settled return.", { family: "general-binary", composition: "binary", lifecycle: "resolved" }, "won"),
   marketScenario("culture", "general-binary-no-lost", "ai-launch-no-lost", "Standalone Yes / No", "Lost · No", "The selected No proposition is paired with the contrary factual outcome and settled loss.", { family: "general-binary", composition: "binary", lifecycle: "resolved" }, "lost"),
+  marketScenario("culture", "general-binary-no-void", "ai-launch-no-void", "Standalone Yes / No", "Void / refunded · No", "The selected No proposition is voided and the stake is refunded.", { family: "general-binary", composition: "binary", lifecycle: "voided" }, "voided"),
   marketScenario("culture", "culture-binary-active", "culture-bieber-active", "Binary", "Open", "Preserve the Yes selection without inventing timing.", { family: "binary", composition: "binary", lifecycle: "active" }),
   marketScenario("culture", "culture-binary-resolved", "culture-bieber-won", "Binary", "Won", "Factual outcome and settled return.", { family: "binary", composition: "binary", lifecycle: "resolved" }, "won"),
   marketScenario("culture", "culture-binary-lost", "culture-bieber-lost", "Binary", "Lost", "Factual outcome and settled loss remain explicit.", { family: "binary", composition: "binary", lifecycle: "resolved" }, "lost"),
+  marketScenario("culture", "culture-binary-void", "culture-bieber-void", "Binary", "Void / refunded", "No factual outcome is declared; the selection is voided and the stake is refunded.", { family: "binary", composition: "binary", lifecycle: "voided" }, "voided"),
   marketScenario("culture", "culture-awards-active", "culture-awards-active", "Multi-outcome", "Open", "Independent Yes/No selections remain attached to the event.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "active" }),
   marketScenario("culture", "culture-awards-resolved", "culture-awards-won", "Multi-outcome", "Won", "Every selected side is paired with its official result.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "won"),
   marketScenario("culture", "culture-awards-lost", "culture-awards-lost", "Multi-outcome", "Lost", "Every selected side is paired with its official result and settled loss.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "lost"),
+  marketScenario("culture", "culture-awards-void", "culture-awards-void", "Multi-outcome", "Void / refunded", "No official results are declared; every selection is voided and the stake is refunded.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "voided" }, "voided"),
 ];
 
 export const PORTFOLIO_STREAK_SCENARIOS: PortfolioReviewScenario[] = [
@@ -240,7 +243,7 @@ export const PORTFOLIO_RESULT_REQUIREMENTS: Record<PortfolioDomain, Record<Portf
   sports: { won: "required", lost: "required", voided: "required" },
   mentions: { won: "required", lost: "required", voided: "required" },
   crypto: { won: "required", lost: "required", voided: "required" },
-  culture: { won: "required", lost: "required", voided: "decision-required" },
+  culture: { won: "required", lost: "required", voided: "required" },
   contests: { won: "required", lost: "required", voided: "decision-required" },
   streaks: { won: "required", lost: "required", voided: "not-applicable" },
 };
@@ -258,9 +261,9 @@ export const PORTFOLIO_RESULT_SHAPE_REQUIREMENTS: PortfolioResultShapeRequiremen
   { domain: "mentions", label: "1–9 selections", axes: { family: "multiple" }, requiredResults: ["won", "lost", "voided"] },
   { domain: "crypto", label: "Single window", axes: { composition: "single-window" }, requiredResults: ["won", "lost", "voided"] },
   { domain: "crypto", label: "Multiple windows", axes: { composition: "multi-window" }, requiredResults: ["won", "lost", "voided"] },
-  { domain: "culture", label: "Standalone Yes / No", axes: { family: "general-binary" }, requiredResults: ["won", "lost"] },
-  { domain: "culture", label: "Binary", axes: { family: "binary" }, requiredResults: ["won", "lost"] },
-  { domain: "culture", label: "Multi-outcome", axes: { family: "multi-outcome" }, requiredResults: ["won", "lost"] },
+  { domain: "culture", label: "Standalone Yes / No", axes: { family: "general-binary" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "culture", label: "Binary", axes: { family: "binary" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "culture", label: "Multi-outcome", axes: { family: "multi-outcome" }, requiredResults: ["won", "lost", "voided"] },
   { domain: "contests", label: "1 entry", axes: { entryCount: "one" }, requiredResults: ["won", "lost"] },
   { domain: "contests", label: "Multiple entries", axes: { entryCount: "multiple" }, requiredResults: ["won", "lost"] },
   { domain: "streaks", label: "Resolved streak", axes: { family: "resolved" }, requiredResults: ["won", "lost"] },
@@ -277,7 +280,6 @@ export const PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS: PortfolioLifecycleShapeRequ
 ];
 
 const PORTFOLIO_RESULT_NOTES: Partial<Record<PortfolioDomain, Partial<Record<PortfolioTerminalResult, string>>>> = {
-  culture: { voided: "Product decision: define whether Culture entries can void or refund before adding a state." },
   contests: { voided: "Product decision: define contest cancellation and refund treatment before adding a state." },
   streaks: { voided: "Entry-level void is not applicable; a voided pick keeps the streak active." },
 };

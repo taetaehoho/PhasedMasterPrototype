@@ -11,7 +11,7 @@ The scenario workspace begins directly with its review tabs and active evidence 
 ## Tabbed scenario workspace
 
 - The **Portfolio scenario views** tablist contains exactly six review tabs: **Sports**, **Mentions**, **Crypto**, **Culture / general**, **Contests**, and **Streaks**. These are the complete registry-family evidence views; Sports is first and selected by default.
-- Current handoff readiness is intentionally scoped: **Mentions** and **Culture / general** are labelled **Ready for handoff** after their complete applicable scenario matrices and paired in-context card/detail presentations are verified. **Sports**, **Crypto**, **Contests**, and **Streaks** remain labelled **WIP**. WIP preserves every existing scenario and control but makes no handoff-completeness claim. Culture Void remains an explicit product decision rather than an undocumented gap.
+- Current handoff readiness is intentionally scoped: **Mentions** and **Culture / general** are labelled **Ready for handoff** after their complete applicable scenario matrices and paired in-context card/detail presentations are verified. **Sports**, **Crypto**, **Contests**, and **Streaks** remain labelled **WIP**. WIP preserves every existing scenario and control but makes no handoff-completeness claim. Culture Void/refunded is explicitly covered for every applicable Culture entry shape.
 - Exactly one tabpanel is visible and mounted. Its accessible name comes from the active `portfolio-domain-tab-*` tab, and its stable panel ID is `portfolio-scenarios-panel`.
 - Selecting a tab changes only `portfolioDomain`; it does not reset the shared viewport or any family's selected scenario. It also preserves the Sports and Mentions composition values.
 - Each inactive family retains its existing `portfolioSports`, `portfolioMentions`, `portfolioCrypto`, `portfolioCulture`, `portfolioContests`, or `portfolioStreaks` query-backed setting. `portfolioSportsPicks` and `portfolioMentionsPicks` remain paired with their respective family settings. Returning to a tab restores a valid control combination and matching card/detail pair rather than mixing an inactive family's values into the active family.
@@ -39,7 +39,7 @@ The six shipping category views collectively prove the shared Portfolio anatomy.
 | Detail blocks | At least one | Sidepanel/bottom-sheet order, dividers, scroll, and focus behavior | The approved evidence blocks listed below |
 | Actions | Yes when an action exists | Placement, touch target, focus return, and responsive visibility | Capability and copy: details, share, switch entry, history, or make pick |
 
-One financial-visibility rule is universal across all six categories and both Portfolio surfaces: omit the **Returned** metric entirely when its value is exactly `$0`, in the summary card and in the matching detail panel. Do not reserve an empty metric slot or substitute a zero-value **Returned** row. A positive return or refund remains visible under the category's existing approved label. This is a presentation rule for values that already exist; it does not add a Culture/general or Contest Void/refund state while PORT-D003 and PORT-D004 remain unresolved.
+One financial-visibility rule is universal across all six categories and both Portfolio surfaces: omit the **Returned** metric entirely when its value is exactly `$0`, in the summary card and in the matching detail panel. Do not reserve an empty metric slot or substitute a zero-value **Returned** row. A positive return or refund remains visible under the category's existing approved label. Culture/general voided entries show the refunded stake; Contest Void/refund remains unresolved under PORT-D004.
 
 One mobile placement rule is also universal: a Portfolio summary-card status chip occupies the card's top-right corner. Title and subtitle copy reserve that corner and wrap independently; their length must never push the status chip below the header. Entry-count chips remain separate metadata and may sit immediately beside a status chip where both are required.
 
@@ -87,7 +87,7 @@ Result coverage is explicit and category-appropriate:
 | Sports single/combo | Won, Lost, Push, Void, and recalculated/refunded variants where applicable | Implemented |
 | Mentions | Won, Lost, and Void, with phrase facts kept separate from the entry result | Implemented |
 | Crypto | Won, Lost, and Voided | Implemented; unsupported shipping combinations remain labelled local audits |
-| Culture/general standalone, binary, and multi-outcome | Active, Won, and Lost | Culture Void is **Decision required** under PORT-D003; do not add or imply it without approval |
+| Culture/general standalone, binary, and multi-outcome | Active, Won, Lost, and Void/refunded | Every Culture entry shape includes explicit refunded-stake evidence on desktop and mobile |
 | Contest one-entry and multiple-entry | Scheduled, Live, Won, and Lost | Contest Void is **Decision required** under PORT-D004; do not add or imply it without approval |
 | Streaks | Completed 25/25 maps to Won; Incorrect pick maps to Lost; Time expired maps to the distinct Expired result and may still award its approved bonus | Entry-level Void is **N/A**: `streak-voided` is a voided-pick fact and the streak remains Active |
 
@@ -153,7 +153,7 @@ Result coverage is explicit and category-appropriate:
 - The awards entry preserves every selected film and its Yes/No side. Multiple selections are valid because each film resolves independently.
 - Active Culture details report selected Yes/No predictions without earnings-call listening language. Won and Lost details pair every pick with the market-specific fact `Resolved Yes` or `Resolved No`; `Mentioned` / `Not mentioned` remains exclusive to Mentions, while `Won` / `Lost` remains the entry-level financial result.
 - Culture Portfolio review uses Active → Won/Lost for entry-level controls in Phase 4 and every later cumulative phase. The underlying Culture market still uses Open/Resolved factual lifecycle language; Portfolio labels the submitted entry as Active, Won, or Lost. A source event that later needs a certification interval may add a pending state, but it must not inherit transcript semantics.
-- Culture Void is **PORT-D003 · Decision required**. Until product approves its meaning, no Culture Void control, state, or financial behavior may be inferred from another category.
+- Culture Void is implemented under the approved PORT-D003 decision: the entry is voided, the full stake is refunded, and no payout is shown.
 
 ### Contest entries
 
@@ -248,9 +248,10 @@ Result coverage is explicit and category-appropriate:
 - Every shipping scenario has a registered summary-card hook and matching detail-template hook under the same fixture key. The independent source observer checks the extracted pair's required/prohibited anatomy and financial meaning; multiple-entry contests must expose `entryTabs`, and one-entry contests must not. Sports and Mentions generated composition states also share their selected pick input. Sports, Mentions, Culture, contests, and Streaks use the shipping Portfolio document. Crypto uses shipping BTC/multi-window fixtures for supported Active and terminal cases and labels every remaining local lifecycle audit; local cases are not counted as shipping fixtures. Independently authored card/detail values still require browser visual review.
 - Mention documentation covers all four call lifecycles without sports-only suspension states.
 - Crypto documents Active, Settling, Won, Lost, and Voided under both protected review keys while identifying the actual one-asset/eight-window and three-asset/two-window shipping shapes; it does not present the legacy keys as reliable customer taxonomy.
-- Culture demonstrates standalone, binary, and multi-outcome Active/Won/Lost entry controls, including omitted unknown timing and factual Open/Resolved Yes/No evidence. Culture Void remains visibly **Decision required**, not implemented.
+- Culture demonstrates standalone, binary, and multi-outcome Active/Won/Lost/Void entry controls, including scheduled and no-fixed-date markets, omitted unknown timing, factual Open/Resolved Yes/No evidence, and refunded-stake void treatment.
+- The additive Culture Void records are `general-binary-no-void`, `culture-binary-void`, and `culture-awards-void`; each maps to a shipping card and matching detail fixture.
 - Contest documentation covers **1 entry** and **Multiple entries** shapes across Scheduled/Live/Won/Lost, preserves the matching result when shape changes, and treats **Out of money** as customer copy for Lost. Contest Void remains visibly **Decision required**, not implemented.
 - Streaks documentation covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through shipping in-context cards and details; the Voided pick stays Active and is not an entry-level Void result.
-- The live registry and Browse all expose exactly 82 scenarios: every protected original record plus all 14 additions listed in this document. The seven Sports additions close lifecycle/result gaps per selection type without changing any protected scenario.
+- The live registry and Browse all expose exactly 85 scenarios: every protected original record plus all 17 additions listed in this document. The additions close lifecycle/result gaps without changing any protected scenario.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - The visible page ends after the component workspace and compact **Browse all** disclosure; it does not append a numbered Coverage matrix.

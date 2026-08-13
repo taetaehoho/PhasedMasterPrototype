@@ -2655,6 +2655,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <div class="card rrow" data-cat="market" data-panel="ai-launch-no-void" data-min-phase="4" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/mention-tech-unsplash.jpg" alt="" /><div><div class="ft">No new flagship AI model before October</div><div class="fs">Sep 30</div></div><span class="tag void">Void</span></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$15</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$15</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('ai-launch-no-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+    </div>
+
     <div class="card rrow" data-cat="market" data-panel="culture-bieber-won" data-min-phase="4">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
@@ -2689,6 +2694,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <div class="card rrow" data-cat="market" data-panel="culture-bieber-void" data-min-phase="4" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" /><div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">No fixed settlement date</div></div><span class="tag void">Void</span></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-bieber-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+    </div>
+
     <div class="card rrow" data-cat="market" data-panel="culture-awards-won" data-min-phase="4">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
@@ -2721,6 +2731,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('culture-awards-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+    </div>
+
+    <div class="card rrow" data-cat="market" data-panel="culture-awards-void" data-min-phase="4" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8</div></div><span class="tag void">Void</span></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">3</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-awards-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
     <!-- Additive Sports lifecycle specimens close the per-selection-type matrix. -->
@@ -4462,6 +4477,11 @@ const TPL = {
     rows:[{state:'miss', label:'New flagship AI model before October • No', result:'Resolved Yes • Qualifying model announced before Oct 1'}],
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
+  'ai-launch-no-void':{ kind:'resolved', brand:pbrand('/assets/markets/mention-tech-unsplash.jpg','No new flagship AI model before October','Void',null,1), shareLabel:'AI model launch • No • void', hideCta:true, cta:{label:'Back to markets',icon:'arrow-right-light.svg',cls:'tertiary'},
+    metrics:[['2.14x','Multiplier'],['$15','Amount'],['$15','Refunded']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    rows:[{state:'void', label:'New flagship AI model before October • No', result:'Voided'}] },
+
   'culture-bieber-won':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Won','won',1), shareLabel:'Justin Bieber baby market',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$17.40','Won','won']],
     listHead:['Your pick','Official result'], listType:'mentions',
@@ -4474,6 +4494,11 @@ const TPL = {
     listHead:['Your pick','Official result'], listType:'mentions',
     rows:[{state:'miss', label:'Next child is a boy • Yes', result:'Resolved No • Child was not a boy'}],
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+
+  'culture-bieber-void':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Void',null,1), shareLabel:'Justin Bieber baby market • void', hideCta:true, cta:{label:'Back to markets',icon:'arrow-right-light.svg',cls:'tertiary'},
+    metrics:[['1.74x','Multiplier'],['$10','Amount'],['$10','Refunded']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    rows:[{state:'void', label:'Next child is a boy • Yes', result:'Voided'}] },
 
   'culture-awards-won':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Won','won',1), shareLabel:'Awards market',
     metrics:[['3 / 3','Picks'],['7.3x','Multiplier'],['$10','Amount'],['$72.98','Won','won']],
@@ -4495,6 +4520,15 @@ const TPL = {
       {state:'miss', label:'Second City • No', result:'Resolved Yes • Won an award'}
     ],
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+
+  'culture-awards-void':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Void',null,1), shareLabel:'Awards market • void', hideCta:true, cta:{label:'Back to markets',icon:'arrow-right-light.svg',cls:'tertiary'},
+    metrics:[['3','Picks'],['7.3x','Multiplier'],['$10','Amount'],['$10','Refunded']],
+    listHead:['Your picks','Result'], listType:'mentions',
+    rows:[
+      {state:'void', label:'North Star • Yes', result:'Voided'},
+      {state:'void', label:'Afterlight • No', result:'Voided'},
+      {state:'void', label:'Second City • Yes', result:'Voided'}
+    ] },
 
   /* ================= RESOLVED ================= */
   won:{ kind:'resolved', brand:pbrand('assets/figma/topic-bitcoin.svg','BTC entry','Won','won'), shareLabel:'BTC entry',
@@ -5843,7 +5877,7 @@ function portfolioFinishCard(card){
    desktop card and in-context panel cannot drift; mobile cards remain compact
    through the shared mobile `.optrow` rule. */
 function hydrateCultureMultiSelectionCardChips(){
-  ['culture-awards-active','culture-awards-won','culture-awards-lost'].forEach(key=>{
+  ['culture-awards-active','culture-awards-won','culture-awards-lost','culture-awards-void'].forEach(key=>{
     const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
     if(!target||!card)return;
     portfolioWriteCardChips(card,target.rows||[]);

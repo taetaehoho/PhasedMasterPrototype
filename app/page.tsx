@@ -13914,7 +13914,7 @@ function CulturePortfolioAuditPicker({ options, value, onChange }: { options: Po
       { key: "scheduled-date", label: "Scheduled date", option: sameResult(singleGroups["scheduled-date"]) },
       { key: "no-fixed-date", label: "No fixed date", option: sameResult(singleGroups["no-fixed-date"]) },
     ]} value={settlementTiming} onChange={onChange} /> : null}
-    <PortfolioAuditButtonGroup label="State or result" options={activeOptions.map((option) => ({ key: option.key, label: option.result === "won" ? "Won" : option.result === "lost" ? "Lost" : "Active", option }))} value={value.key} onChange={onChange} descriptionId="portfolio-culture-scenario-note" />
+    <PortfolioAuditButtonGroup label="State or result" options={activeOptions.map((option) => ({ key: option.key, label: option.result === "won" ? "Won" : option.result === "lost" ? "Lost" : option.result === "voided" ? "Void / refunded" : "Active", option }))} value={value.key} onChange={onChange} descriptionId="portfolio-culture-scenario-note" />
     <p className="portfolioAuditPicker__note" id="portfolio-culture-scenario-note">{entryType === "combo" ? "Multiple independently resolved selections stay in one Portfolio entry." : settlementTiming === "no-fixed-date" ? "Use when the market has no reliable calendar date, such as a birth." : "Use when the market has a known settlement date."}</p>
   </div>;
 }
@@ -14141,7 +14141,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
                 : domain.key === "culture"
                   ? <CulturePortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_CULTURE} value={culture} onChange={setCulture} />
                 : <PortfolioAuditPicker label={activeDomain.label} groupLegend={activeDomain.groupLegend} choiceLegend={activeDomain.choiceLegend} options={activeDomain.options} value={activeDomain.value} onChange={activeDomain.onChange} />}
-            {domain.key === "culture" ? <p className="portfolioAuditPicker__note"><strong>Void / refund:</strong> Product decision required before this result becomes part of the Culture contract.</p> : null}
             {domain.key === "contests" ? <><p className="portfolioAuditPicker__note"><strong>Entry shape:</strong> “Multiple entries” means more than one; the shipping fixture shows the exact count for each lifecycle.</p><p className="portfolioAuditPicker__note"><strong>Void / refund:</strong> Product decision required for contest cancellation and returned-entry treatment.</p></> : null}
           </aside>
           <div className="portfolioScenarioPreview">

@@ -4,7 +4,7 @@ This is the source-and-evidence status audit for the shared Portfolio contract a
 
 ## Outcome
 
-- **82 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus 14 documented additions. No protected record is retired, renamed, remapped, or repurposed.
+- **85 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus 17 documented additions. No protected record is retired, renamed, remapped, or repurposed.
 - The workspace exposes only the six category evidence tabs, with Sports first/default. It adds no synthetic reference domain, Browse-all record, coverage row, provenance class, or baseline entry, and does not resolve PORT-D002.
 - `portfolioViewport=both` is presentation-only and first/default across category tabs. It stacks the fluid full-width desktop evidence first, with the mobile evidence below; focused desktop, responsive, and mobile routes remain unchanged.
 - Every live state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if an original state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together. Additions remain independently documented and auditable.
@@ -62,7 +62,7 @@ These are deliberately unresolved. They must not be changed as cleanup work with
 
    Dismissal behavior is not part of this open queue: the affected shipping mobile detail now uses the shared visible Close action, keyboard containment, Escape dismissal, and focus return described above.
 3. **State retirement or merging.** No candidates are approved. A future proposal must name the exact state IDs, replacement mapping, documentation impact, URL compatibility, and in-context component impact.
-4. **PORT-D003 — Culture Void.** Decision required. Active/Won/Lost are implemented for standalone, binary, and multi-outcome Culture/general entries; no Void control, copy, refund behavior, or state may be inferred until approved.
+4. **PORT-D003 — Culture Void.** Approved and implemented. Standalone, binary, and multi-outcome Culture/general entries expose Void/refunded, return the full stake, and omit payout.
 5. **PORT-D004 — Contest Void.** Decision required. Scheduled/Live/Won/Lost are implemented for the **1 entry** and **Multiple entries** Contest shapes; no Void control, copy, or financial behavior may be inferred until approved.
 6. **PORT-D005 — Crypto protected-key taxonomy.** Actual-shape reviewer labels are corrected to one asset/eight windows and three assets/two windows. The unresolved decision is limited to whether the protected `single-window` and `multi-window` keys or their fixture mappings should be renamed/remapped; stable keys and URLs remain until product approval.
 7. **PORT-D006 — Contest-mechanic Portfolio coverage.** Decision required. Shipping contains unregistered Daily Mention, BTC closest-price, Tweet-wars, and Outcast details plus category-specific partial roster examples, while Survivor and Lineups have no Portfolio detail fixture. Product must define the mechanic/category axis, required lifecycle/result cells, entry-count limits, evidence anatomy, and financial treatment before those implementations can become registered scenarios. The reverse-closure manifest preserves and flags the existing fixtures but must not be interpreted as approval or complete coverage.
@@ -90,7 +90,7 @@ The statuses below distinguish source implementation from execution evidence. Th
 | Mobile interaction review | Pending named keyboard/touch review for Enter/Space, focus entry/containment/return, Escape, Close, entry tabs, and safe-area behavior |
 | Visual evidence matrix | Pending. The 18 saved focused captures and four supplements are historical/superseded; current scope is 18 fresh focused captures plus default-both/addition obligations, with an optimized 28-capture core minimum. |
 | Contest result coverage | Source-defined · the protected and additive fixtures complete the documented result × Entry-shape source matrix; Pending fresh execution and visual proof. Contest Void remains Decision required. |
-| Coverage | Requirement defined for all 82 live scenarios, 68 protected originals, 14 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
+| Coverage | Requirement defined for all 85 live scenarios, 68 protected originals, 17 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
 
 ## Re-run checklist
 

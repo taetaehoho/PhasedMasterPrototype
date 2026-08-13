@@ -33,11 +33,11 @@
     },
     "docs/handoff/portfolio-scenarios.md": {
       "selection": "entire-file",
-      "sha256": "b15f590d5befaea28734d0ef8dd52e707c6781a03a60b8ca1462db36982246a4"
+      "sha256": "97e6e5dc6da200db273cfa1f38474ed3d88bd75b785764e2fbcf7f0a8a42a350"
     },
     "docs/handoff/portfolio-state-conservation.md": {
       "selection": "entire-file",
-      "sha256": "1ea6ad48e7d7daa742737f9d12e77d25eddb1d7b0eb3312997d836542617bb94"
+      "sha256": "2343d9cf2fb65cad518205d6fcea73c91f50a8e112ac0e94724782f39aff3542"
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",

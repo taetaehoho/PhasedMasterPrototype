@@ -28,6 +28,21 @@
       "documentedIn": "docs/handoff/portfolio-scenarios.md",
       "summary": "Completes the Culture multi-outcome result pair while preserving every selected side and official fact."
     },
+    "general-binary-no-void": {
+      "addedOn": "2026-08-13",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the approved refunded Void result for a standalone Culture or general-market selection."
+    },
+    "culture-binary-void": {
+      "addedOn": "2026-08-13",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the approved refunded Void result for a single-selection Culture binary market."
+    },
+    "culture-awards-void": {
+      "addedOn": "2026-08-13",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the approved refunded Void result for a multiple-selection Culture market."
+    },
     "contest-lost-one": {
       "addedOn": "2026-08-12",
       "documentedIn": "docs/handoff/portfolio-scenarios.md",
@@ -3277,6 +3292,9 @@
         "rendererComposition": null
       }
     },
+    "general-binary-no-void": {"mapping":["culture","market-entry","ai-launch-no-void","shipping"],"semanticContract":{"axes":{"family":"general-binary","composition":"binary","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["general-binary-no-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "culture-binary-void": {"mapping":["culture","market-entry","culture-bieber-void","shipping"],"semanticContract":{"axes":{"family":"binary","composition":"binary","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["culture-binary-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "culture-awards-void": {"mapping":["culture","market-entry","culture-awards-void","shipping"],"semanticContract":{"axes":{"family":"multi-outcome","composition":"multi-outcome","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["culture-awards-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
     "contest-lost-one": {
       "mapping": [
         "contests",
