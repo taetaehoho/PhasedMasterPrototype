@@ -1512,6 +1512,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
   assert.match(winnerModal, /<SportsSettledPickRow[^>]*showResultIcon=\{false\}/, "Recent winner results must not repeat success checkmarks on every leg");
+  assert.match(winnerModal, /winnerEntryModal__listHead"><span>Picks<\/span><span>Result<\/span>/, "Recent-winner modals must label another customer's selections neutrally");
+  assert.doesNotMatch(winnerModal, /<span>Your picks<\/span>/, "Recent-winner modals must not present another customer's selections as the viewer's picks");
   assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");
   const settledPickRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
   assert.match(settledPickRow, /selection\.detail/, "Detailed winner legs must show the market");

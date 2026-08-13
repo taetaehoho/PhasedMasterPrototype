@@ -16328,7 +16328,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>{pickCount} {pickCount === 1 ? "pick" : "picks"}</span></div>
       {game && sportsSelections.length > 0 ? <>
-        <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Your picks</span><span>Result</span></div>
+        <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Picks</span><span>Result</span></div>
         <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
           {sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)}
         </div>
