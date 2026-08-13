@@ -3031,6 +3031,15 @@ test("live progress markers do not replay from the rail origin when a leg settle
   assert.doesNotMatch(styles, /@keyframes legProgressMarkerHit/);
 });
 
+test("zero-value sports progress markers pin to the rail origin", async () => {
+  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+  assert.match(page, /const zero = current === 0;/);
+  assert.match(page, /\$\{zero \? " legProgress--zero" : ""\}/);
+  assert.match(styles, /\.legProgress--zero \.legProgress__marker \{ left: 0; transform: none; animation: none; \}/);
+});
+
 test("sports entry rails stay full width while end-position updates avoid clipping", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 

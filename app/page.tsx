@@ -11040,7 +11040,8 @@ function LiveLegProgressRail({ progress, live = false, missed = false, state }: 
      of the end so it never overhangs mid-run, which at 100% leaves a stub of
      empty rail past a bar that is supposed to be finished. */
   const complete = percent >= 100;
-  const className = `legProgress${hit ? " legProgress--hit" : ""}${busted ? " legProgress--busted" : ""}${complete ? " legProgress--complete" : ""}${live && !settled ? " legProgress--live" : ""}${nearness === 2 ? " legProgress--imminent" : nearness === 1 ? " legProgress--close" : ""}`;
+  const zero = current === 0;
+  const className = `legProgress${hit ? " legProgress--hit" : ""}${busted ? " legProgress--busted" : ""}${complete ? " legProgress--complete" : ""}${zero ? " legProgress--zero" : ""}${live && !settled ? " legProgress--live" : ""}${nearness === 2 ? " legProgress--imminent" : nearness === 1 ? " legProgress--close" : ""}`;
   return (
     <span className={className} aria-label={`${legProgressNumber(current)} of ${legProgressNumber(target)} ${legProgressUnit(target, unit)}. ${missed ? copy : hit ? "Target hit" : busted ? "Over the line" : copy}`}>
       <span className="legProgress__track" style={{ "--progress": `${percent.toFixed(2)}%` } as CSSProperties}>

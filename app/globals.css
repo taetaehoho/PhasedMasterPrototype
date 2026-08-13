@@ -5146,6 +5146,9 @@ h1, h2, h3, p { margin: 0; }
    places the marker at the left edge before it returns to the finish. */
 .legProgress--hit .legProgress__marker,
 .legProgress--complete .legProgress__marker { left: auto; right: 0; transform: none; animation: none; }
+/* Zero is the scale's origin, so its pill starts at the rail's left edge rather
+   than inheriting the 20px mid-run clamp used to keep larger values contained. */
+.legProgress--zero .legProgress__marker { left: 0; transform: none; animation: none; }
 /* A lost leg goes quiet rather than yellow. Yellow is the slip's warning tone -
    something to act on - and a leg that has already busted is over. Use an
    inverse dark marker and a darker neutral rail so it cannot read like the
