@@ -3646,7 +3646,8 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
   assert.equal((partialVoid.match(/state:'done'/g) ?? []).length, 7);
-  assert.match(partialVoid, /Voided • not certifiable/);
+  assert.match(partialVoid, /result:'Voided'/);
+  assert.doesNotMatch(partialVoid, /not certifiable/);
   assert.match(partialVoid, /Financial meaning: recalculated after a partial void/);
   assert.doesNotMatch(partialVoid, /remaining seven recalculated the entry from 1\.57x to 1\.42x/);
   assert.match(partialVoid, /\['\$14\.20','Won','won'\]/);
