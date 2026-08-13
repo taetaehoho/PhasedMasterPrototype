@@ -9876,6 +9876,32 @@ function finalGameState(game: Game) {
   return finals[game.id] ?? { awayScore: 21, homeScore: 24 };
 }
 
+/* Moneyline and spread cards fold their pick into the header, so a loss demo
+   cannot repair a contradictory result with a rail underneath. Select the side
+   that actually lost against the fixture's final score. Totals use the same
+   helper when a lifecycle specimen needs the losing side of the line. */
+function settledGameMarketWon(selection: Selection, game: Game): boolean | null {
+  const final = finalGameState(game);
+  if (selection.group === "moneyline") {
+    const winner = final.awayScore > final.homeScore ? game.away : game.home;
+    return selection.team === winner.key;
+  }
+  if (selection.group === "spread") {
+    const line = Number(selection.label.match(/[+-]\d+(?:\.\d+)?/)?.[0]);
+    const selectedAway = selection.team === game.away.key;
+    if (!Number.isFinite(line) || (!selectedAway && selection.team !== game.home.key)) return null;
+    const selectedScore = selectedAway ? final.awayScore : final.homeScore;
+    const opponentScore = selectedAway ? final.homeScore : final.awayScore;
+    return selectedScore + line > opponentScore;
+  }
+  if (selection.group === "total") {
+    const target = playerMetric(selection).threshold;
+    const total = final.awayScore + final.homeScore;
+    return /\bunder\b/i.test(selection.label) ? total < target : total > target;
+  }
+  return null;
+}
+
 function LineupsAndInjuries({ game, confirmed = false }: { game: Game; confirmed?: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(game.home.key);
@@ -10869,7 +10895,10 @@ function settledSelectionProgress(selection: Selection, game: Game, won: boolean
   const live = liveSelectionProgress(selection, game);
   if (!live) return null;
   const recorded = Number((SETTLED_PICK_VALUES[selection.id] ?? "").match(/[\d.]+/)?.[0]);
-  if (Number.isFinite(recorded)) return { ...live, current: recorded };
+  if (Number.isFinite(recorded)) {
+    const recordedWon = live.dir === "under" ? recorded < live.target : recorded >= live.target;
+    if (recordedWon === won) return { ...live, current: recorded };
+  }
   const margin = Math.max(1, Math.round(live.target * .12));
   const clears = won !== (live.dir === "under");
   // Rounded: a line sits on a half, a recorded stat never does.
@@ -12132,7 +12161,13 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
      voids. A single with a voided pick is simply void, so the state cannot be
      reached from here and the tab goes with it. */
   const state = !combo && requested === "partial" ? "void" : requested;
-  const pick = (group: string) => game.selections.filter((selection) => selection.group === group).slice(0, 1);
+  const pick = (group: string) => {
+    const candidates = game.selections.filter((selection) => selection.group === group);
+    const selection = state === "lost" && !combo
+      ? candidates.find((item) => settledGameMarketWon(item, game) === false) ?? candidates[0]
+      : candidates[0];
+    return selection ? [selection] : [];
+  };
   /* The prop has to be one the fixture can actually run: a prop whose stat has
      no pattern to read gets no rail, and because a prop earns no box score
      either, the card would be a title over a bare label - which documents
@@ -12613,8 +12648,11 @@ function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mo
   </div>;
 }
 
-function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCount: number): Selection[] {
-  const pick = (group: string, label?: RegExp) => game.selections.find((selection) => selection.group === group && (!label || label.test(selection.label)));
+function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCount: number, state = "live"): Selection[] {
+  const pick = (group: string, label?: RegExp) => {
+    const candidates = game.selections.filter((selection) => selection.group === group && (!label || label.test(selection.label)));
+    return state === "lost" ? candidates.find((selection) => settledGameMarketWon(selection, game) === false) ?? candidates[0] : candidates[0];
+  };
   const playerProp = game.props.find((selection) => Boolean(liveSelectionProgress(selection, game))) ?? game.props[0];
   const gameProp = s("entries-doc-game-prop", game.id, game.league, "game-prop-first-half-total", game.league === "NHL" ? "Over 2.5" : "Over 24.5", game.league === "NHL" ? "First-period total goals" : "First-half total points", 1.88);
   const primary = type === "moneyline" ? pick("moneyline")
@@ -12639,7 +12677,7 @@ function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCoun
 function SportsEntriesScenarioSpecimen({ type, legCount, state, evidence = "in-play", count, mobile }: { type: string; legCount: number; state: string; evidence?: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="sports" mobile={mobile} />;
   const game = GAMES.find((item) => item.id === "bal-cin") ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
-  const selections = sportsEntrySelectionsForDocumentation(game, type, legCount);
+  const selections = sportsEntrySelectionsForDocumentation(game, type, legCount, state);
   const multiplier = multiplierFor(selections);
   const normalizedState: "live" | SettledEntryOutcome = state === "won" || state === "lost" || state === "void" || state === "partial" ? state : "live";
   const outcome = normalizedState === "live" ? undefined : normalizedState;

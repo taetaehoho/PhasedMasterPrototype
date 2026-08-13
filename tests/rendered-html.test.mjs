@@ -3041,6 +3041,19 @@ test("single game-total entries keep the market and selected outcome on one head
   assert.match(card, /hideSelectionLabel=\{priorityProgress\}/);
 });
 
+test("sports loss examples use picks and stat values that actually miss", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const settledProgress = sliceTopLevelFunction(page, "settledSelectionProgress");
+  const componentSpecimen = sliceTopLevelFunction(page, "SportsEntryStateSpecimen");
+  const scenarioSelections = sliceTopLevelFunction(page, "sportsEntrySelectionsForDocumentation");
+
+  assert.match(page, /function settledGameMarketWon\(selection: Selection, game: Game\)/);
+  assert.match(settledProgress, /const recordedWon = live\.dir === "under" \? recorded < live\.target : recorded >= live\.target/);
+  assert.match(settledProgress, /if \(recordedWon === won\) return \{ \.\.\.live, current: recorded \}/);
+  assert.match(componentSpecimen, /state === "lost" && !combo[\s\S]*?settledGameMarketWon\(item, game\) === false/);
+  assert.match(scenarioSelections, /state === "lost" \? candidates\.find\(\(selection\) => settledGameMarketWon\(selection, game\) === false\)/);
+});
+
 test("X contest cards share the canonical badge asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const featuredCards = sliceBetween(page, "function ContestFeaturedCards", "function ContestDirectoryRow");
