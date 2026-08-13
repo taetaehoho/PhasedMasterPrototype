@@ -323,9 +323,9 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.match(header, /metadata && <p className="detailDeadline">\{metadata\}<\/p>/);
   assert.match(related, /market\.closes && <small>\{market\.closes\}<\/small>/);
   assert.match(chat, /market\.closes \? `Still open through \$\{market\.closes\}\.` : "No exact event date is known yet\./);
-  assert.match(activeCard, /<div class="fs">Culture • No fixed settlement date<\/div>/);
-  assert.doesNotMatch(activeCard, /Culture • (?:Open|Active)/);
-  assert.match(activePanel, /'Will Justin Bieber’s next child be a boy\?',\s*'Culture • No fixed settlement date'/);
+  assert.match(activeCard, /<div class="fs">No fixed settlement date<\/div>/);
+  assert.doesNotMatch(activeCard, /class="fs">Culture •/);
+  assert.match(activePanel, /'Will Justin Bieber’s next child be a boy\?',\s*'No fixed settlement date'/);
   assert.doesNotMatch(activeCard, /Dec 31|11:59|Scheduled|Resolves/);
   assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
 });
@@ -2450,7 +2450,8 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9]):00\s*[–-]/);
   assert.doesNotMatch(portfolio + cryptoMarkets, /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{1,2}(?::\d{2})?(?:am|pm)\b/);
-  assert.match(portfolio, /Culture • Mar 8 • 7pm/);
+  assert.match(portfolio, /'Which films will win an award\?',\s*'Mar 8 • 7pm'/);
+  assert.doesNotMatch(portfolio, /Technology • Sep 30|Culture • (?:Mar 8|No fixed settlement date)/, "Culture card subtitles must not repeat the topic category");
   assert.match(portfolio, /12–12:05pm/);
   assert.match(page, /compactTimeCopy\(game\.time\)/);
   assert.match(page, /shortTime\(game\.time\)/);
