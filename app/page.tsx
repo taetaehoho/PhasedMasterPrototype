@@ -11672,8 +11672,10 @@ function PhaseTabFoundation() {
 
 function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
-  const [localPresentation, setPresentation] = useState<"expanded" | "collapsed">("expanded");
-  const presentation = reviewPresentation === "collapsed" || reviewPresentation === "expanded" ? reviewPresentation : localPresentation;
+  // The product collapses this header automatically when it sticks on mobile;
+  // it is not a user-selectable scoreboard mode. Keep the review specimen
+  // expanded unless a framed regression fixture explicitly requests collapsed.
+  const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
   const gameState = state ?? localGameState;
   const setGameState = onStateChange ?? setLocalGameState;
   const demoScores = useDemoGameScores(game, gameState);
@@ -11685,10 +11687,6 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
             {state.label}
           </button>
         ))}
-      </div>
-      <div className="phaseStateTabs" role="group" aria-label="Scoreboard presentation">
-        <button type="button" aria-pressed={presentation === "expanded"} onClick={() => setPresentation("expanded")}>Expanded</button>
-        <button type="button" aria-pressed={presentation === "collapsed"} onClick={() => setPresentation("collapsed")}>Collapsed</button>
       </div>
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />

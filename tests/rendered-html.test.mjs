@@ -2132,7 +2132,8 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(scoreboard, /sportsDemoStatesForLeague\(game\.league\)\.map/);
   assert.match(scoreboard, /<SportsScoreboard game=\{game\} gameState=\{gameState\}/);
   assert.match(scoreboard, /!sportsStateHidesProbability\(gameState\) && <SportsProbabilityChart/);
-  assert.match(scoreboard, /useState<"expanded" \| "collapsed">\("expanded"\)/);
+  assert.match(scoreboard, /const presentation = reviewPresentation === "collapsed" \? "collapsed" : "expanded";/);
+  assert.doesNotMatch(scoreboard, /Scoreboard presentation|>Expanded<|>Collapsed</, "automatic sticky behavior must not be exposed as a specimen toggle");
   assert.match(scoreboard, /phaseScoreboardSpecimen--\$\{presentation\}/);
 
   const entry = sliceBetween(page, "function SportsEntryStateSpecimen", "function PhaseReferralSpecimen");
