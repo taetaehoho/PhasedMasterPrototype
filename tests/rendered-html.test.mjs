@@ -2276,6 +2276,8 @@ test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   assert.match(mobile, /\.card > \.optrow\{display:none!important\}/);
   assert.match(portfolio, /embeddedPortfolioParams\.get\('viewport'\)==='mobile'/);
   assert.match(portfolio, /html\.mobile-preview \.card > \.optrow\{display:none!important\}/);
+  assert.match(portfolio, /html\.mobile-preview \.pv-list \.pm-label,[\s\S]*html\.mobile-preview \.pv-list \.pl-live-price\{font-size:14px;line-height:20px\}/, "all mobile-preview Portfolio sheet row families must use the compact readable type scale");
+  assert.equal((portfolio.match(/\.pv-list \.pl-live-price\{font-size:14px;line-height:20px\}/g) ?? []).length, 2, "mobile previews and shipping mobile sheets must share the same row type scale");
   assert.match(portfolio, /\.rrow \.fid:has\(> \.tag\)\{padding-right:88px\}/, "mobile Portfolio titles must reserve the status-chip corner");
   assert.match(portfolio, /\.rrow \.fid > \.tag\{position:absolute;top:16px;right:16px;margin:0\}/, "mobile resolved-card status chips must stay in the top-right corner");
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);

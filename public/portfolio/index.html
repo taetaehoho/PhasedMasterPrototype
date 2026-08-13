@@ -411,6 +411,23 @@ html.mobile-preview.specimen-panel .pv{padding:32px 20px calc(24px + env(safe-ar
    action. The grab handle is orientation, not an operable dismissal control. */
 html.mobile-preview .pv-arrows{display:none}
 html.mobile-preview .pv-dots{display:none}
+/* Mobile sheets have less than 350px of usable row width after their gutters.
+   Keep titles and metrics at their established sizes, but use the readable
+   14/20 detail-row scale across every Portfolio family so a pick and its
+   right-side result can coexist without premature wrapping or truncation. */
+html.mobile-preview .pv-list .pm-label,
+html.mobile-preview .pv-list .pm-res,
+html.mobile-preview .pv-list .pv-note,
+html.mobile-preview .pv-list .pv-leg .plt,
+html.mobile-preview .pv-list .pv-leg .plpend,
+html.mobile-preview .pv-list .pv-live-head .plt,
+html.mobile-preview .pv-list .pv-live-head .plcd,
+html.mobile-preview .pv-list .pv-live-pick,
+html.mobile-preview .pv-list .pv-live-range .plr,
+html.mobile-preview .pv-list .pv-row .t,
+html.mobile-preview .pv-list .pv-row .res,
+html.mobile-preview .pv-list .pl-live-pick,
+html.mobile-preview .pv-list .pl-live-price{font-size:14px;line-height:20px}
 /* rounded sparkline caps */
 polyline{stroke-linecap:round;stroke-linejoin:round}
 .chead{display:flex;align-items:center;gap:12px;padding:20px}
@@ -1390,6 +1407,19 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .card,.fcard,.crow,.rrow{max-width:100%}
   .panel{padding-left:0;padding-right:0}
   .pv{padding-left:16px;padding-right:16px}
+  .pv-list .pm-label,
+  .pv-list .pm-res,
+  .pv-list .pv-note,
+  .pv-list .pv-leg .plt,
+  .pv-list .pv-leg .plpend,
+  .pv-list .pv-live-head .plt,
+  .pv-list .pv-live-head .plcd,
+  .pv-list .pv-live-pick,
+  .pv-list .pv-live-range .plr,
+  .pv-list .pv-row .t,
+  .pv-list .pv-row .res,
+  .pv-list .pl-live-pick,
+  .pv-list .pl-live-price{font-size:14px;line-height:20px}
 }
 </style>
 </head>
