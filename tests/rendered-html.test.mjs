@@ -2877,6 +2877,9 @@ test("event-page live entry legs update slowly and on independent cadences", asy
   assert.match(simulation, /LIVE_LEG_INITIAL_DELAY_MS \+ cadenceOffset/);
   assert.match(entries, /simulationId=\{`\$\{entry\.id\}:\$\{selection\.id\}:\$\{index\}`\}/);
   assert.match(entries, /onLiveResult=\{reportLiveResult\}/);
+  assert.match(entries, /const progressRunning = sportsStateHasRunningClock\(gameState\);/);
+  assert.match(entries, /Boolean\(progress\) && !settled && progressRunning/);
+  assert.match(entries, /live=\{!settled && progressRunning\}/, "suspended and paused games must freeze entry progress and its live animation");
 });
 
 test("live portfolio simulations use a calm, staggered update cadence", async () => {

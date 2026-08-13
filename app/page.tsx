@@ -11079,12 +11079,13 @@ function sportsEntriesFor(game: Game, placed: PlacedSportsEntry | null, outcome?
 // hosts it has to be a component of its own.
 function SportsLivePickRow({ selection, game, gameState = "live" }: { selection: Selection; game: Game; gameState?: SportsDemoGameState }) {
   const progress = liveSelectionProgress(selection, game, gameState);
-  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress), `live-entry:${selection.id}`);
+  const progressRunning = sportsStateHasRunningClock(gameState);
+  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && progressRunning, `live-entry:${selection.id}`);
   return (
     <div className="sportsLivePick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
       <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-      {progress ? <LiveLegProgressRail progress={progress} live state={state} /> : <span className="sportsLivePick__progress" />}
+      {progress ? <LiveLegProgressRail progress={progress} live={progressRunning} state={state} /> : <span className="sportsLivePick__progress" />}
     </div>
   );
 }
@@ -11105,7 +11106,8 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   const progress = settled
     ? (voidLeg ? null : settledSelectionProgress(selection, game, !lostLeg))
     : started ? liveSelectionProgress(selection, game, gameState) : null;
-  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && !settled, simulationId);
+  const progressRunning = sportsStateHasRunningClock(gameState);
+  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && !settled && progressRunning, simulationId);
   const liveHit = !settled && Boolean(progress) && state.hit;
   const liveBusted = !settled && Boolean(progress) && state.busted;
   const cleared = Boolean(progress) && (settled ? !lostLeg && !voidLeg : state.hit);
@@ -11129,7 +11131,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
     <div className={`entryCard__leg${mark ? "" : " entryCard__leg--unmarked"}${progress ? " entryCard__leg--progress" : ""}`} data-entry-evidence={result ?? (progress ? settled ? "settled-progress" : "in-play" : settled ? "settled" : "unresolved")}>
       {mark}
       {!hideSelectionLabel && <span className="entryCard__legCopy"><strong>{selection.label}</strong>{showDetail && <small>{selection.detail === "Winner" ? "Game winner" : selection.detail}</small>}</span>}
-      {progress ? <LiveLegProgressRail progress={progress} live={!settled} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
+      {progress ? <LiveLegProgressRail progress={progress} live={!settled && progressRunning} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
     </div>
   );
 }
