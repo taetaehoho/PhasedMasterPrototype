@@ -15712,37 +15712,37 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} matchup card</strong>
         <div className="phaseActualComponent"><HomeMatchupCard game={specimenGame} onOpenGame={() => {}} /></div>
-        <small>{isNhlPhase ? "Different from NFL: three-part hockey records, NHL coverage metadata, and hockey team labels." : "Different from NFL: basketball records, NBA coverage metadata, and basketball team labels."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Three-part hockey records, NHL coverage metadata, and hockey team labels." : "Basketball records, NBA coverage metadata, and basketball team labels."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} market card</strong>
         <SportsGameCardSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: puck-line pricing, hockey totals, and NHL-specific expanded markets." : "Different from NFL: basketball spreads, game totals, and NBA-specific expanded markets."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Puck-line pricing, hockey totals, and NHL-specific expanded markets." : "Basketball spreads, game totals, and NBA-specific expanded markets."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} player prop and L5</strong>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: shots, goals, points, and goalie-save metrics with their hockey thresholds." : "Different from NFL: points, rebounds, assists, and three-pointer metrics with their basketball thresholds."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Shots, goals, points, and goalie-save metrics use hockey thresholds." : "Points, rebounds, assists, and three-pointer metrics use basketball thresholds."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} lineups and injuries</strong>
         <SportsLineupsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: projected top units, goalie context, and hockey injury statuses." : "Different from NFL: projected starters, basketball positions, and NBA injury statuses."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Projected top units, goalie context, and hockey injury statuses." : "Projected starters, basketball positions, and NBA injury statuses."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} scoreboard states</strong>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Complete NHL coverage: pregame, even strength, power play, multiple penalties, empty net, intermission, regular/playoff overtime, shootout, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NHL never inherits football possession or timeout bars." : "Complete NBA coverage: pregame, live, low shot clock, bonus, period breaks, halftime, OT/2OT, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NBA uses basketball possession and numeric timeouts, never football possession art or timeout bars."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Periods, shots on goal, power plays, penalties, empty nets, hockey overtime, and shootouts; no football timeouts or basketball bonus and shot-clock states." : "Quarter, shot-clock, bonus, halftime, and numeric-timeout states; no football timeout bars or hockey power-play and shootout states."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} slip states</strong>
         <SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} />
-        <small>{isNhlPhase ? "Acceptance coverage for NHL-compatible picks, hockey market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission." : "Acceptance coverage for NBA-compatible picks, basketball market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "The shared slip uses hockey market names, thresholds, and NHL-compatible picks." : "The shared slip uses basketball market names, thresholds, and NBA-compatible picks."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} live and settled entry states</strong>
         <SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Acceptance coverage for NHL live progress plus won, lost, void, and recalculated Portfolio lifecycle outcomes using hockey results." : "Acceptance coverage for NBA live progress plus won, lost, void, and recalculated Portfolio lifecycle outcomes using basketball results."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "The shared entry lifecycle uses hockey stats, progress units, and results." : "The shared entry lifecycle uses basketball stats, progress units, and results."}</small>
       </article>
     </>
   );

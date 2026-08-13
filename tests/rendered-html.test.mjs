@@ -2132,8 +2132,11 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
   assert.match(leagueDeltas, /NHL-compatible picks/);
   assert.match(leagueDeltas, /NBA-compatible picks/);
-  assert.match(leagueDeltas, /Portfolio lifecycle outcomes/);
-  assert.match(leagueDeltas, /Different from NFL:/);
+  assert.match(leagueDeltas, /shared entry lifecycle uses hockey stats/);
+  assert.match(leagueDeltas, /shared entry lifecycle uses basketball stats/);
+  assert.equal((leagueDeltas.match(/className="phaseComponentDeltaNote"/g) ?? []).length, 7);
+  assert.equal((leagueDeltas.match(/<span>Different from NFL\/NBA<\/span>/g) ?? []).length, 7);
+  assert.match(css, /> \.phaseComponentDeltaNote \{[^}]*display: block;[^}]*border-left: 2px solid var\(--color-border-strong\);/);
   assert.match(specimen, /differences from NFL/);
   assert.doesNotMatch(leagueDeltas, /HomeComboCard|SportsProbabilityChart/, "Unchanged NFL discovery components must not be repeated on NHL or NBA pages");
 
