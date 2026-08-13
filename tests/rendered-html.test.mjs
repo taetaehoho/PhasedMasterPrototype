@@ -1915,7 +1915,7 @@ test("live Mention audio center-aligns its metadata and uses a calm status blink
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.detailLiveStatus > i \{ animation: none; opacity: 1; \}/);
 });
 
-test("the combined Markets lobby uses documented earnings Mention cards and places overflow below winners", async () => {
+test("the combined Markets lobby keeps Mention discovery concise and leaves overflow to the Mentions lobby", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
@@ -1925,18 +1925,12 @@ test("the combined Markets lobby uses documented earnings Mention cards and plac
   assert.match(allMarkets, /DETAIL_MARKETS\.filter\(\(market\) => market\.category === "Mention" && marketAvailable\(market, demoPhase\)\)/);
   assert.doesNotMatch(allMarkets, /MIXED_MARKETS\.filter\(\(market\) => market\.category === "Mention"\)/);
   assert.match(allMarkets, /const railMentionMarkets = availableMentionMarkets\.slice\(0, 2\);/);
-  assert.match(allMarkets, /const overflowMentionMarkets = availableMentionMarkets\.slice\(2\);/);
   assert.match(allMarkets, /railMentionMarkets\.map\(\(market\) => <MentionMarketCard/);
-  assert.match(allMarkets, /overflowMentionMarkets\.map\(\(market\) => <MentionMarketCard/);
   assert.match(allMarkets, /breadthHero--withMentions/);
   assert.match(allMarkets, /breadthHero--cryptoOnly/);
-  assert.match(allMarkets, /<h2 id="more-mentions-title">More mention markets<\/h2>/);
-  assert.doesNotMatch(allMarkets, />More Mention markets</);
-  assert.match(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
-  assert.doesNotMatch(allMarkets, /continue below the featured chart/);
-  const recentWinnersIndex = allMarkets.indexOf("<RecentSportsWins");
-  const moreMentionsIndex = allMarkets.indexOf('id="more-mentions-title"');
-  assert.ok(recentWinnersIndex >= 0 && moreMentionsIndex > recentWinnersIndex, "Recent winners should render before the overflow Mention market section");
+  assert.doesNotMatch(allMarkets, /More mention markets/);
+  assert.doesNotMatch(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
+  assert.doesNotMatch(allMarkets, /overflowMentionMarkets/);
   assert.match(controls, /demo-phase-five-mentions/);
   assert.match(page, /type PhaseFiveMentionState = "none" \| "one" \| "two" \| "overflow";/);
   assert.match(page, /\{ id: "two", label: "2", count: 2, summary: "Two Mention markets are available\." \}/);

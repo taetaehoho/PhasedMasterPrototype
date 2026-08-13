@@ -7651,7 +7651,6 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   // part of the supported market taxonomy.
   const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
   const railMentionMarkets = availableMentionMarkets.slice(0, 2);
-  const overflowMentionMarkets = availableMentionMarkets.slice(2);
   const launchedMixedMarkets = MIXED_MARKETS.filter((market) => {
     if (market.category === "Mention") return false;
     if (demoPhase < 4) return false;
@@ -7673,11 +7672,6 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
       </section>
 
       {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories />}
-
-      {overflowMentionMarkets.length > 0 && <section className="mixedMarketSection mixedMarketSection--mentionOverflow" aria-labelledby="more-mentions-title">
-        <div className="marketListHead"><div><h2 id="more-mentions-title">More mention markets</h2><p>Predict what companies will say on upcoming earnings calls.</p></div></div>
-        <div className="collectionGrid">{overflowMentionMarkets.map((market) => <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} />)}</div>
-      </section>}
 
       {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
