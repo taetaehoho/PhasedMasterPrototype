@@ -80,8 +80,8 @@ type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
 type TradeTicketState = "ready" | "repricing" | "submitting" | "success" | "price-changed" | "unavailable" | "suspended";
 type SportsDemoGameState =
-  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "settlement-pending" | "stat-correction" | "no-contest" | "forfeit" | "postponed" | "canceled"
-  | "nhl-power-play" | "nhl-penalties" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
+  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "no-contest" | "forfeit" | "postponed" | "canceled"
+  | "nhl-power-play" | "nhl-penalties" | "nhl-two-man-advantage" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
   | "nba-low-shot-clock" | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
 
 const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
@@ -91,8 +91,6 @@ const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }>
   { id: "delayed", label: "Delayed" },
   { id: "suspended", label: "Suspended" },
   { id: "rescheduled", label: "Rescheduled" },
-  { id: "settlement-pending", label: "Settlement pending" },
-  { id: "stat-correction", label: "Stat correction" },
   { id: "no-contest", label: "No contest" },
   { id: "forfeit", label: "Forfeit" },
   { id: "postponed", label: "Postponed" },
@@ -104,15 +102,16 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "live", label: "Live" },
   { id: "nhl-power-play", label: "Power play" },
   { id: "nhl-penalties", label: "Penalties" },
+  { id: "nhl-two-man-advantage", label: "2-man advantage" },
   { id: "nhl-empty-net", label: "Empty net" },
   { id: "nhl-intermission", label: "Intermission" },
   { id: "nhl-overtime", label: "OT" },
-  { id: "nhl-playoff-overtime", label: "Playoff 2OT" },
+  { id: "nhl-playoff-overtime", label: "2OT" },
   { id: "nhl-shootout", label: "Shootout" },
   { id: "final", label: "Final" },
   { id: "nhl-final-ot", label: "Final OT" },
   { id: "nhl-final-so", label: "Final SO" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "settlement-pending", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"].includes(id)),
 ];
 
 const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
@@ -129,20 +128,21 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "final", label: "Final" },
   { id: "nba-final-ot", label: "Final OT" },
   { id: "nba-final-2ot", label: "Final 2OT" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "settlement-pending", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
 const sportsLeagueForPhase = (phase: number): LeagueId => phase === 9 ? "NHL" : phase === 11 ? "NBA" : "NFL";
-const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
+const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
-const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "settlement-pending", "stat-correction", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
+const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nhl-shootout", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
 // A delay, postponement, or confirmed reschedule changes when the game starts,
 // not the probability history already established for the matchup. Terminal
 // states remove it; a postponed chart remains visible as a paused snapshot.
 const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "canceled" || state === "no-contest";
+const sportsStateHidesAvailability = (state: SportsDemoGameState) => ["suspended", "rescheduled", "postponed", "canceled", "no-contest"].includes(state);
 const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed" || state === "rescheduled";
 const sportsStateUsesPregameProbabilityTimeline = (state: SportsDemoGameState) => sportsStatePreservesPregameContext(state) || state === "postponed";
 // A drawer row is either a destination or a titled group of them.
@@ -3367,6 +3367,11 @@ export default function Home() {
     ? displayedDetailMarket.lifecycle === undefined || displayedDetailMarket.lifecycle === "scheduled"
     : displayedDetailMarket.lifecycle !== "suspended" && displayedDetailMarket.lifecycle !== "closed" && displayedDetailMarket.lifecycle !== "resolved");
   const sportsDetailGame = GAMES.find((game) => game.id === sportsDetailGameId);
+  useEffect(() => {
+    if (!sportsDetailGame) return;
+    const supportsState = sportsDemoStatesForLeague(sportsDetailGame.league).some(({ id }) => id === sportsDemoGameState);
+    if (!supportsState) setSportsDemoGameState("pregame");
+  }, [sportsDetailGame, sportsDemoGameState]);
   const detailTradeSelections = detailMarket ? tradeSelections.filter((selection) => selection.marketId === detailMarket.id) : [];
   const detailTradeLegs = detailMarket ? detailTradeSelections.flatMap((selection) => {
     const contract = detailMarket.contracts.find((item) => item.id === selection.contractId);
@@ -3450,16 +3455,11 @@ export default function Home() {
     });
   };
   const isLoggedOut = sportsDemoAuthState === "logged-out";
-  // Once the game is live there is nothing to add, but a logged-out visitor
-  // still gets the sign-up rail and a placed entry still gets its panel. Only
-  // the logged-in, no-entry case leaves the column free for the chat.
-  // Once the game is live there is nothing to add, so the slip column becomes
-  // the entries-and-chat column. A logged-out visitor still gets the sign-up
-  // rail instead.
+  // Authentication changes the slip action, not the event-page layout. Every
+  // sports league keeps the same logged-out slip contract established by NFL.
   const sportsDetailChatInAside = sportsDemoGameState !== "pregame" && !isLoggedOut && (slip.length === 0 || submitted);
   const sportsDetailShowsSlip = Boolean(sportsDetailGame) && !(
-    (isLoggedOut && sportsDemoGameState !== "pregame")
-    || (sportsDemoEntryState !== "none" && sportsDemoGameState !== "pregame")
+    sportsDemoEntryState !== "none" && sportsDemoGameState !== "pregame"
   );
   const slipVisibleAndExpanded = isMobileViewport
     ? mobileSlipOpen && slip.length > 0
@@ -3827,9 +3827,11 @@ export default function Home() {
   };
 
   const selectSportsDemoGameState = (state: SportsDemoGameState) => {
+    const league = sportsDetailGame?.league ?? sportsLeagueForPhase(demoPhase);
+    const nextState = sportsDemoStatesForLeague(league).some(({ id }) => id === state) ? state : "pregame";
     setSlipDemoState("normal");
-    setSportsDemoGameState(state);
-    if (state === "final" && sportsDetailGame && sportsDemoEntryState === "none" && !isLoggedOut) {
+    setSportsDemoGameState(nextState);
+    if (nextState === "final" && sportsDetailGame && sportsDemoEntryState === "none" && !isLoggedOut) {
       setSportsDemoEntryState("placed");
       setSlip(demoEntrySelections(sportsDetailGame));
       setSubmitted(true);
@@ -4327,7 +4329,10 @@ export default function Home() {
                           aria-label="Market categories"
                           aria-hidden={!showNavMarketSections}
                         >
-                          {demoPhase >= 6 && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "sports"} className={marketSection === "sports" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues(demoPhase >= 9 ? availableLeagues : ["NFL"]); }}>{demoPhase >= 9 ? "Sports" : "NFL"}</button>}
+                          {demoPhase >= 6 && (demoPhase >= 9 ? availableLeagues : ["NFL"]).map((league) => {
+                            const activeLeague = marketSection === "sports" && selectedLeagues.length === 1 && selectedLeagues[0] === league;
+                            return <button key={league} role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={activeLeague} className={activeLeague ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues([league]); }}>{league}</button>;
+                          })}
                           <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "crypto"} className={marketSection === "crypto" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("crypto")}>Crypto</button>
                           {demoPhase >= 3 && mentionMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "mentions"} className={marketSection === "mentions" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("mentions")}>{mentionSectionLabel()}</button>}
                           {cultureMarketsAvailable && <button role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={marketSection === "more"} className={marketSection === "more" ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => selectMarketSection("more")}>Culture</button>}
@@ -4568,9 +4573,9 @@ export default function Home() {
             {sportsDetailChatInAside ? <aside className="sportsDetailSlip desktopSlip sportsDetailSlip--stack" aria-label={sportsDemoEntryState !== "none" ? "Entries and chat" : "Chat"}>
               {sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} gameState={sportsDemoGameState} entries={sportsEntriesFor(sportsDetailGame, placedEntry, sportsStateEntryOutcome(sportsDemoGameState), sportsDemoEntryState === "multiple", sportsDemoGameState)} started={sportsStateStarted(sportsDemoGameState)} />}
               <EventChat authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} seedMessages={sportsEventChatMessagesFor(sportsDetailGame, sportsDemoGameState)} hideHeading headingId={`sports-chat-${sportsDetailGame.id}-aside`} />
-            </aside> : <aside className={`sportsDetailSlip desktopSlip${sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" ? " sportsDetailSlip--stack" : ""}`} aria-label={isLoggedOut && sportsDemoGameState !== "pregame" ? "Sign up" : sportsDemoEntryState !== "none" ? "Slip and entries" : "Slip"}>
-              {isLoggedOut && sportsDemoGameState !== "pregame" ? <LoggedOutSportsRail gameState={sportsDemoGameState} onAuth={() => selectSportsDemoAuthState("logged-in")} /> : <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={displayedSlipMultiplier} payout={displayedPayout} submitted={submitted} authState={sportsDemoAuthState} demoState={slipDemoState} onAuth={() => selectSportsDemoAuthState("logged-in")} onSubmit={submitSportsEntry}
-            onDone={dismissSportsEntry} />}
+            </aside> : <aside className={`sportsDetailSlip desktopSlip${sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" ? " sportsDetailSlip--stack" : ""}`} aria-label={sportsDemoEntryState !== "none" ? "Slip and entries" : "Slip"}>
+              <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={displayedSlipMultiplier} payout={displayedPayout} submitted={submitted} authState={sportsDemoAuthState} demoState={slipDemoState} onAuth={() => selectSportsDemoAuthState("logged-in")} onSubmit={submitSportsEntry}
+            onDone={dismissSportsEntry} />
               {!isLoggedOut && sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} gameState={sportsDemoGameState} entries={sportsEntriesFor(sportsDetailGame, placedEntry, sportsStateEntryOutcome(sportsDemoGameState), sportsDemoEntryState === "multiple", sportsDemoGameState)} started={sportsStateStarted(sportsDemoGameState)} />}
             </aside>}
           </div>
@@ -6924,14 +6929,20 @@ type MarketWinner = Extract<Winner, { kind: "market" }>;
 
 const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 6, 2026", gameId: "kc-buf", result: "9 pick combo", picks: ["Chiefs to win", "Game total over 47.5", "P. Mahomes 275+ pass yds", "T. Kelce 6+ receptions", "J. Allen 265+ pass yds", "J. Allen 50+ rush yds", "K. Shakir 50+ receiving yds", "Chiefs -3.5", "J. Cook 65+ rush yds"], selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "shakir-50rec", "kc-spread", "cook-65rush"], stake: 10, payout: 1248 },
+  { kind: "market", handle: "bobcombos", when: "Aug 6, 2026", gameId: "dal-den", result: "Broncos to win", selectionIds: ["den-ml-dal-den"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "linewatcher", when: "Aug 12, 2026", marketId: "mention-earnings-words", result: "2 winning mention markets", picks: ["Cash • Yes", "Gigawatt • Yes"], stake: 20, payout: 128 },
   { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
   { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
+  { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
+  { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
   { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", place: "Survived day 7", stake: 2, payout: 120 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
+  { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
+  { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
+  { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
   { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Daily BTC", place: "2nd of 180", stake: 10, payout: 74 },
 ];
 
@@ -9773,6 +9784,17 @@ type SportsScoreboardPresentation = {
   urgent?: boolean;
 };
 
+type SportsPostseasonContext = {
+  stage: string;
+  detail: string;
+};
+
+function sportsPostseasonContext(game: Game): SportsPostseasonContext {
+  if (game.league === "NHL") return { stage: "Game 6 · Eastern Conference Final", detail: `${game.home.abbr} leads series 3–2` };
+  if (game.league === "NBA") return { stage: "Game 6 · Western Conference Finals", detail: `${game.home.abbr} leads series 3–2` };
+  return { stage: "NFC Championship", detail: `${game.home.abbr} ${game.home.record} · ${game.away.abbr} ${game.away.record}` };
+}
+
 type SportsScenarioFixture = {
   score: LiveGameState;
   targetScore: { awayScore: number; homeScore: number };
@@ -9801,7 +9823,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     ? "pregame-open"
     : disabledMessage
       ? "disabled"
-      : game.league === "NHL" && ["live", "nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime"].includes(gameState)
+      : game.league === "NHL" && ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime"].includes(gameState)
         ? "live-open"
         : game.league === "NBA" && ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"].includes(gameState)
           ? "live-open"
@@ -9816,16 +9838,17 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
 
   if (game.league === "NHL") {
     const stateMap: Partial<Record<SportsDemoGameState, { score: LiveGameState; targetScore?: { awayScore: number; homeScore: number }; presentation: SportsScoreboardPresentation }>> = {
-      live: { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "11:04", awayShots: 24, homeShots: 27 }, presentation: { running: true, status: "11:04", period: "3rd period", context: "5-on-5" } },
-      "nhl-power-play": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "8:26", awayShots: 25, homeShots: 29 }, presentation: { running: true, status: "8:26", period: "3rd period", context: `5-on-4 · ${game.home.abbr} PP 1:12` } },
-      "nhl-penalties": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "6:44", awayShots: 27, homeShots: 30 }, presentation: { running: true, status: "6:44", period: "3rd period", context: `4-on-3 · ${game.home.abbr} 1:12 · ${game.away.abbr} 0:38` } },
-      "nhl-empty-net": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "1:08", awayShots: 29, homeShots: 34 }, presentation: { running: true, status: "1:08", period: "3rd period", context: `Empty net · ${game.away.abbr}` } },
-      "nhl-intermission": { score: { ...base, awayScore: 1, homeScore: 2, period: "End 2nd", clock: "0:00", awayShots: 16, homeShots: 19 }, presentation: { running: false, status: "Intermission", period: "End 2nd", context: "5-on-5" } },
-      "nhl-overtime": { score: { ...base, awayScore: 3, homeScore: 3, period: "OT", clock: "2:14", awayShots: 32, homeShots: 35 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: true, status: "2:14", period: "OT", context: "3-on-3" } },
-      "nhl-playoff-overtime": { score: { ...base, awayScore: 2, homeScore: 2, period: "2OT", clock: "12:41", awayShots: 47, homeShots: 51 }, targetScore: { awayScore: 2, homeScore: 3 }, presentation: { running: true, status: "12:41", period: "2OT", context: "5-on-5 · Playoffs" } },
-      "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3", context: `${game.home.abbr} leads shootout 2–1` } },
+      live: { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "11:04", awayShots: 24, homeShots: 27 }, presentation: { running: true, status: "11:04", period: "3rd period" } },
+      "nhl-power-play": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "8:26", awayShots: 25, homeShots: 29 }, presentation: { running: true, status: "8:26", period: "3rd period" } },
+      "nhl-penalties": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "6:44", awayShots: 27, homeShots: 30 }, presentation: { running: true, status: "6:44", period: "3rd period", context: "4-on-3" } },
+      "nhl-two-man-advantage": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "5:18", awayShots: 27, homeShots: 31 }, presentation: { running: true, status: "5:18", period: "3rd period", context: "5-on-3" } },
+      "nhl-empty-net": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "1:08", awayShots: 29, homeShots: 34 }, presentation: { running: true, status: "1:08", period: "3rd period", context: `${game.away.abbr} empty net` } },
+      "nhl-intermission": { score: { ...base, awayScore: 1, homeScore: 2, period: "End 2nd", clock: "0:00", awayShots: 16, homeShots: 19 }, presentation: { running: false, status: "End 2nd" } },
+      "nhl-overtime": { score: { ...base, awayScore: 3, homeScore: 3, period: "OT", clock: "2:14", awayShots: 32, homeShots: 35 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: true, status: "2:14", period: "OT" } },
+      "nhl-playoff-overtime": { score: { ...base, awayScore: 2, homeScore: 2, period: "2OT", clock: "12:41", awayShots: 47, homeShots: 51 }, targetScore: { awayScore: 2, homeScore: 3 }, presentation: { running: true, status: "12:41", period: "2OT" } },
+      "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3" } },
       "nhl-final-ot": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · OT", clock: "0:00", awayShots: 34, homeShots: 38 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • OT" } },
-      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • SO" } },
+      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final", context: `${game.home.abbr} won shootout 2–1` } },
     };
     const state = stateMap[gameState];
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
@@ -9848,19 +9871,16 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
   }
 
-  const finalPresentation = gameState === "settlement-pending"
-    ? { running: false, status: "Final", context: "Settlement pending" }
-    : gameState === "stat-correction"
-      ? { running: false, status: "Final", context: "Official stats corrected" }
-      : gameState === "forfeit"
-        ? { running: false, status: "Final", context: "Forfeit" }
+  const forfeitingTeam = final.homeScore >= final.awayScore ? game.away : game.home;
+  const finalPresentation = gameState === "forfeit"
+        ? { running: false, status: "Final", context: `${forfeitingTeam.abbr} forfeited` }
         : { running: false, status: "Final" };
   const isFinal = sportsStateHasFinalScore(gameState);
   const score = isFinal ? { ...base, ...final, period: "Final", clock: "0:00" } : base;
   const presentation = gameState === "live"
     ? { running: game.league !== "NFL" || sportsStateHasRunningClock(gameState), status: base.clock, period: base.period, context: base.downDistance ? `${base.downDistance}${base.fieldPosition ? ` • ${base.fieldPosition}` : ""}` : undefined }
     : gameState === "suspended"
-      ? { running: false, status: "Game suspended", period: base.period, context: `${base.clock} · Existing entries remain active` }
+      ? { running: false, status: game.league === "NHL" ? "Game paused" : "Game suspended", period: base.period, context: `${base.clock} · Existing entries remain active` }
       : finalPresentation;
   return { score, targetScore: final, presentation, marketMode, marketMessage: disabledMessage ?? pausedMessage };
 }
@@ -9888,6 +9908,32 @@ function finalGameState(game: Game) {
     "vgk-dal": { awayScore: 2, homeScore: 4 },
   };
   return finals[game.id] ?? { awayScore: 21, homeScore: 24 };
+}
+
+/* Moneyline and spread cards fold their pick into the header, so a loss demo
+   cannot repair a contradictory result with a rail underneath. Select the side
+   that actually lost against the fixture's final score. Totals use the same
+   helper when a lifecycle specimen needs the losing side of the line. */
+function settledGameMarketWon(selection: Selection, game: Game): boolean | null {
+  const final = finalGameState(game);
+  if (selection.group === "moneyline") {
+    const winner = final.awayScore > final.homeScore ? game.away : game.home;
+    return selection.team === winner.key;
+  }
+  if (selection.group === "spread") {
+    const line = Number(selection.label.match(/[+-]\d+(?:\.\d+)?/)?.[0]);
+    const selectedAway = selection.team === game.away.key;
+    if (!Number.isFinite(line) || (!selectedAway && selection.team !== game.home.key)) return null;
+    const selectedScore = selectedAway ? final.awayScore : final.homeScore;
+    const opponentScore = selectedAway ? final.homeScore : final.awayScore;
+    return selectedScore + line > opponentScore;
+  }
+  if (selection.group === "total") {
+    const target = playerMetric(selection).threshold;
+    const total = final.awayScore + final.homeScore;
+    return /\bunder\b/i.test(selection.label) ? total < target : total > target;
+  }
+  return null;
 }
 
 function LineupsAndInjuries({ game, confirmed = false }: { game: Game; confirmed?: boolean }) {
@@ -10111,11 +10157,12 @@ function AltLineEditor({ label, values, activeIndex, onChange, formatValue, sele
   );
 }
 
-// Possession reads as a mark on the team that holds the ball, so the icon sits
-// against that team's name instead of restating the abbreviation in the center.
+// NFL possession reads as a mark on the team that holds the ball. NBA launch
+// headers intentionally omit possession and shot-clock details until the live
+// data contract supports them reliably.
 function PossessionMark({ game, team, live }: { game: Game; team: Team; live: LiveGameState }) {
   if (live.possession !== team.abbr) return null;
-  const icon = game.league === "NFL" ? "Football" : game.league === "NBA" ? "Basketball" : null;
+  const icon = game.league === "NFL" ? "Football" : null;
   if (!icon) return null;
   return <><LibraryIcon name={icon} className="scoreboardTeam__possession" /><span className="srOnly">in possession</span></>;
 }
@@ -10123,6 +10170,14 @@ function PossessionMark({ game, team, live }: { game: Game; team: Team; live: Li
 function TimeoutIndicator({ timeouts }: { timeouts: number }) {
   return <span className="scoreboardTimeouts" role="img" aria-label={`${timeouts} ${timeouts === 1 ? "timeout" : "timeouts"} remaining`}>
     {[0, 1, 2].map((index) => <i key={index} className={index < timeouts ? "scoreboardTimeouts__bar scoreboardTimeouts__bar--remaining" : "scoreboardTimeouts__bar"} aria-hidden="true" />)}
+  </span>;
+}
+
+function ShootoutAttempts({ results }: { results: boolean[] }) {
+  const made = results.filter(Boolean).length;
+  const missed = results.length - made;
+  return <span className="scoreboardShootout" role="img" aria-label={`${made} scored, ${missed} missed in ${results.length} shootout attempts`}>
+    {results.map((scored, index) => <i key={index} className={`scoreboardShootout__attempt scoreboardShootout__attempt--${scored ? "made" : "missed"}`} aria-hidden="true" />)}
   </span>;
 }
 
@@ -10174,6 +10229,7 @@ function ScoreboardTeamSituation({ game, gameState, live, side }: { game: Game; 
   if (!sportsStateHasLiveScore(gameState)) return null;
   if (game.league === "NFL") return <TimeoutIndicator timeouts={(side === "home" ? live.homeTimeouts : live.awayTimeouts) ?? 0} />;
   if (game.league === "NHL") {
+    if (gameState === "nhl-shootout") return <ShootoutAttempts results={side === "home" ? [true, true, false] : [true, false, false]} />;
     const shots = side === "home" ? live.homeShots : live.awayShots;
     return <span className="scoreboardTeam__leagueMeta scoreboardTeam__leagueMeta--shots">{shots} SOG</span>;
   }
@@ -10192,12 +10248,14 @@ function LiveClock({ clock }: { clock: string }) {
   return <><span key={minutes} className="scoreTick">{minutes}</span>:<span key={seconds} className="scoreTick">{seconds}</span></>;
 }
 
-function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores }) {
+function NhlPowerPlayBadge() {
+  return <b className="scoreboardPowerPlay__badge" aria-label="Power play">PP</b>;
+}
+
+function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores; postseason?: SportsPostseasonContext }) {
   const isSuspended = gameState === "suspended";
   const hasLiveScore = sportsStateHasLiveScore(gameState);
   const hasFinalScore = sportsStateHasFinalScore(gameState);
-  const isSettlementPending = gameState === "settlement-pending";
-  const isStatCorrection = gameState === "stat-correction";
   const isForfeit = gameState === "forfeit";
   const isDelayed = gameState === "delayed";
   const isRescheduled = gameState === "rescheduled";
@@ -10213,22 +10271,29 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const homeScore = scores?.homeScore ?? (hasFinalScore ? final.homeScore : live.homeScore);
   const awayScore = scores?.awayScore ?? (hasFinalScore ? final.awayScore : live.awayScore);
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
-  const eventMessage = isDelayed ? "New start time pending" : isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
+  const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
+  const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
+  const powerPlay = ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"].includes(gameState) ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;
-  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isSettlementPending ? "Settlement pending" : isStatCorrection ? "Official stats corrected" : isForfeit ? "Forfeit" : "";
-  const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
-  const accessibleContext = [presentation.period, presentation.context].filter(Boolean).join(". ");
+  const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
+  const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
+  const scoreLabel = hasFinalScore || isSuspended ? activeStatus : "Live score";
+  const accessibleContext = isSuspended ? "" : [presentation.period, game.league === "NBA" || showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
     <div
-      className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}`}
+      className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}${postseason ? " matchupScoreboard--postseason" : ""}`}
       aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.home.name} at ${game.away.name}. ${eventMessage}.` : undefined}
     >
       <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
+      {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
+        <span>{postseason.stage}</span>
+        <span>{postseason.detail}</span>
+      </div>}
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.home} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{powerPlay?.team === game.home.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.home} live={live} />}</span>
           {showsPregameContext && <em>{game.home.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="home" /></em>}
         </span>
@@ -10236,21 +10301,21 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
       </div>
       <div className={hasLiveScore || hasFinalScore ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
         {hasLiveScore || hasFinalScore ? <strong>{presentation.running && /^\d+:\d+$/.test(presentation.status) ? <LiveClock clock={presentation.status} /> : activeStatus}</strong> : isUnavailable ? <strong className="scoreboardCenter__eventStatus">{eventStatus}</strong> : <strong className={isSameDayEvent(game.day) ? "scoreboardCenter__schedule scoreboardCenter__schedule--time" : "scoreboardCenter__schedule scoreboardCenter__schedule--dated"}>{gameScheduleLabel(game.day, game.time)}</strong>}
-        {presentation.period && <span className="scoreboardCenter__state">{presentation.period}</span>}
+        {presentation.period && !isSuspended && <span className="scoreboardCenter__state">{presentation.period}</span>}
         {/* Suspended already carries the clock in presentation.context and the
             period immediately above it. Rendering activeDetail here repeated
             both values; keep this extra line for settled-score states whose
             detail is not otherwise visible. */}
-        {(isSettlementPending || isStatCorrection || isForfeit) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
-        {isUnavailable && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
-        {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
-        {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
+        {showsSettledDetail && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+        {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
+        {showsPregameContext && game.league !== "NHL" && <small><CoverageMeta coverage={game.coverage} /></small>}
+        {hasLiveScore && !isSuspended && game.league !== "NBA" && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
         <TeamChip team={game.away} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.away} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{powerPlay?.team === game.away.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.away} live={live} />}</span>
           {showsPregameContext && <em>{game.away.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="away" /></em>}
         </span>
@@ -10261,8 +10326,8 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
           <b><span key={homeScore} className="scoreTick">{homeScore}</span></b>
           <span className="scoreboardMobileScoreline__state">
             <strong>{presentation.status}</strong>
-            {presentation.period && <small>{presentation.period}</small>}
-            {presentation.context && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
+            {presentation.period && !isSuspended && <small>{presentation.period}</small>}
+            {presentation.context && !isSuspended && game.league !== "NBA" && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
         </div>
@@ -10295,12 +10360,15 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const demoScores = useDemoGameScores(game, gameState);
   const scenario = sportsScenarioFor(game, gameState);
   const marketMode = scenario.marketMode;
-  const marketsVisible = marketMode !== "closed";
+  // Edge-case states have no actionable inventory: omit the whole market
+  // surface instead of showing locked rows plus a banner that repeats the
+  // event state. This shared detail renderer applies the rule to NFL, NHL,
+  // and NBA; only genuinely open pregame or live markets render.
+  const marketsVisible = marketMode === "pregame-open" || marketMode === "live-open";
   const liveInventory = sportsLiveInventoryFor(game, gameState);
   const usesLiveInventory = sportsStateHasLiveScore(gameState);
-  const lockVisibleMarkets = marketMode === "paused" || marketMode === "disabled";
-  const marketSelections = (usesLiveInventory ? liveInventory.selections : game.selections).map((selection) => lockVisibleMarkets ? { ...selection, suspended: true } : selection);
-  const marketProps = (usesLiveInventory ? liveInventory.props : game.props).map((selection) => lockVisibleMarkets ? { ...selection, suspended: true } : selection);
+  const marketSelections = usesLiveInventory ? liveInventory.selections : game.selections;
+  const marketProps = usesLiveInventory ? liveInventory.props : game.props;
   const marketGame: Game = { ...game, selections: marketSelections, props: marketProps };
   // One surface mode for both prop sections on the event page.
   const [altView, setAltView] = useState<AltView>("milestones");
@@ -10447,10 +10515,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const myEntries = authState === "logged-out" || !showEntry
     ? []
     : sportsEntriesFor(game, placedEntry, sportsStateEntryOutcome(gameState), entryState === "multiple", gameState);
-  // Logged out after kickoff the tab still earns its place: the rail in it is
-  // the entries answer for a visitor, and dropping it would leave a live event
-  // with nothing to sign in from.
-  const showEntriesTab = myEntries.length > 0 || (authState === "logged-out" && gameState !== "pregame");
+  const showEntriesTab = myEntries.length > 0;
   const eventSections: Array<{ key: string; label: string; count?: number }> = [
     ...(marketsVisible ? [{ key: "markets", label: "Markets" }] : []),
     ...(showEntriesTab ? [{ key: "entries", label: "My entries", count: myEntries.length }] : []),
@@ -10478,7 +10543,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   return (
     <div ref={detailRef} className="matchupDetail" data-event-section={activeEventSection} data-prop-category={activeCategory} data-hero-stuck={heroStuck ? "true" : undefined} data-tabs-stuck={tabsStuck ? "true" : undefined}>
       <div ref={heroProbeRef} className="matchupHeroProbe" aria-hidden="true" />
-      <header ref={heroRef} className="matchupDetailHero" style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
+      <header ref={heroRef} className={hideProbability ? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
         {!hideProbability && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
@@ -10526,15 +10591,11 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
         </div>
       </nav>
 
-      <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>
+      {!sportsStateHidesAvailability(gameState) && <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>}
 
-      {/* The tab only exists when one of these two has something to show, so
-          neither branch can open onto a blank panel: entries when you have them,
-          and the sign-in rail for a visitor on a live event. */}
-      {showEntriesTab && <div className="eventSection" data-section="entries"><div className="sportsLiveEntryMobile">{authState === "logged-out" ? <LoggedOutSportsRail gameState={gameState} onAuth={onAuth} /> : <SportsEntriesPanel game={game} gameState={gameState} entries={myEntries} started={sportsStateStarted(gameState)} />}</div></div>}
+      {showEntriesTab && <div className="eventSection" data-section="entries"><div className="sportsLiveEntryMobile"><SportsEntriesPanel game={game} gameState={gameState} entries={myEntries} started={sportsStateStarted(gameState)} /></div></div>}
 
       {marketsVisible && <div className="eventSection" data-section="markets">
-        {scenario.marketMessage && <div className={`sportsMarketNotice sportsMarketNotice--${marketMode}`} role="status"><strong>{marketMode === "paused" ? "Markets paused" : "Markets unavailable"}</strong><span>{scenario.marketMessage}</span></div>}
         <section id="event-first-markets" className="majorMarkets" aria-label="Major markets">
           <div className="marketTableWrap"><div className="marketTable">
             <div className="marketTable__labels"><span></span><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{totalMarketLabel}</span></div>
@@ -10581,7 +10642,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <summary><span>Same-game combos</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
             <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
                 <p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p>
-                <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is returned.</p>
+                <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is refunded.</p>
             </div></div></div>
           </details>
           <details className="sportsRuleDisclosure">
@@ -10882,7 +10943,10 @@ function settledSelectionProgress(selection: Selection, game: Game, won: boolean
   const live = liveSelectionProgress(selection, game);
   if (!live) return null;
   const recorded = Number((SETTLED_PICK_VALUES[selection.id] ?? "").match(/[\d.]+/)?.[0]);
-  if (Number.isFinite(recorded)) return { ...live, current: recorded };
+  if (Number.isFinite(recorded)) {
+    const recordedWon = live.dir === "under" ? recorded < live.target : recorded >= live.target;
+    if (recordedWon === won) return { ...live, current: recorded };
+  }
   const margin = Math.max(1, Math.round(live.target * .12));
   const clears = won !== (live.dir === "under");
   // Rounded: a line sits on a half, a recorded stat never does.
@@ -10975,13 +11039,15 @@ function useLiveLegValue(progress: LiveLegProgress, live: boolean, cadenceKey = 
   return { current, gain, hit, busted, settled };
 }
 
-function LiveLegProgressRail({ progress, live = false, state }: { progress: LiveLegProgress; live?: boolean; state: ReturnType<typeof useLiveLegValue> }) {
+function LiveLegProgressRail({ progress, live = false, missed = false, state }: { progress: LiveLegProgress; live?: boolean; missed?: boolean; state: ReturnType<typeof useLiveLegValue> }) {
   const { target, unit } = progress;
   const { current, gain, hit, busted, settled } = state;
   const delta = Math.abs(current - target);
   const deltaUnit = legProgressUnit(delta, unit);
   const under = progress.dir === "under";
-  const copy = hit ? "" : under ? (busted ? `${legProgressNumber(delta)} ${deltaUnit} over` : `${legProgressNumber(delta)} left`) : `${legProgressNumber(delta)} ${deltaUnit} to go`;
+  const copy = missed
+    ? `Off by ${legProgressNumber(delta)}${deltaUnit ? ` ${deltaUnit}` : ""}`
+    : hit ? "" : under ? (busted ? `${legProgressNumber(delta)} ${deltaUnit} over` : `${legProgressNumber(delta)} left`) : `${legProgressNumber(delta)} ${deltaUnit} to go`;
   const percent = Math.max(0, Math.min(100, (current / target) * 100));
   /* The readout sharpens as the line comes into reach, so a leg you are about to
      hit does not read the same as one still half a game away. Two steps, not a
@@ -10994,9 +11060,10 @@ function LiveLegProgressRail({ progress, live = false, state }: { progress: Live
      of the end so it never overhangs mid-run, which at 100% leaves a stub of
      empty rail past a bar that is supposed to be finished. */
   const complete = percent >= 100;
-  const className = `legProgress${hit ? " legProgress--hit" : ""}${busted ? " legProgress--busted" : ""}${complete ? " legProgress--complete" : ""}${live && !settled ? " legProgress--live" : ""}${nearness === 2 ? " legProgress--imminent" : nearness === 1 ? " legProgress--close" : ""}`;
+  const zero = current === 0;
+  const className = `legProgress${hit ? " legProgress--hit" : ""}${busted ? " legProgress--busted" : ""}${complete ? " legProgress--complete" : ""}${zero ? " legProgress--zero" : ""}${live && !settled ? " legProgress--live" : ""}${nearness === 2 ? " legProgress--imminent" : nearness === 1 ? " legProgress--close" : ""}`;
   return (
-    <span className={className} aria-label={`${legProgressNumber(current)} of ${legProgressNumber(target)} ${legProgressUnit(target, unit)}. ${hit ? "Target hit" : busted ? "Over the line" : copy}`}>
+    <span className={className} aria-label={`${legProgressNumber(current)} of ${legProgressNumber(target)} ${legProgressUnit(target, unit)}. ${missed ? copy : hit ? "Target hit" : busted ? "Over the line" : copy}`}>
       <span className="legProgress__track" style={{ "--progress": `${percent.toFixed(2)}%` } as CSSProperties}>
         <span className="legProgress__fill" />
         {/* The key sits on the inner span, not the marker: remounting the marker
@@ -11086,12 +11153,13 @@ function sportsEntriesFor(game: Game, placed: PlacedSportsEntry | null, outcome?
 // hosts it has to be a component of its own.
 function SportsLivePickRow({ selection, game, gameState = "live" }: { selection: Selection; game: Game; gameState?: SportsDemoGameState }) {
   const progress = liveSelectionProgress(selection, game, gameState);
-  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress), `live-entry:${selection.id}`);
+  const progressRunning = sportsStateHasRunningClock(gameState);
+  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && progressRunning, `live-entry:${selection.id}`);
   return (
     <div className="sportsLivePick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
       <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-      {progress ? <LiveLegProgressRail progress={progress} live state={state} /> : <span className="sportsLivePick__progress" />}
+      {progress ? <LiveLegProgressRail progress={progress} live={progressRunning} state={state} /> : <span className="sportsLivePick__progress" />}
     </div>
   );
 }
@@ -11101,7 +11169,7 @@ function SportsLivePickRow({ selection, game, gameState = "live" }: { selection:
 // clears rather than waiting for the whistle.
 type LiveEntryLegResult = { hit: boolean; busted: boolean };
 
-function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg, voidLeg, showDetail, hideSelectionLabel = false, simulationId, onLiveResult, started = true }: { selection: Selection; game: Game; gameState?: SportsDemoGameState; settled: boolean; lostLeg: boolean; voidLeg: boolean; showDetail: boolean; hideSelectionLabel?: boolean; simulationId: string; onLiveResult?: (id: string, result: LiveEntryLegResult) => void; started?: boolean }) {
+function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg, voidLeg, simplifyVoid = false, hideVoidIcon = false, showDetail, hideSelectionLabel = false, simulationId, onLiveResult, started = true }: { selection: Selection; game: Game; gameState?: SportsDemoGameState; settled: boolean; lostLeg: boolean; voidLeg: boolean; simplifyVoid?: boolean; hideVoidIcon?: boolean; showDetail: boolean; hideSelectionLabel?: boolean; simulationId: string; onLiveResult?: (id: string, result: LiveEntryLegResult) => void; started?: boolean }) {
   // A settled leg shows its rail, not a sentence. Winner legs have no rail and
   // no readout either - the scoreboard above already says who won.
   /* Before kickoff there is no stat line to run against, so the leg carries no
@@ -11112,20 +11180,21 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   const progress = settled
     ? (voidLeg ? null : settledSelectionProgress(selection, game, !lostLeg))
     : started ? liveSelectionProgress(selection, game, gameState) : null;
-  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && !settled, simulationId);
+  const progressRunning = sportsStateHasRunningClock(gameState);
+  const state = useLiveLegValue(progress ?? { current: 0, target: 1, unit: "", dir: "over" }, Boolean(progress) && !settled && progressRunning, simulationId);
   const liveHit = !settled && Boolean(progress) && state.hit;
   const liveBusted = !settled && Boolean(progress) && state.busted;
   const cleared = Boolean(progress) && (settled ? !lostLeg && !voidLeg : state.hit);
   const mark = cleared
     ? <EntryLegResultMark correct />
-    : settled && (lostLeg || voidLeg)
-      ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" /></span>
+    : settled && (lostLeg || (voidLeg && !simplifyVoid && !hideVoidIcon))
+      ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__voidIcon" aria-label="Voided pick" />
       : liveBusted
         ? <EntryLegResultMark correct={false} />
-      : settled && !progress
+      : settled && !progress && !voidLeg
         ? <EntryLegResultMark correct />
         : null;
-  const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg ? "Pick void" : null) : null;
+  const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg && !simplifyVoid ? "Voided" : null) : null;
   /* The running value lives in this leg's hook, so the card above can only know
      the leg cleared if the leg says so. A leg with no rail - a winner, a spread -
      reports false and keeps its entry unsettled until the whistle, which is
@@ -11136,9 +11205,17 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
     <div className={`entryCard__leg${mark ? "" : " entryCard__leg--unmarked"}${progress ? " entryCard__leg--progress" : ""}`} data-entry-evidence={result ?? (progress ? settled ? "settled-progress" : "in-play" : settled ? "settled" : "unresolved")}>
       {mark}
       {!hideSelectionLabel && <span className="entryCard__legCopy"><strong>{selection.label}</strong>{showDetail && <small>{selection.detail === "Winner" ? "Game winner" : selection.detail}</small>}</span>}
-      {progress ? <LiveLegProgressRail progress={progress} live={!settled} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
+      {progress ? <LiveLegProgressRail progress={progress} live={!settled && progressRunning} missed={settled && lostLeg} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
     </div>
   );
+}
+
+function sportsEntryHeaderPlayerName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) return name;
+  const suffix = /^(?:Jr\.|Sr\.|II|III|IV)$/i.test(parts.at(-1) ?? "");
+  const lastName = suffix ? parts.slice(-2).join(" ") : parts.at(-1);
+  return `${parts[0].charAt(0).toUpperCase()}. ${lastName}`;
 }
 
 function SportsEntryCard({ game, gameState = "live", entry, started = true }: { game: Game; gameState?: SportsDemoGameState; entry: SportsEntry; started?: boolean }) {
@@ -11160,6 +11237,8 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const decided = settled || liveLost || liveWon;
   const decidedOutcome: SettledEntryOutcome = settled ? outcome : liveLost ? "lost" : "won";
   const displayedPayout = !decided ? entry.payout : decidedOutcome === "lost" ? 0 : decidedOutcome === "void" ? entry.stake : decidedOutcome === "partial" ? entry.payout * .72 : entry.payout;
+  const recalculated = decided && decidedOutcome === "partial";
+  const displayedMultiplier = recalculated && entry.stake > 0 ? displayedPayout / entry.stake : entry.multiplier;
   const isCombo = entry.selections.length > 1;
   /* A single player prop reads as two things - who, and which stat - so it is
      set as two lines rather than one long string that ellipsises in a 300px
@@ -11169,6 +11248,10 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const singleMetric = single ? playerMetric(single) : undefined;
   const singleStat = singleMetric && singleMetric.player !== single?.detail ? singleMetric.label : undefined;
   const priorityProgress = !isCombo && single?.group === "total";
+  const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean(singleStat);
+  const singleSubheader = singleStat
+    ? compactPregamePlayerProp ? single!.label : singleStat
+    : undefined;
   /* A winner or a spread has no number to run toward, so its leg carries no rail
      and only ever restated the header: "Winner" over "Chiefs". Those two fold
      into the one phrase the combo cards already use, and the leg row goes. A
@@ -11178,8 +11261,11 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const title = isCombo
     ? `${entry.selections.length} pick combo`
     : priorityProgress && single ? `${single.detail} · ${single.label}`
-      : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? singleMetric!.player.trim() : single?.detail ?? "Entry";
-  const pill = !decided ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : decidedOutcome === "void" ? "Void" : "Recalculated";
+      : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? sportsEntryHeaderPlayerName(singleMetric!.player) : single?.detail ?? "Entry";
+  const pill = !decided || recalculated ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : "Void";
+  const entryState = !decided ? "live" : recalculated ? "recalculated" : pill!.toLowerCase();
+  const remainingPickCount = Math.max(0, entry.selections.length - 1);
+  const recalculatedExplanation = `One voided pick was removed. The remaining ${remainingPickCount} ${remainingPickCount === 1 ? "pick" : "picks"} changed the multiplier from ${formatMultiplier(entry.multiplier, 1)} to ${formatMultiplier(displayedMultiplier, 1)} and recalculated the payout from ${formatGroupedEntryAmount(entry.payout)} to ${formatGroupedEntryAmount(displayedPayout)}.`;
   const won = decided && decidedOutcome === "won";
   const pillClass = won
     ? "entryCard__pill entryCard__pill--win"
@@ -11187,7 +11273,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
       ? "entryCard__pill entryCard__pill--void"
       : "entryCard__pill";
   return (
-    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`} data-entry-card data-entry-domain="sports" data-entry-state={pill?.toLowerCase() ?? "live"} data-entry-financial-mode={!decided ? "potential" : decidedOutcome === "won" ? "settled" : decidedOutcome === "lost" ? "zero" : decidedOutcome === "void" ? "returned" : "recalculated"}>
+    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`} data-entry-card data-entry-domain="sports" data-entry-state={entryState} data-entry-financial-mode={!decided ? "potential" : decidedOutcome === "won" ? "settled" : decidedOutcome === "lost" ? "zero" : decidedOutcome === "void" ? "returned" : "recalculated"}>
       <div className="entryCard__head">
         {/* The result pill leads the head on every entry, single or combo, so a
             column of cards states its outcomes down one edge. The identity
@@ -11197,24 +11283,32 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           {pill && <span className={pillClass}>{pill}</span>}
           <span className="entryCard__copy">
             <strong>{title}</strong>
-            {singleStat && <small>{singleStat}</small>}
+            {singleSubheader && <small>{singleSubheader}</small>}
           </span>
         </div>
-        <div className="entryCard__stats">
+        {/* Lost is already explicit in the leading pill. Repeating the stake as
+            "$10 → $0" adds no decision-useful result and makes the loss header
+            noisier than its legs. Other states retain payout or refund copy. */}
+        {!(decided && decidedOutcome === "lost") && <div className="entryCard__stats">
           <span className="entryCard__statLine">
             {/* A multiplier on a lost or voided entry is not an earned result.
                 The financial line below carries the settled outcome. */}
-            {!(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(entry.multiplier, 1)}</strong>}
+            {recalculated
+              ? <details className="entryCard__recalculatedDisclosure">
+                  <summary aria-label={`${formatMultiplier(displayedMultiplier, 1)} recalculated multiplier. Show payout explanation`}>{formatMultiplier(displayedMultiplier, 1)}</summary>
+                  <span className="entryCard__recalculatedTooltip" role="tooltip">{recalculatedExplanation}</span>
+                </details>
+              : !(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(displayedMultiplier, 1)}</strong>}
           </span>
           {decided && decidedOutcome === "void"
-            ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} returned</b></span>
+            ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} refunded</b></span>
             : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
-        </div>
+        </div>}
       </div>
-      {!foldedSingle && <div className="entryCard__legs">
+      {!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
-          /* `void` means the complete entry was voided and its stake returned,
+          /* `void` means the complete entry was voided and its stake refunded,
              so every leg carries the void result. `partial` is the one-leg
              exception: only the final fixture leg is void and the remaining
              multiplier is recalculated. Keeping those two cases separate is
@@ -11223,7 +11317,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           const voidLeg = settled && (outcome === "void" || (outcome === "partial" && index === entry.selections.length - 1));
           // A settled leg shows its rail, not a sentence. Winner legs have no rail
           // and no readout either - the scoreboard above already says who won.
-          return <SportsEntryLeg key={selection.id} selection={selection} game={game} gameState={gameState} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} showDetail={isCombo} hideSelectionLabel={priorityProgress} simulationId={`${entry.id}:${selection.id}:${index}`} onLiveResult={reportLiveResult} started={started} />;
+          return <SportsEntryLeg key={selection.id} selection={selection} game={game} gameState={gameState} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} simplifyVoid={!isCombo && outcome === "void"} hideVoidIcon={isCombo && outcome === "void"} showDetail={isCombo} hideSelectionLabel={priorityProgress} simulationId={`${entry.id}:${selection.id}:${index}`} onLiveResult={reportLiveResult} started={started} />;
         })}
       </div>}
     </article>
@@ -11321,7 +11415,7 @@ function settledPickValue(selection: Selection, game: Game) {
 type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 
 function SportsSettledPickRow({ selection, game, result = "won" }: { selection: Selection; game: Game; result?: "won" | "lost" | "void" }) {
-  const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Pick void" : settledPickValue(selection, game);
+  const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
@@ -11334,7 +11428,7 @@ function SportsSettledPickRow({ selection, game, result = "won" }: { selection: 
 function SportsSettledEntry({ game, selections, stake, multiplier, payout, outcome = "won" }: { game: Game; selections: Selection[]; stake: number; multiplier: number; payout: number; outcome?: SettledEntryOutcome }) {
   const displayedPayout = outcome === "lost" ? 0 : outcome === "void" ? stake : outcome === "partial" ? payout * .72 : payout;
   const profit = displayedPayout - stake;
-  const summary = outcome === "lost" ? `${Math.max(0, selections.length - 1)} of ${selections.length} picks correct` : outcome === "void" ? "All picks void • stake returned" : outcome === "partial" ? `${Math.max(0, selections.length - 1)} correct • 1 void` : `${selections.length} of ${selections.length} picks correct`;
+  const summary = outcome === "lost" ? `${Math.max(0, selections.length - 1)} of ${selections.length} picks correct` : outcome === "void" ? "All picks void • stake refunded" : outcome === "partial" ? `${Math.max(0, selections.length - 1)} correct • 1 void` : `${selections.length} of ${selections.length} picks correct`;
   const status = outcome === "won" ? "Settled • won" : outcome === "lost" ? "Settled • lost" : outcome === "void" ? "Settled • void" : "1 pick voided";
   return (
     <section className={`sportsLiveEntry sportsSettledEntry sportsSettledEntry--${outcome}`} aria-label="Your settled entry">
@@ -11354,27 +11448,12 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
   );
 }
 
-function LoggedOutSportsRail({ gameState, onAuth }: { gameState: SportsDemoGameState; onAuth: () => void }) {
-  const isFinal = gameState === "final";
-  return (
-    <section className="loggedOutSportsRail" aria-label="Sign in to track entries">
-      <span className="loggedOutSportsRail__eyebrow">{isFinal ? "Game complete" : "Game in progress"}</span>
-      <h2>{isFinal ? "This matchup is final" : "This matchup is underway"}</h2>
-      <p>Log in to follow your entries, or create an account to play the next matchup.</p>
-      <div className="loggedOutSportsRail__actions">
-        <button className="authNavLogin" onClick={onAuth}>Log in</button>
-        <button className="authNavSignup" onClick={onAuth}>Sign up</button>
-      </div>
-    </section>
-  );
-}
-
 function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
   const phaseLeague = sportsLeagueForPhase(phase);
-  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague);
+  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague).filter(({ id }) => phaseLeague !== "NHL" || id !== "forfeit");
   const phaseFiveMentionIndex = Math.max(0, PHASE_FIVE_MENTION_STATES.findIndex((state) => state.id === phaseFiveMentionState));
   const currentPhaseFiveMentionState = PHASE_FIVE_MENTION_STATES[phaseFiveMentionIndex] ?? PHASE_FIVE_MENTION_STATES[0];
   const cultureMarketIndex = Math.max(0, CULTURE_MARKET_COUNTS.findIndex((state) => state.count === cultureMarketCount));
@@ -11675,26 +11754,31 @@ function PhaseTabFoundation() {
 
 function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
-  const [localPresentation, setPresentation] = useState<"expanded" | "collapsed">("expanded");
-  const presentation = reviewPresentation === "collapsed" || reviewPresentation === "expanded" ? reviewPresentation : localPresentation;
-  const gameState = state ?? localGameState;
+  const [postseason, setPostseason] = useState(false);
+  // The product collapses this header automatically when it sticks on mobile;
+  // it is not a user-selectable scoreboard mode. Keep the review specimen
+  // expanded unless a framed regression fixture explicitly requests collapsed.
+  const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
+  const availableStates = sportsDemoStatesForLeague(game.league).filter(({ id }) => game.league !== "NHL" || id !== "forfeit");
+  const requestedState = state ?? localGameState;
+  const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;
   const demoScores = useDemoGameScores(game, gameState);
   return (
     <div className="phaseActualComponent">
       <div className="phaseStateTabs" role="tablist" aria-label="Scoreboard state">
-        {sportsDemoStatesForLeague(game.league).map((state) => (
+        {availableStates.map((state) => (
           <button key={state.id} type="button" role="tab" aria-selected={gameState === state.id} onClick={() => setGameState(state.id)}>
             {state.label}
           </button>
         ))}
       </div>
-      <div className="phaseStateTabs" role="group" aria-label="Scoreboard presentation">
-        <button type="button" aria-pressed={presentation === "expanded"} onClick={() => setPresentation("expanded")}>Expanded</button>
-        <button type="button" aria-pressed={presentation === "collapsed"} onClick={() => setPresentation("collapsed")}>Collapsed</button>
+      <div className="phaseStateTabs" role="tablist" aria-label="Season context">
+        <button type="button" role="tab" aria-selected={!postseason} onClick={() => setPostseason(false)}>Regular season</button>
+        <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
       </div>
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
-        <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
+        <SportsScoreboard game={game} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(game) : undefined} />
         {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
     </div>
@@ -12104,10 +12188,9 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   );
 }
 
-/* The event page has no pregame variant of this panel to document: before
-   kickoff the aside holds the slip, and the entries panel only takes the column
-   once the game is running. Pregame entries live in the portfolio, which is
-   where that state is catalogued. */
+/* Pregame documents the placed-entry state before kickoff. It deliberately
+   keeps the selection and potential payout while withholding live progress,
+   because no game stats have started moving yet. */
 /* Every market settles and reads differently, so one of them is not a stand-in
    for the others: a moneyline or a spread takes the box score and has no rail to
    run, a total takes both, a player prop takes only the rail. A combo is a
@@ -12127,18 +12210,24 @@ const ENTRY_SHAPE_OPTIONS = ENTRY_SHAPES.map((item) => ({ key: item.key as strin
 const ENTRY_COUNT_OPTIONS = [{ key: "single", label: "1 entry" }, { key: "multiple", label: "Multiple entries" }];
 
 function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
-  const [localState, setLocalState] = useState<"live" | SettledEntryOutcome>("live");
+  const [localState, setLocalState] = useState<"pregame" | "live" | SettledEntryOutcome>("pregame");
   const [shapeState, setShape] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [countState, setEntryCount] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const shape = shapeState.key as (typeof ENTRY_SHAPES)[number]["key"];
   const entryCount = countState.key;
   const combo = shape === "combo";
-  const requested = reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
+  const requested = reviewState === "pregame" || reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
   /* Recalculated is a combo outcome: it is what is left when one pick of several
      voids. A single with a voided pick is simply void, so the state cannot be
      reached from here and the tab goes with it. */
   const state = !combo && requested === "partial" ? "void" : requested;
-  const pick = (group: string) => game.selections.filter((selection) => selection.group === group).slice(0, 1);
+  const pick = (group: string) => {
+    const candidates = game.selections.filter((selection) => selection.group === group);
+    const selection = state === "lost" && !combo
+      ? candidates.find((item) => settledGameMarketWon(item, game) === false) ?? candidates[0]
+      : candidates[0];
+    return selection ? [selection] : [];
+  };
   /* The prop has to be one the fixture can actually run: a prop whose stat has
      no pattern to read gets no rail, and because a prop earns no box score
      either, the card would be a title over a bare label - which documents
@@ -12149,7 +12238,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
     : shape === "prop" ? [railProp].filter(Boolean)
     : pick(shape);
   const multiplier = multiplierFor(selections);
-  const outcome = state === "live" ? undefined : state;
+  const outcome = state === "pregame" || state === "live" ? undefined : state;
   const entries = sportsEntriesFor(game, { selections, stake: 10, multiplier, payout: 10 * multiplier }, outcome, entryCount === "multiple");
   return (
     <div className="phaseActualComponent phaseActualComponent--entry">
@@ -12157,7 +12246,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
         {ENTRY_SHAPE_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={shape === item.key} onClick={() => setShape(item)}>{item.label}</button>)}
       </div>
       <div className="phaseStateTabs" role="tablist" aria-label="Entry lifecycle state">
-        {(["live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "live" ? "Live" : item}</button>)}
+        {(["pregame", "live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "pregame" ? "Pregame" : item === "live" ? "Live" : item}</button>)}
       </div>
       <div className="phaseStateTabs phaseEntryCountTabs" role="tablist" aria-label="Number of entries">
         {ENTRY_COUNT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={entryCount === item.key} onClick={() => setEntryCount(item)}>{item.label}</button>)}
@@ -12167,7 +12256,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
           when the entries panel replaced them - so the card documented a
           component that no longer existed in the product. One entry is the same
           panel holding one card. */}
-      <SportsEntriesPanel game={game} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} />
+      <SportsEntriesPanel game={game} gameState={state === "pregame" ? "pregame" : "live"} started={state !== "pregame"} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} />
     </div>
   );
 }
@@ -12396,7 +12485,7 @@ const ENTRIES_SPORTS_STATES: EntriesDocumentationOption[] = [
   { key: "live", label: "Live · picks in play", controlLabel: "Live", note: "No final entry result. Measurable picks show current value and distance to the line." },
   { key: "won", label: "Won · all picks hit", controlLabel: "Won", note: "Every pick resolves as a hit and the returned payout becomes the primary financial result." },
   { key: "lost", label: "Lost · pick missed", controlLabel: "Lost", note: "The missed pick is visible beneath the Lost entry result; the return is zero." },
-  { key: "void", label: "Voided · stake returned", controlLabel: "Voided", note: "Every affected pick is void and the original stake is returned." },
+  { key: "void", label: "Voided · stake refunded", controlLabel: "Voided", note: "Every affected pick is void and the original stake is refunded." },
   { key: "partial", label: "1 pick voided · recalculated", controlLabel: "Recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
 ];
 
@@ -12618,8 +12707,11 @@ function EntriesScenarioPair({ viewport, desktopLabel = "Desktop event rail", mo
   </div>;
 }
 
-function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCount: number): Selection[] {
-  const pick = (group: string, label?: RegExp) => game.selections.find((selection) => selection.group === group && (!label || label.test(selection.label)));
+function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCount: number, state = "live"): Selection[] {
+  const pick = (group: string, label?: RegExp) => {
+    const candidates = game.selections.filter((selection) => selection.group === group && (!label || label.test(selection.label)));
+    return state === "lost" ? candidates.find((selection) => settledGameMarketWon(selection, game) === false) ?? candidates[0] : candidates[0];
+  };
   const playerProp = game.props.find((selection) => Boolean(liveSelectionProgress(selection, game))) ?? game.props[0];
   const gameProp = s("entries-doc-game-prop", game.id, game.league, "game-prop-first-half-total", game.league === "NHL" ? "Over 2.5" : "Over 24.5", game.league === "NHL" ? "First-period total goals" : "First-half total points", 1.88);
   const primary = type === "moneyline" ? pick("moneyline")
@@ -12644,7 +12736,7 @@ function sportsEntrySelectionsForDocumentation(game: Game, type: string, legCoun
 function SportsEntriesScenarioSpecimen({ type, legCount, state, evidence = "in-play", count, mobile }: { type: string; legCount: number; state: string; evidence?: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="sports" mobile={mobile} />;
   const game = GAMES.find((item) => item.id === "bal-cin") ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
-  const selections = sportsEntrySelectionsForDocumentation(game, type, legCount);
+  const selections = sportsEntrySelectionsForDocumentation(game, type, legCount, state);
   const multiplier = multiplierFor(selections);
   const normalizedState: "live" | SettledEntryOutcome = state === "won" || state === "lost" || state === "void" || state === "partial" ? state : "live";
   const outcome = normalizedState === "live" ? undefined : normalizedState;
@@ -14650,7 +14742,7 @@ function settlementVariantInterruption(fixture?: string): SlipInterruptionPresen
     settling: { title: "Settlement pending", body: "The submitted terms are frozen while the official result is verified.", busy: true },
     won: { title: "Entry won", body: "The official result is complete. The submitted terms and winning return remain immutable.", busy: false },
     lost: { title: "Entry lost", body: "The official result is complete. The submitted terms remain available for review.", busy: false },
-    voided: { title: "Entry voided", body: "The official result voided this entry. The submitted terms and returned stake remain available for review.", busy: false },
+    voided: { title: "Entry voided", body: "The official result voided this entry. The submitted terms and refunded stake remain available for review.", busy: false },
   }[fixture as "settling" | "won" | "lost" | "voided"];
   return {
     tone: "status",
@@ -15626,7 +15718,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · sports market detail slip, phase 6 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside once the game is running (desktop only) · Event page Entry tab, live and final (mobile only). It replaces the slip in that column at kickoff.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} /><small>The entries panel that takes the aside once a game is running. Walk a single on any market - moneyline, spread, total, player prop - or a combo through live, won, lost and void; a combo adds the 1 pick voided state. Pregame has no variant here: the slip holds that column until kickoff.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -15643,37 +15735,37 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} matchup card</strong>
         <div className="phaseActualComponent"><HomeMatchupCard game={specimenGame} onOpenGame={() => {}} /></div>
-        <small>{isNhlPhase ? "Different from NFL: three-part hockey records, NHL coverage metadata, and hockey team labels." : "Different from NFL: basketball records, NBA coverage metadata, and basketball team labels."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Three-part hockey records, NHL coverage metadata, and hockey team labels." : "Basketball records, NBA coverage metadata, and basketball team labels."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} market card</strong>
         <SportsGameCardSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: puck-line pricing, hockey totals, and NHL-specific expanded markets." : "Different from NFL: basketball spreads, game totals, and NBA-specific expanded markets."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Puck-line pricing, hockey totals, and NHL-specific expanded markets." : "Basketball spreads, game totals, and NBA-specific expanded markets."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} player prop and L5</strong>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: shots, goals, points, and goalie-save metrics with their hockey thresholds." : "Different from NFL: points, rebounds, assists, and three-pointer metrics with their basketball thresholds."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Shots, goals, points, and goalie-save metrics use hockey thresholds." : "Points, rebounds, assists, and three-pointer metrics use basketball thresholds."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} lineups and injuries</strong>
         <SportsLineupsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Different from NFL: projected top units, goalie context, and hockey injury statuses." : "Different from NFL: projected starters, basketball positions, and NBA injury statuses."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Projected top units, goalie context, and hockey injury statuses." : "Projected starters, basketball positions, and NBA injury statuses."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} scoreboard states</strong>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Complete NHL coverage: pregame, even strength, power play, multiple penalties, empty net, intermission, regular/playoff overtime, shootout, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NHL never inherits football possession or timeout bars." : "Complete NBA coverage: pregame, live, low shot clock, bonus, period breaks, halftime, OT/2OT, final variants, exceptional events, and expanded/collapsed responsive hierarchy. NBA uses basketball possession and numeric timeouts, never football possession art or timeout bars."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Periods, shots on goal, power plays, penalties, empty nets, hockey overtime, and shootouts; no football timeouts or basketball bonus and shot-clock states." : "Quarter, shot-clock, bonus, halftime, and numeric-timeout states; no football timeout bars or hockey power-play and shootout states."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} slip states</strong>
         <SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} />
-        <small>{isNhlPhase ? "Acceptance coverage for NHL-compatible picks, hockey market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission." : "Acceptance coverage for NBA-compatible picks, basketball market copy, pricing changes, unavailable markets, suspension, repricing, authentication, and submission."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "The shared slip uses hockey market names, thresholds, and NHL-compatible picks." : "The shared slip uses basketball market names, thresholds, and NBA-compatible picks."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} live and settled entry states</strong>
         <SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>{isNhlPhase ? "Acceptance coverage for NHL live progress plus won, lost, void, and recalculated Portfolio lifecycle outcomes using hockey results." : "Acceptance coverage for NBA live progress plus won, lost, void, and recalculated Portfolio lifecycle outcomes using basketball results."}</small>
+        <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "The shared entry lifecycle uses hockey stats, progress units, and results." : "The shared entry lifecycle uses basketball stats, progress units, and results."}</small>
       </article>
     </>
   );
@@ -16237,7 +16329,14 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const isMentionWinner = (winner: MarketWinner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "Mention"));
-  const sportsWinners = allMarketWinners.filter((winner) => games.some((game) => game.id === winner.gameId));
+  const gameIds = new Set(games.map((game) => game.id));
+  const leagues = new Set(games.map((game) => game.league));
+  const sportsWinners = allMarketWinners
+    .filter((winner) => gameIds.has(winner.gameId ?? ""))
+    .concat(allMarketWinners.filter((winner) => {
+      const game = GAMES.find((item) => item.id === winner.gameId);
+      return Boolean(game && leagues.has(game.league) && !gameIds.has(game.id));
+    }));
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));

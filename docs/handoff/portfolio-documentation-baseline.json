@@ -21,7 +21,7 @@
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "5e54bfb64363bd7abeca9cd69604789047f75da0db728bef0128ddf9dc20029d"
+      "sha256": "f3614940373ee49e0e0c61884fbcd4c1e36726c1be435098996b8ed1d100872f"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
@@ -45,11 +45,11 @@
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
-      "sha256": "cc59c7613088f596490777517201c77c304dc9557595225a64f6be34caed0b69"
+      "sha256": "4291096959d702e393abeceb366512d2809988e44f4780293b87179a43c4b903"
     },
     "docs/handoff/scoreboard-scenarios.md": {
       "selection": "portfolio-blocks",
-      "sha256": "5d55e037de8fa7aaca0f1a0993add17f83e7945d7c9c8e911d138f648f7e93f3"
+      "sha256": "50d28ac5d875a802f470930d976b29273993e7560d310b879ce8cc985807c3fc"
     },
     "docs/handoff/shared-components.md": {
       "selection": "portfolio-blocks",

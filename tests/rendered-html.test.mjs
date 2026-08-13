@@ -912,8 +912,8 @@ test("live mobile scoreboard places possession beside the team mark", async () =
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam__name \{ position: absolute; top: 12px; \}/);
-  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 56px; \}/);
-  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--home \.scoreboardTeam__name \{ right: 56px; \}/);
+  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 60px; \}/);
+  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--home \.scoreboardTeam__name \{ right: 60px; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam__copy \{ display: contents; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam__name \{ top: 7px; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 38px; \}/);
@@ -965,6 +965,8 @@ test("live mobile timeout bars align to the team-mark width", async () => {
 
   assert.match(css, /\.scoreboardTeam \{ --scoreboard-chip-size: 52px;/);
   assert.match(css, /\.matchupScoreboard--live \.scoreboardTimeouts \{ width: var\(--scoreboard-chip-size\); justify-content: space-between; \}/);
+  assert.match(css, /\.matchupScoreboard--nfl\.matchupScoreboard--live \.scoreboardTeam \{ gap: 6px; \}/);
+  assert.match(css, /\.matchupScoreboard--nfl\.matchupScoreboard--live \.scoreboardTeam__situation \{\s*margin-top: 0;\s*line-height: 3px;/);
 });
 
 test("mobile overlay reviews stage sheets by default", async () => {
@@ -1457,6 +1459,14 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
   assert.match(recentSportsWins, /\.slice\(0, mixedCategories \? 4 : 3\)/, "The mixed Recent winners row must preserve one card for each launched market family");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
+  for (const gameIds of [
+    ["kc-buf", "dal-den", "sf-phi"],
+    ["okc-bos", "lal-nyk", "den-mil"],
+    ["nyr-tor", "edm-col", "vgk-dal"],
+  ]) {
+    for (const gameId of gameIds) assert.match(page, new RegExp(`gameId: "${gameId}"`), `${gameId} must have a Recent winners fixture`);
+  }
+  assert.match(recentSportsWins, /const leagues = new Set\(games\.map\(\(game\) => game\.league\)\)/, "Scoped rows must stay filled with winners from the same launched league");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
@@ -1971,7 +1981,21 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(reactions, /reaction\.mine \? \{ \.\.\.reaction, count: reaction\.count - 1, mine: false \}/, "logged-out feeds must not reveal the current account's prior reactions");
 });
 
-test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
+test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
+
+  assert.match(page, /const sportsDetailChatInAside = sportsDemoGameState !== "pregame" && !isLoggedOut/);
+  assert.doesNotMatch(page, /This matchup is underway|This matchup is final|LoggedOutSportsRail/);
+  assert.match(page, /<Slip selections=\{slip\} game=\{sportsDetailGame\}/);
+  assert.match(page, /authState=\{sportsDemoAuthState\}/);
+  assert.match(detail, /const showEntriesTab = myEntries\.length > 0;/);
+  assert.doesNotMatch(detail, /authState === "logged-out" \? <LoggedOutSportsRail/);
+  assert.doesNotMatch(css, /\.loggedOutSportsRail/);
+});
+
+test("Phase 6 restores the Markets parent and Phase 9 onward splits launched sports leagues into top-nav tabs", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
@@ -1979,7 +2003,9 @@ test("Phase 6 restores the Markets parent and inline category hierarchy through 
   assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
-  assert.match(desktopNav, /\{demoPhase >= 6 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 6 and use the category label once NHL launches");
+  assert.match(desktopNav, /\{demoPhase >= 6 && \(demoPhase >= 9 \? availableLeagues : \["NFL"\]\)\.map\(\(league\) =>/);
+  assert.match(desktopNav, /const activeLeague = marketSection === "sports" && selectedLeagues\.length === 1 && selectedLeagues\[0\] === league/);
+  assert.match(desktopNav, /setSelectedLeagues\(\[league\]\)/, "each NFL, NHL, or NBA tab must open only that league");
   assert.match(desktopNav, /\{cultureMarketsAvailable && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "available Phase 4 inventory should add Culture to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
@@ -2117,31 +2143,43 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
   assert.match(leagueDeltas, /NHL-compatible picks/);
   assert.match(leagueDeltas, /NBA-compatible picks/);
-  assert.match(leagueDeltas, /Portfolio lifecycle outcomes/);
-  assert.match(leagueDeltas, /Different from NFL:/);
+  assert.match(leagueDeltas, /shared entry lifecycle uses hockey stats/);
+  assert.match(leagueDeltas, /shared entry lifecycle uses basketball stats/);
+  assert.equal((leagueDeltas.match(/className="phaseComponentDeltaNote"/g) ?? []).length, 7);
+  assert.equal((leagueDeltas.match(/<span>Different from NFL\/NBA<\/span>/g) ?? []).length, 7);
+  assert.match(css, /> \.phaseComponentDeltaNote \{[^}]*display: block;[^}]*border-left: 2px solid var\(--color-border-strong\);/);
   assert.match(specimen, /differences from NFL/);
   assert.doesNotMatch(leagueDeltas, /HomeComboCard|SportsProbabilityChart/, "Unchanged NFL discovery components must not be repeated on NHL or NBA pages");
 
   const scoreboard = sliceBetween(page, "function SportsScoreboardSpecimen", "function SportsGameCardSpecimen");
   assert.match(page, /type SportsDemoGameState =/);
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-low-shot-clock", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-low-shot-clock", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
-  assert.match(scoreboard, /sportsDemoStatesForLeague\(game\.league\)\.map/);
+  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\)\.filter\(\(\{ id \}\) => game\.league !== "NHL" \|\| id !== "forfeit"\);/);
+  assert.match(scoreboard, /availableStates\.map/);
+  const productionScoreboard = sliceBetween(page, "function SportsScoreboard({", "function sportsLiveInventoryFor");
+  assert.match(productionScoreboard, /game\.league !== "NBA" && presentation\.context/, "NBA matchup headers must omit launch-day possession and shot-clock context");
+  const possessionMark = sliceBetween(page, "function PossessionMark", "function TimeoutIndicator");
+  assert.doesNotMatch(possessionMark, /"Basketball"/, "NBA matchup headers must not show a possession icon before the live-data contract supports it");
   assert.match(scoreboard, /<SportsScoreboard game=\{game\} gameState=\{gameState\}/);
   assert.match(scoreboard, /!sportsStateHidesProbability\(gameState\) && <SportsProbabilityChart/);
-  assert.match(scoreboard, /useState<"expanded" \| "collapsed">\("expanded"\)/);
+  assert.match(scoreboard, /const presentation = reviewPresentation === "collapsed" \? "collapsed" : "expanded";/);
+  assert.doesNotMatch(scoreboard, /Scoreboard presentation|>Expanded<|>Collapsed</, "automatic sticky behavior must not be exposed as a specimen toggle");
   assert.match(scoreboard, /phaseScoreboardSpecimen--\$\{presentation\}/);
 
   const entry = sliceBetween(page, "function SportsEntryStateSpecimen", "function PhaseReferralSpecimen");
-  assert.match(entry, /\["live", "won", "lost", "void", "partial"\]/);
+  assert.match(entry, /\["pregame", "live", "won", "lost", "void", "partial"\]/);
+  assert.match(entry, /started=\{state !== "pregame"\}/);
+  assert.match(entry, /gameState=\{state === "pregame" \? "pregame" : "live"\}/);
+  assert.match(css, /\.entryCard__head \+ \.entryCard__legs:not\(:empty\) \{ margin-top: 12px; \}/);
   assert.match(entry, /<SportsEntriesPanel/);
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
   assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
   assert.match(css, /\.entryCard__pill--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
-  assert.match(page, /<span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" \/><\/span>/);
-  assert.match(css, /\.entryCard__mark--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
+  assert.match(page, /<span className="entryCard__voidIcon" aria-label="Voided pick" \/>/);
+  assert.match(css, /\.entryCard__voidIcon \{ width: 16px; height: 16px;[^}]*background: var\(--color-warning-content\);[^}]*mask: url\("\/assets\/icons\/MinusCircle\.svg"\)/);
 
   const gameCard = sliceBetween(page, "function SportsGameCardSpecimen", "function SportsPropSpecimen");
   const prop = sliceBetween(page, "function SportsPropSpecimen", "function SportsLineupsSpecimen");
@@ -2178,27 +2216,34 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
 
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const probabilityRule = page.match(/const sportsStateHidesProbability[^\n]+/)?.[0] ?? "";
   const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
 
+  assert.match(css, /\.matchupHeroProbe \{ display: none; \}/, "desktop scoreboard and entry rail must share one top edge");
+  assert.match(css, /\.matchupHeroProbe \{ height: 1px; margin-bottom: -25px; display: block; \}/, "the sticky-scoreboard sentinel must remain active on mobile");
   assert.doesNotMatch(probabilityRule, /delayed|rescheduled/, "schedule interruptions must not discard the existing pregame probability history");
   assert.match(page, /const sportsStatePreservesPregameContext = \(state: SportsDemoGameState\) => state === "pregame" \|\| state === "delayed" \|\| state === "rescheduled";/);
   assert.match(scoreboard, /const showsPregameContext = sportsStatePreservesPregameContext\(gameState\);/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.home\.record\}<\/em>\}/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.away\.record\}<\/em>\}/);
-  assert.match(scoreboard, /\{showsPregameContext && <small>\{game\.league === "NHL" \? "Expected goalies • TBD" : <CoverageMeta coverage=\{game\.coverage\} \/>\}<\/small>\}/);
+  assert.match(scoreboard, /\{showsPregameContext && game\.league !== "NHL" && <small><CoverageMeta coverage=\{game\.coverage\} \/><\/small>\}/);
+  assert.doesNotMatch(scoreboard, /Expected goalies • TBD/, "unknown goalie data should not create a placeholder row");
   assert.match(scoreboard, /\{showsPregameContext && <MatchupFormStats game=\{game\} variant="detail" \/>\}/);
   assert.match(chart, /const isPregameTimeline = sportsStateUsesPregameProbabilityTimeline\(gameState\);/);
   assert.match(chart, /const dateLabel = isPregameTimeline/);
   assert.match(detail, /const hideProbability = sportsStateHidesProbability\(gameState\);/);
   assert.match(detail, /\{!hideProbability && <SportsProbabilityChart game=\{game\} gameState=\{gameState\}/);
+  assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open";/, "only open NFL, NHL, and NBA markets may render the market surface");
+  assert.match(detail, /\{marketsVisible && <div className="eventSection" data-section="markets">/);
+  assert.doesNotMatch(detail, /sportsMarketNotice/, "unavailable sports markets must not be replaced by explanatory banners");
 });
 
 test("postponed sports events retain a paused pregame probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const probabilityRule = page.match(/const sportsStateHidesProbability[^\n]+/)?.[0] ?? "";
   const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
@@ -2210,45 +2255,183 @@ test("postponed sports events retain a paused pregame probability history", asyn
   assert.match(detail, /\{marketsVisible && <div className="matchupWinnerPair"/);
   assert.match(scenario, /gameState === "postponed"[\s\S]{0,100}Markets are unavailable until a new date is confirmed/);
   assert.match(scenario, /disabledMessage[\s\S]{0,80}\? "disabled"/);
-  assert.match(detail, /const lockVisibleMarkets = marketMode === "paused" \|\| marketMode === "disabled"/);
-  assert.match(detail, /marketMode === "disabled" \? scenario\.marketMessage/);
-  assert.doesNotMatch(detail, /selectedFor[^\n]*marketMode === "disabled"/, "postponed inventory may remain visible but cannot become selected/actionable");
+  assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open";/);
+  assert.doesNotMatch(detail, /lockVisibleMarkets/, "postponed inventory must be hidden instead of rendered as locked rows");
+  assert.doesNotMatch(detail, /sportsMarketNotice/, "postponed events must not show a market-unavailable banner");
 });
 
-test("suspended scoreboards show period and clock once with a clear score lane", async () => {
+test("suspended scoreboards omit live context and possession while keeping a clear score lane", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
 
-  assert.match(scenario, /gameState === "suspended"[\s\S]{0,180}status: "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
-  assert.match(scoreboard, /\{\(isSettlementPending \|\| isStatCorrection \|\| isForfeit\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
-  assert.doesNotMatch(scoreboard, /\{\(isSuspended \|\| isSettlementPending \|\| isStatCorrection\) && <small/);
+  assert.match(scenario, /gameState === "suspended"[\s\S]{0,220}status: game\.league === "NHL" \? "Game paused" : "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
+  assert.match(scoreboard, /const accessibleContext = isSuspended \? ""/);
+  assert.match(scoreboard, /presentation\.period && !isSuspended && <span className="scoreboardCenter__state">/);
+  assert.match(scoreboard, /hasLiveScore && !isSuspended && game\.league !== "NBA" && presentation\.context && <div/);
+  assert.match(scoreboard, /presentation\.period && !isSuspended && <small>/);
+  assert.match(scoreboard, /presentation\.context && !isSuspended && game\.league !== "NBA" && <span className=/);
+  assert.equal((scoreboard.match(/hasLiveScore && !isSuspended && <PossessionMark/g) ?? []).length, 2);
+  assert.match(scoreboard, /\{showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
+  assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
 });
 
-test("NFL exceptional event states carry from scoreboard controls into Portfolio", async () => {
+test("NHL power plays identify the advantaged team without an unsupported countdown", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+
+  assert.doesNotMatch(scenario, /5-on-4/);
+  assert.doesNotMatch(scenario.match(/"nhl-power-play": \{[^\n]+/)?.[0] ?? "", /context:/);
+  assert.doesNotMatch(scenario, /1:12 remaining/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.away\.abbr && <NhlPowerPlayBadge \/>/);
+  assert.doesNotMatch(scoreboard, /powerPlay\.time/);
+  assert.doesNotMatch(scoreboard, /NhlPowerPlayMeta/);
+  assert.match(page, /className="scoreboardPowerPlay__badge" aria-label="Power play">PP<\/b>/);
+  assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
+});
+
+test("NHL multiple-penalty scoreboards identify the advantaged team without unsupported penalty clocks", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const penalties = scenario.match(/"nhl-penalties": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(penalties, /context: "4-on-3"/);
+  assert.doesNotMatch(penalties, /game\.(?:home|away)\.abbr/);
+  assert.doesNotMatch(penalties, /\d+:\d+[^\"]*\d+:\d+/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
+});
+
+test("NHL empty-net scoreboards lead with the affected team", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const emptyNet = scenario.match(/"nhl-empty-net": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(emptyNet, /context: `\$\{game\.away\.abbr\} empty net`/);
+  assert.doesNotMatch(emptyNet, /Empty net ·/);
+});
+
+test("NHL intermission scoreboards use one concise period-end label", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const intermission = scenario.match(/"nhl-intermission": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(intermission, /presentation: \{ running: false, status: "End 2nd" \}/);
+  assert.doesNotMatch(intermission, /status: "Intermission"|context: "5-on-5"/);
+});
+
+test("NHL default and overtime scoreboards omit routine manpower metadata", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+
+  assert.doesNotMatch(scenario, /5-on-5|3-on-3/);
+  assert.match(scenario, /"nhl-overtime"[^\n]+presentation: \{ running: true, status: "2:14", period: "OT" \}/);
+  assert.match(scenario, /"nhl-playoff-overtime"[^\n]+presentation: \{ running: true, status: "12:41", period: "2OT" \}/);
+  assert.doesNotMatch(scenario, /Playoffs/);
+  assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
+  assert.match(scenario, /"nhl-two-man-advantage"[^\n]+context: "5-on-3"/);
+});
+
+test("NHL shootouts replace SOG with distinct made and missed attempt indicators", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const situation = sliceTopLevelFunction(page, "ScoreboardTeamSituation");
+  const shootout = scenario.match(/"nhl-shootout": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(shootout, /presentation: \{ running: false, status: "Shootout", period: "Round 3" \}/);
+  assert.doesNotMatch(shootout, /leads shootout/);
+  assert.match(situation, /gameState === "nhl-shootout"/);
+  assert.match(situation, /side === "home" \? \[true, true, false\] : \[true, false, false\]/);
+  assert.match(page, /aria-label=\{`\$\{made\} scored, \$\{missed\} missed in \$\{results\.length\} shootout attempts`\}/);
+  assert.match(css, /\.scoreboardShootout__attempt--made \{[^}]*background: var\(--color-text-primary\);/);
+  assert.match(css, /\.scoreboardShootout__attempt--missed::before \{[^}]*content: "×";/);
+  assert.match(css, /\.scoreboardShootout__attempt--missed::before \{[^}]*top: calc\(50% - 1px\);[^}]*left: 50%;[^}]*transform: translate\(-50%, -50%\);/);
+});
+
+test("NHL final shootout scoreboards state the shootout result", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const finalShootout = scenario.match(/"nhl-final-so": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(finalShootout, /status: "Final", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
+  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>/);
+  assert.match(scoreboard, /presentation\.context && !isSuspended && game\.league !== "NBA" && <span className=/, "mobile scoreline should retain supported result context");
+});
+
+test("every sports scoreboard offers an optional postseason context header", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const specimen = sliceTopLevelFunction(page, "SportsScoreboardSpecimen");
+
+  assert.match(page, /if \(game\.league === "NHL"\) return \{ stage: "Game 6 · Eastern Conference Final", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
+  assert.match(page, /if \(game\.league === "NBA"\) return \{ stage: "Game 6 · Western Conference Finals", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
+  assert.match(page, /return \{ stage: "NFC Championship", detail: `\$\{game\.home\.abbr\} \$\{game\.home\.record\} · \$\{game\.away\.abbr\} \$\{game\.away\.record\}` \}/);
+  assert.match(scoreboard, /postseason \? " matchupScoreboard--postseason"/);
+  assert.match(scoreboard, /className="scoreboardPostseasonHeader"/);
+  assert.doesNotMatch(scoreboard, /<strong>\{postseason\.stage\}<\/strong>/);
+  assert.match(specimen, /aria-label="Season context"/);
+  assert.match(specimen, />Regular season<\/button>/);
+  assert.match(specimen, />Postseason<\/button>/);
+  assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(game\) : undefined\}/);
+  assert.match(css, /\.scoreboardPostseasonHeader \{[^}]*grid-column: 1 \/ -1;[^}]*border-bottom:/);
+  assert.match(css, /\.scoreboardPostseasonHeader > span \{ color: inherit; font: inherit; \}/);
+  assert.match(css, /\.matchupDetail\[data-hero-stuck="true"\] \.scoreboardPostseasonHeader \{ display: none; \}/);
+});
+
+test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const portfolioStates = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
+  const nflEventStates = sliceBetween(page, "const SPORTS_DEMO_GAME_STATES", "const NHL_DEMO_GAME_STATES");
+  const nhlEventStates = sliceBetween(page, "const NHL_DEMO_GAME_STATES", "const NBA_DEMO_GAME_STATES");
+  const nbaEventStates = sliceBetween(page, "const NBA_DEMO_GAME_STATES", "const sportsDemoStatesForLeague");
 
-  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["settlement-pending", "Settlement pending"], ["stat-correction", "Stat correction"], ["no-contest", "No contest"], ["forfeit", "Forfeit"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
+  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["no-contest", "No contest"], ["forfeit", "Forfeit"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
     assert.match(page, new RegExp(`\\{ id: "${id}", label: "${label}" \\}`));
   }
+  for (const catalog of [nflEventStates, nhlEventStates, nbaEventStates]) {
+    assert.doesNotMatch(catalog, /settlement-pending|Settlement pending|stat-correction|Stat correction/);
+  }
+  assert.doesNotMatch(nhlEventStates, /forfeit/i, "NHL should not offer a forfeit scenario");
+  assert.match(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
+  assert.match(page, /sportsDemoStatesForLeague\(phaseLeague\)\.filter\(\(\{ id \}\) => phaseLeague !== "NHL" \|\| id !== "forfeit"\)/);
+  assert.match(page, /sportsDemoStatesForLeague\(game\.league\)\.filter\(\(\{ id \}\) => game\.league !== "NHL" \|\| id !== "forfeit"\)/);
+  assert.match(page, /if \(!supportsState\) setSportsDemoGameState\("pregame"\);/);
+  assert.match(page, /const gameState = availableStates\.some\(\(item\) => item\.id === requestedState\) \? requestedState : "pregame";/);
   assert.match(page, /New date to be announced/);
-  assert.match(page, /New start time pending/);
+  assert.doesNotMatch(page, /New start time pending/);
+  assert.match(scoreboard, /const mobileEventMessage = isCanceled \|\| isNoContest \? "Entries refunded" : eventMessage;/);
+  assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">\{eventMessage\}<\/span><span className="scoreboardCenter__eventMessageMobile">\{mobileEventMessage\}<\/span><\/small>/);
   assert.match(scenario, /Game suspended/);
-  assert.match(scenario, /Settlement pending/);
-  assert.match(scenario, /Official stats corrected/);
+  assert.match(scenario, /game\.league === "NHL" \? "Game paused" : "Game suspended"/);
   assert.match(page, /No contest/);
-  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: "Forfeit"/);
+  assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
+  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.abbr\} forfeited`/);
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
-  assert.match(scoreboard, /isForfeit \? "Forfeit" : ""/);
-  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
+  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /showsSettledDetail \? presentation\.context \?\? \(isForfeit \? "Forfeit" : ""\) : ""/);
+  assert.match(scoreboard, /showsSettledDetail \? null : presentation\.context/);
+  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && game\.league !== "NBA" && <span/);
   assert.match(page, /Affected entries will be refunded/);
+  assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
+  assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);
+  assert.match(css, /\.matchupScoreboard--unavailable:not\(\.matchupScoreboard--active\) > \.scoreboardCenter > small\.scoreboardCenter__eventMessage \{[\s\S]*?white-space: nowrap;/);
+  assert.match(css, /\.scoreboardCenter__eventMessageDesktop \{ display: none; \}[\s\S]*?\.scoreboardCenter__eventMessageMobile \{ display: inline; \}/);
   assert.match(css, /@media \(min-width: 901px\)[\s\S]*?\.matchupScoreboard--canceled \.scoreboardCenter__eventMessage,[\s\S]*?\.matchupScoreboard--no-contest \.scoreboardCenter__eventMessage \{ max-width: none; white-space: nowrap; \}/);
   assert.doesNotMatch(scoreboard, /isUnavailable\s*&&\s*<SportsProbabilityChart/);
   assert.match(portfolioStates, /key: "phi-ml-postponed", label: "Postponed"/);
@@ -2267,6 +2450,35 @@ test("NFL exceptional event states carry from scoreboard controls into Portfolio
   assert.match(portfolio, /remains Active until the official result is confirmed/);
   assert.match(portfolio, /recalculated from Won to Lost/);
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
+});
+
+test("sports entry sidebars use the concise Voided result only where leg-level status is useful", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const entryLeg = sliceBetween(page, "function SportsEntryLeg", "function SportsEntryCard");
+  const settledRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
+
+  assert.match(entryLeg, /voidLeg && !simplifyVoid \? "Voided" : null/);
+  assert.match(settledRow, /result === "void" \? "Voided"/);
+  assert.doesNotMatch(`${entryLeg}\n${settledRow}`, /Pick void/);
+});
+
+test("scoreboard-only event heroes use even vertical padding", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function SportsMatchupDetail", "function SportsScoreboardSpecimen");
+
+  assert.match(detail, /className=\{hideProbability \? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"\}/);
+  assert.match(css, /\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 24px; \}/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 16px; \}/);
+});
+
+test("interrupted, rescheduled, postponed, and voided sports events omit lineups and injuries", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const helpers = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const detail = sliceBetween(page, "function SportsMatchupDetail", "function SportsScoreboardSpecimen");
+
+  assert.match(helpers, /sportsStateHidesAvailability = \(state: SportsDemoGameState\) => \["suspended", "rescheduled", "postponed", "canceled", "no-contest"\]\.includes\(state\)/);
+  assert.match(detail, /!sportsStateHidesAvailability\(gameState\) && <div className="eventSection" data-section="info"><LineupsAndInjuries/);
 });
 
 test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
@@ -2843,6 +3055,51 @@ test("live progress markers do not replay from the rail origin when a leg settle
   assert.doesNotMatch(styles, /@keyframes legProgressMarkerHit/);
 });
 
+test("zero-value sports progress markers pin to the rail origin", async () => {
+  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+  assert.match(page, /const zero = current === 0;/);
+  assert.match(page, /\$\{zero \? " legProgress--zero" : ""\}/);
+  assert.match(styles, /\.legProgress--zero \.legProgress__marker \{ left: 0; transform: none; animation: none; \}/);
+});
+
+test("sports entry rails stay full width while end-position updates avoid clipping", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.doesNotMatch(css, /\.legProgress__track \{[^}]*margin-inline-end/);
+  assert.match(css, /:is\(\.legProgress--close, \.legProgress--imminent, \.legProgress--complete, \.legProgress--hit\) \.legProgress__gain \{[\s\S]*?left: auto;[\s\S]*?right: 0;[\s\S]*?animation-name: legProgressGainAtEnd;/);
+  assert.match(css, /@keyframes legProgressGainAtEnd/);
+});
+
+test("sports entry result icons center in single-line rows and align with the label in two-line rows", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.doesNotMatch(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\)/, "single-line rows must retain the grid's vertical centering");
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) :is\(\.entryCard__mark, \.entryCard__resultIcon\) \{ align-self: start; margin-top: 2px; \}/);
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) \.entryCard__voidIcon \{ align-self: start; margin-top: 4px; \}/);
+});
+
+test("pregame single player props fold their selection into the subheader without changing live or settled legs", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const helper = sliceBetween(page, "function sportsEntryHeaderPlayerName", "function SportsEntryCard");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(helper, /return `\$\{parts\[0\]\.charAt\(0\)\.toUpperCase\(\)\}\. \$\{lastName\}`/);
+  assert.match(helper, /parts\.slice\(-2\)\.join\(" "\)/, "suffixes such as Jr. stay attached to the last name");
+  assert.match(card, /singleStat \? sportsEntryHeaderPlayerName\(singleMetric!\.player\)/);
+  assert.match(card, /const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean\(singleStat\)/);
+  assert.match(card, /compactPregamePlayerProp \? single!\.label : singleStat/);
+  assert.match(card, /!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">/, "live and settled entries retain their leg rows");
+});
+
+test("sports hit and miss icons have matching visible diameters", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+
+  assert.match(css, /\.entryCard__mark--correct \{ width: 16px; height: 16px;/);
+  assert.match(css, /\.entryCard__resultIcon \{ width: 16px; height: 16px; padding: 1\.5px;/);
+});
+
 test("live Under progress uses concise left copy", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const rail = sliceTopLevelFunction(page, "LiveLegProgressRail");
@@ -2851,8 +3108,18 @@ test("live Under progress uses concise left copy", async () => {
   assert.doesNotMatch(rail, /of room/);
 });
 
+test("settled sports misses use final off-by copy", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const rail = sliceTopLevelFunction(page, "LiveLegProgressRail");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+
+  assert.match(rail, /missed\s*\? `Off by \$\{legProgressNumber\(delta\)\}/);
+  assert.match(leg, /missed=\{settled && lostLeg\}/);
+});
+
 test("a live Under that crosses its line immediately marks the entry Lost", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const leg = sliceBetween(page, "function SportsEntryLeg", "function SportsEntryCard");
   const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
 
@@ -2862,6 +3129,9 @@ test("a live Under that crosses its line immediately marks the entry Lost", asyn
   assert.match(card, /const decided = settled \|\| liveLost \|\| liveWon/);
   assert.match(card, /liveLost \? "lost" : "won"/);
   assert.match(card, /decidedOutcome === "lost" \? 0/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__track::before \{ background: var\(--color-surface-inset\); \}/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__fill \{ background: var\(--color-surface-strong\); \}/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__marker \{[\s\S]*?background: var\(--color-surface-strong\);[\s\S]*?color: var\(--color-text-primary\);/);
 });
 
 test("event-page live entry legs update slowly and on independent cadences", async () => {
@@ -2878,6 +3148,9 @@ test("event-page live entry legs update slowly and on independent cadences", asy
   assert.match(simulation, /LIVE_LEG_INITIAL_DELAY_MS \+ cadenceOffset/);
   assert.match(entries, /simulationId=\{`\$\{entry\.id\}:\$\{selection\.id\}:\$\{index\}`\}/);
   assert.match(entries, /onLiveResult=\{reportLiveResult\}/);
+  assert.match(entries, /const progressRunning = sportsStateHasRunningClock\(gameState\);/);
+  assert.match(entries, /Boolean\(progress\) && !settled && progressRunning/);
+  assert.match(entries, /live=\{!settled && progressRunning\}/, "suspended and paused games must freeze entry progress and its live animation");
 });
 
 test("live portfolio simulations use a calm, staggered update cadence", async () => {
@@ -2951,6 +3224,39 @@ test("single game-total entries keep the market and selected outcome on one head
   assert.match(card, /entryCard--priorityProgress/);
   assert.match(card, /priorityProgress && single \? `\$\{single\.detail\} · \$\{single\.label\}`/);
   assert.match(card, /hideSelectionLabel=\{priorityProgress\}/);
+});
+
+test("sports loss examples use picks and stat values that actually miss", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const settledProgress = sliceTopLevelFunction(page, "settledSelectionProgress");
+  const componentSpecimen = sliceTopLevelFunction(page, "SportsEntryStateSpecimen");
+  const scenarioSelections = sliceTopLevelFunction(page, "sportsEntrySelectionsForDocumentation");
+
+  assert.match(page, /function settledGameMarketWon\(selection: Selection, game: Game\)/);
+  assert.match(settledProgress, /const recordedWon = live\.dir === "under" \? recorded < live\.target : recorded >= live\.target/);
+  assert.match(settledProgress, /if \(recordedWon === won\) return \{ \.\.\.live, current: recorded \}/);
+  assert.match(componentSpecimen, /state === "lost" && !combo[\s\S]*?settledGameMarketWon\(item, game\) === false/);
+  assert.match(scenarioSelections, /state === "lost" \? candidates\.find\(\(selection\) => settledGameMarketWon\(selection, game\) === false\)/);
+});
+
+test("lost sports entries omit the redundant zero payout line", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(card, /\{!\(decided && decidedOutcome === "lost"\) && <div className="entryCard__stats">/);
+});
+
+test("recalculated sports combos explain revised payouts from the multiplier", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(card, /const recalculated = decided && decidedOutcome === "partial";/);
+  assert.match(card, /const pill = !decided \|\| recalculated \? null/);
+  assert.match(card, /className="entryCard__recalculatedDisclosure"/);
+  assert.match(card, /remaining .* changed the multiplier from .* and recalculated the payout from/);
+  assert.match(card, /aria-label=\{`\$\{formatMultiplier\(displayedMultiplier, 1\)\} recalculated multiplier\. Show payout explanation`\}/);
+  assert.match(css, /\.entryCard__recalculatedDisclosure:is\(\[open\], :hover, :focus-within\) \.entryCard__recalculatedTooltip \{ display: block; \}/);
 });
 
 test("X contest cards share the canonical badge asset", async () => {
@@ -4518,10 +4824,31 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.doesNotMatch(entries, /outcome:\s*outcome\s*\?\s*"won"\s*:\s*undefined/, "seeded entries must not coerce every terminal outcome to won");
   assert.ok((entries.match(/(?:outcome:\s*outcome|\boutcome\s*(?=[,}]))/g) ?? []).length >= 3, "multiple, earlier, and current entries must all preserve the supplied outcome");
   assert.match(card, /decidedOutcome === "void" \? entry\.stake/);
-  assert.match(card, /decidedOutcome === "void" \? "Void"/);
+  assert.match(card, /const pill = !decided \|\| recalculated \? null : decidedOutcome === "won" \? "Win" : decidedOutcome === "lost" \? "Lost" : "Void";/);
   assert.match(card, /<strong>\{title\}<\/strong>/, "Sports combo cards must retain their N pick combo identity after the result tag");
-  assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} returned/, "voided Sports cards must state the returned stake without a redundant arrow");
+  assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} refunded/, "voided Sports cards must state the refunded stake without a redundant arrow");
   assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");
+  assert.match(card, /simplifyVoid=\{!isCombo && outcome === "void"\}/, "single-selection voids must rely on the card result instead of repeating leg-level void UI");
+  assert.match(card, /hideVoidIcon=\{isCombo && outcome === "void"\}/, "fully voided combos must not repeat the void icon on every selection");
+});
+
+test("single-selection sports voids omit the repeated leg icon and label", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+
+  assert.match(leg, /voidLeg && !simplifyVoid/);
+  assert.match(leg, /voidLeg && !simplifyVoid \? "Voided" : null/);
+  assert.match(leg, /settled && !progress && !voidLeg[\s\S]*?<EntryLegResultMark correct \/>/, "voided legs must not fall through to the generic settled checkmark");
+});
+
+test("fully voided sports combos hide repeated icons while partial voids retain one", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+  const card = sliceTopLevelFunction(page, "SportsEntryCard");
+
+  assert.match(leg, /voidLeg && !simplifyVoid && !hideVoidIcon/);
+  assert.match(card, /hideVoidIcon=\{isCombo && outcome === "void"\}/);
+  assert.match(card, /outcome === "partial" && index === entry\.selections\.length - 1/);
 });
 
 test("live sports stat fixtures resolve points by league and metric", async () => {
@@ -4554,10 +4881,10 @@ test("live NHL and NBA event sections are driven by market policy instead of a p
   const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
   const sections = sliceBetween(detail, "const eventSections", "const activeEventSection");
 
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
     assert.match(policy, new RegExp(`"${state}"`), `${state} needs an explicit live-market policy`);
   }
-  assert.match(detail, /const marketsVisible = marketMode !== "closed"/);
+  assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open"/);
   assert.match(sections, /marketsVisible \? \[\{ key: "markets", label: "Markets" \}\]/);
   assert.doesNotMatch(sections, /gameState === "pregame" \? \[\{ key: "markets"/, "the Markets tab cannot be hard-gated to pregame");
   assert.match(detail, /\{marketsVisible && <div className="eventSection" data-section="markets">/);
@@ -4623,8 +4950,9 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /\.marketEventSection--mobile \.mentionEntriesPanel \{ gap: 12px; \}/);
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat > \.marketListHead \{[\s\S]*?position: absolute;[\s\S]*?clip: rect\(0, 0, 0, 0\);/, "the active Chat tab should be the only visible Chat label in every event family");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__panel \{[\s\S]*?height: auto;[\s\S]*?border-radius: 0;[\s\S]*?background: none;[\s\S]*?overflow: visible;/, "mobile chat should sit directly on the page instead of inside a nested card");
-  assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/, "every mobile event chat should keep its composer reachable at the viewport edge");
+  assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;[\s\S]*?background: transparent;/, "every mobile event chat should keep its composer reachable at the viewport edge without painting a solid bar behind it");
   assert.match(css, /\.eventChatRow__actions--visible,[\s\S]*?max-height: 44px;/, "visible mobile reaction controls must not be clipped to the desktop chip height");
+  assert.match(css, /\.eventChatReaction \{[\s\S]*?height: 44px;[\s\S]*?background: transparent;[\s\S]*?\.eventChatReaction::before \{[\s\S]*?inset: 7px 0;[\s\S]*?background: var\(--color-surface-subtle\);/, "mobile reactions should keep a 44px target while painting a compact 30px pill");
   assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{ max-height: none; \}/, "generic market chat feeds should use the available event viewport above the fixed composer");
   assert.doesNotMatch(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap/, "generic market chat must not override the shared Sports composer position");
   assert.match(page, /data-event-detail=\{sportsDetailGame \|\| displayedDetailMarket \? "true" : undefined\}/, "the mobile footer guard must recognize Sports, Mention, and Culture detail pages");

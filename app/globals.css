@@ -1560,6 +1560,10 @@ h1, h2, h3, p { margin: 0; }
 .sportsDetailSlip { top: calc(var(--nav-height) + 24px); }
 /* Live: entries first, chat under them, in one sticky column. */
 .sportsDetailSlip--stack { display: flex; flex-direction: column; gap: 16px; }
+/* The hero sentinel only drives the compact sticky scoreboard. On desktop an
+   empty flex item was creating a full section gap above the scoreboard, which
+   made the entries rail appear higher than the event column. */
+.matchupHeroProbe { display: none; }
 
 .floatingSlip.desktopSlip {
   position: fixed;
@@ -4675,6 +4679,9 @@ h1, h2, h3, p { margin: 0; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* When the probability plot is intentionally absent, there is no chart gutter
+   to supply the visual bottom edge. Match the hero's 24px top inset instead. */
+.matchupDetailHero--scoreboardOnly { padding-bottom: 24px; }
 /* The angle has to be a registered <angle> or the conic gradient snaps between
    keyframes instead of sweeping. */
 @property --hero-shimmer-angle {
@@ -4759,6 +4766,21 @@ h1, h2, h3, p { margin: 0; }
 .phaseScoreboardSpecimen--collapsed .scoreboardCenter__eventMessage { display: none; }
 .matchupScoreboard { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: start; }
 .matchupScoreboard--active { align-items: center; }
+.scoreboardPostseasonHeader {
+  grid-column: 1 / -1;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.scoreboardPostseasonHeader > span { color: inherit; font: inherit; }
 /* The suspension label is materially wider than the live clock and final-state
    labels. Reserve extra desktop space for it without squeezing every other
    active scoreboard or changing the compact mobile score grid. */
@@ -4785,6 +4807,10 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardTeam__possession { width: 15px; height: 15px; }
 .scoreboardTeam__copy em.scoreboardTeam__situation { margin-top: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .scoreboardTeam__leagueMeta { display: inline-flex; align-items: center; white-space: nowrap; }
+.scoreboardShootout { display: inline-flex; align-items: center; gap: 6px; }
+.scoreboardShootout__attempt { width: 10px; height: 10px; display: grid; place-items: center; position: relative; }
+.scoreboardShootout__attempt--made { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-text-primary); }
+.scoreboardShootout__attempt--missed::before { content: "×"; position: absolute; top: calc(50% - 1px); left: 50%; transform: translate(-50%, -50%); color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
 .scoreboardTimeouts { display: inline-flex; align-items: center; gap: 4px; }
 .scoreboardTimeouts__bar { width: 12px; height: 3px; display: block; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
 .scoreboardTimeouts__bar--remaining { background: var(--color-text-secondary); }
@@ -4820,13 +4846,15 @@ h1, h2, h3, p { margin: 0; }
 .matchupScoreboard--unavailable { align-items: center; }
 .scoreboardCenter > strong.scoreboardCenter__eventStatus { font-size: 20px; line-height: 24px; }
 .scoreboardCenter > small.scoreboardCenter__eventMessage { max-width: 190px; color: var(--color-text-secondary); }
-.matchupScoreboard--canceled .scoreboardCenter__eventStatus { color: var(--color-text-secondary); }
+.scoreboardCenter__eventMessageMobile { display: none; }
+.matchupScoreboard--canceled .scoreboardCenter__eventStatus { color: var(--color-text-primary); }
 .scoreboardCenter > .matchupFormStats--detail { margin: 0; padding: 0; background: transparent; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view { color: var(--color-text-secondary); font-size: var(--scoreboard-meta-size); line-height: var(--scoreboard-meta-line); font-weight: 400; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view img { width: 14px; height: 14px; opacity: .8; }
 /* Only the down and distance is left here — possession and timeouts belong to
    their teams, so the center column carries what is true of the game itself. */
 .scoreboardCenter__meta { margin-top: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); font-size: 12px; }
+.scoreboardPowerPlay__badge { flex: none; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--color-warning-content); color: var(--color-text-inverse); font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .04em; }
 .matchupScoreboard--urgent .scoreboardCenter__meta,
 .matchupScoreboard--urgent .scoreboardMobileScoreline__meta { color: var(--color-warning-content); font-weight: 600; }
 .scoreboardMobileScoreline { display: none; }
@@ -5018,6 +5046,12 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__stats { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .entryCard__statLine { display: inline-flex; align-items: center; gap: 8px; }
 .entryCard__statLine strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; }
+.entryCard__recalculatedDisclosure { position: relative; }
+.entryCard__recalculatedDisclosure summary { min-height: 28px; padding: 4px 0; display: inline-flex; align-items: center; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: underline dotted var(--color-text-tertiary); text-underline-offset: 3px; list-style: none; cursor: help; }
+.entryCard__recalculatedDisclosure summary::-webkit-details-marker { display: none; }
+.entryCard__recalculatedDisclosure summary:focus-visible { border-radius: var(--radius-8); outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+.entryCard__recalculatedTooltip { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; width: min(260px, calc(100vw - 48px)); padding: 10px 12px; display: none; border: 1px solid var(--color-divider-default); border-radius: var(--radius-12); background: var(--color-surface-raised); box-shadow: var(--shadow-sheet); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-align: left; white-space: normal; }
+.entryCard__recalculatedDisclosure:is([open], :hover, :focus-within) .entryCard__recalculatedTooltip { display: block; }
 /* A loss or void stays neutral; a win is green, per the entries panel in Figma
    (Markets 4431:770). That supersedes the earlier blanket "settled outcomes stay
    neutral" rule here - it was never what the design specified for a win. */
@@ -5031,7 +5065,10 @@ h1, h2, h3, p { margin: 0; }
 .entryCard--won .entryCard__payout b { color: var(--color-text-accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .entryCard__payout i { font-style: normal; color: var(--color-text-tertiary); }
 .entryCard__legs { display: flex; flex-direction: column; }
-.entryCard__head + .entryCard__legs { margin-top: 12px; }
+/* A pregame total has no live rail yet, so its legs wrapper is empty. Only add
+   the leg inset when the wrapper contains visible content; otherwise the total
+   card grows taller than equally compact moneyline and spread cards. */
+.entryCard__head + .entryCard__legs:not(:empty) { margin-top: 12px; }
 /* 6px between the mark and the copy, not 10: the mark is a circle, so its own
    curve adds space the square-sided text does not, and at 10 the two read as
    separate rather than as a marked line. Same figure as the row gap. */
@@ -5051,13 +5088,23 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__leg--unmarked { grid-template-columns: minmax(0, 1fr) auto; }
 .entryCard__leg > .liveStatusDot { justify-self: center; }
 .entryCard__mark { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); }
-.entryCard__mark--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
+.entryCard__voidIcon { width: 16px; height: 16px; display: block; flex: none; background: var(--color-warning-content); -webkit-mask: url("/assets/icons/MinusCircle.svg") center / 100% 100% no-repeat; mask: url("/assets/icons/MinusCircle.svg") center / 100% 100% no-repeat; }
 /* A correct leg is the Icon Library CheckCircle at 16px in accent. The ring is
    part of the glyph so it needs no disc behind it - and background IS the paint
    for a masked icon, so it carries the accent rather than being cleared. */
 .entryCard__mark--correct { width: 16px; height: 16px; background: var(--color-text-accent); }
 .entryCard__mark .libraryIcon { width: 9px; height: 9px; }
-.entryCard__resultIcon { width: 16px; height: 16px; display: block; align-self: center; flex: none; }
+/* The supplied miss SVG paints to all four edges, while CheckCircle's visible
+   ring is inset inside the same 16px box. Preserve equal layout boxes and inset
+   the miss artwork so hit and miss have the same visible diameter. */
+.entryCard__resultIcon { width: 16px; height: 16px; padding: 1.5px; display: block; align-self: center; flex: none; }
+/* A one-line pick centers its result icon in the row. When supporting detail
+   creates a second line, the icon instead belongs to the 20px label line; a
+   2px inset centers the 16px glyph against that first line. */
+.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) :is(.entryCard__mark, .entryCard__resultIcon) { align-self: start; margin-top: 2px; }
+/* The warning icon's filled circle has more visual weight above its center than
+   the outlined result marks, so nudge it down to align with the title glyphs. */
+.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) .entryCard__voidIcon { align-self: start; margin-top: 4px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }
@@ -5109,10 +5156,22 @@ h1, h2, h3, p { margin: 0; }
    places the marker at the left edge before it returns to the finish. */
 .legProgress--hit .legProgress__marker,
 .legProgress--complete .legProgress__marker { left: auto; right: 0; transform: none; animation: none; }
+/* Zero is the scale's origin, so its pill starts at the rail's left edge rather
+   than inheriting the 20px mid-run clamp used to keep larger values contained. */
+.legProgress--zero .legProgress__marker { left: 0; transform: none; animation: none; }
 /* A lost leg goes quiet rather than yellow. Yellow is the slip's warning tone -
-   something to act on - and a leg that has already busted is over. It sits below
-   the running fill's secondary tone so a settled loss reads as spent. */
-.legProgress--busted .legProgress__fill { background: var(--color-text-disabled); }
+   something to act on - and a leg that has already busted is over. Use an
+   inverse dark marker and a darker neutral rail so it cannot read like the
+   bright white completed treatment used by winning legs. */
+.legProgress--busted .legProgress__track::before,
+.entryCard[data-entry-state="lost"] .legProgress__track::before { background: var(--color-surface-inset); }
+.legProgress--busted .legProgress__fill,
+.entryCard[data-entry-state="lost"] .legProgress__fill { background: var(--color-surface-strong); }
+.legProgress--busted .legProgress__marker,
+.entryCard[data-entry-state="lost"] .legProgress__marker {
+  background: var(--color-surface-strong);
+  color: var(--color-text-primary);
+}
 .legProgress__copy { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; white-space: nowrap; transition: color var(--motion-step) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard); }
 /* The gap to the line reads louder the closer it gets: secondary while the leg
    is a way off, primary within reach, and primary-with-weight when it is about
@@ -5150,6 +5209,14 @@ h1, h2, h3, p { margin: 0; }
      4.2s, so the chip still clears well before the next one. */
   animation: legProgressGain 2.6s cubic-bezier(.2, .8, .2, 1) forwards;
 }
+/* Keep the track full width. Near its right edge, anchor the wider gain pill to
+   the marker's right side instead of centering it beyond the panel boundary. */
+:is(.legProgress--close, .legProgress--imminent, .legProgress--complete, .legProgress--hit) .legProgress__gain {
+  left: auto;
+  right: 0;
+  transform: none;
+  animation-name: legProgressGainAtEnd;
+}
 @keyframes legProgressGain {
   /* Rises from below and falls away below. Entering from above put the chip
      4px into the marker for the first frames of every gain. Most of the run is
@@ -5167,6 +5234,12 @@ h1, h2, h3, p { margin: 0; }
   10% { opacity: 1; transform: translate(-50%, 0); }
   72% { opacity: 1; transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+@keyframes legProgressGainAtEnd {
+  0% { opacity: 0; transform: translateY(-8px); }
+  10% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { opacity: 0; transform: translateY(-8px); }
 }
 /* Both numbers tick: the marker's value when it changes, and the gain's when the
    chip arrives. Slower than the scoreboard's 360ms - the scoreboard ticks every
@@ -5237,24 +5310,6 @@ h1, h2, h3, p { margin: 0; }
 .sportsLivePick__progress { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; white-space: nowrap; }
 .sportsLiveEntry__note { margin-top: auto; padding-top: 18px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .sportsLiveEntryMobile { display: none; }
-
-.loggedOutSportsRail {
-  min-height: 520px;
-  padding: 32px 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-24);
-  background: var(--color-surface-raised);
-  text-align: center;
-  animation: liveEntryIn var(--motion-sheet) var(--ease-standard);
-}
-.loggedOutSportsRail__eyebrow { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-.loggedOutSportsRail h2 { margin-top: 10px; font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
-.loggedOutSportsRail p { max-width: 270px; margin-top: 8px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.loggedOutSportsRail__actions { width: 100%; margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.loggedOutSportsRail__actions .authNavLogin { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 
 .sportsSettledEntry { animation: settledEntryIn var(--motion-sheet) var(--ease-standard); }
 .sportsSettledEntry__status i,
@@ -6675,6 +6730,24 @@ h1, h2, h3, p { margin: 0; }
 /* Card captions retired 2026-08-04: the title + implementation-source panel
    carry the documentation; the caption copy stays in the JSX if ever needed. */
 .phaseSpecimen__grid > article.phaseComponentCard--actual > small { display: none; }
+.phaseSpecimen__grid > article.phaseComponentCard--actual > .phaseComponentDeltaNote {
+  display: block;
+  max-width: 76ch;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--color-border-strong);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-surface-base);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.phaseComponentDeltaNote > span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-text-secondary);
+  font-weight: 650;
+}
 /* Where the component ships. A specimen shows what a thing looks like and says
    nothing about where you would ever meet it, which is the question a reviewer
    asks first and the one the catalogue never answered. A <p> rather than a
@@ -7480,9 +7553,6 @@ h1, h2, h3, p { margin: 0; }
 /* The section itself is the card so the alt-lines toggle and disclosure live
    inside the same container as the market table. */
 .majorMarkets { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); padding-bottom: 4px; }
-.sportsMarketNotice { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.sportsMarketNotice strong { color: var(--color-text-primary); font-size: 14px; }
-.sportsMarketNotice--paused { border-color: var(--color-warning-border, var(--color-border-default)); }
 .majorMarkets .marketTableWrap { margin-top: 0; border-radius: 0; background: transparent; }
 .majorMarkets .marketTable { padding: 20px; }
 .altLinesToggle { width: calc(100% - 44px); min-height: 44px; margin: -8px 22px 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-12); background: transparent; color: var(--color-text-secondary); font-size: 14px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
@@ -8446,7 +8516,6 @@ h1, h2, h3, p { margin: 0; }
   .sportsDetailLayout { display: block; }
   .sportsLiveEntryMobile { display: block; }
   .sportsLiveEntryMobile .sportsLiveEntry { min-height: 0; }
-  .sportsLiveEntryMobile .loggedOutSportsRail { min-height: 280px; }
   .sportsDemoControls,
   .sportsDemoFab { bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); }
   .detailMain { gap: 32px; }
@@ -8499,6 +8568,7 @@ h1, h2, h3, p { margin: 0; }
   .sportsRulesSource strong { text-align: left; }
 
   .matchupDetailHero { padding: 16px 16px 12px; gap: 8px; }
+  .matchupDetailHero--scoreboardOnly { padding-bottom: 16px; }
   .matchupScoreboard { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); }
   .matchupScoreboard--active { row-gap: 14px; }
   .scoreboardTeam { flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
@@ -8824,6 +8894,17 @@ h1, h2, h3, p { margin: 0; }
      button in 82px: the schedule is nowrap, so it overflowed and painted
      across both badges. Give the teams a row and the meta a full-width row. */
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardTeam { grid-row: 1; }
+  .matchupScoreboard--postseason > .scoreboardPostseasonHeader {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    align-items: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .matchupScoreboard--postseason:not(.matchupScoreboard--active) > .scoreboardTeam,
+  .matchupScoreboard--postseason:not(.matchupScoreboard--active) > .scoreboardCenter { grid-row: 2; }
   /* Keep each mobile team identity centred as a unit: tricode, name, and
      record share the same axis within their side of the scoreboard. */
   .matchupScoreboard > .scoreboardTeam--away,
@@ -8886,7 +8967,10 @@ h1, h2, h3, p { margin: 0; }
     max-width: 118px;
     font-size: 12px;
     line-height: 14px;
+    white-space: nowrap;
   }
+  .scoreboardCenter__eventMessageDesktop { display: none; }
+  .scoreboardCenter__eventMessageMobile { display: inline; }
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > small,
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardCenter > .matchupFormStats--detail { display: none; }
 
@@ -8921,7 +9005,11 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardMobileScoreline > b:first-child { grid-column: 2; grid-row: 1; }
   .scoreboardMobileScoreline > b:last-child { grid-column: 4; grid-row: 1; }
   .scoreboardMobileScoreline__state { grid-column: 3; grid-row: 1; align-self: start; min-height: 40px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; text-align: center; }
+  .matchupScoreboard--postseason.matchupScoreboard--active > .scoreboardTeam,
+  .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline > b,
+  .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline__state { grid-row: 2; }
   .scoreboardMobileScoreline__state strong { font-family: var(--font-brand); font-size: var(--type-mobile-heading-xs-font-size); font-weight: 500; line-height: 1; }
+  .matchupScoreboard--suspended .scoreboardMobileScoreline__state strong { font-size: 16px; line-height: 18px; }
   .scoreboardMobileScoreline__state small { color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
   .scoreboardMobileScoreline__meta { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
   /* Hockey and basketball have a real game-context row rather than football's
@@ -8970,11 +9058,18 @@ h1, h2, h3, p { margin: 0; }
   /* The football artwork sits low in its viewbox, so the marker's box starts
      12px from the top to make the visible mark centre against the 52px bubble. */
   .matchupScoreboard--live .scoreboardTeam__name { position: absolute; top: 12px; }
-  .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 56px; }
-  .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 56px; }
+  .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 60px; }
+  .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 60px; }
   /* Match the timeout row to the team mark above it so the live identity stack
      keeps one clear width on both sides of the scoreboard. */
   .matchupScoreboard--live .scoreboardTimeouts { width: var(--scoreboard-chip-size); justify-content: space-between; }
+  /* NFL timeouts are three 3px marks, not a line of text. Remove the inherited
+     16px text line box and use a compact gap below the team bubble. */
+  .matchupScoreboard--nfl.matchupScoreboard--live .scoreboardTeam { gap: 6px; }
+  .matchupScoreboard--nfl.matchupScoreboard--live .scoreboardTeam__situation {
+    margin-top: 0;
+    line-height: 3px;
+  }
   .scoreboardTeam__name { gap: 4px; }
   .scoreboardCenter > span:not(.prebuiltBadge) { font-size: var(--scoreboard-meta-size); }
   .scoreboardScoreline { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); }
@@ -11874,7 +11969,7 @@ h1, h2, h3, p { margin: 0; }
      zero-area target never reports as intersecting, so the observer sat silent
      and the bar pinned at full height. Its own height and the stack gap it opens
      are both taken straight back off. */
-  .matchupHeroProbe { height: 1px; margin-bottom: -25px; }
+  .matchupHeroProbe { height: 1px; margin-bottom: -25px; display: block; }
   /* Rides above the tab row's own top edge, inside it. See the note on the
      element itself. Absolute, so it costs the stack no height and no gap.
      Clear of the edge by a pixel rather than flush with it: this sentinel stops
@@ -11962,6 +12057,7 @@ h1, h2, h3, p { margin: 0; }
     right: 0;
     bottom: 0;
     z-index: 60;
+    background: transparent;
     /* The field floats: no bar behind it, no hairline over the feed, just the
        pill on its own with the conversation running under it. The wrap keeps
        the 16px gutter as padding rather than handing it to the pill, because
@@ -12172,7 +12268,8 @@ h1, h2, h3, p { margin: 0; }
   .matchupDetail[data-hero-stuck="true"] .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 38px; }
   .matchupDetail[data-hero-stuck="true"] .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 38px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardTeam__score { font-size: 24px; }
-  .matchupDetail[data-hero-stuck="true"] .scoreboardCenter { gap: 0; }
+.matchupDetail[data-hero-stuck="true"] .scoreboardCenter { gap: 0; }
+.matchupDetail[data-hero-stuck="true"] .scoreboardPostseasonHeader { display: none; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > strong { font-size: 16px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > strong.scoreboardCenter__schedule--dated { font-size: 14px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > span:not(.prebuiltBadge) { font-size: 12px; line-height: 16px; }
@@ -12591,6 +12688,24 @@ h1, h2, h3, p { margin: 0; }
   .eventChatReaction,
   .eventChatAction,
   .lobbyFooter__social { min-height: 44px; }
+  /* Keep the reaction's 44px touch target, but paint the compact 30px chip in
+     its centre. Otherwise the desktop pill stretches vertically on phones. */
+  .eventChatReaction {
+    position: relative;
+    z-index: 0;
+    height: 44px;
+    background: transparent;
+  }
+  .eventChatReaction::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 7px 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-subtle);
+  }
+  .eventChatReaction:hover { background: transparent; }
+  .eventChatReaction:hover::before { background: var(--color-surface-overlay); }
   /* The composer is a 42px pill with a 36px send and 24px glyphs (chat source
      "Chat input - Field primitive"). Forcing 44px onto those blew the pill out
      and squeezed the field, so the geometry stays and the targets grow around

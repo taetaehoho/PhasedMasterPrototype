@@ -47,7 +47,7 @@ Every non-empty implementation preserves this hierarchy where applicable:
 1. **My entries** heading on desktop and, when the shipping surface provides it, an accessible entry count. Mobile tab content omits the redundant visible heading because the selected tab already names the region.
 2. One card per submitted entry, ordered newest first.
 3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto. Count-based customer labels use **N pick combo** without a hyphen.
-4. Entry-level lifecycle, multiplier, stake, and potential or settled return. The result tag — `Win`, `Lost`, `Void`, `Recalculated`, `Settling…`, `Pending` — always leads the card head on the left, ahead of the entry identity, in every family and for singles and combos alike. Multiplier and return stay right-aligned. A card with no result shows no tag and leaves that position empty rather than moving the numbers.
+4. Entry-level lifecycle, multiplier, stake, and potential or settled return. Result tags such as `Win`, `Lost`, `Void`, `Settling…`, and `Pending` lead the card head on the left, ahead of the entry identity, in every family and for singles and combos alike. A recalculated Sports combo omits a redundant result tag; its revised multiplier becomes the interactive explanation trigger. Multiplier and return stay right-aligned. A card with no result shows no tag and leaves that position empty rather than moving the numbers.
 5. One row per pick, phrase, asset leg, or timed window, with its own observable or declared result.
 6. Optional progress, close time, placed time, bonus-credit mark, or Portfolio footnote supplied by the shipping renderer.
 
@@ -57,7 +57,8 @@ Financial copy follows these rules:
 - Won cards show the settled return.
 - Lost cards show the stake and a zero return where the renderer exposes return; they do not present the unused multiplier as an earned value.
 - Voided cards show the returned stake, not a `$0` win. They replace the redundant stake-to-return arrow (`$5 → $5`) with concise returned-stake copy (`$5 returned`) and omit the unused multiplier. Recalculated entries keep the arrow line because their return genuinely differs from the stake.
-- Recalculated cards show the revised multiplier and return, plus which pick was voided.
+- Player-prop entry headers use first initial plus last name (for example, `J. Hurts`) to remain readable in narrow sidebars. Supporting pick and stat subheaders retain the full player name.
+- Recalculated Sports cards show the revised multiplier and return, plus which pick was voided. The multiplier is hoverable, focusable, and tappable; its explanation states that the voided pick was removed and reconciles the original and revised multiplier and payout.
 - Whole-dollar values omit redundant `.00`; fractional values retain the precision needed to reconcile card and entry data.
 
 Missing optional data removes its label, value, and divider together. The renderer must not leave an empty placed-time row, progress rail, payout label, or status column.
@@ -127,7 +128,7 @@ The sports controls cover NFL, NBA, and NHL language without inventing league-sp
 - Combo fully voided / Refunded.
 - One-entry through nine-entry panels. The renderer creates exactly the selected number of deterministic cards so list density and scrolling can be reviewed at both endpoints and every value between them.
 
-Event-level settlement applies to the complete event-entry collection, not only to the entry submitted during the current session. When an event is **Canceled** or declared **No contest**, every affected current, earlier, and seeded card uses the Void treatment, every affected pick says `Pick void`, and each card shows the stake returned unchanged. No card in that event may retain Win styling or a payout greater than its stake. Final and overtime-final states still use their declared result, while live, suspended, settlement-pending, and correction-review states remain unresolved until a result is certified.
+Event-level settlement applies to the complete event-entry collection, not only to the entry submitted during the current session. When an event is **Canceled** or declared **No contest**, every affected current, earlier, and seeded card uses the Void treatment, every affected pick says `Voided`, and each card shows the stake returned unchanged. No card in that event may retain Win styling or a payout greater than its stake. Final and overtime-final states still use their declared result, while live, suspended, settlement-pending, and correction-review states remain unresolved until a result is certified.
 
 Live numerical fixtures are league and metric aware. An NBA points prop may use a basketball-scale value and scoring cadence; an NHL player-points prop starts from a plausible hockey value and advances only in one-point increments. A `1+ point` hockey fixture must not begin at `21 of 1 point` or settle immediately merely because it matched the generic word `point`. NHL totals and line explanations use **goals**, and NHL margin markets use **Puck line** in customer-facing copy. The internal shared market key may remain `spread` so selection, slip, analytics, and Portfolio routing do not fork by league.
 
