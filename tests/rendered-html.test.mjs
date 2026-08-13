@@ -2193,6 +2193,8 @@ test("delayed and rescheduled sports events preserve their pregame context and p
   assert.match(chart, /const dateLabel = isPregameTimeline/);
   assert.match(detail, /const hideProbability = sportsStateHidesProbability\(gameState\);/);
   assert.match(detail, /\{!hideProbability && <SportsProbabilityChart game=\{game\} gameState=\{gameState\}/);
+  assert.match(detail, /const marketsVisible = marketMode !== "closed" && gameState !== "delayed";/, "delayed NFL, NHL, and NBA events must hide the entire market surface");
+  assert.match(detail, /\{marketsVisible && <div className="eventSection" data-section="markets">/);
 });
 
 test("postponed sports events retain a paused pregame probability history", async () => {
@@ -4489,7 +4491,7 @@ test("live NHL and NBA event sections are driven by market policy instead of a p
   for (const state of ["nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
     assert.match(policy, new RegExp(`"${state}"`), `${state} needs an explicit live-market policy`);
   }
-  assert.match(detail, /const marketsVisible = marketMode !== "closed"/);
+  assert.match(detail, /const marketsVisible = marketMode !== "closed" && gameState !== "delayed"/);
   assert.match(sections, /marketsVisible \? \[\{ key: "markets", label: "Markets" \}\]/);
   assert.doesNotMatch(sections, /gameState === "pregame" \? \[\{ key: "markets"/, "the Markets tab cannot be hard-gated to pregame");
   assert.match(detail, /\{marketsVisible && <div className="eventSection" data-section="markets">/);

@@ -10285,7 +10285,10 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const demoScores = useDemoGameScores(game, gameState);
   const scenario = sportsScenarioFor(game, gameState);
   const marketMode = scenario.marketMode;
-  const marketsVisible = marketMode !== "closed";
+  // A delayed event has no actionable inventory: omit the whole market surface
+  // instead of showing locked rows plus a banner that repeats the event state.
+  // This shared detail renderer applies the rule to NFL, NHL, and NBA.
+  const marketsVisible = marketMode !== "closed" && gameState !== "delayed";
   const liveInventory = sportsLiveInventoryFor(game, gameState);
   const usesLiveInventory = sportsStateHasLiveScore(gameState);
   const lockVisibleMarkets = marketMode === "paused" || marketMode === "disabled";
