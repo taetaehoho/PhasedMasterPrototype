@@ -4557,6 +4557,7 @@ test("single-selection sports voids omit the repeated leg icon and label", async
 
   assert.match(leg, /voidLeg && !simplifyVoid/);
   assert.match(leg, /voidLeg && !simplifyVoid \? "Voided" : null/);
+  assert.match(leg, /settled && !progress && !voidLeg[\s\S]*?<EntryLegResultMark correct \/>/, "voided legs must not fall through to the generic settled checkmark");
 });
 
 test("live sports stat fixtures resolve points by league and metric", async () => {

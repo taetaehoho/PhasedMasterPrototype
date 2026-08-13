@@ -11111,7 +11111,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
       ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__voidIcon" aria-label="Voided pick" />
       : liveBusted
         ? <EntryLegResultMark correct={false} />
-      : settled && !progress
+      : settled && !progress && !voidLeg
         ? <EntryLegResultMark correct />
         : null;
   const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg && !simplifyVoid ? "Voided" : null) : null;
