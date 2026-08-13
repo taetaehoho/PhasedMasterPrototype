@@ -81,7 +81,7 @@ type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved
 type TradeTicketState = "ready" | "repricing" | "submitting" | "success" | "price-changed" | "unavailable" | "suspended";
 type SportsDemoGameState =
   | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "no-contest" | "forfeit" | "postponed" | "canceled"
-  | "nhl-power-play" | "nhl-penalties" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
+  | "nhl-power-play" | "nhl-penalties" | "nhl-two-man-advantage" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
   | "nba-low-shot-clock" | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
 
 const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
@@ -102,6 +102,7 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "live", label: "Live" },
   { id: "nhl-power-play", label: "Power play" },
   { id: "nhl-penalties", label: "Penalties" },
+  { id: "nhl-two-man-advantage", label: "2-man advantage" },
   { id: "nhl-empty-net", label: "Empty net" },
   { id: "nhl-intermission", label: "Intermission" },
   { id: "nhl-overtime", label: "OT" },
@@ -132,7 +133,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
 const sportsLeagueForPhase = (phase: number): LeagueId => phase === 9 ? "NHL" : phase === 11 ? "NBA" : "NFL";
-const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
+const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
 const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
@@ -9803,7 +9804,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     ? "pregame-open"
     : disabledMessage
       ? "disabled"
-      : game.league === "NHL" && ["live", "nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime"].includes(gameState)
+      : game.league === "NHL" && ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime"].includes(gameState)
         ? "live-open"
         : game.league === "NBA" && ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"].includes(gameState)
           ? "live-open"
@@ -9821,6 +9822,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
       live: { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "11:04", awayShots: 24, homeShots: 27 }, presentation: { running: true, status: "11:04", period: "3rd period" } },
       "nhl-power-play": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "8:26", awayShots: 25, homeShots: 29 }, presentation: { running: true, status: "8:26", period: "3rd period" } },
       "nhl-penalties": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "6:44", awayShots: 27, homeShots: 30 }, presentation: { running: true, status: "6:44", period: "3rd period", context: "4-on-3" } },
+      "nhl-two-man-advantage": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "5:18", awayShots: 27, homeShots: 31 }, presentation: { running: true, status: "5:18", period: "3rd period", context: "5-on-3" } },
       "nhl-empty-net": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "1:08", awayShots: 29, homeShots: 34 }, presentation: { running: true, status: "1:08", period: "3rd period", context: `${game.away.abbr} empty net` } },
       "nhl-intermission": { score: { ...base, awayScore: 1, homeScore: 2, period: "End 2nd", clock: "0:00", awayShots: 16, homeShots: 19 }, presentation: { running: false, status: "End 2nd" } },
       "nhl-overtime": { score: { ...base, awayScore: 3, homeScore: 3, period: "OT", clock: "2:14", awayShots: 32, homeShots: 35 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: true, status: "2:14", period: "OT" } },
@@ -10250,7 +10252,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
-  const powerPlay = ["nhl-power-play", "nhl-penalties"].includes(gameState) ? { team: game.home.abbr } : null;
+  const powerPlay = ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"].includes(gameState) ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;
   const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
   const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";

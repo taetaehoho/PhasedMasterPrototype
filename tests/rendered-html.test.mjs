@@ -2142,7 +2142,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
 
   const scoreboard = sliceBetween(page, "function SportsScoreboardSpecimen", "function SportsGameCardSpecimen");
   assert.match(page, /type SportsDemoGameState =/);
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-low-shot-clock", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-low-shot-clock", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
@@ -2273,7 +2273,7 @@ test("NHL power plays identify the advantaged team without an unsupported countd
   assert.doesNotMatch(scenario, /5-on-4/);
   assert.doesNotMatch(scenario.match(/"nhl-power-play": \{[^\n]+/)?.[0] ?? "", /context:/);
   assert.doesNotMatch(scenario, /1:12 remaining/);
-  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.away\.abbr && <NhlPowerPlayBadge \/>/);
   assert.doesNotMatch(scoreboard, /powerPlay\.time/);
@@ -2291,7 +2291,7 @@ test("NHL multiple-penalty scoreboards identify the advantaged team without unsu
   assert.match(penalties, /context: "4-on-3"/);
   assert.doesNotMatch(penalties, /game\.(?:home|away)\.abbr/);
   assert.doesNotMatch(penalties, /\d+:\d+[^\"]*\d+:\d+/);
-  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
 });
 
@@ -2322,6 +2322,7 @@ test("NHL default and overtime scoreboards omit routine manpower metadata", asyn
   assert.match(scenario, /"nhl-playoff-overtime"[^\n]+presentation: \{ running: true, status: "12:41", period: "2OT" \}/);
   assert.doesNotMatch(scenario, /Playoffs/);
   assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
+  assert.match(scenario, /"nhl-two-man-advantage"[^\n]+context: "5-on-3"/);
 });
 
 test("NHL shootouts replace SOG with accessible attempt dots", async () => {
@@ -4768,7 +4769,7 @@ test("live NHL and NBA event sections are driven by market policy instead of a p
   const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
   const sections = sliceBetween(detail, "const eventSections", "const activeEventSection");
 
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
     assert.match(policy, new RegExp(`"${state}"`), `${state} needs an explicit live-market policy`);
   }
   assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open"/);
