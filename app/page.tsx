@@ -10204,8 +10204,8 @@ function LiveClock({ clock }: { clock: string }) {
   return <><span key={minutes} className="scoreTick">{minutes}</span>:<span key={seconds} className="scoreTick">{seconds}</span></>;
 }
 
-function NhlPowerPlayMeta({ team, time }: { team: string; time: string }) {
-  return <span className="scoreboardPowerPlay"><strong>{team}</strong><b className="scoreboardPowerPlay__badge">PP</b><span>{time}</span></span>;
+function NhlPowerPlayBadge() {
+  return <b className="scoreboardPowerPlay__badge" aria-label="Power play">PP</b>;
 }
 
 function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores }) {
@@ -10244,7 +10244,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.home} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{powerPlay?.team === game.home.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.home} live={live} />}</span>
           {showsPregameContext && <em>{game.home.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="home" /></em>}
         </span>
@@ -10260,13 +10260,13 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
         {isForfeit && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
-        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}>{powerPlay ? <NhlPowerPlayMeta team={powerPlay.team} time={powerPlay.time} /> : <span key={presentation.context} className="scoreTick">{presentation.context}</span>}</div>}
+        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}>{powerPlay ? <span className="scoreTick">{powerPlay.time}</span> : <span key={presentation.context} className="scoreTick">{presentation.context}</span>}</div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
         <TeamChip team={game.away} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.away} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{powerPlay?.team === game.away.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.away} live={live} />}</span>
           {showsPregameContext && <em>{game.away.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="away" /></em>}
         </span>
@@ -10278,7 +10278,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
           <span className="scoreboardMobileScoreline__state">
             <strong>{presentation.status}</strong>
             {presentation.period && !isSuspended && <small>{presentation.period}</small>}
-            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{powerPlay ? <NhlPowerPlayMeta team={powerPlay.team} time={powerPlay.time} /> : presentation.context}</span>}
+            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{powerPlay ? powerPlay.time : presentation.context}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
         </div>

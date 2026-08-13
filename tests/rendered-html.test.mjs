@@ -2254,8 +2254,11 @@ test("NHL power plays identify the advantaged team with an inverse warning badge
   assert.doesNotMatch(scenario, /5-on-4/);
   assert.match(scenario, /context: `\$\{game\.home\.abbr\} power play · 1:12 remaining`/);
   assert.match(scoreboard, /gameState === "nhl-power-play" \? \{ team: game\.home\.abbr, time: "1:12" \}/);
-  assert.equal((scoreboard.match(/<NhlPowerPlayMeta team=\{powerPlay\.team\} time=\{powerPlay\.time\} \/>/g) ?? []).length, 2);
-  assert.match(page, /className="scoreboardPowerPlay__badge">PP<\/b>/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.away\.abbr && <NhlPowerPlayBadge \/>/);
+  assert.equal((scoreboard.match(/powerPlay \? (?:<span className="scoreTick">\{powerPlay\.time\}<\/span>|powerPlay\.time)/g) ?? []).length, 2);
+  assert.doesNotMatch(scoreboard, /NhlPowerPlayMeta/);
+  assert.match(page, /className="scoreboardPowerPlay__badge" aria-label="Power play">PP<\/b>/);
   assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
 });
 
