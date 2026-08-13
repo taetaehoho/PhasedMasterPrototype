@@ -5915,6 +5915,7 @@ function applyMentionLegCount(key,count){
   const source=PORTFOLIO_MENTION_FULL_ROWS[key];
   const requiredState=key==='ulta-live'?'live':key==='ulta-lost'?'miss':key==='ulta-partial-void'?'void':null;
   const rows=requiredState?portfolioRowsWithRequiredState(source,count,requiredState):portfolioCloneRows(source.slice(0,count));
+  if(key==='ulta-lost')rows.sort((a,b)=>(a.state==='miss'?0:1)-(b.state==='miss'?0:1));
   const multiplier=Number(Math.pow(1.058,count).toFixed(2));
   const multiplierLabel=`${multiplier.toFixed(2)}x`, stake=10, payout=stake*multiplier;
   let metrics,cardMetrics,subtitle;
