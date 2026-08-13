@@ -2288,6 +2288,16 @@ test("sports entry sidebars use the concise Voided pick result", async () => {
   assert.doesNotMatch(`${entryLeg}\n${settledRow}`, /Pick void/);
 });
 
+test("scoreboard-only event heroes use even vertical padding", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceBetween(page, "function SportsMatchupDetail", "function SportsScoreboardSpecimen");
+
+  assert.match(detail, /className=\{hideProbability \? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"\}/);
+  assert.match(css, /\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 24px; \}/);
+  assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 16px; \}/);
+});
+
 test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");

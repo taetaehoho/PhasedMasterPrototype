@@ -10463,7 +10463,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   return (
     <div ref={detailRef} className="matchupDetail" data-event-section={activeEventSection} data-prop-category={activeCategory} data-hero-stuck={heroStuck ? "true" : undefined} data-tabs-stuck={tabsStuck ? "true" : undefined}>
       <div ref={heroProbeRef} className="matchupHeroProbe" aria-hidden="true" />
-      <header ref={heroRef} className="matchupDetailHero" style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
+      <header ref={heroRef} className={hideProbability ? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
         {!hideProbability && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>

@@ -4679,6 +4679,9 @@ h1, h2, h3, p { margin: 0; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* When the probability plot is intentionally absent, there is no chart gutter
+   to supply the visual bottom edge. Match the hero's 24px top inset instead. */
+.matchupDetailHero--scoreboardOnly { padding-bottom: 24px; }
 /* The angle has to be a registered <angle> or the conic gradient snaps between
    keyframes instead of sweeping. */
 @property --hero-shimmer-angle {
@@ -8511,6 +8514,7 @@ h1, h2, h3, p { margin: 0; }
   .sportsRulesSource strong { text-align: left; }
 
   .matchupDetailHero { padding: 16px 16px 12px; gap: 8px; }
+  .matchupDetailHero--scoreboardOnly { padding-bottom: 16px; }
   .matchupScoreboard { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); }
   .matchupScoreboard--active { row-gap: 14px; }
   .scoreboardTeam { flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
