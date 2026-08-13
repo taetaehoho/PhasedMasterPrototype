@@ -10198,6 +10198,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const awayScore = scores?.awayScore ?? (hasFinalScore ? final.awayScore : live.awayScore);
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
+  const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
   const activeStatus = presentation.status;
   const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isForfeit ? presentation.context ?? "Forfeit" : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
@@ -10226,7 +10227,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
             both values; keep this extra line for settled-score states whose
             detail is not otherwise visible. */}
         {isForfeit && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
-        {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
+        {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}

@@ -2251,7 +2251,8 @@ test("sports event controls exclude entry-only settlement and correction states 
   }
   assert.match(page, /New date to be announced/);
   assert.doesNotMatch(page, /New start time pending/);
-  assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">\{eventMessage\}<\/small>/);
+  assert.match(scoreboard, /const mobileEventMessage = isCanceled \|\| isNoContest \? "Entries refunded" : eventMessage;/);
+  assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">\{eventMessage\}<\/span><span className="scoreboardCenter__eventMessageMobile">\{mobileEventMessage\}<\/span><\/small>/);
   assert.match(scenario, /Game suspended/);
   assert.match(page, /No contest/);
   assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
@@ -2261,6 +2262,9 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
   assert.match(page, /Affected entries will be refunded/);
+  assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);
+  assert.match(css, /\.matchupScoreboard--unavailable:not\(\.matchupScoreboard--active\) > \.scoreboardCenter > small\.scoreboardCenter__eventMessage \{[\s\S]*?white-space: nowrap;/);
+  assert.match(css, /\.scoreboardCenter__eventMessageDesktop \{ display: none; \}[\s\S]*?\.scoreboardCenter__eventMessageMobile \{ display: inline; \}/);
   assert.match(css, /@media \(min-width: 901px\)[\s\S]*?\.matchupScoreboard--canceled \.scoreboardCenter__eventMessage,[\s\S]*?\.matchupScoreboard--no-contest \.scoreboardCenter__eventMessage \{ max-width: none; white-space: nowrap; \}/);
   assert.doesNotMatch(scoreboard, /isUnavailable\s*&&\s*<SportsProbabilityChart/);
   assert.match(portfolioStates, /key: "phi-ml-postponed", label: "Postponed"/);
