@@ -727,6 +727,7 @@ svg.wide{overflow:hidden}
 /* mentions market option chips */
 /* Option chip (node 4002:1588): transparent, 1px divider border, 36px pill, Regular 14/20 */
 .optrow{display:flex;gap:8px;flex-wrap:wrap}
+.optrow[hidden]{display:none!important}
 .rrow:has(> .optrow){flex-wrap:wrap}
 .rrow > .optrow{flex:0 0 100%;order:2}
 .optchip{background:transparent;border:1px solid var(--border-subtle);border-radius:var(--r-pill);height:36px;
@@ -5966,6 +5967,30 @@ function applyMentionLegCount(key,count){
     if(target.note)target.note.after=count-1;
   }
   target.rows=rows; target.metrics=metrics;
+  if(count===1&&rows[0]){
+    const plain=document.createElement('span');
+    plain.innerHTML=rows[0].label;
+    const selection=(plain.textContent||'').replace(/\s+/g,' ').trim();
+    if(key==='ulta'){
+      subtitle=`${selection} • May 30 5pm`;
+      target.brand=pbrand('assets/figma/topic-ulta.png','What will Ulta say during their next earnings call?',subtitle,null,1);
+    }else if(key==='ulta-live'){
+      subtitle=selection;
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Live • ${selection}`,'live',1);
+    }else if(key==='ulta-closed'){
+      subtitle=`${selection} • Closed • Settlement pending`;
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',subtitle,null,1);
+    }else if(key==='ulta-won'){
+      subtitle=`${selection} • May 30 • Settled`;
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Won • ${selection}`,'won',1);
+    }else if(key==='ulta-lost'){
+      subtitle=`${selection} • May 30 • Settled`;
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Lost • ${selection}`,null,1);
+    }else{
+      subtitle=`${selection} • May 30 • Refunded`;
+      target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Void • ${selection}`,null,1);
+    }
+  }
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);
   portfolioWriteCardChips(card,rows);

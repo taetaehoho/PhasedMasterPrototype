@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "7aff09a3429a7faf5af0cb5442720d2e0e6c189bb7bac8448702aa3b52e25626";
+const PROTECTED_DOCUMENTATION_DIGEST = "d30a8064475d468ea57664d4596bc70a43102b8ca3f4defaf434f7ef01bd8b1b";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -791,6 +791,7 @@ test("Mentions controls normalize composition and pick count without inventing o
   const scenariosById = new Map(PORTFOLIO_MENTION_SCENARIOS.map((scenario) => [scenario.id, scenario]));
   const single = scenariosById.get(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID);
   assert.deepEqual(single?.axes.pickCount, { min: 1, max: 1 }, "the protected Nvidia single fixture must remain exactly one pick");
+  assert.equal(single?.choiceLabel, "Scheduled", "the one-selection fixture must share the single Scheduled pre-call label instead of exposing Active");
   assert.deepEqual(
     normalizePortfolioMentionControlState(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 8),
     { scenarioId: PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, pickCount: 1, composition: "single" },

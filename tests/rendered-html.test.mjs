@@ -3468,6 +3468,9 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /function applySportsOperationLegCount\(key,count\)/);
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
   assert.match(portfolio, /portfolioWriteCardChips\(card,rows\);[\s\S]{0,100}chipRow\.hidden=count===1/, "every Mention lifecycle must show chips for multiple selections and hide them for single selections");
+  assert.match(portfolio, /\.optrow\[hidden\]\{display:none!important\}/, "single-selection cards must not let the option-row display rule override the hidden state");
+  assert.match(portfolio, /if\(count===1&&rows\[0\]\)[\s\S]*?const selection=[\s\S]*?subtitle=`\$\{selection\}/, "single-selection Mention states must move the selected phrase into the card header context");
+  assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?`Live • \$\{selection\}`[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Void • \$\{selection\}`/, "single-selection detail headers must retain the selected phrase across lifecycle results");
   assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
   assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Returned','won'\][\s\S]{0,220}subtitle=`May 30 • Won after 1 selection was voided`/, "recalculated cards must distinguish a partial void from a voided entry and label the stake-inclusive total Returned");
   assert.match(portfolio, /row\.state==='void'\?'<span data-ic="minus" class="optchip__void" aria-label="Voided"><\/span>'/, "voided selection chips must show the canonical void icon");
