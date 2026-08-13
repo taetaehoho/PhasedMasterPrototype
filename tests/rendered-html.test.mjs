@@ -3054,6 +3054,13 @@ test("sports loss examples use picks and stat values that actually miss", async 
   assert.match(scenarioSelections, /state === "lost" \? candidates\.find\(\(selection\) => settledGameMarketWon\(selection, game\) === false\)/);
 });
 
+test("lost sports entries omit the redundant zero payout line", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(card, /\{!\(decided && decidedOutcome === "lost"\) && <div className="entryCard__stats">/);
+});
+
 test("X contest cards share the canonical badge asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const featuredCards = sliceBetween(page, "function ContestFeaturedCards", "function ContestDirectoryRow");

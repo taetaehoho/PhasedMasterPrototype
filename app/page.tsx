@@ -11226,7 +11226,10 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
             {singleStat && <small>{singleStat}</small>}
           </span>
         </div>
-        <div className="entryCard__stats">
+        {/* Lost is already explicit in the leading pill. Repeating the stake as
+            "$10 → $0" adds no decision-useful result and makes the loss header
+            noisier than its legs. Other states retain payout or refund copy. */}
+        {!(decided && decidedOutcome === "lost") && <div className="entryCard__stats">
           <span className="entryCard__statLine">
             {/* A multiplier on a lost or voided entry is not an earned result.
                 The financial line below carries the settled outcome. */}
@@ -11235,7 +11238,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           {decided && decidedOutcome === "void"
             ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} refunded</b></span>
             : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
-        </div>
+        </div>}
       </div>
       {!foldedSingle && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
