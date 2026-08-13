@@ -91,13 +91,13 @@ in its own column.
 | Logged out | Postponed | None | Postponed; new date pending | Closed/unavailable | Login/create-account rail |
 | Logged in | Postponed | Placed | Postponed; new date pending | Closed/unavailable | Entry remains open; timing pending |
 | Logged out | Canceled | None | Canceled; refund consequence | Closed/unavailable | Login/create-account rail |
-| Logged in | Canceled | Placed | Canceled; refund consequence | Closed/unavailable | Pick void; full stake returned |
+| Logged in | Canceled | Placed | Canceled; refund consequence | Closed/unavailable | Voided; full stake returned |
 | Logged in | Delayed | Placed | Delayed; known time or start pending | Temporarily unavailable | Entry remains Active |
 | Logged in | Suspended | Placed | Preserve score, quarter, and clock; `Game suspended` | New picks disabled | Entry remains Active |
 | Logged in | Rescheduled | Placed | Revised date/time; `Rescheduled` | Closed until reopened; carry/void policy stated | Demo carries pick to new schedule |
 | Logged in | Final, awaiting settlement | Placed | Final score; `Settlement pending` | Closed | Entry remains Active until official settlement |
 | Logged in | Stat correction | Placed | Corrected official score/stat | No new market action | Affected entry recalculated with explanation |
-| Logged in | No contest | Placed | `No contest` | Closed | Pick void; full stake returned |
+| Logged in | No contest | Placed | `No contest` | Closed | Voided; full stake returned |
 | Logged in | Forfeit | Placed | `Final`, with `Forfeit` underneath | Closed | Market-specific rule shown; never infer normal-final settlement |
 
 ## Earnings-call Mention event state matrix

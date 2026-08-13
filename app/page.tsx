@@ -11112,7 +11112,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
       : settled && !progress
         ? <EntryLegResultMark correct />
         : null;
-  const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg ? "Pick void" : null) : null;
+  const result = settled && !progress ? (lostLeg ? "Pick lost" : voidLeg ? "Voided" : null) : null;
   /* The running value lives in this leg's hook, so the card above can only know
      the leg cleared if the leg says so. A leg with no rail - a winner, a spread -
      reports false and keeps its entry unsettled until the whistle, which is
@@ -11308,7 +11308,7 @@ function settledPickValue(selection: Selection, game: Game) {
 type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 
 function SportsSettledPickRow({ selection, game, result = "won" }: { selection: Selection; game: Game; result?: "won" | "lost" | "void" }) {
-  const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Pick void" : settledPickValue(selection, game);
+  const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}

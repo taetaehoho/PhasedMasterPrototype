@@ -2278,6 +2278,16 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
+test("sports entry sidebars use the concise Voided pick result", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const entryLeg = sliceBetween(page, "function SportsEntryLeg", "function SportsEntryCard");
+  const settledRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
+
+  assert.match(entryLeg, /voidLeg \? "Voided" : null/);
+  assert.match(settledRow, /result === "void" \? "Voided"/);
+  assert.doesNotMatch(`${entryLeg}\n${settledRow}`, /Pick void/);
+});
+
 test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
