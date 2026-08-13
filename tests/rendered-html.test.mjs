@@ -3490,7 +3490,8 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /if\(key==='ulta-lost'\)rows\.sort\(\(a,b\)=>\(a\.state==='miss'\?0:1\)-\(b\.state==='miss'\?0:1\)\)/, "lost multi-selection Mentions entries must keep the incorrect pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(key==='ulta-partial-void'\)rows\.sort\(\(a,b\)=>\(a\.state==='void'\?0:1\)-\(b\.state==='void'\?0:1\)\)/, "recalculated multi-selection Mentions entries must keep the voided pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
-  assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Won','won'\][\s\S]{0,220}subtitle=`May 30 • Won after 1 selection was voided`/, "recalculated cards must distinguish a partial void from a voided entry and label the successful result Won");
+  assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Won','won'\][\s\S]{0,220}subtitle='May 30'/, "partial-void cards must label the successful result Won without repeating it in the subtitle");
+  assert.doesNotMatch(portfolio, /Won after 1 selection was voided/);
   assert.match(portfolio, /const voidOutcomeIcon='<img class="pl-outcome-icon" src="assets\/figma\/void\.svg" alt="Voided">'/, "voided detail rows must use the Icon Library MinusCircle asset");
   assert.match(portfolio, /row\.state==='void'\?'<img src="assets\/figma\/void\.svg" class="optchip__void" alt="Voided">'/, "voided selection chips must use the Icon Library MinusCircle asset");
   assert.match(await readFile(new URL("../public/portfolio/assets/figma/void.svg", import.meta.url), "utf8"), /fill="#FFB516"/, "the canonical void icon must use warning yellow");
