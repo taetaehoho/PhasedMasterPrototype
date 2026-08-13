@@ -2887,6 +2887,17 @@ test("sports entry result icons align with the pick label line", async () => {
   assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon\) \{ align-self: start; margin-top: 2px; \}/);
 });
 
+test("sports player entry headers use first initial and last name without changing subheaders", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const helper = sliceBetween(page, "function sportsEntryHeaderPlayerName", "function SportsEntryCard");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(helper, /return `\$\{parts\[0\]\.charAt\(0\)\.toUpperCase\(\)\}\. \$\{lastName\}`/);
+  assert.match(helper, /parts\.slice\(-2\)\.join\(" "\)/, "suffixes such as Jr. stay attached to the last name");
+  assert.match(card, /singleStat \? sportsEntryHeaderPlayerName\(singleMetric!\.player\)/);
+  assert.match(card, /\{singleStat && <small>\{singleStat\}<\/small>\}/, "the supporting stat subheader remains unchanged");
+});
+
 test("sports hit and miss icons have matching visible diameters", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 

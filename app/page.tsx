@@ -11129,6 +11129,14 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   );
 }
 
+function sportsEntryHeaderPlayerName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length < 2) return name;
+  const suffix = /^(?:Jr\.|Sr\.|II|III|IV)$/i.test(parts.at(-1) ?? "");
+  const lastName = suffix ? parts.slice(-2).join(" ") : parts.at(-1);
+  return `${parts[0].charAt(0).toUpperCase()}. ${lastName}`;
+}
+
 function SportsEntryCard({ game, gameState = "live", entry, started = true }: { game: Game; gameState?: SportsDemoGameState; entry: SportsEntry; started?: boolean }) {
   const settled = Boolean(entry.outcome);
   const outcome = entry.outcome ?? "won";
@@ -11166,7 +11174,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const title = isCombo
     ? `${entry.selections.length} pick combo`
     : priorityProgress && single ? `${single.detail} · ${single.label}`
-      : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? singleMetric!.player.trim() : single?.detail ?? "Entry";
+      : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? sportsEntryHeaderPlayerName(singleMetric!.player) : single?.detail ?? "Entry";
   const pill = !decided ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : decidedOutcome === "void" ? "Void" : "Recalculated";
   const won = decided && decidedOutcome === "won";
   const pillClass = won

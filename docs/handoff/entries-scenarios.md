@@ -57,6 +57,7 @@ Financial copy follows these rules:
 - Won cards show the settled return.
 - Lost cards show the stake and a zero return where the renderer exposes return; they do not present the unused multiplier as an earned value.
 - Voided cards show the returned stake, not a `$0` win. They replace the redundant stake-to-return arrow (`$5 → $5`) with concise returned-stake copy (`$5 returned`) and omit the unused multiplier. Recalculated entries keep the arrow line because their return genuinely differs from the stake.
+- Player-prop entry headers use first initial plus last name (for example, `J. Hurts`) to remain readable in narrow sidebars. Supporting pick and stat subheaders retain the full player name.
 - Recalculated cards show the revised multiplier and return, plus which pick was voided.
 - Whole-dollar values omit redundant `.00`; fractional values retain the precision needed to reconcile card and entry data.
 
