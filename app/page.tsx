@@ -14152,7 +14152,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       </div>
       <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} category scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
     </section>
-    <footer className="slipScenarioFooter">Reviewing from phase {phase}. Category composition, evidence, terminology, and settlement rules remain owned by their source phases.</footer>
   </main>;
 }
 

@@ -3024,6 +3024,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       ],
       navigation: false,
       coverage: false,
+      footer: false,
     },
   ];
 
