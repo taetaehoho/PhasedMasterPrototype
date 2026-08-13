@@ -2139,8 +2139,8 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
   assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
   assert.match(css, /\.entryCard__pill--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
-  assert.match(page, /<span className="entryCard__mark entryCard__mark--void"><LibraryIcon name="Minus" \/><\/span>/);
-  assert.match(css, /\.entryCard__mark--void \{ background: var\(--color-warning-bg\); color: var\(--color-warning-content\); \}/);
+  assert.match(page, /<span className="entryCard__voidIcon" aria-label="Voided pick" \/>/);
+  assert.match(css, /\.entryCard__voidIcon \{ width: 16px; height: 16px;[^}]*background: var\(--color-warning-content\);[^}]*mask: url\("\/assets\/icons\/MinusCircle\.svg"\)/);
 
   const gameCard = sliceBetween(page, "function SportsGameCardSpecimen", "function SportsPropSpecimen");
   const prop = sliceBetween(page, "function SportsPropSpecimen", "function SportsLineupsSpecimen");
@@ -2887,7 +2887,7 @@ test("sports entry rails stay full width while end-position updates avoid clippi
 test("sports entry result icons align with the pick label line", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
-  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon\) \{ align-self: start; margin-top: 2px; \}/);
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\) \{ align-self: start; margin-top: 2px; \}/);
 });
 
 test("sports player entry headers use first initial and last name without changing subheaders", async () => {
