@@ -14008,7 +14008,7 @@ function PortfolioAuditViewportPair({ option, viewport, phase, legCount }: { opt
   </div>;
   return <div className={`portfolioAuditPair portfolioAuditPair--${viewport}`}>
     <article className="portfolioAuditPane"><header><span>Portfolio card</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={option.specimen} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} Portfolio card`} reviewViewport={viewport} legCount={legCount} /></div></article>
-    <article className="portfolioAuditPane"><header><span>{detailSurface}</span><strong>Inspect and understand</strong></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} legCount={legCount} /></div></article>
+    <article className="portfolioAuditPane"><header><span>{detailSurface}</span></header><div className="portfolioAuditPane__frame"><PortfolioSpecimenFrame specimen={`panel:${option.specimen}`} phase={Math.max(phase, FINAL_DEMO_PHASE)} label={`${option.label} ${mobile ? "bottom sheet" : "sidepanel"}`} reviewViewport={viewport} legCount={legCount} /></div></article>
   </div>;
 }
 

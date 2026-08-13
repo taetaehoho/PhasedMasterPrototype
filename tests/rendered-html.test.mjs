@@ -3273,6 +3273,7 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(pair, /<PortfolioAuditViewportPair option=\{option\} viewport="mobile" phase=\{phase\} legCount=\{legCount\} \/>/);
   assert.match(pair, /return <PortfolioAuditViewportPair option=\{option\} viewport=\{viewport\}/, "focused category modes must keep the existing evidence renderer");
   assert.match(viewportPair, /const detailSurface = mobile \? "Mobile bottom sheet" : responsive \? "Responsive sidepanel" : "Desktop sidepanel"/);
+  assert.doesNotMatch(viewportPair, /Inspect and understand/, "detail specimen headers must not add redundant helper labels");
   assert.match(viewportPair, /<PortfolioLifecycleAuditSpecimen option=\{option\} detail=\{false\} viewport=\{viewport\}/, "local audit cards must receive the selected review viewport explicitly");
   assert.match(viewportPair, /<PortfolioLifecycleAuditSpecimen option=\{option\} detail viewport=\{viewport\}/, "local audit details must receive the selected review viewport explicitly");
   assert.match(viewportPair, /reviewViewport=\{viewport\}/);
