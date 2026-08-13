@@ -3873,6 +3873,7 @@ test("Phase 0 exposes My entries scenarios as a shareable foundation section", a
 
 test("My entries documentation renders the shipping entry components in desktop and mobile presentations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const cryptoEntries = await readFile(new URL("../app/crypto/full/components/EntriesList.jsx", import.meta.url), "utf8");
   const documentation = sliceTopLevelFunction(page, "SharedEntriesScenarioDocumentation");
   const pair = sliceTopLevelFunction(page, "EntriesScenarioPair");
@@ -3902,6 +3903,7 @@ test("My entries documentation renders the shipping entry components in desktop 
 
   assert.match(pair, /Desktop event rail/i);
   assert.match(pair, /Mobile My entries tab/i);
+  assert.match(css, /\.entriesScenarioPane--desktop \.entriesScenarioPane__frame \{ padding-top: 16px; \}/, "desktop documentation headers must not touch their shipping component");
   assert.match(documentation, /entriesViewport/);
   assert.match(documentation, /both/);
   assert.match(documentation, /desktop/);

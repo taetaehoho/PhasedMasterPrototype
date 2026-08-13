@@ -6170,6 +6170,7 @@ h1, h2, h3, p { margin: 0; }
   overflow: auto;
   background: var(--color-surface-canvas);
 }
+.entriesScenarioPane--desktop .entriesScenarioPane__frame { padding-top: 16px; }
 .entriesScenarioPane--mobile { width: min(390px, 100%); }
 .entriesScenarioPane--mobile .entriesScenarioPane__frame {
   min-height: 560px;
