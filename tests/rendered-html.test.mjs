@@ -391,8 +391,8 @@ test("Culture submissions persist as More entries with generic official-result s
   assert.match(detail, /isResolvedMarket[\s\S]*?<MarketEventRail market=\{market\} entries=\{visibleEntries\}/);
   assert.match(detail, /<MarketSlip[\s\S]*?visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel market=\{market\} entries=\{visibleEntries\}/);
   assert.match(genericCard, /marketSettledSide\(contract\)/);
-  assert.match(genericCard, /const status = resolved \? won \? "Win" : "Lost" : null/);
-  assert.match(genericCard, /\{status && <span className=\{won \? "entryCard__pill entryCard__pill--win" : "entryCard__pill"\}>\{status\}<\/span>\}/);
+  assert.match(genericCard, /const status = voided \? "Voided" : partialVoid \? "Won" : resolved \? won \? "Won" : "Lost" : null/);
+  assert.match(genericCard, /voided \? "entryCard__pill entryCard__pill--void" : won \|\| partialVoid \? "entryCard__pill entryCard__pill--win" : "entryCard__pill"/);
   assert.doesNotMatch(genericCard, /"Active"/, "an open sidepanel entry should not repeat its state in an Active chip");
   assert.match(genericCard, /"Resolved Yes" : "Resolved No" : "Open"/);
   assert.doesNotMatch(genericCard, /mentionSettledSide|Mentioned|Not mentioned|transcript|phrase/i);
@@ -4198,9 +4198,9 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   const coverage = sliceBetween(page, "const ENTRIES_COVERAGE_MATRIX", "function EntriesScenarioSelect");
 
   assert.match(card, /const decided = state === "resolved" \|\| \(\(state === "live" \|\| state === "pending"\) && \(hasKnownMiss \|\| allKnown\)\)/);
-  assert.match(card, /const status = decided \? \(won \? "Win" : "Lost"\) : state === "pending" \? "Pending" : null/);
+  assert.match(card, /const status = voided \? "Voided" : partialVoid \? "Won" : decided \? \(won \? "Won" : "Lost"\) : state === "pending" \? "Pending" : null/);
   assert.match(card, /\{status && <span className=/);
-  assert.match(card, /const phraseResults = legs\.map\(\(\{ contract \}\) => state === "resolved" \? mentionPhraseFact\(contract\) : confirmedMentionIds\.has\(contract\.id\) \? "Mentioned" : state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null\)/);
+  assert.match(card, /const phraseResults = legs\.map\(\(\{ contract \}, index\) => voided \|\| \(partialVoid && index === 0\) \? null : state === "resolved" \? mentionPhraseFact\(contract\) : confirmedMentionIds\.has\(contract\.id\) \? "Mentioned" : state === "pending" \? pendingMentionPhraseResult\(entry, contract\) : null\)/);
   assert.match(card, /const predictionMatches = legs\.map\(\(\{ selection \}, index\) => mentionPredictionMatch\(selection, phraseResults\[index\]\)\)/);
   assert.match(card, /result === "Under review" \? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"/);
   assert.match(css, /\.entryCard__copy \.mentionEntrySingleResult--warning \{ color: var\(--color-warning-content\); \}/);

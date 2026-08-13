@@ -2,9 +2,9 @@
 
 ## Candidate status
 
-The latest master prototype is implemented, locally committed, verified, and published to the existing owner-only Sites project at <https://longshot-sports-markets.kia1400.chatgpt.site/>. The application/source anchor before this documentation refresh is `0f489e9` (`Reconcile portfolio handoff contract`). The documentation-preparation commit containing this file follows that application anchor and is the final local GitHub candidate tip; it changes handoff evidence and conservation coverage only.
+The latest master prototype is implemented, locally committed, verified, and published to the owner-only Sites project as private version **371** at <https://longshot-sports-markets.kia1400.chatgpt.site/>. The current application/source anchor before this documentation refresh is `3320e08` (`Complete mentions and culture entry coverage`). The documentation-preparation commit containing this refresh follows that application anchor and becomes the final local GitHub candidate tip; it changes handoff evidence only.
 
-This document prepares the current branch for GitHub; it does **not** push it. Before the documentation-preparation commit, local `main` is **20 commits ahead of the recorded `origin/main`**; the final documented candidate will therefore be 21 commits ahead if the remote does not move. The Sites source repository used for private deployment is separate from the GitHub `origin`.
+This document prepares the current branch for GitHub; it does **not** push it. Before the documentation-preparation commit, local `main` is **22 commits ahead of the recorded `origin/main`**; the final documented candidate will therefore be 23 commits ahead if the remote does not move. The Sites source repository used for private deployment is separate from the GitHub `origin`.
 
 The August 12 handoff remains a historical record of the earlier version 306 candidate. This file supersedes it as the current GitHub handoff.
 
@@ -51,16 +51,25 @@ Portfolio remains a six-category review surface. **Mentions** and **Culture / ge
 - Mobile card: summary only. Submitted option chips belong in the bottom sheet.
 - Desktop card: multi-selection options may be shown inline when space allows.
 
+## My Entries completion after the Portfolio review
+
+- Mentions and Culture now document and render full-entry voids with a stake refund.
+- Mentions multi-selection and Culture multi-outcome entries additionally document a one-selection void while preserving all valid selections and recalculating from only those valid selections.
+- Single-selection and binary controls cannot enter the partial-void state; legacy or incompatible URLs normalize to full void.
+- The documentation specimens use the same `MentionEntryCard` and `MarketEntryCard` implementations as their in-context event pages, preventing a documentation-only fork.
+- The executable Entries registry contains **267** valid scenarios and retains canonical routing for the existing states.
+
 ## Verification record
 
-The current candidate was checked after the `0f489e9` application anchor and this handoff refresh:
+The current candidate was checked after the `3320e08` application anchor and this handoff refresh:
 
 | Gate | Result |
 | --- | --- |
-| Complete repository test suite | Pass — **289 tests**, 0 failures |
+| Complete repository test suite | Pass — **291 tests**, 0 failures |
 | Production build | Pass — all five Vinext build environments completed |
 | Patch whitespace | Pass — `git diff --check` |
-| Private Sites deployment | Published at the owner-only URL above; this documentation-only refresh does not change the rendered prototype |
+| Focused Entries and handoff contract suite | Pass — **32 tests**, 0 failures |
+| Private Sites deployment | Version **371** published successfully at the owner-only URL above; this documentation-only refresh does not change the rendered prototype |
 
 The production build retains the existing non-blocking large-chunk advisory. The owner-only hosted route may require an authenticated browser session; this does not change the source/version parity above.
 
@@ -71,7 +80,7 @@ Immediately before pushing from an authenticated environment:
 1. `git fetch origin --prune`
 2. `git log --left-right --graph --oneline origin/main...HEAD`
 3. `git merge-base --is-ancestor origin/main HEAD`
-4. Confirm the 289-test suite, production build, and `git diff --check` still pass if reconciliation changes the tree.
+4. Confirm the 291-test suite, production build, and `git diff --check` still pass if reconciliation changes the tree.
 5. Push only as a normal fast-forward: `git push origin main`.
 
 Do not force-push. If `origin/main` moved, reconcile its commits without dropping the Portfolio registries, conservation baselines, handoff documents, or in-context component updates.
