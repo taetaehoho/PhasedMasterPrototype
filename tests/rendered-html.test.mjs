@@ -2416,6 +2416,15 @@ test("sports portfolio timing uses the time without a redundant Starts prefix", 
   assert.doesNotMatch(sportsTiming, /Starts \d/);
 });
 
+test("scheduled Mention detail keeps its date in the header subtitle instead of a metric column", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const mention = sliceBetween(portfolio, "'nvidia-ai-mention-single':", "'ai-launch-no-single':");
+
+  assert.match(mention, /'Mention • Aug 6 • 4:30pm'/);
+  assert.match(mention, /metrics:\[\['1\.28x','Multiplier'\],\['\$20','Amount'\],\['\$25\.60','Potential payout'\]\]/);
+  assert.doesNotMatch(mention, /\['Aug 6 • 4:30pm','Scheduled'\]/);
+});
+
 test("customer-facing wall-clock copy uses compact lowercase meridiem", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
