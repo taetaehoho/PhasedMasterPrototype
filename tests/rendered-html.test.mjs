@@ -2662,7 +2662,7 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9]):00(?:am|pm)\b/i);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9]):00\s*[–-]/);
-  assert.doesNotMatch(portfolio + cryptoMarkets, /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{1,2}(?::\d{2})?(?:am|pm)\b/);
+  assert.match(portfolio, /May 30, 5pm/, "scheduled Portfolio dates separate date and time with a comma");
   assert.match(portfolio, /'Which films will win an award\?',\s*'Mar 8 • 7pm'/);
   assert.doesNotMatch(portfolio, /Technology • Sep 30|Culture • (?:Mar 8|No fixed settlement date)/, "Culture card subtitles must not repeat the topic category");
   assert.match(portfolio, /12–12:05pm/);
@@ -3201,6 +3201,9 @@ test("voided portfolio legs wrap their full pick label instead of truncating it"
   assert.match(portfolio, /\.pm-row\.is-void \.pm-label\{white-space:normal;overflow:visible;text-overflow:clip\}/);
   assert.match(portfolio, /\.pm-row\.is-void \.pm-l\{align-items:center;flex:1\}/);
   assert.match(portfolio, /cardSubtitle\.textContent=subtitle\.replace\(\/May 30\/g,'May\\u00a030'\)/);
+  assert.match(portfolio, /May 30, 5pm/);
+  assert.doesNotMatch(portfolio, /May 30 • 5pm/);
+  assert.match(portfolio, /1 of the selections couldn't be verified, so it was voided and the multiplier was adjusted\./);
   assert.doesNotMatch(portfolio, /pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Won(?: after recalculation| • recalculated)'/);
   assert.doesNotMatch(portfolio, /remaining \$\{priced\.length\}[^`]*repriced to \$\{recalculatedLabel\} and won/);
   assert.match(portfolio, /html\.mobile-preview \.card > \.optrow\{display:none!important\}/);
@@ -3837,7 +3840,7 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.doesNotMatch(portfolio, /target\.brand=pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Settlement pending'/);
   assert.doesNotMatch(portfolio, /subtitle=`\$\{selection\} • Settlement pending`/, "the pending-settlement metric must own that state without repeating it in the detail subtitle");
   assert.doesNotMatch(portfolio, /Closed • settlement pending/);
-  assert.match(portfolio, /official call record is certified/);
+  assert.doesNotMatch(portfolio, /official call record is certified/, "pending Mention details should rely on the settlement metric without an explainer");
   assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);
   assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
   assert.match(liveCard, /<span class="mk">Potential payout<\/span><span class="mv">\$15\.70<\/span>/);
@@ -3875,18 +3878,25 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.doesNotMatch(sliceBetween(portfolio, "'ai-launch-no-single':", "'culture-bieber-active':"), /'Resolves'/, "the Culture subtitle already owns the resolution date");
   assert.match(activeAwardsPanel, /North Star • Yes[\s\S]*Afterlight • No[\s\S]*Second City • Yes/);
   assert.doesNotMatch(activeAwardsPanel, /Awaiting ceremony/, "unresolved Culture selections do not need a repeated status label");
-  assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
-  assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Resolved No/);
+  assert.match(wonBinaryPanel, /Official result[\s\S]*Child was a boy/);
+  assert.doesNotMatch(cultureFixtures, /Resolved (?:Yes|No) •/, "Culture resolution rows should leave detailed reasoning to the explainer below");
+  assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Child was not a boy/);
   assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
   assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
+  assert.doesNotMatch(wonAwardsPanel + lostAwardsPanel, /Resolved (?:Yes|No)/, "Culture award results should use the factual outcome only");
   assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'/);
   assert.doesNotMatch(lostAwardsPanel, /combined entry lost/, "lost selections already explain the outcome without an extra paragraph");
+  for (const panel of [lostBinaryPanel, lostAwardsPanel]) {
+    assert.match(panel, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "resolved Culture losses should keep the standard Share action");
+  }
   assert.match(lostAwardsCard, /Lost/);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
   assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\]\)/, "Culture multi-selection cards must reuse their panel rows as option chips");
   assert.match(portfolio, /hydrateCultureMultiSelectionCardChips\(\);/, "Culture multi-selection option chips must be hydrated on load");
   assert.doesNotMatch(portfolio, /\['culture-bieber-active','culture-awards-active'/, "single-selection Culture cards must remain chip-free");
+  const partialVoidCard = sliceBetween(portfolio, 'data-panel="culture-awards-partial-void"', '<!-- Additive Sports lifecycle specimens');
+  assert.doesNotMatch(partialVoidCard, /<span class="tag void">1 selection voided<\/span>/, "Culture must not add a redundant partial-void badge that Mentions does not use");
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
 });
 
@@ -3907,8 +3917,9 @@ test("standalone Culture/general No exposes explicit Won and Lost shipping outco
   }
   const won = sliceBetween(portfolio, "'ai-launch-no-won':", "'ai-launch-no-lost':");
   const lost = sliceBetween(portfolio, "'ai-launch-no-lost':", "'culture-bieber-won':");
-  assert.match(won, /\['\$32\.10','Won','won'\][\s\S]*Official result[\s\S]*Resolved No/);
-  assert.match(lost, /\['\$0','Returned'\][\s\S]*Official result[\s\S]*Resolved Yes/);
+  assert.match(won, /\['\$32\.10','Won','won'\][\s\S]*Official result[\s\S]*No qualifying model announced/);
+  assert.match(lost, /\['\$0','Returned'\][\s\S]*Official result[\s\S]*Qualifying model announced/);
+  assert.match(lost, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/);
 });
 
 test("Portfolio universally omits zero Returned metrics while preserving real returns", async () => {
