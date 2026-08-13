@@ -2222,13 +2222,19 @@ test("postponed sports events retain a paused pregame probability history", asyn
   assert.doesNotMatch(detail, /sportsMarketNotice/, "postponed events must not show a market-unavailable banner");
 });
 
-test("suspended scoreboards show period and clock once with a clear score lane", async () => {
+test("suspended scoreboards omit live context and possession while keeping a clear score lane", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
 
   assert.match(scenario, /gameState === "suspended"[\s\S]{0,180}status: "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
+  assert.match(scoreboard, /const accessibleContext = isSuspended \? ""/);
+  assert.match(scoreboard, /presentation\.period && !isSuspended && <span className="scoreboardCenter__state">/);
+  assert.match(scoreboard, /hasLiveScore && !isSuspended && presentation\.context && <div/);
+  assert.match(scoreboard, /presentation\.period && !isSuspended && <small>/);
+  assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/);
+  assert.equal((scoreboard.match(/hasLiveScore && !isSuspended && <PossessionMark/g) ?? []).length, 2);
   assert.match(scoreboard, /\{isForfeit && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
@@ -2262,7 +2268,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
   assert.match(scoreboard, /isForfeit \? presentation\.context \?\? "Forfeit" : ""/);
   assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
-  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
+  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && <span[^>]*>\{presentation\.context\}<\/span>\}/);
   assert.match(page, /Affected entries will be refunded/);
   assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
   assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);

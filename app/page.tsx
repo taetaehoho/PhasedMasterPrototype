@@ -10200,9 +10200,9 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
   const activeStatus = presentation.status;
-  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isForfeit ? presentation.context ?? "Forfeit" : "";
+  const activeDetail = isForfeit ? presentation.context ?? "Forfeit" : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
-  const accessibleContext = [presentation.period, isForfeit ? null : presentation.context].filter(Boolean).join(". ");
+  const accessibleContext = isSuspended ? "" : [presentation.period, isForfeit ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
     <div
@@ -10213,7 +10213,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.home} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.home} live={live} />}</span>
           {showsPregameContext && <em>{game.home.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="home" /></em>}
         </span>
@@ -10221,7 +10221,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
       </div>
       <div className={hasLiveScore || hasFinalScore ? "scoreboardCenter scoreboardCenter--active" : "scoreboardCenter"}>
         {hasLiveScore || hasFinalScore ? <strong>{presentation.running && /^\d+:\d+$/.test(presentation.status) ? <LiveClock clock={presentation.status} /> : activeStatus}</strong> : isUnavailable ? <strong className="scoreboardCenter__eventStatus">{eventStatus}</strong> : <strong className={isSameDayEvent(game.day) ? "scoreboardCenter__schedule scoreboardCenter__schedule--time" : "scoreboardCenter__schedule scoreboardCenter__schedule--dated"}>{gameScheduleLabel(game.day, game.time)}</strong>}
-        {presentation.period && <span className="scoreboardCenter__state">{presentation.period}</span>}
+        {presentation.period && !isSuspended && <span className="scoreboardCenter__state">{presentation.period}</span>}
         {/* Suspended already carries the clock in presentation.context and the
             period immediately above it. Rendering activeDetail here repeated
             both values; keep this extra line for settled-score states whose
@@ -10229,13 +10229,13 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
         {isForfeit && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
-        {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
+        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
         <TeamChip team={game.away} size="lg" />
         <span className="scoreboardTeam__copy">
-          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && <PossessionMark game={game} team={game.away} live={live} />}</span>
+          <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.away} live={live} />}</span>
           {showsPregameContext && <em>{game.away.record}</em>}
           {hasLiveScore && <em className="scoreboardTeam__situation"><ScoreboardTeamSituation game={game} gameState={gameState} live={live} side="away" /></em>}
         </span>
@@ -10246,8 +10246,8 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
           <b><span key={homeScore} className="scoreTick">{homeScore}</span></b>
           <span className="scoreboardMobileScoreline__state">
             <strong>{presentation.status}</strong>
-            {presentation.period && <small>{presentation.period}</small>}
-            {presentation.context && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
+            {presentation.period && !isSuspended && <small>{presentation.period}</small>}
+            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
         </div>
