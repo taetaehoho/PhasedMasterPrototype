@@ -2196,7 +2196,8 @@ test("delayed and rescheduled sports events preserve their pregame context and p
   assert.match(scoreboard, /const showsPregameContext = sportsStatePreservesPregameContext\(gameState\);/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.home\.record\}<\/em>\}/);
   assert.match(scoreboard, /\{showsPregameContext && <em>\{game\.away\.record\}<\/em>\}/);
-  assert.match(scoreboard, /\{showsPregameContext && <small>\{game\.league === "NHL" \? "Expected goalies • TBD" : <CoverageMeta coverage=\{game\.coverage\} \/>\}<\/small>\}/);
+  assert.match(scoreboard, /\{showsPregameContext && game\.league !== "NHL" && <small><CoverageMeta coverage=\{game\.coverage\} \/><\/small>\}/);
+  assert.doesNotMatch(scoreboard, /Expected goalies • TBD/, "unknown goalie data should not create a placeholder row");
   assert.match(scoreboard, /\{showsPregameContext && <MatchupFormStats game=\{game\} variant="detail" \/>\}/);
   assert.match(chart, /const isPregameTimeline = sportsStateUsesPregameProbabilityTimeline\(gameState\);/);
   assert.match(chart, /const dateLabel = isPregameTimeline/);

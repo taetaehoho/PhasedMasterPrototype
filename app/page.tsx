@@ -10268,7 +10268,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
             detail is not otherwise visible. */}
         {showsSettledDetail && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
-        {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
+        {showsPregameContext && game.league !== "NHL" && <small><CoverageMeta coverage={game.coverage} /></small>}
         {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}>{powerPlay ? <span className="scoreTick">{powerPlay.time}</span> : <span key={presentation.context} className="scoreTick">{presentation.context}</span>}</div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
