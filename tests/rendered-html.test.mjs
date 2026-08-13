@@ -1986,7 +1986,7 @@ test("logged-out sports events retain the shared NFL slip instead of a league-sp
   assert.doesNotMatch(css, /\.loggedOutSportsRail/);
 });
 
-test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
+test("Phase 6 restores the Markets parent and Phase 9 onward splits launched sports leagues into top-nav tabs", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
@@ -1994,7 +1994,9 @@ test("Phase 6 restores the Markets parent and inline category hierarchy through 
   assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
-  assert.match(desktopNav, /\{demoPhase >= 6 && <button[^>]*aria-selected=\{marketSection === "sports"\}[\s\S]{0,500}>\{demoPhase >= 9 \? "Sports" : "NFL"\}<\/button>\}/, "Sports should launch with NFL in Phase 6 and use the category label once NHL launches");
+  assert.match(desktopNav, /\{demoPhase >= 6 && \(demoPhase >= 9 \? availableLeagues : \["NFL"\]\)\.map\(\(league\) =>/);
+  assert.match(desktopNav, /const activeLeague = marketSection === "sports" && selectedLeagues\.length === 1 && selectedLeagues\[0\] === league/);
+  assert.match(desktopNav, /setSelectedLeagues\(\[league\]\)/, "each NFL, NHL, or NBA tab must open only that league");
   assert.match(desktopNav, /\{cultureMarketsAvailable && <button[^>]*aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>Culture<\/button>\}/, "available Phase 4 inventory should add Culture to the one-line Markets group");
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
