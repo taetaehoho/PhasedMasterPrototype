@@ -6928,14 +6928,20 @@ type MarketWinner = Extract<Winner, { kind: "market" }>;
 
 const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 6, 2026", gameId: "kc-buf", result: "9 pick combo", picks: ["Chiefs to win", "Game total over 47.5", "P. Mahomes 275+ pass yds", "T. Kelce 6+ receptions", "J. Allen 265+ pass yds", "J. Allen 50+ rush yds", "K. Shakir 50+ receiving yds", "Chiefs -3.5", "J. Cook 65+ rush yds"], selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "shakir-50rec", "kc-spread", "cook-65rush"], stake: 10, payout: 1248 },
+  { kind: "market", handle: "bobcombos", when: "Aug 6, 2026", gameId: "dal-den", result: "Broncos to win", selectionIds: ["den-ml-dal-den"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "linewatcher", when: "Aug 12, 2026", marketId: "mention-earnings-words", result: "2 winning mention markets", picks: ["Cash • Yes", "Gigawatt • Yes"], stake: 20, payout: 128 },
   { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
   { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
+  { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
+  { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
   { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", place: "Survived day 7", stake: 2, payout: 120 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
+  { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
+  { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
+  { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
   { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Daily BTC", place: "2nd of 180", stake: 10, payout: 74 },
 ];
 
@@ -16327,7 +16333,14 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const isMentionWinner = (winner: MarketWinner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "Mention"));
-  const sportsWinners = allMarketWinners.filter((winner) => games.some((game) => game.id === winner.gameId));
+  const gameIds = new Set(games.map((game) => game.id));
+  const leagues = new Set(games.map((game) => game.league));
+  const sportsWinners = allMarketWinners
+    .filter((winner) => gameIds.has(winner.gameId ?? ""))
+    .concat(allMarketWinners.filter((winner) => {
+      const game = GAMES.find((item) => item.id === winner.gameId);
+      return Boolean(game && leagues.has(game.league) && !gameIds.has(game.id));
+    }));
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));

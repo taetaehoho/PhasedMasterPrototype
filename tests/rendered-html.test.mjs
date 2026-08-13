@@ -1458,6 +1458,14 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
   assert.match(recentSportsWins, /\.slice\(0, mixedCategories \? 4 : 3\)/, "The mixed Recent winners row must preserve one card for each launched market family");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
+  for (const gameIds of [
+    ["kc-buf", "dal-den", "sf-phi"],
+    ["okc-bos", "lal-nyk", "den-mil"],
+    ["nyr-tor", "edm-col", "vgk-dal"],
+  ]) {
+    for (const gameId of gameIds) assert.match(page, new RegExp(`gameId: "${gameId}"`), `${gameId} must have a Recent winners fixture`);
+  }
+  assert.match(recentSportsWins, /const leagues = new Set\(games\.map\(\(game\) => game\.league\)\)/, "Scoped rows must stay filled with winners from the same launched league");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
