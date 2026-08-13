@@ -10155,8 +10155,9 @@ function TimeoutIndicator({ timeouts }: { timeouts: number }) {
 
 function ShootoutAttempts({ results }: { results: boolean[] }) {
   const made = results.filter(Boolean).length;
-  return <span className="scoreboardShootout" role="img" aria-label={`${made} of ${results.length} shootout attempts scored`}>
-    {results.map((scored, index) => <i key={index} className={scored ? "scoreboardShootout__attempt scoreboardShootout__attempt--made" : "scoreboardShootout__attempt"} aria-hidden="true" />)}
+  const missed = results.length - made;
+  return <span className="scoreboardShootout" role="img" aria-label={`${made} scored, ${missed} missed in ${results.length} shootout attempts`}>
+    {results.map((scored, index) => <i key={index} className={`scoreboardShootout__attempt scoreboardShootout__attempt--${scored ? "made" : "missed"}`} aria-hidden="true" />)}
   </span>;
 }
 

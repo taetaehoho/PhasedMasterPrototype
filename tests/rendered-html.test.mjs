@@ -2325,7 +2325,7 @@ test("NHL default and overtime scoreboards omit routine manpower metadata", asyn
   assert.match(scenario, /"nhl-two-man-advantage"[^\n]+context: "5-on-3"/);
 });
 
-test("NHL shootouts replace SOG with accessible attempt dots", async () => {
+test("NHL shootouts replace SOG with distinct made and missed attempt indicators", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
@@ -2336,8 +2336,9 @@ test("NHL shootouts replace SOG with accessible attempt dots", async () => {
   assert.doesNotMatch(shootout, /leads shootout/);
   assert.match(situation, /gameState === "nhl-shootout"/);
   assert.match(situation, /side === "home" \? \[true, true, false\] : \[true, false, false\]/);
-  assert.match(page, /aria-label=\{`\$\{made\} of \$\{results\.length\} shootout attempts scored`\}/);
+  assert.match(page, /aria-label=\{`\$\{made\} scored, \$\{missed\} missed in \$\{results\.length\} shootout attempts`\}/);
   assert.match(css, /\.scoreboardShootout__attempt--made \{[^}]*background: var\(--color-text-primary\);/);
+  assert.match(css, /\.scoreboardShootout__attempt--missed::before \{[^}]*content: "×";/);
 });
 
 test("NHL final shootout scoreboards state the shootout result", async () => {

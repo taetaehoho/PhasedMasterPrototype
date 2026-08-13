@@ -35,13 +35,13 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Intermission | Preserve score and completed period | `End 2nd` only | Pause repricing and probability motion | Active |
 | Regular-season OT | Score and OT clock | — | Eligible live markets only | Active |
 | Playoff OT / 2OT | Score and overtime label | — | Eligible live markets only | Active |
-| Shootout | Tied game score, `Shootout`, and round | Attempt-result dots replace SOG under each team | Closed except explicitly supported shootout markets | Active |
+| Shootout | Tied game score, `Shootout`, and round | Filled dots show goals and `×` marks show misses; these replace SOG under each team | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | Final SO also names the shootout winner and result | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | Customer-facing status is `Game paused` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 
-NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data except during a shootout, when team-level made/missed attempt dots replace them. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
+NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data except during a shootout, when team-level attempt indicators replace them: filled dots for goals and `×` marks for misses. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 

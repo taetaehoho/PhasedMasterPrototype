@@ -4808,8 +4808,9 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardTeam__copy em.scoreboardTeam__situation { margin-top: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .scoreboardTeam__leagueMeta { display: inline-flex; align-items: center; white-space: nowrap; }
 .scoreboardShootout { display: inline-flex; align-items: center; gap: 6px; }
-.scoreboardShootout__attempt { width: 8px; height: 8px; display: block; border: 1px solid var(--color-text-tertiary); border-radius: var(--radius-pill); }
-.scoreboardShootout__attempt--made { border-color: var(--color-text-primary); background: var(--color-text-primary); }
+.scoreboardShootout__attempt { width: 10px; height: 10px; display: grid; place-items: center; }
+.scoreboardShootout__attempt--made { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-text-primary); }
+.scoreboardShootout__attempt--missed::before { content: "×"; color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 700; line-height: 10px; }
 .scoreboardTimeouts { display: inline-flex; align-items: center; gap: 4px; }
 .scoreboardTimeouts__bar { width: 12px; height: 3px; display: block; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
 .scoreboardTimeouts__bar--remaining { background: var(--color-text-secondary); }
