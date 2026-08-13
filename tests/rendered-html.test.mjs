@@ -3573,6 +3573,15 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
 });
 
+test("won Culture cards do not repeat the result in their subheaders", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  for (const [panel, date] of [["ai-launch-no-won", "Sep 30"], ["culture-bieber-won", "Dec 14"], ["culture-awards-won", "Mar 8"]]) {
+    const card = sliceBetween(portfolio, `data-panel="${panel}"`, "</div>\n    </div>");
+    assert.match(card, new RegExp(`<div class="fs">${date}<\\/div>`));
+    assert.doesNotMatch(card, /class="fs">[^<]*\bWon\b/, "the won amount already communicates the result");
+  }
+});
+
 test("standalone Culture/general No exposes explicit Won and Lost shipping outcomes", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   for (const fixture of ["ai-launch-no-won", "ai-launch-no-lost"]) {
