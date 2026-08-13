@@ -3570,6 +3570,9 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.doesNotMatch(lostAwardsPanel, /combined entry lost/, "lost selections already explain the outcome without an extra paragraph");
   assert.match(lostAwardsCard, /Lost/);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
+  assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\]\)/, "Culture multi-selection cards must reuse their panel rows as option chips");
+  assert.match(portfolio, /hydrateCultureMultiSelectionCardChips\(\);/, "Culture multi-selection option chips must be hydrated on load");
+  assert.doesNotMatch(portfolio, /\['culture-bieber-active','culture-awards-active'/, "single-selection Culture cards must remain chip-free");
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
 });
 

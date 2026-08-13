@@ -5838,6 +5838,19 @@ function portfolioFinishCard(card){
   if(typeof collapseChips==='function')collapseChips();
 }
 
+/* Culture multi-outcome entries use the same selected-option evidence as
+   Mentions multi-selection entries. Keep this tied to the detail rows so the
+   desktop card and in-context panel cannot drift; mobile cards remain compact
+   through the shared mobile `.optrow` rule. */
+function hydrateCultureMultiSelectionCardChips(){
+  ['culture-awards-active','culture-awards-won','culture-awards-lost'].forEach(key=>{
+    const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
+    if(!target||!card)return;
+    portfolioWriteCardChips(card,target.rows||[]);
+    portfolioFinishCard(card);
+  });
+}
+
 function applySportsComboSize(key,count){
   const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
   if(!target||!card)return;
@@ -6046,6 +6059,7 @@ function applyMentionLegCount(key,count){
 }
 
 const _portfolioCountParams=new URLSearchParams(location.search);
+hydrateCultureMultiSelectionCardChips();
 const _portfolioCountRaw=_portfolioCountParams.has('legCount')
   ?_portfolioCountParams.get('legCount'):_portfolioCountParams.get('comboSize');
 const _portfolioLegCount=Number(_portfolioCountRaw);
