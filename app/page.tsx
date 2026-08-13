@@ -3365,6 +3365,11 @@ export default function Home() {
     ? displayedDetailMarket.lifecycle === undefined || displayedDetailMarket.lifecycle === "scheduled"
     : displayedDetailMarket.lifecycle !== "suspended" && displayedDetailMarket.lifecycle !== "closed" && displayedDetailMarket.lifecycle !== "resolved");
   const sportsDetailGame = GAMES.find((game) => game.id === sportsDetailGameId);
+  useEffect(() => {
+    if (!sportsDetailGame) return;
+    const supportsState = sportsDemoStatesForLeague(sportsDetailGame.league).some(({ id }) => id === sportsDemoGameState);
+    if (!supportsState) setSportsDemoGameState("pregame");
+  }, [sportsDetailGame, sportsDemoGameState]);
   const detailTradeSelections = detailMarket ? tradeSelections.filter((selection) => selection.marketId === detailMarket.id) : [];
   const detailTradeLegs = detailMarket ? detailTradeSelections.flatMap((selection) => {
     const contract = detailMarket.contracts.find((item) => item.id === selection.contractId);
@@ -3820,9 +3825,11 @@ export default function Home() {
   };
 
   const selectSportsDemoGameState = (state: SportsDemoGameState) => {
+    const league = sportsDetailGame?.league ?? sportsLeagueForPhase(demoPhase);
+    const nextState = sportsDemoStatesForLeague(league).some(({ id }) => id === state) ? state : "pregame";
     setSlipDemoState("normal");
-    setSportsDemoGameState(state);
-    if (state === "final" && sportsDetailGame && sportsDemoEntryState === "none" && !isLoggedOut) {
+    setSportsDemoGameState(nextState);
+    if (nextState === "final" && sportsDetailGame && sportsDemoEntryState === "none" && !isLoggedOut) {
       setSportsDemoEntryState("placed");
       setSlip(demoEntrySelections(sportsDetailGame));
       setSubmitted(true);
@@ -11408,7 +11415,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
   const phaseLeague = sportsLeagueForPhase(phase);
-  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague);
+  const phaseGameStates = sportsDemoStatesForLeague(phaseLeague).filter(({ id }) => phaseLeague !== "NHL" || id !== "forfeit");
   const phaseFiveMentionIndex = Math.max(0, PHASE_FIVE_MENTION_STATES.findIndex((state) => state.id === phaseFiveMentionState));
   const currentPhaseFiveMentionState = PHASE_FIVE_MENTION_STATES[phaseFiveMentionIndex] ?? PHASE_FIVE_MENTION_STATES[0];
   const cultureMarketIndex = Math.max(0, CULTURE_MARKET_COUNTS.findIndex((state) => state.count === cultureMarketCount));
@@ -11714,7 +11721,7 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
   const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
-  const availableStates = sportsDemoStatesForLeague(game.league);
+  const availableStates = sportsDemoStatesForLeague(game.league).filter(({ id }) => game.league !== "NHL" || id !== "forfeit");
   const requestedState = state ?? localGameState;
   const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;
