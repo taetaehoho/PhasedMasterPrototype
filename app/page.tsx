@@ -14100,29 +14100,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     : domain.key === "sports" && (sports.groupKey === "combo" || sports.groupKey === "operations" && sportsOperationEntry.key === "combo")
       ? Number(sportsPickCount.key)
       : undefined;
-  const openRegisteredPortfolioScenario = (scenario: PortfolioReviewScenario) => {
-    const nextDomain = PORTFOLIO_DOMAIN_OPTIONS.find((option) => option.key === scenario.domain);
-    const nextOption = registeredPortfolioAuditOptions([scenario])[0];
-    if (!nextDomain || !nextOption) return;
-    setDomain(nextDomain);
-    if (scenario.domain === "sports") setSports(nextOption);
-    else if (scenario.domain === "mentions") {
-      const requestedPickCount = scenario.id === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID
-        ? 1
-        : scenario.id === PORTFOLIO_MENTION_PARTIAL_VOID_ID
-          ? Math.max(2, lastMultipleMentionPickCount.current)
-          : normalizedMentionControls.pickCount;
-      applyMentionControlState(nextOption.key, requestedPickCount);
-    }
-    else if (scenario.domain === "crypto") setCrypto(nextOption);
-    else if (scenario.domain === "culture") setCulture(nextOption);
-    else if (scenario.domain === "contests") setContests(nextOption);
-    else setStreaks(nextOption);
-    window.requestAnimationFrame(() => {
-      revealScenarioDomainTab(`portfolio-domain-tab-${scenario.domain}`);
-      document.getElementById("portfolio-scenarios")?.scrollIntoView({ block: "start" });
-    });
-  };
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Culture + Mentions · Ready for handoff</span><h1>Portfolio components</h1><p>Culture/general and Mentions are handoff-ready. Sports, Crypto, Contests, and Streaks remain clearly marked work in progress without removing their existing scenarios.</p></header>
     <div className="portfolioScenarioToolbar">
@@ -14149,7 +14126,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
           </div>
         </div>
       </div>
-      <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} category scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
     </section>
   </main>;
 }

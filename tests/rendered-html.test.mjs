@@ -3215,12 +3215,11 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /\["portfolioMasterArchetype", "portfolioMasterLifecycle"\][\s\S]*url\.searchParams\.delete\(parameter\)/, "retired Master-only parameters must be removed");
   assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} operationEntry=\{sportsOperationEntry\} onOperationEntryChange=\{setSportsOperationEntry\} \/>[\s\S]*?domain\.key === "mentions"[\s\S]*?<MentionsPortfolioAuditPicker[\s\S]*?domain\.key === "culture"[\s\S]*?<CulturePortfolioAuditPicker[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
-  assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
+  assert.doesNotMatch(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
   assert.match(documentation, /Culture \+ Mentions · Ready for handoff/);
   assert.match(documentation, /PORTFOLIO_HANDOFF_READY_DOMAINS\.has\(domain\.key\)/);
   assert.match(documentation, /activeDomainReady \? "Ready for handoff" : "Work in progress"/);
   assert.doesNotMatch(documentation, /Scenario coverage, paired in-context|Existing scenarios remain available/, "readiness must remain a compact label rather than a callout");
-  assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
   assert.doesNotMatch(documentation, /Coverage matrix|portfolio-coverage|REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
   for (const fixture of ["streak", "streak-voided", "streak-pending", "streak-done", "streak-expired", "streak-ended"]) {
