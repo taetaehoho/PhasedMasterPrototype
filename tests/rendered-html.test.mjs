@@ -3565,7 +3565,8 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
   assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
-  assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'[\s\S]*combined entry lost/);
+  assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'/);
+  assert.doesNotMatch(lostAwardsPanel, /combined entry lost/, "lost selections already explain the outcome without an extra paragraph");
   assert.match(lostAwardsCard, /Lost/);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
   assert.doesNotMatch(cultureFixtures, /\b(?:Mentioned|Not mentioned|phrases?|transcript)\b/i);
@@ -3647,7 +3648,7 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   for (const label of ["Won", "Lost", "Void"]) assert.match(states, new RegExp(`label: "${label}"`));
   assert.match(lost, /Target • Yes', result:'Not mentioned'/);
   assert.match(lost, /state:'miss'/);
-  assert.match(lost, /combined entry lost/);
+  assert.doesNotMatch(lost, /combined entry lost|prediction missed/, "the failed selection and result replace the redundant loss explainer");
   assert.match(lostCard, /May 30 • Lost/);
   assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
