@@ -2262,6 +2262,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
   assert.match(page, /Affected entries will be refunded/);
+  assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
   assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);
   assert.match(css, /\.matchupScoreboard--unavailable:not\(\.matchupScoreboard--active\) > \.scoreboardCenter > small\.scoreboardCenter__eventMessage \{[\s\S]*?white-space: nowrap;/);
   assert.match(css, /\.scoreboardCenter__eventMessageDesktop \{ display: none; \}[\s\S]*?\.scoreboardCenter__eventMessageMobile \{ display: inline; \}/);

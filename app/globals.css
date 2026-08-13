@@ -4828,7 +4828,7 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardCenter > strong.scoreboardCenter__eventStatus { font-size: 20px; line-height: 24px; }
 .scoreboardCenter > small.scoreboardCenter__eventMessage { max-width: 190px; color: var(--color-text-secondary); }
 .scoreboardCenter__eventMessageMobile { display: none; }
-.matchupScoreboard--canceled .scoreboardCenter__eventStatus { color: var(--color-text-secondary); }
+.matchupScoreboard--canceled .scoreboardCenter__eventStatus { color: var(--color-text-primary); }
 .scoreboardCenter > .matchupFormStats--detail { margin: 0; padding: 0; background: transparent; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view { color: var(--color-text-secondary); font-size: var(--scoreboard-meta-size); line-height: var(--scoreboard-meta-line); font-weight: 400; }
 .scoreboardCenter > .matchupFormStats--detail .matchupFormStats__view img { width: 14px; height: 14px; opacity: .8; }
