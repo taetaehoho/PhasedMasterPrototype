@@ -4154,6 +4154,17 @@ test("Mention entry cards separate entry Pending from phrase-specific review", a
   assert.doesNotMatch(card, /"In play"/);
 });
 
+test("Live Mention evidence demonstrates correct and incorrect selections without expanding resolved rows", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const specimen = sliceTopLevelFunction(page, "MentionsEntriesScenarioSpecimen");
+  const fixture = sliceTopLevelFunction(page, "mentionEntryForDocumentation");
+
+  assert.match(specimen, /entry\.selections\.slice\(0, Math\.min\(2, entry\.selections\.length\)\)/, "the mixed Live preset must confirm enough phrases to show one correct and one incorrect pick");
+  assert.match(fixture, /const liveSide: TradeSide = \(index \+ offset\) % 2 === 0 \? side : side === "yes" \? "no" : "yes";/, "confirmed Live facts must be compared against alternating submitted sides");
+  assert.match(css, /\.mentionEntriesPanel \.entryCard__leg \{ min-height: 0; padding: 4px 0; \}/, "confirmed Mention legs must retain the compact unresolved-row rhythm");
+});
+
 test("Mention entries expose a scheduled pre-call state before call evidence exists", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const states = sliceBetween(page, "const ENTRIES_MENTIONS_STATES", "const ENTRIES_CRYPTO_TYPES");

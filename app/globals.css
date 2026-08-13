@@ -5035,6 +5035,10 @@ h1, h2, h3, p { margin: 0; }
    curve adds space the square-sided text does not, and at 10 the two read as
    separate rather than as a marked line. Same figure as the row gap. */
 .entryCard__leg { min-height: 44px; padding: 4px 0 10px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+/* Mention facts are compact read-only rows. A confirmed Live leg must not gain
+   a larger 44px box or extra bottom padding merely because its result mark is
+   now visible; confirmed and unresolved phrases keep one shared rhythm. */
+.mentionEntriesPanel .entryCard__leg { min-height: 0; padding: 4px 0; }
 /* A leg with neither mark nor rail is one line of text and nothing to tap, so
    the 44px floor is reserving room for parts that are not there - and the 10px
    below the last leg is separating it from nothing, since the legs end the

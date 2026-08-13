@@ -12703,7 +12703,9 @@ function MentionsEntriesScenarioSpecimen({ side, legCount, state, evidence = "al
   const market: DetailMarket = { ...source, lifecycle, contracts: documentationContracts };
   const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length), evidence));
   const confirmedMentionIds = evidence === "confirmed-and-unresolved"
-    ? new Set(entries.flatMap((entry) => entry.selections.slice(0, 1).map((selection) => selection.contractId)))
+    // Confirm two phrases so the Live combo demonstrates both sides of the
+    // contract: one submitted prediction agrees with the fact and one does not.
+    ? new Set(entries.flatMap((entry) => entry.selections.slice(0, Math.min(2, entry.selections.length)).map((selection) => selection.contractId)))
     : new Set<string>();
   return <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />;
 }
