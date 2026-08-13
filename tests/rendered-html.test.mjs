@@ -3786,6 +3786,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /The official call recording was invalidated, so no phrase result was declared\./, "the fully voided Mentions detail must explain why no phrase result exists");
   assert.doesNotMatch(portfolio, /Every prediction was voided and your \$10 was returned\./, "the fully voided Mentions detail must not repeat the visible void and refund values");
   assert.match(portfolio, /'ulta-void':\{[\s\S]{0,220}hideCta:true,/, "fully voided Mentions details must suppress terminal CTAs");
+  assert.match(portfolio, /'ulta-void':\{[^\n]*brand:pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Entry voided'/, "full-entry void details must identify that the entry, not merely a selection, was voided");
   assert.match(portfolio, /const detailCta = t\.hideCta \? '' : `<button class="pv-btn/, "the shared detail renderer must omit CTAs for fully voided entries");
   assert.match(portfolio, /target\.hideCta=true;[\s\S]{0,40}delete target\.cta;/, "one-selection full voids must not inherit the recalculated-entry Share action");
   assert.doesNotMatch(portfolio, /subtitle=(?:`|'|\")\$?\{?selection\}?[\s\S]{0,30}Refunded|subtitle=(?:`|'|\")May 30 • Refunded/, "fully voided Mentions cards must not repeat Refunded in the subtitle and financial metric");
@@ -3797,7 +3798,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /portfolioWriteCardChips\(card,rows\);[\s\S]{0,100}chipRow\.hidden=count===1/, "every Mention lifecycle must show chips for multiple selections and hide them for single selections");
   assert.match(portfolio, /\.optrow\[hidden\]\{display:none!important\}/, "single-selection cards must not let the option-row display rule override the hidden state");
   assert.match(portfolio, /if\(count===1&&rows\[0\]\)[\s\S]*?const selection=[\s\S]*?subtitle=`\$\{selection\}/, "single-selection Mention states must move the selected phrase into the card header context");
-  assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?`Live • \$\{selection\}`[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Void • \$\{selection\}`/, "single-selection detail headers must retain the selected phrase across lifecycle results");
+  assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?`Live • \$\{selection\}`[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Entry voided • \$\{selection\}`/, "single-selection detail headers must retain the selected phrase across lifecycle results");
   assert.match(portfolio, /if\(key==='ulta-lost'\)rows\.sort\(\(a,b\)=>\(a\.state==='miss'\?0:1\)-\(b\.state==='miss'\?0:1\)\)/, "lost multi-selection Mentions entries must keep the incorrect pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(key==='ulta-partial-void'\)rows\.sort\(\(a,b\)=>\(a\.state==='void'\?0:1\)-\(b\.state==='void'\?0:1\)\)/, "recalculated multi-selection Mentions entries must keep the voided pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
