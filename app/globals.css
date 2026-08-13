@@ -5094,7 +5094,10 @@ h1, h2, h3, p { margin: 0; }
 /* A one-line pick centers its result icon in the row. When supporting detail
    creates a second line, the icon instead belongs to the 20px label line; a
    2px inset centers the 16px glyph against that first line. */
-.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) :is(.entryCard__mark, .entryCard__resultIcon, .entryCard__voidIcon) { align-self: start; margin-top: 2px; }
+.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) :is(.entryCard__mark, .entryCard__resultIcon) { align-self: start; margin-top: 2px; }
+/* The warning icon's filled circle has more visual weight above its center than
+   the outlined result marks, so nudge it down to align with the title glyphs. */
+.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) .entryCard__voidIcon { align-self: start; margin-top: 4px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }

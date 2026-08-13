@@ -3052,7 +3052,8 @@ test("sports entry result icons center in single-line rows and align with the la
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.doesNotMatch(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\)/, "single-line rows must retain the grid's vertical centering");
-  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\) \{ align-self: start; margin-top: 2px; \}/);
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) :is\(\.entryCard__mark, \.entryCard__resultIcon\) \{ align-self: start; margin-top: 2px; \}/);
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) \.entryCard__voidIcon \{ align-self: start; margin-top: 4px; \}/);
 });
 
 test("sports player entry headers use first initial and last name without changing subheaders", async () => {
