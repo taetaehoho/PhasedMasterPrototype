@@ -3448,6 +3448,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const liveCard = sliceBetween(portfolio, 'data-panel="ulta-live"', 'data-panel="ulta-closed"');
+  const liveDetail = sliceBetween(portfolio, "'ulta-live':{ kind:'active'", "'ulta-closed':{ kind:'active'");
 
   assert.match(portfolio, /html:not\(\.specimen\) \.card\[data-doc-only\]/);
   assert.match(portfolio, /data-panel="ulta-live"[^>]*data-doc-only/);
@@ -3460,6 +3461,7 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
   assert.match(liveCard, /<span class="mk">Potential payout<\/span><span class="mv">\$15\.70<\/span>/);
   assert.doesNotMatch(liveCard, /<span class="mk">Progress<\/span>/);
+  assert.doesNotMatch(liveDetail, /result:'Listening'/, "unresolved Mention phrases should not repeat a Listening status");
   assert.match(liveCard, /class="optrow"/);
   assert.equal((liveCard.match(/class="optchip__hit"/g) ?? []).length, 4, "four already-mentioned Yes predictions should carry completed marks");
   for (const prediction of ["Loyalty members • Yes", "E.l.f. • No", "Same-store sales • Yes", "New store formats • No"]) {

@@ -4313,10 +4313,10 @@ const TPL = {
       {state:'done', label:'Space NK • Yes', result:'Mentioned'},
       {state:'done', label:'Rare Beauty • Yes', result:'Mentioned'},
       {state:'done', label:'Target • Yes', result:'Mentioned'},
-      {state:'live', label:'Loyalty members • Yes', result:'Listening'},
-      {state:'pending', label:'E.l.f. • No', result:'Listening'},
-      {state:'pending', label:'Same-store sales • Yes', result:'Listening'},
-      {state:'pending', label:'New store formats • No', result:'Listening'}
+      {state:'live', label:'Loyalty members • Yes'},
+      {state:'pending', label:'E.l.f. • No'},
+      {state:'pending', label:'Same-store sales • Yes'},
+      {state:'pending', label:'New store formats • No'}
     ],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
@@ -5680,7 +5680,7 @@ const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
    normal feed remains its original eight-pick fixture when no count is passed. */
 const PORTFOLIO_MENTION_NINTH_ROWS={
   ulta:{state:'pending',label:'Gross margin • Yes'},
-  'ulta-live':{state:'pending',label:'Gross margin • Yes',result:'Listening'},
+  'ulta-live':{state:'pending',label:'Gross margin • Yes'},
   'ulta-closed':{state:'pending',label:'Gross margin • Yes',result:'Pending'},
   'ulta-won':{state:'done',label:'Gross margin • Yes',result:'Mentioned'},
   'ulta-lost':{state:'done',label:'Gross margin • Yes',result:'Mentioned'},
