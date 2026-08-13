@@ -53,6 +53,7 @@ export default defineConfig(async () => {
   const watchIgnored = ["**/.claude/worktrees/**", "**/.wrangler/**"];
 
   return {
+    build: { sourcemap: true },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true, ignored: watchIgnored } }
       : { watch: { ignored: watchIgnored } },
