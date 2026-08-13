@@ -10991,13 +10991,15 @@ function useLiveLegValue(progress: LiveLegProgress, live: boolean, cadenceKey = 
   return { current, gain, hit, busted, settled };
 }
 
-function LiveLegProgressRail({ progress, live = false, state }: { progress: LiveLegProgress; live?: boolean; state: ReturnType<typeof useLiveLegValue> }) {
+function LiveLegProgressRail({ progress, live = false, missed = false, state }: { progress: LiveLegProgress; live?: boolean; missed?: boolean; state: ReturnType<typeof useLiveLegValue> }) {
   const { target, unit } = progress;
   const { current, gain, hit, busted, settled } = state;
   const delta = Math.abs(current - target);
   const deltaUnit = legProgressUnit(delta, unit);
   const under = progress.dir === "under";
-  const copy = hit ? "" : under ? (busted ? `${legProgressNumber(delta)} ${deltaUnit} over` : `${legProgressNumber(delta)} left`) : `${legProgressNumber(delta)} ${deltaUnit} to go`;
+  const copy = missed
+    ? `Off by ${legProgressNumber(delta)}${deltaUnit ? ` ${deltaUnit}` : ""}`
+    : hit ? "" : under ? (busted ? `${legProgressNumber(delta)} ${deltaUnit} over` : `${legProgressNumber(delta)} left`) : `${legProgressNumber(delta)} ${deltaUnit} to go`;
   const percent = Math.max(0, Math.min(100, (current / target) * 100));
   /* The readout sharpens as the line comes into reach, so a leg you are about to
      hit does not read the same as one still half a game away. Two steps, not a
@@ -11012,7 +11014,7 @@ function LiveLegProgressRail({ progress, live = false, state }: { progress: Live
   const complete = percent >= 100;
   const className = `legProgress${hit ? " legProgress--hit" : ""}${busted ? " legProgress--busted" : ""}${complete ? " legProgress--complete" : ""}${live && !settled ? " legProgress--live" : ""}${nearness === 2 ? " legProgress--imminent" : nearness === 1 ? " legProgress--close" : ""}`;
   return (
-    <span className={className} aria-label={`${legProgressNumber(current)} of ${legProgressNumber(target)} ${legProgressUnit(target, unit)}. ${hit ? "Target hit" : busted ? "Over the line" : copy}`}>
+    <span className={className} aria-label={`${legProgressNumber(current)} of ${legProgressNumber(target)} ${legProgressUnit(target, unit)}. ${missed ? copy : hit ? "Target hit" : busted ? "Over the line" : copy}`}>
       <span className="legProgress__track" style={{ "--progress": `${percent.toFixed(2)}%` } as CSSProperties}>
         <span className="legProgress__fill" />
         {/* The key sits on the inner span, not the marker: remounting the marker
@@ -11154,7 +11156,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
     <div className={`entryCard__leg${mark ? "" : " entryCard__leg--unmarked"}${progress ? " entryCard__leg--progress" : ""}`} data-entry-evidence={result ?? (progress ? settled ? "settled-progress" : "in-play" : settled ? "settled" : "unresolved")}>
       {mark}
       {!hideSelectionLabel && <span className="entryCard__legCopy"><strong>{selection.label}</strong>{showDetail && <small>{selection.detail === "Winner" ? "Game winner" : selection.detail}</small>}</span>}
-      {progress ? <LiveLegProgressRail progress={progress} live={!settled && progressRunning} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
+      {progress ? <LiveLegProgressRail progress={progress} live={!settled && progressRunning} missed={settled && lostLeg} state={state} /> : result ? <span className="entryCard__legResult">{result}</span> : null}
     </div>
   );
 }

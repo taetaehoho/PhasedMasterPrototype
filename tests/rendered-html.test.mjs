@@ -2937,6 +2937,15 @@ test("live Under progress uses concise left copy", async () => {
   assert.doesNotMatch(rail, /of room/);
 });
 
+test("settled sports misses use final off-by copy", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const rail = sliceTopLevelFunction(page, "LiveLegProgressRail");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+
+  assert.match(rail, /missed\s*\? `Off by \$\{legProgressNumber\(delta\)\}/);
+  assert.match(leg, /missed=\{settled && lostLeg\}/);
+});
+
 test("a live Under that crosses its line immediately marks the entry Lost", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
