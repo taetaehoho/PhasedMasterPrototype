@@ -13065,18 +13065,6 @@ function SharedEntriesScenarioDocumentation() {
       document.getElementById(`entries-domain-tab-${row.domainKey}`)?.focus({ preventScroll: true });
     });
   };
-  const openEntriesComparison = (group: EntryComparisonGroup) => {
-    const option = ENTRIES_COMPARISON_OPTIONS.find((item) => item.key === group.id) ?? ENTRIES_COMPARISON_OPTIONS[0];
-    setMode(ENTRIES_MODE_OPTIONS.find((item) => item.key === "compare") ?? ENTRIES_MODE_OPTIONS[1]);
-    setComparison(option);
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("entriesMode", "compare");
-    url.searchParams.set("entriesCompare", group.id);
-    url.hash = "entries-scenarios";
-    window.history.replaceState({}, "", url.toString());
-    window.requestAnimationFrame(() => document.getElementById("entries-scenarios")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-  };
   const activeCount = domain.key === "sports" ? sportsCount.key : domain.key === "mentions" ? mentionsCount.key : domain.key === "crypto" ? cryptoCount.key : cultureCount.key;
   const selectedScenario = activeCount === "none"
     ? ENTRY_SCENARIO_BY_ID.get(`${domain.key}.no-entries`)
@@ -13103,8 +13091,7 @@ function SharedEntriesScenarioDocumentation() {
         </div>
       </> : <><div className="entriesComparisonControl"><EntriesScenarioSelect label="Canonical comparison" options={ENTRIES_COMPARISON_OPTIONS} value={comparison} onChange={setComparison} /></div><EntriesCategoryComparison group={selectedComparison} viewport={shownViewport} /></>}
     </section>
-    <section className="slipScenarioSection" id="entries-state-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>State and evidence coverage</h2><p>Each row opens an exact cross-category intent. Unsupported states stay explicit, and intentional terminology or surface behavior remains documented.</p></div></div><div className="entriesStateCoverage">{ENTRY_COMPARISON_GROUPS.map((group) => <button type="button" key={group.id} onClick={() => openEntriesComparison(group)}><span><strong>{group.label}</strong><small>{group.description}</small></span><span>{Object.values(group.domains).filter((item) => item.classification !== "unsupported").length} supported · {Object.values(group.domains).filter((item) => item.classification === "intentional").length} intentional</span><LibraryIcon name="ArrowRight" /></button>)}</div></section>
-    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>02</span><div><h2>Market-type coverage</h2><p>Select any row to activate its domain and exact market in the shared scenario panel. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
+    <section className="slipScenarioSection" id="entries-coverage"><div className="slipScenarioSection__head"><span>01</span><div><h2>Market-type coverage</h2><p>Select any row to activate its domain and exact market in the shared scenario panel. Every submitted shape is paired with the evidence that proves whether its pick hit, missed, voided, or remains unresolved.</p></div></div><div className="slipScenarioTableWrap"><table className="slipScenarioTable entriesScenarioTable"><thead><tr><th>Domain</th><th>Market type</th><th>Pick evidence</th><th>Required results</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{ENTRIES_COVERAGE_MATRIX.map((row) => {
       const activeType = row.domainKey === "sports" ? sportsType.key : row.domainKey === "mentions" ? mentionsCoverageType : row.domainKey === "crypto" ? cryptoType.key : cultureType.key;
       const active = domain.key === row.domainKey && activeType === row.type;
       return <tr key={`${row.domain}-${row.market}`} className={active ? "slipScenarioTable__row entriesScenarioTable__row entriesScenarioTable__row--active" : "slipScenarioTable__row entriesScenarioTable__row"} onClick={() => openEntriesCoverageScenario(row)}><td>{row.domain}</td><th scope="row"><button type="button" aria-pressed={active} onClick={(event) => { event.stopPropagation(); openEntriesCoverageScenario(row); }}><span>{row.market}</span><LibraryIcon name="ArrowRight" /></button></th><td>{row.evidence}</td><td>{row.results}</td><td>{row.desktop}</td><td>{row.mobile}</td></tr>;

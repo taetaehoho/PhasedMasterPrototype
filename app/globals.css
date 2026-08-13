@@ -5952,14 +5952,6 @@ h1, h2, h3, p { margin: 0; }
 .entriesContractStatus--drift { background: color-mix(in srgb, var(--color-error-content) 16%, var(--color-surface-raised)); color: var(--color-error-content); }
 .entriesComparisonUnsupported { min-height: 240px; padding: 24px; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; }
 .entriesComparisonUnsupported p { max-width: 300px; color: var(--color-text-secondary); font-size: 14px; line-height: 19px; }
-.entriesStateCoverage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.entriesStateCoverage > button { min-width: 0; min-height: 72px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; }
-.entriesStateCoverage > button:hover { border-color: var(--color-border-strong); background: var(--color-surface-raised); }
-.entriesStateCoverage > button:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.entriesStateCoverage > button > span:first-child { min-width: 0; display: grid; gap: 2px; }
-.entriesStateCoverage strong { font-size: 14px; }
-.entriesStateCoverage small,
-.entriesStateCoverage > button > span:nth-child(2) { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .entriesScenarioControl {
   min-width: 0;
   display: grid;
@@ -6408,13 +6400,10 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane__frame { padding: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 16px; }
   .entriesScenarioPane > header { min-height: 0; }
-  .entriesStateCoverage { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioToolbar { align-items: stretch; flex-direction: column; }
   .entriesScenarioToolbar .phaseStateTabs { width: 100%; overflow-x: auto; }
   .entriesScenarioBreadcrumb { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioBreadcrumb > span { grid-row: auto; }
-  .entriesStateCoverage > button { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .entriesStateCoverage > button > .libraryIcon { display: none; }
   .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

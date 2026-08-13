@@ -2992,8 +2992,7 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedEntriesScenarioDocumentation",
       sections: [
         ["entries-scenarios", null],
-        ["entries-state-coverage", "01"],
-        ["entries-coverage", "02"],
+        ["entries-coverage", "01"],
       ],
       navigation: false,
       footer: false,
@@ -3909,6 +3908,9 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.doesNotMatch(css, /entriesStateFinder/, "removed finder styles must not linger");
   assert.doesNotMatch(page, /entriesScenarioGlossary|Scenario terminology/, "the redundant entry terminology glossary must stay out of the documentation UI");
   assert.doesNotMatch(css, /entriesScenarioGlossary/, "removed glossary styles must not linger");
+  assert.doesNotMatch(documentation, /State and evidence coverage|entriesStateCoverage|openEntriesComparison/, "the redundant state coverage directory must stay out of the documentation UI");
+  assert.doesNotMatch(css, /entriesStateCoverage/, "removed state coverage styles must not linger");
+  assert.match(documentation, /<span>01<\/span><div><h2>Market-type coverage<\/h2>/, "the remaining coverage section must restart the visible numbering");
   assert.match(documentation, /aria-label="Entry scenario review mode"[\s\S]{0,300}aria-pressed=\{mode\.key === item\.key\}/, "review mode must expose its selected option");
   assert.match(documentation, /aria-label="My entries review surfaces"[\s\S]{0,300}aria-pressed=\{viewport\.key === item\.key\}/, "surface mode must expose its selected option");
   assert.match(css, /\.entriesScenarioToolbar \.phaseStateTabs button\[aria-pressed="true"\] \{ background: var\(--color-surface-strong\); color: var\(--color-text-primary\); \}/, "selected toolbar options must use the filled segmented-control treatment");
@@ -4311,7 +4313,7 @@ test("My entries configures the shared tabs as one URL-backed tabpanel", async (
   assert.match(panel, /domain\.key === "crypto"[\s\S]*<CryptoEntriesScenarioSpecimen/);
   assert.match(panel, /<CultureEntriesScenarioSpecimen/);
   assert.doesNotMatch(documentation, /id="entries-(?:sports|mentions|crypto|culture)"/, "domain tabs replace the former repeated scenario sections");
-  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 3, "finder, state comparison, and coverage-row navigation may scroll; ordinary shared-tab changes must not");
+  assert.equal([...documentation.matchAll(/scrollIntoView\(/g)].length, 2, "comparison and coverage-row navigation may scroll; ordinary shared-tab changes must not");
 });
 
 test("My entries domain tabs use roving focus and the standard keyboard pattern", async () => {
