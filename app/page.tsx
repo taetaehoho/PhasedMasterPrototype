@@ -10567,7 +10567,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <summary><span>Same-game combos</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
             <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
                 <p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p>
-                <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is returned.</p>
+                <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is refunded.</p>
             </div></div></div>
           </details>
           <details className="sportsRuleDisclosure">
@@ -11203,14 +11203,14 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
             {!(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(entry.multiplier, 1)}</strong>}
           </span>
           {decided && decidedOutcome === "void"
-            ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} returned</b></span>
+            ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} refunded</b></span>
             : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
         </div>
       </div>
       {!foldedSingle && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
-          /* `void` means the complete entry was voided and its stake returned,
+          /* `void` means the complete entry was voided and its stake refunded,
              so every leg carries the void result. `partial` is the one-leg
              exception: only the final fixture leg is void and the remaining
              multiplier is recalculated. Keeping those two cases separate is
@@ -11330,7 +11330,7 @@ function SportsSettledPickRow({ selection, game, result = "won" }: { selection: 
 function SportsSettledEntry({ game, selections, stake, multiplier, payout, outcome = "won" }: { game: Game; selections: Selection[]; stake: number; multiplier: number; payout: number; outcome?: SettledEntryOutcome }) {
   const displayedPayout = outcome === "lost" ? 0 : outcome === "void" ? stake : outcome === "partial" ? payout * .72 : payout;
   const profit = displayedPayout - stake;
-  const summary = outcome === "lost" ? `${Math.max(0, selections.length - 1)} of ${selections.length} picks correct` : outcome === "void" ? "All picks void • stake returned" : outcome === "partial" ? `${Math.max(0, selections.length - 1)} correct • 1 void` : `${selections.length} of ${selections.length} picks correct`;
+  const summary = outcome === "lost" ? `${Math.max(0, selections.length - 1)} of ${selections.length} picks correct` : outcome === "void" ? "All picks void • stake refunded" : outcome === "partial" ? `${Math.max(0, selections.length - 1)} correct • 1 void` : `${selections.length} of ${selections.length} picks correct`;
   const status = outcome === "won" ? "Settled • won" : outcome === "lost" ? "Settled • lost" : outcome === "void" ? "Settled • void" : "1 pick voided";
   return (
     <section className={`sportsLiveEntry sportsSettledEntry sportsSettledEntry--${outcome}`} aria-label="Your settled entry">
@@ -12397,7 +12397,7 @@ const ENTRIES_SPORTS_STATES: EntriesDocumentationOption[] = [
   { key: "live", label: "Live · picks in play", controlLabel: "Live", note: "No final entry result. Measurable picks show current value and distance to the line." },
   { key: "won", label: "Won · all picks hit", controlLabel: "Won", note: "Every pick resolves as a hit and the returned payout becomes the primary financial result." },
   { key: "lost", label: "Lost · pick missed", controlLabel: "Lost", note: "The missed pick is visible beneath the Lost entry result; the return is zero." },
-  { key: "void", label: "Voided · stake returned", controlLabel: "Voided", note: "Every affected pick is void and the original stake is returned." },
+  { key: "void", label: "Voided · stake refunded", controlLabel: "Voided", note: "Every affected pick is void and the original stake is refunded." },
   { key: "partial", label: "1 pick voided · recalculated", controlLabel: "Recalculated", note: "Combo only. Valid picks keep their results while one voided pick is removed from the payout." },
 ];
 
@@ -14661,7 +14661,7 @@ function settlementVariantInterruption(fixture?: string): SlipInterruptionPresen
     settling: { title: "Settlement pending", body: "The submitted terms are frozen while the official result is verified.", busy: true },
     won: { title: "Entry won", body: "The official result is complete. The submitted terms and winning return remain immutable.", busy: false },
     lost: { title: "Entry lost", body: "The official result is complete. The submitted terms remain available for review.", busy: false },
-    voided: { title: "Entry voided", body: "The official result voided this entry. The submitted terms and returned stake remain available for review.", busy: false },
+    voided: { title: "Entry voided", body: "The official result voided this entry. The submitted terms and refunded stake remain available for review.", busy: false },
   }[fixture as "settling" | "won" | "lost" | "voided"];
   return {
     tone: "status",

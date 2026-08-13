@@ -4529,7 +4529,7 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.match(card, /decidedOutcome === "void" \? entry\.stake/);
   assert.match(card, /decidedOutcome === "void" \? "Void"/);
   assert.match(card, /<strong>\{title\}<\/strong>/, "Sports combo cards must retain their N pick combo identity after the result tag");
-  assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} returned/, "voided Sports cards must state the returned stake without a redundant arrow");
+  assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} refunded/, "voided Sports cards must state the refunded stake without a redundant arrow");
   assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");
 });
 
