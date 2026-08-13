@@ -3649,6 +3649,7 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.match(lost, /Target • Yes', result:'Not mentioned'/);
   assert.match(lost, /state:'miss'/);
   assert.doesNotMatch(lost, /combined entry lost|prediction missed/, "the failed selection and result replace the redundant loss explainer");
+  assert.match(lost, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "a lost Mention entry remains shareable");
   assert.match(lostCard, /May 30 • Lost/);
   assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
