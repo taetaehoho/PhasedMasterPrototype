@@ -3059,7 +3059,7 @@ test("sports entry result icons center in single-line rows and align with the la
   assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) \.entryCard__voidIcon \{ align-self: start; margin-top: 4px; \}/);
 });
 
-test("sports player entry headers use first initial and last name without changing subheaders", async () => {
+test("pregame single player props fold their selection into the subheader without changing live or settled legs", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const helper = sliceBetween(page, "function sportsEntryHeaderPlayerName", "function SportsEntryCard");
   const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
@@ -3067,7 +3067,9 @@ test("sports player entry headers use first initial and last name without changi
   assert.match(helper, /return `\$\{parts\[0\]\.charAt\(0\)\.toUpperCase\(\)\}\. \$\{lastName\}`/);
   assert.match(helper, /parts\.slice\(-2\)\.join\(" "\)/, "suffixes such as Jr. stay attached to the last name");
   assert.match(card, /singleStat \? sportsEntryHeaderPlayerName\(singleMetric!\.player\)/);
-  assert.match(card, /\{singleStat && <small>\{singleStat\}<\/small>\}/, "the supporting stat subheader remains unchanged");
+  assert.match(card, /const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean\(singleStat\)/);
+  assert.match(card, /compactPregamePlayerProp \? `\$\{singleStat\} · \$\{single!\.label\}` : singleStat/);
+  assert.match(card, /!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">/, "live and settled entries retain their leg rows");
 });
 
 test("sports hit and miss icons have matching visible diameters", async () => {

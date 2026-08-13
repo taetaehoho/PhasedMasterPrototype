@@ -11228,6 +11228,10 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const singleMetric = single ? playerMetric(single) : undefined;
   const singleStat = singleMetric && singleMetric.player !== single?.detail ? singleMetric.label : undefined;
   const priorityProgress = !isCombo && single?.group === "total";
+  const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean(singleStat);
+  const singleSubheader = singleStat
+    ? compactPregamePlayerProp ? `${singleStat} · ${single!.label}` : singleStat
+    : undefined;
   /* A winner or a spread has no number to run toward, so its leg carries no rail
      and only ever restated the header: "Winner" over "Chiefs". Those two fold
      into the one phrase the combo cards already use, and the leg row goes. A
@@ -11259,7 +11263,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           {pill && <span className={pillClass}>{pill}</span>}
           <span className="entryCard__copy">
             <strong>{title}</strong>
-            {singleStat && <small>{singleStat}</small>}
+            {singleSubheader && <small>{singleSubheader}</small>}
           </span>
         </div>
         {/* Lost is already explicit in the leading pill. Repeating the stake as
@@ -11281,7 +11285,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
             : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
         </div>}
       </div>
-      {!foldedSingle && <div className="entryCard__legs">
+      {!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
           /* `void` means the complete entry was voided and its stake refunded,
