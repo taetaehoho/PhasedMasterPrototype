@@ -1560,6 +1560,10 @@ h1, h2, h3, p { margin: 0; }
 .sportsDetailSlip { top: calc(var(--nav-height) + 24px); }
 /* Live: entries first, chat under them, in one sticky column. */
 .sportsDetailSlip--stack { display: flex; flex-direction: column; gap: 16px; }
+/* The hero sentinel only drives the compact sticky scoreboard. On desktop an
+   empty flex item was creating a full section gap above the scoreboard, which
+   made the entries rail appear higher than the event column. */
+.matchupHeroProbe { display: none; }
 
 .floatingSlip.desktopSlip {
   position: fixed;
@@ -11882,7 +11886,7 @@ h1, h2, h3, p { margin: 0; }
      zero-area target never reports as intersecting, so the observer sat silent
      and the bar pinned at full height. Its own height and the stack gap it opens
      are both taken straight back off. */
-  .matchupHeroProbe { height: 1px; margin-bottom: -25px; }
+  .matchupHeroProbe { height: 1px; margin-bottom: -25px; display: block; }
   /* Rides above the tab row's own top edge, inside it. See the note on the
      element itself. Absolute, so it costs the stack no height and no gap.
      Clear of the edge by a pixel rather than flush with it: this sentinel stops

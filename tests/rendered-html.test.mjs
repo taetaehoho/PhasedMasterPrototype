@@ -2177,11 +2177,14 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
 
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const probabilityRule = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
   const chart = sliceBetween(page, "function SportsProbabilityChart", "function OddsLineChart");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
   const detail = sliceBetween(page, "function SportsMatchupDetail", "type EventChatMessage");
 
+  assert.match(css, /\.matchupHeroProbe \{ display: none; \}/, "desktop scoreboard and entry rail must share one top edge");
+  assert.match(css, /\.matchupHeroProbe \{ height: 1px; margin-bottom: -25px; display: block; \}/, "the sticky-scoreboard sentinel must remain active on mobile");
   assert.doesNotMatch(probabilityRule, /delayed|rescheduled/, "schedule interruptions must not discard the existing pregame probability history");
   assert.match(page, /const sportsStatePreservesPregameContext = \(state: SportsDemoGameState\) => state === "pregame" \|\| state === "delayed" \|\| state === "rescheduled";/);
   assert.match(scoreboard, /const showsPregameContext = sportsStatePreservesPregameContext\(gameState\);/);
