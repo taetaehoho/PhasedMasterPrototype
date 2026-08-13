@@ -53,7 +53,7 @@ This exception manifest is not a second scenario registry and grants no coverage
 
 These are deliberately unresolved. They must not be changed as cleanup work without product-owner approval.
 
-1. **PORT-D001 — Compact controls versus the documented visible-button contract.** The existing contract and tests require visible pressed-button groups and prohibit dropdowns. The proposed compact toolbar/combobox treatment conflicts with that rule. This implementation adds a complete **Browse all scenarios** disclosure and reduces discovery risk, but keeps the current controls until the product owner chooses which contract wins.
+1. **PORT-D001 — Compact controls versus the documented visible-button contract.** The existing contract and tests require visible pressed-button groups and prohibit dropdowns. The proposed compact toolbar/combobox treatment conflicts with that rule. The current implementation keeps visible pressed-button controls until the product owner chooses which contract wins.
 2. **PORT-D002 — Shipping renderer normalization.** The typed `market-entry`, `contest-entry`, and `streak-entry` boundaries are established, but existing shipping markup has not been visually normalized across categories. Any extraction or copy change that alters metric order, terminology, evidence, actions, assets, or spacing must be proposed with before/after evidence and approved before rollout. The current decision queue is concrete:
    - **Reviewer taxonomy:** Sports uses **Operations**, while Culture exposes **Standalone Yes/No** beside **Binary**. Both may need clearer outsider-facing labels, but their current state meanings remain preserved until replacement copy is approved.
    - **Terminal-status cue:** Contest cards now expose Won or Lost as the user-facing entry result. Product must still choose whether a separate source-contest **Resolved** or **Settled** cue belongs on every terminal card.
@@ -73,17 +73,17 @@ The statuses below distinguish source implementation from execution evidence. Th
 
 | Gate | Current disposition |
 | --- | --- |
-| Registry validation | Source-implemented · Pending fresh current-tree execution of unique-ID, fixture, parity, anatomy, financial, viewport, pick-range, provenance, and non-empty-domain validation |
-| State conservation | Source-implemented · Pending fresh current-tree execution against the 75-record live baseline, protected original 68, and seven-addition metadata |
+| Registry validation | Verified on the current tree · unique-ID, fixture, parity, anatomy, financial, viewport, pick-range, provenance, and non-empty-domain checks pass. |
+| State conservation | Verified on the current tree · 86 live records, protected original 68, and 18-addition metadata pass. |
 | Shipping pairability | Source-implemented · registered card/detail hooks exist for shipping scenarios, including the additions; Pending fresh execution and browser rendering |
 | Shipping reverse closure | Source-implemented · all current TPL-only keys are classified and hook/template reachability is executable; Pending fresh execution. Exceptions remain variants, partials, phase scope, or decision-required gaps—not registered coverage. |
 | Shipping semantic observation | Source-implemented · independently derived source checks cover required/prohibited anatomy, financial meaning, and Contest switcher boundaries; Pending fresh execution. These checks do not prove pixels or responsive layout. |
 | Local-audit semantic observation | Source-implemented · the non-shipping Crypto presentation builder has semantic assertions; Pending fresh execution and browser review |
 | Grouped-control integrity | Source-implemented · Mentions canonicalization, Crypto review-key disclosure, and Contest Entry-shape rules have executable checks; Pending fresh execution and interaction review |
 | Active provenance and scoped status | Source-implemented · local Crypto provenance and scoped Phase 0 status have source assertions; Pending fresh browser review |
-| Documentation conservation | Source-implemented · the Normative snapshot includes the canonical contracts and required visual plan; Pending fresh current-tree execution after all documentation edits settle |
-| Production build | Pending current-tree run with exact revision/tree fingerprint |
-| Automated regression | Pending current-tree run. Historical record: the complete repository test command passed 278 tests on an earlier 2026-08-12 tree; that result is not current evidence. |
+| Documentation conservation | Verified on the current tree · the refreshed Normative snapshot includes the reconciled canonical contracts and required visual plan. |
+| Production build | Passed on the current tree with the existing non-blocking large-chunk advisory. |
+| Automated regression | Passed on the current tree: 289 tests, 0 failures. |
 | Rendered desktop review | Pending fresh captures for all six representative domain pairs, default combined layout, affected states, and full-width behavior |
 | Rendered responsive review | Pending fresh 768px captures for all six domains plus required addition-focused Culture and Contest evidence |
 | Rendered mobile review | Pending fresh 390px captures for all six domains, affected states, and bottom-sheet behavior |

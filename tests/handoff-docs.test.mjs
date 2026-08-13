@@ -83,7 +83,7 @@ test("Wednesday GitHub handoff records the cumulative candidate without rewritin
   assert.match(docs.githubHandoffWednesday, /private Sites version \*\*306\*\*/i);
   assert.match(docs.githubHandoffWednesday, /521e800/);
   assert.match(docs.githubHandoffWednesday, /Nothing in this candidate has been pushed to GitHub/i);
-  assert.match(docs.githubHandoffWednesday, /82 live scenarios[\s\S]+original 68/i);
+  assert.match(docs.githubHandoffWednesday, /86 live scenarios[\s\S]+original 68/i);
   assert.match(docs.githubHandoffWednesday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
   assert.match(docs.githubHandoffWednesday, /Sports, Crypto, Contests, and Streaks remain visibly \*\*WIP\*\*/i);
   assert.match(docs.githubHandoffWednesday, /PORT-D006/);

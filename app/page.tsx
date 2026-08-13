@@ -13910,7 +13910,7 @@ function CulturePortfolioAuditPicker({ options, value, onChange }: { options: Po
       { key: "single", label: "Single selection", option: sameResult(singleGroups[settlementTiming]) },
       { key: "combo", label: "Multiple selections", option: sameResult(comboOptions) },
     ]} value={entryType} onChange={onChange} />
-    {entryType === "single" ? <PortfolioAuditButtonGroup label="Settlement timing" options={[
+    {entryType === "single" ? <PortfolioAuditButtonGroup label="Single-selection example" options={[
       { key: "scheduled-date", label: "Scheduled date", option: sameResult(singleGroups["scheduled-date"]) },
       { key: "no-fixed-date", label: "No fixed date", option: sameResult(singleGroups["no-fixed-date"]) },
     ]} value={settlementTiming} onChange={onChange} /> : null}
