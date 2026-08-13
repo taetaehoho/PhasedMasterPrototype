@@ -11247,7 +11247,12 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const singleMetric = single ? playerMetric(single) : undefined;
   const singleStat = singleMetric && singleMetric.player !== single?.detail ? singleMetric.label : undefined;
   const priorityProgress = !isCombo && single?.group === "total";
-  const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean(singleStat);
+  /* Pregame single-player props use one contract everywhere: player name as
+     the title and the selected line immediately below it. Whether this card is
+     the newly submitted entry or an earlier entry must not change its anatomy;
+     that distinction previously made the in-context rail drift from the
+     documentation fixture. */
+  const compactPregamePlayerProp = gameState === "pregame" && !settled && !isCombo && Boolean(singleStat);
   const singleSubheader = singleStat
     ? compactPregamePlayerProp ? single!.label : singleStat
     : undefined;

@@ -3110,7 +3110,7 @@ test("pregame single player props fold their selection into the subheader withou
   assert.match(helper, /return `\$\{parts\[0\]\.charAt\(0\)\.toUpperCase\(\)\}\. \$\{lastName\}`/);
   assert.match(helper, /parts\.slice\(-2\)\.join\(" "\)/, "suffixes such as Jr. stay attached to the last name");
   assert.match(card, /singleStat \? sportsEntryHeaderPlayerName\(singleMetric!\.player\)/);
-  assert.match(card, /const compactPregamePlayerProp = gameState === "pregame" && !started && !settled && !isCombo && Boolean\(singleStat\)/);
+  assert.match(card, /const compactPregamePlayerProp = gameState === "pregame" && !settled && !isCombo && Boolean\(singleStat\)/);
   assert.match(card, /compactPregamePlayerProp \? single!\.label : singleStat/);
   assert.match(card, /!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">/, "live and settled entries retain their leg rows");
 });
