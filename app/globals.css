@@ -11413,10 +11413,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__summary small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerEntryModal__summary strong { font-size: 18px; line-height: 24px; }
 .winnerEntryModal__summary > span:last-child strong { color: var(--color-text-accent); }
-.winnerEntryModal__person { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
-.winnerEntryModal__person > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.winnerEntryModal__person strong { font-size: 14px; line-height: 20px; }
-.winnerEntryModal__person small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerEntryModal__context { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
 .winnerEntryModal__listHead { margin-top: 16px; }

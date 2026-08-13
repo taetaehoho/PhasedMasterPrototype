@@ -1508,7 +1508,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
   assert.match(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must use a singular pick count when appropriate");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
-  assert.ok(winnerModal.indexOf("winnerEntryModal__summary") < winnerModal.indexOf("winnerEntryModal__person"), "Win totals must appear above the player and picks");
+  assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
   assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");

@@ -16298,7 +16298,6 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
 }
 
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
-  const person = personFor(winner.handle);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result;
@@ -16327,7 +16326,6 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
         <span><small>Payout</small><strong>{formatGroupedEntryAmount(winner.payout)}</strong></span>
       </div>
-      <div className="winnerEntryModal__person"><span className="winnerAvatar"><img src={person.avatar} alt="" /></span><span><strong>{person.name}</strong><small>@{person.handle} • {winner.when}</small></span></div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>{pickCount} {pickCount === 1 ? "pick" : "picks"}</span></div>
       {game && sportsSelections.length > 0 ? <>
         <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Your picks</span><span>Result</span></div>
