@@ -2322,7 +2322,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-          <div><div class="ft">Ulta earnings call</div><div class="fs">May 30 • Closed • Settlement pending</div></div>
+          <div><div class="ft">Ulta earnings call</div><div class="fs">May 30 • Settlement pending</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -4367,7 +4367,7 @@ const TPL = {
     ],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
 
-  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Closed • settlement pending',null,1), shareLabel:'Ulta earnings mentions',
+  'ulta-closed':{ kind:'active', brand:pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Settlement pending',null,1), shareLabel:'Ulta earnings mentions',
     metrics:[['8 / 8','Picks'],['1.57x','Multiplier'],['$10','Amount'],['Pending','Settlement']],
     listHead:['Your predictions','Result'], listType:'mentions',
     rows:[
@@ -5969,8 +5969,8 @@ function applyMentionLegCount(key,count){
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Live','live',1);
   }else if(key==='ulta-closed'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['Pending','Settlement']];
-    cardMetrics=[metrics[0],metrics[1],metrics[2]]; subtitle='Closed • Settlement pending';
-    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',`Closed • ${portfolioPickLabel(count)} • settlement pending`,null,1);
+    cardMetrics=[metrics[0],metrics[1],metrics[2]]; subtitle='Settlement pending';
+    target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Settlement pending',null,1);
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-won'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
@@ -6019,7 +6019,7 @@ function applyMentionLegCount(key,count){
       subtitle=selection;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',`Live • ${selection}`,'live',1);
     }else if(key==='ulta-closed'){
-      subtitle=`${selection} • Closed • Settlement pending`;
+      subtitle=`${selection} • Settlement pending`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',subtitle,null,1);
     }else if(key==='ulta-won'){
       subtitle=`${selection} • May 30 • Settled`;

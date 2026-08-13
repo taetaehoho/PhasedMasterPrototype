@@ -335,7 +335,8 @@ test("closed Mention portfolio cards do not repeat pending settlement as a metri
   const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', 'data-panel="ulta-won"');
   const parameterizedClosed = sliceBetween(portfolio, "}else if(key==='ulta-closed'){", "}else if(key==='ulta-won'){");
 
-  assert.match(closedCard, /Closed • Settlement pending/);
+  assert.match(closedCard, /May 30 • Settlement pending/);
+  assert.doesNotMatch(closedCard, /Closed • Settlement pending/);
   assert.match(closedCard, /<span class="mk">Picks<\/span>/);
   assert.match(closedCard, /<span class="mk">Multiplier<\/span>/);
   assert.match(closedCard, /<span class="mk">Amount<\/span>/);
@@ -3520,7 +3521,8 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   assert.match(portfolio, /data-panel="ulta-closed"[^>]*data-doc-only/);
   assert.match(portfolio, /'ulta-live':\{ kind:'active'/);
   assert.match(portfolio, /'ulta-closed':\{ kind:'active'/);
-  assert.match(portfolio, /Closed • settlement pending/);
+  assert.match(portfolio, /'Ulta earnings call','Settlement pending'/);
+  assert.doesNotMatch(portfolio, /Closed • settlement pending/);
   assert.match(portfolio, /official call record is certified/);
   assert.match(liveCard, /<span class="mk">Multiplier<\/span><span class="mv">1\.57x<\/span>/);
   assert.match(liveCard, /<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
