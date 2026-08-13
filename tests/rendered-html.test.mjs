@@ -1535,6 +1535,12 @@ test("winner modal summary sits flush without a filled inset container", async (
   assert.doesNotMatch(summaryStyles, /border-radius:/);
 });
 
+test("winner modal game marks match the team bubble footprint", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.slipGameMark \{ width: 28px; height: 28px; \}/);
+  assert.match(css, /\.winnerEntryModal__settledPicks \.slipGameMark \.libraryIcon \{ width: 16px; height: 16px; \}/);
+});
+
 test("styles every phase-specific specimen class", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),

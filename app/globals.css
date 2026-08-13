@@ -11416,6 +11416,8 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__context { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
 .winnerEntryModal__listHead { margin-top: 16px; }
+.winnerEntryModal__settledPicks .slipGameMark { width: 28px; height: 28px; }
+.winnerEntryModal__settledPicks .slipGameMark .libraryIcon { width: 16px; height: 16px; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 .winnerEntryModal__picks { margin: 12px 0 0; padding: 0; display: grid; gap: 8px; list-style: none; counter-reset: winner-pick; }
 .winnerEntryModal__picks li { min-height: 40px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
