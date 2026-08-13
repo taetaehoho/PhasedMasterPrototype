@@ -3559,6 +3559,7 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   }
   assert.match(activeBinaryPanel, /Awaiting official confirmation/);
   assert.doesNotMatch(activeBinaryCard + activeBinaryPanel, /Dec 31|11:59|Scheduled|Resolves/);
+  assert.doesNotMatch(sliceBetween(portfolio, "'ai-launch-no-single':", "'culture-bieber-active':"), /'Resolves'/, "the Culture subtitle already owns the resolution date");
   assert.match(activeAwardsPanel, /North Star • Yes[\s\S]*Afterlight • No[\s\S]*Second City • Yes/);
   assert.doesNotMatch(activeAwardsPanel, /Awaiting ceremony/, "unresolved Culture selections do not need a repeated status label");
   assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
