@@ -37,7 +37,6 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
-| Stat correction | Corrected final anatomy | Explanation in entry detail | No new action | Recalculate affected entries with explanation |
 
 NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data. The season-type control changes overtime and shootout behavior: regular season permits 3-on-3 and shootout; playoffs permit full-strength continuous overtime and 2OT+.
 
@@ -60,7 +59,6 @@ Required NHL controls: lifecycle/period, manpower, power-play team, penalty cloc
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, quarter, clock, and possession | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
-| Stat correction | Corrected final anatomy | Explanation in entry detail | No new action | Recalculate affected entries with explanation |
 
 NBA uses the basketball possession mark, never football possession artwork. Timeouts are numeric and live under each team identity; they are never rendered as NFL bars. Team fouls are expanded-only supporting data. Shot-clock urgency belongs beside the clock/context, not inside either team score lane.
 
@@ -83,7 +81,7 @@ The event lifecycle is not decorative. The same state drives all dependent surfa
 - **Portfolio:** scheduled, Active, settlement-pending, settled, recalculated, void, and refunded outcomes with explanations.
 - **Mobile:** a slip or Portfolio detail opens as a bottom sheet; the collapsed scoreboard remains visible above the section tabs when appropriate.
 
-Settlement pending is intentionally absent from event-page lifecycle controls. The event remains `Final`; only affected entries carry the pending-settlement status in My entries and Portfolio.
+Settlement pending and stat correction are intentionally absent from event-page lifecycle controls. The event remains `Final`; only affected entries carry pending-settlement or recalculation status in My entries and Portfolio.
 
 Components and In context must use the same fixtures and helpers for scores, clock, league context, probability history, market availability, and entry outcomes. A state is not accepted when it appears only as a Components control without producing the corresponding event, slip, and Portfolio behavior.
 

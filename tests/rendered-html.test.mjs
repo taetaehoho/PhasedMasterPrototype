@@ -2226,12 +2226,12 @@ test("suspended scoreboards show period and clock once with a clear score lane",
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
 
   assert.match(scenario, /gameState === "suspended"[\s\S]{0,180}status: "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
-  assert.match(scoreboard, /\{\(isStatCorrection \|\| isForfeit\) && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
-  assert.doesNotMatch(scoreboard, /\{\(isSuspended \|\| isStatCorrection\) && <small/);
+  assert.match(scoreboard, /\{isForfeit && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
+  assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
 });
 
-test("sports event controls exclude entry-only settlement pending while Portfolio retains it", async () => {
+test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
@@ -2242,17 +2242,16 @@ test("sports event controls exclude entry-only settlement pending while Portfoli
   const nhlEventStates = sliceBetween(page, "const NHL_DEMO_GAME_STATES", "const NBA_DEMO_GAME_STATES");
   const nbaEventStates = sliceBetween(page, "const NBA_DEMO_GAME_STATES", "const sportsDemoStatesForLeague");
 
-  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["stat-correction", "Stat correction"], ["no-contest", "No contest"], ["forfeit", "Forfeit"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
+  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["no-contest", "No contest"], ["forfeit", "Forfeit"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
     assert.match(page, new RegExp(`\\{ id: "${id}", label: "${label}" \\}`));
   }
   for (const catalog of [nflEventStates, nhlEventStates, nbaEventStates]) {
-    assert.doesNotMatch(catalog, /settlement-pending|Settlement pending/);
+    assert.doesNotMatch(catalog, /settlement-pending|Settlement pending|stat-correction|Stat correction/);
   }
   assert.match(page, /New date to be announced/);
   assert.doesNotMatch(page, /New start time pending/);
   assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">\{eventMessage\}<\/small>/);
   assert.match(scenario, /Game suspended/);
-  assert.match(scenario, /Official stats corrected/);
   assert.match(page, /No contest/);
   assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: "Forfeit"/);
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);

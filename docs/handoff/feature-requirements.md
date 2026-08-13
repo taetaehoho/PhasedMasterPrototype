@@ -138,7 +138,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
 - Live headers show inline score and hide the Matchup stats trigger.
-- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; stat correction identifies official review; no contest closes the game and refunds; forfeit shows `Final` as the primary state with `Forfeit` underneath; postponed and canceled retain their existing neutral status treatment. Settlement pending is entry-owned and does not replace `Final` on an event page.
+- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; no contest closes the game and refunds; forfeit shows `Final` as the primary state with `Forfeit` underneath; postponed and canceled retain their existing neutral status treatment. Settlement pending and stat correction are entry-owned and do not replace `Final` on an event page.
 - Portfolio explains the consequence for each entry. Delayed, suspended, rescheduled, and settlement-pending entries remain Active. The rescheduled demo explicitly carries picks to the new start. Stat corrections show the official value and whether an entry was recalculated. Canceled/no-contest picks are voided and the full stake is `Returned`. Forfeit settlement is market-specific: the demo winner market settles on the official forfeit result while spreads, totals, and player-stat markets void unless explicit rules say otherwise.
 - Use weather only for outdoor sports; remove the bullet between temperature and weather icon.
 - Use team colors for event market selections.
@@ -163,7 +163,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Event pages do not render the footer hat or site footer on mobile.
 - Player props expose a **Milestones / O-U** surface toggle that sets the treatment for every row in the list at once, rather than a control on each row. Milestones is the default.
 - Launch each league as a complete vertical slice: Markets filter and league discovery, event routes, and compatible slip support arrive together.
-- A scoreboard lifecycle control is accepted only when the same state produces the documented availability, blocking, carry-over, void/refund, and recalculation behavior in Markets, the slip, and Portfolio. Settlement pending remains an entry/Portfolio status rather than a scoreboard lifecycle control. See [scoreboard-scenarios.md](./scoreboard-scenarios.md).
+- A scoreboard lifecycle control is accepted only when the same state produces the documented availability, blocking, carry-over, and void/refund behavior in Markets, the slip, and Portfolio. Settlement pending and stat correction remain entry/Portfolio statuses rather than scoreboard lifecycle controls. See [scoreboard-scenarios.md](./scoreboard-scenarios.md).
 
 ## Markets lobby
 
