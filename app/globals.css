@@ -4810,7 +4810,7 @@ h1, h2, h3, p { margin: 0; }
 .scoreboardShootout { display: inline-flex; align-items: center; gap: 6px; }
 .scoreboardShootout__attempt { width: 10px; height: 10px; display: grid; place-items: center; position: relative; }
 .scoreboardShootout__attempt--made { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--color-text-primary); }
-.scoreboardShootout__attempt--missed::before { content: "×"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
+.scoreboardShootout__attempt--missed::before { content: "×"; position: absolute; top: calc(50% - 1px); left: 50%; transform: translate(-50%, -50%); color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 700; line-height: 1; }
 .scoreboardTimeouts { display: inline-flex; align-items: center; gap: 4px; }
 .scoreboardTimeouts__bar { width: 12px; height: 3px; display: block; border-radius: var(--radius-pill); background: var(--color-surface-subtle); }
 .scoreboardTimeouts__bar--remaining { background: var(--color-text-secondary); }
