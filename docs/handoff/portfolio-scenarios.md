@@ -110,6 +110,7 @@ Result coverage is explicit and category-appropriate:
 
 ### Earnings-call Mentions entries
 
+- Scheduled date and time form one compact phrase with no separator between them: **Aug 6 4:30pm**. A bullet may separate that phrase from preceding event context, but never split the date from its time.
 - Selection-summary chips belong only to multi-selection entries and remain visible through Scheduled, Live, Closed/pending, Won, Lost, recalculated, and refunded states. A single-selection card keeps the submitted phrase in its title and does not repeat it as a chip below the header. Resolved chips reuse the detail-row outcome symbols: hit for correct, canonical `miss.svg` for incorrect, and the warning-colored minus-in-circle for voided. A resolved losing chip is never left visually unclassified.
 - A recalculated multi-selection card states **Won after 1 selection was voided** once in its subtitle, retains the winning and voided selection chips as the explanation, marks the voided chip with the same warning-colored minus-in-circle used by entry details, and labels the final money **Returned** because the figure includes the submitted stake. It never presents this as a voided entry, repeats the void in a separate badge, or labels the stake-inclusive return merely **Won**.
 - A fully voided Mentions entry labels the restored stake **Refunded** on both the summary card and detail surface. **Returned** remains reserved here for a positive stake-inclusive result after a partial-void recalculation; do not use it for the full-refund state.
