@@ -2294,8 +2294,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="fmeta">
           <div class="fmoney">
             <div class="metric"><span class="mk">Picks</span><span class="mv">8 / 8</span></div>
+            <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.57x</span></div>
             <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-            <div class="metric"><span class="mk">Settlement</span><span class="mv">Pending</span></div>
           </div>
           <button class="btn btn-tertiary" onclick="openPanel('ulta-closed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
@@ -5914,7 +5914,7 @@ function applyMentionLegCount(key,count){
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Live','live',1);
   }else if(key==='ulta-closed'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['Pending','Settlement']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='Closed • Settlement pending';
+    cardMetrics=[metrics[0],metrics[1],metrics[2]]; subtitle='Closed • Settlement pending';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Closed • ${portfolioPickLabel(count)} • settlement pending`,null,1);
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-won'){

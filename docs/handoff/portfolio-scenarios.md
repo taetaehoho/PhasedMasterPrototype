@@ -41,6 +41,8 @@ The six shipping category views collectively prove the shared Portfolio anatomy.
 
 One financial-visibility rule is universal across all six categories and both Portfolio surfaces: omit the **Returned** metric entirely when its value is exactly `$0`, in the summary card and in the matching detail panel. Do not reserve an empty metric slot or substitute a zero-value **Returned** row. A positive return or refund remains visible under the category's existing approved label. This is a presentation rule for values that already exist; it does not add a Culture/general or Contest Void/refund state while PORT-D003 and PORT-D004 remain unresolved.
 
+Portfolio summary cards do not repeat lifecycle or settlement text as a metric when the same fact is already explicit in the identity subtitle or status treatment. For example, a closed Mention entry may say **Closed · Settlement pending** beneath its title, but it must not also reserve a **Pending / Settlement** value column. That space remains available for meaningful entry data such as picks, multiplier, and amount. The matching detail may retain settlement context where it supports the full evidence view.
+
 The closed detail-block set is `pick-list`, `scoreboard`, `numeric-progress`, `price-chart`, `window-groups`, `phrase-evidence`, `outcome-evidence`, `contest-roster`, `contest-entry-switcher`, `adjustment-notice`, `streak-progress`, and `streak-history`. Adding a new block changes the shared Portfolio contract and requires documentation, registry expectations, an in-context renderer, and parity evidence in the same change.
 
 | Archetype | Domains | Required category blocks | Blocks it must not inherit |
@@ -197,6 +199,7 @@ Result coverage is explicit and category-appropriate:
 - Sports core-market box scores appear before pick details when useful. Spread picks never receive a provisional win rail; totals and player stats may show numeric progress.
 - Resolved values ending in `.00` are displayed without cents.
 - `Lost` is entry state, not a metric. Resolved-loss cards place it in the subtitle or status treatment and never reserve a `Result / Lost` column; value columns remain for meaningful pick, money, score, or progress data.
+- Pending settlement is lifecycle context, not a summary-card metric. When it is already named in the subtitle or status treatment, the card omits a redundant `Pending / Settlement` column and retains meaningful entry values instead.
 - Mention lifecycles use Scheduled → Live → Closed before an entry settles Won/Lost/Void. Contest entry controls use Scheduled → Live → Won/Lost; source-contest settlement may still be described as resolved in factual context.
 - Crypto lifecycles use Active → Settling → Won/Lost/Voided. Culture entry controls use Active → Won/Lost while their underlying market evidence remains Open/Resolved; Culture reuses the Portfolio shell without reusing Mention-specific factual language.
 - Streaks uses Active → Won/Lost/Expired, with Voided and Pending pick facts inside the active lifecycle.

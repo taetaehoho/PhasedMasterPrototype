@@ -330,6 +330,20 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
 });
 
+test("closed Mention portfolio cards do not repeat pending settlement as a metric", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const closedCard = sliceBetween(portfolio, 'data-panel="ulta-closed"', 'data-panel="ulta-won"');
+  const parameterizedClosed = sliceBetween(portfolio, "}else if(key==='ulta-closed'){", "}else if(key==='ulta-won'){");
+
+  assert.match(closedCard, /Closed • Settlement pending/);
+  assert.match(closedCard, /<span class="mk">Picks<\/span>/);
+  assert.match(closedCard, /<span class="mk">Multiplier<\/span>/);
+  assert.match(closedCard, /<span class="mk">Amount<\/span>/);
+  assert.doesNotMatch(closedCard, /<span class="mk">Settlement<\/span>/);
+  assert.match(parameterizedClosed, /cardMetrics=\[metrics\[0\],metrics\[1\],metrics\[2\]\]/);
+  assert.doesNotMatch(parameterizedClosed, /cardMetrics=\[[^\]]*metrics\[3\]/);
+});
+
 test("Search indexes binary and multi-outcome Culture markets and routes them through the detail registry", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const detailMarkets = sliceBetween(page, "const DETAIL_MARKETS", "const FEATURED_TECH_MARKET_IDS");
