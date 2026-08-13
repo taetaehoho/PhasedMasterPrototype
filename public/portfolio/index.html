@@ -2545,7 +2545,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="ulta-won" data-min-phase="3">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
-        <div><div class="ft">Ulta earnings call</div><div class="fs">May 30 • Settled</div></div>
+        <div><div class="ft">Ulta earnings call</div><div class="fs">May 30</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -6037,12 +6037,12 @@ function applyMentionLegCount(key,count){
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-won'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Settled';
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won','won',1);
   }else if(key==='ulta-lost'){
     const correct=rows.filter(row=>row.state==='done').length;
     metrics=[[`${correct} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['$0','Payout']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Settled';
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Lost',null,1);
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-partial-void'){
@@ -6085,10 +6085,10 @@ function applyMentionLegCount(key,count){
       subtitle=`${selection} • Settlement pending`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',subtitle,null,1);
     }else if(key==='ulta-won'){
-      subtitle=`${selection} • May 30 • Settled`;
+      subtitle=`${selection} • May 30`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',`Won • ${selection}`,'won',1);
     }else if(key==='ulta-lost'){
-      subtitle=`${selection} • May 30 • Settled`;
+      subtitle=`${selection} • May 30`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',`Lost • ${selection}`,null,1);
     }else{
       subtitle=`${selection} • May 30`;
