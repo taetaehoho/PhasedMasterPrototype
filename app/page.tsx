@@ -16304,7 +16304,6 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   const cryptoPicks = (winner.cryptoWindows ?? []).flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
   const picks = cryptoPicks.length ? cryptoPicks : winner.picks?.length ? winner.picks : [winner.result];
   const sportsSelections = game ? (winner.selectionIds ?? []).map((id) => BY_ID.get(id)).filter((selection): selection is Selection => Boolean(selection)) : [];
-  const pickCount = sportsSelections.length || picks.length;
   const multiplier = winner.stake > 0 ? winner.payout / winner.stake : 0;
 
   useEffect(() => {
@@ -16326,7 +16325,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
         <span><small>Payout</small><strong>{formatGroupedEntryAmount(winner.payout)}</strong></span>
       </div>
-      <div className="winnerEntryModal__context"><strong>{context}</strong><span>{pickCount} {pickCount === 1 ? "pick" : "picks"}</span></div>
+      <div className="winnerEntryModal__context"><strong>{context}</strong></div>
       {game && sportsSelections.length > 0 ? <>
         <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Picks</span><span>Result</span></div>
         <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">

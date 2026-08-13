@@ -1506,7 +1506,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
-  assert.match(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must use a singular pick count when appropriate");
+  assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
+  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><\/div>/, "Winner modals must keep only the event context above the list");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
