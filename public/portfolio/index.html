@@ -6031,6 +6031,11 @@ function applyMentionLegCount(key,count){
       subtitle=`${selection} • May 30`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call',`Void • ${selection}`,null,1);
     }
+    /* Single-selection identity already lives in the title/subtitle. Repeating
+       "1 Picks" as a metric adds no information on either card or detail. */
+    metrics=metrics.filter(metric=>metric[1]!=='Picks');
+    cardMetrics=cardMetrics.filter(metric=>metric[1]!=='Picks');
+    target.metrics=metrics;
   }
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);

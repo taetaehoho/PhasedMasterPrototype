@@ -3662,6 +3662,15 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.match(voided, /no phrase result was declared/);
 });
 
+test("single-selection Mentions portfolio omits the redundant pick-count metric", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const mentionCount = sliceBetween(portfolio, "function applyMentionLegCount", "const _portfolioCountParams");
+
+  assert.match(mentionCount, /count===1&&rows\[0\]/);
+  assert.match(mentionCount, /metrics=metrics\.filter\(metric=>metric\[1\]!==\'Picks\'\)/);
+  assert.match(mentionCount, /cardMetrics=cardMetrics\.filter\(metric=>metric\[1\]!==\'Picks\'\)/);
+});
+
 test("resolved loss cards keep Lost out of a dedicated metric column", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const statCorrectionCard = sliceBetween(portfolio, 'data-panel="phi-stat-correction"', 'data-panel="phi-ml-no-contest"');
