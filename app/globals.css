@@ -5067,9 +5067,10 @@ h1, h2, h3, p { margin: 0; }
    ring is inset inside the same 16px box. Preserve equal layout boxes and inset
    the miss artwork so hit and miss have the same visible diameter. */
 .entryCard__resultIcon { width: 16px; height: 16px; padding: 1.5px; display: block; align-self: center; flex: none; }
-/* Sports result icons belong to the pick label, not the combined label + stat
-   description block. A 2px inset centers the 16px icon on the 20px first line. */
-.entriesPanel[data-entry-domain="sports"] :is(.entryCard__mark, .entryCard__resultIcon, .entryCard__voidIcon) { align-self: start; margin-top: 2px; }
+/* A one-line pick centers its result icon in the row. When supporting detail
+   creates a second line, the icon instead belongs to the 20px label line; a
+   2px inset centers the 16px glyph against that first line. */
+.entriesPanel[data-entry-domain="sports"] .entryCard__leg:has(.entryCard__legCopy small) :is(.entryCard__mark, .entryCard__resultIcon, .entryCard__voidIcon) { align-self: start; margin-top: 2px; }
 .entryCard__legCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .entryCard__legCopy strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .entryCard__legChoice { color: var(--color-text-secondary); font-weight: 400; }

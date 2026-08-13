@@ -2886,10 +2886,11 @@ test("sports entry rails stay full width while end-position updates avoid clippi
   assert.match(css, /@keyframes legProgressGainAtEnd/);
 });
 
-test("sports entry result icons align with the pick label line", async () => {
+test("sports entry result icons center in single-line rows and align with the label in two-line rows", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
-  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\) \{ align-self: start; margin-top: 2px; \}/);
+  assert.doesNotMatch(css, /\.entriesPanel\[data-entry-domain="sports"\] :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\)/, "single-line rows must retain the grid's vertical centering");
+  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) :is\(\.entryCard__mark, \.entryCard__resultIcon, \.entryCard__voidIcon\) \{ align-self: start; margin-top: 2px; \}/);
 });
 
 test("sports player entry headers use first initial and last name without changing subheaders", async () => {
