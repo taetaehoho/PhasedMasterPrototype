@@ -11426,13 +11426,13 @@ function settledPickValue(selection: Selection, game: Game) {
 
 type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 
-function SportsSettledPickRow({ selection, game, result = "won" }: { selection: Selection; game: Game; result?: "won" | "lost" | "void" }) {
+function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean }) {
   const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
       <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-      <span className="sportsLivePick__progress sportsSettledPick__result"><i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i>{resultCopy}</span>
+      <span className="sportsLivePick__progress sportsSettledPick__result">{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{resultCopy}</span>
     </div>
   );
 }
@@ -16330,7 +16330,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
       {game && sportsSelections.length > 0 ? <>
         <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Your picks</span><span>Result</span></div>
         <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
-          {sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} />)}
+          {sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)}
         </div>
       </> : <ol className="winnerEntryModal__picks">{picks.map((pick) => <li key={pick}>{pick}</li>)}</ol>}
     </section>
