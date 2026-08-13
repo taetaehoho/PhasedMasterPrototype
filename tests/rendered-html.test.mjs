@@ -2921,6 +2921,7 @@ test("portfolio box scores sit close to their preceding metric divider", async (
 test("voided portfolio legs wrap their full pick label instead of truncating it", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   assert.match(portfolio, /\.pm-row\.is-void \.pm-label\{white-space:normal;overflow:visible;text-overflow:clip\}/);
+  assert.match(portfolio, /\.pm-row\.is-void \.pm-l\{align-items:center;flex:1\}/);
   assert.match(portfolio, /\$\{r\.state==='void'\?' is-void':''\}/);
   assert.match(portfolio, /label:'De\\u2019Von Achane rushing yds', result:'Inactive \\u2022 pick voided'/);
 });
