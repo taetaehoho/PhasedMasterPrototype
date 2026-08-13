@@ -2347,7 +2347,7 @@ test("NHL final shootout scoreboards state the shootout result", async () => {
   const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
   const finalShootout = scenario.match(/"nhl-final-so": \{[^\n]+/)?.[0] ?? "";
 
-  assert.match(finalShootout, /status: "Final • SO", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
+  assert.match(finalShootout, /status: "Final", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
   assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
   assert.match(scoreboard, /showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>/);
   assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/, "mobile scoreline should retain the result context");

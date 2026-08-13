@@ -9829,7 +9829,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
       "nhl-playoff-overtime": { score: { ...base, awayScore: 2, homeScore: 2, period: "2OT", clock: "12:41", awayShots: 47, homeShots: 51 }, targetScore: { awayScore: 2, homeScore: 3 }, presentation: { running: true, status: "12:41", period: "2OT" } },
       "nhl-shootout": { score: { ...base, awayScore: 3, homeScore: 3, period: "Shootout · Round 3", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Shootout", period: "Round 3" } },
       "nhl-final-ot": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · OT", clock: "0:00", awayShots: 34, homeShots: 38 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • OT" } },
-      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final • SO", context: `${game.home.abbr} won shootout 2–1` } },
+      "nhl-final-so": { score: { ...base, awayScore: 3, homeScore: 4, period: "Final · SO", clock: "0:00", awayShots: 35, homeShots: 37 }, targetScore: { awayScore: 3, homeScore: 4 }, presentation: { running: false, status: "Final", context: `${game.home.abbr} won shootout 2–1` } },
     };
     const state = stateMap[gameState];
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
