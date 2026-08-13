@@ -536,7 +536,7 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
   assert.match(docs.routes, /`portfolioSportsPicks=2\.\.9` controls Sports Combo and operational Combo composition/i);
   assert.match(docs.routes, /portfolioMentionsPicks[\s\S]{0,160}`1` is Single and `2\.\.9` are Multiple/i);
-  assert.match(docs.portfolio, /coverage matrix remains the final reference section/i);
+  assert.match(docs.portfolio, /coverage remains enforced by the registry and automated safeguards without rendering a second matrix/i);
   assert.match(docs.portfolio, /portfolioViewport=both\|desktop\|responsive\|mobile/);
   assert.match(docs.portfolio, /Desktop \+ mobile[^\n]{0,120}(?:first|default)|(?:first|default)[^\n]{0,120}Desktop \+ mobile/i);
   assert.match(docs.portfolio, /Desktop \+ mobile[\s\S]{0,80}default review mode for every category tab[\s\S]{0,180}full-width desktop card\/sidepanel renders first[\s\S]{0,120}mobile card\/bottom-sheet follows below/i);

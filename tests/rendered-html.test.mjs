@@ -3001,8 +3001,9 @@ test("universal scenario documentation leads with demos and keeps each coverage 
       functionName: "SharedPortfolioScenarioDocumentation",
       sections: [
         ["portfolio-scenarios", null],
-        ["portfolio-coverage", "01"],
       ],
+      navigation: false,
+      coverage: false,
     },
   ];
 
@@ -3020,8 +3021,12 @@ test("universal scenario documentation leads with demos and keeps each coverage 
 
     assert.deepEqual(navTargets, contract.navigation === false ? [] : expectedSections.map(([id]) => id), `${contract.name} navigation must follow the visible section order`);
     assert.deepEqual(numberedSections, expectedSections.filter(([, number]) => number), `${contract.name} numbered sections must keep their visible order in the DOM`);
-    assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
     assert.equal(footerStart >= 0, contract.footer !== false, `${contract.name} footer presence must match its page contract`);
+    if (contract.coverage === false) {
+      assert.doesNotMatch(documentation, /Coverage matrix|portfolio-coverage/, `${contract.name} must omit the retired visible coverage matrix`);
+      continue;
+    }
+    assert.ok(coverageStart >= 0, `${contract.name} must render its coverage matrix`);
     assert.ok(endBoundary > coverageStart, `${contract.name} coverage matrix must precede the end of the page`);
     assert.match(documentation.slice(coverageStart, endBoundary), /<\/section>\s*$/, `${contract.name} coverage matrix must remain the final section`);
   }
@@ -3192,7 +3197,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /PORTFOLIO_HANDOFF_READY_DOMAINS\.has\(domain\.key\)/);
   assert.match(documentation, /activeDomainReady \? "Ready for handoff" : "Work in progress"/);
   assert.match(documentation, /revealScenarioDomainTab\(`portfolio-domain-tab-\$\{scenario\.domain\}`\)/);
-  assert.match(documentation, /REGISTERED_PORTFOLIO_COVERAGE\.map/);
+  assert.doesNotMatch(documentation, /Coverage matrix|portfolio-coverage|REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
   for (const fixture of ["streak", "streak-voided", "streak-pending", "streak-done", "streak-expired", "streak-ended"]) {
     assert.match(shippingPortfolio, new RegExp(`data-panel="${fixture}"`), `${fixture} must deep-link the shipping in-context Streaks component`);
@@ -3370,11 +3375,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   assert.match(viewportPair, /Desktop sidepanel/);
   assert.match(viewportPair, /Mobile bottom sheet/);
   assert.match(viewportPair, /Local lifecycle audit · non-shipping/g);
-  assert.match(page, /PORTFOLIO_RESULT_COMPLETENESS_MATRIX as REGISTERED_PORTFOLIO_RESULT_COMPLETENESS/);
-  assert.match(page, /<h3>Result completeness<\/h3>/);
-  assert.match(page, /Contest-mechanic coverage · Decision required/);
-  assert.match(page, /PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS\.length/);
-  assert.match(page, /Survivor and Lineups currently have no Portfolio fixture/);
+  assert.doesNotMatch(page, /PORTFOLIO_RESULT_COMPLETENESS_MATRIX as REGISTERED_PORTFOLIO_RESULT_COMPLETENESS|<h3>Result completeness<\/h3>|portfolio-coverage/);
   assert.match(page, /Product decision required before this result becomes part of the Culture contract/);
   assert.match(page, /Product decision required for contest cancellation and returned-entry treatment/);
 });

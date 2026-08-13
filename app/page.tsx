@@ -14,20 +14,15 @@ import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
 import {
   PORTFOLIO_CONTEST_SCENARIOS as REGISTERED_PORTFOLIO_CONTESTS,
-  PORTFOLIO_COVERAGE_FAMILIES as REGISTERED_PORTFOLIO_COVERAGE,
   PORTFOLIO_CRYPTO_SCENARIOS as REGISTERED_PORTFOLIO_CRYPTO,
   PORTFOLIO_CULTURE_SCENARIOS as REGISTERED_PORTFOLIO_CULTURE,
   PORTFOLIO_MENTION_SCENARIOS as REGISTERED_PORTFOLIO_MENTIONS,
-  PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS as REGISTERED_PORTFOLIO_LIFECYCLE_SHAPES,
-  PORTFOLIO_RESULT_COMPLETENESS_MATRIX as REGISTERED_PORTFOLIO_RESULT_COMPLETENESS,
-  PORTFOLIO_RESULT_SHAPE_REQUIREMENTS as REGISTERED_PORTFOLIO_RESULT_SHAPES,
   PORTFOLIO_SCENARIOS as REGISTERED_PORTFOLIO_SCENARIOS,
   PORTFOLIO_SPORTS_SCENARIOS as REGISTERED_PORTFOLIO_SPORTS,
   PORTFOLIO_STREAK_SCENARIOS as REGISTERED_PORTFOLIO_STREAKS,
 } from "./portfolio/registry";
 import type { PortfolioDomain, PortfolioReviewScenario } from "./portfolio/model";
 import { buildLocalCryptoAuditPresentation } from "./portfolio/local-audit";
-import { PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS } from "./portfolio/shipping-template-classification";
 import {
   PORTFOLIO_MENTION_PARTIAL_VOID_ID,
   PORTFOLIO_MENTION_SINGLE_ACTIVE_ID,
@@ -14161,10 +14156,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     : domain.key === "sports" && (sports.groupKey === "combo" || sports.groupKey === "operations" && sportsOperationEntry.key === "combo")
       ? Number(sportsPickCount.key)
       : undefined;
-  const shippingTemplateClosure = PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.reduce<Record<string, number>>((counts, item) => {
-    counts[item.classification] = (counts[item.classification] ?? 0) + 1;
-    return counts;
-  }, {});
   const openRegisteredPortfolioScenario = (scenario: PortfolioReviewScenario) => {
     const nextDomain = PORTFOLIO_DOMAIN_OPTIONS.find((option) => option.key === scenario.domain);
     const nextOption = registeredPortfolioAuditOptions([scenario])[0];
@@ -14191,7 +14182,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
     <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Culture + Mentions · Ready for handoff</span><h1>Portfolio components</h1><p>Culture/general and Mentions are handoff-ready. Sports, Crypto, Contests, and Streaks remain clearly marked work in progress without removing their existing scenarios.</p></header>
     <div className="portfolioScenarioToolbar">
-      <nav className="slipScenarioNav" aria-label="Portfolio scenario sections"><a href="#portfolio-scenarios">Components</a><a href="#portfolio-coverage">Coverage</a></nav>
       <div className="portfolioAuditViewport"><span>Review layout</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     </div>
     <section className="slipScenarioSection" id="portfolio-scenarios">
@@ -14217,18 +14207,6 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
         </div>
       </div>
       <details className="portfolioScenarioBrowser"><summary>Browse all {REGISTERED_PORTFOLIO_SCENARIOS.length} category scenarios</summary><div className="portfolioScenarioBrowser__list">{REGISTERED_PORTFOLIO_SCENARIOS.map((scenario) => <button type="button" key={scenario.id} onClick={() => openRegisteredPortfolioScenario(scenario)}><span>{scenario.label}</span><small>{scenario.provenance === "shipping" ? "Shipping component" : "Local lifecycle audit"}</small></button>)}</div></details>
-    </section>
-    <section className="slipScenarioSection" id="portfolio-coverage">
-      <div className="slipScenarioSection__head"><span>01</span><div><h2>Coverage matrix</h2><p>Every registered category shape, lifecycle, operational exception, and responsive destination remains represented below.</p></div></div>
-      <h3>Result completeness</h3>
-      <p>Lifecycle and customer result are reviewed separately. Required cells are enforced for every applicable component shape, not only once per category.</p>
-      <div className="slipScenarioTableWrap"><table className="slipScenarioTable" style={{ minWidth: 0 }}><thead><tr><th>Category</th><th>Won</th><th>Lost</th><th>Voided / refunded</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_RESULT_COMPLETENESS.map((row) => <tr key={row.domain}><th scope="row">{row.label}</th>{(["won", "lost", "voided"] as const).map((result) => { const cell = row.results[result]; const label = cell.status === "covered" ? `Covered (${cell.scenarioIds.length})` : cell.status === "decision-required" ? "Decision required" : cell.status === "not-applicable" ? "N/A · pick stays active" : "Missing"; return <td key={result} title={cell.note ?? cell.scenarioIds.join(", ")}>{label}</td>; })}</tr>)}</tbody></table></div>
-      <h3>Shape-by-shape safeguards</h3>
-      <p>These rows are executable requirements. Removing a required lifecycle or result from any listed shape fails validation, even when another shape in the same category still has that state.</p>
-      <div className="slipScenarioTableWrap"><table className="slipScenarioTable" style={{ minWidth: 0 }}><thead><tr><th>Category</th><th>Component shape</th><th>Required lifecycle</th><th>Required results</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_RESULT_SHAPES.map((requirement) => { const lifecycle = REGISTERED_PORTFOLIO_LIFECYCLE_SHAPES.find((candidate) => candidate.domain === requirement.domain && candidate.label === requirement.label); return <tr key={`${requirement.domain}-${requirement.label}`}><th scope="row">{requirement.domain === "culture" ? "Culture / general" : requirement.domain[0].toUpperCase() + requirement.domain.slice(1)}</th><td>{requirement.label}</td><td>{lifecycle ? lifecycle.requiredLifecycles.map((item) => item === "pregame" ? "Pregame" : "Live").join(" · ") : "Owned by category lifecycle"}</td><td>{requirement.requiredResults.map((item) => item === "voided" ? "Void / refund" : item[0].toUpperCase() + item.slice(1)).join(" · ")}</td></tr>; })}</tbody></table></div>
-      <details className="portfolioCoverageDecision"><summary>Contest-mechanic coverage · Decision required</summary><div><p>The {REGISTERED_PORTFOLIO_SCENARIOS.length}-scenario registry remains intact, but it is not claimed as complete across every contest mechanic. Reverse-closure checks classify all {PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS.length} additional shipping details: {shippingTemplateClosure["count-variant"]} count variants, {shippingTemplateClosure["phase-gated"]} later-phase fixture, {shippingTemplateClosure["shared-partial"]} category-specific roster partials, and {shippingTemplateClosure["decision-required-gap"]} mechanic gaps.</p><p>Daily Mention, closest-price, Tweet-wars, and Outcast need mechanic-specific lifecycle, evidence, entry-count, and financial contracts before registration. Survivor and Lineups currently have no Portfolio fixture. These gaps stay visible and fail closed; they are not silently counted as covered or filled with invented states.</p></div></details>
-      <h3>Category and viewport coverage</h3>
-      <div className="slipScenarioTableWrap"><table className="slipScenarioTable portfolioScenarioTable"><thead><tr><th>Family</th><th>Coverage</th><th>Desktop</th><th>Responsive · 768px</th><th>Mobile</th><th>System rule</th></tr></thead><tbody>{REGISTERED_PORTFOLIO_COVERAGE.map((row) => <tr key={row.family}><th scope="row">{row.family}</th><td>{row.coverage}</td><td>Card → sidepanel</td><td>Reflowed card → sidepanel</td><td>Card → bottom sheet</td><td>{row.rule}</td></tr>)}</tbody></table></div>
     </section>
     <footer className="slipScenarioFooter">Reviewing from phase {phase}. Category composition, evidence, terminology, and settlement rules remain owned by their source phases.</footer>
   </main>;

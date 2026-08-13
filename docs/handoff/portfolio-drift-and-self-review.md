@@ -15,7 +15,7 @@ This is the source-and-evidence status audit for the shared Portfolio contract a
 - Mentions derives **Selection composition** from its canonical count: one pick is Single and 2–9 are Multiple, without changing the protected fixture identities or ranges. Crypto groups by its protected review shape while disclosing the actual shipping asset/window shape, and Contests uses **Entry shape**—**1 entry** or **Multiple entries**—before lifecycle/result. Changing between equivalent groups preserves the selected lifecycle, with the documented Mention canonicalization exceptions preventing impossible combinations.
 - Shipping and local-audit provenance is visible on the active card/detail pair. The page-level readiness status is explicitly scoped: **Mentions** and **Culture / general** are the only Portfolio domains marked **Ready for handoff**; Sports, Crypto, Contests, and Streaks remain **WIP** while preserving their existing scenarios.
 - Source inspection finds a shared compact-card Details control with Enter/Space handling, shipping-detail modal-dialog semantics and focus-return logic, plus the same in-context mobile component owning the 44 × 44px Close/entry-tab targets and safe-area-aware footer. Named current-tree keyboard and assistive-technology verification remains Pending.
-- Desktop, 768px responsive, and 390px mobile presentations remain required by every registry record and the coverage matrix. The saved Portfolio screenshots predate the current tree and are historical, so fresh visual evidence remains Pending.
+- Desktop, 768px responsive, and 390px mobile presentations remain required by every registry record and automated coverage safeguards. The saved Portfolio screenshots predate the current tree and are historical, so fresh visual evidence remains Pending.
 
 ## Inventory reconciliation
 
@@ -103,4 +103,4 @@ Before merging a future Portfolio change:
 5. Record any behavior normalization or documentation/prototype conflict under **Product decisions still required** before implementation.
 6. Run the production build and complete test suite, recording the exact revision/tree fingerprint with the commands and results.
 7. Execute the complete current visual-regression scope rather than sampling only one active and one terminal scenario; save every required artifact with route, state, viewport, reviewer, and result.
-8. Confirm Browse all scenarios and the coverage matrix still expose the changed state.
+8. Confirm Browse all scenarios still exposes the changed state and the registry safeguards still cover its shape, lifecycle, result, and viewport obligations.

@@ -6,7 +6,7 @@ The audit identifies renderer provenance per family. Sports, Mentions, Culture, 
 
 The rendered page leads with one compact review toolbar and one URL-backed **Portfolio scenarios** workspace at `#portfolio-scenarios`. It does not render six long Sports, Mentions, Crypto, Culture, Contest, and Streaks specimen sections. Instead, one review tablist swaps one category's selector, summary card, and matching detail inside a single mounted panel while every family's previous selection remains available in the review URL. Sports is the first and default category.
 
-The scenario workspace begins directly with its review tabs and active evidence controls; it does not repeat the page title or add a second explanatory intro. The coverage matrix remains the final reference section, is the sole numbered reference section, and remains last. The completed implementation audit, drift decisions, and repeatable verification gate are recorded in [Portfolio drift and self-review](./portfolio-drift-and-self-review.md).
+The scenario workspace begins directly with its review tabs and active evidence controls; it does not repeat the page title or add a second explanatory intro. It also does not render a separate Coverage matrix. Coverage remains enforced by the registry and automated safeguards without rendering a second matrix beneath the in-context components. The completed implementation audit, drift decisions, and repeatable verification gate are recorded in [Portfolio drift and self-review](./portfolio-drift-and-self-review.md).
 
 ## Tabbed scenario workspace
 
@@ -242,4 +242,4 @@ Result coverage is explicit and category-appropriate:
 - Streaks documentation covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through shipping in-context cards and details; the Voided pick stays Active and is not an entry-level Void result.
 - The live registry and Browse all expose exactly 82 scenarios: every protected original record plus all 14 additions listed in this document. The seven Sports additions close lifecycle/result gaps per selection type without changing any protected scenario.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
-- Coverage matrix is the sole numbered reference section (`01`) and remains last.
+- The visible page ends after the component workspace and compact **Browse all** disclosure; it does not append a numbered Coverage matrix.
