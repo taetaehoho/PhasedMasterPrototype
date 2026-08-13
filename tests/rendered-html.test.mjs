@@ -2281,6 +2281,15 @@ test("NHL empty-net scoreboards lead with the affected team", async () => {
   assert.doesNotMatch(emptyNet, /Empty net ·/);
 });
 
+test("NHL intermission scoreboards use one concise period-end label", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const intermission = scenario.match(/"nhl-intermission": \{[^\n]+/)?.[0] ?? "";
+
+  assert.match(intermission, /presentation: \{ running: false, status: "End 2nd" \}/);
+  assert.doesNotMatch(intermission, /status: "Intermission"|context: "5-on-5"/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
