@@ -6957,6 +6957,14 @@ function WinnerPickChips({ picks, fallback }: { picks?: string[]; fallback: stri
   </span>;
 }
 
+function winnerPickLabels(winner: MarketWinner) {
+  if (winner.picks?.length) return winner.picks;
+  return (winner.selectionIds ?? [])
+    .map((id) => BY_ID.get(id))
+    .filter((selection): selection is Selection => Boolean(selection))
+    .map(parlayLegCopy);
+}
+
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   const picks = windows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) =>
     `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"} • ${window.label}`
@@ -6997,7 +7005,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
                 </button>
                 <FollowButton handle={winner.handle} following={following.includes(winner.handle)} onToggle={onToggleFollow} size="sm" />
               </div>
-              <div className="winnerCard__what"><strong>{context}</strong>{isMarket ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : winner.picks ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : <small>{detail}</small>}</div>
+              <div className="winnerCard__what"><strong>{context}</strong>{isMarket ? <WinnerPickChips picks={winnerPickLabels(winner)} fallback={detail} /> : winner.picks ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : <small>{detail}</small>}</div>
               <div className="winnerCard__foot">
                 <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>
               </div>
@@ -16283,7 +16291,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
         <strong>{context}</strong>
         {cryptoWindows.length > 0
           ? <WinnerCryptoChips windows={cryptoWindows} />
-          : <WinnerPickChips picks={winner.picks} fallback={winner.result} />}
+          : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
       </div>
     </article>
   );

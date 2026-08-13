@@ -408,6 +408,21 @@ test("Recent winners includes a phase-gated Culture result", async () => {
   assert.match(renderer, /\}\)\.slice\(0, 3\)/);
 });
 
+test("Recent sports combo winners expose the picks that produced the win", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
+  const labels = sliceBetween(page, "function winnerPickLabels", "function WinnerCryptoChips");
+  const homeRenderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
+  const sportsRenderer = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
+
+  assert.match(fixtures, /gameId: "den-mil", result: "2 pick combo", selectionIds: \["giannis-30", "jokic-10ast"\]/);
+  assert.match(labels, /winner\.selectionIds \?\? \[\]/);
+  assert.match(labels, /\.map\(\(id\) => BY_ID\.get\(id\)\)/);
+  assert.match(labels, /\.map\(parlayLegCopy\)/);
+  assert.match(homeRenderer, /picks=\{winnerPickLabels\(winner\)\}/);
+  assert.match(sportsRenderer, /picks=\{winnerPickLabels\(winner\)\}/);
+});
+
 test("non-Mention event pages keep market-specific chat beside the slip", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
