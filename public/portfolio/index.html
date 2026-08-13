@@ -2560,7 +2560,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Picks</span><span class="mv">7 / 7</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric"><span class="mk">Returned</span><span class="mv won">$14.20</span></div>
+          <div class="metric"><span class="mk">Won</span><span class="mv won">$14.20</span></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Ulta earnings-call terms • recalculated win')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
@@ -5949,7 +5949,7 @@ function applyMentionLegCount(key,count){
       const recalculatedMultiplier=Number(Math.pow(1.058,priced.length).toFixed(2));
       const recalculatedLabel=`${recalculatedMultiplier.toFixed(2)}x`;
       const recalculatedPayout=stake*recalculatedMultiplier;
-      metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[recalculatedLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(recalculatedPayout),'Returned','won']];
+      metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[recalculatedLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(recalculatedPayout),'Won','won']];
       cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`May 30 • Won after 1 selection was voided`;
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won • recalculated','won',1);
       target.note={after:rows.length-1,cls:'muted',text:`One of the ${count} submitted predictions could not be certified and was voided. The remaining ${priced.length} ${priced.length===1?'prediction was':'predictions were'} repriced to ${recalculatedLabel} and won.`};
