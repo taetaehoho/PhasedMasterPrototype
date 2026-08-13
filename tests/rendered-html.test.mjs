@@ -323,9 +323,9 @@ test("culture markets may omit unknowable event dates without leaving empty timi
   assert.match(header, /metadata && <p className="detailDeadline">\{metadata\}<\/p>/);
   assert.match(related, /market\.closes && <small>\{market\.closes\}<\/small>/);
   assert.match(chat, /market\.closes \? `Still open through \$\{market\.closes\}\.` : "No exact event date is known yet\./);
-  assert.match(activeCard, /<div class="fs">Culture<\/div>/);
+  assert.match(activeCard, /<div class="fs">Culture • No fixed settlement date<\/div>/);
   assert.doesNotMatch(activeCard, /Culture • (?:Open|Active)/);
-  assert.match(activePanel, /'Next child is a boy',\s*'Culture'/);
+  assert.match(activePanel, /'Will Justin Bieber’s next child be a boy\?',\s*'Culture • No fixed settlement date'/);
   assert.doesNotMatch(activeCard, /Dec 31|11:59|Scheduled|Resolves/);
   assert.doesNotMatch(activePanel, /Dec 31|11:59|Scheduled|Resolves/);
 });
@@ -2502,7 +2502,7 @@ test("single Mention and Culture Portfolio cards reuse the NFL single-entry anat
     assert.doesNotMatch(card, /<span class="mk">Pick<\/span>|(?:Yes|No) • [\d.]+x/, "the selected outcome belongs in the single-entry title, not a redundant metric column");
   }
   assert.match(cards[1], /<div class="ft">No new flagship AI model before October<\/div>/);
-  assert.match(cards[2], /<div class="ft">Next child is a boy<\/div>/);
+  assert.match(cards[2], /<div class="ft">Will Justin Bieber’s next child be a boy\?<\/div>/);
 });
 
 test("every phase component specimen stays on the shared production renderers", async () => {
@@ -3169,7 +3169,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(page, /const PORTFOLIO_DOMAIN_ALIASES = \{ master: "sports" \}/, "retired Master URLs must fall back to the first shipping category");
   assert.match(documentation, /canonicalizeOption\("portfolioDomain", domain, PORTFOLIO_DOMAIN_OPTIONS, PORTFOLIO_DOMAIN_ALIASES\)/, "legacy Master URLs must canonicalize through the domain alias without exposing a seventh tab");
   assert.match(documentation, /\["portfolioMasterArchetype", "portfolioMasterLifecycle"\][\s\S]*url\.searchParams\.delete\(parameter\)/, "retired Master-only parameters must be removed");
-  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} \/>[\s\S]*?domain\.key === "mentions"[\s\S]*?<MentionsPortfolioAuditPicker[\s\S]*?: <PortfolioAuditPicker/);
+  assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} operationEntry=\{sportsOperationEntry\} onOperationEntryChange=\{setSportsOperationEntry\} \/>[\s\S]*?domain\.key === "mentions"[\s\S]*?<MentionsPortfolioAuditPicker[\s\S]*?domain\.key === "culture"[\s\S]*?<CulturePortfolioAuditPicker[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
   assert.match(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
   assert.match(documentation, /Culture \+ Mentions · Ready for handoff/);
@@ -3321,7 +3321,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
-  assert.equal(PORTFOLIO_SCENARIOS.length, 75);
+  assert.equal(PORTFOLIO_SCENARIOS.length, 82);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
@@ -3433,6 +3433,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /const PORTFOLIO_MENTION_KEYS=\['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-partial-void','ulta-void'\]/);
   assert.match(portfolio, /const PORTFOLIO_SPORTS_COMBO_KEYS=\['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'\]/);
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
+  assert.match(portfolio, /function applySportsOperationLegCount\(key,count\)/);
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
   assert.match(portfolio, /portfolioRowsWithRequiredState\(TPL\['sgp-kc-buf-9'\]\.rows,count,'live'\)/, "every resized live combo must retain an unresolved pick");
   assert.match(portfolio, /key==='ulta-live'\?'live':key==='ulta-lost'\?'miss':key==='ulta-partial-void'\?'void'/, "small Mention fixtures must preserve lifecycle truth");
@@ -3440,6 +3441,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /Gross margin • Yes/, "the 1–9 Mentions control needs a ninth authored phrase");
   assert.match(portfolio, /_portfolioCountParams\.has\('legCount'\)[\s\S]*?_portfolioCountParams\.get\('comboSize'\)/);
   assert.match(portfolio, /_portfolioLegCount>=2&&_portfolioLegCount<=9[\s\S]*?_portfolioLegCount>=1&&_portfolioLegCount<=9/);
+  assert.match(portfolio, /PORTFOLIO_SPORTS_OPERATION_KEYS\.includes\(_portfolioSpecimenNormalized\)[\s\S]*?applySportsOperationLegCount/);
 });
 
 test("portfolio fixtures include live and settlement-pending mentions details", async () => {
@@ -3490,7 +3492,7 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(activeAwardsPanel, /Awaiting ceremony/);
   assert.match(wonBinaryPanel, /Official result[\s\S]*Resolved Yes[\s\S]*Boy confirmed/);
   assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Resolved No/);
-  assert.match(lostBinaryCard, /Next child is a boy[\s\S]*Lost/);
+  assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
   assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
   assert.match(lostAwardsPanel, /Official result[\s\S]*state:'miss'[\s\S]*combined entry lost/);

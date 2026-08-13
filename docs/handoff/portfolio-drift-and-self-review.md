@@ -4,11 +4,11 @@ This is the source-and-evidence status audit for the shared Portfolio contract a
 
 ## Outcome
 
-- **75 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus seven documented additions. No protected record is retired, renamed, remapped, or repurposed.
+- **82 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus 14 documented additions. No protected record is retired, renamed, remapped, or repurposed.
 - The workspace exposes only the six category evidence tabs, with Sports first/default. It adds no synthetic reference domain, Browse-all record, coverage row, provenance class, or baseline entry, and does not resolve PORT-D002.
 - `portfolioViewport=both` is presentation-only and first/default across category tabs. It stacks the fluid full-width desktop evidence first, with the mobile evidence below; focused desktop, responsive, and mobile routes remain unchanged.
 - Every live state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if an original state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together. Additions remain independently documented and auditable.
-- The seven additive IDs are `nfl-combo-pregame`, `general-binary-no-won`, `general-binary-no-lost`, `culture-binary-lost`, `culture-awards-lost`, `contest-lost-one`, and `contest-won-multi`. Each is traced to its missing matrix cell, registered card/detail hooks, and source-derived semantic observation in the canonical contract. Fresh browser artifacts for all seven additions remain Pending.
+- The 14 additive IDs are `nfl-combo-pregame`, `nfl-spread-won`, `nfl-spread-lost`, `nfl-total-lost`, `nfl-game-prop-live`, `nfl-game-prop-won`, `nfl-game-prop-lost`, `nfl-prop-won`, `general-binary-no-won`, `general-binary-no-lost`, `culture-binary-lost`, `culture-awards-lost`, `contest-lost-one`, and `contest-won-multi`. Each is traced to its missing matrix cell, registered card/detail hooks, and source-derived semantic observation in the canonical contract. Fresh browser artifacts remain Pending until the current tree is published and reviewed.
 - Streaks contributes all six shipping states: Ready, Voided pick, Pending pick, Completed 25/25, Time expired, and Incorrect pick. Completed maps to Won, Incorrect pick maps to Lost, and Time expired maps to the distinct Expired result and may still award its approved bonus.
 - No state, URL parameter, fixture, or documentation source was retired.
 - The Streaks review renders the same shipping cards and detail panels used by `public/portfolio/index.html`; the in-context components received stable `data-panel` hooks rather than documentation-only copies.
@@ -21,13 +21,13 @@ This is the source-and-evidence status audit for the shared Portfolio contract a
 
 | Domain | Protected originals | Additions | Live total | Additive reason |
 | --- | ---: | ---: | ---: | --- |
-| Sports | 33 | 1 | 34 | Add Combo Pregame without changing the existing combo states |
+| Sports | 33 | 8 | 41 | Add Combo Pregame and close selection-type lifecycle/result gaps without changing protected states |
 | Mentions | 8 | 0 | 8 | Already complete for the documented matrix |
 | Crypto | 10 | 0 | 10 | Already complete for the documented matrix |
 | Culture/general | 5 | 4 | 9 | Add standalone No Won/Lost plus binary and multi-outcome Lost while retaining the protected Won fixtures |
 | Contests | 6 | 2 | 8 | Add one-entry Lost and multiple-entry Won while retaining the protected generic terminal fixtures |
 | Streaks | 6 | 0 | 6 | Already complete; Voided pick remains Active and entry-level Void is N/A |
-| **Total** | **68** | **7** | **75** | No original state is removed, renamed, remapped, or semantically rewritten |
+| **Total** | **68** | **14** | **82** | No original state is removed, renamed, remapped, or semantically rewritten |
 
 ## Cross-category drift check
 
@@ -90,7 +90,7 @@ The statuses below distinguish source implementation from execution evidence. Th
 | Mobile interaction review | Pending named keyboard/touch review for Enter/Space, focus entry/containment/return, Escape, Close, entry tabs, and safe-area behavior |
 | Visual evidence matrix | Pending. The 18 saved focused captures and four supplements are historical/superseded; current scope is 18 fresh focused captures plus default-both/addition obligations, with an optimized 28-capture core minimum. |
 | Contest result coverage | Source-defined · the protected and additive fixtures complete the documented result × Entry-shape source matrix; Pending fresh execution and visual proof. Contest Void remains Decision required. |
-| Coverage | Requirement defined for all 75 live scenarios, 68 protected originals, seven additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
+| Coverage | Requirement defined for all 82 live scenarios, 68 protected originals, 14 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
 
 ## Re-run checklist
 

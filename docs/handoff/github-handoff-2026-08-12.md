@@ -43,7 +43,7 @@ The final candidate intentionally keeps product behavior, canonical documentatio
 
 - Removes the temporary synthetic Master view and the redundant Find a scenario block; the six real category tabs remain the source of review context.
 - Defaults every category to **Desktop + mobile**, with the full-width desktop card/sidepanel first and the 390px mobile card/bottom sheet below.
-- Preserves exactly **75 live scenarios**: the immutable original 68 plus seven documented additions. No protected scenario, URL, fixture, or semantic mapping was retired.
+- Preserves exactly **82 live scenarios**: the immutable original 68 plus 14 documented additions. No protected scenario, URL, fixture, or semantic mapping was retired.
 - Marks only **Mentions** and **Culture / general** as **Ready for handoff**. Sports, Crypto, Contests, and Streaks remain visibly **WIP** without losing their scenarios.
 - Prevents contradictory Mentions controls: Single is exactly one pick; Multiple exposes only 2–9 picks; the documented partial-void and one-pick canonicalization rules remain intact.
 - Covers Culture/general standalone, binary, and multi-outcome Active/Won/Lost states with paired shipping cards and details. Culture Void remains **Decision required** rather than being fabricated.

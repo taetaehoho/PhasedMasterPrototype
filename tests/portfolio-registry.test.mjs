@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "7ad237542966b787087ac18a1712f4aa48b140ffd6f3e15210fca0abc15ecad6";
+const PROTECTED_DOCUMENTATION_DIGEST = "618eb787e71307a1264188fbc56d0ff17eae909c7a8f3f575ea086f8ac5ddde4";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -476,7 +476,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 75, "the live registry must retain the protected 68 and all seven documented additions");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 82, "the live registry must retain the protected 68 and all 14 documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -498,7 +498,9 @@ test("Portfolio result completeness is shape-aware and fails closed", async () =
   const {
     PORTFOLIO_RESULT_COMPLETENESS_MATRIX,
     PORTFOLIO_RESULT_SHAPE_REQUIREMENTS,
+    PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS,
     PORTFOLIO_SCENARIOS,
+    validatePortfolioLifecycleCompleteness,
     validatePortfolioResultCompleteness,
   } = await registryModule;
 
@@ -506,7 +508,11 @@ test("Portfolio result completeness is shape-aware and fails closed", async () =
     PORTFOLIO_RESULT_SHAPE_REQUIREMENTS.map(({ domain, axes, requiredResults }) =>
       `${domain}:${Object.entries(axes).map(([axis, value]) => `${axis}=${value}`).join(",")}:${requiredResults.join(",")}`),
     [
-      "sports:family=single:won,lost,voided",
+      "sports:family=single,market=Moneyline:won,lost",
+      "sports:family=single,market=Spread / puck line:won,lost",
+      "sports:family=single,market=Full-game total:won,lost",
+      "sports:family=single,market=Game props:won,lost",
+      "sports:family=single,market=Player props:won,lost",
       "sports:family=combo:won,lost,voided",
       "mentions:family=multiple:won,lost,voided",
       "crypto:composition=single-window:won,lost,voided",
@@ -532,6 +538,11 @@ test("Portfolio result completeness is shape-aware and fails closed", async () =
     ],
   );
   assert.deepEqual(validatePortfolioResultCompleteness(), []);
+  assert.equal(PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS.length, 6, "all five Sports single selection types plus Combo need pregame/live requirements");
+  assert.deepEqual(validatePortfolioLifecycleCompleteness(), []);
+
+  const withoutLiveGameProp = PORTFOLIO_SCENARIOS.filter(({ id }) => id !== "nfl-game-prop-live");
+  assert.match(validatePortfolioLifecycleCompleteness(withoutLiveGameProp).join("\n"), /sports · Game props · live/, "a lifecycle gap for one selection type must not be masked by another Sports market");
 
   for (const [scenarioId, expectedError] of [
     ["general-binary-no-won", /culture · Standalone Yes \/ No · won/],
@@ -540,6 +551,12 @@ test("Portfolio result completeness is shape-aware and fails closed", async () =
     ["culture-awards-lost", /culture · Multi-outcome · lost/],
     ["contest-lost-one", /contests · 1 entry · lost/],
     ["contest-won-multi", /contests · Multiple entries · won/],
+    ["nfl-spread-won", /sports · Spread \/ puck line · won/],
+    ["nfl-spread-lost", /sports · Spread \/ puck line · lost/],
+    ["nfl-total-lost", /sports · Full-game total · lost/],
+    ["nfl-game-prop-won", /sports · Game props · won/],
+    ["nfl-game-prop-lost", /sports · Game props · lost/],
+    ["nfl-prop-won", /sports · Player props · won/],
   ]) {
     const withoutRequiredCell = PORTFOLIO_SCENARIOS.filter(({ id }) => id !== scenarioId);
     assert.match(validatePortfolioResultCompleteness(withoutRequiredCell).join("\n"), expectedError, `${scenarioId} must remain a required result cell`);
@@ -884,7 +901,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /75 live scenarios/);
+  assert.match(review, /82 live scenarios/);
   assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);

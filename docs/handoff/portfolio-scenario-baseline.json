@@ -37,6 +37,41 @@
       "addedOn": "2026-08-12",
       "documentedIn": "docs/handoff/portfolio-scenarios.md",
       "summary": "Completes multiple-entry Contest result coverage with a winning entry and preserved entry switcher."
+    },
+    "nfl-spread-won": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the Sports spread and puck-line result matrix with explicit winning evidence."
+    },
+    "nfl-spread-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the Sports spread and puck-line result matrix with explicit losing evidence."
+    },
+    "nfl-total-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the full-game total result pair with official-score losing evidence."
+    },
+    "nfl-game-prop-live": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds a live game-prop example with first-half score and clock evidence."
+    },
+    "nfl-game-prop-won": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the explicit winning result for a Sports game-prop selection."
+    },
+    "nfl-game-prop-lost": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds the explicit losing result for a Sports game-prop selection."
+    },
+    "nfl-prop-won": {
+      "addedOn": "2026-08-12",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Completes the Player props result pair with a recorded touchdown win."
     }
   },
   "scenarios": {
@@ -3332,6 +3367,13 @@
         "rendererLifecycle": null,
         "rendererComposition": null
       }
-    }
+    },
+    "nfl-spread-won": {"mapping":["sports","market-entry","eagles-spread-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Spread / puck line","lifecycle":"won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-spread-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-spread-lost": {"mapping":["sports","market-entry","niners-spread-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Spread / puck line","lifecycle":"lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-spread-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-total-lost": {"mapping":["sports","market-entry","sf-total-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Full-game total","lifecycle":"lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-total-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-game-prop-live": {"mapping":["sports","market-entry","first-half-total-live","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · live"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"potential-payout"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-live"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-game-prop-won": {"mapping":["sports","market-entry","first-half-total-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-game-prop-lost": {"mapping":["sports","market-entry","first-half-total-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "nfl-prop-won": {"mapping":["sports","market-entry","brown-atd-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Player props","lifecycle":"anytime td · won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-prop-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}}
   }
 }

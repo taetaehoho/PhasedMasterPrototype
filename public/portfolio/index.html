@@ -529,6 +529,7 @@ polyline{stroke-linecap:round;stroke-linejoin:round}
 .tag .ic{width:10px;height:10px}
 .tag.live .ic{width:4px!important;height:4px!important}
 .tag.live{background:rgba(255,77,77,.14);color:var(--live);gap:1px;padding:4px 7px}
+.crow .tag.live{min-height:34px;padding:8px 16px;gap:4px}
 .tag.win{background:var(--surface-subtle);color:var(--text-primary)}
 .tag.loss{background:var(--surface-inset);color:var(--text-secondary)}
 /* direction label */
@@ -1927,6 +1928,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="first-half-total-live" data-min-phase="6" data-doc-only>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">First-half total points · Over 24.5</div><div class="fs"><span class="livedot" aria-label="Live"></span>SF 10 – PHI 14 • Q2 2:12</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.88x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$18.80</span></div></div><button class="btn btn-tertiary" onclick="openPanel('first-half-total-live')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+    </div>
+
     <!-- Sports anytime touchdown • single market position -->
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="kelce-atd-single" data-min-phase="6">
       <div class="fhead">
@@ -2053,7 +2058,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <div class="fmoney">
             <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div>
             <div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div>
-            <div class="metric"><span class="mk">Status</span><span class="mv">Date TBD</span></div>
+            <div class="metric"><span class="mk">Potential payout</span><span class="mv">$43.50</span></div>
           </div>
           <button class="btn btn-tertiary" onclick="openPanel('phi-ml-postponed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
@@ -2064,16 +2069,16 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
          has an official outcome. The card copy makes the operational state
          visible without recasting the user's entry as won or lost. -->
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="phi-ml-delayed" data-min-phase="6">
-      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">SF @ PHI • Delayed</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Status</span><span class="mv">Start pending</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-delayed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">SF @ PHI • Delayed</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$43.50</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-delayed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="phi-ml-suspended" data-min-phase="6">
-      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Game suspended • Q3 7:12</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Status</span><span class="mv">Active</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-suspended')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Game suspended • Q3 7:12 • Awaiting ruling</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$43.50</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-suspended')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="phi-ml-rescheduled" data-min-phase="6">
-      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Rescheduled • Mon, Sep 14 • 7:20pm</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Pick</span><span class="mv">Carries over</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-rescheduled')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Rescheduled • Mon, Sep 14 • 7:20pm • Pick carries over</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$43.50</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-rescheduled')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="phi-ml-settlement-pending" data-min-phase="6">
-      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Final 24–20 • Settlement pending</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Status</span><span class="mv">Active</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-settlement-pending')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+      <div class="fhead"><div class="fid"><span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Final 24–20 • Settlement pending</div></div></div><div class="fmeta"><div class="fmoney"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.74x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Potential payout</span><span class="mv">$43.50</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-settlement-pending')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
     <div class="card fcard" data-cat="market" data-priority="2" data-panel="phi-atd-pre" data-min-phase="6">
@@ -2187,7 +2192,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
-          <div><div class="ft">Next child is a boy</div><div class="fs">Culture</div></div>
+          <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Culture • No fixed settlement date</div></div>
         </div>
         <div class="fmeta">
           <div class="fmoney">
@@ -2611,7 +2616,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="culture-bieber-won" data-min-phase="4">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
-        <div><div class="ft">Next child is a boy</div><div class="fs">Dec 14 • Won</div></div>
+        <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Dec 14 • Won</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2629,7 +2634,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="culture-bieber-lost" data-min-phase="4" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/baby-clothes-unsplash.jpg" alt="" />
-        <div><div class="ft">Next child is a boy</div><div class="fs">Dec 14 • Lost</div></div>
+        <div><div class="ft">Will Justin Bieber’s next child be a boy?</div><div class="fs">Dec 14 • Lost</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2675,6 +2680,14 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         </div>
       </div>
     </div>
+
+    <!-- Additive Sports lifecycle specimens close the per-selection-type matrix. -->
+    <div class="card rrow" data-cat="market" data-panel="eagles-spread-won" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles −2.5</div><div class="fs">Won • Final 24–20</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.91x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$38.20</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('PHI Eagles −2.5 • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('eagles-spread-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
+    <div class="card rrow" data-cat="market" data-panel="niners-spread-lost" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">SF 49ers +2.5</div><div class="fs">Lost • Final 20–24</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.90x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('niners-spread-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
+    <div class="card rrow" data-cat="market" data-panel="sf-total-lost" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">Under 45.5 game total</div><div class="fs">Lost • Final total 48</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.92x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('sf-total-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
+    <div class="card rrow" data-cat="market" data-panel="first-half-total-won" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">First-half total · Over 24.5</div><div class="fs">Won • Halftime total 27</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.88x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$18.80</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('First-half total • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('first-half-total-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
+    <div class="card rrow" data-cat="market" data-panel="first-half-total-lost" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">First-half total · Over 24.5</div><div class="fs">Lost • Halftime total 20</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.88x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('first-half-total-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
+    <div class="card rrow" data-cat="market" data-panel="brown-atd-won" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">A.J. Brown anytime touchdown</div><div class="fs">Won • 1 touchdown</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">2.90x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$29.00</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('A.J. Brown anytime TD • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('brown-atd-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
 
     <!-- NFL winner single • settled win -->
     <!-- NFL game total single • settled win. A core market, so its panel carries
@@ -3999,6 +4012,12 @@ const TPL = {
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'SF @ PHI • First-half total points', result:'Over 24.5 • Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
+  'first-half-total-live':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','First-half total points · Over 24.5','<span class="livedot" aria-label="Live"></span>SF 10 – PHI 14 • Q2 2:12'), shareLabel:'SF @ PHI first-half total over 24.5',
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['24 points','Live result']],
+    listHead:['Your pick','Status'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[10,null]],['<span class="tri">PHI</span> Eagles',[14,null]]]},
+    rows:[{state:'live', label:'SF @ PHI • First-half total points', result:'24 of 24.5 points', progress:{current:24,target:24.5,unit:'points'}}],
+    cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
     metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['0 TDs','Live result']],
     listHead:['Your pick','Status'], listType:'mentions',
@@ -4096,7 +4115,7 @@ const TPL = {
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'No new flagship AI model before October', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'culture-bieber-active':{ kind:'active', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Next child is a boy','Culture',null,1), shareLabel:'Justin Bieber baby market',
+  'culture-bieber-active':{ kind:'active', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Culture • No fixed settlement date',null,1), shareLabel:'Justin Bieber baby market',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['$17.40','Potential payout']],
     showPendingRows:true,
     listHead:['Your pick','Status'], listType:'mentions',
@@ -4214,6 +4233,41 @@ const TPL = {
     rows:[
       {state:'done', label:'MIN @ CHI • Game total', result:'44 points', progress:{current:44,target:43.5,unit:'points',settled:1}}
     ],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'eagles-spread-won':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','PHI Eagles −2.5','Won','won'), shareLabel:'PHI Eagles −2.5', fill:true,
+    metrics:[['1 / 1','Picks'],['1.91x','Multiplier'],['$20','Amount'],['$38.20','Won','won']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[7,3,3,7]],['<span class="tri">PHI</span> Eagles',[7,7,3,7]]]},
+    rows:[{state:'done', label:'SF @ PHI • Eagles −2.5', result:'Eagles won by 4'}],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'niners-spread-lost':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','SF 49ers +2.5','Lost'), shareLabel:'SF 49ers +2.5',
+    metrics:[['0 / 1','Picks'],['1.90x','Multiplier'],['$20','Amount']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[7,3,3,7]],['<span class="tri">PHI</span> Eagles',[7,7,3,7]]]},
+    rows:[{state:'miss', label:'SF @ PHI • 49ers +2.5', result:'49ers lost by 4'}],
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+  'sf-total-lost':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','Under 45.5 game total','Lost'), shareLabel:'SF @ PHI under 45.5',
+    metrics:[['0 / 1','Picks'],['1.92x','Multiplier'],['$20','Amount']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[7,3,3,7]],['<span class="tri">PHI</span> Eagles',[7,7,3,7]]]},
+    rows:[{state:'miss', label:'SF @ PHI • Under 45.5', result:'48 points'}],
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+  'first-half-total-won':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','First-half total · Over 24.5','Won','won'), shareLabel:'First-half total over 24.5', fill:true,
+    metrics:[['1 / 1','Picks'],['1.88x','Multiplier'],['$10','Amount'],['$18.80','Won','won']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[7,3]],['<span class="tri">PHI</span> Eagles',[7,10]]]},
+    rows:[{state:'done', label:'SF @ PHI • First-half total', result:'27 points', progress:{current:27,target:24.5,unit:'points',settled:1}}],
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+  'first-half-total-lost':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','First-half total · Over 24.5','Lost'), shareLabel:'First-half total over 24.5',
+    metrics:[['0 / 1','Picks'],['1.88x','Multiplier'],['$10','Amount']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[7,3]],['<span class="tri">PHI</span> Eagles',[7,3]]]},
+    rows:[{state:'miss', label:'SF @ PHI • First-half total', result:'20 points'}],
+    cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
+  'brown-atd-won':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','A.J. Brown anytime touchdown','Won','won'), shareLabel:'A.J. Brown anytime touchdown', fill:true,
+    metrics:[['1 / 1','Picks'],['2.90x','Multiplier'],['$10','Amount'],['$29.00','Won','won']],
+    listHead:['Your pick','Result'], listType:'mentions',
+    rows:[{state:'done', label:'A.J. Brown • Anytime touchdown', result:'1 touchdown'}],
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
   /* Push: the spread landed exactly on the number, so the pick neither wins nor
      loses and the stake comes back. Final was Chiefs 27-24, a margin of exactly 3. */
@@ -4359,14 +4413,14 @@ const TPL = {
     note:{after:0, cls:'muted', text:'The listed official resolution source recorded a qualifying launch before the deadline, so the No position lost.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
 
-  'culture-bieber-won':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Next child is a boy','Won','won',1), shareLabel:'Justin Bieber baby market',
+  'culture-bieber-won':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Won','won',1), shareLabel:'Justin Bieber baby market',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$17.40','Won','won']],
     listHead:['Your pick','Official result'], listType:'mentions',
     rows:[{state:'done', label:'Next child is a boy • Yes', result:'Resolved Yes • Boy confirmed'}],
     note:{after:0, cls:'muted', text:'The listed official resolution source confirmed the child was a boy, so the Yes selection won.'},
     cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
 
-  'culture-bieber-lost':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Next child is a boy','Lost',null,1), shareLabel:'Justin Bieber baby market • lost',
+  'culture-bieber-lost':{ kind:'resolved', brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Will Justin Bieber’s next child be a boy?','Lost',null,1), shareLabel:'Justin Bieber baby market • lost',
     metrics:[['1.74x','Multiplier'],['$10','Amount'],['Dec 14','Settled'],['$0','Returned']],
     listHead:['Your pick','Official result'], listType:'mentions',
     rows:[{state:'miss', label:'Next child is a boy • Yes', result:'Resolved No • Child was not a boy'}],
@@ -5619,6 +5673,7 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
    resized, so a count intended for one iframe can never alter another fixture. */
 const PORTFOLIO_MENTION_KEYS=['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-partial-void','ulta-void'];
 const PORTFOLIO_SPORTS_COMBO_KEYS=['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'];
+const PORTFOLIO_SPORTS_OPERATION_KEYS=['phi-ml-delayed','phi-ml-suspended','phi-ml-rescheduled','phi-ml-postponed','phi-ml-settlement-pending','phi-stat-correction','phi-ml-no-contest','phi-ml-forfeit','phi-ml-canceled'];
 const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
 
 /* Keep a ninth, authored Ulta phrase available to the 1–9 control while the
@@ -5795,6 +5850,50 @@ function applySportsComboSize(key,count){
    live-only helper directly. New links should use `legCount`. */
 function applyComboSize(count){applySportsComboSize('sgp-kc-buf',count);}
 
+function applySportsOperationLegCount(key,count){
+  const target=TPL[key], card=document.querySelector(`[data-panel="${key}"]`);
+  if(!target||!card)return;
+  const state=key==='phi-stat-correction'?'miss':key==='phi-ml-forfeit'?'done':/canceled|no-contest/.test(key)?'void':'pending';
+  const result=key==='phi-stat-correction'?'Official result did not cover':key==='phi-ml-forfeit'?'Won by forfeit':/canceled|no-contest/.test(key)?'Voided • stake returned':'Awaiting official decision';
+  const labels=['PHI Eagles to win','PHI Eagles −2.5','Over 45.5 game total','A.J. Brown anytime touchdown','Jalen Hurts 225+ passing yards','Saquon Barkley 60+ rushing yards','DeVonta Smith 50+ receiving yards','SF 49ers +2.5','Under 51.5 game total'];
+  const rows=labels.slice(0,count).map((label,index)=>({state:index===count-1?state:state==='miss'?'done':state,label,result:index===count-1?result:state==='done'?'Won by forfeit':state==='void'?'Voided • stake returned':'Awaiting official decision'}));
+  const multiplier=Number(Math.pow(1.38,count).toFixed(2));
+  const stake=25, payout=stake*multiplier;
+  const statusByKey={
+    'phi-ml-delayed':'Delayed',
+    'phi-ml-suspended':'Game suspended',
+    'phi-ml-rescheduled':'Rescheduled',
+    'phi-ml-postponed':'Postponed',
+    'phi-ml-settlement-pending':'Settlement pending',
+    'phi-stat-correction':'Stat corrected',
+    'phi-ml-no-contest':'No contest',
+    'phi-ml-forfeit':'Forfeit',
+    'phi-ml-canceled':'Canceled'
+  };
+  const status=statusByKey[key]||'Operational update';
+  let metrics=[[`${count}`,'Picks'],[`${multiplier.toFixed(2)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Potential payout']];
+  let cardMetrics=metrics.slice(1);
+  if(state==='void'){
+    metrics=[[`${count}`,'Picks'],[`${multiplier.toFixed(2)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
+    cardMetrics=metrics.slice(1);
+  }else if(state==='done'){
+    metrics=[[`${count} / ${count}`,'Picks'],[`${multiplier.toFixed(2)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
+    cardMetrics=metrics.slice(1);
+  }else if(state==='miss'){
+    metrics=[[`${count-1} / ${count}`,'Picks'],[`${multiplier.toFixed(2)}x`,'Multiplier'],[portfolioCash(stake),'Amount']];
+    cardMetrics=metrics.slice(1);
+  }
+  target.rows=rows;
+  target.metrics=metrics;
+  target.brand=pteam(['SF','PHI'],'nfl','SF @ PHI Combo',status||'Operational update');
+  target.listHead=['Your picks','Result'];
+  target.listType='mentions';
+  const title=card.querySelector('.fid .ft'); if(title)title.textContent='SF @ PHI Combo';
+  const subtitle=card.querySelector('.fid .fs'); if(subtitle)subtitle.textContent=`${status||'Operational update'} • ${portfolioPickLabel(count)}`;
+  portfolioWriteCardMetrics(card,cardMetrics);
+  portfolioFinishCard(card);
+}
+
 function applyMentionLegCount(key,count){
   const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
   if(!target||!card)return;
@@ -5815,17 +5914,17 @@ function applyMentionLegCount(key,count){
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Live','live',1);
   }else if(key==='ulta-closed'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['Pending','Settlement']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`Closed • Settlement pending • ${portfolioPickLabel(count)}`;
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='Closed • Settlement pending';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms',`Closed • ${portfolioPickLabel(count)} • settlement pending`,null,1);
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-won'){
     metrics=[[`${count} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Settled`;
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Settled';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Won','won',1);
   }else if(key==='ulta-lost'){
     const correct=rows.filter(row=>row.state==='done').length;
     metrics=[[`${correct} / ${count}`,'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],['$0','Payout']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Settled`;
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Settled';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Lost',null,1);
     if(target.note)target.note.after=count-1;
   }else if(key==='ulta-partial-void'){
@@ -5848,7 +5947,7 @@ function applyMentionLegCount(key,count){
     }
   }else{
     metrics=[[String(count),'Picks'],[multiplierLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Returned']];
-    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle=`${portfolioPickLabel(count)} • May 30 • Refunded`;
+    cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30 • Refunded';
     target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings-call terms','Void',null,1);
     if(target.note)target.note.after=count-1;
   }
@@ -5868,6 +5967,8 @@ const _portfolioSpecimenNormalized=_portfolioSpecimenRaw.replace(/^panel:/,'');
 if(Number.isInteger(_portfolioLegCount)){
   if(PORTFOLIO_SPORTS_COMBO_KEYS.includes(_portfolioSpecimenNormalized)&&_portfolioLegCount>=2&&_portfolioLegCount<=9){
     applySportsComboSize(_portfolioSpecimenNormalized,_portfolioLegCount);
+  }else if(PORTFOLIO_SPORTS_OPERATION_KEYS.includes(_portfolioSpecimenNormalized)&&_portfolioLegCount>=2&&_portfolioLegCount<=9){
+    applySportsOperationLegCount(_portfolioSpecimenNormalized,_portfolioLegCount);
   }else if(PORTFOLIO_MENTION_KEYS.includes(_portfolioSpecimenNormalized)&&_portfolioLegCount>=1&&_portfolioLegCount<=9){
     applyMentionLegCount(_portfolioSpecimenNormalized,_portfolioLegCount);
   }
@@ -5896,6 +5997,7 @@ if(_qaPanel && TPL[_qaPanel]) openPanel(_qaPanel);
   }
   /* Resolved cards may use a data-panel hook or the legacy data-specimen hook. */
   const match=document.querySelector(`.card[data-panel="${spec}"], .card[data-specimen="${spec}"]`);
+  if(match&&match.dataset.streakVariant)setStreakVariant(match.dataset.streakVariant);
   document.querySelectorAll('.card').forEach(card=>{
     if(card!==match)card.dataset.specimenHidden='true';
   });

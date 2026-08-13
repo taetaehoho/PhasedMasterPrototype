@@ -1,6 +1,8 @@
 import type {
   PortfolioContractBlock,
   PortfolioDomain,
+  PortfolioLifecyclePhase,
+  PortfolioLifecycleShapeRequirement,
   PortfolioResultCompletenessRow,
   PortfolioResultRequirement,
   PortfolioResultShapeRequirement,
@@ -93,18 +95,25 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-single-lost", "ravens-winner-lost", "single", "Moneyline", "Lost", "Settled loss anchored to the official final score."),
   sports("nfl-spread-pregame", "sf-spread-pre", "single", "Spread / puck line", "NFL · Pregame", "Scheduled line and matchup time without live progress."),
   sports("nfl-spread-live", "kc-spread-single", "single", "Spread / puck line", "NFL · Live", "Official score and selected line without a provisional win rail."),
+  sports("nfl-spread-won", "eagles-spread-won", "single", "Spread / puck line", "Won", "Official final score, selected spread, winning margin, and return."),
+  sports("nfl-spread-lost", "niners-spread-lost", "single", "Spread / puck line", "Lost", "Official final score and selected spread make the losing margin explicit."),
   sports("nfl-single-push", "chiefs-spread-push", "single", "Spread / puck line", "NFL · Push", "Returned stake and an explanation of the final margin."),
   sports("nhl-single", "nhl-spread-single", "single", "Spread / puck line", "NHL · Pregame", "Shared entry contract with hockey-specific puck-line language."),
   sports("nfl-total-pregame", "sf-total-under", "single", "Full-game total", "NFL · Pregame", "Scheduled Over/Under side, line, matchup, and potential payout."),
   sports("nfl-total-live", "kc-total-single", "single", "Full-game total", "NFL · Live", "Numeric score progress while the result remains unsettled."),
   sports("nfl-total-won", "min-total-won", "single", "Full-game total", "NFL · Won", "Official final score, winning side, and return."),
+  sports("nfl-total-lost", "sf-total-lost", "single", "Full-game total", "Lost", "Official final score and combined points make the losing total explicit."),
   sports("nba-single", "nba-total-single", "single", "Full-game total", "NBA · Pregame", "Shared entry contract with basketball scoring and period context."),
   sports("nfl-game-prop-pregame", "first-half-total-pre", "single", "Game props", "First-half total · Pregame", "Event-level prop that settles from first-half evidence."),
+  sports("nfl-game-prop-live", "first-half-total-live", "single", "Game props", "First-half total · Live", "First-half score and clock show live progress without using full-game evidence."),
+  sports("nfl-game-prop-won", "first-half-total-won", "single", "Game props", "First-half total · Won", "The halftime score proves the event-level prop won and shows the return."),
+  sports("nfl-game-prop-lost", "first-half-total-lost", "single", "Game props", "First-half total · Lost", "The halftime score proves the event-level prop lost without a zero-return column."),
   sports("nfl-prop-pregame", "phi-atd-pre", "single", "Player props", "Anytime TD · Pregame", "Scheduled player, matchup, and payout without progress."),
   sports("nfl-prop-live-atd", "kelce-atd-single", "single", "Player props", "Anytime TD · Live", "Remains live until the player scores or the market can no longer win."),
   sports("nfl-prop-live-passing", "mahomes-passing-single", "single", "Player props", "Passing yards · Live", "Countable progress toward the selected threshold."),
   sports("nfl-prop-live-under", "cook-rush-under", "single", "Player props", "Rushing yards · Under", "An Under remains active only while its result can change."),
   sports("nfl-prop-lost", "kelce-rec-under", "single", "Player props", "Receptions · Lost", "An Under that crossed its line settles as lost."),
+  sports("nfl-prop-won", "brown-atd-won", "single", "Player props", "Anytime TD · Won", "The recorded touchdown proves the selected player prop won and shows the return."),
   sports("nfl-single-void", "kelce-receptions-void", "single", "Player props", "Receptions · Void", "Returned stake and an explicit void reason."),
   sports("nfl-combo-pregame", "sgp-phi-sf-pre", "combo", "Combo", "Pregame", "Scheduled combo with the same 2–9-pick contract as its live and settled states."),
   sports("nfl-combo-live", "sgp-kc-buf", "combo", "Combo", "Live", "One combined entry with every pick and individual live state."),
@@ -237,7 +246,11 @@ export const PORTFOLIO_RESULT_REQUIREMENTS: Record<PortfolioDomain, Record<Portf
 };
 
 export const PORTFOLIO_RESULT_SHAPE_REQUIREMENTS: PortfolioResultShapeRequirement[] = [
-  { domain: "sports", label: "Single", axes: { family: "single" }, requiredResults: ["won", "lost", "voided"] },
+  { domain: "sports", label: "Moneyline", axes: { family: "single", market: "Moneyline" }, requiredResults: ["won", "lost"] },
+  { domain: "sports", label: "Spread / puck line", axes: { family: "single", market: "Spread / puck line" }, requiredResults: ["won", "lost"] },
+  { domain: "sports", label: "Full-game total", axes: { family: "single", market: "Full-game total" }, requiredResults: ["won", "lost"] },
+  { domain: "sports", label: "Game props", axes: { family: "single", market: "Game props" }, requiredResults: ["won", "lost"] },
+  { domain: "sports", label: "Player props", axes: { family: "single", market: "Player props" }, requiredResults: ["won", "lost"] },
   { domain: "sports", label: "Combo", axes: { family: "combo" }, requiredResults: ["won", "lost", "voided"] },
   // The terminal Mentions fixtures are count-parameterized from one through nine
   // submitted picks. Requiring the multiple family here therefore covers both
@@ -251,6 +264,16 @@ export const PORTFOLIO_RESULT_SHAPE_REQUIREMENTS: PortfolioResultShapeRequiremen
   { domain: "contests", label: "1 entry", axes: { entryCount: "one" }, requiredResults: ["won", "lost"] },
   { domain: "contests", label: "Multiple entries", axes: { entryCount: "multiple" }, requiredResults: ["won", "lost"] },
   { domain: "streaks", label: "Resolved streak", axes: { family: "resolved" }, requiredResults: ["won", "lost"] },
+];
+
+export const PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS: PortfolioLifecycleShapeRequirement[] = [
+  ...["Moneyline", "Spread / puck line", "Full-game total", "Game props", "Player props"].map((market) => ({
+    domain: "sports" as const,
+    label: market,
+    axes: { family: "single", market },
+    requiredLifecycles: ["pregame", "live"] as PortfolioLifecyclePhase[],
+  })),
+  { domain: "sports", label: "Combo", axes: { family: "combo" }, requiredLifecycles: ["pregame", "live"] },
 ];
 
 const PORTFOLIO_RESULT_NOTES: Partial<Record<PortfolioDomain, Partial<Record<PortfolioTerminalResult, string>>>> = {
@@ -274,6 +297,26 @@ function portfolioResultLabelMatches(result: PortfolioTerminalResult, label: str
   if (result === "won") return /\bwon\b/.test(normalized);
   if (result === "lost") return /\blost\b|out of money/.test(normalized);
   return /\bvoid|refund|returned/.test(normalized);
+}
+
+function portfolioLifecyclePhase(scenario: PortfolioReviewScenario): PortfolioLifecyclePhase | undefined {
+  const lifecycle = scenario.axes.lifecycle.trim().toLowerCase();
+  if (/\bpregame\b/.test(lifecycle)) return "pregame";
+  if (/\blive\b/.test(lifecycle)) return "live";
+  return undefined;
+}
+
+export function validatePortfolioLifecycleCompleteness(scenarios: readonly PortfolioReviewScenario[] = PORTFOLIO_SCENARIOS) {
+  const errors: string[] = [];
+  for (const requirement of PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS) {
+    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
+    for (const lifecycle of requirement.requiredLifecycles) {
+      if (!shapeScenarios.some((scenario) => portfolioLifecyclePhase(scenario) === lifecycle)) {
+        errors.push(`Missing required Portfolio lifecycle: ${requirement.domain} · ${requirement.label} · ${lifecycle}`);
+      }
+    }
+  }
+  return errors;
 }
 
 export const PORTFOLIO_RESULT_COMPLETENESS_MATRIX: PortfolioResultCompletenessRow[] = (Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN) as PortfolioDomain[]).map((domain) => {
@@ -389,6 +432,7 @@ export function validatePortfolioRegistry() {
   for (const domain of Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN) as PortfolioDomain[]) {
     if (!PORTFOLIO_SCENARIOS_BY_DOMAIN[domain].length) errors.push(`Empty domain: ${domain}`);
   }
+  errors.push(...validatePortfolioLifecycleCompleteness());
   errors.push(...validatePortfolioResultCompleteness());
   return errors;
 }

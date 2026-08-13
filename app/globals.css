@@ -5716,6 +5716,11 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditPicker__buttons button[aria-pressed="true"]:hover { border-color: var(--color-surface-strong); }
 .portfolioAuditPicker__buttons button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 2px; }
 .portfolioAuditPicker__note { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.portfolioPickerExamples { color: var(--color-text-secondary); font-size: 12px; }
+.portfolioPickerExamples summary { cursor: pointer; font-weight: 600; }
+.portfolioPickerExamples > div { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.portfolioPickerExamples button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--color-border-default); border-radius: var(--radius-pill); background: transparent; color: var(--color-text-primary); font: inherit; cursor: pointer; }
+.portfolioPickerExamples button[aria-pressed="true"] { background: var(--color-surface-strong); }
 .portfolioScenarioPreview { min-width: 0; display: grid; gap: 12px; }
 .portfolioScenarioPreview > header { min-height: 24px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .portfolioScenarioPreview > header span { color: var(--color-text-primary); font-size: 14px; font-weight: 700; }
@@ -6222,21 +6227,22 @@ h1, h2, h3, p { margin: 0; }
 /* Purpose-built lifecycle specimens fill the gaps that cannot be sourced from
    the sports-only Portfolio iframe. They use the same card/detail contract. */
 .portfolioLifecycleAudit { min-width: 0; padding: 20px; display: grid; gap: 18px; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.portfolioLifecycleAudit--card { grid-template-columns: minmax(220px, 1fr) minmax(300px, .9fr) auto; align-items: center; }
 .portfolioLifecycleAudit--detail { min-height: 360px; align-content: start; }
 .portfolioLifecycleAudit--sheet { min-height: 560px; padding-top: 12px; padding-bottom: max(20px, calc(16px + env(safe-area-inset-bottom))); border-radius: var(--radius-24) var(--radius-24) 0 0; }
 .portfolioLifecycleAudit > .sheetHandle { display: block; margin: 0 auto 4px; }
-.portfolioLifecycleAudit > header { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.portfolioLifecycleAudit > header { min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; }
 .portfolioLifecycleAudit__icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; color: var(--color-text-primary); font-size: 20px; font-weight: 800; }
 .portfolioLifecycleAudit__icon--crypto { background: #f7931a; color: #111215; }
 .portfolioLifecycleAudit__icon--culture { background: #8e6ff7; }
 .portfolioLifecycleAudit > header > div { min-width: 0; display: grid; gap: 2px; }
 .portfolioLifecycleAudit > header strong { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .portfolioLifecycleAudit > header small { color: var(--color-text-secondary); font-size: 12px; }
-.portfolioLifecycleAudit > header b { padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); font-size: 12px; }
-.portfolioLifecycleAudit > header b[data-state="won"] { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
-.portfolioLifecycleAudit > header b[data-state="lost"] { background: color-mix(in srgb, var(--color-error-content) 18%, var(--color-surface-raised)); color: var(--color-error-content); }
-.portfolioLifecycleAudit > header b[data-state="settling"],
-.portfolioLifecycleAudit > header b[data-state="voided"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
+.portfolioLifecycleAudit__status { width: fit-content; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-raised); font-size: 12px; }
+.portfolioLifecycleAudit__status[data-state="won"] { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.portfolioLifecycleAudit__status[data-state="lost"] { background: color-mix(in srgb, var(--color-error-content) 18%, var(--color-surface-raised)); color: var(--color-error-content); }
+.portfolioLifecycleAudit__status[data-state="settling"],
+.portfolioLifecycleAudit__status[data-state="voided"] { background: var(--color-warning-bg); color: var(--color-warning-content); }
 .portfolioLifecycleAudit__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .portfolioLifecycleAudit--mobile .portfolioLifecycleAudit__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .portfolioLifecycleAudit__metrics > span { min-width: 0; display: grid; gap: 2px; }
@@ -6247,6 +6253,8 @@ h1, h2, h3, p { margin: 0; }
 .portfolioLifecycleAudit__rows span { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .portfolioLifecycleAudit__rows strong { flex: 0 0 auto; font-size: 12px; }
 .portfolioLifecycleAudit > p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.portfolioLifecycleAudit__action { min-height: 44px; padding: 10px 16px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-tertiary-bg, var(--color-surface-raised)); color: var(--color-text-primary); font: inherit; font-size: 14px; font-weight: 600; }
+.portfolioLifecycleAudit--mobile.portfolioLifecycleAudit--card { grid-template-columns: minmax(0, 1fr); }
 
 /* Master slip policy, recovery, eligibility, and accessibility specimens. */
 .crossVerticalSpecimen,

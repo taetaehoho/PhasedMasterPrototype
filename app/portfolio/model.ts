@@ -37,8 +37,17 @@ export type PortfolioResultCompletenessRow = {
 export type PortfolioResultShapeRequirement = {
   domain: PortfolioDomain;
   label: string;
-  axes: Partial<Pick<PortfolioScenarioAxis, "family" | "composition" | "entryCount">>;
+  axes: Partial<Pick<PortfolioScenarioAxis, "family" | "market" | "composition" | "entryCount">>;
   requiredResults: PortfolioTerminalResult[];
+};
+
+export type PortfolioLifecyclePhase = "pregame" | "live";
+
+export type PortfolioLifecycleShapeRequirement = {
+  domain: PortfolioDomain;
+  label: string;
+  axes: Partial<Pick<PortfolioScenarioAxis, "family" | "market" | "composition" | "entryCount">>;
+  requiredLifecycles: PortfolioLifecyclePhase[];
 };
 
 export type PortfolioDetailBlockKind =

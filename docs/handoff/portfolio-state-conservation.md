@@ -1,6 +1,6 @@
 # Portfolio state conservation ledger
 
-This ledger prevents a documented or implemented Portfolio state from disappearing or silently changing meaning during the shared-renderer migration. The canonical scenario behavior lives in `app/portfolio/registry.ts`; each live record in [portfolio-scenario-baseline.json](./portfolio-scenario-baseline.json) stores both its ID/domain/archetype/fixture/provenance mapping and its normalized semantic contract. The semantic contract covers axes, composition, lifecycle, pick/entry ranges, parity groups, required/prohibited anatomy, financial meaning, viewports, legacy IDs, and local-renderer selectors. The independent [portfolio-state-change-approvals.json](./portfolio-state-change-approvals.json) file preserves the immutable original 68 records and records any product-owner-approved destructive or semantic change. A second anchored digest protects the original 68 reviewer-facing `label`, `groupLabel`, `choiceLabel`, and explicit `result` values, so result-copy drift cannot bypass the normalized structural snapshot. The live inventory is **75 scenarios: those protected 68 plus seven documented additions**. The test suite compares the runtime registry to the live baseline and every protected record to that separate snapshot.
+This ledger prevents a documented or implemented Portfolio state from disappearing or silently changing meaning during the shared-renderer migration. The canonical scenario behavior lives in `app/portfolio/registry.ts`; each live record in [portfolio-scenario-baseline.json](./portfolio-scenario-baseline.json) stores both its ID/domain/archetype/fixture/provenance mapping and its normalized semantic contract. The semantic contract covers axes, composition, lifecycle, pick/entry ranges, parity groups, required/prohibited anatomy, financial meaning, viewports, legacy IDs, and local-renderer selectors. The independent [portfolio-state-change-approvals.json](./portfolio-state-change-approvals.json) file preserves the immutable original 68 records and records any product-owner-approved destructive or semantic change. A second anchored digest protects the original 68 reviewer-facing `label`, `groupLabel`, `choiceLabel`, and explicit `result` values, so result-copy drift cannot bypass the normalized structural snapshot. The live inventory is **82 scenarios: those protected 68 plus 14 documented additions**. The test suite compares the runtime registry to the live baseline and every protected record to that separate snapshot.
 
 ## Decision policy
 
@@ -38,11 +38,18 @@ The automated gate validates the approval record and its exact before/after mapp
 
 ## Documented additions to the protected 68
 
-These seven records are additive only. Their full card/detail evidence is defined in [Portfolio scenario contract](./portfolio-scenarios.md); none authorizes a protected-record edit.
+These 14 records are additive only. Their full card/detail evidence is defined in [Portfolio scenario contract](./portfolio-scenarios.md); none authorizes a protected-record edit.
 
 | Scenario ID | Missing matrix cell now covered |
 | --- | --- |
 | `nfl-combo-pregame` | Sports Combo · Pregame |
+| `nfl-spread-won` | Sports Spread / puck line · Won |
+| `nfl-spread-lost` | Sports Spread / puck line · Lost |
+| `nfl-total-lost` | Sports Full-game total · Lost |
+| `nfl-game-prop-live` | Sports Game props · Live |
+| `nfl-game-prop-won` | Sports Game props · Won |
+| `nfl-game-prop-lost` | Sports Game props · Lost |
+| `nfl-prop-won` | Sports Player props · Won |
 | `general-binary-no-won` | Culture/general standalone No · Won |
 | `general-binary-no-lost` | Culture/general standalone No · Lost |
 | `culture-binary-lost` | Culture binary · Lost |
