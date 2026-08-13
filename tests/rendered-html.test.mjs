@@ -2239,6 +2239,7 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(scoreboard, /\{isForfeit && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
 });
 
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
