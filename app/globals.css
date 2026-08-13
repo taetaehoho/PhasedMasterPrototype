@@ -5024,6 +5024,7 @@ h1, h2, h3, p { margin: 0; }
 .entryCard__pill { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-primary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; font-weight: 600; }
 .entryCard__pill--win { background: var(--color-brand-base); }
 .entryCard__pill--void { background: var(--color-warning-bg); color: var(--color-warning-content); }
+.entryCard__mark--void { display: inline-grid; place-items: center; flex: 0 0 16px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-warning-content); color: var(--color-background); font-weight: 700; line-height: 1; }
 .entryCard__payout { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
 .entryCard__payout b { color: var(--color-text-secondary); font-weight: 400; }
 /* The figure a win actually returned is the one number worth colouring. */

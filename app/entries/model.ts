@@ -32,8 +32,8 @@ export type MentionsScenarioRoute = {
   domain: "mentions";
   side: "yes" | "no";
   picks: number;
-  state: "upcoming" | "live" | "pending" | "won" | "lost";
-  evidence: "no-facts" | "all-unresolved" | "confirmed-and-unresolved" | "one-under-review" | "pending-certification" | "all-match" | "miss-with-retained-facts";
+  state: "upcoming" | "live" | "pending" | "won" | "lost" | "void" | "partial";
+  evidence: "no-facts" | "all-unresolved" | "confirmed-and-unresolved" | "one-under-review" | "pending-certification" | "all-match" | "miss-with-retained-facts" | "all-void" | "one-void-valid";
 };
 
 export type CryptoScenarioRoute = {
@@ -46,8 +46,8 @@ export type CryptoScenarioRoute = {
 export type CultureScenarioRoute = {
   domain: "culture";
   composition: "binary" | "multi-outcome";
-  state: "active" | "won" | "lost";
-  evidence: "open" | "all-match" | "mixed-factual-outcomes";
+  state: "active" | "won" | "lost" | "void" | "partial";
+  evidence: "open" | "all-match" | "mixed-factual-outcomes" | "all-void" | "one-void-valid";
 };
 
 export type EmptyScenarioRoute = {

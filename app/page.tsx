@@ -855,6 +855,7 @@ type MarketEntry = {
   category: "Mention" | "More";
   selections: TradeSelection[];
   stake: number;
+  documentationOutcome?: "void" | "partial";
   /* Closed calls can retain verified phrase facts while one phrase remains
      ambiguous. An omitted map means the whole transcript/source is awaiting
      certification, not that every individual phrase was independently unclear. */
@@ -9467,22 +9468,27 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
     return contract ? [{ contract, selection }] : [];
   });
   const multiplier = legs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
+  const voided = entry.documentationOutcome === "void";
+  const partialVoid = entry.documentationOutcome === "partial";
   const resolved = market.lifecycle === "resolved";
   const won = resolved && legs.length > 0 && legs.every(({ contract, selection }) => selection.side === marketSettledSide(contract));
-  const payout = resolved ? won ? entry.stake * multiplier : 0 : entry.stake * multiplier;
+  const effectiveMultiplier = partialVoid ? legs.slice(1).reduce((total, { contract, selection }) => total * contract[selection.side], 1) : multiplier;
+  const payout = voided ? entry.stake : resolved ? won || partialVoid ? entry.stake * effectiveMultiplier : 0 : entry.stake * effectiveMultiplier;
   // Open entry rows already say Open, so an Active summary chip repeats the
   // same state without adding information. Reserve summary chips for results.
-  const status = resolved ? won ? "Win" : "Lost" : null;
+  const status = voided ? "Voided" : partialVoid ? "Won" : resolved ? won ? "Won" : "Lost" : null;
+  const financialMode = voided ? "returned" : partialVoid ? "recalculated" : resolved ? won ? "settled" : "zero" : "potential";
   return (
-    <article className={won ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="culture" data-entry-state={status?.toLowerCase() ?? "active"} data-entry-financial-mode={resolved ? won ? "settled" : "zero" : "potential"}>
+    <article className={!voided && (won || partialVoid) ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="culture" data-entry-state={status?.toLowerCase() ?? "active"} data-entry-financial-mode={financialMode}>
       <div className="entryCard__head">
-        <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
-        <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
+        <div className="entryCard__ident">{status && <span className={voided ? "entryCard__pill entryCard__pill--void" : won || partialVoid ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
+        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>${payout.toFixed(2)}</b> {voided ? "Refunded" : resolved ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
-        const result = resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
-        const correct = resolved ? selection.side === marketSettledSide(contract) : null;
-        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result}>{correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
+        const legVoided = voided || (partialVoid && contract.id === legs[0]?.contract.id);
+        const result = legVoided ? "Voided" : resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
+        const correct = legVoided ? null : resolved ? selection.side === marketSettledSide(contract) : null;
+        return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result}>{legVoided ? <span className="entryCard__mark entryCard__mark--void" aria-label="Voided">−</span> : correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
       })}</div>
     </article>
   );
@@ -9575,26 +9581,30 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
     return contract ? [{ contract, selection }] : [];
   });
   const multiplier = legs.reduce((total, { contract, selection }) => total * contract[selection.side], 1);
-  const phraseResults = legs.map(({ contract }) => state === "resolved" ? mentionPhraseFact(contract) : confirmedMentionIds.has(contract.id) ? "Mentioned" : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null);
+  const voided = entry.documentationOutcome === "void";
+  const partialVoid = entry.documentationOutcome === "partial";
+  const phraseResults = legs.map(({ contract }, index) => voided || (partialVoid && index === 0) ? null : state === "resolved" ? mentionPhraseFact(contract) : confirmedMentionIds.has(contract.id) ? "Mentioned" : state === "pending" ? pendingMentionPhraseResult(entry, contract) : null);
   const predictionMatches = legs.map(({ selection }, index) => mentionPredictionMatch(selection, phraseResults[index]));
   const hasKnownMiss = predictionMatches.some((match) => match === false);
   const allKnown = predictionMatches.length > 0 && predictionMatches.every((match) => match !== null);
   const decided = state === "resolved" || ((state === "live" || state === "pending") && (hasKnownMiss || allKnown));
   const won = decided && predictionMatches.every((match) => match === true);
-  const payout = decided ? (won ? entry.stake * multiplier : 0) : entry.stake * multiplier;
-  const status = decided ? (won ? "Win" : "Lost") : state === "pending" ? "Pending" : null;
+  const effectiveMultiplier = partialVoid ? legs.slice(1).reduce((total, { contract, selection }) => total * contract[selection.side], 1) : multiplier;
+  const payout = voided ? entry.stake : decided ? (won || partialVoid ? entry.stake * effectiveMultiplier : 0) : entry.stake * effectiveMultiplier;
+  const status = voided ? "Voided" : partialVoid ? "Won" : decided ? (won ? "Won" : "Lost") : state === "pending" ? "Pending" : null;
   const singleResult = legs.length === 1 ? phraseResults[0] : null;
   const singlePredictionMatched = legs.length === 1 ? predictionMatches[0] : null;
   return (
-    <article className={won ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="mentions" data-entry-state={status?.toLowerCase() ?? state} data-entry-financial-mode={decided ? won ? "settled" : "zero" : "potential"}>
+    <article className={!voided && (won || partialVoid) ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="mentions" data-entry-state={status?.toLowerCase() ?? state} data-entry-financial-mode={voided ? "returned" : partialVoid ? "recalculated" : decided ? won ? "settled" : "zero" : "potential"}>
       <div className="entryCard__head">
-        <div className="entryCard__ident">{status && <span className={won ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span></div>
-        <span className="entryCard__stats"><span className="entryCard__statLine"><strong>{formatMultiplier(multiplier)}</strong></span><span className="entryCard__payout">${entry.stake} <i aria-hidden="true">→</i> <b>${payout.toFixed(2)}</b></span></span>
+        <div className="entryCard__ident">{status && <span className={voided ? "entryCard__pill entryCard__pill--void" : won || partialVoid ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span></div>
+        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>${payout.toFixed(2)}</b> {voided ? "Refunded" : decided ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
-        const result = phraseResults[index];
+        const legVoided = voided || (partialVoid && index === 0);
+        const result = legVoided ? "Voided" : phraseResults[index];
         const predictionMatched = predictionMatches[index];
-        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result ?? "unresolved"}>{predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
+        return <div className={`entryCard__leg${predictionMatched === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result ?? "unresolved"}>{legVoided ? <span className="entryCard__mark entryCard__mark--void" aria-label="Voided">−</span> : predictionMatched !== null && <EntryLegResultMark correct={predictionMatched} />}<span className="entryCard__legCopy"><strong>{contract.label}<span className="entryCard__legChoice"> • {selection.side === "yes" ? "Yes" : "No"}</span></strong></span>{result && <span className={result === "Under review" ? "entryCard__legResult entryCard__legResult--warning" : "entryCard__legResult"} aria-label={legVoided ? "Voided selection" : predictionMatched === null ? result : `${predictionMatched ? "Correct pick" : "Missed pick"}: ${result}`}>{result}</span>}</div>;
       })}</div>}
     </article>
   );
@@ -12431,6 +12441,8 @@ const ENTRIES_MENTIONS_STATES: EntriesDocumentationOption[] = [
   { key: "pending", label: "Closed · results pending", controlLabel: "Pending", note: "The call ended. Clear phrase facts remain visible; one ambiguous phrase is Under review, so the entry stays Pending." },
   { key: "won", label: "Won · prediction matched", controlLabel: "Won", note: "The entry wins because every Yes/No prediction matches its Mentioned/Not mentioned fact." },
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one Yes/No prediction differs from the phrase's factual result." },
+  { key: "void", label: "Voided · stake refunded", controlLabel: "Full entry void", note: "Every selection is voided and the original stake is refunded." },
+  { key: "partial", label: "One selection voided", controlLabel: "One selection voided", note: "Multi-selection only. The voided selection is removed while valid selections retain their facts." },
 ];
 
 const ENTRIES_CRYPTO_TYPES: EntriesDocumentationOption[] = [
@@ -12458,6 +12470,8 @@ const ENTRIES_CULTURE_STATES: EntriesDocumentationOption[] = [
   { key: "active", label: "Active · market open", controlLabel: "Active", note: "The outcome is unresolved. The submitted side remains visible and each selected outcome is labelled Open." },
   { key: "won", label: "Won · predictions matched", controlLabel: "Won", note: "Every selected Yes/No side matches the official factual result." },
   { key: "lost", label: "Lost · prediction missed", controlLabel: "Lost", note: "At least one selected side differs from the official factual result; every outcome fact remains visible." },
+  { key: "void", label: "Voided · stake refunded", controlLabel: "Full entry void", note: "Every selection is voided and the original stake is refunded." },
+  { key: "partial", label: "One selection voided", controlLabel: "One selection voided", note: "Multi-selection only. The voided selection is identified while valid selections retain their results." },
 ];
 
 const ENTRIES_MODE_OPTIONS: EntriesDocumentationOption[] = [
@@ -12652,9 +12666,9 @@ function SportsEntriesScenarioSpecimen({ type, legCount, state, evidence = "in-p
 }
 
 function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, legCount: number, state: string, id: string, offset = 0, evidence = "one-under-review"): MarketEntry {
-  const settled = state === "won" || state === "lost";
+  const settled = state === "won" || state === "lost" || state === "void" || state === "partial";
   const pending = state === "pending";
-  const shouldWin = state === "won";
+  const shouldWin = state === "won" || state === "partial" || state === "void";
   const contracts = market.contracts;
   const contractWithResult = (side: TradeSide, resultMatches: boolean, start: number) => contracts.find((contract, index) => index >= start && ((mentionSettledSide(contract) === side) === resultMatches))
     ?? contracts.find((contract) => (mentionSettledSide(contract) === side) === resultMatches)
@@ -12688,7 +12702,7 @@ function mentionEntryForDocumentation(market: DetailMarket, side: TradeSide, leg
 function MentionsEntriesScenarioSpecimen({ side, legCount, state, evidence = "all-unresolved", count, mobile }: { side: TradeSide; legCount: number; state: string; evidence?: string; count: string; mobile: boolean }) {
   if (count === "none") return <EntriesScenarioOmitted domain="mentions" mobile={mobile} />;
   const source = DETAIL_MARKETS.find((item) => item.id === "earnings-datadog-terms") ?? DETAIL_MARKETS.find((item) => item.category === "Mention")!;
-  const lifecycle: MarketLifecycle = state === "upcoming" ? "scheduled" : state === "pending" ? "closed" : state === "won" || state === "lost" ? "resolved" : "live";
+  const lifecycle: MarketLifecycle = state === "upcoming" ? "scheduled" : state === "pending" ? "closed" : state === "won" || state === "lost" || state === "void" || state === "partial" ? "resolved" : "live";
   const documentationContracts: BinaryContract[] = [
     ...source.contracts,
     { id: "ddog-cloud-security", label: "Cloud security", chance: 58, yes: 1.72, no: 2.38, volume: "$6K" },
@@ -12696,7 +12710,7 @@ function MentionsEntriesScenarioSpecimen({ side, legCount, state, evidence = "al
     { id: "ddog-ai-agents", label: "AI agents", chance: 52, yes: 1.92, no: 2.08, volume: "$5K" },
   ].slice(0, 9);
   const market: DetailMarket = { ...source, lifecycle, contracts: documentationContracts };
-  const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length), evidence));
+  const entries = Array.from({ length: entriesCountNumber(count) }, (_, index) => ({ ...mentionEntryForDocumentation(market, side, legCount, state, `entry-${index + 1}`, index % Math.max(1, market.contracts.length), evidence), documentationOutcome: state === "void" || state === "partial" ? state : undefined }));
   const confirmedMentionIds = evidence === "confirmed-and-unresolved"
     // Confirm two phrases so the Live combo demonstrates both sides of the
     // contract: one submitted prediction agrees with the fact and one does not.
@@ -12708,13 +12722,13 @@ function MentionsEntriesScenarioSpecimen({ side, legCount, state, evidence = "al
 function cultureEntryForDocumentation(market: DetailMarket, state: string, id: string, offset = 0): MarketEntry {
   const contractCount = market.id === "more-awards-winners" ? Math.min(3, market.contracts.length) : 1;
   const contracts = Array.from({ length: contractCount }, (_, index) => market.contracts[(offset + index) % market.contracts.length]);
-  const settled = state === "won" || state === "lost";
+  const settled = state === "won" || state === "lost" || state === "void" || state === "partial";
   const selections = contracts.map((contract, index) => {
     const officialSide = marketSettledSide(contract);
-    const matches = !settled || state === "won" || index < contracts.length - 1;
+    const matches = !settled || state === "won" || state === "void" || state === "partial" || index < contracts.length - 1;
     return { marketId: market.id, contractId: contract.id, side: matches ? officialSide : officialSide === "yes" ? "no" : "yes" } as TradeSelection;
   });
-  return { id: `${market.id}-${id}`, marketId: market.id, category: "More", selections, stake: market.id === "more-awards-winners" ? 10 : 20 };
+  return { id: `${market.id}-${id}`, marketId: market.id, category: "More", selections, stake: market.id === "more-awards-winners" ? 10 : 20, documentationOutcome: state === "void" || state === "partial" ? state : undefined };
 }
 
 function CultureEntriesScenarioSpecimen({ type, state, count, mobile }: { type: string; state: string; count: string; mobile: boolean }) {
@@ -12907,6 +12921,18 @@ function SharedEntriesScenarioDocumentation() {
   const shownMentionsEvidence = mentionsEvidenceOptions.find((item) => item.key === mentionsEvidence.key) ?? mentionsEvidenceOptions[0];
   const shownCryptoEvidence = cryptoEvidenceOptions.find((item) => item.key === cryptoEvidence.key) ?? cryptoEvidenceOptions[0];
   const shownCultureEvidence = cultureEvidenceOptions.find((item) => item.key === cultureEvidence.key) ?? cultureEvidenceOptions[0];
+  const mentionsStateOptions = entriesMentionLegNumber(mentionsLegCount.key) === 1 ? ENTRIES_MENTIONS_STATES.filter((item) => item.key !== "partial") : ENTRIES_MENTIONS_STATES;
+  const cultureStateOptions = cultureType.key === "binary" ? ENTRIES_CULTURE_STATES.filter((item) => item.key !== "partial") : ENTRIES_CULTURE_STATES;
+  useEffect(() => {
+    if (entriesMentionLegNumber(mentionsLegCount.key) === 1 && mentionsState.key === "partial") {
+      setMentionsState(ENTRIES_MENTIONS_STATES.find((item) => item.key === "void") ?? ENTRIES_MENTIONS_STATES[0]);
+    }
+  }, [mentionsLegCount.key, mentionsState.key, setMentionsState]);
+  useEffect(() => {
+    if (cultureType.key === "binary" && cultureState.key === "partial") {
+      setCultureState(ENTRIES_CULTURE_STATES.find((item) => item.key === "void") ?? ENTRIES_CULTURE_STATES[0]);
+    }
+  }, [cultureType.key, cultureState.key, setCultureState]);
   const mentionsCoverageType = entriesMentionLegNumber(mentionsLegCount.key) > 1 ? "combo" : `single-${mentionsSide.key}`;
   const shownViewport = viewport.key as "both" | "desktop" | "mobile";
   const selectedComparison = ENTRY_COMPARISON_GROUPS.find((group) => group.id === comparison.key) ?? ENTRY_COMPARISON_GROUPS[0];
@@ -13080,7 +13106,7 @@ function SharedEntriesScenarioDocumentation() {
       {mode.key === "review" ? <>
         <div className={`entriesScenarioControls entriesScenarioControls--${domain.key}`}>
           <ScenarioDomainTabs ariaLabel="Entry scenario domains" options={ENTRIES_DOMAIN_OPTIONS} value={domain} onChange={setDomain} tabIdPrefix="entries-domain" panelId="entries-scenarios-panel" className="entriesScenarioDomainTabs" />
-          {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={selectSportsType} /><SportsEntryLegCountControl id="entries-sports-legs" value={shownSportsLegCount} onChange={selectSportsLegCount} /><EntriesScenarioToggle id="entries-sports-result" label="Entry state" options={sportsStateOptions} value={shownSportsState} onChange={selectSportsState} /><EntriesScenarioSelect label="Evidence preset" options={sportsEvidenceOptions} value={shownSportsEvidence} onChange={setSportsEvidence} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Entry state" options={ENTRIES_MENTIONS_STATES} value={mentionsState} onChange={selectMentionsState} /><EntriesScenarioSelect label="Evidence preset" options={mentionsEvidenceOptions} value={shownMentionsEvidence} onChange={setMentionsEvidence} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry state" options={cryptoStateOptions} value={shownCryptoState} onChange={selectCryptoState} /><EntriesScenarioSelect label="Evidence preset" options={cryptoEvidenceOptions} value={shownCryptoEvidence} onChange={setCryptoEvidence} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry state" options={ENTRIES_CULTURE_STATES} value={cultureState} onChange={selectCultureState} /><EntriesScenarioSelect label="Evidence preset" options={cultureEvidenceOptions} value={shownCultureEvidence} onChange={setCultureEvidence} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
+          {domain.key === "sports" ? <><EntriesScenarioSelect label="Market type" options={ENTRIES_SPORTS_TYPES} value={sportsType} onChange={selectSportsType} /><SportsEntryLegCountControl id="entries-sports-legs" value={shownSportsLegCount} onChange={selectSportsLegCount} /><EntriesScenarioToggle id="entries-sports-result" label="Entry state" options={sportsStateOptions} value={shownSportsState} onChange={selectSportsState} /><EntriesScenarioSelect label="Evidence preset" options={sportsEvidenceOptions} value={shownSportsEvidence} onChange={setSportsEvidence} /><EntriesCountControl id="entries-sports-count" value={sportsCount} onChange={setSportsCount} /></> : domain.key === "mentions" ? <><MentionsEntryCompositionControl id="entries-mentions-legs" side={mentionsSide} legCount={mentionsLegCount} onSideChange={setMentionsSide} onLegCountChange={setMentionsLegCount} /><EntriesScenarioToggle id="entries-mentions-result" label="Entry state" options={mentionsStateOptions} value={mentionsState} onChange={selectMentionsState} /><EntriesScenarioSelect label="Evidence preset" options={mentionsEvidenceOptions} value={shownMentionsEvidence} onChange={setMentionsEvidence} /><EntriesCountControl id="entries-mentions-count" value={mentionsCount} onChange={setMentionsCount} /></> : domain.key === "crypto" ? <><EntriesScenarioSelect label="Asset and window composition" options={ENTRIES_CRYPTO_TYPES} value={cryptoType} onChange={setCryptoType} /><EntriesScenarioToggle id="entries-crypto-result" label="Entry state" options={cryptoStateOptions} value={shownCryptoState} onChange={selectCryptoState} /><EntriesScenarioSelect label="Evidence preset" options={cryptoEvidenceOptions} value={shownCryptoEvidence} onChange={setCryptoEvidence} /><EntriesCountControl id="entries-crypto-count" value={cryptoCount} onChange={setCryptoCount} /></> : <><EntriesScenarioSelect label="Market composition" options={ENTRIES_CULTURE_TYPES} value={cultureType} onChange={setCultureType} /><EntriesScenarioToggle id="entries-culture-result" label="Entry state" options={cultureStateOptions} value={cultureState} onChange={selectCultureState} /><EntriesScenarioSelect label="Evidence preset" options={cultureEvidenceOptions} value={shownCultureEvidence} onChange={setCultureEvidence} /><EntriesCountControl id="entries-culture-count" value={cultureCount} onChange={setCultureCount} /></>}
         </div>
         <div className="entriesScenarioBreadcrumb" aria-live="polite"><span>Selected scenario</span><strong>{selectedScenario?.title ?? `${domain.label} · ${activeCount === "none" ? "No entries" : "Custom valid scenario"}`}</strong><small>{selectedScenario?.documentation.summary ?? "This configured route is rendered by the category’s shipping component."}</small></div>
         <div className="scenarioDomainPanel entriesScenarioDomainPanel" id="entries-scenarios-panel" role="tabpanel" aria-labelledby={`entries-domain-tab-${domain.key}`}>

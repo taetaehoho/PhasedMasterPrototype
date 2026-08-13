@@ -17,8 +17,8 @@ test("My Entries registry covers every valid semantic combination without duplic
   const registry = await loadRegistry();
   const validation = registry.validateEntryRegistry();
   assert.deepEqual(validation, { valid: true, errors: [] });
-  assert.equal(registry.ENTRY_SCENARIOS.length, 230, "shape × state × evidence inventory changed without an explicit conservation update");
-  assert.equal(new Set(registry.ENTRY_SCENARIOS.map((scenario) => scenario.id)).size, 230);
+  assert.equal(registry.ENTRY_SCENARIOS.length, 267, "shape × state × evidence inventory changed without an explicit conservation update");
+  assert.equal(new Set(registry.ENTRY_SCENARIOS.map((scenario) => scenario.id)).size, 267);
   assert.deepEqual(registry.ENTRY_COUNT_EQUIVALENCE_CLASSES, ["none", "1", "4", "9", "12"]);
 
   for (const scenario of registry.ENTRY_SCENARIOS) {

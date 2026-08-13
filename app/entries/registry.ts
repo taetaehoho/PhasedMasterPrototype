@@ -49,6 +49,8 @@ export const ENTRY_EVIDENCE_OPTIONS = {
     { key: "pending-certification", label: "Pending certification", states: ["pending"] },
     { key: "all-match", label: "Every prediction matches", states: ["won"] },
     { key: "miss-with-retained-facts", label: "Miss + remaining facts", states: ["lost"] },
+    { key: "all-void", label: "Every selection void", states: ["void"] },
+    { key: "one-void-valid", label: "One void + valid selections", states: ["partial"], shapes: ["combo"] },
   ],
   crypto: [
     { key: "live-upcoming", label: "Live + upcoming windows", states: ["in-play"] },
@@ -62,6 +64,8 @@ export const ENTRY_EVIDENCE_OPTIONS = {
     { key: "open", label: "Open factual outcomes", states: ["active"] },
     { key: "all-match", label: "Every selection matches", states: ["won"] },
     { key: "mixed-factual-outcomes", label: "Mixed factual outcomes", states: ["lost"] },
+    { key: "all-void", label: "Every selection void", states: ["void"] },
+    { key: "one-void-valid", label: "One void + valid selections", states: ["partial"], shapes: ["multi-outcome"] },
   ],
 } as const;
 
@@ -210,12 +214,15 @@ const mentionsScenarios = (): EntryScenarioDefinition[] => {
     for (const [state, evidence] of [["upcoming", "no-facts"], ["live", "all-unresolved"], ["live", "confirmed-and-unresolved"], ["pending", "one-under-review"], ["pending", "pending-certification"], ["won", "all-match"], ["lost", "miss-with-retained-facts"]] as const) {
       scenarios.push(defineScenario({ domain: "mentions", side, picks: 1, state, evidence }));
     }
+    scenarios.push(defineScenario({ domain: "mentions", side, picks: 1, state: "void", evidence: "all-void" }));
   }
   for (let picks = 2; picks <= 9; picks += 1) {
     for (const side of ["yes", "no"] as const) {
       for (const [state, evidence] of [["upcoming", "no-facts"], ["live", "all-unresolved"], ["live", "confirmed-and-unresolved"], ["pending", "one-under-review"], ["pending", "pending-certification"], ["won", "all-match"], ["lost", "miss-with-retained-facts"]] as const) {
         scenarios.push(defineScenario({ domain: "mentions", side, picks, state, evidence }));
       }
+      scenarios.push(defineScenario({ domain: "mentions", side, picks, state: "void", evidence: "all-void" }));
+      scenarios.push(defineScenario({ domain: "mentions", side, picks, state: "partial", evidence: "one-void-valid" }));
     }
   }
   return scenarios;
@@ -239,6 +246,8 @@ const cultureScenarios = (): EntryScenarioDefinition[] => {
     for (const [state, evidence] of [["active", "open"], ["won", "all-match"], ["lost", "mixed-factual-outcomes"]] as const) {
       scenarios.push(defineScenario({ domain: "culture", composition, state, evidence }));
     }
+    scenarios.push(defineScenario({ domain: "culture", composition, state: "void", evidence: "all-void" }));
+    if (composition === "multi-outcome") scenarios.push(defineScenario({ domain: "culture", composition, state: "partial", evidence: "one-void-valid" }));
   }
   return scenarios;
 };
@@ -419,11 +428,11 @@ export function canonicalizeEntrySearchParams(input: URLSearchParams) {
   normalize("entriesSportsType", ENTRY_MARKET_SHAPES.sports, "moneyline");
   normalize("entriesSportsState", ["live", "won", "lost", "void", "partial"], "live");
   normalize("entriesMentionsSide", ["yes", "no"], "yes");
-  normalize("entriesMentionsState", ["upcoming", "live", "pending", "won", "lost"], "upcoming");
+  normalize("entriesMentionsState", ["upcoming", "live", "pending", "won", "lost", "void", "partial"], "upcoming");
   normalize("entriesCryptoType", ENTRY_MARKET_SHAPES.crypto, "single-single");
   normalize("entriesCryptoState", ["in-play", "settling", "won", "lost", "early-loss", "data-gap"], "in-play");
   normalize("entriesCultureType", ENTRY_MARKET_SHAPES.culture, "binary");
-  normalize("entriesCultureState", ["active", "won", "lost"], "active");
+  normalize("entriesCultureState", ["active", "won", "lost", "void", "partial"], "active");
   for (const [key, maximum] of [["entriesSportsLegs", 9], ["entriesMentionsLegs", 9]] as const) {
     const value = params.get(key);
     if (value !== null && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > maximum)) {
