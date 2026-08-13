@@ -3448,16 +3448,11 @@ export default function Home() {
     });
   };
   const isLoggedOut = sportsDemoAuthState === "logged-out";
-  // Once the game is live there is nothing to add, but a logged-out visitor
-  // still gets the sign-up rail and a placed entry still gets its panel. Only
-  // the logged-in, no-entry case leaves the column free for the chat.
-  // Once the game is live there is nothing to add, so the slip column becomes
-  // the entries-and-chat column. A logged-out visitor still gets the sign-up
-  // rail instead.
+  // Authentication changes the slip action, not the event-page layout. Every
+  // sports league keeps the same logged-out slip contract established by NFL.
   const sportsDetailChatInAside = sportsDemoGameState !== "pregame" && !isLoggedOut && (slip.length === 0 || submitted);
   const sportsDetailShowsSlip = Boolean(sportsDetailGame) && !(
-    (isLoggedOut && sportsDemoGameState !== "pregame")
-    || (sportsDemoEntryState !== "none" && sportsDemoGameState !== "pregame")
+    sportsDemoEntryState !== "none" && sportsDemoGameState !== "pregame"
   );
   const slipVisibleAndExpanded = isMobileViewport
     ? mobileSlipOpen && slip.length > 0
@@ -4566,9 +4561,9 @@ export default function Home() {
             {sportsDetailChatInAside ? <aside className="sportsDetailSlip desktopSlip sportsDetailSlip--stack" aria-label={sportsDemoEntryState !== "none" ? "Entries and chat" : "Chat"}>
               {sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} gameState={sportsDemoGameState} entries={sportsEntriesFor(sportsDetailGame, placedEntry, sportsStateEntryOutcome(sportsDemoGameState), sportsDemoEntryState === "multiple", sportsDemoGameState)} started={sportsStateStarted(sportsDemoGameState)} />}
               <EventChat authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} seedMessages={sportsEventChatMessagesFor(sportsDetailGame, sportsDemoGameState)} hideHeading headingId={`sports-chat-${sportsDetailGame.id}-aside`} />
-            </aside> : <aside className={`sportsDetailSlip desktopSlip${sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" ? " sportsDetailSlip--stack" : ""}`} aria-label={isLoggedOut && sportsDemoGameState !== "pregame" ? "Sign up" : sportsDemoEntryState !== "none" ? "Slip and entries" : "Slip"}>
-              {isLoggedOut && sportsDemoGameState !== "pregame" ? <LoggedOutSportsRail gameState={sportsDemoGameState} onAuth={() => selectSportsDemoAuthState("logged-in")} /> : <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={displayedSlipMultiplier} payout={displayedPayout} submitted={submitted} authState={sportsDemoAuthState} demoState={slipDemoState} onAuth={() => selectSportsDemoAuthState("logged-in")} onSubmit={submitSportsEntry}
-            onDone={dismissSportsEntry} />}
+            </aside> : <aside className={`sportsDetailSlip desktopSlip${sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" ? " sportsDetailSlip--stack" : ""}`} aria-label={sportsDemoEntryState !== "none" ? "Slip and entries" : "Slip"}>
+              <Slip selections={slip} game={sportsDetailGame} stake={stake} setStake={setStake} onRemove={removeSelection} onClear={clearEntry} multiplier={displayedSlipMultiplier} payout={displayedPayout} submitted={submitted} authState={sportsDemoAuthState} demoState={slipDemoState} onAuth={() => selectSportsDemoAuthState("logged-in")} onSubmit={submitSportsEntry}
+            onDone={dismissSportsEntry} />
               {!isLoggedOut && sportsDemoGameState !== "pregame" && sportsDemoEntryState !== "none" && <SportsEntriesPanel game={sportsDetailGame} gameState={sportsDemoGameState} entries={sportsEntriesFor(sportsDetailGame, placedEntry, sportsStateEntryOutcome(sportsDemoGameState), sportsDemoEntryState === "multiple", sportsDemoGameState)} started={sportsStateStarted(sportsDemoGameState)} />}
             </aside>}
           </div>
@@ -10490,10 +10485,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const myEntries = authState === "logged-out" || !showEntry
     ? []
     : sportsEntriesFor(game, placedEntry, sportsStateEntryOutcome(gameState), entryState === "multiple", gameState);
-  // Logged out after kickoff the tab still earns its place: the rail in it is
-  // the entries answer for a visitor, and dropping it would leave a live event
-  // with nothing to sign in from.
-  const showEntriesTab = myEntries.length > 0 || (authState === "logged-out" && gameState !== "pregame");
+  const showEntriesTab = myEntries.length > 0;
   const eventSections: Array<{ key: string; label: string; count?: number }> = [
     ...(marketsVisible ? [{ key: "markets", label: "Markets" }] : []),
     ...(showEntriesTab ? [{ key: "entries", label: "My entries", count: myEntries.length }] : []),
@@ -10571,10 +10563,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 
       {!sportsStateHidesAvailability(gameState) && <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>}
 
-      {/* The tab only exists when one of these two has something to show, so
-          neither branch can open onto a blank panel: entries when you have them,
-          and the sign-in rail for a visitor on a live event. */}
-      {showEntriesTab && <div className="eventSection" data-section="entries"><div className="sportsLiveEntryMobile">{authState === "logged-out" ? <LoggedOutSportsRail gameState={gameState} onAuth={onAuth} /> : <SportsEntriesPanel game={game} gameState={gameState} entries={myEntries} started={sportsStateStarted(gameState)} />}</div></div>}
+      {showEntriesTab && <div className="eventSection" data-section="entries"><div className="sportsLiveEntryMobile"><SportsEntriesPanel game={game} gameState={gameState} entries={myEntries} started={sportsStateStarted(gameState)} /></div></div>}
 
       {marketsVisible && <div className="eventSection" data-section="markets">
         <section id="event-first-markets" className="majorMarkets" aria-label="Major markets">
@@ -11409,21 +11398,6 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
       <div className="sportsLiveEntry__listHead"><span>Your picks</span><span>Result</span></div>
       <div className="sportsLiveEntry__picks">
         {selections.map((selection, index) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} result={outcome === "lost" && index === selections.length - 1 ? "lost" : outcome !== "won" && index === selections.length - 1 ? "void" : "won"} />)}
-      </div>
-    </section>
-  );
-}
-
-function LoggedOutSportsRail({ gameState, onAuth }: { gameState: SportsDemoGameState; onAuth: () => void }) {
-  const isFinal = gameState === "final";
-  return (
-    <section className="loggedOutSportsRail" aria-label="Sign in to track entries">
-      <span className="loggedOutSportsRail__eyebrow">{isFinal ? "Game complete" : "Game in progress"}</span>
-      <h2>{isFinal ? "This matchup is final" : "This matchup is underway"}</h2>
-      <p>Log in to follow your entries, or create an account to play the next matchup.</p>
-      <div className="loggedOutSportsRail__actions">
-        <button className="authNavLogin" onClick={onAuth}>Log in</button>
-        <button className="authNavSignup" onClick={onAuth}>Sign up</button>
       </div>
     </section>
   );

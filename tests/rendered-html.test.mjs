@@ -1972,6 +1972,20 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(reactions, /reaction\.mine \? \{ \.\.\.reaction, count: reaction\.count - 1, mine: false \}/, "logged-out feeds must not reveal the current account's prior reactions");
 });
 
+test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
+
+  assert.match(page, /const sportsDetailChatInAside = sportsDemoGameState !== "pregame" && !isLoggedOut/);
+  assert.doesNotMatch(page, /This matchup is underway|This matchup is final|LoggedOutSportsRail/);
+  assert.match(page, /<Slip selections=\{slip\} game=\{sportsDetailGame\}/);
+  assert.match(page, /authState=\{sportsDemoAuthState\}/);
+  assert.match(detail, /const showEntriesTab = myEntries\.length > 0;/);
+  assert.doesNotMatch(detail, /authState === "logged-out" \? <LoggedOutSportsRail/);
+  assert.doesNotMatch(css, /\.loggedOutSportsRail/);
+});
+
 test("Phase 6 restores the Markets parent and inline category hierarchy through Phase 11", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

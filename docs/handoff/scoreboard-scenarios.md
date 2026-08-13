@@ -80,6 +80,7 @@ The event lifecycle is not decorative. The same state drives all dependent surfa
 
 - **Markets:** availability, disabled reason, closing, and settlement labels. The mobile **Markets** tab remains present whenever the state exposes eligible live or paused markets, and it may coexist with **My entries**. Pregame-only selections never reopen merely to populate that tab. Intermission, quarter breaks, halftime, shootout, suspension, and terminal states follow the availability rule stated in the NHL/NBA matrices above.
 - **Slip:** unavailable selections, repricing, submission blocking, carry-over, void, and refund copy.
+- **Logged out:** every sports event retains the shared NFL slip anatomy. Authentication changes the submit action to sign-up; it never replaces the slip with a league-specific promotional or recovery card.
 - **Portfolio:** scheduled, Active, settlement-pending, settled, recalculated, void, and refunded outcomes with explanations.
 - **Mobile:** a slip or Portfolio detail opens as a bottom sheet; the collapsed scoreboard remains visible above the section tabs when appropriate.
 
