@@ -5679,10 +5679,6 @@ h1, h2, h3, p { margin: 0; }
 }
 .portfolioScenarioWorkspace--compare { grid-template-columns: minmax(0, 1fr); }
 .portfolioScenarioWorkspace--compare > .portfolioScenarioControls { width: 100%; }
-.portfolioScenarioWorkspace--compare .portfolioAuditPicker__buttons,
-.portfolioScenarioWorkspace--compare .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
 .portfolioScenarioWorkspace--compare > .portfolioScenarioPreview { grid-column: 1; }
 .portfolioScenarioControls {
   min-width: 0;
@@ -5720,6 +5716,26 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditPicker__buttons button[aria-pressed="true"]:hover { border-color: var(--color-surface-strong); }
 .portfolioAuditPicker__buttons button:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-text-primary)); outline-offset: 2px; }
 .portfolioAuditPicker__note { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+@media (min-width: 1100px) {
+  .portfolioScenarioWorkspace--compare > .portfolioScenarioControls { padding: 20px; }
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker { gap: 16px; }
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker__buttons,
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker__buttons button,
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons button {
+    width: auto;
+    min-width: 140px;
+    padding-inline: 18px;
+  }
+  .portfolioScenarioWorkspace--compare .portfolioAuditPicker__count .portfolioAuditPicker__buttons button {
+    min-width: 48px;
+    padding-inline: 14px;
+  }
+}
 .portfolioPickerExamples { color: var(--color-text-secondary); font-size: 12px; }
 .portfolioPickerExamples summary { cursor: pointer; font-weight: 600; }
 .portfolioPickerExamples > div { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
