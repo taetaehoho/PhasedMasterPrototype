@@ -2924,6 +2924,7 @@ test("voided portfolio legs wrap their full pick label instead of truncating it"
   assert.match(portfolio, /\.pm-row\.is-void \.pm-l\{align-items:center;flex:1\}/);
   assert.match(portfolio, /cardSubtitle\.textContent=subtitle\.replace\(\/May 30\/g,'May\\u00a030'\)/);
   assert.doesNotMatch(portfolio, /pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Won(?: after recalculation| • recalculated)'/);
+  assert.doesNotMatch(portfolio, /remaining \$\{priced\.length\}[^`]*repriced to \$\{recalculatedLabel\} and won/);
   assert.match(portfolio, /\$\{r\.state==='void'\?' is-void':''\}/);
   assert.match(portfolio, /label:'De\\u2019Von Achane rushing yds', result:'Inactive \\u2022 pick voided'/);
 });
@@ -3645,7 +3646,8 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
   assert.equal((partialVoid.match(/state:'done'/g) ?? []).length, 7);
   assert.match(partialVoid, /Voided • not certifiable/);
-  assert.match(partialVoid, /remaining seven recalculated the entry from 1\.57x to 1\.42x/);
+  assert.match(partialVoid, /Financial meaning: recalculated after a partial void/);
+  assert.doesNotMatch(partialVoid, /remaining seven recalculated the entry from 1\.57x to 1\.42x/);
   assert.match(partialVoid, /\['\$14\.20','Won','won'\]/);
   assert.equal((voided.match(/state:'void'/g) ?? []).length, 8);
   assert.equal((voided.match(/result:'Voided'/g) ?? []).length, 8);
