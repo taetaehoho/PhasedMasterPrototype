@@ -2296,6 +2296,8 @@ test("NHL default and overtime scoreboards omit routine manpower metadata", asyn
 
   assert.doesNotMatch(scenario, /5-on-5|3-on-3/);
   assert.match(scenario, /"nhl-overtime"[^\n]+presentation: \{ running: true, status: "2:14", period: "OT" \}/);
+  assert.match(scenario, /"nhl-playoff-overtime"[^\n]+presentation: \{ running: true, status: "12:41", period: "2OT" \}/);
+  assert.doesNotMatch(scenario, /Playoffs/);
   assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
 });
 

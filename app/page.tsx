@@ -105,7 +105,7 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "nhl-empty-net", label: "Empty net" },
   { id: "nhl-intermission", label: "Intermission" },
   { id: "nhl-overtime", label: "OT" },
-  { id: "nhl-playoff-overtime", label: "Playoff 2OT" },
+  { id: "nhl-playoff-overtime", label: "2OT" },
   { id: "nhl-shootout", label: "Shootout" },
   { id: "final", label: "Final" },
   { id: "nhl-final-ot", label: "Final OT" },
