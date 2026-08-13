@@ -3909,6 +3909,9 @@ test("My entries documentation renders the shipping entry components in desktop 
   assert.doesNotMatch(css, /entriesStateFinder/, "removed finder styles must not linger");
   assert.doesNotMatch(page, /entriesScenarioGlossary|Scenario terminology/, "the redundant entry terminology glossary must stay out of the documentation UI");
   assert.doesNotMatch(css, /entriesScenarioGlossary/, "removed glossary styles must not linger");
+  assert.match(documentation, /aria-label="Entry scenario review mode"[\s\S]{0,300}aria-pressed=\{mode\.key === item\.key\}/, "review mode must expose its selected option");
+  assert.match(documentation, /aria-label="My entries review surfaces"[\s\S]{0,300}aria-pressed=\{viewport\.key === item\.key\}/, "surface mode must expose its selected option");
+  assert.match(css, /\.entriesScenarioToolbar \.phaseStateTabs button\[aria-pressed="true"\] \{ background: var\(--color-surface-strong\); color: var\(--color-text-primary\); \}/, "selected toolbar options must use the filled segmented-control treatment");
   assert.match(css, /\.entriesScenarioPane--desktop \.entriesScenarioPane__frame \{ padding-top: 16px; \}/, "desktop documentation headers must not touch their shipping component");
   assert.match(documentation, /entriesViewport/);
   assert.match(documentation, /both/);

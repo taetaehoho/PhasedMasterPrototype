@@ -5786,6 +5786,7 @@ h1, h2, h3, p { margin: 0; }
 .entriesScenarioToolbar > div { min-width: 0; display: grid; gap: 7px; }
 .entriesScenarioToolbar > div > span { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .entriesScenarioToolbar .phaseStateTabs { width: fit-content; max-width: 100%; margin: 0; }
+.entriesScenarioToolbar .phaseStateTabs button[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .entriesScenarioToolbar + .entriesScenarioControls,
 .entriesScenarioToolbar + .entriesComparisonControl { border-top-left-radius: 0; border-top-right-radius: 0; }
 .entriesScenarioViewport {
