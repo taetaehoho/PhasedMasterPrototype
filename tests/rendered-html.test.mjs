@@ -2270,7 +2270,7 @@ test("NHL power plays identify the advantaged team without an unsupported countd
   assert.doesNotMatch(scenario, /5-on-4/);
   assert.doesNotMatch(scenario.match(/"nhl-power-play": \{[^\n]+/)?.[0] ?? "", /context:/);
   assert.doesNotMatch(scenario, /1:12 remaining/);
-  assert.match(scoreboard, /gameState === "nhl-power-play" \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.away\.abbr && <NhlPowerPlayBadge \/>/);
   assert.doesNotMatch(scoreboard, /powerPlay\.time/);
@@ -2279,14 +2279,17 @@ test("NHL power plays identify the advantaged team without an unsupported countd
   assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
 });
 
-test("NHL multiple-penalty scoreboards show manpower without unsupported penalty clocks", async () => {
+test("NHL multiple-penalty scoreboards identify the advantaged team without unsupported penalty clocks", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
   const penalties = scenario.match(/"nhl-penalties": \{[^\n]+/)?.[0] ?? "";
 
   assert.match(penalties, /context: "4-on-3"/);
   assert.doesNotMatch(penalties, /game\.(?:home|away)\.abbr/);
   assert.doesNotMatch(penalties, /\d+:\d+[^\"]*\d+:\d+/);
+  assert.match(scoreboard, /\["nhl-power-play", "nhl-penalties"\]\.includes\(gameState\) \? \{ team: game\.home\.abbr \}/);
+  assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
 });
 
 test("NHL empty-net scoreboards lead with the affected team", async () => {

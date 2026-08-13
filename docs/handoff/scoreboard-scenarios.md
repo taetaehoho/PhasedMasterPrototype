@@ -29,7 +29,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Pregame | Teams, records, start time | Expected goalies, when known | Open | Scheduled |
 | Live, even strength | Score, period, running clock | — | Open live markets only | Active |
 | Power play | Preserve score and game clock | `PP` badge on the advantaged team; no power-play countdown | Eligible live markets only | Active |
-| Multiple penalties | Preserve score and clock | Manpower only, such as `4-on-3` | Eligible live markets only | Active |
+| Multiple penalties | Preserve score and clock | `PP` badge on the advantaged team plus manpower, such as `4-on-3`; no penalty countdowns | Eligible live markets only | Active |
 | Empty net | Preserve score and clock | Empty-net team | Eligible live markets only | Active |
 | Intermission | Preserve score and completed period | `End 2nd` only | Pause repricing and probability motion | Active |
 | Regular-season OT | Score and OT clock | — | Eligible live markets only | Active |

@@ -10243,7 +10243,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
-  const powerPlay = gameState === "nhl-power-play" ? { team: game.home.abbr } : null;
+  const powerPlay = ["nhl-power-play", "nhl-penalties"].includes(gameState) ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;
   const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
   const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
