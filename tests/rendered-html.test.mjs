@@ -3259,7 +3259,8 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.match(frame, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 
   assert.match(css, /\.portfolioScenarioWorkspace--compare \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioControls \{ width: min\(720px, 100%\); \}/);
+  assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioControls \{ width: 100%; \}/);
+  assert.match(css, /\.portfolioScenarioWorkspace--compare \.portfolioAuditPicker__buttons,[\s\S]{0,180}grid-template-columns: repeat\(auto-fit, minmax\(180px, 1fr\)\);/);
   assert.match(css, /\.portfolioScenarioWorkspace--compare > \.portfolioScenarioPreview \{ grid-column: 1; \}/);
   assert.match(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1fr\);/, "combined review must stack its surfaces in one full-width column");
   assert.doesNotMatch(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1242px\) minmax\(340px, 416px\);/, "combined review must not squeeze desktop beside mobile");
