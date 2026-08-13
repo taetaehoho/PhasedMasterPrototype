@@ -12000,6 +12000,7 @@ h1, h2, h3, p { margin: 0; }
     right: 0;
     bottom: 0;
     z-index: 60;
+    background: transparent;
     /* The field floats: no bar behind it, no hairline over the feed, just the
        pill on its own with the conversation running under it. The wrap keeps
        the 16px gutter as padding rather than handing it to the pill, because
