@@ -2290,12 +2290,12 @@ test("NHL intermission scoreboards use one concise period-end label", async () =
   assert.doesNotMatch(intermission, /status: "Intermission"|context: "5-on-5"/);
 });
 
-test("NHL full-strength scoreboards omit default 5-on-5 metadata", async () => {
+test("NHL default and overtime scoreboards omit routine manpower metadata", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
 
-  assert.doesNotMatch(scenario, /5-on-5/);
-  assert.match(scenario, /"nhl-overtime"[^\n]+context: "3-on-3"/);
+  assert.doesNotMatch(scenario, /5-on-5|3-on-3/);
+  assert.match(scenario, /"nhl-overtime"[^\n]+presentation: \{ running: true, status: "2:14", period: "OT" \}/);
   assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
 });
 

@@ -30,7 +30,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Multiple penalties | Preserve score and clock | Independent manpower and penalty clocks | Eligible live markets only | Active |
 | Empty net | Preserve score and clock | Empty-net team | Eligible live markets only | Active |
 | Intermission | Preserve score and completed period | `Intermission` | Pause repricing and probability motion | Active |
-| Regular-season OT | Score and OT clock | `3-on-3` | Eligible live markets only | Active |
+| Regular-season OT | Score and OT clock | — | Eligible live markets only | Active |
 | Playoff OT / 2OT | Score and overtime label | — | Eligible live markets only | Active |
 | Shootout | Score and `SO` status | `Shootout` | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled, or settlement pending on the affected entry |
@@ -38,7 +38,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 
-NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data. The season-type control changes overtime and shootout behavior: regular season permits 3-on-3 and shootout; playoffs permit full-strength continuous overtime and 2OT+.
+NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 
