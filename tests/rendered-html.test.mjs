@@ -911,8 +911,8 @@ test("live mobile scoreboard places possession beside the team mark", async () =
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam__name \{ position: absolute; top: 12px; \}/);
-  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 56px; \}/);
-  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--home \.scoreboardTeam__name \{ right: 56px; \}/);
+  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 60px; \}/);
+  assert.match(css, /\.matchupScoreboard--live \.scoreboardTeam--home \.scoreboardTeam__name \{ right: 60px; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam__copy \{ display: contents; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam__name \{ top: 7px; \}/);
   assert.match(css, /data-hero-stuck="true"\] \.matchupScoreboard--live \.scoreboardTeam--away \.scoreboardTeam__name \{ left: 38px; \}/);

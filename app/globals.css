@@ -9017,8 +9017,8 @@ h1, h2, h3, p { margin: 0; }
   /* The football artwork sits low in its viewbox, so the marker's box starts
      12px from the top to make the visible mark centre against the 52px bubble. */
   .matchupScoreboard--live .scoreboardTeam__name { position: absolute; top: 12px; }
-  .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 56px; }
-  .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 56px; }
+  .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 60px; }
+  .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 60px; }
   /* Match the timeout row to the team mark above it so the live identity stack
      keeps one clear width on both sides of the scoreboard. */
   .matchupScoreboard--live .scoreboardTimeouts { width: var(--scoreboard-chip-size); justify-content: space-between; }
