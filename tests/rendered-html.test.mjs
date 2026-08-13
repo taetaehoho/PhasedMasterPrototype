@@ -2329,6 +2329,25 @@ test("NHL final shootout scoreboards state the shootout result", async () => {
   assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/, "mobile scoreline should retain the result context");
 });
 
+test("every sports scoreboard offers an optional postseason context header", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const specimen = sliceTopLevelFunction(page, "SportsScoreboardSpecimen");
+
+  assert.match(page, /if \(game\.league === "NHL"\) return \{ stage: "Game 6 · Eastern Conference Final", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
+  assert.match(page, /if \(game\.league === "NBA"\) return \{ stage: "Game 6 · Western Conference Finals", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
+  assert.match(page, /return \{ stage: "NFC Championship", detail: `\$\{game\.home\.abbr\} \$\{game\.home\.record\} · \$\{game\.away\.abbr\} \$\{game\.away\.record\}` \}/);
+  assert.match(scoreboard, /postseason \? " matchupScoreboard--postseason"/);
+  assert.match(scoreboard, /className="scoreboardPostseasonHeader"/);
+  assert.match(specimen, /aria-label="Season context"/);
+  assert.match(specimen, />Regular season<\/button>/);
+  assert.match(specimen, />Postseason<\/button>/);
+  assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(game\) : undefined\}/);
+  assert.match(css, /\.scoreboardPostseasonHeader \{[^}]*grid-column: 1 \/ -1;[^}]*border-bottom:/);
+  assert.match(css, /\.matchupDetail\[data-hero-stuck="true"\] \.scoreboardPostseasonHeader \{ display: none; \}/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

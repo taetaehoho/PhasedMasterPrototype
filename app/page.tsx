@@ -9762,6 +9762,17 @@ type SportsScoreboardPresentation = {
   urgent?: boolean;
 };
 
+type SportsPostseasonContext = {
+  stage: string;
+  detail: string;
+};
+
+function sportsPostseasonContext(game: Game): SportsPostseasonContext {
+  if (game.league === "NHL") return { stage: "Game 6 · Eastern Conference Final", detail: `${game.home.abbr} leads series 3–2` };
+  if (game.league === "NBA") return { stage: "Game 6 · Western Conference Finals", detail: `${game.home.abbr} leads series 3–2` };
+  return { stage: "NFC Championship", detail: `${game.home.abbr} ${game.home.record} · ${game.away.abbr} ${game.away.record}` };
+}
+
 type SportsScenarioFixture = {
   score: LiveGameState;
   targetScore: { awayScore: number; homeScore: number };
@@ -10216,7 +10227,7 @@ function NhlPowerPlayBadge() {
   return <b className="scoreboardPowerPlay__badge" aria-label="Power play">PP</b>;
 }
 
-function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores }) {
+function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores; postseason?: SportsPostseasonContext }) {
   const isSuspended = gameState === "suspended";
   const hasLiveScore = sportsStateHasLiveScore(gameState);
   const hasFinalScore = sportsStateHasFinalScore(gameState);
@@ -10246,10 +10257,14 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
 
   return (
     <div
-      className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}`}
+      className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}${postseason ? " matchupScoreboard--postseason" : ""}`}
       aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.home.name} at ${game.away.name}. ${eventMessage}.` : undefined}
     >
       <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
+      {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
+        <strong>{postseason.stage}</strong>
+        <span>{postseason.detail}</span>
+      </div>}
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={game.home} size="lg" />
         <span className="scoreboardTeam__copy">
@@ -11720,6 +11735,7 @@ function PhaseTabFoundation() {
 
 function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
+  const [postseason, setPostseason] = useState(false);
   // The product collapses this header automatically when it sticks on mobile;
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
@@ -11736,8 +11752,12 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
           </button>
         ))}
       </div>
+      <div className="phaseStateTabs" role="tablist" aria-label="Season context">
+        <button type="button" role="tab" aria-selected={!postseason} onClick={() => setPostseason(false)}>Regular season</button>
+        <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
+      </div>
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
-        <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
+        <SportsScoreboard game={game} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(game) : undefined} />
         {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
     </div>

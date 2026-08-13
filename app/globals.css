@@ -4766,6 +4766,21 @@ h1, h2, h3, p { margin: 0; }
 .phaseScoreboardSpecimen--collapsed .scoreboardCenter__eventMessage { display: none; }
 .matchupScoreboard { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr); align-items: start; }
 .matchupScoreboard--active { align-items: center; }
+.scoreboardPostseasonHeader {
+  grid-column: 1 / -1;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.scoreboardPostseasonHeader strong { color: var(--color-text-primary); font-size: 14px; font-weight: 600; }
 /* The suspension label is materially wider than the live clock and final-state
    labels. Reserve extra desktop space for it without squeezing every other
    active scoreboard or changing the compact mobile score grid. */
@@ -8875,6 +8890,17 @@ h1, h2, h3, p { margin: 0; }
      button in 82px: the schedule is nowrap, so it overflowed and painted
      across both badges. Give the teams a row and the meta a full-width row. */
   .matchupScoreboard:not(.matchupScoreboard--active) > .scoreboardTeam { grid-row: 1; }
+  .matchupScoreboard--postseason > .scoreboardPostseasonHeader {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    align-items: center;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .matchupScoreboard--postseason:not(.matchupScoreboard--active) > .scoreboardTeam,
+  .matchupScoreboard--postseason:not(.matchupScoreboard--active) > .scoreboardCenter { grid-row: 2; }
   /* Keep each mobile team identity centred as a unit: tricode, name, and
      record share the same axis within their side of the scoreboard. */
   .matchupScoreboard > .scoreboardTeam--away,
@@ -8975,6 +9001,9 @@ h1, h2, h3, p { margin: 0; }
   .scoreboardMobileScoreline > b:first-child { grid-column: 2; grid-row: 1; }
   .scoreboardMobileScoreline > b:last-child { grid-column: 4; grid-row: 1; }
   .scoreboardMobileScoreline__state { grid-column: 3; grid-row: 1; align-self: start; min-height: 40px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; text-align: center; }
+  .matchupScoreboard--postseason.matchupScoreboard--active > .scoreboardTeam,
+  .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline > b,
+  .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline__state { grid-row: 2; }
   .scoreboardMobileScoreline__state strong { font-family: var(--font-brand); font-size: var(--type-mobile-heading-xs-font-size); font-weight: 500; line-height: 1; }
   .matchupScoreboard--suspended .scoreboardMobileScoreline__state strong { font-size: 16px; line-height: 18px; }
   .scoreboardMobileScoreline__state small { color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
@@ -12235,7 +12264,8 @@ h1, h2, h3, p { margin: 0; }
   .matchupDetail[data-hero-stuck="true"] .matchupScoreboard--live .scoreboardTeam--away .scoreboardTeam__name { left: 38px; }
   .matchupDetail[data-hero-stuck="true"] .matchupScoreboard--live .scoreboardTeam--home .scoreboardTeam__name { right: 38px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardTeam__score { font-size: 24px; }
-  .matchupDetail[data-hero-stuck="true"] .scoreboardCenter { gap: 0; }
+.matchupDetail[data-hero-stuck="true"] .scoreboardCenter { gap: 0; }
+.matchupDetail[data-hero-stuck="true"] .scoreboardPostseasonHeader { display: none; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > strong { font-size: 16px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > strong.scoreboardCenter__schedule--dated { font-size: 14px; }
   .matchupDetail[data-hero-stuck="true"] .scoreboardCenter > span:not(.prebuiltBadge) { font-size: 12px; line-height: 16px; }
