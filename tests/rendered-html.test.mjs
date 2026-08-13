@@ -2140,6 +2140,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(entry, /\["pregame", "live", "won", "lost", "void", "partial"\]/);
   assert.match(entry, /started=\{state !== "pregame"\}/);
   assert.match(entry, /gameState=\{state === "pregame" \? "pregame" : "live"\}/);
+  assert.match(css, /\.entryCard__head \+ \.entryCard__legs:not\(:empty\) \{ margin-top: 12px; \}/);
   assert.match(entry, /<SportsEntriesPanel/);
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
   assert.match(page, /decidedOutcome === "void"[\s\S]*?"entryCard__pill entryCard__pill--void"/);
