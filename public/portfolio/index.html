@@ -2300,6 +2300,16 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <button class="btn btn-tertiary" onclick="openPanel('ulta-closed')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
+      <div class="optrow">
+        <span class="optchip">AI <span class="sep">or</span> Artificial Intelligence • Yes</span>
+        <span class="optchip">Space NK • Yes</span>
+        <span class="optchip">Rare Beauty • Yes</span>
+        <span class="optchip">Target • Yes</span>
+        <span class="optchip">Loyalty members • Yes</span>
+        <span class="optchip">E.l.f. • No</span>
+        <span class="optchip">Same-store sales • Yes</span>
+        <span class="optchip">New store formats • No</span>
+      </div>
     </div>
 
     <!-- NBA Daily Mention Contest • scheduled (node 4002:1592) • pending rank 4 -->
@@ -5954,7 +5964,7 @@ function applyMentionLegCount(key,count){
   target.rows=rows; target.metrics=metrics;
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);
-  if(key==='ulta'||key==='ulta-live')portfolioWriteCardChips(card,rows);
+  if(key==='ulta'||key==='ulta-live'||key==='ulta-closed')portfolioWriteCardChips(card,rows);
   portfolioFinishCard(card);
 }
 

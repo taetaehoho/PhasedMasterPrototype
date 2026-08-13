@@ -340,8 +340,10 @@ test("closed Mention portfolio cards do not repeat pending settlement as a metri
   assert.match(closedCard, /<span class="mk">Multiplier<\/span>/);
   assert.match(closedCard, /<span class="mk">Amount<\/span>/);
   assert.doesNotMatch(closedCard, /<span class="mk">Settlement<\/span>/);
+  assert.match(closedCard, /<div class="optrow">[\s\S]*AI[\s\S]*Space NK[\s\S]*Rare Beauty[\s\S]*Target/);
   assert.match(parameterizedClosed, /cardMetrics=\[metrics\[0\],metrics\[1\],metrics\[2\]\]/);
   assert.doesNotMatch(parameterizedClosed, /cardMetrics=\[[^\]]*metrics\[3\]/);
+  assert.match(portfolio, /key==='ulta'\|\|key==='ulta-live'\|\|key==='ulta-closed'\)portfolioWriteCardChips\(card,rows\)/);
 });
 
 test("Search indexes binary and multi-outcome Culture markets and routes them through the detail registry", async () => {
