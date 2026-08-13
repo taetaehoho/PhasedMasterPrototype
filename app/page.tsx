@@ -10278,15 +10278,15 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const demoScores = useDemoGameScores(game, gameState);
   const scenario = sportsScenarioFor(game, gameState);
   const marketMode = scenario.marketMode;
-  // A delayed event has no actionable inventory: omit the whole market surface
-  // instead of showing locked rows plus a banner that repeats the event state.
-  // This shared detail renderer applies the rule to NFL, NHL, and NBA.
-  const marketsVisible = marketMode !== "closed" && gameState !== "delayed";
+  // Edge-case states have no actionable inventory: omit the whole market
+  // surface instead of showing locked rows plus a banner that repeats the
+  // event state. This shared detail renderer applies the rule to NFL, NHL,
+  // and NBA; only genuinely open pregame or live markets render.
+  const marketsVisible = marketMode === "pregame-open" || marketMode === "live-open";
   const liveInventory = sportsLiveInventoryFor(game, gameState);
   const usesLiveInventory = sportsStateHasLiveScore(gameState);
-  const lockVisibleMarkets = marketMode === "paused" || marketMode === "disabled";
-  const marketSelections = (usesLiveInventory ? liveInventory.selections : game.selections).map((selection) => lockVisibleMarkets ? { ...selection, suspended: true } : selection);
-  const marketProps = (usesLiveInventory ? liveInventory.props : game.props).map((selection) => lockVisibleMarkets ? { ...selection, suspended: true } : selection);
+  const marketSelections = usesLiveInventory ? liveInventory.selections : game.selections;
+  const marketProps = usesLiveInventory ? liveInventory.props : game.props;
   const marketGame: Game = { ...game, selections: marketSelections, props: marketProps };
   // One surface mode for both prop sections on the event page.
   const [altView, setAltView] = useState<AltView>("milestones");
@@ -10520,7 +10520,6 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       {showEntriesTab && <div className="eventSection" data-section="entries"><div className="sportsLiveEntryMobile">{authState === "logged-out" ? <LoggedOutSportsRail gameState={gameState} onAuth={onAuth} /> : <SportsEntriesPanel game={game} gameState={gameState} entries={myEntries} started={sportsStateStarted(gameState)} />}</div></div>}
 
       {marketsVisible && <div className="eventSection" data-section="markets">
-        {scenario.marketMessage && <div className={`sportsMarketNotice sportsMarketNotice--${marketMode}`} role="status"><strong>{marketMode === "paused" ? "Markets paused" : "Markets unavailable"}</strong><span>{scenario.marketMessage}</span></div>}
         <section id="event-first-markets" className="majorMarkets" aria-label="Major markets">
           <div className="marketTableWrap"><div className="marketTable">
             <div className="marketTable__labels"><span></span><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{totalMarketLabel}</span></div>

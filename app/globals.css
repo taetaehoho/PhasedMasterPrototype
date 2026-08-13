@@ -7515,9 +7515,6 @@ h1, h2, h3, p { margin: 0; }
 /* The section itself is the card so the alt-lines toggle and disclosure live
    inside the same container as the market table. */
 .majorMarkets { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); padding-bottom: 4px; }
-.sportsMarketNotice { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.sportsMarketNotice strong { color: var(--color-text-primary); font-size: 14px; }
-.sportsMarketNotice--paused { border-color: var(--color-warning-border, var(--color-border-default)); }
 .majorMarkets .marketTableWrap { margin-top: 0; border-radius: 0; background: transparent; }
 .majorMarkets .marketTable { padding: 20px; }
 .altLinesToggle { width: calc(100% - 44px); min-height: 44px; margin: -8px 22px 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-12); background: transparent; color: var(--color-text-secondary); font-size: 14px; font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
