@@ -3215,6 +3215,19 @@ test("lost sports entries omit the redundant zero payout line", async () => {
   assert.match(card, /\{!\(decided && decidedOutcome === "lost"\) && <div className="entryCard__stats">/);
 });
 
+test("recalculated sports combos explain revised payouts from the multiplier", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
+
+  assert.match(card, /const recalculated = decided && decidedOutcome === "partial";/);
+  assert.match(card, /const pill = !decided \|\| recalculated \? null/);
+  assert.match(card, /className="entryCard__recalculatedDisclosure"/);
+  assert.match(card, /remaining .* changed the multiplier from .* and recalculated the payout from/);
+  assert.match(card, /aria-label=\{`\$\{formatMultiplier\(displayedMultiplier, 1\)\} recalculated multiplier\. Show payout explanation`\}/);
+  assert.match(css, /\.entryCard__recalculatedDisclosure:is\(\[open\], :hover, :focus-within\) \.entryCard__recalculatedTooltip \{ display: block; \}/);
+});
+
 test("X contest cards share the canonical badge asset", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const featuredCards = sliceBetween(page, "function ContestFeaturedCards", "function ContestDirectoryRow");
@@ -4723,7 +4736,7 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.doesNotMatch(entries, /outcome:\s*outcome\s*\?\s*"won"\s*:\s*undefined/, "seeded entries must not coerce every terminal outcome to won");
   assert.ok((entries.match(/(?:outcome:\s*outcome|\boutcome\s*(?=[,}]))/g) ?? []).length >= 3, "multiple, earlier, and current entries must all preserve the supplied outcome");
   assert.match(card, /decidedOutcome === "void" \? entry\.stake/);
-  assert.match(card, /decidedOutcome === "void" \? "Void"/);
+  assert.match(card, /const pill = !decided \|\| recalculated \? null : decidedOutcome === "won" \? "Win" : decidedOutcome === "lost" \? "Lost" : "Void";/);
   assert.match(card, /<strong>\{title\}<\/strong>/, "Sports combo cards must retain their N pick combo identity after the result tag");
   assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} refunded/, "voided Sports cards must state the refunded stake without a redundant arrow");
   assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");

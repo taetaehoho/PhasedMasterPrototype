@@ -11217,6 +11217,8 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const decided = settled || liveLost || liveWon;
   const decidedOutcome: SettledEntryOutcome = settled ? outcome : liveLost ? "lost" : "won";
   const displayedPayout = !decided ? entry.payout : decidedOutcome === "lost" ? 0 : decidedOutcome === "void" ? entry.stake : decidedOutcome === "partial" ? entry.payout * .72 : entry.payout;
+  const recalculated = decided && decidedOutcome === "partial";
+  const displayedMultiplier = recalculated && entry.stake > 0 ? displayedPayout / entry.stake : entry.multiplier;
   const isCombo = entry.selections.length > 1;
   /* A single player prop reads as two things - who, and which stat - so it is
      set as two lines rather than one long string that ellipsises in a 300px
@@ -11236,7 +11238,10 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
     ? `${entry.selections.length} pick combo`
     : priorityProgress && single ? `${single.detail} · ${single.label}`
       : foldedSingle ? parlayLegCopy(foldedSingle) : singleStat ? sportsEntryHeaderPlayerName(singleMetric!.player) : single?.detail ?? "Entry";
-  const pill = !decided ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : decidedOutcome === "void" ? "Void" : "Recalculated";
+  const pill = !decided || recalculated ? null : decidedOutcome === "won" ? "Win" : decidedOutcome === "lost" ? "Lost" : "Void";
+  const entryState = !decided ? "live" : recalculated ? "recalculated" : pill!.toLowerCase();
+  const remainingPickCount = Math.max(0, entry.selections.length - 1);
+  const recalculatedExplanation = `One voided pick was removed. The remaining ${remainingPickCount} ${remainingPickCount === 1 ? "pick" : "picks"} changed the multiplier from ${formatMultiplier(entry.multiplier, 1)} to ${formatMultiplier(displayedMultiplier, 1)} and recalculated the payout from ${formatGroupedEntryAmount(entry.payout)} to ${formatGroupedEntryAmount(displayedPayout)}.`;
   const won = decided && decidedOutcome === "won";
   const pillClass = won
     ? "entryCard__pill entryCard__pill--win"
@@ -11244,7 +11249,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
       ? "entryCard__pill entryCard__pill--void"
       : "entryCard__pill";
   return (
-    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`} data-entry-card data-entry-domain="sports" data-entry-state={pill?.toLowerCase() ?? "live"} data-entry-financial-mode={!decided ? "potential" : decidedOutcome === "won" ? "settled" : decidedOutcome === "lost" ? "zero" : decidedOutcome === "void" ? "returned" : "recalculated"}>
+    <article className={`${won ? "entryCard entryCard--won" : "entryCard"}${priorityProgress ? " entryCard--priorityProgress" : ""}`} data-entry-card data-entry-domain="sports" data-entry-state={entryState} data-entry-financial-mode={!decided ? "potential" : decidedOutcome === "won" ? "settled" : decidedOutcome === "lost" ? "zero" : decidedOutcome === "void" ? "returned" : "recalculated"}>
       <div className="entryCard__head">
         {/* The result pill leads the head on every entry, single or combo, so a
             column of cards states its outcomes down one edge. The identity
@@ -11264,7 +11269,12 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           <span className="entryCard__statLine">
             {/* A multiplier on a lost or voided entry is not an earned result.
                 The financial line below carries the settled outcome. */}
-            {!(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(entry.multiplier, 1)}</strong>}
+            {recalculated
+              ? <details className="entryCard__recalculatedDisclosure">
+                  <summary aria-label={`${formatMultiplier(displayedMultiplier, 1)} recalculated multiplier. Show payout explanation`}>{formatMultiplier(displayedMultiplier, 1)}</summary>
+                  <span className="entryCard__recalculatedTooltip" role="tooltip">{recalculatedExplanation}</span>
+                </details>
+              : !(decided && (decidedOutcome === "lost" || decidedOutcome === "void")) && <strong>{formatMultiplier(displayedMultiplier, 1)}</strong>}
           </span>
           {decided && decidedOutcome === "void"
             ? <span className="entryCard__payout"><b>{formatGroupedEntryAmount(entry.stake)} refunded</b></span>

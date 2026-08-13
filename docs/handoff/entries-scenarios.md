@@ -47,7 +47,7 @@ Every non-empty implementation preserves this hierarchy where applicable:
 1. **My entries** heading on desktop and, when the shipping surface provides it, an accessible entry count. Mobile tab content omits the redundant visible heading because the selected tab already names the region.
 2. One card per submitted entry, ordered newest first.
 3. Entry identity: market/pick name for a single, pick count for a Sports, Mention, or Culture multi-outcome entry, asset symbol for single-asset Crypto, or `Multi combo` for multi-asset Crypto. Count-based customer labels use **N pick combo** without a hyphen.
-4. Entry-level lifecycle, multiplier, stake, and potential or settled return. The result tag — `Win`, `Lost`, `Void`, `Recalculated`, `Settling…`, `Pending` — always leads the card head on the left, ahead of the entry identity, in every family and for singles and combos alike. Multiplier and return stay right-aligned. A card with no result shows no tag and leaves that position empty rather than moving the numbers.
+4. Entry-level lifecycle, multiplier, stake, and potential or settled return. Result tags such as `Win`, `Lost`, `Void`, `Settling…`, and `Pending` lead the card head on the left, ahead of the entry identity, in every family and for singles and combos alike. A recalculated Sports combo omits a redundant result tag; its revised multiplier becomes the interactive explanation trigger. Multiplier and return stay right-aligned. A card with no result shows no tag and leaves that position empty rather than moving the numbers.
 5. One row per pick, phrase, asset leg, or timed window, with its own observable or declared result.
 6. Optional progress, close time, placed time, bonus-credit mark, or Portfolio footnote supplied by the shipping renderer.
 
@@ -58,7 +58,7 @@ Financial copy follows these rules:
 - Lost cards show the stake and a zero return where the renderer exposes return; they do not present the unused multiplier as an earned value.
 - Voided cards show the returned stake, not a `$0` win. They replace the redundant stake-to-return arrow (`$5 → $5`) with concise returned-stake copy (`$5 returned`) and omit the unused multiplier. Recalculated entries keep the arrow line because their return genuinely differs from the stake.
 - Player-prop entry headers use first initial plus last name (for example, `J. Hurts`) to remain readable in narrow sidebars. Supporting pick and stat subheaders retain the full player name.
-- Recalculated cards show the revised multiplier and return, plus which pick was voided.
+- Recalculated Sports cards show the revised multiplier and return, plus which pick was voided. The multiplier is hoverable, focusable, and tappable; its explanation states that the voided pick was removed and reconciles the original and revised multiplier and payout.
 - Whole-dollar values omit redundant `.00`; fractional values retain the precision needed to reconcile card and entry data.
 
 Missing optional data removes its label, value, and divider together. The renderer must not leave an empty placed-time row, progress rail, payout label, or status column.
