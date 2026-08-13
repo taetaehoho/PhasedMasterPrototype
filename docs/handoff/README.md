@@ -4,7 +4,8 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
-- [Wednesday GitHub handoff — 2026-08-12](./github-handoff-2026-08-12.md): current cumulative scope, private Sites version 306 parity, exact verification record, no-loss rationale, commit map, and authenticated GitHub preflight.
+- [Thursday GitHub handoff — 2026-08-13](./github-handoff-2026-08-13.md): current version 350 candidate, finalized Mentions Portfolio rules, verification record, and authenticated GitHub preflight.
+- [Wednesday GitHub handoff — 2026-08-12](./github-handoff-2026-08-12.md): historical version 306 candidate, no-loss rationale, commit map, and earlier verification record.
 - [Cumulative scenario-system candidate history — 2026-08-12](./my-entries-release-candidate-2026-08-12.md): superseded drafting record retained for historical verification context; it is not the current push boundary.
 - [Tuesday GitHub handoff — 2026-08-11](./github-handoff-2026-08-11.md): release-facing summary of the reviewed wide shell, featured Contest cards, Portfolio breakpoint, Leaderboard integration, verification, and commit map.
 - [Phase coverage and parity matrix](./phase-coverage-matrix.md): the all-phase completeness ledger connecting Components, In Context, shared scenarios, states, and viewports.

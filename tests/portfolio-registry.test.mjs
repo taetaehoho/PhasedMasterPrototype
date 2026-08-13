@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "25bd3802032e2d316d7297ec10ecbc84add8b0628b7111e3657aa4cd90acfbba";
+const PROTECTED_DOCUMENTATION_DIGEST = "ca36472b467eceac68292eb2b6b051e94f91ba59eb15028ee4e325ea2124aebc";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -891,7 +891,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 27, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 28, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");

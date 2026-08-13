@@ -28,7 +28,8 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 
 The implementation handoff is the source of truth:
 
-- [Wednesday GitHub handoff — 2026-08-12](./docs/handoff/github-handoff-2026-08-12.md)
+- [Thursday GitHub handoff — 2026-08-13](./docs/handoff/github-handoff-2026-08-13.md)
+- [Wednesday GitHub handoff — 2026-08-12](./docs/handoff/github-handoff-2026-08-12.md) — historical version 306 candidate
 - [Historical cumulative candidate record — 2026-08-12](./docs/handoff/my-entries-release-candidate-2026-08-12.md)
 - [Handoff overview](./docs/handoff/README.md)
 - [Tuesday GitHub handoff — 2026-08-11](./docs/handoff/github-handoff-2026-08-11.md)

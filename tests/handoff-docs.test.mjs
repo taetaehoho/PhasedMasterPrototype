@@ -30,6 +30,7 @@ const docs = {
   features: read("docs/handoff/feature-requirements.md"),
   githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
+  githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
@@ -94,6 +95,22 @@ test("Wednesday GitHub handoff records the cumulative candidate without rewritin
   assert.match(docs.releaseCandidateHistory, /Preserved earlier candidate record/i);
   assert.match(docs.rootReadme, /github-handoff-2026-08-12\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-12\.md/);
+});
+
+test("Thursday GitHub handoff records the current Portfolio candidate and keeps the prior handoff historical", () => {
+  assert.match(docs.githubHandoffThursday, /private Sites version \*\*350\*\*/i);
+  assert.match(docs.githubHandoffThursday, /c83d836/);
+  assert.match(docs.githubHandoffThursday, /44 commits ahead of the recorded `origin\/main`/i);
+  assert.match(docs.githubHandoffThursday, /does \*\*not\*\* push it/i);
+  assert.match(docs.githubHandoffThursday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
+  assert.match(docs.githubHandoffThursday, /collapsed mobile cards never show option chips/i);
+  assert.match(docs.githubHandoffThursday, /warning-yellow void icon/i);
+  assert.match(docs.githubHandoffThursday, /Full void:[\s\S]+profit is zero/i);
+  assert.match(docs.githubHandoffThursday, /259 tests/);
+  assert.match(docs.githubHandoffThursday, /git fetch origin --prune/);
+  assert.match(docs.githubHandoffThursday, /git push origin main/);
+  assert.match(docs.rootReadme, /github-handoff-2026-08-13\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-13\.md/);
 });
 
 test("all handoff links resolve to files that exist", () => {
