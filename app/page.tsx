@@ -16354,7 +16354,7 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
-  const marketWinners = (mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, mixedCategories ? 4 : 3);
+  const marketWinners = (mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, 3);
   if (marketWinners.length === 0) return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
@@ -16362,7 +16362,7 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
         <h2 id="recent-wins-title">Recent winners</h2>
         <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
       </div>
-      <div className={marketWinners.length === 4 ? "winnersGrid winnersGrid--four" : "winnersGrid"}>
+      <div className="winnersGrid">
         {marketWinners.map((winner) => <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={() => setOpenWinner(winner)} />)}
       </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
