@@ -1527,6 +1527,14 @@ test("winner modal close icon has no circular fill", async () => {
   assert.doesNotMatch(closeStyles, /border-radius/);
 });
 
+test("winner modal summary sits flush without a filled inset container", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const summaryStyles = sliceBetween(css, ".winnerEntryModal__summary {", ".winnerEntryModal__summary > span");
+  assert.doesNotMatch(summaryStyles, /background:/);
+  assert.doesNotMatch(summaryStyles, /padding:/);
+  assert.doesNotMatch(summaryStyles, /border-radius:/);
+});
+
 test("styles every phase-specific specimen class", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
