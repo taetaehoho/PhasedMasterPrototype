@@ -2290,6 +2290,15 @@ test("NHL intermission scoreboards use one concise period-end label", async () =
   assert.doesNotMatch(intermission, /status: "Intermission"|context: "5-on-5"/);
 });
 
+test("NHL full-strength scoreboards omit default 5-on-5 metadata", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+
+  assert.doesNotMatch(scenario, /5-on-5/);
+  assert.match(scenario, /"nhl-overtime"[^\n]+context: "3-on-3"/);
+  assert.match(scenario, /"nhl-penalties"[^\n]+context: "4-on-3"/);
+});
+
 test("sports event controls exclude entry-only settlement and correction states while Portfolio retains them", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

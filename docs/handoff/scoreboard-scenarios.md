@@ -25,13 +25,13 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | State | Scoreboard | Context row | Market and slip | Portfolio |
 | --- | --- | --- | --- | --- |
 | Pregame | Teams, records, start time | Expected goalies, when known | Open | Scheduled |
-| Live, even strength | Score, period, running clock | `5-on-5` | Open live markets only | Active |
+| Live, even strength | Score, period, running clock | — | Open live markets only | Active |
 | Power play | Preserve score and clock | `5-on-4 · [TEAM] PP 1:12` | Eligible live markets only | Active |
 | Multiple penalties | Preserve score and clock | Independent manpower and penalty clocks | Eligible live markets only | Active |
 | Empty net | Preserve score and clock | Empty-net team | Eligible live markets only | Active |
 | Intermission | Preserve score and completed period | `Intermission` | Pause repricing and probability motion | Active |
 | Regular-season OT | Score and OT clock | `3-on-3` | Eligible live markets only | Active |
-| Playoff OT / 2OT | Score and overtime label | `5-on-5 · Playoffs` | Eligible live markets only | Active |
+| Playoff OT / 2OT | Score and overtime label | — | Eligible live markets only | Active |
 | Shootout | Score and `SO` status | `Shootout` | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
