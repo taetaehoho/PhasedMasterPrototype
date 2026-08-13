@@ -141,6 +141,7 @@ const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHa
 // not the probability history already established for the matchup. Terminal
 // states remove it; a postponed chart remains visible as a paused snapshot.
 const sportsStateHidesProbability = (state: SportsDemoGameState) => state === "canceled" || state === "no-contest";
+const sportsStateHidesAvailability = (state: SportsDemoGameState) => state === "canceled" || state === "no-contest";
 const sportsStatePreservesPregameContext = (state: SportsDemoGameState) => state === "pregame" || state === "delayed" || state === "rescheduled";
 const sportsStateUsesPregameProbabilityTimeline = (state: SportsDemoGameState) => sportsStatePreservesPregameContext(state) || state === "postponed";
 // A drawer row is either a destination or a titled group of them.
@@ -10511,7 +10512,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
         </div>
       </nav>
 
-      <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>
+      {!sportsStateHidesAvailability(gameState) && <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>}
 
       {/* The tab only exists when one of these two has something to show, so
           neither branch can open onto a blank panel: entries when you have them,

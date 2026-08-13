@@ -2298,6 +2298,15 @@ test("scoreboard-only event heroes use even vertical padding", async () => {
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.matchupDetailHero--scoreboardOnly \{ padding-bottom: 16px; \}/);
 });
 
+test("canceled and no-contest sports events omit lineups and injuries", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const helpers = sliceBetween(page, "const sportsStateHidesProbability", "const sportsStatePreservesPregameContext");
+  const detail = sliceBetween(page, "function SportsMatchupDetail", "function SportsScoreboardSpecimen");
+
+  assert.match(helpers, /sportsStateHidesAvailability = \(state: SportsDemoGameState\) => state === "canceled" \|\| state === "no-contest"/);
+  assert.match(detail, /!sportsStateHidesAvailability\(gameState\) && <div className="eventSection" data-section="info"><LineupsAndInjuries/);
+});
+
 test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
