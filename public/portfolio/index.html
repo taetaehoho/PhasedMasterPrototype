@@ -1275,12 +1275,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
   /* resolved rows: same fixed rails; dots meter spans two */
   .rrow{flex-direction:column;align-items:stretch;gap:16px;padding:16px}
-  .rrow .fid{width:100%;flex-wrap:wrap}   /* long chips wrap under the title on very narrow screens */
+  .rrow .fid{width:100%;flex-wrap:wrap}   /* long titles may wrap without moving the status chip */
   .rrow .fid .rchip{margin-left:auto}   /* status/entry tags flush right beside the title */
-  /* Push, Void and Live sit in the same corner the entry-count chips do. They
-     were the one family left inline against the title, which on a narrow card
-     put the status wherever the title happened to end. */
-  .rrow .fid .tag{margin-left:auto}
+  /* Status chips own the top-right corner on every mobile resolved card.
+     Reserve that corner in the identity row so long titles cannot push the
+     chip below the subtitle or collide with it. */
+  .rrow .fid:has(> .tag){padding-right:88px}
+  .rrow .fid > .tag{position:absolute;top:16px;right:16px;margin:0}
   .rdetails{width:100%;flex-direction:column;align-items:stretch;gap:16px}
   /* The row spans the card, so its cells earn their width rather than splitting
      it four ways: the label reads from the left, the middle one centres, and the

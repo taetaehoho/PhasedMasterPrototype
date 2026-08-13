@@ -2276,6 +2276,8 @@ test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   assert.match(mobile, /\.fcard \.optrow\{display:none\}/);
   assert.match(portfolio, /embeddedPortfolioParams\.get\('viewport'\)==='mobile'/);
   assert.match(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
+  assert.match(portfolio, /\.rrow \.fid:has\(> \.tag\)\{padding-right:88px\}/, "mobile Portfolio titles must reserve the status-chip corner");
+  assert.match(portfolio, /\.rrow \.fid > \.tag\{position:absolute;top:16px;right:16px;margin:0\}/, "mobile resolved-card status chips must stay in the top-right corner");
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);
   assert.match(page, /isMobileReview \? `&viewport=mobile&sheetMax=\$\{sheetMax\}` : reviewViewport \? `&viewport=\$\{reviewViewport\}` : ""/);
 });
