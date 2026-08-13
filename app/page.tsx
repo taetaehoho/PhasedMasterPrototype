@@ -11120,7 +11120,7 @@ function SportsLivePickRow({ selection, game, gameState = "live" }: { selection:
 // clears rather than waiting for the whistle.
 type LiveEntryLegResult = { hit: boolean; busted: boolean };
 
-function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg, voidLeg, simplifyVoid = false, showDetail, hideSelectionLabel = false, simulationId, onLiveResult, started = true }: { selection: Selection; game: Game; gameState?: SportsDemoGameState; settled: boolean; lostLeg: boolean; voidLeg: boolean; simplifyVoid?: boolean; showDetail: boolean; hideSelectionLabel?: boolean; simulationId: string; onLiveResult?: (id: string, result: LiveEntryLegResult) => void; started?: boolean }) {
+function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg, voidLeg, simplifyVoid = false, hideVoidIcon = false, showDetail, hideSelectionLabel = false, simulationId, onLiveResult, started = true }: { selection: Selection; game: Game; gameState?: SportsDemoGameState; settled: boolean; lostLeg: boolean; voidLeg: boolean; simplifyVoid?: boolean; hideVoidIcon?: boolean; showDetail: boolean; hideSelectionLabel?: boolean; simulationId: string; onLiveResult?: (id: string, result: LiveEntryLegResult) => void; started?: boolean }) {
   // A settled leg shows its rail, not a sentence. Winner legs have no rail and
   // no readout either - the scoreboard above already says who won.
   /* Before kickoff there is no stat line to run against, so the leg carries no
@@ -11138,7 +11138,7 @@ function SportsEntryLeg({ selection, game, gameState = "live", settled, lostLeg,
   const cleared = Boolean(progress) && (settled ? !lostLeg && !voidLeg : state.hit);
   const mark = cleared
     ? <EntryLegResultMark correct />
-    : settled && (lostLeg || (voidLeg && !simplifyVoid))
+    : settled && (lostLeg || (voidLeg && !simplifyVoid && !hideVoidIcon))
       ? lostLeg ? <EntryLegResultMark correct={false} /> : <span className="entryCard__voidIcon" aria-label="Voided pick" />
       : liveBusted
         ? <EntryLegResultMark correct={false} />
@@ -11254,7 +11254,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
           const voidLeg = settled && (outcome === "void" || (outcome === "partial" && index === entry.selections.length - 1));
           // A settled leg shows its rail, not a sentence. Winner legs have no rail
           // and no readout either - the scoreboard above already says who won.
-          return <SportsEntryLeg key={selection.id} selection={selection} game={game} gameState={gameState} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} simplifyVoid={!isCombo && outcome === "void"} showDetail={isCombo} hideSelectionLabel={priorityProgress} simulationId={`${entry.id}:${selection.id}:${index}`} onLiveResult={reportLiveResult} started={started} />;
+          return <SportsEntryLeg key={selection.id} selection={selection} game={game} gameState={gameState} settled={settled} lostLeg={lostLeg} voidLeg={voidLeg} simplifyVoid={!isCombo && outcome === "void"} hideVoidIcon={isCombo && outcome === "void"} showDetail={isCombo} hideSelectionLabel={priorityProgress} simulationId={`${entry.id}:${selection.id}:${index}`} onLiveResult={reportLiveResult} started={started} />;
         })}
       </div>}
     </article>

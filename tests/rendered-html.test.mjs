@@ -4583,6 +4583,7 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} refunded/, "voided Sports cards must state the refunded stake without a redundant arrow");
   assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");
   assert.match(card, /simplifyVoid=\{!isCombo && outcome === "void"\}/, "single-selection voids must rely on the card result instead of repeating leg-level void UI");
+  assert.match(card, /hideVoidIcon=\{isCombo && outcome === "void"\}/, "fully voided combos must not repeat the void icon on every selection");
 });
 
 test("single-selection sports voids omit the repeated leg icon and label", async () => {
@@ -4592,6 +4593,16 @@ test("single-selection sports voids omit the repeated leg icon and label", async
   assert.match(leg, /voidLeg && !simplifyVoid/);
   assert.match(leg, /voidLeg && !simplifyVoid \? "Voided" : null/);
   assert.match(leg, /settled && !progress && !voidLeg[\s\S]*?<EntryLegResultMark correct \/>/, "voided legs must not fall through to the generic settled checkmark");
+});
+
+test("fully voided sports combos hide repeated icons while partial voids retain one", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+  const card = sliceTopLevelFunction(page, "SportsEntryCard");
+
+  assert.match(leg, /voidLeg && !simplifyVoid && !hideVoidIcon/);
+  assert.match(card, /hideVoidIcon=\{isCombo && outcome === "void"\}/);
+  assert.match(card, /outcome === "partial" && index === entry\.selections\.length - 1/);
 });
 
 test("live sports stat fixtures resolve points by league and metric", async () => {
