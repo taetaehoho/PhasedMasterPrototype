@@ -9839,7 +9839,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
 
   const forfeitingTeam = final.homeScore >= final.awayScore ? game.away : game.home;
   const finalPresentation = gameState === "forfeit"
-        ? { running: false, status: "Final", context: `${forfeitingTeam.name} forfeited` }
+        ? { running: false, status: "Final", context: `${forfeitingTeam.abbr} forfeited` }
         : { running: false, status: "Final" };
   const isFinal = sportsStateHasFinalScore(gameState);
   const score = isFinal ? { ...base, ...final, period: "Final", clock: "0:00" } : base;

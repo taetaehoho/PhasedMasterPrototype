@@ -2255,7 +2255,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scenario, /Game suspended/);
   assert.match(page, /No contest/);
   assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
-  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.name\} forfeited`/);
+  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.abbr\} forfeited`/);
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
   assert.match(scoreboard, /isForfeit \? presentation\.context \?\? "Forfeit" : ""/);
   assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
