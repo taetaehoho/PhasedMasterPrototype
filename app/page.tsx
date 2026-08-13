@@ -10235,7 +10235,8 @@ function ScoreboardTeamSituation({ game, gameState, live, side }: { game: Game; 
   const timeouts = isOt ? (gameState === "nba-double-overtime" ? 1 : 2) : ((side === "home" ? live.homeTimeouts : live.awayTimeouts) ?? 0);
   const fouls = isOt ? 0 : ((side === "home" ? live.homeTeamFouls : live.awayTeamFouls) ?? 0);
   return <span className="scoreboardTeam__leagueMeta scoreboardTeam__leagueMeta--nba">
-    <TimeoutIndicator timeouts={timeouts} maximum={4} /><span className="scoreboardTeam__expandedMeta">{fouls} fouls</span>
+    <TimeoutIndicator timeouts={timeouts} maximum={4} />
+    {fouls > 0 && <span className="scoreboardTeam__expandedMeta">{fouls} {fouls === 1 ? "foul" : "fouls"}</span>}
   </span>;
 }
 

@@ -976,6 +976,13 @@ test("NBA reuses the NFL timeout-notch treatment instead of numeric timeout copy
   assert.doesNotMatch(situation, /\{timeouts\} TO/);
 });
 
+test("NBA hides a zero foul count and pluralizes positive foul counts", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const situation = sliceBetween(page, "function ScoreboardTeamSituation", "function LiveClock");
+  assert.match(situation, /fouls > 0 && <span className="scoreboardTeam__expandedMeta">/);
+  assert.match(situation, /fouls === 1 \? "foul" : "fouls"/);
+});
+
 test("NBA quarter-end scoreboards do not repeat a Quarter break sublabel", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const fixtureResolver = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
