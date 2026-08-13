@@ -2273,9 +2273,9 @@ test("mobile portfolio cards omit collapsed pick-chip overflow", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const mobile = sliceBetween(portfolio, "@media (max-width:768px)", "/* contest rows:");
 
-  assert.match(mobile, /\.fcard \.optrow\{display:none\}/);
+  assert.match(mobile, /\.card > \.optrow\{display:none!important\}/);
   assert.match(portfolio, /embeddedPortfolioParams\.get\('viewport'\)==='mobile'/);
-  assert.match(portfolio, /html\.mobile-preview \.fcard \.optrow\{display:none\}/);
+  assert.match(portfolio, /html\.mobile-preview \.card > \.optrow\{display:none!important\}/);
   assert.match(portfolio, /\.rrow \.fid:has\(> \.tag\)\{padding-right:88px\}/, "mobile Portfolio titles must reserve the status-chip corner");
   assert.match(portfolio, /\.rrow \.fid > \.tag\{position:absolute;top:16px;right:16px;margin:0\}/, "mobile resolved-card status chips must stay in the top-right corner");
   assert.match(page, /mobile \|\| new URLSearchParams\(window\.location\.search\)\.get\("viewport"\) === "mobile"/);
@@ -2925,6 +2925,7 @@ test("voided portfolio legs wrap their full pick label instead of truncating it"
   assert.match(portfolio, /cardSubtitle\.textContent=subtitle\.replace\(\/May 30\/g,'May\\u00a030'\)/);
   assert.doesNotMatch(portfolio, /pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Won(?: after recalculation| • recalculated)'/);
   assert.doesNotMatch(portfolio, /remaining \$\{priced\.length\}[^`]*repriced to \$\{recalculatedLabel\} and won/);
+  assert.match(portfolio, /html\.mobile-preview \.card > \.optrow\{display:none!important\}/);
   assert.match(portfolio, /\$\{r\.state==='void'\?' is-void':''\}/);
   assert.match(portfolio, /label:'De\\u2019Von Achane rushing yds', result:'Inactive \\u2022 pick voided'/);
 });

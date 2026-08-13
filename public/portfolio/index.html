@@ -394,7 +394,7 @@ html.mobile-preview .mobile-card-details-trigger{display:block}
 /* Component reviews keep the 390px product preview inside a wider iframe. The
    review URL supplies this class so the mobile card anatomy is still faithful
    there, including omitting inline pick-chip overflow. */
-html.mobile-preview .fcard .optrow{display:none}
+html.mobile-preview .card > .optrow{display:none!important}
 /* A specimen normally lays the panel in flow so its full content can be
    inspected. Preserve the mobile bottom-sheet anatomy in mobile reviews rather
    than flattening it into a desktop panel card. */
@@ -1244,7 +1244,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   /* Mobile portfolio cards summarize an entry through its pick count and
      metrics. Individual pick chips (and their +N overflow control) belong in
      the detail panel, where there is room to inspect them. */
-  .fcard .optrow{display:none}
+  .card > .optrow{display:none!important}
   .fmoney{order:4;width:100%;display:flex;justify-content:space-between;gap:16px}
   .fmoney .metric{align-items:flex-start}
   .fmoney .metric:last-child{align-items:flex-end}
