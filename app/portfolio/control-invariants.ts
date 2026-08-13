@@ -30,6 +30,12 @@ export function normalizePortfolioMentionControlState(
   // The standalone Nvidia fixture is authored as exactly one selection.
   if (normalizedScenarioId === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID) pickCount = 1;
 
+  // Scheduled is one customer-facing lifecycle backed by two shipping fixtures:
+  // Nvidia for a single selection and Ulta for multiple selections.
+  if (normalizedScenarioId === PORTFOLIO_MENTION_SCHEDULED_ID && pickCount === 1) {
+    normalizedScenarioId = PORTFOLIO_MENTION_SINGLE_ACTIVE_ID;
+  }
+
   // A one-pick entry cannot be partially voided: voiding its only pick voids
   // the whole entry. Keep the partial-void scenario available at 2–9 picks.
   if (normalizedScenarioId === PORTFOLIO_MENTION_PARTIAL_VOID_ID && pickCount === 1) {
@@ -46,6 +52,7 @@ export function normalizePortfolioMentionControlState(
 export function portfolioMentionScenarioIsCompatible(scenarioId: string, pickCount: number) {
   const normalizedCount = normalizePortfolioMentionPickCount(pickCount);
   if (scenarioId === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID) return normalizedCount === 1;
+  if (scenarioId === PORTFOLIO_MENTION_SCHEDULED_ID) return normalizedCount >= 2;
   if (scenarioId === PORTFOLIO_MENTION_PARTIAL_VOID_ID) return normalizedCount >= 2;
   return true;
 }
@@ -62,7 +69,10 @@ export function changePortfolioMentionComposition({
   lastMultiplePickCount?: number;
 }): PortfolioMentionControlState {
   if (composition === "single") {
-    return normalizePortfolioMentionControlState(scenarioId, 1);
+    const nextScenarioId = scenarioId === PORTFOLIO_MENTION_SCHEDULED_ID
+      ? PORTFOLIO_MENTION_SINGLE_ACTIVE_ID
+      : scenarioId;
+    return normalizePortfolioMentionControlState(nextScenarioId, 1);
   }
 
   const nextPickCount = requestedPickCount >= 2

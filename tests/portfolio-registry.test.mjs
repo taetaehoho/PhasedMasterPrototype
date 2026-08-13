@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "e750bef7627255052d3ca3af4f1356cb13b16b15993df6e7f004026a2e557efb";
+const PROTECTED_DOCUMENTATION_DIGEST = "7aff09a3429a7faf5af0cb5442720d2e0e6c189bb7bac8448702aa3b52e25626";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -374,13 +374,19 @@ test("Portfolio registry matches the locked conservation baseline exactly", asyn
   const protectedReview = Object.fromEntries(PORTFOLIO_SCENARIOS.filter(({ id }) => protectedIds.has(id)).map((scenario) => [scenario.id, protectedReviewSemantics(scenario)]));
   const originalProtectedReview = structuredClone(protectedReview);
   Object.assign(originalProtectedReview, {
+    "mentions-single-active": { label: "Mentions · Single selection · Active", groupLabel: "Single selection", choiceLabel: "Active", result: null },
     "culture-binary-resolved": { label: "Culture / general · Binary · Resolved", groupLabel: "Binary", choiceLabel: "Resolved", result: null },
     "culture-awards-resolved": { label: "Culture / general · Multi-outcome · Resolved", groupLabel: "Multi-outcome", choiceLabel: "Resolved", result: null },
     "contest-resolved-one": { label: "Contest · Resolved · 1 entry", groupLabel: "1 entry", choiceLabel: "Resolved", result: null },
     "contest-resolved-multi": { label: "Contest · Resolved · Multiple entries", groupLabel: "Multiple entries", choiceLabel: "Resolved", result: null },
   });
   const protectedReviewDigest = createHash("sha256").update(canonicalJson(originalProtectedReview)).digest("hex");
-  assert.equal(protectedReviewDigest, PROTECTED_REVIEW_SEMANTICS_DIGEST, "an original protected Portfolio result or reviewer label changed outside the explicitly requested four-record normalization");
+  assert.equal(protectedReviewDigest, PROTECTED_REVIEW_SEMANTICS_DIGEST, "an original protected Portfolio result or reviewer label changed outside the explicitly approved normalizations");
+  assert.deepEqual(
+    protectedReview["mentions-single-active"],
+    { label: "Mentions · Single selection · Scheduled", groupLabel: "Single selection", choiceLabel: "Scheduled", result: null },
+    "the approved Active-to-Scheduled consolidation must keep the Nvidia fixture while removing the duplicate pre-call label",
+  );
   assert.deepEqual(
     Object.fromEntries(["culture-binary-resolved", "culture-awards-resolved", "contest-resolved-one", "contest-resolved-multi"].map((id) => [id, protectedReview[id]])),
     {
@@ -792,6 +798,12 @@ test("Mentions controls normalize composition and pick count without inventing o
   );
   assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 1), true);
   assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, 2), false);
+  assert.equal(portfolioMentionScenarioIsCompatible(PORTFOLIO_MENTION_SCHEDULED_ID, 1), false);
+  assert.deepEqual(
+    normalizePortfolioMentionControlState(PORTFOLIO_MENTION_SCHEDULED_ID, 1),
+    { scenarioId: PORTFOLIO_MENTION_SINGLE_ACTIVE_ID, pickCount: 1, composition: "single" },
+    "one-pick Scheduled links must use the shipping Nvidia fixture without exposing a second pre-call lifecycle",
+  );
 
   const parameterized = PORTFOLIO_MENTION_SCENARIOS.filter(({ axes }) => axes.family === "multiple");
   assert.deepEqual(parameterized.map(({ id }) => id), [

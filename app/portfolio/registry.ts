@@ -138,8 +138,8 @@ const marketScenario = (domain: PortfolioDomain, id: string, fixture: string, gr
 });
 
 export const PORTFOLIO_MENTION_SCENARIOS: PortfolioReviewScenario[] = [
-  marketScenario("mentions", "mentions-single-active", "nvidia-ai-mention-single", "Single selection", "Active", "Shipping single-entry anatomy with Multiplier, Amount, and Payout.", { family: "single", composition: "single", lifecycle: "active", pickCount: { min: 1, max: 1 } }),
-  marketScenario("mentions", "mentions-scheduled", "ulta", "Multiple selections", "Scheduled", "Scheduled call and submitted Yes/No predictions.", { family: "multiple", composition: "multiple", lifecycle: "scheduled", pickCount: { min: 1, max: 9 } }),
+  marketScenario("mentions", "mentions-single-active", "nvidia-ai-mention-single", "Single selection", "Scheduled", "Scheduled call with one submitted Yes/No prediction.", { family: "single", composition: "single", lifecycle: "active", pickCount: { min: 1, max: 1 } }),
+  marketScenario("mentions", "mentions-scheduled", "ulta", "Multiple selections", "Scheduled", "Scheduled call with multiple submitted Yes/No predictions.", { family: "multiple", composition: "multiple", lifecycle: "scheduled", pickCount: { min: 1, max: 9 } }),
   marketScenario("mentions", "mentions-live", "ulta-live", "Multiple selections", "Live", "Confirmed Mentioned facts remain distinct from unresolved phrases.", { family: "multiple", composition: "multiple", lifecycle: "live", pickCount: { min: 1, max: 9 } }),
   marketScenario("mentions", "mentions-closed", "ulta-closed", "Multiple selections", "Closed / pending", "The call ended while settlement remains pending.", { family: "multiple", composition: "multiple", lifecycle: "pending-resolution", pickCount: { min: 1, max: 9 } }),
   marketScenario("mentions", "mentions-won", "ulta-won", "Multiple selections", "Won", "Every prediction matches its factual phrase result.", { family: "multiple", composition: "multiple", lifecycle: "won", pickCount: { min: 1, max: 9 } }),
