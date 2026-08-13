@@ -10147,11 +10147,12 @@ function AltLineEditor({ label, values, activeIndex, onChange, formatValue, sele
   );
 }
 
-// Possession reads as a mark on the team that holds the ball, so the icon sits
-// against that team's name instead of restating the abbreviation in the center.
+// NFL possession reads as a mark on the team that holds the ball. NBA launch
+// headers intentionally omit possession and shot-clock details until the live
+// data contract supports them reliably.
 function PossessionMark({ game, team, live }: { game: Game; team: Team; live: LiveGameState }) {
   if (live.possession !== team.abbr) return null;
-  const icon = game.league === "NFL" ? "Football" : game.league === "NBA" ? "Basketball" : null;
+  const icon = game.league === "NFL" ? "Football" : null;
   if (!icon) return null;
   return <><LibraryIcon name={icon} className="scoreboardTeam__possession" /><span className="srOnly">in possession</span></>;
 }
@@ -10267,7 +10268,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
   const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
   const scoreLabel = hasFinalScore || isSuspended ? activeStatus : "Live score";
-  const accessibleContext = isSuspended ? "" : [presentation.period, showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
+  const accessibleContext = isSuspended ? "" : [presentation.period, game.league === "NBA" || showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
     <div
@@ -10298,7 +10299,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
         {showsSettledDetail && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && game.league !== "NHL" && <small><CoverageMeta coverage={game.coverage} /></small>}
-        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
+        {hasLiveScore && !isSuspended && game.league !== "NBA" && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
@@ -10316,7 +10317,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
           <span className="scoreboardMobileScoreline__state">
             <strong>{presentation.status}</strong>
             {presentation.period && !isSuspended && <small>{presentation.period}</small>}
-            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
+            {presentation.context && !isSuspended && game.league !== "NBA" && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
         </div>

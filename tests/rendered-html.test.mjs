@@ -2158,6 +2158,10 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
   assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\)\.filter\(\(\{ id \}\) => game\.league !== "NHL" \|\| id !== "forfeit"\);/);
   assert.match(scoreboard, /availableStates\.map/);
+  const productionScoreboard = sliceBetween(page, "function SportsScoreboard({", "function sportsLiveInventoryFor");
+  assert.match(productionScoreboard, /game\.league !== "NBA" && presentation\.context/, "NBA matchup headers must omit launch-day possession and shot-clock context");
+  const possessionMark = sliceBetween(page, "function PossessionMark", "function TimeoutIndicator");
+  assert.doesNotMatch(possessionMark, /"Basketball"/, "NBA matchup headers must not show a possession icon before the live-data contract supports it");
   assert.match(scoreboard, /<SportsScoreboard game=\{game\} gameState=\{gameState\}/);
   assert.match(scoreboard, /!sportsStateHidesProbability\(gameState\) && <SportsProbabilityChart/);
   assert.match(scoreboard, /const presentation = reviewPresentation === "collapsed" \? "collapsed" : "expanded";/);
@@ -2264,9 +2268,9 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(scenario, /gameState === "suspended"[\s\S]{0,220}status: game\.league === "NHL" \? "Game paused" : "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
   assert.match(scoreboard, /const accessibleContext = isSuspended \? ""/);
   assert.match(scoreboard, /presentation\.period && !isSuspended && <span className="scoreboardCenter__state">/);
-  assert.match(scoreboard, /hasLiveScore && !isSuspended && presentation\.context && <div/);
+  assert.match(scoreboard, /hasLiveScore && !isSuspended && game\.league !== "NBA" && presentation\.context && <div/);
   assert.match(scoreboard, /presentation\.period && !isSuspended && <small>/);
-  assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/);
+  assert.match(scoreboard, /presentation\.context && !isSuspended && game\.league !== "NBA" && <span className=/);
   assert.equal((scoreboard.match(/hasLiveScore && !isSuspended && <PossessionMark/g) ?? []).length, 2);
   assert.match(scoreboard, /\{showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
@@ -2361,7 +2365,7 @@ test("NHL final shootout scoreboards state the shootout result", async () => {
   assert.match(finalShootout, /status: "Final", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
   assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
   assert.match(scoreboard, /showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>/);
-  assert.match(scoreboard, /presentation\.context && !isSuspended && <span className=/, "mobile scoreline should retain the result context");
+  assert.match(scoreboard, /presentation\.context && !isSuspended && game\.league !== "NBA" && <span className=/, "mobile scoreline should retain supported result context");
 });
 
 test("every sports scoreboard offers an optional postseason context header", async () => {
@@ -2421,7 +2425,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
   assert.match(scoreboard, /showsSettledDetail \? presentation\.context \?\? \(isForfeit \? "Forfeit" : ""\) : ""/);
   assert.match(scoreboard, /showsSettledDetail \? null : presentation\.context/);
-  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && <span/);
+  assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && game\.league !== "NBA" && <span/);
   assert.match(page, /Affected entries will be refunded/);
   assert.match(css, /\.matchupScoreboard--canceled \.scoreboardCenter__eventStatus \{ color: var\(--color-text-primary\); \}/);
   assert.match(css, /\.scoreboardCenter__eventMessageMobile \{ display: none; \}/);
