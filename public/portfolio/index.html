@@ -724,6 +724,8 @@ svg.wide{overflow:hidden}
 /* mentions market option chips */
 /* Option chip (node 4002:1588): transparent, 1px divider border, 36px pill, Regular 14/20 */
 .optrow{display:flex;gap:8px;flex-wrap:wrap}
+.rrow:has(> .optrow){flex-wrap:wrap}
+.rrow > .optrow{flex:0 0 100%;order:2}
 .optchip{background:transparent;border:1px solid var(--border-subtle);border-radius:var(--r-pill);height:36px;
   padding:0 16px;font:400 14px/20px Inter;color:var(--text-primary);display:inline-flex;align-items:center;gap:4px}
 .optchip .sep{color:var(--text-tertiary)}
@@ -5786,8 +5788,8 @@ function portfolioWriteCardMetrics(card,metrics){
 }
 function portfolioWriteCardChips(card,rows){
   if(!card)return;
-  const chips=card.querySelector('.optrow');
-  if(!chips)return;
+  let chips=card.querySelector('.optrow');
+  if(!chips){chips=document.createElement('div');chips.className='optrow';card.appendChild(chips);}
   chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':''}${row.label}</span>`).join('');
 }
 function portfolioFinishCard(card){
@@ -5964,11 +5966,9 @@ function applyMentionLegCount(key,count){
   target.rows=rows; target.metrics=metrics;
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);
-  if(key==='ulta'||key==='ulta-live'||key==='ulta-closed'){
-    portfolioWriteCardChips(card,rows);
-    const chipRow=card.querySelector('.optrow');
-    if(chipRow)chipRow.hidden=count===1;
-  }
+  portfolioWriteCardChips(card,rows);
+  const chipRow=card.querySelector('.optrow');
+  if(chipRow)chipRow.hidden=count===1;
   portfolioFinishCard(card);
 }
 
