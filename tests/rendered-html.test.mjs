@@ -3369,7 +3369,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
-  assert.equal(PORTFOLIO_SCENARIOS.length, 85);
+  assert.equal(PORTFOLIO_SCENARIOS.length, 86);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
@@ -3392,7 +3392,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
     const labels = PORTFOLIO_SCENARIOS_BY_DOMAIN.culture.filter(({ axes }) => axes.family === family).map(({ choiceLabel }) => choiceLabel);
     assert.ok(labels.some((label) => label.startsWith("Won")), `${family} must expose an explicit Won result`);
     assert.ok(labels.some((label) => label.startsWith("Lost")), `${family} must expose an explicit Lost result`);
-    assert.ok(labels.some((label) => label.startsWith("Void / refunded")), `${family} must expose an explicit Void/refunded result`);
+    assert.ok(labels.some((label) => /^(?:Void \/ refunded|Full entry void)/.test(label)), `${family} must expose an explicit full-entry Void/refunded result`);
     assert.ok(!labels.includes("Resolved"), `${family} must not hide the entry result behind a generic Resolved control`);
   }
   assert.match(optionProjection, /scenario\.domain === "crypto"\) return scenario\.axes\.composition/);

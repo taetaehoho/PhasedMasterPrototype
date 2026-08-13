@@ -13914,7 +13914,7 @@ function CulturePortfolioAuditPicker({ options, value, onChange }: { options: Po
       { key: "scheduled-date", label: "Scheduled date", option: sameResult(singleGroups["scheduled-date"]) },
       { key: "no-fixed-date", label: "No fixed date", option: sameResult(singleGroups["no-fixed-date"]) },
     ]} value={settlementTiming} onChange={onChange} /> : null}
-    <PortfolioAuditButtonGroup label="State or result" options={activeOptions.map((option) => ({ key: option.key, label: option.result === "won" ? "Won" : option.result === "lost" ? "Lost" : option.result === "voided" ? "Void / refunded" : "Active", option }))} value={value.key} onChange={onChange} descriptionId="portfolio-culture-scenario-note" />
+    <PortfolioAuditButtonGroup label="State or result" options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel.toLowerCase().includes("one selection voided") ? "One selection voided" : option.choiceLabel === "Full entry void" ? option.choiceLabel : option.result === "won" ? "Won" : option.result === "lost" ? "Lost" : option.result === "voided" ? "Void / refunded" : "Active", option }))} value={value.key} onChange={onChange} descriptionId="portfolio-culture-scenario-note" />
     <p className="portfolioAuditPicker__note" id="portfolio-culture-scenario-note">{entryType === "combo" ? "Multiple independently resolved selections stay in one Portfolio entry." : settlementTiming === "no-fixed-date" ? "Use when the market has no reliable calendar date, such as a birth." : "Use when the market has a known settlement date."}</p>
   </div>;
 }

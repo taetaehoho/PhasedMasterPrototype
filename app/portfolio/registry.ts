@@ -195,7 +195,8 @@ export const PORTFOLIO_CULTURE_SCENARIOS: PortfolioReviewScenario[] = [
   marketScenario("culture", "culture-awards-active", "culture-awards-active", "Multi-outcome", "Open", "Independent Yes/No selections remain attached to the event.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "active" }),
   marketScenario("culture", "culture-awards-resolved", "culture-awards-won", "Multi-outcome", "Won", "Every selected side is paired with its official result.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "won"),
   marketScenario("culture", "culture-awards-lost", "culture-awards-lost", "Multi-outcome", "Lost", "Every selected side is paired with its official result and settled loss.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "lost"),
-  marketScenario("culture", "culture-awards-void", "culture-awards-void", "Multi-outcome", "Void / refunded", "No official results are declared; every selection is voided and the stake is refunded.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "voided" }, "voided"),
+  marketScenario("culture", "culture-awards-partial-void", "culture-awards-partial-void", "Multi-outcome", "Won · one selection voided", "One selection is voided while the remaining valid selections settle the entry.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "resolved" }, "won"),
+  marketScenario("culture", "culture-awards-void", "culture-awards-void", "Multi-outcome", "Full entry void", "No official results are declared; every selection is voided and the full stake is refunded.", { family: "multi-outcome", composition: "multi-outcome", lifecycle: "voided" }, "voided"),
 ];
 
 export const PORTFOLIO_STREAK_SCENARIOS: PortfolioReviewScenario[] = [

@@ -2738,6 +2738,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">3</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-awards-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
+    <div class="card rrow" data-cat="market" data-panel="culture-awards-partial-void" data-min-phase="4" data-doc-only>
+      <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8</div></div><span class="tag void">1 selection voided</span></div>
+      <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$18</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Awards market • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('culture-awards-partial-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
+    </div>
+
     <!-- Additive Sports lifecycle specimens close the per-selection-type matrix. -->
     <div class="card rrow" data-cat="market" data-panel="eagles-spread-won" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles −2.5</div><div class="fs">Won • Final 24–20</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.91x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$38.20</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('PHI Eagles −2.5 • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('eagles-spread-won')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
     <div class="card rrow" data-cat="market" data-panel="niners-spread-lost" data-min-phase="6" data-doc-only><div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg,#004c54 0 50%,#aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">SF 49ers +2.5</div><div class="fs">Lost • Final 20–24</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Multiplier</span><span class="mv">1.90x</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$20</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('niners-spread-lost')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div></div>
@@ -4530,6 +4535,17 @@ const TPL = {
       {state:'void', label:'Second City • Yes', result:'Voided'}
     ] },
 
+  'culture-awards-partial-void':{ kind:'resolved', brand:pbrand('/assets/markets/cinema-unsplash.jpg','Which films will win an award?','Won',null,1), shareLabel:'Awards market • won',
+    metrics:[['2 / 2','Picks'],['1.8x','Multiplier'],['$10','Amount'],['$18','Won','won']],
+    listHead:['Your picks','Official result'], listType:'mentions',
+    rows:[
+      {state:'void', label:'North Star • Yes', result:'Voided'},
+      {state:'done', label:'Afterlight • No', result:'Did not win an award'},
+      {state:'done', label:'Second City • Yes', result:'Won an award'}
+    ],
+    note:{after:2, cls:'muted', text:'1 of the selections couldn’t be verified, so it was voided.'},
+    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
+
   /* ================= RESOLVED ================= */
   won:{ kind:'resolved', brand:pbrand('assets/figma/topic-bitcoin.svg','BTC entry','Won','won'), shareLabel:'BTC entry',
     metrics:[['1.61x','Multiplier'],['$10','Amount'],['May 12 • 9:40pm','Settled'],['$16.10','Won','won']],
@@ -5877,7 +5893,7 @@ function portfolioFinishCard(card){
    desktop card and in-context panel cannot drift; mobile cards remain compact
    through the shared mobile `.optrow` rule. */
 function hydrateCultureMultiSelectionCardChips(){
-  ['culture-awards-active','culture-awards-won','culture-awards-lost','culture-awards-void'].forEach(key=>{
+  ['culture-awards-active','culture-awards-won','culture-awards-lost','culture-awards-partial-void','culture-awards-void'].forEach(key=>{
     const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
     if(!target||!card)return;
     portfolioWriteCardChips(card,target.rows||[]);

@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "1008282cf357bfcc54ed7a83a896604c413f6eacdb7d0e4f05c1e0e503aa980a";
+const PROTECTED_DOCUMENTATION_DIGEST = "02bf8ab54fcee64ce25e50ed64075c41d689caed22d3a3d5fcb31bad80c10f8e";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -482,7 +482,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 85, "the live registry must retain the protected 68 and all 17 documented additions");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 86, "the live registry must retain the protected 68 and all 18 documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -914,7 +914,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /85 live scenarios/);
+  assert.match(review, /86 live scenarios/);
   assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);

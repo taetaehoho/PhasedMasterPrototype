@@ -520,13 +520,13 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
   assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests\|streaks/);
   assert.doesNotMatch(docs.portfolio, /\bMaster\b|portfolioDomain=master|portfolioMaster/i, "the retired Master reference must not remain in the canonical handoff");
-  assert.match(docs.portfolio, /exactly \*\*82 live scenarios\*\* across six domains/i);
-  assert.match(docs.portfolio, /immutable original 68 protected records plus 14 additive records/i);
+  assert.match(docs.portfolio, /exactly \*\*86 live scenarios\*\* across six domains/i);
+  assert.match(docs.portfolio, /immutable original 68 protected records plus 18 additive records/i);
   assert.match(docs.portfolio, /there is no synthetic reference view/i);
   for (const id of ["nfl-combo-pregame", "nfl-spread-won", "nfl-spread-lost", "nfl-total-lost", "nfl-game-prop-live", "nfl-game-prop-won", "nfl-game-prop-lost", "nfl-prop-won", "general-binary-no-won", "general-binary-no-lost", "culture-binary-lost", "culture-awards-lost", "contest-lost-one", "contest-won-multi"]) {
     assert.match(docs.portfolio, new RegExp(`\\b${id}\\b`), `${id} must remain documented as an additive state`);
   }
-  assert.match(docs.portfolio, /Culture Void is \*\*Decision required\*\*/i);
+  assert.match(docs.portfolio, /Culture Void\/refunded is explicitly covered for every applicable Culture entry shape/i);
   assert.match(docs.portfolio, /Contest Void is \*\*Decision required\*\*/i);
   assert.match(docs.portfolio, /Entry-level Void is therefore N\/A for Streaks/i);
   assert.match(docs.portfolio, /Editing this file alone does not update the prototype/i);
