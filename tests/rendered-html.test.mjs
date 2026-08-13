@@ -2281,12 +2281,12 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
-test("sports entry sidebars use the concise Voided pick result", async () => {
+test("sports entry sidebars use the concise Voided result only where leg-level status is useful", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const entryLeg = sliceBetween(page, "function SportsEntryLeg", "function SportsEntryCard");
   const settledRow = sliceBetween(page, "function SportsSettledPickRow", "function SportsSettledEntry");
 
-  assert.match(entryLeg, /voidLeg \? "Voided" : null/);
+  assert.match(entryLeg, /voidLeg && !simplifyVoid \? "Voided" : null/);
   assert.match(settledRow, /result === "void" \? "Voided"/);
   assert.doesNotMatch(`${entryLeg}\n${settledRow}`, /Pick void/);
 });
@@ -4531,6 +4531,15 @@ test("sports event exceptions propagate the terminal outcome to every entry fixt
   assert.match(card, /<strong>\{title\}<\/strong>/, "Sports combo cards must retain their N pick combo identity after the result tag");
   assert.match(card, /decidedOutcome === "void"[\s\S]*?\{formatGroupedEntryAmount\(entry\.stake\)\} refunded/, "voided Sports cards must state the refunded stake without a redundant arrow");
   assert.match(card, /decidedOutcome === "lost" \|\| decidedOutcome === "void"/, "lost and voided Sports cards must omit an unusable multiplier");
+  assert.match(card, /simplifyVoid=\{!isCombo && outcome === "void"\}/, "single-selection voids must rely on the card result instead of repeating leg-level void UI");
+});
+
+test("single-selection sports voids omit the repeated leg icon and label", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const leg = sliceTopLevelFunction(page, "SportsEntryLeg");
+
+  assert.match(leg, /voidLeg && !simplifyVoid/);
+  assert.match(leg, /voidLeg && !simplifyVoid \? "Voided" : null/);
 });
 
 test("live sports stat fixtures resolve points by league and metric", async () => {
