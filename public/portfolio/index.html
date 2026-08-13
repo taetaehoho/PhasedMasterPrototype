@@ -5991,7 +5991,7 @@ function applyMentionLegCount(key,count){
       metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[recalculatedLabel,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(recalculatedPayout),'Won','won']];
       cardMetrics=[metrics[0],metrics[2],metrics[3]]; subtitle='May 30';
       target.brand=pbrand('assets/figma/topic-ulta.png','Ulta earnings call','Won','won',1);
-      target.note={after:rows.length-1,cls:'muted',text:`One of the ${count} submitted predictions could not be certified and was voided.`};
+      target.note={after:rows.length-1,cls:'muted',text:"1 of the selections couldn't be verified so it has been voided"};
       target.cta={label:'Share',icon:'share-fat.svg',cls:'primary'};
     }else{
       metrics=[[String(count),'Picks'],['1.00x','Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(stake),'Refunded']];
