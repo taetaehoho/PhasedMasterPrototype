@@ -976,6 +976,13 @@ test("NBA reuses the NFL timeout-notch treatment instead of numeric timeout copy
   assert.doesNotMatch(situation, /\{timeouts\} TO/);
 });
 
+test("NBA quarter-end scoreboards do not repeat a Quarter break sublabel", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const fixtureResolver = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
+  const nbaStates = sliceBetween(fixtureResolver, 'if (game.league === "NBA")', "const state = stateMap[gameState]");
+  assert.doesNotMatch(nbaStates, /period: "Quarter break"/);
+});
+
 test("mobile overlay reviews stage sheets by default", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
