@@ -46,7 +46,7 @@ The final candidate intentionally keeps product behavior, canonical documentatio
 - Preserves exactly **75 live scenarios**: the immutable original 68 plus seven documented additions. No protected scenario, URL, fixture, or semantic mapping was retired.
 - Marks only **Mentions** and **Culture / general** as **Ready for handoff**. Sports, Crypto, Contests, and Streaks remain visibly **WIP** without losing their scenarios.
 - Prevents contradictory Mentions controls: Single is exactly one pick; Multiple exposes only 2–9 picks; the documented partial-void and one-pick canonicalization rules remain intact.
-- Covers Culture/general standalone, binary, and multi-outcome Active/Won/Lost states with paired shipping cards and details. Culture Void remains **Decision required** rather than being fabricated.
+- Covers Culture/general standalone, binary, and multi-outcome Active/Won/Lost/Void states with paired shipping cards and details. Culture Void refunds the full stake and omits payout.
 - Omits a **Returned** metric when its value is exactly `$0` across every Portfolio card and matching detail, while preserving positive returns and refunds.
 - Reverse-closes the shipping detail-template inventory so unregistered implementations are classified as count variants, phase-gated examples, shared partials, or decision-required gaps instead of disappearing from review.
 
@@ -54,7 +54,7 @@ The final candidate intentionally keeps product behavior, canonical documentatio
 
 - No registered state or normative requirement was approved for retirement, merging, or remapping.
 - Category-specific evidence, terminology, assets, and financial meaning remain explicit rather than being normalized for visual symmetry.
-- Culture Void (`PORT-D003`), Contest Void (`PORT-D004`), protected Crypto key taxonomy (`PORT-D005`), and mechanic-specific Contest Portfolio coverage (`PORT-D006`) remain open product decisions.
+- Culture Void (`PORT-D003`) is approved and implemented. Contest Void (`PORT-D004`), protected Crypto key taxonomy (`PORT-D005`), and mechanic-specific Contest Portfolio coverage (`PORT-D006`) remain open product decisions.
 - A Streak voided pick remains an Active entry condition; it is not an entry-level Void.
 - The previous 18 Portfolio screenshots remain historical/superseded. They are useful layout references, but they do not certify the current default stack or every current scenario.
 

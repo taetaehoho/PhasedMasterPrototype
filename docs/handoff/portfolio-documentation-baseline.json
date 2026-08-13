@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "protectedOn": "2026-08-12",
+  "protectedOn": "2026-08-13",
   "changePolicy": "This snapshot is an accidental-loss tripwire for every Normative Portfolio source. Review the exact requirement diff, update affected registry/prototype/tests, and record any required PORT-D### decision before refreshing a source digest and the independently anchored map digest.",
   "sources": {
     "docs/component-state-manifest.md": {
       "selection": "portfolio-blocks",
-      "sha256": "33799975fd8ef6d4c00a58bddb83549780cff765484652341b11adad4b733b0d"
+      "sha256": "8f248412ea8953dbcb79d0b39986f23a3498414a443a2ad28b314d2f404c5c25"
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
@@ -13,7 +13,7 @@
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
-      "sha256": "b08be951a0d778ddaa4a33e3cac387cb159b47a4006e61d1a79d442c39af6312"
+      "sha256": "ff523ed5e28d7a9e37a42537ef09ccaf9f74efe96b0eac3bbb11ef96a2102a1e"
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
@@ -21,15 +21,15 @@
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "7d2ee3f52a7841596c869ba11a2a67554e98f656a5eeace7c3fe0e5b0df29991"
+      "sha256": "5e54bfb64363bd7abeca9cd69604789047f75da0db728bef0128ddf9dc20029d"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "fc4d4c9c71c3efad632ff4e1c05ee12a82eda91e656997fa9325efbf4a76a40b"
+      "sha256": "0a1df167a00336f8b3c393831b7888800d6163fcac672ac570e182340fc736d2"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
-      "sha256": "1fa575b76bb22ea9af3d7533cfda0238aebeed67472b5ff63dafe924bf00a7d6"
+      "sha256": "13e1c3d67b20892f44a5ca2afbb958566fedde3594a2753f29883e7e1cb9ab00"
     },
     "docs/handoff/portfolio-scenarios.md": {
       "selection": "entire-file",
@@ -57,7 +57,7 @@
     },
     "docs/handoff/visual-regression-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "317439f1c0c21efe51f5ae604b6751e0cfeebd5e8e72c35b05bcec165f72470b"
+      "sha256": "8450443e68acdd517b374fa956c2bd90459b939f2110e82fedd35a982c9ac9dd"
     }
   }
 }

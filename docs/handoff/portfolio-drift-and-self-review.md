@@ -92,6 +92,8 @@ The statuses below distinguish source implementation from execution evidence. Th
 | Contest result coverage | Source-defined · the protected and additive fixtures complete the documented result × Entry-shape source matrix; Pending fresh execution and visual proof. Contest Void remains Decision required. |
 | Coverage | Requirement defined for all 86 live scenarios, 68 protected originals, 18 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
 
+The complete repository test command passed on the reconciled handoff candidate: 289 tests, 0 failures. This verifies the source and documentation gates; the fresh visual and accessibility evidence rows above remain Pending and are not implied by the automated pass.
+
 ## Re-run checklist
 
 Before merging a future Portfolio change:

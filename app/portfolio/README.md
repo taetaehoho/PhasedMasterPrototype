@@ -8,6 +8,6 @@ Start with `docs/handoff/portfolio-scenarios.md` for the product contract and `r
 - Domain adapters own source terminology and evidence. They do not own shell layout.
 - Production cards and details are the primary renderers. The documentation workspace must render those same components or the existing shipping Portfolio document during migration.
 
-The live registry contains 82 scenarios: the immutable original 68 protected records plus 14 documented additions. Additive coverage must never rewrite a protected ID. Culture/general and Contest expose explicit Won/Lost entry controls while keeping source facts separate; their Void result remains Decision required. A Streak voided pick remains Active, so it is not an entry-level Void result.
+The live registry contains 86 scenarios: the immutable original 68 protected records plus 18 documented additions. Additive coverage must never rewrite a protected ID. Culture/general and Contest expose explicit Won/Lost entry controls while keeping source facts separate. Culture Void/refund is implemented; Contest Void remains Decision required. A Streak voided pick remains Active, so it is not an entry-level Void result.
 
 When adding a state, decide whether its behavior is universal, archetype-owned, or domain-owned; add its registry entry and parity groups; update the in-context production component; then update the canonical documentation and tests in the same change.

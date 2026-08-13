@@ -2,9 +2,9 @@
 
 ## Candidate status
 
-The latest master prototype is implemented, locally committed, verified, and published to the existing owner-only Sites project. The application/source anchor is `c83d836` (`Hide option chips on mobile portfolio cards`), published as private Sites version **350** at <https://longshot-sports-markets.kia1400.chatgpt.site/>. The documentation-preparation commit containing this file follows that application anchor and is the final local GitHub candidate tip; it changes handoff evidence and conservation coverage only.
+The latest master prototype is implemented, locally committed, verified, and published to the existing owner-only Sites project at <https://longshot-sports-markets.kia1400.chatgpt.site/>. The application/source anchor before this documentation refresh is `0f489e9` (`Reconcile portfolio handoff contract`). The documentation-preparation commit containing this file follows that application anchor and is the final local GitHub candidate tip; it changes handoff evidence and conservation coverage only.
 
-This document prepares the current branch for GitHub; it does **not** push it. Before the documentation-preparation commit, local `main` was clean and **44 commits ahead of the recorded `origin/main`** (`2213559`); the final documented candidate is therefore 45 commits ahead. The Sites source repository used for private deployment is separate from the GitHub `origin`.
+This document prepares the current branch for GitHub; it does **not** push it. Before the documentation-preparation commit, local `main` is **20 commits ahead of the recorded `origin/main`**; the final documented candidate will therefore be 21 commits ahead if the remote does not move. The Sites source repository used for private deployment is separate from the GitHub `origin`.
 
 The August 12 handoff remains a historical record of the earlier version 306 candidate. This file supersedes it as the current GitHub handoff.
 
@@ -53,15 +53,14 @@ Portfolio remains a six-category review surface. **Mentions** and **Culture / ge
 
 ## Verification record
 
-The current candidate was checked at `c83d836`:
+The current candidate was checked after the `0f489e9` application anchor and this handoff refresh:
 
 | Gate | Result |
 | --- | --- |
-| Focused rendered Portfolio, registry, and handoff suite at the application anchor | Pass — **259 tests**, 0 failures |
-| Focused suite after current handoff and conservation-ledger update | Pass — **260 tests**, 0 failures |
+| Complete repository test suite | Pass — **289 tests**, 0 failures |
 | Production build | Pass — all five Vinext build environments completed |
 | Patch whitespace | Pass — `git diff --check` |
-| Private Sites deployment | Pass — version **350** from `c83d8362b0b22c82f687a127dbd6e0e172f9febc` |
+| Private Sites deployment | Published at the owner-only URL above; this documentation-only refresh does not change the rendered prototype |
 
 The production build retains the existing non-blocking large-chunk advisory. The owner-only hosted route may require an authenticated browser session; this does not change the source/version parity above.
 
@@ -72,7 +71,7 @@ Immediately before pushing from an authenticated environment:
 1. `git fetch origin --prune`
 2. `git log --left-right --graph --oneline origin/main...HEAD`
 3. `git merge-base --is-ancestor origin/main HEAD`
-4. Confirm the focused 259-test suite, production build, and `git diff --check` still pass if reconciliation changes the tree.
+4. Confirm the 289-test suite, production build, and `git diff --check` still pass if reconciliation changes the tree.
 5. Push only as a normal fast-forward: `git push origin main`.
 
 Do not force-push. If `origin/main` moved, reconcile its commits without dropping the Portfolio registries, conservation baselines, handoff documents, or in-context component updates.
