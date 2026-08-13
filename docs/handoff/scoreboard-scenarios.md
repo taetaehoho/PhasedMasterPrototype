@@ -28,7 +28,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | --- | --- | --- | --- | --- |
 | Pregame | Teams, records, start time | Expected goalies, when known | Open | Scheduled |
 | Live, even strength | Score, period, running clock | — | Open live markets only | Active |
-| Power play | Preserve score and clock | `PP` badge on the advantaged team and remaining time | Eligible live markets only | Active |
+| Power play | Preserve score and game clock | `PP` badge on the advantaged team; no power-play countdown | Eligible live markets only | Active |
 | Multiple penalties | Preserve score and clock | Manpower only, such as `4-on-3` | Eligible live markets only | Active |
 | Empty net | Preserve score and clock | Empty-net team | Eligible live markets only | Active |
 | Intermission | Preserve score and completed period | `End 2nd` only | Pause repricing and probability motion | Active |
@@ -44,7 +44,7 @@ NHL never shows football possession or timeout bars. Shots on goal are expanded-
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 
-Required NHL controls: lifecycle/period, manpower, power-play team, penalty clock, empty-net team, season type, viewport, and expanded/collapsed presentation. Forfeit is omitted from NHL review scenarios because it is not a practical contemporary event-page state.
+Required NHL controls: lifecycle/period, manpower, power-play team, empty-net team, season type, viewport, and expanded/collapsed presentation. Forfeit is omitted from NHL review scenarios because it is not a practical contemporary event-page state.
 
 ## NBA states
 

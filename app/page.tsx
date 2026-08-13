@@ -9812,7 +9812,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
   if (game.league === "NHL") {
     const stateMap: Partial<Record<SportsDemoGameState, { score: LiveGameState; targetScore?: { awayScore: number; homeScore: number }; presentation: SportsScoreboardPresentation }>> = {
       live: { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "11:04", awayShots: 24, homeShots: 27 }, presentation: { running: true, status: "11:04", period: "3rd period" } },
-      "nhl-power-play": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "8:26", awayShots: 25, homeShots: 29 }, presentation: { running: true, status: "8:26", period: "3rd period", context: `${game.home.abbr} power play · 1:12 remaining` } },
+      "nhl-power-play": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "8:26", awayShots: 25, homeShots: 29 }, presentation: { running: true, status: "8:26", period: "3rd period" } },
       "nhl-penalties": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "6:44", awayShots: 27, homeShots: 30 }, presentation: { running: true, status: "6:44", period: "3rd period", context: "4-on-3" } },
       "nhl-empty-net": { score: { ...base, awayScore: 2, homeScore: 3, period: "3rd period", clock: "1:08", awayShots: 29, homeShots: 34 }, presentation: { running: true, status: "1:08", period: "3rd period", context: `${game.away.abbr} empty net` } },
       "nhl-intermission": { score: { ...base, awayScore: 1, homeScore: 2, period: "End 2nd", clock: "0:00", awayShots: 16, homeShots: 19 }, presentation: { running: false, status: "End 2nd" } },
@@ -10243,7 +10243,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
-  const powerPlay = gameState === "nhl-power-play" ? { team: game.home.abbr, time: "1:12" } : null;
+  const powerPlay = gameState === "nhl-power-play" ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;
   const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
   const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
@@ -10279,7 +10279,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
         {showsSettledDetail && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">{eventMessage}</span><span className="scoreboardCenter__eventMessageMobile">{mobileEventMessage}</span></small>}
         {showsPregameContext && game.league !== "NHL" && <small><CoverageMeta coverage={game.coverage} /></small>}
-        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}>{powerPlay ? <span className="scoreTick">{powerPlay.time}</span> : <span key={presentation.context} className="scoreTick">{presentation.context}</span>}</div>}
+        {hasLiveScore && !isSuspended && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
@@ -10297,7 +10297,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
           <span className="scoreboardMobileScoreline__state">
             <strong>{presentation.status}</strong>
             {presentation.period && !isSuspended && <small>{presentation.period}</small>}
-            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{powerPlay ? powerPlay.time : presentation.context}</span>}
+            {presentation.context && !isSuspended && <span className={presentation.urgent ? "scoreboardMobileScoreline__meta scoreboardMobileScoreline__meta--urgent" : "scoreboardMobileScoreline__meta"}>{presentation.context}</span>}
           </span>
           <b><span key={awayScore} className="scoreTick">{awayScore}</span></b>
         </div>

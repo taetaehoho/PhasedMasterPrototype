@@ -2261,18 +2261,19 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
 });
 
-test("NHL power plays identify the advantaged team with an inverse warning badge", async () => {
+test("NHL power plays identify the advantaged team without an unsupported countdown", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
 
   assert.doesNotMatch(scenario, /5-on-4/);
-  assert.match(scenario, /context: `\$\{game\.home\.abbr\} power play · 1:12 remaining`/);
-  assert.match(scoreboard, /gameState === "nhl-power-play" \? \{ team: game\.home\.abbr, time: "1:12" \}/);
+  assert.doesNotMatch(scenario.match(/"nhl-power-play": \{[^\n]+/)?.[0] ?? "", /context:/);
+  assert.doesNotMatch(scenario, /1:12 remaining/);
+  assert.match(scoreboard, /gameState === "nhl-power-play" \? \{ team: game\.home\.abbr \}/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.home\.abbr && <NhlPowerPlayBadge \/>/);
   assert.match(scoreboard, /powerPlay\?\.team === game\.away\.abbr && <NhlPowerPlayBadge \/>/);
-  assert.equal((scoreboard.match(/powerPlay \? (?:<span className="scoreTick">\{powerPlay\.time\}<\/span>|powerPlay\.time)/g) ?? []).length, 2);
+  assert.doesNotMatch(scoreboard, /powerPlay\.time/);
   assert.doesNotMatch(scoreboard, /NhlPowerPlayMeta/);
   assert.match(page, /className="scoreboardPowerPlay__badge" aria-label="Power play">PP<\/b>/);
   assert.match(css, /\.scoreboardPowerPlay__badge \{[^}]*background: var\(--color-warning-content\);[^}]*color: var\(--color-text-inverse\);/);
