@@ -2254,9 +2254,11 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">\{eventMessage\}<\/small>/);
   assert.match(scenario, /Game suspended/);
   assert.match(page, /No contest/);
-  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: "Forfeit"/);
+  assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
+  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.name\} forfeited`/);
   assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
-  assert.match(scoreboard, /isForfeit \? "Forfeit" : ""/);
+  assert.match(scoreboard, /isForfeit \? presentation\.context \?\? "Forfeit" : ""/);
+  assert.match(scoreboard, /isForfeit \? null : presentation\.context/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && <span[^>]*>\{presentation\.context\}<\/span>\}/);
   assert.match(page, /Affected entries will be refunded/);
   assert.match(css, /@media \(min-width: 901px\)[\s\S]*?\.matchupScoreboard--canceled \.scoreboardCenter__eventMessage,[\s\S]*?\.matchupScoreboard--no-contest \.scoreboardCenter__eventMessage \{ max-width: none; white-space: nowrap; \}/);

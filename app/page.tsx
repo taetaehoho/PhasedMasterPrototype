@@ -9837,8 +9837,9 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
   }
 
+  const forfeitingTeam = final.homeScore >= final.awayScore ? game.away : game.home;
   const finalPresentation = gameState === "forfeit"
-        ? { running: false, status: "Final", context: "Forfeit" }
+        ? { running: false, status: "Final", context: `${forfeitingTeam.name} forfeited` }
         : { running: false, status: "Final" };
   const isFinal = sportsStateHasFinalScore(gameState);
   const score = isFinal ? { ...base, ...final, period: "Final", clock: "0:00" } : base;
@@ -10198,9 +10199,9 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const activeStatus = presentation.status;
-  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isForfeit ? "Forfeit" : "";
+  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isForfeit ? presentation.context ?? "Forfeit" : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
-  const accessibleContext = [presentation.period, presentation.context].filter(Boolean).join(". ");
+  const accessibleContext = [presentation.period, isForfeit ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
     <div
