@@ -82,7 +82,7 @@ type TradeTicketState = "ready" | "repricing" | "submitting" | "success" | "pric
 type SportsDemoGameState =
   | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "no-contest" | "forfeit" | "postponed" | "canceled"
   | "nhl-power-play" | "nhl-penalties" | "nhl-two-man-advantage" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
-  | "nba-low-shot-clock" | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
+  | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
 
 const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
   { id: "pregame", label: "Pregame" },
@@ -117,7 +117,6 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
   { id: "pregame", label: "Pregame" },
   { id: "live", label: "Live" },
-  { id: "nba-low-shot-clock", label: "Low shot clock" },
   { id: "nba-bonus", label: "Bonus" },
   { id: "nba-bonus-both", label: "Both in bonus" },
   { id: "nba-end-quarter", label: "End quarter" },
@@ -134,7 +133,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
 const sportsLeagueForPhase = (phase: number): LeagueId => phase === 9 ? "NHL" : phase === 11 ? "NBA" : "NFL";
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
-const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
+const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
 const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nhl-shootout", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
@@ -9825,7 +9824,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
       ? "disabled"
       : game.league === "NHL" && ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime"].includes(gameState)
         ? "live-open"
-        : game.league === "NBA" && ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"].includes(gameState)
+        : game.league === "NBA" && ["live", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"].includes(gameState)
           ? "live-open"
           : ["nhl-intermission", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(gameState)
             ? "paused"
@@ -9856,7 +9855,6 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
   if (game.league === "NBA") {
     const stateMap: Partial<Record<SportsDemoGameState, { score: LiveGameState; targetScore?: { awayScore: number; homeScore: number }; presentation: SportsScoreboardPresentation }>> = {
       live: { score: { ...base, awayScore: 91, homeScore: 94, period: "4th quarter", clock: "6:18", possession: game.home.abbr, awayTimeouts: 2, homeTimeouts: 3, awayTeamFouls: 5, homeTeamFouls: 4, shotClock: 14 }, presentation: { running: true, status: "6:18", period: "4th quarter", context: `${game.home.abbr} ball · Shot clock 14` } },
-      "nba-low-shot-clock": { score: { ...base, awayScore: 103, homeScore: 105, period: "4th quarter", clock: "1:42", possession: game.home.abbr, awayTimeouts: 2, homeTimeouts: 2, awayTeamFouls: 5, homeTeamFouls: 4, shotClock: 6 }, presentation: { running: true, status: "1:42", period: "4th quarter", context: `Shot clock 6 · ${game.home.abbr} ball`, urgent: true } },
       "nba-bonus": { score: { ...base, awayScore: 91, homeScore: 94, period: "4th quarter", clock: "6:18", possession: game.home.abbr, awayTimeouts: 2, homeTimeouts: 3, awayTeamFouls: 5, homeTeamFouls: 4, shotClock: 14 }, presentation: { running: true, status: "6:18", period: "4th quarter", context: `${game.home.abbr} in bonus · ${game.home.abbr} ball` } },
       "nba-bonus-both": { score: { ...base, awayScore: 98, homeScore: 100, period: "4th quarter", clock: "3:04", possession: game.home.abbr, awayTimeouts: 2, homeTimeouts: 2, awayTeamFouls: 5, homeTeamFouls: 5, shotClock: 11 }, presentation: { running: true, status: "3:04", period: "4th quarter", context: `Both teams in bonus · ${game.home.abbr} ball` } },
       "nba-end-quarter": { score: { ...base, awayScore: 26, homeScore: 24, period: "End 1st", clock: "0:00", possession: game.away.abbr, awayTimeouts: 2, homeTimeouts: 2, awayTeamFouls: 3, homeTeamFouls: 4, shotClock: 24 }, presentation: { running: false, status: "End 1st", period: "Quarter break", context: "Timeouts and fouls carry forward" } },

@@ -2153,7 +2153,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
 
   const scoreboard = sliceBetween(page, "function SportsScoreboardSpecimen", "function SportsGameCardSpecimen");
   assert.match(page, /type SportsDemoGameState =/);
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-low-shot-clock", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-playoff-overtime", "nhl-shootout", "nhl-final-so", "nba-bonus-both", "nba-end-quarter", "nba-halftime", "nba-double-overtime", "nba-final-2ot"]) {
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
@@ -4899,7 +4899,7 @@ test("live NHL and NBA event sections are driven by market policy instead of a p
   const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
   const sections = sliceBetween(detail, "const eventSections", "const activeEventSection");
 
-  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
+  for (const state of ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-overtime", "nhl-playoff-overtime", "nba-bonus", "nba-bonus-both", "nba-overtime", "nba-double-overtime"]) {
     assert.match(policy, new RegExp(`"${state}"`), `${state} needs an explicit live-market policy`);
   }
   assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open"/);

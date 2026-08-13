@@ -222,12 +222,12 @@ broadcasts move to Phase 4.
 
 - NBA adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NBA reuses the shared sports event and slip contracts with sport-appropriate data and language.
-- Pregame, live, low-shot-clock, bonus, both-in-bonus, end-of-quarter, end-of-third, halftime, OT, 2OT, Final/Final OT/Final 2OT, and exceptional-event headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
+- Pregame, live, bonus, both-in-bonus, end-of-quarter, end-of-third, halftime, OT, 2OT, Final/Final OT/Final 2OT, and exceptional-event headers reuse the shared sports contract; logged-in/out, entry/no-entry, loading/error, and suspended markets are demonstrated.
 - NBA uses basketball possession and numeric timeouts, never football possession art or timeout bars. Shot clock, bonus, period-break, halftime, and overtime copy own a dedicated context row. Team fouls are expanded-only and overtime fixtures demonstrate the reset.
 - Desktop and 390px mobile demonstrate expanded and collapsed scoreboards. The compact state preserves score, clock, lifecycle, and NBA context but removes the probability plot and supporting statistics.
 - NBA probability motion uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves its complete history at final, and never pulses in final or settled states.
 - Quarter breaks, halftime, OT, 2OT, and their final variants own distinct coherent score, clock, possession, timeout, foul, and shot-clock snapshots. NBA event chat uses the selected teams, players, and basketball situations rather than the shared NFL seed.
-- Eligible live markets remain reviewable during regulation, bonus, low-shot-clock, OT, and 2OT states. Quarter breaks and halftime preserve visible inventory in a clearly paused state; closed states do not expose actionable selections.
+- Eligible live markets remain reviewable during regulation, bonus, OT, and 2OT states. Quarter breaks and halftime preserve visible inventory in a clearly paused state; closed states do not expose actionable selections.
 - Player rows preserve the shared one-prop-per-player and aligned L5 behavior.
 - NBA omits obvious indoor-weather language.
 - NBA Portfolio coverage ships with the league launch.

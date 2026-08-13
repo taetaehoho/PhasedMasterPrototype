@@ -125,7 +125,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 11 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
-- The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, low shot clock, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
+- The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
 - The center lane uses quarter and clock; a separate context row carries basketball possession, shot-clock urgency, bonus, period end, halftime, or overtime. Timeouts are numeric, never NFL bars; team fouls are expanded-only and overtime fixtures demonstrate resets.
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
