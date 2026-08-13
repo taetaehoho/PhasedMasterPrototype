@@ -3301,8 +3301,9 @@ test("Portfolio review defaults to stacked full-width desktop and mobile evidenc
   assert.doesNotMatch(css, /\.portfolioAuditCompare \{[^}]*grid-template-columns: minmax\(0, 1242px\) minmax\(340px, 416px\);/, "combined review must not squeeze desktop beside mobile");
   assert.match(css, /\.portfolioAuditCompare__surface--desktop \{[^}]*width: 100%;/, "the combined desktop surface must fill the available review width");
   assert.match(css, /\.portfolioAuditCompare__surface--desktop \.portfolioSpecimenFrame \{[^}]*width: 100%;[^}]*min-width: 0;/, "the combined desktop specimen must not retain a clipping 1200px minimum");
-  assert.match(css, /\.portfolioAuditCompare__surface--mobile \{[^}]*width: min\(100%, 416px\);/, "mobile evidence must remain a readable phone-width specimen below desktop");
-  assert.match(css, /\.portfolioAuditCompare__surface--mobile \.portfolioAuditPair--mobile \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.portfolioAuditCompare__surface--mobile \{[^}]*width: 100%;[^}]*overflow-x: auto;/, "the mobile documentation stage must make room for the paired specimens");
+  assert.match(css, /\.portfolioAuditCompare__surface--mobile \.portfolioAuditPair--mobile \{[^}]*grid-template-columns: repeat\(2, minmax\(320px, 416px\)\);[^}]*width: max-content;/, "mobile card and bottom sheet must remain side by side in the combined review");
+  assert.match(css, /\.portfolioAuditCompare__surface--mobile \.portfolioAuditPane \{ width: 416px; \}/, "each mobile documentation pane must preserve its true phone-width specimen");
   assert.match(css, /\.portfolioAuditPair--desktop \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.portfolioAuditPair--desktop \.portfolioSpecimenFrame \{ width: 100%; min-width: 0; \}/, "desktop review must fill the available width without a fixed minimum");
   assert.match(css, /\.portfolioAuditPair--responsive \{ grid-template-columns: minmax\(0, 810px\); \}/);

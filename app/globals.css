@@ -5774,8 +5774,9 @@ h1, h2, h3, p { margin: 0; }
 .portfolioAuditCompare__surface .portfolioAuditPane { width: 100%; }
 .portfolioAuditCompare__surface--desktop { width: 100%; }
 .portfolioAuditCompare__surface--desktop .portfolioSpecimenFrame { width: 100%; min-width: 0; }
-.portfolioAuditCompare__surface--mobile { width: min(100%, 416px); }
-.portfolioAuditCompare__surface--mobile .portfolioAuditPair--mobile { grid-template-columns: minmax(0, 1fr); }
+.portfolioAuditCompare__surface--mobile { width: 100%; overflow-x: auto; }
+.portfolioAuditCompare__surface--mobile .portfolioAuditPair--mobile { grid-template-columns: repeat(2, minmax(320px, 416px)); width: max-content; }
+.portfolioAuditCompare__surface--mobile .portfolioAuditPane { width: 416px; }
 .portfolioAuditCompare__surface--mobile .portfolioAuditPane__frame { overflow-x: auto; }
 
 /* Shared My entries documentation. The scenario shell is intentionally
@@ -6318,7 +6319,7 @@ h1, h2, h3, p { margin: 0; }
   .slipScenarioVariants { grid-template-columns: minmax(0, 390px); }
   .portfolioAuditPair { grid-template-columns: minmax(0, 1fr); }
   .portfolioAuditCompare { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .portfolioAuditCompare__surface--mobile { max-width: 416px; }
+  .portfolioAuditCompare__surface--mobile { max-width: 100%; }
   .portfolioScenarioWorkspace { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .portfolioScenarioControls { padding: 20px; }
   .entriesScenarioViewport { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -6390,8 +6391,8 @@ h1, h2, h3, p { margin: 0; }
   .portfolioAuditPicker { gap: 20px; }
   .portfolioAuditPicker__buttons,
   .portfolioAuditPicker__group:last-of-type .portfolioAuditPicker__buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portfolioAuditPair--mobile { grid-template-columns: minmax(0, 1fr); }
-  .portfolioAuditPair--mobile .portfolioAuditPane { width: 100%; }
+  .portfolioAuditPair--mobile { grid-template-columns: repeat(2, minmax(320px, 416px)); width: max-content; max-width: 100%; overflow-x: auto; }
+  .portfolioAuditPair--mobile .portfolioAuditPane { width: 416px; }
   .portfolioAuditPane > header { align-items: flex-start; flex-direction: column; gap: 2px; }
   .portfolioAuditPane__frame { padding: 12px; }
   .entriesScenarioDomainTabs { width: fit-content; max-width: 100%; }
