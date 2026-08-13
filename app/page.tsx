@@ -7007,7 +7007,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
               <div className="winnerCard__top">
                 <button type="button" className="winnerCard__who" onClick={() => onOpenProfile(person)}>
                   <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
-                  <span className="winnerCard__id"><strong>{person.name}</strong><small>@{person.handle} • {winner.when}</small></span>
+                  <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
                 </button>
                 <FollowButton handle={winner.handle} following={following.includes(winner.handle)} onToggle={onToggleFollow} size="sm" />
               </div>
@@ -16287,7 +16287,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       <div className="winnerCard__top">
         <div className="winnerCard__who winnerCard__who--static">
           <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
-          <span className="winnerCard__id"><strong>{person.name}</strong><small>@{person.handle} • {winner.when}</small></span>
+          <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
         </div>
         <div className="winnerCard__foot winnerCard__foot--corner">
           <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>

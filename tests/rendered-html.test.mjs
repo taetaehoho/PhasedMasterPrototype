@@ -1482,6 +1482,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
+  assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
   assert.doesNotMatch(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must not nest the full trade-window panel");
   assert.match(winnerCryptoChips, /<WinnerPickChips\b/, "Crypto details must reuse the shared Sports and Mentions chip renderer");
   assert.match(winnerCryptoChips, /asset\.toUpperCase\(\)[\s\S]*?direction === "up"[\s\S]*?window\.label/, "Crypto chips must retain the asset, direction, and time window");
