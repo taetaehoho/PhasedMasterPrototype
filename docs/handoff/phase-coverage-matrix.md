@@ -7,7 +7,8 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ## Engineering status · Aug 11, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
-- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 5 · Home Lobby.
+- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets.
+- **Complete:** Phase 5 · Home Lobby.
 - **WIP:** Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phases 9–16.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 

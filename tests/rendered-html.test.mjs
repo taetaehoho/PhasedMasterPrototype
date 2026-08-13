@@ -83,7 +83,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [2, "Complete"],
       [3, "Ready for handoff"],
       [4, "Ready for handoff"],
-      [5, "Ready for handoff"],
+      [5, "Complete"],
       [6, "WIP"],
       [7, "WIP"],
       [8, "Complete"],

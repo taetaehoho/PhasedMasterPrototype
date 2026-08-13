@@ -241,7 +241,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete" },
   { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
-  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Ready for handoff" },
+  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "WIP" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },

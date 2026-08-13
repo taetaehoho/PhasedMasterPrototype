@@ -14,6 +14,8 @@ The cumulative Slip, My Entries, Search, Pick back up, Portfolio, and handoff do
 
 Portfolio remains a six-category review surface. **Mentions** and **Culture / general** are the only categories marked **Ready for handoff**; Sports, Crypto, Contests, and Streaks remain **WIP**. No protected scenario or documented state was retired as part of the compactness work.
 
+Phase 5 · Home Lobby is marked **Complete** in the master prototype and phase coverage documentation.
+
 ## Portfolio rules finalized after the August 12 handoff
 
 ### Documentation layout
