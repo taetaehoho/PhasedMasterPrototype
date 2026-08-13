@@ -5781,18 +5781,6 @@ h1, h2, h3, p { margin: 0; }
    separate from the entry renderers: the cards below are the production
    Sports, Mentions, Culture, and Crypto components, while this layer supplies only
    review controls and stable desktop/mobile stages. */
-.entriesScenarioGlossary {
-  margin-top: -20px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  overflow: hidden;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-16);
-  background: var(--color-surface-base);
-}
-.entriesScenarioGlossary > span { min-width: 0; padding: 12px 14px; display: grid; gap: 2px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.entriesScenarioGlossary > span + span { border-left: 1px solid var(--color-border-default); }
-.entriesScenarioGlossary strong { color: var(--color-text-primary); font-size: 12px; }
 .entriesCategoryComparison > header > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .entriesScenarioToolbar { padding: 14px 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; border: 1px solid var(--color-border-default); border-bottom: 0; border-radius: var(--radius-16) var(--radius-16) 0 0; background: var(--color-surface-raised); }
 .entriesScenarioToolbar > div { min-width: 0; display: grid; gap: 7px; }
@@ -6346,9 +6334,6 @@ h1, h2, h3, p { margin: 0; }
   .slipScenarioExamples__grid { grid-template-columns: minmax(0, 1fr); }
   .portfolioScenarioBrowser__list { grid-template-columns: minmax(0, 1fr); }
   .portfolioScenarioBrowser__list button { flex-direction: column; gap: 2px; }
-  .entriesScenarioGlossary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .entriesScenarioGlossary > span:nth-child(3) { border-left: 0; border-top: 1px solid var(--color-border-default); }
-  .entriesScenarioGlossary > span:nth-child(4) { border-top: 1px solid var(--color-border-default); }
   .entriesCategoryComparison__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -6421,8 +6406,6 @@ h1, h2, h3, p { margin: 0; }
   .entriesScenarioPane__frame { padding: 0; }
   .entriesScenarioPane--mobile .entriesScenarioPane__frame { padding: 16px; }
   .entriesScenarioPane > header { min-height: 0; }
-  .entriesScenarioGlossary { grid-template-columns: minmax(0, 1fr); }
-  .entriesScenarioGlossary > span + span { border-top: 1px solid var(--color-border-default); border-left: 0; }
   .entriesStateCoverage { grid-template-columns: minmax(0, 1fr); }
   .entriesScenarioToolbar { align-items: stretch; flex-direction: column; }
   .entriesScenarioToolbar .phaseStateTabs { width: 100%; overflow-x: auto; }
