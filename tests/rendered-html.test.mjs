@@ -2928,6 +2928,7 @@ test("live Under progress uses concise left copy", async () => {
 
 test("a live Under that crosses its line immediately marks the entry Lost", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const leg = sliceBetween(page, "function SportsEntryLeg", "function SportsEntryCard");
   const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
 
@@ -2937,6 +2938,9 @@ test("a live Under that crosses its line immediately marks the entry Lost", asyn
   assert.match(card, /const decided = settled \|\| liveLost \|\| liveWon/);
   assert.match(card, /liveLost \? "lost" : "won"/);
   assert.match(card, /decidedOutcome === "lost" \? 0/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__track::before \{ background: var\(--color-surface-inset\); \}/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__fill \{ background: var\(--color-surface-strong\); \}/);
+  assert.match(css, /\.entryCard\[data-entry-state="lost"\] \.legProgress__marker \{[\s\S]*?background: var\(--color-surface-strong\);[\s\S]*?color: var\(--color-text-primary\);/);
 });
 
 test("event-page live entry legs update slowly and on independent cadences", async () => {

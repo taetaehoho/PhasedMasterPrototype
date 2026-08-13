@@ -5124,9 +5124,18 @@ h1, h2, h3, p { margin: 0; }
 .legProgress--hit .legProgress__marker,
 .legProgress--complete .legProgress__marker { left: auto; right: 0; transform: none; animation: none; }
 /* A lost leg goes quiet rather than yellow. Yellow is the slip's warning tone -
-   something to act on - and a leg that has already busted is over. It sits below
-   the running fill's secondary tone so a settled loss reads as spent. */
-.legProgress--busted .legProgress__fill { background: var(--color-text-disabled); }
+   something to act on - and a leg that has already busted is over. Use an
+   inverse dark marker and a darker neutral rail so it cannot read like the
+   bright white completed treatment used by winning legs. */
+.legProgress--busted .legProgress__track::before,
+.entryCard[data-entry-state="lost"] .legProgress__track::before { background: var(--color-surface-inset); }
+.legProgress--busted .legProgress__fill,
+.entryCard[data-entry-state="lost"] .legProgress__fill { background: var(--color-surface-strong); }
+.legProgress--busted .legProgress__marker,
+.entryCard[data-entry-state="lost"] .legProgress__marker {
+  background: var(--color-surface-strong);
+  color: var(--color-text-primary);
+}
 .legProgress__copy { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; white-space: nowrap; transition: color var(--motion-step) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard); }
 /* The gap to the line reads louder the closer it gets: secondary while the leg
    is a way off, primary within reach, and primary-with-weight when it is about
