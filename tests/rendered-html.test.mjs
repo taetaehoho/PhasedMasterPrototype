@@ -2339,6 +2339,7 @@ test("NHL shootouts replace SOG with distinct made and missed attempt indicators
   assert.match(page, /aria-label=\{`\$\{made\} scored, \$\{missed\} missed in \$\{results\.length\} shootout attempts`\}/);
   assert.match(css, /\.scoreboardShootout__attempt--made \{[^}]*background: var\(--color-text-primary\);/);
   assert.match(css, /\.scoreboardShootout__attempt--missed::before \{[^}]*content: "×";/);
+  assert.match(css, /\.scoreboardShootout__attempt--missed::before \{[^}]*top: 50%;[^}]*left: 50%;[^}]*transform: translate\(-50%, -50%\);/);
 });
 
 test("NHL final shootout scoreboards state the shootout result", async () => {
