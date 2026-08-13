@@ -5090,10 +5090,6 @@ h1, h2, h3, p { margin: 0; }
    reading as an indented detail of the line above it. */
 .entryCard__leg--progress > .legProgress { grid-column: 1 / -1; }
 .legProgress__track { position: relative; height: 24px; display: block; }
-/* Live gain pills are centered over the value marker and can be wider than the
-   marker itself. Keep a small trailing gutter inside sports entry rails so the
-   widest stat update remains inside the scrolling panel instead of clipping. */
-.entriesPanel[data-entry-domain="sports"] .legProgress__track { margin-inline-end: 24px; }
 .legProgress__track::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: var(--radius-pill); background: var(--divider); }
 .legProgress__fill { position: absolute; left: 0; top: 10px; width: var(--progress); height: 3px; border-radius: var(--radius-pill); background: var(--color-text-secondary); animation: legProgressFill 650ms var(--ease-sheet) both; }
 /* The marker carries the live value, so it is a pill sized to its digits rather
@@ -5166,6 +5162,14 @@ h1, h2, h3, p { margin: 0; }
      4.2s, so the chip still clears well before the next one. */
   animation: legProgressGain 2.6s cubic-bezier(.2, .8, .2, 1) forwards;
 }
+/* Keep the track full width. Near its right edge, anchor the wider gain pill to
+   the marker's right side instead of centering it beyond the panel boundary. */
+:is(.legProgress--close, .legProgress--imminent, .legProgress--complete, .legProgress--hit) .legProgress__gain {
+  left: auto;
+  right: 0;
+  transform: none;
+  animation-name: legProgressGainAtEnd;
+}
 @keyframes legProgressGain {
   /* Rises from below and falls away below. Entering from above put the chip
      4px into the marker for the first frames of every gain. Most of the run is
@@ -5183,6 +5187,12 @@ h1, h2, h3, p { margin: 0; }
   10% { opacity: 1; transform: translate(-50%, 0); }
   72% { opacity: 1; transform: translate(-50%, 0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+@keyframes legProgressGainAtEnd {
+  0% { opacity: 0; transform: translateY(-8px); }
+  10% { opacity: 1; transform: translateY(0); }
+  72% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { opacity: 0; transform: translateY(-8px); }
 }
 /* Both numbers tick: the marker's value when it changes, and the gain's when the
    chip arrives. Slower than the scoreboard's 360ms - the scoreboard ticks every

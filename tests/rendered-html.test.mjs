@@ -2875,10 +2875,12 @@ test("live progress markers do not replay from the rail origin when a leg settle
   assert.doesNotMatch(styles, /@keyframes legProgressMarkerHit/);
 });
 
-test("sports entry stat-update pills keep a trailing anti-clip gutter", async () => {
+test("sports entry rails stay full width while end-position updates avoid clipping", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
-  assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.legProgress__track \{ margin-inline-end: 24px; \}/);
+  assert.doesNotMatch(css, /\.legProgress__track \{[^}]*margin-inline-end/);
+  assert.match(css, /:is\(\.legProgress--close, \.legProgress--imminent, \.legProgress--complete, \.legProgress--hit\) \.legProgress__gain \{[\s\S]*?left: auto;[\s\S]*?right: 0;[\s\S]*?animation-name: legProgressGainAtEnd;/);
+  assert.match(css, /@keyframes legProgressGainAtEnd/);
 });
 
 test("sports entry result icons align with the pick label line", async () => {
