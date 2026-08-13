@@ -33,7 +33,7 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Regular-season OT | Score and OT clock | `3-on-3` | Eligible live markets only | Active |
 | Playoff OT / 2OT | Score and overtime label | `5-on-5 · Playoffs` | Eligible live markets only | Active |
 | Shootout | Score and `SO` status | `Shootout` | Closed except explicitly supported shootout markets | Active |
-| Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled or settlement pending |
+| Final / Final OT / Final SO | Final score and explicit ending | No active-game context | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
@@ -56,7 +56,7 @@ Required NHL controls: lifecycle/period, manpower, power-play team, penalty cloc
 | End of quarter / end of third | Preserve score | Explicit period-end label | Pause repricing and probability motion | Active |
 | Halftime | Preserve score | `Halftime` | Pause repricing and probability motion | Active |
 | OT / 2OT | Score, OT clock | Possession, reset timeouts and team fouls | Eligible live markets only | Active |
-| Final / Final OT / Final 2OT | Final score and explicit ending | No live context | Closed | Settled or settlement pending |
+| Final / Final OT / Final 2OT | Final score and explicit ending | No live context | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
 | Suspended | Preserve score, quarter, clock, and possession | `Game suspended` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
@@ -82,6 +82,8 @@ The event lifecycle is not decorative. The same state drives all dependent surfa
 - **Slip:** unavailable selections, repricing, submission blocking, carry-over, void, and refund copy.
 - **Portfolio:** scheduled, Active, settlement-pending, settled, recalculated, void, and refunded outcomes with explanations.
 - **Mobile:** a slip or Portfolio detail opens as a bottom sheet; the collapsed scoreboard remains visible above the section tabs when appropriate.
+
+Settlement pending is intentionally absent from event-page lifecycle controls. The event remains `Final`; only affected entries carry the pending-settlement status in My entries and Portfolio.
 
 Components and In context must use the same fixtures and helpers for scores, clock, league context, probability history, market availability, and entry outcomes. A state is not accepted when it appears only as a Components control without producing the corresponding event, slip, and Portfolio behavior.
 

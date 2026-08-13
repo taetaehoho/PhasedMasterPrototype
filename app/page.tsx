@@ -80,7 +80,7 @@ type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
 type TradeTicketState = "ready" | "repricing" | "submitting" | "success" | "price-changed" | "unavailable" | "suspended";
 type SportsDemoGameState =
-  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "settlement-pending" | "stat-correction" | "no-contest" | "forfeit" | "postponed" | "canceled"
+  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "stat-correction" | "no-contest" | "forfeit" | "postponed" | "canceled"
   | "nhl-power-play" | "nhl-penalties" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
   | "nba-low-shot-clock" | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
 
@@ -91,7 +91,6 @@ const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }>
   { id: "delayed", label: "Delayed" },
   { id: "suspended", label: "Suspended" },
   { id: "rescheduled", label: "Rescheduled" },
-  { id: "settlement-pending", label: "Settlement pending" },
   { id: "stat-correction", label: "Stat correction" },
   { id: "no-contest", label: "No contest" },
   { id: "forfeit", label: "Forfeit" },
@@ -112,7 +111,7 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "final", label: "Final" },
   { id: "nhl-final-ot", label: "Final OT" },
   { id: "nhl-final-so", label: "Final SO" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "settlement-pending", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
 ];
 
 const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
@@ -129,7 +128,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "final", label: "Final" },
   { id: "nba-final-ot", label: "Final OT" },
   { id: "nba-final-2ot", label: "Final 2OT" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "settlement-pending", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "stat-correction", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
@@ -137,7 +136,7 @@ const sportsLeagueForPhase = (phase: number): LeagueId => phase === 9 ? "NHL" : 
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-low-shot-clock", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
-const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "settlement-pending", "stat-correction", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
+const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "stat-correction", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nhl-shootout", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
 // A delay, postponement, or confirmed reschedule changes when the game starts,
 // not the probability history already established for the matchup. Terminal
@@ -9838,9 +9837,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
   }
 
-  const finalPresentation = gameState === "settlement-pending"
-    ? { running: false, status: "Final", context: "Settlement pending" }
-    : gameState === "stat-correction"
+  const finalPresentation = gameState === "stat-correction"
       ? { running: false, status: "Final", context: "Official stats corrected" }
       : gameState === "forfeit"
         ? { running: false, status: "Final", context: "Forfeit" }
@@ -10186,7 +10183,6 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const isSuspended = gameState === "suspended";
   const hasLiveScore = sportsStateHasLiveScore(gameState);
   const hasFinalScore = sportsStateHasFinalScore(gameState);
-  const isSettlementPending = gameState === "settlement-pending";
   const isStatCorrection = gameState === "stat-correction";
   const isForfeit = gameState === "forfeit";
   const isDelayed = gameState === "delayed";
@@ -10205,7 +10201,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
   const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const activeStatus = presentation.status;
-  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isSettlementPending ? "Settlement pending" : isStatCorrection ? "Official stats corrected" : isForfeit ? "Forfeit" : "";
+  const activeDetail = isSuspended ? `${live.period} • ${live.clock}` : isStatCorrection ? "Official stats corrected" : isForfeit ? "Forfeit" : "";
   const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
   const accessibleContext = [presentation.period, presentation.context].filter(Boolean).join(". ");
 
@@ -10231,7 +10227,7 @@ function SportsScoreboard({ game, gameState, scores }: { game: Game; gameState: 
             period immediately above it. Rendering activeDetail here repeated
             both values; keep this extra line for settled-score states whose
             detail is not otherwise visible. */}
-        {(isSettlementPending || isStatCorrection || isForfeit) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
+        {(isStatCorrection || isForfeit) && <small className="scoreboardCenter__eventMessage">{activeDetail}</small>}
         {isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage">{eventMessage}</small>}
         {showsPregameContext && <small>{game.league === "NHL" ? "Expected goalies • TBD" : <CoverageMeta coverage={game.coverage} />}</small>}
         {hasLiveScore && presentation.context && <div className={presentation.urgent ? "scoreboardCenter__meta scoreboardCenter__meta--urgent" : "scoreboardCenter__meta"}><span key={presentation.context} className="scoreTick">{presentation.context}</span></div>}
