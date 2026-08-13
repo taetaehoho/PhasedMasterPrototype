@@ -6965,6 +6965,12 @@ function winnerPickLabels(winner: MarketWinner) {
     .map(parlayLegCopy);
 }
 
+function winnerHasHiddenPicks(winner: MarketWinner) {
+  const cryptoPickCount = (winner.cryptoWindows ?? []).reduce((count, window) => count + Object.keys(window.picks).length, 0);
+  const pickCount = cryptoPickCount || winnerPickLabels(winner).length;
+  return pickCount > WINNER_CARD_VISIBLE_PICKS;
+}
+
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   const picks = windows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) =>
     `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"} • ${window.label}`
@@ -16360,7 +16366,12 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
         <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
       </div>
       <div className="winnersGrid">
-        {marketWinners.map((winner) => <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={() => setOpenWinner(winner)} />)}
+        {marketWinners.map((winner) => <SportsWinnerCard
+          key={`${winner.handle}-${winner.when}`}
+          winner={winner}
+          games={games}
+          onOpen={winnerHasHiddenPicks(winner) ? () => setOpenWinner(winner) : undefined}
+        />)}
       </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>

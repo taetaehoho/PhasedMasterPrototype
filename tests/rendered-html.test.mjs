@@ -1492,6 +1492,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
+  assert.match(recentSportsWins, /onOpen=\{winnerHasHiddenPicks\(winner\) \? \(\) => setOpenWinner\(winner\) : undefined\}/, "Only winner cards with hidden picks should open the detail modal");
+  assert.match(page, /function winnerHasHiddenPicks[\s\S]*?pickCount > WINNER_CARD_VISIBLE_PICKS/, "Winner-card interactivity must follow the shared visible-pick limit");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
   assert.match(recentSportsWins, /\.slice\(0, 3\)/, "Every Recent winners section must cap the visible row at three cards");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
