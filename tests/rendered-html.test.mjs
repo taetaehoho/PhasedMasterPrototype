@@ -2129,7 +2129,8 @@ test("sports specimens reuse the in-context component renderers and expose lifec
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
-  assert.match(scoreboard, /sportsDemoStatesForLeague\(game\.league\)\.map/);
+  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\);/);
+  assert.match(scoreboard, /availableStates\.map/);
   assert.match(scoreboard, /<SportsScoreboard game=\{game\} gameState=\{gameState\}/);
   assert.match(scoreboard, /!sportsStateHidesProbability\(gameState\) && <SportsProbabilityChart/);
   assert.match(scoreboard, /const presentation = reviewPresentation === "collapsed" \? "collapsed" : "expanded";/);
@@ -2233,7 +2234,7 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   const scenario = sliceBetween(page, "function sportsScenarioFor", "function sportsScoreboardPresentation");
   const scoreboard = sliceBetween(page, "function SportsScoreboard", "function SportsMatchupDetail");
 
-  assert.match(scenario, /gameState === "suspended"[\s\S]{0,180}status: "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
+  assert.match(scenario, /gameState === "suspended"[\s\S]{0,220}status: game\.league === "NHL" \? "Game paused" : "Game suspended", period: base\.period, context: `\$\{base\.clock\} · Existing entries remain active`/);
   assert.match(scoreboard, /const accessibleContext = isSuspended \? ""/);
   assert.match(scoreboard, /presentation\.period && !isSuspended && <span className="scoreboardCenter__state">/);
   assert.match(scoreboard, /hasLiveScore && !isSuspended && presentation\.context && <div/);
@@ -2365,11 +2366,15 @@ test("sports event controls exclude entry-only settlement and correction states 
   for (const catalog of [nflEventStates, nhlEventStates, nbaEventStates]) {
     assert.doesNotMatch(catalog, /settlement-pending|Settlement pending|stat-correction|Stat correction/);
   }
+  assert.doesNotMatch(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "forfeit"/, "NHL should not offer a forfeit scenario");
+  assert.match(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
+  assert.match(page, /const gameState = availableStates\.some\(\(item\) => item\.id === requestedState\) \? requestedState : "pregame";/);
   assert.match(page, /New date to be announced/);
   assert.doesNotMatch(page, /New start time pending/);
   assert.match(scoreboard, /const mobileEventMessage = isCanceled \|\| isNoContest \? "Entries refunded" : eventMessage;/);
   assert.match(scoreboard, /isUnavailable && eventMessage && <small className="scoreboardCenter__eventMessage"><span className="scoreboardCenter__eventMessageDesktop">\{eventMessage\}<\/span><span className="scoreboardCenter__eventMessageMobile">\{mobileEventMessage\}<\/span><\/small>/);
   assert.match(scenario, /Game suspended/);
+  assert.match(scenario, /game\.league === "NHL" \? "Game paused" : "Game suspended"/);
   assert.match(page, /No contest/);
   assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
   assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.abbr\} forfeited`/);

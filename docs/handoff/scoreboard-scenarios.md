@@ -37,14 +37,14 @@ Event chat is league- and matchup-aware on both desktop and mobile. NFL language
 | Shootout | Tied game score, `Shootout`, and round | Attempt-result dots replace SOG under each team | Closed except explicitly supported shootout markets | Active |
 | Final / Final OT / Final SO | Final score and explicit ending | Final SO also names the shootout winner and result | Closed | Settled, or settlement pending on the affected entry |
 | Delayed / postponed / rescheduled | Neutral pregame layout and timing consequence | No score; paused pregame probability history remains visible | Temporarily unavailable or rescheduled per rule | Active with updated schedule |
-| Suspended | Preserve score, period, and clock | `Game suspended` | Disable new picks | Existing entries stay Active |
+| Suspended | Preserve score, period, and clock | Customer-facing status is `Game paused` | Disable new picks | Existing entries stay Active |
 | No contest / canceled | Neutral status layout | Settlement consequence | Closed | Void affected picks and return stake |
 
 NHL never shows football possession or timeout bars. Shots on goal are expanded-only supporting data except during a shootout, when team-level made/missed attempt dots replace them. The season-type control changes overtime and shootout behavior: regular season permits overtime and shootout; playoffs permit continuous overtime and 2OT+.
 
 NHL customer-facing market copy says **Puck line**, **goals**, and **Total goals**. Alternate-line explanations describe a team winning by goals, never points. Player-points progress uses hockey-scale values and one-point changes; it never inherits the NBA points fixture or cadence.
 
-Required NHL controls: lifecycle/period, manpower, power-play team, penalty clock, empty-net team, season type, viewport, and expanded/collapsed presentation.
+Required NHL controls: lifecycle/period, manpower, power-play team, penalty clock, empty-net team, season type, viewport, and expanded/collapsed presentation. Forfeit is omitted from NHL review scenarios because it is not a practical contemporary event-page state.
 
 ## NBA states
 

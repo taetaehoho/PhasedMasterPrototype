@@ -110,7 +110,7 @@ const NHL_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
   { id: "final", label: "Final" },
   { id: "nhl-final-ot", label: "Final OT" },
   { id: "nhl-final-so", label: "Final SO" },
-  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "forfeit", "postponed", "canceled"].includes(id)),
+  ...SPORTS_DEMO_GAME_STATES.filter(({ id }) => ["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"].includes(id)),
 ];
 
 const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = [
@@ -9857,7 +9857,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
   const presentation = gameState === "live"
     ? { running: game.league !== "NFL" || sportsStateHasRunningClock(gameState), status: base.clock, period: base.period, context: base.downDistance ? `${base.downDistance}${base.fieldPosition ? ` • ${base.fieldPosition}` : ""}` : undefined }
     : gameState === "suspended"
-      ? { running: false, status: "Game suspended", period: base.period, context: `${base.clock} · Existing entries remain active` }
+      ? { running: false, status: game.league === "NHL" ? "Game paused" : "Game suspended", period: base.period, context: `${base.clock} · Existing entries remain active` }
       : finalPresentation;
   return { score, targetScore: final, presentation, marketMode, marketMessage: disabledMessage ?? pausedMessage };
 }
@@ -10252,7 +10252,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const activeStatus = presentation.status;
   const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
   const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
-  const scoreLabel = hasFinalScore ? activeStatus : isSuspended ? "Game suspended" : "Live score";
+  const scoreLabel = hasFinalScore || isSuspended ? activeStatus : "Live score";
   const accessibleContext = isSuspended ? "" : [presentation.period, showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
 
   return (
@@ -11740,13 +11740,15 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
   const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
-  const gameState = state ?? localGameState;
+  const availableStates = sportsDemoStatesForLeague(game.league);
+  const requestedState = state ?? localGameState;
+  const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;
   const demoScores = useDemoGameScores(game, gameState);
   return (
     <div className="phaseActualComponent">
       <div className="phaseStateTabs" role="tablist" aria-label="Scoreboard state">
-        {sportsDemoStatesForLeague(game.league).map((state) => (
+        {availableStates.map((state) => (
           <button key={state.id} type="button" role="tab" aria-selected={gameState === state.id} onClick={() => setGameState(state.id)}>
             {state.label}
           </button>
