@@ -5964,7 +5964,11 @@ function applyMentionLegCount(key,count){
   target.rows=rows; target.metrics=metrics;
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);
-  if(key==='ulta'||key==='ulta-live'||key==='ulta-closed')portfolioWriteCardChips(card,rows);
+  if(key==='ulta'||key==='ulta-live'||key==='ulta-closed'){
+    portfolioWriteCardChips(card,rows);
+    const chipRow=card.querySelector('.optrow');
+    if(chipRow)chipRow.hidden=count===1;
+  }
   portfolioFinishCard(card);
 }
 

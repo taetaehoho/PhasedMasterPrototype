@@ -343,7 +343,7 @@ test("closed Mention portfolio cards do not repeat pending settlement as a metri
   assert.match(closedCard, /<div class="optrow">[\s\S]*AI[\s\S]*Space NK[\s\S]*Rare Beauty[\s\S]*Target/);
   assert.match(parameterizedClosed, /cardMetrics=\[metrics\[0\],metrics\[1\],metrics\[2\]\]/);
   assert.doesNotMatch(parameterizedClosed, /cardMetrics=\[[^\]]*metrics\[3\]/);
-  assert.match(portfolio, /key==='ulta'\|\|key==='ulta-live'\|\|key==='ulta-closed'\)portfolioWriteCardChips\(card,rows\)/);
+  assert.match(portfolio, /key==='ulta'\|\|key==='ulta-live'\|\|key==='ulta-closed'\)[\s\S]{0,180}portfolioWriteCardChips\(card,rows\)[\s\S]{0,180}chipRow\.hidden=count===1/);
 });
 
 test("Search indexes binary and multi-outcome Culture markets and routes them through the detail registry", async () => {
@@ -3466,6 +3466,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
   assert.match(portfolio, /function applySportsOperationLegCount\(key,count\)/);
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
+  assert.match(portfolio, /const chipRow=card\.querySelector\('\.optrow'\);[\s\S]{0,80}chipRow\.hidden=count===1/, "single-selection Mention cards must hide the multi-selection chip summary");
   assert.match(portfolio, /portfolioRowsWithRequiredState\(TPL\['sgp-kc-buf-9'\]\.rows,count,'live'\)/, "every resized live combo must retain an unresolved pick");
   assert.match(portfolio, /key==='ulta-live'\?'live':key==='ulta-lost'\?'miss':key==='ulta-partial-void'\?'void'/, "small Mention fixtures must preserve lifecycle truth");
   assert.match(portfolio, /if\(key==='sgp-phi-sf-pre'\)[\s\S]{0,900}'Potential payout'/, "resized pregame combos must remain active and potential, never fall through to Void");
