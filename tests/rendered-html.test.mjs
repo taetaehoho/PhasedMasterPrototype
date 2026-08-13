@@ -964,6 +964,8 @@ test("live mobile timeout bars align to the team-mark width", async () => {
 
   assert.match(css, /\.scoreboardTeam \{ --scoreboard-chip-size: 52px;/);
   assert.match(css, /\.matchupScoreboard--live \.scoreboardTimeouts \{ width: var\(--scoreboard-chip-size\); justify-content: space-between; \}/);
+  assert.match(css, /\.matchupScoreboard--nfl\.matchupScoreboard--live \.scoreboardTeam \{ gap: 6px; \}/);
+  assert.match(css, /\.matchupScoreboard--nfl\.matchupScoreboard--live \.scoreboardTeam__situation \{\s*margin-top: 0;\s*line-height: 3px;/);
 });
 
 test("mobile overlay reviews stage sheets by default", async () => {

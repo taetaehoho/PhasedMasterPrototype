@@ -9013,6 +9013,13 @@ h1, h2, h3, p { margin: 0; }
   /* Match the timeout row to the team mark above it so the live identity stack
      keeps one clear width on both sides of the scoreboard. */
   .matchupScoreboard--live .scoreboardTimeouts { width: var(--scoreboard-chip-size); justify-content: space-between; }
+  /* NFL timeouts are three 3px marks, not a line of text. Remove the inherited
+     16px text line box and use a compact gap below the team bubble. */
+  .matchupScoreboard--nfl.matchupScoreboard--live .scoreboardTeam { gap: 6px; }
+  .matchupScoreboard--nfl.matchupScoreboard--live .scoreboardTeam__situation {
+    margin-top: 0;
+    line-height: 3px;
+  }
   .scoreboardTeam__name { gap: 4px; }
   .scoreboardCenter > span:not(.prebuiltBadge) { font-size: var(--scoreboard-meta-size); }
   .scoreboardScoreline { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); }
