@@ -3955,8 +3955,13 @@ test("desktop resolved Portfolio terminal outcomes align to the right edge", asy
 
   assert.match(
     portfolio,
-    /@media \(min-width:769px\)\{[\s\S]*?\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}/,
+    /@media \(min-width:769px\)\{[\s\S]*?\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}\s*\.rmetrics \.metric:last-child > \*\{align-self:flex-end;text-align:right\}/,
     "Won and equivalent terminal outcomes must right-align in the fixed rail before Details",
+  );
+  assert.match(
+    portfolio,
+    /data-panel="phi-spread-correction-lost"[\s\S]{0,700}<div class="rmetrics"><div class="metric"><span class="mk">Amount<\/span><span class="mv">\$20<\/span>/,
+    "a corrected loss must render Amount through the shared terminal metric rail",
   );
 });
 
