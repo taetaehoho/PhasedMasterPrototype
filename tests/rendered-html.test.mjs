@@ -2747,6 +2747,17 @@ test("three-column portfolio metric rows centre their middle value", async () =>
   assert.match(portfolio, /\.pv-metrics \.metric:nth-child\(2\):nth-last-child\(2\)\{align-items:center;text-align:center\}/);
 });
 
+test("live sports detail subheaders own the game clock without a duplicate Status metric", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const moneyline = sliceBetween(portfolio, "'chiefs-winner-single':", "'kc-spread-single':");
+  const spread = sliceBetween(portfolio, "'kc-spread-single':", "'kc-total-single':");
+
+  assert.match(moneyline, /BUF 17 – KC 20 • Q3 7:12/);
+  assert.doesNotMatch(moneyline, /\['Q3 7:12','Status'\]/);
+  assert.match(spread, /GB 10 – DET 21 • Q3 4:12/);
+  assert.doesNotMatch(spread, /\['Q3 4:12','Status'\]/);
+});
+
 test("portfolio sheets omit the metric divider when no detail follows", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
