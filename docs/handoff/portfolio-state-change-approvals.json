@@ -2988,5 +2988,59 @@
       }
     }
   },
-  "approvedChanges": []
+  "approvedChanges": [
+    {
+      "decisionId": "PORT-D007",
+      "scenarioId": "nfl-forfeit",
+      "changeType": "retire",
+      "from": {
+        "mapping": [
+          "sports",
+          "market-entry",
+          "phi-ml-forfeit",
+          "shipping"
+        ],
+        "semanticContract": {
+          "axes": {
+            "family": "operations",
+            "lifecycle": "forfeit"
+          },
+          "parityGroups": [
+            "market-single-entry"
+          ],
+          "expectations": {
+            "requiredBlocks": [
+              "actions",
+              "identity",
+              "metrics",
+              "pick-list",
+              "status"
+            ],
+            "prohibitedBlocks": [
+              "contest-roster",
+              "streak-history"
+            ],
+            "financialMeaning": "won"
+          },
+          "viewports": [
+            "desktop",
+            "mobile",
+            "responsive"
+          ],
+          "legacyStateIds": [
+            "nfl-forfeit"
+          ],
+          "reviewKind": null,
+          "rendererLifecycle": null,
+          "rendererComposition": null
+        }
+      },
+      "to": null,
+      "status": "approved",
+      "approvedBy": "Kia Valdez Bettcher",
+      "approvedOn": "2026-08-14",
+      "approvalReference": "User instruction: “thought we got rid of Forfeit as a concept”",
+      "rationale": "NFL forfeiture is not a practical supported product lifecycle, and retaining the scenario caused documented component and in-context drift."
+    }
+  ]
 }
