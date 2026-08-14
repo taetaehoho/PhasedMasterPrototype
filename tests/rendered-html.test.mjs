@@ -1565,6 +1565,7 @@ test("winner modal close icon has no circular fill", async () => {
   assert.match(closeStyles, /background: transparent/);
   assert.match(closeStyles, /width: 44px/);
   assert.match(closeStyles, /height: 44px/);
+  assert.match(closeStyles, /place-items: center end/, "The visible X must align with the modal's right-hand result column without shrinking its touch target");
   assert.doesNotMatch(closeStyles, /border-radius/);
 });
 
