@@ -7001,7 +7001,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
-  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
+  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "Winner", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
@@ -7012,7 +7012,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
   { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Crypto Daily: BTC Close", contestType: "Crypto Daily", place: "Closest prediction", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
-  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "1st of 123", picks: ["102 posts"], stake: 0, payout: 85 },
+  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["102 posts"], stake: 0, payout: 85 },
   { kind: "contest", handle: "fourthandlong", when: "Aug 3, 2026", contest: "Outcast: BTC Price", contestType: "Outcast", place: "Won • not last", picks: ["Predicted $118,420"], stake: 100, payout: 105 },
 ];
 
@@ -7091,7 +7091,19 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
           const game = isMarket ? GAMES.find((item) => item.id === winner.gameId) : undefined;
           const market = isMarket && winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
           const context = isMarket ? (game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result) : `${winner.contest} • Contest`;
-          const detail = isMarket ? winner.result : winner.place;
+          const detail = isMarket
+            ? winner.result
+            : winner.contestType === "Survivor"
+              ? "Survived all 7 days"
+              : winner.contestType === "Crypto Daily"
+                ? "Closest prediction"
+                : winner.contestType === "Outcast"
+                  ? "Stayed with the pack"
+                  : winner.contestType === "Tweet count"
+                    ? "8/8 correct"
+                    : winner.contestType === "Roster"
+                      ? "132.4 total points"
+                      : "10 of 12 correct";
           return (
             <article className="winnerCard" key={`${winner.handle}-${winner.when}`}>
               <div className="winnerCard__top">
@@ -16646,14 +16658,14 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
       <div className="winnerTwitterMatchups" aria-label="Winning Crypto Twitter matchups">
         <span><b>rasmr.eth</b><small>88 posts</small><em>›</em><small>64 posts</small><b>notthreadguy</b></span>
         <span><b>toly</b><small>88 posts</small><em>›</em><small>64 posts</small><b>blknoiz06</b></span>
-        <small>+6 correct matchups • 1st of 123</small>
+        <small>+6 correct matchups</small>
       </div>
     </div>;
   }
 
   if (winner.contestType === "Crypto Daily") {
     return <div className="winnerContestResult winnerContestResult--prices">
-      <div className="winnerContestResult__headline"><strong>Closest prediction</strong><small>1st of 124 entries</small></div>
+      <div className="winnerContestResult__headline"><strong>Closest prediction</strong></div>
       <div className="winnerPriceComparison">
         <span><small>Your prediction</small><strong>$116,240</strong></span>
         <span><small>Final BTC price</small><strong>$116,187.42</strong></span>
@@ -16663,7 +16675,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   }
 
   return <div className="winnerContestResult winnerContestResult--prices winnerContestResult--outcast">
-    <div className="winnerContestResult__headline"><strong>Stayed with the pack</strong><small>61st of 123 • only last place loses</small></div>
+    <div className="winnerContestResult__headline"><strong>Stayed with the pack</strong><small>Only last place loses</small></div>
     <div className="winnerPriceComparison">
       <span><small>Your prediction</small><strong>$118,420</strong></span>
       <span><small>Final BTC price</small><strong>$117,985</strong></span>
