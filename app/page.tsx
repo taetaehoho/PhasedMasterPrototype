@@ -16554,7 +16554,11 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
     </div>
     <div className="winnerCard__what">
       <img className="winnerCard__contestBadge" src={badge} alt="" loading="lazy" />
-      <span className="winnerCard__context"><strong>{winner.contest}</strong><ContestWinnerDetails winner={winner} /></span>
+      <span className="winnerCard__context">
+        <strong>{winner.contest}</strong>
+        {winner.contestType === "Roster" && <small>132.4 total points</small>}
+        <ContestWinnerDetails winner={winner} />
+      </span>
     </div>
   </article>;
 }
@@ -16563,9 +16567,6 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   if (winner.contestType === "Roster") {
     const scores = ["34.0", "28.6", "27.0", "23.0", "19.8"];
     return <div className="winnerContestResult winnerContestResult--roster">
-      <div className="winnerContestResult__summary winnerContestResult__summary--single">
-        <span><small>Total score</small><strong>132.4 pts</strong></span>
-      </div>
       <div className="winnerContestRoster" aria-label="Winning five-tier roster">
         {(winner.picks ?? []).map((pick, index) => <span key={pick}>
           <b>{index + 1}</b><em>{pick}</em><small>{scores[index]} pts</small>
