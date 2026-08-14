@@ -2641,6 +2641,8 @@ test("sports event controls exclude entry-only settlement and correction states 
   }
   assert.match(portfolio, /data-panel="phi-ml-postponed"[\s\S]*?SF @ PHI • Postponed/);
   assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?Canceled • Refunded/);
+  assert.match(portfolio, /data-panel="phi-ml-suspended"[\s\S]*?Game suspended • Q3 7:12/);
+  assert.doesNotMatch(portfolio, /Game suspended • Q3 7:12 • Awaiting ruling/);
   assert.match(portfolio, /'phi-ml-postponed':\{[\s\S]*?\['Date TBD','Status'\]/);
   assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Refunded'\]/);
   assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
