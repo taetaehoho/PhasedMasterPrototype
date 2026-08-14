@@ -62,10 +62,19 @@ export function indexedSearchEntities(candidates: SearchEntityCandidate[], phase
 }
 
 export function findSearchResults(candidates: SearchEntityCandidate[], query: string, phase: number) {
+  const normalizedQuery = normalizeSearchText(query);
   return indexedSearchEntities(candidates, phase)
     .map((candidate) => rankCandidate(candidate, query))
     .filter((result): result is SearchResult => Boolean(result))
-    .sort((left, right) => right.score - left.score || SEARCH_KIND_ORDER.indexOf(left.kind) - SEARCH_KIND_ORDER.indexOf(right.kind) || left.title.localeCompare(right.title));
+    .sort((left, right) => {
+      const leftExactTitle = normalizeSearchText(left.title) === normalizedQuery;
+      const rightExactTitle = normalizeSearchText(right.title) === normalizedQuery;
+      if (leftExactTitle !== rightExactTitle) return Number(rightExactTitle) - Number(leftExactTitle);
+      if (left.kind === "Player" && right.kind === "Player" && left.actionable !== right.actionable) {
+        return Number(right.actionable) - Number(left.actionable);
+      }
+      return right.score - left.score || SEARCH_KIND_ORDER.indexOf(left.kind) - SEARCH_KIND_ORDER.indexOf(right.kind) || left.title.localeCompare(right.title);
+    });
 }
 
 export function groupSearchResults(results: SearchResult[], perKind = 4) {

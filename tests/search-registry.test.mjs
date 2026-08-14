@@ -73,6 +73,26 @@ test("open and live results win lifecycle tie-breaks while advanced kinds stay i
   assert.equal(registry.indexedSearchEntities(rows, 13).some((row) => row.kind === "Team"), true);
 });
 
+test("actionable players lead broad matches without displacing an exact player search", async () => {
+  const registry = await loadRegistry();
+  const player = (overrides) => candidate({
+    kind: "Player",
+    category: "Sports",
+    introducedInPhase: 13,
+    destination: { type: "player", name: overrides.title, teamKey: "DALF" },
+    source: "TEAM_AVAILABILITY",
+    ...overrides,
+  });
+  const rows = [
+    player({ id: "dallas-goedert", title: "Dallas Goedert", aliases: [{ value: "Philadelphia Eagles", role: "team" }], actionable: false }),
+    player({ id: "ceedee-lamb", title: "CeeDee Lamb", aliases: [{ value: "Dallas Cowboys", role: "team" }], actionable: true }),
+    player({ id: "dak-prescott", title: "Dak Prescott", aliases: [{ value: "Dallas Cowboys", role: "team" }], actionable: true }),
+  ];
+
+  assert.deepEqual(registry.findSearchResults(rows, "Dallas", 13).map((result) => result.id), ["ceedee-lamb", "dak-prescott", "dallas-goedert"]);
+  assert.equal(registry.findSearchResults(rows, "Dallas Goedert", 13)[0].id, "dallas-goedert");
+});
+
 test("product candidate adapters cover every platform source and preserve typed routes", async () => {
   const page = await read("app/page.tsx");
   for (const source of ["LEAGUES", "GAMES", "DETAIL_MARKETS", "CONTEST_LOBBY_ITEMS", "TEAM", "TEAM_AVAILABILITY", "PLAYER_PROFILES", "SOCIAL_USERS", "AGGREGATE_SEARCH_DEFINITIONS"]) {

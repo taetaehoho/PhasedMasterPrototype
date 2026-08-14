@@ -45,7 +45,7 @@ Contract and outcome aliases open the neutral parent market. They do not presele
 
 ## Ranking and ambiguity
 
-Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
+Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
 
 Ambiguous team terms return every canonical match. `Dallas`, for example, may return the Cowboys and Stars; Search must not silently choose the first registry entry.
 
