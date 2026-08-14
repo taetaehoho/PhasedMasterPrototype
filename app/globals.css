@@ -11371,9 +11371,23 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
   transition: background var(--motion-micro) var(--ease-standard),
               color var(--motion-micro) var(--ease-standard),
-              border-color var(--motion-micro) var(--ease-standard);
+              border-color var(--motion-micro) var(--ease-standard),
+              transform 120ms var(--ease-standard);
 }
-.followButton img { width: 12px; height: 12px; }
+.followButton:active { transform: scale(.96); }
+.followButton__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  animation: followLabelIn 180ms var(--ease-standard) both;
+}
+.followButton__check {
+  width: 12px;
+  height: 12px;
+  transform-origin: center;
+  animation: followCheckIn 260ms var(--ease-standard) both;
+}
 .followButton:hover { background: var(--color-surface-subtle); }
 .followButton--sm { min-height: 28px; padding: 0 var(--space-12); font-size: 12px; }
 .followButton--following {
@@ -11382,6 +11396,24 @@ h1, h2, h3, p { margin: 0; }
   color: var(--color-text-secondary);
 }
 .followButton--following:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
+
+@keyframes followLabelIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes followCheckIn {
+  0% { opacity: 0; transform: scale(.35) rotate(-18deg); }
+  70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .followButton,
+  .followButton__label,
+  .followButton__check { transition: none; animation: none; }
+  .followButton:active { transform: none; }
+}
 
 /* Section headers reuse the recentWins__head flex row; these sections use a
    span[role=heading] + subtitle stack rather than a bare h2. */

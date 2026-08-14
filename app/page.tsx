@@ -6986,7 +6986,14 @@ function FollowButton({ handle, following, onToggle, size = "md", followLabel = 
       aria-label={following ? `Following @${handle}` : `${followLabel} @${handle}`}
       onClick={(event) => { event.stopPropagation(); onToggle(handle); }}
     >
-      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : followLabel}
+      {following ? (
+        <span key="following" className="followButton__label followButton__label--following">
+          <img className="followButton__check" src="/assets/icons/Check.svg" alt="" aria-hidden="true" />
+          Following
+        </span>
+      ) : (
+        <span key="follow" className="followButton__label">{followLabel}</span>
+      )}
     </button>
   );
 }
