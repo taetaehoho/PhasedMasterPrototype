@@ -1571,6 +1571,12 @@ test("winner modal close icon has no circular fill", async () => {
   assert.doesNotMatch(closeStyles, /border-radius/);
 });
 
+test("winner card context titles use Steradian", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const contextTitleStyles = sliceBetween(css, ".winnerCard__what strong {", ".winnerCard__what small");
+  assert.match(contextTitleStyles, /font-family: var\(--font-brand\)/);
+});
+
 test("winner modal summary sits flush without a filled inset container", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const summaryStyles = sliceBetween(css, ".winnerEntryModal__summary {", ".winnerEntryModal__summary > span");
