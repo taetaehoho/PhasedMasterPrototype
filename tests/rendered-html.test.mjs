@@ -2823,7 +2823,7 @@ test("portfolio sheets omit the metric divider when no detail follows", async ()
 
   assert.match(portfolio, /const hasDetailBelowMetrics = Boolean\(chart \|\| etabs \|\| rows \|\| linescore \|\| fill\);/);
   assert.match(portfolio, /const detailDivider = hasDetailBelowMetrics \? `<div class="pv-divider\$\{t\.linescore&&!chart&&!etabs\?' pv-divider--linescore':''\}"><\/div>` : '';/);
-  assert.match(portfolio, /\$\{detailDivider\}\n    \$\{chart\}/);
+  assert.match(portfolio, /\$\{detailDivider\}\n      \$\{chart\}/);
 });
 
 test("live spread legs show no premature result or progress rail", async () => {
@@ -2848,11 +2848,13 @@ test("lost sports combos show multiple misses with the dedicated outcome icons",
   assert.match(missIcon, /viewBox="0 0 36 36"/);
 });
 
-test("portfolio box scores sit above the scrollable pick list", async () => {
+test("portfolio detail bodies scroll beneath a pinned header", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(portfolio, /\$\{etabs\}\n    \$\{linescore\}\n    <div class="pv-scroll">/);
-  assert.match(portfolio, /<div class="pv-list[^`]+>\$\{rows\}<\/div>\$\{fill\}<\/div>/);
+  assert.match(portfolio, /\.pv-top\{[^}]*position:sticky;top:0;z-index:2;[^}]*background:var\(--surface-base\)/);
+  assert.match(portfolio, /\.pv-scroll\{[^}]*flex:1;overflow-y:auto;min-height:0;/);
+  assert.match(portfolio, /<div class="pv-top">[\s\S]*?<\/div>\n    <div class="pv-scroll">/);
+  assert.match(portfolio, /<div class="pv-scroll">\n      \$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}[\s\S]*?\$\{linescore\}[\s\S]*?<div class="pv-list[^`]+>\$\{rows\}<\/div>\$\{fill\}\n    <\/div>/);
 });
 
 test("single moneyline portfolio panels name only the opponent beneath the pick", async () => {
@@ -3490,7 +3492,7 @@ test("single game-total panels place the selected outcome ahead of the linescore
 
   assert.match(portfolio, /const leadOutcome = t\.linescore && listRows\.length===1 && listRows\[0\]\?\.progress/);
   assert.match(portfolio, /const scrollRows = leadOutcome \? \[\] : listRows;/);
-  assert.match(portfolio, /\$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}\n    \$\{detailDivider\}/);
+  assert.match(portfolio, /\$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}\n      \$\{detailDivider\}/);
   assert.match(portfolio, /\.pv-lead-outcome\{flex:none;margin:14px 0 2px\}/);
 });
 

@@ -842,7 +842,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .panel.swap-forward .pv-scroll,.panel.swap-back .pv-scroll{animation-delay:.03s}
 /* ---------- side panel internals (nodes 4002:1909 active / 4002:3133 resolved) ---------- */
 .pv{display:flex;flex-direction:column;height:100%;padding:24px 24px 32px;overflow:hidden}
-.pv-top{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none}
+.pv-top{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none;
+  position:sticky;top:0;z-index:2;background:var(--surface-base)}
 .pv-brand{display:flex;gap:8px;align-items:center;min-width:0}
 .pv-brand img{display:block;flex:none}
 .pv-brand .pv-title{font:600 18px/24px Inter;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -886,11 +887,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-etab:hover{color:var(--text-secondary)}
 .pv-etab.on{background:var(--surface-subtle);color:var(--text-primary);font-weight:600}
 .pv-listhead{display:flex;justify-content:space-between;font:400 16px/24px Inter;color:var(--text-leg-time);flex:none;margin-bottom:20px}
-/* The panel scrolls, but its scrollbar is chrome the design does not want;
-   the fade at the foot of the list already signals more content. */
-/* The list runs under the metrics rule above it, so a hard clip cut the first
-   row mid-glyph. It feathers instead - and carries the padding that gives the
-   fade something to act on, plus room for a gain chip above the top rail. */
+/* Everything beneath the pinned entry header shares one scroll region. This is
+   important for long parlays: metrics and the box score must not consume the
+   fixed sheet height before the pick list gets a chance to scroll. The
+   scrollbar remains visually quiet and the edge feather signals continuation. */
 .pv-scroll{flex:1;overflow-y:auto;min-height:0;position:relative;scrollbar-width:none;-ms-overflow-style:none;display:flex;flex-direction:column;
   padding-block:14px;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
@@ -5501,12 +5501,14 @@ function openPanel(key,trigger){
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(-1)" aria-label="Previous entry"><img src="assets/figma/caret-left.svg" alt=""></button>
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(1)" aria-label="Next entry"><img src="assets/figma/caret-right.svg" alt=""></button></div>`:''}<button class="pv-x" onclick="closePanel()" aria-label="Close"><img src="assets/figma/x-20.svg" alt=""></button></div>
     </div>
-    ${copy}${ctatop}${metrics}${lead}
-    ${detailDivider}
-    ${chart}
-    ${etabs}
-    ${linescore}
-    <div class="pv-scroll"><div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}${t.restatesScore?' restates-score':''}">${rows}</div>${fill}</div>
+    <div class="pv-scroll">
+      ${copy}${ctatop}${metrics}${lead}
+      ${detailDivider}
+      ${chart}
+      ${etabs}
+      ${linescore}
+      <div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}${t.restatesScore?' restates-score':''}">${rows}</div>${fill}
+    </div>
     <div class="pv-bottom"><span class="pv-fade" id="pvFade"></span>
       ${detailCta}
       ${dots}
