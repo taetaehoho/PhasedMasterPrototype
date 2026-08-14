@@ -7318,12 +7318,11 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
       <section className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
         <div className="winnerEntryModal__head">
-          <h2 id={`${entry.id}-entry-title`}>{legs.length} pick combo</h2>
+          <div className="communityEntryModal__title">
+            <h2 id={`${entry.id}-entry-title`}>{legs.length} pick combo</h2>
+            <p>{formatMultiplier(multiplier)} multiplier</p>
+          </div>
           <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)}><LibraryIcon name="X" /></button>
-        </div>
-        <div className="winnerEntryModal__summary">
-          <span><small>Multiplier</small><strong>{formatMultiplier(multiplier)}</strong></span>
-          <span><small>Potential payout</small><strong>{formatGroupedEntryAmount(entry.stake * multiplier)}</strong></span>
         </div>
         <div className="feedEntry__rows communityEntryModal__picks">{legs.map(renderLeg)}</div>
       </section>
