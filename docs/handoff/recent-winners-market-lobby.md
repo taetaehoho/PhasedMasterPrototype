@@ -51,7 +51,7 @@ Copied review links must preserve every visible dependent control.
 
 - Sports cards use exact winning selection labels and compact neutral chips. A combo never stops at a generic pick-count label.
 - Mentions cards use the company identity and the earnings-call/event title. Phrase results remain compact chips.
-- Crypto cards preserve the shipping timed-window model. Chips retain asset, Up/Down direction, and time range. Single-asset coverage includes BTC, ETH, and SOL; Multi-asset uses the complete BTC + ETH + SOL set. Do not convert these to generic price targets or nest the full trading panel in a winner card.
+- Crypto cards preserve the shipping timed-window model. Each chip represents one timed window: show the time range once, followed by every asset and its Up/Down direction. A one-window Multi-asset result is one chip such as `10:05–10:10am • BTC ▲ · ETH ▼ · SOL ▲`, never three chips that repeat the same timeframe. Single-asset coverage includes BTC, ETH, and SOL; Multi-asset uses the complete BTC + ETH + SOL set. Do not convert these to generic price targets or nest the full trading panel in a winner card.
 - Culture supports both binary Yes/No and multi-selection markets. Multi-selection review uses the awards fixture and shows the selected film outcome under the multi-outcome market title.
 
 ## Contest winner variants

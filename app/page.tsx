@@ -7063,9 +7063,12 @@ function contestWinnerBadge(winner: ContestWinner) {
 }
 
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
-  const picks = windows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) =>
-    `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"} • ${window.label}`
-  ));
+  const picks = windows.map((window) => {
+    const outcomes = Object.entries(window.picks).map(([asset, direction]) =>
+      `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"}`
+    );
+    return `${window.label} • ${outcomes.join(" · ")}`;
+  });
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
 
