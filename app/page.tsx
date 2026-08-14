@@ -13596,6 +13596,7 @@ const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; byMarket?: bool
     key: "combo",
     label: "Combo",
     states: [
+      { key: "sgp-phi-sf-pre", label: "Pregame" },
       { key: "sgp-kc-buf", label: "Live" },
       { key: "sgp-buf-kc-won", label: "Won" },
       { key: "sgp-cross-lost", label: "Lost" },
