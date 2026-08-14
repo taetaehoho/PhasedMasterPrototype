@@ -11464,7 +11464,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerTwitterMatchups > small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerPriceComparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .winnerPriceComparison > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.winnerContestResult--outcast .winnerContestResult__headline > strong { color: var(--color-text-accent); }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
 .winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
