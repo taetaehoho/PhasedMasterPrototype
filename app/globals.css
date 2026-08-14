@@ -11464,7 +11464,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerContestResult__headline small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerContestResult__headline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .winnerContestResult__headline > strong { font-size: 13px; line-height: 18px; }
-.winnerContestRoster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.winnerContestRoster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 6px 12px; }
 .winnerContestRoster > span { min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
 .winnerContestRoster b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 10px; line-height: 1; }
 .winnerContestRoster em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; }

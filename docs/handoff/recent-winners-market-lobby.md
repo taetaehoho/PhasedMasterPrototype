@@ -56,7 +56,7 @@ Copied review links must preserve every visible dependent control.
 
 ## Contest winner variants
 
-- Roster: show the contest title, total points in the subheader, and the five roster selections with their points in a full-width two-column grid. Do not show final rank or tiers hit.
+- Roster: show the contest title, total points in the subheader, and the five roster selections with their points in a full-width two-column grid. Number and read the roster top-to-bottom in the left column, then top-to-bottom in the right column. Do not show final rank or tiers hit.
 - Survivor: show the contest title and concise `Survived all 7 days` subheader. Do not show daily pick boxes or split-winnings callouts in the compact card. NBA and Daily formats share this summary contract.
 - Classic lineups: show normalized selection chips and `10 of 12 correct` using the written `of` form.
 - Crypto Twitter: show the selected X personalities as chips and `8 of 8 correct`. Do not foreground tiebreakers or matchup comparison rows.
