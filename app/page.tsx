@@ -953,7 +953,7 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     : `${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • `;
   const optionCopy = status === "Out" || availableOptionCount === 0
     ? "No open options"
-    : `${availableOptionCount} open ${availableOptionCount === 1 ? "option" : "options"}`;
+    : `${availableOptionCount} ${availableOptionCount === 1 ? "market" : "markets"}`;
   return {
     id: `search-player-${target.team.toLowerCase()}-${target.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     kind: "Player",
