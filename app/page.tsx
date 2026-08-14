@@ -7005,7 +7005,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", place: "Survived day 7", stake: 2, payout: 120 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", place: "3-way winner", stake: 2, payout: 66.66 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
@@ -16541,7 +16541,6 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
 
 function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
   const person = personFor(winner.handle);
-  const labels = [winner.contestType, winner.place, ...(winner.picks ?? [])];
   const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
@@ -16555,9 +16554,71 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
     </div>
     <div className="winnerCard__what">
       <img className="winnerCard__contestBadge" src={badge} alt="" loading="lazy" />
-      <span className="winnerCard__context"><strong>{winner.contest}</strong><WinnerPickChips picks={labels} fallback={winner.place} /></span>
+      <span className="winnerCard__context"><strong>{winner.contest}</strong><ContestWinnerDetails winner={winner} /></span>
     </div>
   </article>;
+}
+
+function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
+  if (winner.contestType === "Roster") {
+    const scores = ["34.0", "28.6", "27.0", "23.0", "19.8"];
+    return <div className="winnerContestResult winnerContestResult--roster">
+      <div className="winnerContestResult__summary">
+        <span><small>Final rank</small><strong>{winner.place}</strong></span>
+        <span><small>Total score</small><strong>132.4 pts</strong></span>
+        <span><small>Tiers hit</small><strong>4 of 5</strong></span>
+      </div>
+      <div className="winnerContestRoster" aria-label="Winning five-tier roster">
+        {(winner.picks ?? []).map((pick, index) => <span key={pick}>
+          <b>{index + 1}</b><em>{pick}</em><small>{scores[index]} pts</small>
+        </span>)}
+      </div>
+    </div>;
+  }
+
+  if (winner.contestType === "Survivor") {
+    const path = [["Mon", "OKC"], ["Tue", "BOS"], ["Wed", "DEN"], ["Thu", "NYK"], ["Fri", "MIL"], ["Sat", "MIN"], ["Sun", "CLE"]];
+    return <div className="winnerContestResult winnerContestResult--survivor">
+      <div className="winnerContestResult__headline"><strong>Survived all 7 days</strong><small>3 entries split the $200 pool</small></div>
+      <div className="winnerSurvivorPath" aria-label="Seven-day survivor path">
+        {path.map(([day, pick]) => <span key={day}><small>{day}</small><b>{pick}</b><em>✓</em></span>)}
+      </div>
+    </div>;
+  }
+
+  if (winner.contestType === "Tweet count") {
+    return <div className="winnerContestResult winnerContestResult--twitter">
+      <div className="winnerContestResult__summary winnerContestResult__summary--two">
+        <span><small>Final result</small><strong>8/8 correct</strong></span>
+        <span><small>Tiebreaker</small><strong>Won</strong></span>
+      </div>
+      <div className="winnerTwitterMatchups" aria-label="Winning Crypto Twitter matchups">
+        <span><b>rasmr.eth</b><small>88 posts</small><em>›</em><small>64 posts</small><b>notthreadguy</b></span>
+        <span><b>toly</b><small>88 posts</small><em>›</em><small>64 posts</small><b>blknoiz06</b></span>
+        <small>+6 correct matchups • 1st of 123</small>
+      </div>
+    </div>;
+  }
+
+  if (winner.contestType === "Crypto Daily") {
+    return <div className="winnerContestResult winnerContestResult--prices">
+      <div className="winnerContestResult__headline"><strong>Closest prediction</strong><small>1st of 124 entries</small></div>
+      <div className="winnerPriceComparison">
+        <span><small>Your prediction</small><strong>$116,240</strong></span>
+        <span><small>Final BTC price</small><strong>$116,187.42</strong></span>
+        <span><small>Difference</small><strong>$52.58</strong></span>
+      </div>
+    </div>;
+  }
+
+  return <div className="winnerContestResult winnerContestResult--prices winnerContestResult--outcast">
+    <div className="winnerContestResult__headline"><strong>Stayed with the pack</strong><small>61st of 123 • only last place loses</small></div>
+    <div className="winnerPriceComparison">
+      <span><small>Your prediction</small><strong>$118,420</strong></span>
+      <span><small>Final BTC price</small><strong>$117,985</strong></span>
+      <span><small>Distance</small><strong>$435</strong></span>
+    </div>
+  </div>;
 }
 
 function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
