@@ -10553,7 +10553,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const homeScore = scores?.homeScore ?? (hasFinalScore ? final.homeScore : live.homeScore);
   const awayScore = scores?.awayScore ?? (hasFinalScore ? final.awayScore : live.awayScore);
   const eventStatus = isDelayed ? "Delayed" : isRescheduled ? "Rescheduled" : isPostponed ? "Postponed" : isCanceled ? "Canceled" : isNoContest ? "No contest" : "";
-  const eventMessage = isRescheduled ? "Mon, Sep 14 • 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
+  const eventMessage = isRescheduled ? "Mon, Sep 14, 7:20pm" : isPostponed ? "New date to be announced" : isCanceled || isNoContest ? "Affected entries will be refunded" : "";
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
   const powerPlay = ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"].includes(gameState) ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;

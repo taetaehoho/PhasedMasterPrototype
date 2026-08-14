@@ -2646,8 +2646,9 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?<div class="fs">Canceled<\/div>/);
   assert.match(portfolio, /data-panel="phi-ml-suspended"[\s\S]*?Game suspended • Q3 7:12/);
   assert.doesNotMatch(portfolio, /Game suspended • Q3 7:12 • Awaiting ruling/);
-  assert.match(portfolio, /data-panel="phi-ml-rescheduled"[\s\S]*?Rescheduled • Mon, Sep 14 • 7:20pm/);
-  assert.doesNotMatch(portfolio, /Rescheduled • Mon, Sep 14 • 7:20pm • Pick carries over/);
+  assert.match(portfolio, /data-panel="phi-ml-rescheduled"[\s\S]*?Rescheduled • Mon, Sep 14, 7:20pm/);
+  assert.doesNotMatch(portfolio, /Rescheduled • Mon, Sep 14, 7:20pm • Pick carries over/);
+  assert.doesNotMatch(portfolio, /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}(?:, \d{4})? • \d{1,2}(?::\d{2})?(?:am|pm)\b/);
   assert.match(portfolio, /'phi-ml-postponed':\{[\s\S]*?\['Date TBD','Status'\]/);
   assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Refunded'\]/);
   assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
@@ -2878,7 +2879,7 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(portfolio, /\b(?:1[0-2]|[1-9]):00\s*[–-]/);
   assert.match(portfolio, /May 30, 5pm/, "scheduled Portfolio dates separate date and time with a comma");
-  assert.match(portfolio, /'Which films will win an award\?',\s*'Mar 8 • 7pm'/);
+  assert.match(portfolio, /'Which films will win an award\?',\s*'Mar 8, 7pm'/);
   assert.doesNotMatch(portfolio, /Technology • Sep 30|Culture • (?:Mar 8|No fixed settlement date)/, "Culture card subtitles must not repeat the topic category");
   assert.match(portfolio, /12–12:05pm/);
   assert.match(page, /compactTimeCopy\(game\.time\)/);
