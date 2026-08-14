@@ -11699,27 +11699,34 @@ h1, h2, h3, p { margin: 0; }
 }
 .reactionPicker__option:hover { background: var(--color-surface-inset); }
 
-/* Portfolio viewer follow bar (shown when visiting another user) */
+/* Portfolio social identity extends the original Portfolio profile header. */
 .portfolioViewer { width: 100%; min-height: calc(100vh - var(--nav-height)); display: flex; flex-direction: column; }
 .portfolioViewer__bar {
-  min-height: 88px;
+  min-height: 116px;
   flex: none;
-  padding: 16px var(--space-24);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background: var(--color-surface-base);
-  border-bottom: 1px solid var(--divider);
+  background: var(--color-surface-canvas);
+}
+.portfolioViewer__barInner {
+  width: 100%;
+  max-width: var(--page-max);
+  min-height: 116px;
+  margin: 0 auto;
+  padding: 24px var(--page-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 28px;
 }
 .portfolioViewer__who { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 0; color: inherit; text-align: left; }
-.portfolioViewer__avatar { width: 52px; height: 52px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: linear-gradient(135deg,#ff7a3c,#ff4f8b); color: #fff; font-family: var(--font-brand); font-size: 22px; font-weight: 500; }
+.portfolioViewer__avatar { width: 56px; height: 56px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: linear-gradient(135deg,#ff7a3c,#ff4f8b); color: #fff; font-family: var(--font-brand); font-size: 22px; font-weight: 500; }
 .portfolioViewer__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .portfolioViewer__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 22px; color: var(--color-text-primary); }
-.portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 13px; line-height: 18px; }
+.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
+.portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { display: flex; align-items: center; gap: 10px; }
-.portfolioViewer__stat { min-width: 84px; min-height: 48px; padding: 4px 10px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__stat { min-width: 72px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: var(--color-surface-subtle); }
 .portfolioViewer__stat:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
 .portfolioViewer__stat strong { color: var(--color-text-primary); font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
@@ -11756,7 +11763,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 720px) {
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
-  .portfolioViewer__bar { padding: 14px 16px; align-items: flex-start; flex-wrap: wrap; }
+  .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   .portfolioViewer__who { width: 100%; }
   .portfolioViewer__social { width: 100%; }
   .portfolioViewer__stat { flex: 1; align-items: center; }

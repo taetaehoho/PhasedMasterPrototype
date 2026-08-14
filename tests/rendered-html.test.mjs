@@ -2222,6 +2222,9 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, />Followers</);
   assert.match(profileBar, />Following</);
   assert.match(profileBar, /function SocialConnectionsDialog/);
+  assert.match(profileBar, /className="dialogLayer socialConnections"/);
+  assert.match(profileBar, /className="dialogScrim socialConnections__scrim"/);
+  assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
@@ -2643,6 +2646,8 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?Canceled • Refunded/);
   assert.match(portfolio, /data-panel="phi-ml-suspended"[\s\S]*?Game suspended • Q3 7:12/);
   assert.doesNotMatch(portfolio, /Game suspended • Q3 7:12 • Awaiting ruling/);
+  assert.match(portfolio, /data-panel="phi-ml-rescheduled"[\s\S]*?Rescheduled • Mon, Sep 14 • 7:20pm/);
+  assert.doesNotMatch(portfolio, /Rescheduled • Mon, Sep 14 • 7:20pm • Pick carries over/);
   assert.match(portfolio, /'phi-ml-postponed':\{[\s\S]*?\['Date TBD','Status'\]/);
   assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Refunded'\]/);
   assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
