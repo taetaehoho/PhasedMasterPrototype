@@ -11446,10 +11446,9 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 1px; }
 .winnerEntryModal__settledPicks .slipGameMark { width: 28px; height: 28px; }
 .winnerEntryModal__settledPicks .slipGameMark .libraryIcon { width: 16px; height: 16px; }
+.winnerEntryModal__settledPicks .detailIdentity { width: 28px; height: 28px; border-radius: var(--radius-8); font-size: 9px; }
+.winnerEntryModal__marketMark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 9px; font-weight: 700; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
-.winnerEntryModal__picks { margin: 12px 0 0; padding: 0; display: grid; gap: 8px; list-style: none; counter-reset: winner-pick; }
-.winnerEntryModal__picks li { min-height: 40px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-12); background: var(--color-action-tertiary-bg); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
-.winnerEntryModal__picks li::before { counter-increment: winner-pick; content: counter(winner-pick); width: 18px; flex: none; color: var(--color-text-tertiary); font-size: 12px; text-align: right; }
 
 @media (max-width: 520px) {
   .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }

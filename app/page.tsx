@@ -16398,6 +16398,19 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   );
 }
 
+function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
+  const [first, ...rest] = pick.split(" • ");
+  const second = rest.join(" • ");
+  const detail = crypto && second ? second : first;
+  const label = crypto && second ? first : second;
+  const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
+  return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
+    {market ? <DetailIdentity market={market} /> : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
+    <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
+    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
+  </div>;
+}
+
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
@@ -16427,12 +16440,12 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <span><small>Payout</small><strong>{formatGroupedEntryAmount(winner.payout)}</strong></span>
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong></div>
-      {game && sportsSelections.length > 0 ? <>
-        <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Result</span></div>
-        <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
-          {sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)}
-        </div>
-      </> : <ol className="winnerEntryModal__picks">{picks.map((pick) => <li key={pick}>{pick}</li>)}</ol>}
+      <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Result</span></div>
+      <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
+        {game && sportsSelections.length > 0
+          ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
+          : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
+      </div>
     </section>
   </div>;
 }
