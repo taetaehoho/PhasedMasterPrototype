@@ -3938,8 +3938,8 @@ test("desktop Portfolio combo cards use compact vertical padding across domains"
 test("desktop Portfolio single cards keep one height rhythm across lifecycle states", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(portfolio, /\.fcard\{display:flex;flex-direction:column;gap:24px;padding:20px 20px 16px\}/);
-  assert.match(portfolio, /\.rrow\{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;gap:16px\}/);
+  assert.match(portfolio, /\.fcard\{display:flex;flex-direction:column;gap:24px;min-height:84px;padding:20px 20px 16px;box-sizing:border-box\}/);
+  assert.match(portfolio, /\.rrow\{display:flex;align-items:center;justify-content:space-between;min-height:84px;padding:20px 20px 16px;gap:16px;box-sizing:border-box\}/);
   for (const panel of ["phi-ml-pre", "phi-ml-no-contest", "phi-ml-canceled", "chiefs-winner-resolved"]) {
     assert.match(
       portfolio,
