@@ -3102,6 +3102,8 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
   assert.match(page, /playerSearchIdentity__status/, "Injury status should sit in the player identity subheader");
   assert.doesNotMatch(page, /<div className=\{`playerAvailability/, "Player detail should not render a detached injury badge");
+  assert.match(playerView, /shortDay\(nextGame\.day\)\} \{compactTimeCopy\(nextGame\.time\)\}/, "Player matchup metadata should join date and time without a bullet");
+  assert.doesNotMatch(playerView, /nextGame\.league|CoverageMeta coverage=\{nextGame\.coverage\}/, "Player matchup metadata should omit league and weather detail");
   assert.match(page, /function playerSearchRecommendations[\s\S]*?\.slice\(0, 3\)/, "Unavailable player props should recover with a concise recommendation set");
   assert.match(page, /<h2>\{playerProps\.length > 0 \? "Available props" : recommendations\.length > 0 \? "Players to watch"/, "Recommendations should replace the dead-end empty heading");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");

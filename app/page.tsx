@@ -5323,7 +5323,7 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
         {nextGame ? (
           <div className="aggregateSearchGroup playerSearchOverview">
             <header className="aggregateSearchMatchupHeader">
-              <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{nextGame.league} • {shortDay(nextGame.day)} • {compactTimeCopy(nextGame.time)} • <CoverageMeta coverage={nextGame.coverage} /></>} />
+              <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{shortDay(nextGame.day)} {compactTimeCopy(nextGame.time)} • {nextGame.coverage.split(" • ")[0]}</>} />
             </header>
             <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} onOpenPlayer={onOpenPlayer} altTreatment={altTreatment} embedded />
           </div>
