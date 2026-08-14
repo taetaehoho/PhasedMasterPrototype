@@ -2209,7 +2209,10 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(card, /const copyAll = \(\) => onCopySelections\(legs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
   assert.match(compactCopy, /replace\(\/ yards\$\/, " yds"\)/, "Yardage props should use the compact yds label");
-  assert.match(compactCopy, /opponentSuffix/, "Player and team picks should end with the opponent instead of repeating the full matchup");
+  assert.doesNotMatch(compactCopy, /opponentSuffix/, "Sports pick titles should not append the opponent inline");
+  assert.match(compactCopy, /function communityPickSubtitle[\s\S]*?return `@ \$\{opponent\}`;/, "Team and player picks should move the opponent into a subtitle");
+  assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame\);/);
+  assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
   assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
   assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
   assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");

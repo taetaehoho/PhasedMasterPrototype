@@ -2468,26 +2468,20 @@ function communityPickCopy(selection: Selection, game?: Game) {
   }
   if (selection.feed?.domain === "culture") return selection.detail;
 
-  const matchup = game ? `${game.home.abbr} @ ${game.away.abbr}` : "";
-  const opponent = game && selection.team
-    ? (game.home.abbr === selection.team ? game.away.abbr : game.home.abbr)
-    : "";
-  const opponentSuffix = opponent ? ` @ ${opponent}` : "";
-
-  if (selection.group === "moneyline") return `${selection.label} to win${opponentSuffix}`;
-  if (selection.group === "spread") return `${selection.label}${opponentSuffix}`;
-  if (selection.group === "total") return `${selection.label} total${matchup ? ` · ${matchup}` : ""}`;
+  if (selection.group === "moneyline") return `${selection.label} to win`;
+  if (selection.group === "spread") return selection.label;
+  if (selection.group === "total") return `${selection.label} total`;
 
   const metric = playerMetric(selection);
   const isPlayerProp = metric.player !== selection.detail;
-  if (!isPlayerProp) return `${selection.detail}: ${selection.label}${matchup ? ` · ${matchup}` : ""}`;
+  if (!isPlayerProp) return `${selection.detail}: ${selection.label}`;
 
   const stat = metric.label
     .toLowerCase()
     .replace(/ yards$/, " yds")
     .replace(/^passing touchdowns$/, "passing TDs");
   const direction = selection.label.match(/^(over|under)\s+(.+)$/i);
-  if (direction) return `${metric.player} ${direction[1].toLowerCase()} ${direction[2]} ${stat}${opponentSuffix}`;
+  if (direction) return `${metric.player} ${direction[1].toLowerCase()} ${direction[2]} ${stat}`;
 
   const milestone = selection.label.match(/^(\d+\+)\s+(.+)$/);
   if (milestone) {
@@ -2495,10 +2489,17 @@ function communityPickCopy(selection: Selection, game?: Game) {
     const compactStat = /^(yards?|yds?)$/.test(labelStat) || stat === "passing TDs"
       ? stat
       : labelStat;
-    return `${metric.player} ${milestone[1]} ${compactStat}${opponentSuffix}`;
+    return `${metric.player} ${milestone[1]} ${compactStat}`;
   }
 
-  return `${metric.player} ${selection.label.toLowerCase()}${opponentSuffix}`;
+  return `${metric.player} ${selection.label.toLowerCase()}`;
+}
+
+function communityPickSubtitle(selection: Selection, game?: Game) {
+  if (!game || selection.feed) return "";
+  if (!selection.team) return `${game.home.abbr} @ ${game.away.abbr}`;
+  const opponent = game.home.abbr === selection.team ? game.away.abbr : game.home.abbr;
+  return `@ ${opponent}`;
 }
 
 function slipLegDetail(selection: Selection) {
@@ -7150,7 +7151,8 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
           const legTeam = legGame && leg.team
             ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
             : legGame?.home;
-          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong></div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
+          const subtitle = communityPickSubtitle(leg, legGame);
+          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
         })}
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-expanded={expanded} onClick={() => setExpanded(true)}>+{hiddenCount} more {hiddenCount === 1 ? "pick" : "picks"}</button>}
         {expanded && legs.length > 3 && <button type="button" className="feedEntry__more" onClick={() => setExpanded(false)}>Show less</button>}
