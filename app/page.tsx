@@ -5151,7 +5151,6 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
 }
 
 function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name: string; team: string }; games?: Game[] }) {
-  const showJerseyNumbers = useContext(JerseyNumbersContext);
   const { team, profile, status, availabilityDetail } = playerSearchData(target, games);
   return (
     <header className="playerSearchHeader">
@@ -5159,7 +5158,7 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
         <TeamChip team={team} size="lg" />
         <span>
           <h1>{target.name}</h1>
-          <p>{team.city} {team.name}{profile ? ` • ${profile.position}${showJerseyNumbers ? ` • #${profile.number}` : ""}` : ""}</p>
+          <p>{team.city} {team.name}{profile ? ` • ${profile.position} • #${profile.number}` : ""}</p>
         </span>
       </div>
       {status !== "Available" && <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>

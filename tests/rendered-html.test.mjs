@@ -3078,6 +3078,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
   assert.match(page, /status !== "Available" && <div className=\{`playerAvailability/, "Healthy players should not render a redundant availability card");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");
+  assert.match(sharedAdvanced, /` • \$\{profile\.position\} • #\$\{profile\.number\}`/, "Player search identity should always include the jersey number when profile data exists");
   assert.match(page, /label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey"/, "Demo Controls should explicitly identify an injured-player search example");
   assert.match(page, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase\)/, "Product search must query the canonical candidate index");
   assert.match(demoControls, /phase === 13[\s\S]*?Example searches[\s\S]*?ADVANCED_SEARCH_DEMO_QUERIES\.map/, "Phase 13 demo controls should expose the runnable example-query set");
