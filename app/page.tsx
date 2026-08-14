@@ -5185,18 +5185,19 @@ function PlayerNoUpcomingMatchup({ teamName }: { teamName: string }) {
   return <section className="playerSearchEmpty"><strong>No upcoming matchup listed</strong><p>There is not a scheduled game available for {teamName} yet.</p></section>;
 }
 
-function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altTreatment = false }: {
+function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altTreatment = false, embedded = false }: {
   target: { name: string; team: string };
   games: Game[];
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
   altTreatment?: boolean;
+  embedded?: boolean;
 }) {
   const [altView, setAltView] = useState<AltView>("milestones");
   const { status, playerProps } = playerSearchData(target, games);
   return (
-    <section className="aggregateSearchGroup playerSearchProps">
+    <section className={`aggregateSearchGroup playerSearchProps${embedded ? " playerSearchProps--embedded" : ""}`}>
       <header className="playerSearchProps__head">
         <h2>Available props</h2>
         {altTreatment && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
@@ -5266,12 +5267,14 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
 
       <div className="aggregateSearchGroups">
         {nextGame ? (
-          <section className="aggregateSearchGroup">
+          <div className="aggregateSearchGroup playerSearchOverview">
             <SearchMatchupHeader game={nextGame} prefix="Next: " onOpenGame={onOpenGame} />
-          </section>
-        ) : <PlayerNoUpcomingMatchup teamName={team.name} />}
-
-        <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} />
+            <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} embedded />
+          </div>
+        ) : <>
+          <PlayerNoUpcomingMatchup teamName={team.name} />
+          <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} />
+        </>}
       </div>
     </div>
   );
