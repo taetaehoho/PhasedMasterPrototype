@@ -837,8 +837,8 @@ h1, h2, h3, p { margin: 0; }
 .gameList, .propSpotlights { display: flex; flex-direction: column; gap: 16px; }
 .gameCard, .propSpotlight { overflow: hidden; border-radius: var(--radius-24); background: var(--surface-base); }
 .propSpotlight__head { padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.propSpotlight__headCopy { display: flex; flex-direction: column; gap: 2px; }
-.propSpotlight__headCopy > strong {
+.matchupLinkHeader__copy { display: flex; flex-direction: column; gap: 2px; }
+.matchupLinkHeader__copy > strong {
   font-family: var(--type-desktop-default-md-font-family);
   font-size: var(--type-desktop-default-md-font-size);
   font-style: var(--type-desktop-default-md-font-style);
@@ -846,7 +846,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: var(--type-desktop-default-md-line-height);
   letter-spacing: var(--type-desktop-default-md-letter-spacing);
 }
-.propSpotlight__headCopy > span { color: var(--text-tertiary); font-size: 12px; }
+.matchupLinkHeader__copy > span { color: var(--text-tertiary); font-size: 12px; }
 
 /* The disclosure behaves consistently at every viewport size. */
 .propSpotlight__body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--motion-sheet) var(--ease-standard); }
@@ -898,8 +898,8 @@ h1, h2, h3, p { margin: 0; }
    decorative hover treatment. */
 .matchupColumnLabel--link,
 .teamRow--link,
-.propSpotlight__identity { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
-.propSpotlight__identity { display: flex; align-items: center; gap: 12px; }
+.matchupLinkHeader { border: 0; padding: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.matchupLinkHeader { display: flex; align-items: center; gap: 12px; }
 /* Accordion caret: points down when collapsed, flips when the card is open. */
 .propSpotlight__toggle img,
 .propSpotlight__toggle .propSpotlight__caret { width: 16px; height: 16px; opacity: .72; transition: transform var(--motion-micro) var(--ease-standard); }
@@ -908,12 +908,12 @@ h1, h2, h3, p { margin: 0; }
 /* Arrow marks the matchup identity as a link to the event page. It rides the
    title line beside the text, not the full two-line block, and nudges on hover
    the same way the directory-row actions do. */
-.propSpotlight__headCopy > strong { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
-.propSpotlight__headCopy .libraryIcon { width: 16px; height: 16px; color: var(--color-text-tertiary); transition: transform var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
-.propSpotlight__identity:hover .libraryIcon { color: var(--color-text-primary); transform: translateX(3px); }
+.matchupLinkHeader__copy > strong { width: fit-content; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; }
+.matchupLinkHeader__copy .libraryIcon { width: 16px; height: 16px; color: var(--color-text-tertiary); transition: transform var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
+.matchupLinkHeader:hover .libraryIcon { color: var(--color-text-primary); transform: translateX(3px); }
 .matchupColumnLabel--link:focus-visible,
 .teamRow--link:focus-visible,
-.propSpotlight__identity:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
+.matchupLinkHeader:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--radius-8); }
 .propSpotlight__caret { width: 16px; height: 16px; color: var(--color-icon-primary); }
 .marketRow + .marketRow { margin-top: 8px; }
 .teamRow { min-height: 52px; display: flex; align-items: center; gap: 11px; }
@@ -2320,7 +2320,7 @@ h1, h2, h3, p { margin: 0; }
   .altTreatment__twoSided { grid-template-columns: 1fr; }
   .propMilestoneOptions { overflow-x: auto; }
   .propSpotlight__head { padding: 12px 16px 2px; }
-  .propSpotlight__identity { min-height: 44px; }
+  .matchupLinkHeader { min-height: 44px; }
 
   /* Floating slip trigger, matching the roster-contest build of Figma 2479:965
      (.mobile-slip-trigger). It floats over the page with no scrim, so unlike
@@ -7916,7 +7916,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Shared head-to-head summary: NFL cards and search destinations use the same
    team, record, and schedule anatomy without inheriting trading controls. */
-.matchupSummaryHeader {
+.compactMatchupHeader {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -7924,7 +7924,7 @@ h1, h2, h3, p { margin: 0; }
   gap: 20px;
 }
 
-.matchupSummaryHeader__h2h {
+.compactMatchupHeader__h2h {
   min-width: 0;
   flex: 1;
   display: grid;
@@ -7933,20 +7933,20 @@ h1, h2, h3, p { margin: 0; }
   gap: 10px;
 }
 
-.matchupSummaryHeader__side {
+.compactMatchupHeader__side {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.matchupSummaryHeader__side--away { justify-content: flex-end; text-align: right; }
+.compactMatchupHeader__side--away { justify-content: flex-end; text-align: right; }
 
 /* Scoped up from the shared 28px sm chip: this card gives team identity more
    presence than the slip and prop rows that also use size="sm". */
-.matchupSummaryHeader__side .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
+.compactMatchupHeader__side .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
 
-.matchupSummaryHeader__time {
+.compactMatchupHeader__time {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7958,24 +7958,24 @@ h1, h2, h3, p { margin: 0; }
   white-space: nowrap;
 }
 
-.matchupSummaryHeader__time small {
+.compactMatchupHeader__time small {
   color: var(--color-text-tertiary);
   font-size: 12px;
   line-height: 16px;
 }
 
-.matchupSummaryHeader__teamCopy {
+.compactMatchupHeader__teamCopy {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.matchupSummaryHeader__teamCopy strong {
+.compactMatchupHeader__teamCopy strong {
   font-size: 14px;
   line-height: 17px;
 }
 
-.matchupSummaryHeader__teamCopy small {
+.compactMatchupHeader__teamCopy small {
   color: var(--color-text-tertiary);
   font-size: 12px;
   line-height: 14px;
@@ -8921,7 +8921,7 @@ h1, h2, h3, p { margin: 0; }
      display: contents lifts the pair out of .matchupVisual so each disc can take
      its own grid track — the element is aria-hidden and carries no styling of
      its own beyond the overlap, which is exactly what has to go here. */
-  .propSpotlight__head > .propSpotlight__identity {
+  .matchupLinkHeader {
     position: relative;
     width: 100%;
     display: grid;
@@ -8934,12 +8934,12 @@ h1, h2, h3, p { margin: 0; }
      but sits in the middle track, and auto-placement does not walk backwards —
      having just filled column 3 it put the copy on a second row rather than
      returning to the gap it had left behind. */
-  .propSpotlight__identity > .matchupVisual { display: contents; }
-  .propSpotlight__identity > .matchupVisual > .teamChip:first-child { grid-area: 1 / 1; }
-  .propSpotlight__identity > .matchupVisual > .teamChip + .teamChip { grid-area: 1 / 3; margin-left: 0; }
-  .propSpotlight__identity > .propSpotlight__headCopy { grid-area: 1 / 2; align-items: center; }
-  .propSpotlight__headCopy > strong { width: 100%; justify-content: center; }
-  .propSpotlight__headCopy > strong .libraryIcon { display: none; }
+  .matchupLinkHeader > .matchupVisual { display: contents; }
+  .matchupLinkHeader > .matchupVisual > .teamChip:first-child { grid-area: 1 / 1; }
+  .matchupLinkHeader > .matchupVisual > .teamChip + .teamChip { grid-area: 1 / 3; margin-left: 0; }
+  .matchupLinkHeader > .matchupLinkHeader__copy { grid-area: 1 / 2; align-items: center; }
+  .matchupLinkHeader__copy > strong { width: 100%; justify-content: center; }
+  .matchupLinkHeader__copy > strong .libraryIcon { display: none; }
   /* The action owns its whole row, so it centres rather than hanging off the
      left edge under the copy. */
   .propSpotlight__head > .propSpotlight__toggle { align-self: center; }
@@ -11960,9 +11960,7 @@ h1, h2, h3, p { margin: 0; }
 .aggregateSearchHeader p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .aggregateSearchGroups { display: grid; gap: 16px; }
 .aggregateSearchGroup { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.aggregateSearchGroup > .matchupSummaryHeader { min-height: 76px; padding: 14px 20px; }
-.aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__h2h { max-width: 520px; }
-.aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action { color: var(--color-text-secondary); font-size: 12px; }
+.aggregateSearchMatchupHeader { min-height: 76px; padding: 14px 20px; display: flex; align-items: center; }
 .aggregateGameOptions { padding: 0 20px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .aggregateSearchGroup .aggregatePropRows { padding: 0 12px 12px; }
 .aggregateSearchGroup .propMilestoneRow { background: var(--color-surface-raised); }
@@ -11985,9 +11983,7 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 720px) {
   .aggregateSearchHeader h1 { font-size: 26px; line-height: 32px; }
-  .aggregateSearchGroup > .matchupSummaryHeader { align-items: center; }
-  .aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action { font-size: 0; }
-  .aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action span { font-size: 16px; }
+  .aggregateSearchMatchupHeader { align-items: center; }
   .aggregateGameOptions { grid-template-columns: 1fr; }
   .playerSearchHeader { align-items: stretch; flex-direction: column; }
   .playerSearchIdentity h1 { font-size: 26px; line-height: 32px; }
@@ -12737,7 +12733,7 @@ h1, h2, h3, p { margin: 0; }
   .sectionArrowLink,
   .lobbyFooter__column button,
   .lobbyFooter__bottom button,
-  .matchupSummaryHeader__action {
+  .matchupLinkHeader {
     min-height: 44px;
   }
 
@@ -13131,7 +13127,7 @@ h1, h2, h3, p { margin: 0; }
     align-items: center;
   }
 
-  .aggregateSearchGroup > .matchupSummaryHeader { padding: 14px 16px; }
+  .aggregateSearchMatchupHeader { padding: 14px 16px; }
   .aggregateGameOptions { padding: 0 16px 16px; }
 
   .confirmDialog,

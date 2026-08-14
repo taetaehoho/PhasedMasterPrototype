@@ -3083,7 +3083,7 @@ function CompactMatchupCard({ game, selected, reasonFor, onSelect, onOpen }: { g
         onOpen();
       }}
     >
-      <MatchupSummaryHeader game={game} />
+      <CompactMatchupHeader game={game} />
       <div className="compactGame__picks">
         {quickPicks.map((selection) => (
           <MarketButton key={selection.id} selection={selection} selected={selected.some((item) => item.id === selection.id)} reason={reasonFor(selection)} onSelect={onSelect} />
@@ -3147,7 +3147,7 @@ function PropSpotlightCard({ game, selections, reasonFor, onSelect, onOpenGame, 
         onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onExpand(); }}
         onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onExpand(); } }}
       >
-        <button type="button" className="propSpotlight__identity" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><MatchupVisual game={game} /><span className="propSpotlight__headCopy"><strong>{game.home.name} @ {game.away.name}<LibraryIcon name="ArrowRight" /></strong><span>{shortDay(game.day)} • {shortTime(game.time)}</span></span></button>
+        <MatchupLinkHeader game={game} onOpen={onOpenGame} />
         {/* The collapsed action belongs with the matchup summary. Once props are
             visible, its counterpart moves below the list so it reads as a
             closing action, rather than interrupting the first prop. */}
@@ -5140,22 +5140,33 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
   };
 }
 
-function MatchupSummaryHeader({ game, onOpen, actionLabel = "View matchup" }: { game: Game; onOpen?: () => void; actionLabel?: string }) {
+function CompactMatchupHeader({ game }: { game: Game }) {
   return (
-    <header className="matchupSummaryHeader">
-      <div className="matchupSummaryHeader__h2h">
-        <div className="matchupSummaryHeader__side">
+    <header className="compactMatchupHeader">
+      <div className="compactMatchupHeader__h2h">
+        <div className="compactMatchupHeader__side">
           <TeamChip team={game.home} size="sm" />
-          <span className="matchupSummaryHeader__teamCopy"><strong>{game.home.name}</strong><small>{game.home.record}</small></span>
+          <span className="compactMatchupHeader__teamCopy"><strong>{game.home.name}</strong><small>{game.home.record}</small></span>
         </div>
-        <span className="matchupSummaryHeader__time">{shortTime(game.time)}<small>{shortDay(game.day)}</small></span>
-        <div className="matchupSummaryHeader__side matchupSummaryHeader__side--away">
-          <span className="matchupSummaryHeader__teamCopy"><strong>{game.away.name}</strong><small>{game.away.record}</small></span>
+        <span className="compactMatchupHeader__time">{shortTime(game.time)}<small>{shortDay(game.day)}</small></span>
+        <div className="compactMatchupHeader__side compactMatchupHeader__side--away">
+          <span className="compactMatchupHeader__teamCopy"><strong>{game.away.name}</strong><small>{game.away.record}</small></span>
           <TeamChip team={game.away} size="sm" />
         </div>
       </div>
-      {onOpen && <button type="button" className="sectionArrowLink matchupSummaryHeader__action" onClick={onOpen}>{actionLabel} <LibraryIcon name="ArrowRight" /></button>}
     </header>
+  );
+}
+
+function MatchupLinkHeader({ game, onOpen, title, meta }: { game: Game; onOpen: () => void; title?: string; meta?: ReactNode }) {
+  return (
+    <button type="button" className="matchupLinkHeader" onClick={onOpen} aria-label={`View ${game.away.name} at ${game.home.name}`}>
+      <MatchupVisual game={game} />
+      <span className="matchupLinkHeader__copy">
+        <strong>{title ?? `${game.home.name} @ ${game.away.name}`}<LibraryIcon name="ArrowRight" /></strong>
+        <span>{meta ?? <>{shortDay(game.day)} • {shortTime(game.time)}</>}</span>
+      </span>
+    </button>
   );
 }
 
@@ -5229,7 +5240,9 @@ function AggregateSearchGameGroup({ definition, game, gameSelections, selections
 }) {
   return (
     <section className="aggregateSearchGroup">
-      <MatchupSummaryHeader game={game} onOpen={() => onOpenGame(game)} />
+      <header className="aggregateSearchMatchupHeader">
+        <MatchupLinkHeader game={game} onOpen={() => onOpenGame(game)} title={`${game.away.city} at ${game.home.city}`} meta={<>{game.league} • {shortDay(game.day)} • {compactTimeCopy(game.time)} • <CoverageMeta coverage={game.coverage} /></>} />
+      </header>
       {definition.group ? (
         <div className="aggregateGameOptions">
           {gameSelections.map((selection) => <MarketButton key={selection.id} selection={selection} selected={selections.some((item) => item.id === selection.id)} reason={reasonFor(selection)} onSelect={onSelect} />)}
@@ -5265,7 +5278,9 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
       <div className="aggregateSearchGroups">
         {nextGame ? (
           <div className="aggregateSearchGroup playerSearchOverview">
-            <MatchupSummaryHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} />
+            <header className="aggregateSearchMatchupHeader">
+              <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{nextGame.league} • {shortDay(nextGame.day)} • {compactTimeCopy(nextGame.time)} • <CoverageMeta coverage={nextGame.coverage} /></>} />
+            </header>
             <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} embedded />
           </div>
         ) : <>
@@ -15650,7 +15665,7 @@ function PhasePlayerMatchupSpecimen({ reviewState }: { reviewState?: string } = 
   const [localState, setLocalState] = useState<"next-matchup" | "no-matchup">("next-matchup");
   const state = ["next-matchup", "no-matchup"].includes(reviewState ?? "") ? reviewState as "next-matchup" | "no-matchup" : localState;
   const game = GAMES.find((item) => item.id === "kc-buf")!;
-  return <div className="phaseActualComponent phaseActualComponent--advanced-search"><div className="phaseStateTabs" role="tablist" aria-label="Player matchup state">{(["next-matchup", "no-matchup"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div>{state === "next-matchup" ? <section className="aggregateSearchGroup"><MatchupSummaryHeader game={game} onOpen={() => {}} /></section> : <PlayerNoUpcomingMatchup teamName="Chiefs" />}</div>;
+  return <div className="phaseActualComponent phaseActualComponent--advanced-search"><div className="phaseStateTabs" role="tablist" aria-label="Player matchup state">{(["next-matchup", "no-matchup"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div>{state === "next-matchup" ? <section className="aggregateSearchGroup"><header className="aggregateSearchMatchupHeader"><MatchupLinkHeader game={game} onOpen={() => {}} title={`${game.away.city} at ${game.home.city}`} /></header></section> : <PlayerNoUpcomingMatchup teamName="Chiefs" />}</div>;
 }
 
 function PhasePlayerPropsSpecimen({ reviewState }: { reviewState?: string } = {}) {
