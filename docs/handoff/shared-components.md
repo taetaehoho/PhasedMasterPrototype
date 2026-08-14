@@ -339,7 +339,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 - The summary divider is conditional: omit it when there is no detail below. A live single core-market detail uses one fixed order on desktop and mobile: summary metrics → box score → selected pick/progress → hairline → footer action. Render team names, periods and totals at 14px and preserve a 14px section gap before the selection. The hairline closes the complete score-and-pick block; it must never split the pick from its box score or place the pick above the score.
 - Spread picks do not receive a live progress rail or provisional result. Totals and player-stat picks may show numerical progress; hit, miss and void outcomes use the canonical icons and labels wrap rather than truncate.
 - A three-metric mobile row distributes all metrics across the available width and centers the middle value. Resolved payouts remain in the metrics row rather than dropping to a new row.
-- A two-metric summary spans the full available width: the first metric is left-aligned and the financial outcome or refund is right-aligned. Do not leave the second metric floating in a vacant middle column.
+- Every two-metric sports detail summary spans the full available width in every lifecycle state: the first metric is left-aligned and the second is pinned flush right with right-aligned content. Do not leave the second metric floating in a vacant middle column.
 - Single moneyline detail removes redundant context: use a subtitle such as `vs SF • 3:25pm`, omit the separate `Starts` metric, and show no divider when nothing follows. Other pregame Sports details follow the same rule with matchup-and-time subtitles such as `SF @ PHI • 3:25pm`.
 
 ## Slip provider notice

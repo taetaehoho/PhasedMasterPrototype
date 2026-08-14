@@ -864,8 +864,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-ctatop .pv-btn{height:44px}
 .pv-cta-sub{font:400 12px/16px Inter;color:var(--text-tile-label)}
 .pv-metrics{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px}
-/* Two-metric summaries span the full row: identity left, outcome right. */
-.pv-metrics:has(> .metric:nth-child(2):last-child){justify-content:space-between;gap:24px}
+/* Two-metric summaries span the full row: identity left, outcome right. The
+   explicit auto margin prevents the second value from inheriting any of the
+   centered positions used by three- and four-metric summaries. */
+.pv-metrics:has(> .metric:nth-child(2):last-child){justify-content:flex-start;gap:24px}
+.pv-metrics:has(> .metric:nth-child(2):last-child) > .metric:last-child{
+  margin-left:auto;align-items:flex-end;text-align:right
+}
 .pv-metrics .metric{align-items:flex-start}
 .pv-metrics .metric:nth-child(2):nth-last-child(2){align-items:center;text-align:center}
 .pv-metrics .metric:last-child{align-items:flex-end}
