@@ -2245,6 +2245,10 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame\);/);
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
   assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
+  assert.match(page, /id: "feed-mahomes"[\s\S]*?selectionIds: \["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"\]/, "The visible Community feed should demonstrate a combo longer than three picks");
+  assert.match(card, /const visibleLegs = expanded \? legs : legs\.slice\(0, 3\);/, "Long Community entries should stay compact until expanded");
+  assert.match(card, /aria-controls=\{legsId\}[\s\S]*?setExpanded\(\(value\) => !value\)/, "The long-entry disclosure should expand and collapse the remaining picks");
+  assert.match(card, /expanded \? "Show fewer picks" : `View \$\{hiddenCount\} more/, "Long Community entries should state how many picks remain hidden");
   assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
   assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
   assert.match(page, /context: "Today • 10–10:05am"/, "Crypto picks should show their active window as a subtitle");
@@ -2266,6 +2270,7 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
+  assert.match(css, /\.feedEntry__more \{[^}]*width: 100%;[^}]*justify-content: space-between;/, "The long-entry disclosure should read as a full-width row beneath the visible picks");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
   assert.match(css, /\.feedEntry__asset \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Community artwork should align to the shared identity footprint");

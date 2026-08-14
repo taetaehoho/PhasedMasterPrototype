@@ -7115,7 +7115,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
 type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[] };
 
 const FOLLOW_FEED: FeedEntry[] = [
-  { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
+  { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
   { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
@@ -7138,6 +7138,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   const isTailed = legs.every((leg) => selected.some((item) => item.id === leg.id));
   const visibleLegs = expanded ? legs : legs.slice(0, 3);
   const hiddenCount = legs.length - visibleLegs.length;
+  const legsId = `community-entry-${entry.id}-legs`;
   const copyAll = () => onCopySelections(legs.filter((leg) => !selected.some((item) => item.id === leg.id)));
   return (
     <article className="feedCard">
@@ -7149,16 +7150,17 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
       </header>
       <div className="feedEntry__legs">
-        {visibleLegs.map((leg) => {
-          const legGame = GAMES.find((item) => item.id === leg.gameId);
-          const legTeam = legGame && leg.team
-            ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
-            : legGame?.home;
-          const subtitle = communityPickSubtitle(leg, legGame);
-          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
-        })}
-        {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-expanded={expanded} onClick={() => setExpanded(true)}>+{hiddenCount} more {hiddenCount === 1 ? "pick" : "picks"}</button>}
-        {expanded && legs.length > 3 && <button type="button" className="feedEntry__more" onClick={() => setExpanded(false)}>Show less</button>}
+        <div className="feedEntry__rows" id={legsId}>
+          {visibleLegs.map((leg) => {
+            const legGame = GAMES.find((item) => item.id === leg.gameId);
+            const legTeam = legGame && leg.team
+              ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
+              : legGame?.home;
+            const subtitle = communityPickSubtitle(leg, legGame);
+            return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
+          })}
+        </div>
+        {legs.length > 3 && <button type="button" className="feedEntry__more" aria-expanded={expanded} aria-controls={legsId} onClick={() => setExpanded((value) => !value)}><span>{expanded ? "Show fewer picks" : `View ${hiddenCount} more ${hiddenCount === 1 ? "pick" : "picks"}`}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button>}
       </div>
       <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplierFor(legs))}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplierFor(legs))}</button></div></div>
     </article>
