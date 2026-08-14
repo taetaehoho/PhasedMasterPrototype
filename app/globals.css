@@ -11755,7 +11755,7 @@ h1, h2, h3, p { margin: 0; }
 .reactionAdd--empty { width: 54px; gap: 6px; }
 .reactionAdd__glyph { width: 18px; height: 18px; display: block; flex: none; object-fit: contain; }
 .reactionAdd__smiley { opacity: .72; }
-.reactionAdd__plus { opacity: .88; }
+.reactionAdd__plus { width: 16px; height: 16px; opacity: .88; }
 .reactionAdd--empty:hover .reactionAdd__smiley,
 .reactionAdd--empty:hover .reactionAdd__plus { opacity: 1; }
 .reactionPicker {
