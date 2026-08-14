@@ -7043,12 +7043,12 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   const visiblePeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
 
-  return <div className="socialConnections" role="presentation">
-    <button type="button" className="socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
+  return <div className="dialogLayer socialConnections" role="presentation">
+    <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
     <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
       <header className="socialConnections__head">
         <div><h2 id="social-connections-title">{profile.name}</h2><p>@{profile.handle}</p></div>
-        <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
         <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? SOCIAL_CONNECTIONS[profile.handle]?.followers.length ?? 0)}</span></button>
