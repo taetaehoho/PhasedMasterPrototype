@@ -15591,7 +15591,13 @@ function PhaseReleaseReadinessSpecimen() {
 
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
+type WinnerCardFamilyReview = "market" | "contest";
 type WinnerContestReview = "roster" | "survivor" | "crypto-twitter" | "crypto-dailies" | "outcast";
+
+const WINNER_CARD_FAMILY_OPTIONS: Array<{ key: WinnerCardFamilyReview; label: string }> = [
+  { key: "market", label: "Market" },
+  { key: "contest", label: "Contest" },
+];
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
   { key: "sports", label: "Sports" },
@@ -15677,7 +15683,8 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
           : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
 }
 
-function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "single"; category: WinnerCategoryReview }) {
+function PhaseWinnerCardSpecimen({ family, variant, category, contest }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; contest: WinnerContestReview }) {
+  if (family === "contest") return <PhaseContestWinnerCardSpecimen contest={contest} />;
   const winner = phaseWinnerForReview(category, variant);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
@@ -15791,6 +15798,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
   const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
+  const [winnerCardFamilyReview, setWinnerCardFamilyReview] = useSpecimenUrlState("winnerCardFamily", WINNER_CARD_FAMILY_OPTIONS);
   const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
@@ -15924,8 +15932,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
-    {actualCard("Market winner card", <PhaseWinnerCardSpecimen variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} />, "The shared Single and Combo market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
-    {actualCard("Contest winner card", <PhaseContestWinnerCardSpecimen contest={winnerContestReview.key} />, "The shared contest winner card with Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast fixtures.")}
+    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} contest={winnerContestReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast contests.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
@@ -16047,7 +16054,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 7 && ["market winner card", "contest winner card", "winner detail modal"].includes(componentLabel);
+  const isWinnerCardReview = phase === 7 && ["winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -16259,7 +16266,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               ))}
             </>}
             {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
-              {componentLabel === "contest winner card" ? <div className="phaseComponentReviewControlRow">
+              {componentLabel === "winner card" && <div className="phaseComponentReviewControlRow">
+                <span>Card family</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner card family">
+                  {WINNER_CARD_FAMILY_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={winnerCardFamilyReview.key === item.key} onClick={() => setWinnerCardFamilyReview(item)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>}
+              {componentLabel === "winner card" && winnerCardFamilyReview.key === "contest" ? <div className="phaseComponentReviewControlRow">
                 <span>Contest type</span>
                 <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner contest type">
                   {WINNER_CONTEST_OPTIONS.map((item) => (
@@ -16267,7 +16282,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                   ))}
                 </div>
               </div> : <>
-                {componentLabel !== "winner detail modal" && <div className="phaseComponentReviewControlRow">
+                {componentLabel === "winner card" && <div className="phaseComponentReviewControlRow">
                   <span>Entry type</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
                     {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
@@ -16401,7 +16416,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerContestReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerContestReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
