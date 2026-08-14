@@ -7914,28 +7914,39 @@ h1, h2, h3, p { margin: 0; }
 }
 
 
-/* Head-to-head layout: home identity left, schedule centered, away right. */
-.compactGame__h2h {
+/* Shared head-to-head summary: NFL cards and search destinations use the same
+   team, record, and schedule anatomy without inheriting trading controls. */
+.matchupSummaryHeader {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.matchupSummaryHeader__h2h {
+  min-width: 0;
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
 }
 
-.compactGame__side {
+.matchupSummaryHeader__side {
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 9px;
 }
 
-.compactGame__side--away { justify-content: flex-end; text-align: right; }
+.matchupSummaryHeader__side--away { justify-content: flex-end; text-align: right; }
 
 /* Scoped up from the shared 28px sm chip: this card gives team identity more
    presence than the slip and prop rows that also use size="sm". */
-.compactGame__side .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
+.matchupSummaryHeader__side .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
 
-.compactGame__time {
+.matchupSummaryHeader__time {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7947,24 +7958,24 @@ h1, h2, h3, p { margin: 0; }
   white-space: nowrap;
 }
 
-.compactGame__time small {
+.matchupSummaryHeader__time small {
   color: var(--color-text-tertiary);
   font-size: 12px;
   line-height: 16px;
 }
 
-.compactGame__teamCopy {
+.matchupSummaryHeader__teamCopy {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.compactGame__teamCopy strong {
+.matchupSummaryHeader__teamCopy strong {
   font-size: 14px;
   line-height: 17px;
 }
 
-.compactGame__teamCopy small {
+.matchupSummaryHeader__teamCopy small {
   color: var(--color-text-tertiary);
   font-size: 12px;
   line-height: 14px;
@@ -11949,15 +11960,9 @@ h1, h2, h3, p { margin: 0; }
 .aggregateSearchHeader p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .aggregateSearchGroups { display: grid; gap: 16px; }
 .aggregateSearchGroup { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.aggregateSearchGameHeader { min-height: 76px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.aggregateSearchGameHeader > div { min-width: 0; display: flex; align-items: center; gap: 12px; }
-.aggregateSearchGameHeader > div > span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.aggregateSearchGameHeader strong { overflow: hidden; color: var(--color-text-primary); font-family: var(--font-brand); font-size: var(--type-mobile-heading-xs-font-size); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.aggregateSearchGameHeader small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.aggregateSearchGameHeader > button { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--color-text-secondary); font-size: 12px; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
-.aggregateSearchGameHeader > button span { transition: transform var(--motion-micro) var(--ease-standard); }
-.aggregateSearchGameHeader > button:hover { color: var(--color-text-primary); }
-.aggregateSearchGameHeader > button:hover span { transform: translateX(4px); }
+.aggregateSearchGroup > .matchupSummaryHeader { min-height: 76px; padding: 14px 20px; }
+.aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__h2h { max-width: 520px; }
+.aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action { color: var(--color-text-secondary); font-size: 12px; }
 .aggregateGameOptions { padding: 0 20px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .aggregateSearchGroup .aggregatePropRows { padding: 0 12px 12px; }
 .aggregateSearchGroup .propMilestoneRow { background: var(--color-surface-raised); }
@@ -11980,9 +11985,9 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 720px) {
   .aggregateSearchHeader h1 { font-size: 26px; line-height: 32px; }
-  .aggregateSearchGameHeader { align-items: flex-start; }
-  .aggregateSearchGameHeader > button { font-size: 0; }
-  .aggregateSearchGameHeader > button span { font-size: 16px; }
+  .aggregateSearchGroup > .matchupSummaryHeader { align-items: center; }
+  .aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action { font-size: 0; }
+  .aggregateSearchGroup > .matchupSummaryHeader .matchupSummaryHeader__action span { font-size: 16px; }
   .aggregateGameOptions { grid-template-columns: 1fr; }
   .playerSearchHeader { align-items: stretch; flex-direction: column; }
   .playerSearchIdentity h1 { font-size: 26px; line-height: 32px; }
@@ -12732,7 +12737,7 @@ h1, h2, h3, p { margin: 0; }
   .sectionArrowLink,
   .lobbyFooter__column button,
   .lobbyFooter__bottom button,
-  .aggregateSearchGameHeader > button {
+  .matchupSummaryHeader__action {
     min-height: 44px;
   }
 
@@ -13126,7 +13131,7 @@ h1, h2, h3, p { margin: 0; }
     align-items: center;
   }
 
-  .aggregateSearchGameHeader { padding: 14px 16px; }
+  .aggregateSearchGroup > .matchupSummaryHeader { padding: 14px 16px; }
   .aggregateGameOptions { padding: 0 16px 16px; }
 
   .confirmDialog,
