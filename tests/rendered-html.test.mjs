@@ -3108,11 +3108,11 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(player, /Isiah Pacheco/);
   assert.match(playerView, /games = GAMES/);
   assert.doesNotMatch(playerView, /Back to Markets|aggregateSearchBack/, "Player search destinations should not imply they originated in the Markets browse page");
-  for (const component of ["PlayerSearchIdentityHeader", "SearchMatchupHeader", "PlayerPropsPanel"]) {
+  for (const component of ["PlayerSearchIdentityHeader", "MatchupSummaryHeader", "PlayerPropsPanel"]) {
     assert.match(playerView, new RegExp(`<${component}\\b`), `PlayerSearchView must assemble ${component}`);
     assert.match(phaseThirteen, new RegExp(`<Phase${component.replace("Search", "").replace("Header", "").replace("Panel", "")}Specimen\\b|<PhasePlayer`), `Phase 13 must catalogue the player molecules`);
   }
-  for (const component of ["PlayerSearchIdentityHeader", "SearchMatchupHeader", "PlayerPropsPanel", "AggregateSearchHeader", "AggregateSearchGameGroup", "AggregateSearchEmpty"]) {
+  for (const component of ["PlayerSearchIdentityHeader", "MatchupSummaryHeader", "PlayerPropsPanel", "AggregateSearchHeader", "AggregateSearchGameGroup", "AggregateSearchEmpty"]) {
     assert.match(sharedAdvanced, new RegExp(`function ${component}\\b`), `Advanced search must define shared ${component}`);
   }
 
@@ -4378,6 +4378,26 @@ test("stat corrections cover both result directions across every statistic-settl
   }
   assert.match(portfolio, /official final score changed from 23–21 to 24–21[\s\S]*changed from Lost to Won/);
   assert.match(portfolio, /official statistic changed from 225 to 224 passing yards[\s\S]*changed from Won to Lost/);
+});
+
+test("stat-corrected Portfolio cards fold the official result into the subtitle", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const fixtures = [
+    ["phi-spread-correction-won", "phi-spread-correction-lost", "Stat corrected • Won • PHI 24–21"],
+    ["phi-spread-correction-lost", "phi-total-correction-won", "Stat corrected • Lost • PHI 23–21"],
+    ["phi-total-correction-won", "phi-total-correction-lost", "Stat corrected • Won • 45 points"],
+    ["phi-total-correction-lost", "phi-game-prop-correction-won", "Stat corrected • Lost • 44 points"],
+    ["phi-game-prop-correction-won", "phi-game-prop-correction-lost", "Stat corrected • Won • 21 points"],
+    ["phi-game-prop-correction-lost", "phi-prop-correction-won", "Stat corrected • Lost • 20 points"],
+    ["phi-prop-correction-won", "phi-stat-correction", "Stat corrected • Won • 225 yds"],
+    ["phi-stat-correction", "phi-ml-no-contest", "Stat corrected • Lost • 224 yds"],
+  ];
+
+  for (const [fixture, nextFixture, subtitle] of fixtures) {
+    const card = sliceBetween(portfolio, `data-panel="${fixture}"`, `data-panel="${nextFixture}"`);
+    assert.match(card, new RegExp(subtitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.doesNotMatch(card, /<span class="mk">Official<\/span>/);
+  }
 });
 
 test("portfolio fixtures include an ordinary settled sports single loss", async () => {
