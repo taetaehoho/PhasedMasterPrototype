@@ -10,7 +10,7 @@ Run this case-insensitive repository-root inventory whenever Portfolio documenta
 rg -l -i '\bportfolio\b' --glob '*.md' --glob '!node_modules/**' . | sort
 ```
 
-Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The 2026-08-13 audit returned the 28 files enumerated below; no returned source is intentionally omitted.
+Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 30 files enumerated below; no returned source is intentionally omitted.
 
 ## Canonical ownership
 
@@ -48,9 +48,11 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/feature-requirements.md` | Normative | Product-level six-family Portfolio requirements, shipping/local provenance, Streaks states, and independent card/detail verification. | Reconciled |
 | `docs/handoff/github-handoff-2026-08-11.md` | Historical | Dated release snapshot for shell and breakpoint work; current requirements remain in the canonical handoff documents. | Conserved; not a living scenario inventory |
 | `docs/handoff/github-handoff-2026-08-12.md` | Historical | Earlier cumulative release boundary at Sites version 306; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; superseded by the August 13 handoff |
-| `docs/handoff/github-handoff-2026-08-13.md` | Evidence | Current Sites version 350 application anchor, finalized Mentions presentation rules, verification record, and GitHub preflight; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current GitHub handoff; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-13.md` | Historical | Earlier Portfolio candidate, finalized Mentions presentation rules, verification record, and GitHub preflight; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; superseded by the August 14 published handoff |
+| `docs/handoff/github-handoff-2026-08-14.md` | Evidence | Current private Sites version 462 application/source anchor, cumulative release boundary, verification record, and GitHub status; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current published handoff; not a second product contract |
 | `docs/handoff/my-entries-release-candidate-2026-08-12.md` | Historical | Superseded drafting chronology and preserved earlier candidate evidence; current release status routes to `github-handoff-2026-08-12.md`. | Conserved; not the current push boundary or a second product contract |
 | `docs/handoff/phase-coverage-matrix.md` | Normative | Six-family Portfolio evidence and cumulative phase ownership. | Conserved |
+| `docs/handoff/recent-winners-market-lobby.md` | Supporting | Phase 7 Recent Winners contract references settled My Entries/Portfolio sports-leg reuse; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; no Portfolio family inventory owned here |
 | `docs/handoff/portfolio-documentation-conservation.md` | Normative | Comprehensive Markdown-source discovery, ownership, and no-loss rule. | Current ledger |
 | `docs/handoff/portfolio-drift-and-self-review.md` | Evidence | Cross-category drift classification, limitations, unresolved decisions, and re-run checklist. | Conserved |
 | `docs/handoff/portfolio-scenarios.md` | Normative | Canonical shared anatomy, six scenario families, URL contract, responsive behavior, parity, and acceptance. | Canonical |

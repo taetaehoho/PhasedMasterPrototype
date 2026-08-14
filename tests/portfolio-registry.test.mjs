@@ -41,8 +41,8 @@ const protectedDocumentationContent = (source, selection) => {
 };
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
-const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "86e72627db54b0b907aac9431c733d459d74876192932e21de8c2d67831765c1";
+const PROTECTED_REVIEW_SEMANTICS_DIGEST = "377ea8fb1bd042474fb96f16904997ca520a7c0812afc19f298dadb0b92820a2";
+const PROTECTED_DOCUMENTATION_DIGEST = "7075bb21efaae16527db4099d731b6220327a99474caf7811adcbc693fa300aa";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -892,10 +892,11 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(states, /Streaks is required Portfolio scope/);
   assert.match(states, /PORT-D006[\s\S]+Contest mechanic\/category axis/i);
   assert.match(states, /PORT-D007[\s\S]+Approved/);
+  assert.match(states, /PORT-D008[\s\S]+Phase 6[\s\S]+Phase 0[\s\S]+Approved/);
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 28, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 30, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");

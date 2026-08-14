@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "protectedOn": "2026-08-13",
+  "protectedOn": "2026-08-14",
   "changePolicy": "This snapshot is an accidental-loss tripwire for every Normative Portfolio source. Review the exact requirement diff, update affected registry/prototype/tests, and record any required PORT-D### decision before refreshing a source digest and the independently anchored map digest.",
   "sources": {
     "docs/component-state-manifest.md": {
       "selection": "portfolio-blocks",
-      "sha256": "f2d456a796322f595276da31d5312d224f4e5c5cb05ad96173720d06cbeedc1f"
+      "sha256": "3269bfe684b376dc9e3079d41646b553ea582ca21ad064ff7c918cab2f92a8e3"
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "fba0c470a4e2fcf0d4b0d0811dbc56f35b3d6d67e46d7a91bdf12f5d6af954e0"
+      "sha256": "28a69bc9f8938200d8b06dc56d4d1a26e35714e86f3daac4f014272d9efadb27"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -17,35 +17,35 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "094cb3b505a5e04a3b75b814d9f7587618775f9599b1ee96872d2acc238b5114"
+      "sha256": "d2ce101c508026926bbc8d69e145e1f200d93a4a7ff8c209684cef574fde7c6f"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "8ff28a3a50251b4157e7ea81a8726cdffc335a1486c780b4ccffb0826bddaca0"
+      "sha256": "ff231324806de1b18803f5772cbdfce21c6c618189753d892d9a5cf138f2c4a9"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "01cd7ccb7c4d71d608e9c38c636af185f463e7624040424db2cd99a1054de9d0"
+      "sha256": "20b23551e37d3c06df5084f138a156299e52c3ec9b7189e55e7b31eb29697651"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
-      "sha256": "1197c4356d6fdc3ca69a5f3864d9dbd02d903d7e106a05ef7252a94c7bbc5faa"
+      "sha256": "c52444c6e25ad061ce7cb03455d820d047910b952dedcfa824696424304c004b"
     },
     "docs/handoff/portfolio-scenarios.md": {
       "selection": "entire-file",
-      "sha256": "f6ca24262315e377c0f6aea52eeaa0a36c13048d76bddbab6a94dfb6d6401231"
+      "sha256": "a471aec374ebd82abc95ef6f4206fd4f02eaaa9c7dc482d2e01fbc01914365ac"
     },
     "docs/handoff/portfolio-state-conservation.md": {
       "selection": "entire-file",
-      "sha256": "58af1d3f447c45622a447c51b4912a8407fd531659e7ebcf6797b131e785943d"
+      "sha256": "9534ad43d33935dead94e2e8b7e88c909246f4b8eace5b016a3ede56f24f7688"
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "497b09f7e4ccdee91c12875cbfd58af938fb80bc4e2225fc536cc37e6967fce5"
+      "sha256": "c3dc64eedf1463b0b0ca363e1eb27215a3230c1a7a34cb725183c051387a055e"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
-      "sha256": "4cb0dc842295accf13876e8510802c28874f36bd8c2bbe439e14ac9112c3c7e4"
+      "sha256": "e220c33461897182cd8582ea28b9933f5309d8baac993cdb93a2058d10631773"
     },
     "docs/handoff/scoreboard-scenarios.md": {
       "selection": "portfolio-blocks",
@@ -53,7 +53,7 @@
     },
     "docs/handoff/shared-components.md": {
       "selection": "portfolio-blocks",
-      "sha256": "554dc7fc1c50522ea6f3b44c06d4ba8d553ff157844fa629abe7f0203f2fa4ca"
+      "sha256": "cabd28ef4ff9da4f9c556f3f1c030c28a7f0bf5366186512737232776de2965e"
     },
     "docs/handoff/visual-regression-matrix.md": {
       "selection": "portfolio-blocks",
