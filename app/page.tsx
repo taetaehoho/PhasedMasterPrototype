@@ -7126,8 +7126,8 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
       ))}
       <div className="reactionAddWrap">
         <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
-          {visibleReactions.length === 0 && <img src="/assets/icons/longshot-icon-Smiley.svg" alt="" aria-hidden="true" />}
-          <span aria-hidden="true">+</span>
+          {visibleReactions.length === 0 && <img className="reactionAdd__glyph reactionAdd__smiley" src="/assets/icons/longshot-icon-SmileyFill.svg" alt="" aria-hidden="true" />}
+          <img className="reactionAdd__glyph reactionAdd__plus" src="/assets/icons/longshot-icon-Plus.svg" alt="" aria-hidden="true" />
         </button>
         {pickerOpen && (
           <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
