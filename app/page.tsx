@@ -1112,7 +1112,10 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
       >
         <img className="searchResultAvatar" src={result.profile.avatar} alt="" />
         <span className="globalSearchOption__copy"><strong>{result.title}</strong><small>{result.meta}</small>{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
-        <FollowButton handle={handle} following={following.includes(handle)} onToggle={onToggleFollow} size="sm" />
+        <span className="globalSearchOption__trailing">
+          <FollowButton handle={handle} following={following.includes(handle)} onToggle={onToggleFollow} size="sm" />
+          <LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" />
+        </span>
       </div>
     );
   }
@@ -1126,7 +1129,10 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
         <span className="searchResultGlyph"><TopicIcon topic={result.title} /></span>
       )}
       <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
-      {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
+      <span className="globalSearchOption__trailing">
+        {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
+        <LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" />
+      </span>
     </button>
   );
 }
