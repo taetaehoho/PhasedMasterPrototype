@@ -1526,6 +1526,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(settledPickRow, /selection\.detail/, "Detailed winner legs must show the market");
   assert.match(settledPickRow, /selection\.label/, "Detailed winner legs must show the selection");
   assert.match(settledPickRow, /settledPickValue/, "Detailed winner legs must show the result");
+  assert.match(page, /"kc-spread": "Covered spread · 27–24"/, "Settled spread results must retain the final score alongside the coverage result");
 });
 
 test("winner modal close icon has no circular fill", async () => {

@@ -11452,7 +11452,7 @@ const SETTLED_PICK_VALUES: Record<string, string> = {
   "allen-265pass": "287 passing yards",
   "allen-50rush": "61 rushing yards",
   "shakir-50rec": "72 receiving yards",
-  "kc-spread": "Covered spread",
+  "kc-spread": "Covered spread · 27–24",
   "cook-65rush": "78 rushing yards",
   "phi-ml": "Philadelphia won 24–20",
   "hurts-rush": "52 rushing yards",
