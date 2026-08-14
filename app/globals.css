@@ -11430,6 +11430,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__what > .matchupVisual--diagonal > .teamChip:first-child { top: 0; left: 0; z-index: 1; }
 .winnerCard__what > .matchupVisual--diagonal > .teamChip + .teamChip { right: 0; bottom: 0; margin-left: 0; }
 .winnerCard__context { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.winnerCard--contest .winnerCard__context { gap: 0; }
 .winnerCard__topicImage { width: 40px; height: 40px; flex: none; display: block; overflow: hidden; border-radius: var(--radius-12); background: var(--color-surface-strong); }
 .winnerCard__topicImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .winnerCard__contestBadge { width: 40px; height: 40px; flex: none; display: block; object-fit: contain; }
