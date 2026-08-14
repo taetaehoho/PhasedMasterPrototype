@@ -1501,6 +1501,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /\{ key: "culture", label: "Culture" \}/);
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
+  assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
+  assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
   assert.doesNotMatch(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must not nest the full trade-window panel");
@@ -1532,6 +1534,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   }
   assert.match(recentSportsWins, /const leagues = new Set\(games\.map\(\(game\) => game\.league\)\)/, "Scoped rows must stay filled with winners from the same launched league");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
+  assert.match(winnerModal, /winnerMarketContext\(winner, game, market\)/, "Winner details must retain the descriptive market context");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");

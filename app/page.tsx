@@ -16353,11 +16353,17 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   );
 }
 
+function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
+  if (game) return `${game.home.abbr} @ ${game.away.abbr}`;
+  if (market?.category === "More") return market.title;
+  return market?.topic ?? winner.result;
+}
+
 function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; games: Game[]; onOpen?: () => void }) {
   const person = personFor(winner.handle);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-  const context = game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result;
+  const context = winnerMarketContext(winner, game, market);
   const cryptoWindows = winner.cryptoWindows ?? [];
   return (
     <article
@@ -16395,7 +16401,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-  const context = game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result;
+  const context = winnerMarketContext(winner, game, market);
   const cryptoPicks = (winner.cryptoWindows ?? []).flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
   const picks = cryptoPicks.length ? cryptoPicks : winner.picks?.length ? winner.picks : [winner.result];
   const sportsSelections = game ? (winner.selectionIds ?? []).map((id) => BY_ID.get(id)).filter((selection): selection is Selection => Boolean(selection)) : [];
