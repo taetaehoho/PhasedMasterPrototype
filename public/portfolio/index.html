@@ -607,6 +607,9 @@ svg.wide{overflow:hidden}
 /* ---------- Figma-parity card structures (nodes 4002:1487/1512/1564/1592) ---------- */
 /* generic prediction card: header + body column, pt20 px20 pb16, gap 24 */
 .fcard{display:flex;flex-direction:column;gap:24px;padding:20px 20px 16px}
+@media (min-width:769px){
+  .portfolioComboCard{padding-top:12px;padding-bottom:12px}
+}
 .fhead{display:flex;align-items:center;justify-content:space-between;width:100%}
 .fid{display:flex;gap:12px;align-items:center;min-width:0}
 .fid .topicimg{width:40px;height:40px;border-radius:var(--r-sm);display:block;object-fit:contain;flex:none}
@@ -1785,7 +1788,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Multi-asset parlay (BTC/ETH/SOL 5-min windows) • live market • rank 1 -->
-    <div class="card fcard" data-cat="market" data-priority="1" data-panel="multi-parlay">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="1" data-panel="multi-parlay">
       <div class="fhead">
         <div class="fid">
           <span class="coincluster" style="--cz:30px"><img src="assets/figma/coin-btc.png" alt="BTC" /><img src="assets/figma/coin-eth.png" alt="ETH" /><img src="assets/figma/coin-sol.png" alt="SOL" /></span>
@@ -1811,7 +1814,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Sports same-game parlay • live market position -->
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="sgp-kc-buf" data-min-phase="6">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="2" data-panel="sgp-kc-buf" data-min-phase="6">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -1852,7 +1855,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Sports combo • nine picks (portfolio rule: 9 legs is the combo maximum) -->
-    <div class="card fcard" data-cat="market" data-priority="1" data-panel="sgp-kc-buf-9" data-min-phase="6">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="1" data-panel="sgp-kc-buf-9" data-min-phase="6">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -1881,7 +1884,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Sports combo • eight picks -->
-    <div class="card fcard" data-cat="market" data-priority="1" data-panel="sgp-kc-buf-8" data-min-phase="6">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="1" data-panel="sgp-kc-buf-8" data-min-phase="6">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -2041,7 +2044,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- NFL pregame examples: nothing has started, so no clock and no progress -->
     <!-- Sports combo • pregame, no legs settled yet -->
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="sgp-phi-sf-pre" data-min-phase="6">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="2" data-panel="sgp-phi-sf-pre" data-min-phase="6">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #004c54 0 50%, #aa0000 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -2242,7 +2245,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Culture • independently resolving multi-outcome entry -->
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="culture-awards-active" data-min-phase="4">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="2" data-panel="culture-awards-active" data-min-phase="4">
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
@@ -2265,7 +2268,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- ULTA mentions market (node 4002:1564) • locked rank 4 -->
-    <div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta" data-min-phase="3">
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="4" data-panel="ulta" data-min-phase="3">
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
@@ -2294,7 +2297,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- Documentation-only earnings lifecycle fixtures. These use the same
          production card and detail templates as the normal Portfolio feed. -->
-    <div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta-live" data-min-phase="3" data-doc-only>
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="4" data-panel="ulta-live" data-min-phase="3" data-doc-only>
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
@@ -2321,7 +2324,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card fcard" data-cat="market" data-priority="4" data-panel="ulta-closed" data-min-phase="3" data-doc-only>
+    <div class="card fcard portfolioComboCard" data-cat="market" data-priority="4" data-panel="ulta-closed" data-min-phase="3" data-doc-only>
       <div class="fhead">
         <div class="fid">
           <img class="topicimg" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
@@ -2545,7 +2548,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- Earnings-call multi-term entry • settled win. Phase 3 launches this
          complete Portfolio lifecycle with the earnings market itself. -->
-    <div class="card rrow" data-cat="market" data-panel="ulta-won" data-min-phase="3">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="ulta-won" data-min-phase="3">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
         <div><div class="ft">Ulta earnings call</div><div class="fs">May 30</div></div>
@@ -2565,7 +2568,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- Documentation-only earnings-call loss. The call resolves normally, but
          one factual phrase result disagrees with the submitted prediction. -->
-    <div class="card rrow" data-cat="market" data-panel="ulta-lost" data-min-phase="3" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="ulta-lost" data-min-phase="3" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
         <div><div class="ft">Ulta earnings call</div><div class="fs">May 30 • Lost</div></div>
@@ -2583,7 +2586,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- Documentation-only partial void. One prediction cannot be certified,
          so it is removed while the remaining seven predictions recalculate. -->
-    <div class="card rrow" data-cat="market" data-panel="ulta-partial-void" data-min-phase="3" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="ulta-partial-void" data-min-phase="3" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
         <div><div class="ft">Ulta earnings call</div><div class="fs">May 30</div></div>
@@ -2603,7 +2606,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
     <!-- Documentation-only source invalidation. No phrase fact is inferred;
          each prediction voids and the submitted amount is returned. -->
-    <div class="card rrow" data-cat="market" data-panel="ulta-void" data-min-phase="3" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="ulta-void" data-min-phase="3" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="assets/figma/topic-ulta.png" alt="" />
         <div><div class="ft">Ulta earnings call</div><div class="fs">May 30</div></div>
@@ -2702,7 +2705,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-bieber-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
-    <div class="card rrow" data-cat="market" data-panel="culture-awards-won" data-min-phase="4">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="culture-awards-won" data-min-phase="4">
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
         <div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8</div></div>
@@ -2720,7 +2723,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card rrow" data-cat="market" data-panel="culture-awards-lost" data-min-phase="4" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="culture-awards-lost" data-min-phase="4" data-doc-only>
       <div class="fid">
         <img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" />
         <div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8 • Lost</div></div>
@@ -2736,12 +2739,12 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       </div>
     </div>
 
-    <div class="card rrow" data-cat="market" data-panel="culture-awards-void" data-min-phase="4" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="culture-awards-void" data-min-phase="4" data-doc-only>
       <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8</div></div><span class="tag void">Void</span></div>
       <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">3</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Refunded</span><span class="mv">$10</span></div></div><div class="rbtns"><button class="btn btn-tertiary" onclick="openPanel('culture-awards-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
 
-    <div class="card rrow" data-cat="market" data-panel="culture-awards-partial-void" data-min-phase="4" data-doc-only>
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="culture-awards-partial-void" data-min-phase="4" data-doc-only>
       <div class="fid"><img class="topicimg badge48" style="border-radius:12px;object-fit:cover" src="/assets/markets/cinema-unsplash.jpg" alt="" /><div><div class="ft">Which films will win an award?</div><div class="fs">Mar 8</div></div></div>
       <div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Picks</span><span class="mv">2 / 2</span></div><div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$18</span></div></div><div class="rbtns"><button class="btn btn-primary btn-iconly rshare" onclick="shareEntry('Awards market • won')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button><button class="btn btn-tertiary" onclick="openPanel('culture-awards-partial-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div></div>
     </div>
@@ -2919,7 +2922,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- NFL same-game combo • settled win -->
-    <div class="card rrow" data-cat="market" data-panel="sgp-buf-kc-won" data-min-phase="6">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-buf-kc-won" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Bills @ Chiefs Combo</div><div class="fs">Sep 13</div></div>
@@ -2939,7 +2942,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- NFL cross-game combo • one leg short -->
-    <div class="card rrow" data-cat="market" data-panel="sgp-cross-lost" data-min-phase="6">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-cross-lost" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #041e42 0 50%, #0b162a 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Sunday 3-pick Combo</div><div class="fs">Sep 13</div></div>
@@ -2959,7 +2962,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- NFL combo • one leg void, recalculated -->
-    <div class="card rrow" data-cat="market" data-panel="sgp-recalc" data-min-phase="6">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-recalc" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #4f2683 0 50%, #008e97 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13</div></div>
@@ -2981,7 +2984,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <!-- NFL combo • every pick on one player, who was ruled out. Nothing priced
          survives the void, so the entry refunds rather than repricing the way
          sgp-recalc does. -->
-    <div class="card rrow" data-cat="market" data-panel="sgp-kelce-void" data-min-phase="6">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-kelce-void" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Chiefs 2-pick Combo</div><div class="fs">Sep 13</div></div>
@@ -3000,7 +3003,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Sports same-game parlay • settled win -->
-    <div class="card rrow" data-cat="market" data-panel="sgp-bos-okc-won" data-min-phase="11">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-bos-okc-won" data-min-phase="11">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #007a33 0 50%, #007ac1 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-BasketballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Celtics @ Thunder Combo</div><div class="fs">Jun 8</div></div>
@@ -3451,7 +3454,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Multi-asset parlay (BTC/ETH/SOL) • won 4/4 -->
-    <div class="card rrow" data-cat="market" data-panel="multi-parlay-won">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="multi-parlay-won">
       <div class="fid">
         <span class="coincluster" style="--cz:34px"><img src="assets/figma/coin-btc.png" alt="BTC" /><img src="assets/figma/coin-eth.png" alt="ETH" /><img src="assets/figma/coin-sol.png" alt="SOL" /></span>
         <div class="ft">Multi entry</div>

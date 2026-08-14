@@ -3075,6 +3075,9 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
   assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
   assert.match(page, /`\$\{availableOptionCount\} \$\{availableOptionCount === 1 \? "market" : "markets"\}`/, "Playable player rows should use concise market-count copy");
+  assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
+  assert.match(page, /status !== "Available" && <div className=\{`playerAvailability/, "Healthy players should not render a redundant availability card");
+  assert.match(page, /label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey"/, "Demo Controls should explicitly identify an injured-player search example");
   assert.match(page, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase\)/, "Product search must query the canonical candidate index");
   assert.match(demoControls, /phase === 13[\s\S]*?Example searches[\s\S]*?ADVANCED_SEARCH_DEMO_QUERIES\.map/, "Phase 13 demo controls should expose the runnable example-query set");
   assert.match(page, /onExampleSearch=\{\(query\) => \{[\s\S]*?setSearchQuery\(query\);[\s\S]*?setSearchOpen\(true\);[\s\S]*?setDemoControlsMinimized\(true\);/, "Example queries should open Search and collapse the controls so results are visible");
@@ -3903,6 +3906,21 @@ test("Portfolio labels Crypto controls with the actual shipping entry shapes", a
   assert.doesNotMatch(documentation, /Legacy composition labels|“Single window” maps|“Multiple windows” maps/, "reviewer controls must not expose stale internal composition names");
   assert.match(btcCard, /BTC entry[\s\S]*Crypto • 8 windows[\s\S]*<span class="mk">Amount<\/span><span class="mv">\$10<\/span>/);
   assert.match(multiAssetCard, /alt="BTC"[\s\S]*alt="ETH"[\s\S]*alt="SOL"[\s\S]*Crypto • 2 windows[\s\S]*<span class="mk">Amount<\/span><span class="mv">\$50<\/span>/);
+});
+
+test("desktop Portfolio combo cards use compact vertical padding across domains", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /@media \(min-width:769px\)\{\s*\.portfolioComboCard\{padding-top:12px;padding-bottom:12px\}\s*\}/);
+  for (const panel of ["sgp-kc-buf", "multi-parlay", "ulta", "culture-awards-active", "sgp-recalc", "multi-parlay-won"]) {
+    assert.match(
+      portfolio,
+      new RegExp(`<div class="card (?:fcard|rrow) portfolioComboCard"[^>]*data-panel="${panel}"`),
+      `${panel} must opt into the shared desktop combo spacing`,
+    );
+  }
+  assert.match(portfolio, /<div class="card fcard"[^>]*data-panel="chiefs-winner-single"/, "single entries must retain their existing desktop padding");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/, "mobile combo cards must retain the established mobile padding");
 });
 
 test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
