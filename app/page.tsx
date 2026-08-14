@@ -1083,7 +1083,7 @@ function searchResultIcon(result: SearchResult) {
 
 const searchLifecycleLabel = (lifecycle?: SearchLifecycle) => lifecycle ? `${lifecycle.slice(0, 1).toUpperCase()}${lifecycle.slice(1)}` : null;
 
-function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false, optionId }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean; optionId?: string }) {
+function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false, optionId, teamBubble = false }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean; optionId?: string; teamBubble?: boolean }) {
   const classes = ["globalSearchOption", result.kind === "Profile" ? "globalSearchProfileOption" : "", selected ? "globalSearchOption--active" : "", className].filter(Boolean).join(" ");
   const resultIcon = searchResultIcon(result);
   const lifecycleLabel = searchLifecycleLabel(result.lifecycle);
@@ -1092,6 +1092,7 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
     : result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
   const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : null;
   const playerStatus = result.kind === "Player" && result.player ? playerSearchData(result.player, GAMES).status : "Available";
+  const resultTeam = teamBubble && result.player ? TEAM[result.player.team] : undefined;
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
   // nested inside the row button.
@@ -1119,7 +1120,9 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
   }
   return (
     <button id={optionId} className={classes} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(result)}>
-      {result.profile && resultIcon ? (
+      {resultTeam ? (
+        <TeamChip team={resultTeam} size="sm" />
+      ) : result.profile && resultIcon ? (
         <img className="searchResultAvatar" src={resultIcon} alt="" />
       ) : resultIcon ? (
         <span className="searchResultGlyph" style={{ WebkitMaskImage: `url(${resultIcon})`, maskImage: `url(${resultIcon})` }} aria-hidden="true" />
@@ -5256,7 +5259,7 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, onOp
         </div>
       ) : recommendations.length > 0 ? (
         <div className="playerSearchRecommendations">
-          {recommendations.map((result) => <SearchOption key={result.id} result={result} onSelect={(nextResult) => {
+          {recommendations.map((result) => <SearchOption key={result.id} result={result} teamBubble onSelect={(nextResult) => {
             if (nextResult.player) onOpenPlayer?.(nextResult.player);
           }} />)}
         </div>
