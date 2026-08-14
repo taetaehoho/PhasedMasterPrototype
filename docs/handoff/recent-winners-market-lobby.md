@@ -41,7 +41,7 @@ Copied review links must preserve every visible dependent control.
 - Cards have normalized dark surfaces and no internal hairline dividers.
 - Context artwork occupies one shared 40×40px leading slot across every market and contest card. All market topic artwork uses the same rounded-square container; contest medallions are the only shaped exception:
   - Sports: one generic league glyph (football, basketball, or hockey) on a darker neutral rounded-square background; the full matchup remains in the header, for example `Chiefs @ Bills`.
-  - Mentions: the relevant company logo; Nebius uses the official square Nebius mark.
+  - Mentions: the relevant company logo; Nebius uses the official square Nebius mark. Ticker text is a load-failure fallback only and must not appear beside a successfully loaded logo.
   - Crypto: BTC, ETH, or SOL artwork for one asset; a shared coins mark for Multi-asset.
   - Culture: the market’s editorial artwork.
   - Contest: the contest medallion with no added grey backing circle.

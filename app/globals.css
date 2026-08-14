@@ -3697,6 +3697,7 @@ h1, h2, h3, p { margin: 0; }
 .detailIdentity--logo { padding: 9px; }
 .detailIdentity--logo > img { width: 100%; height: 100%; object-fit: contain; }
 .detailIdentity__fallback { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.detailIdentity__fallback[hidden] { display: none; }
 
 .detailIdentity--mention { background: var(--color-brand-active); color: var(--color-text-primary); font-family: var(--font-brand); font-size: 22px; }
 .detailIdentity--more { background: var(--identity-avatar-placeholder-bg); color: var(--color-text-primary); }
