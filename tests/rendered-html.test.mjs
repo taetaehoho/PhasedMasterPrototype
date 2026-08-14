@@ -726,6 +726,10 @@ test("mobile sports slip review opens through the shared bottom-sheet presentati
   assert.match(specimen, /phaseSlipVariants--mobileReview/);
   assert.match(specimen, /phaseMobileSlipLayer sheetLayer/);
   assert.match(specimen, /phaseMobileSlipSheet mobileSheet/);
+  assert.match(page, /phaseComponentMobileComparison/);
+  assert.match(page, /\(\["collapsed", "expanded"\] as const\)\.map/);
+  assert.match(page, /url\.searchParams\.set\("slipPresentation", slipPresentation\)/);
+  assert.match(specimen, /requestedPresentation === "expanded" \? true : requestedPresentation === "collapsed" \? false/);
   assert.match(page, /mobilePreview=\{reviewViewport === "mobile"\}/);
   assert.match(page, /reviewPicks=\{isFramedComponentReview\(reviewViewport\) \? slipPicksReview\.key : undefined\}/);
   const embeddedStage = sliceBetween(
@@ -736,6 +740,8 @@ test("mobile sports slip review opens through the shared bottom-sheet presentati
   assert.match(embeddedStage, /min-height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/, "the embedded phone stage needs a concrete height so its absolutely positioned sheet cannot collapse");
   assert.match(embeddedStage, /height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/);
   assert.match(embeddedStage, /phaseMobileSlipSheet\.mobileSheet \{ max-height: 100%; \}/, "the expanded sheet should remain inside the visible phone stage");
+  assert.match(css, /\.phaseComponentMobileComparison \{[^}]*grid-template-columns: repeat\(2, 390px\)/s, "mobile slip review should preserve collapsed and expanded phone specimens side by side");
+  assert.match(css, /\.phaseSpecimen--componentReviewEmbed \.phaseSlipComparison > \.slipScenarioControlGroup,[^}]*display: none;/s, "review controls should remain outside both phone specimens");
 });
 
 test("component review supports desktop, intermediate responsive, and phone viewports", async () => {

@@ -275,7 +275,7 @@ function readComponentReviewLocation() {
   return { phase, section, embedded: params.get("embed") === "component-review" };
 }
 
-function componentReviewUrl(phase: number, component: number, viewport: ComponentReviewViewport, embedded = false, streaksAuth?: "logged-in" | "logged-out", scoreboardState?: SportsDemoGameState, heroVariant?: "full" | "no-combos" | "one-game", contestCardView?: "single" | "grid", contestVariant?: FeaturedContestCardVariant, componentState?: string) {
+function componentReviewUrl(phase: number, component: number, viewport: ComponentReviewViewport, embedded = false, streaksAuth?: "logged-in" | "logged-out", scoreboardState?: SportsDemoGameState, heroVariant?: "full" | "no-combos" | "one-game", contestCardView?: "single" | "grid", contestVariant?: FeaturedContestCardVariant, componentState?: string, slipPresentation?: "collapsed" | "expanded") {
   if (typeof window === "undefined") return "";
   const url = new URL(window.location.href);
   url.searchParams.set("phase", String(phase));
@@ -296,6 +296,8 @@ function componentReviewUrl(phase: number, component: number, viewport: Componen
   else url.searchParams.delete("contestVariant");
   if (componentState) url.searchParams.set("componentState", componentState);
   else url.searchParams.delete("componentState");
+  if (slipPresentation) url.searchParams.set("slipPresentation", slipPresentation);
+  else url.searchParams.delete("slipPresentation");
   return url.toString();
 }
 
@@ -12188,7 +12190,10 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   const specimenState = SLIP_SPECIMEN_STATES.some((state) => state.id === reviewState) ? reviewState as SlipSpecimenState : localSpecimenState;
   const [drawerExpanded, setDrawerExpanded] = useState(true);
   const [mobileExpanded, setMobileExpanded] = useState(mobileInitiallyExpanded);
-  useEffect(() => setMobileExpanded(mobileInitiallyExpanded), [mobileInitiallyExpanded]);
+  useEffect(() => {
+    const requestedPresentation = new URLSearchParams(window.location.search).get("slipPresentation");
+    setMobileExpanded(requestedPresentation === "expanded" ? true : requestedPresentation === "collapsed" ? false : mobileInitiallyExpanded);
+  }, [mobileInitiallyExpanded]);
   const demoState = SLIP_DEMO_STATES.some((state) => state.id === specimenState) ? specimenState as SlipDemoState : "normal";
   const chooseState = (next: SlipSpecimenState) => {
     const nextPickCount = next === "cannot-combine" ? Math.max(2, pickCount) : pickCount;
@@ -16122,6 +16127,20 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     }
   };
 
+  const reviewFrameUrl = (slipPresentation?: "collapsed" | "expanded") => componentReviewUrl(
+    phase,
+    selectedComponentIndex,
+    reviewViewport,
+    true,
+    streaksReviewAuth,
+    isScoreboardReview ? scoreboardReviewState : undefined,
+    isHeroBlockReview ? heroReviewVariant : undefined,
+    isFeaturedContestCardReview ? contestCardReviewView : undefined,
+    isFeaturedContestCardReview ? contestCardReviewVariant : undefined,
+    phaseThreeStateForReview,
+    slipPresentation,
+  );
+
   const handleComponentTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex = index;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % componentCards.length;
@@ -16324,7 +16343,27 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         {isFramedComponentReview(reviewViewport) && componentSurfaces[selectedComponentIndex] && (
           <p className="phaseComponentSurfaces"><span>Surfaces</span>{componentSurfaces[selectedComponentIndex]}</p>
         )}
-        {isFramedComponentReview(reviewViewport) ? (
+        {isFramedComponentReview(reviewViewport) && isSlipReview && reviewViewport === "mobile" ? (
+          <div
+            className="phaseComponentMobileComparison"
+            id={`phase-${phase}-component-panel`}
+            role="tabpanel"
+            aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
+          >
+            {(["collapsed", "expanded"] as const).map((presentation) => (
+              <section key={presentation} aria-label={`${presentation} mobile slip`}>
+                <h3>{presentation === "collapsed" ? "Collapsed" : "Expanded"}</h3>
+                <div className="phaseComponentMobileFrame phaseComponentMobileFrame--bottomSheet">
+                  <iframe
+                    key={`${presentation}-${phase}-${selectedComponentIndex}-${phaseThreeStateForReview ?? "default"}-${slipPicksReview.key}`}
+                    src={reviewFrameUrl(presentation)}
+                    title={`${componentLabels[selectedComponentIndex]} mobile ${presentation} review`}
+                  />
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : isFramedComponentReview(reviewViewport) ? (
           <div
             className={`phaseComponentMobileFrame${reviewViewport === "responsive" ? " phaseComponentMobileFrame--responsive" : ""}${isBottomSheetReview ? " phaseComponentMobileFrame--bottomSheet" : ""}`}
             id={`phase-${phase}-component-panel`}
@@ -16333,7 +16372,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
           >
             <iframe
               key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`}
-              src={componentReviewUrl(phase, selectedComponentIndex, reviewViewport, true, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview)}
+              src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
           </div>

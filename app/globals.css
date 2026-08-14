@@ -6667,6 +6667,18 @@ h1, h2, h3, p { margin: 0; }
    owns height when both apply. */
 .phaseComponentMobileFrame--bottomSheet { height: 520px; }
 .phaseComponentMobileFrame iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--color-surface-canvas); }
+.phaseComponentMobileComparison {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 390px);
+  align-items: start;
+  gap: var(--space-24);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.phaseComponentMobileComparison > section { min-width: 0; display: grid; gap: var(--space-12); }
+.phaseComponentMobileComparison h3 { color: var(--color-text-secondary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.phaseComponentMobileComparison .phaseComponentMobileFrame { width: 390px; height: 620px; margin: 0; }
 /* Mobile documentation needs the same component-state controls as desktop, but
    they belong in the review bar around the phone, not inside it. They are
    catalogue chrome rather than product: a reviewer looking at the frame should
@@ -6679,6 +6691,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSpecimen--componentReviewEmbed .phaseStateControls,
 .phaseSpecimen--componentReviewEmbed .phaseComponentSurfaces,
 .phaseSpecimen--componentReviewEmbed .sportsPortfolioSpecimen__controls { display: none; }
+.phaseSpecimen--componentReviewEmbed .phaseSlipComparison > .slipScenarioControlGroup,
+.phaseSpecimen--componentReviewEmbed .phaseSlipComparison > .phaseStateControlGroup { display: none; }
 .appShell--componentReviewEmbed { min-width: 0; }
 /* One 16px inset owned by the page container. The embed hides the product nav,
    so it needs none of the page's nav clearance, and the specimen must not add a
