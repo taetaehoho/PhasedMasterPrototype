@@ -6978,16 +6978,16 @@ const formatSocialCount = (count: number) => count >= 1000
   ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")}K`
   : String(count);
 
-function FollowButton({ handle, following, onToggle, size = "md" }: { handle: string; following: boolean; onToggle: (handle: string) => void; size?: "sm" | "md" }) {
+function FollowButton({ handle, following, onToggle, size = "md", followLabel = "Follow" }: { handle: string; following: boolean; onToggle: (handle: string) => void; size?: "sm" | "md"; followLabel?: "Follow" | "Follow back" }) {
   return (
     <button
       type="button"
       className={`followButton followButton--${size} ${following ? "followButton--following" : ""}`}
       aria-pressed={following}
-      aria-label={following ? `Following @${handle}` : `Follow @${handle}`}
+      aria-label={following ? `Following @${handle}` : `${followLabel} @${handle}`}
       onClick={(event) => { event.stopPropagation(); onToggle(handle); }}
     >
-      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : "Follow"}
+      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : followLabel}
     </button>
   );
 }
@@ -7060,7 +7060,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
             <SocialAvatar profile={person} className="socialConnections__avatar" />
             <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
           </button>
-          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" />
+          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
         </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
       </div>
     </section>
