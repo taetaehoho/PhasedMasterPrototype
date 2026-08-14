@@ -11432,7 +11432,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__topicImage { width: 40px; height: 40px; flex: none; display: block; overflow: hidden; border-radius: var(--radius-12); background: var(--color-surface-strong); }
 .winnerCard__topicImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .winnerCard__topicImage--contest { border-radius: var(--radius-pill); }
-.winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
+.winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__what small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
