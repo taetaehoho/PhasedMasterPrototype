@@ -2798,11 +2798,12 @@ test("compact Portfolio cards and detail panels preserve keyboard and safe-area 
   assert.match(portfolio, /\.pv\{padding-bottom:max\(32px,calc\(24px \+ env\(safe-area-inset-bottom\)\)\)\}/);
 });
 
-test("mobile portfolio sheets do not repeat the scheduled start as a metric", async () => {
+test("sports portfolio details keep scheduled starts in the subtitle instead of a metric", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const sportsPregame = sliceBetween(portfolio, "'first-half-total-pre':", "'nvidia-ai-mention-single':");
 
-  assert.match(portfolio, /const mobileSheet = document\.documentElement\.classList\.contains\('mobile-preview'\) \|\| window\.matchMedia\('\(max-width:600px\)'\)\.matches;/);
-  assert.match(portfolio, /!\(mobileSheet && m\[1\]==='Starts'\)/);
+  assert.doesNotMatch(sportsPregame, /\['[^']+','Starts'\]/);
+  assert.doesNotMatch(portfolio, /m\[1\]==='Starts'/);
 });
 
 test("three-column portfolio metric rows centre their middle value", async () => {
@@ -2861,11 +2862,12 @@ test("portfolio detail bodies scroll beneath a pinned header", async () => {
   assert.match(portfolio, /<div class="pv-scroll">\n      \$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}[\s\S]*?\$\{linescore\}[\s\S]*?<div class="pv-list[^`]+>\$\{rows\}<\/div>\$\{fill\}\n    <\/div>/);
 });
 
-test("single moneyline portfolio panels name only the opponent beneath the pick", async () => {
+test("single moneyline portfolio panels put the opponent and start time beneath the pick", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const phiMoneyline = sliceBetween(portfolio, "'phi-ml-pre':", "'phi-atd-pre':");
 
-  assert.match(phiMoneyline, /brand:pteam\(\['SF','PHI'\],'nfl','PHI Eagles to win','vs SF'\)/);
+  assert.match(phiMoneyline, /brand:pteam\(\['SF','PHI'\],'nfl','PHI Eagles to win','vs SF • 3:25pm'\)/);
+  assert.doesNotMatch(phiMoneyline, /\['3:25pm','Starts'\]/);
   assert.doesNotMatch(phiMoneyline, /SF @ PHI • Starts 3:25pm/);
 });
 

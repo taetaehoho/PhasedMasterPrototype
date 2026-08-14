@@ -335,11 +335,11 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 
 - Phase 6 documents sports market entries only: single and combo. Contest cards and states remain in the contest-owned catalogue.
 - `1 pick voided` is the customer-facing label for a combo whose remaining picks are repriced; `Refunded` is reserved for an all-void combo. Do not expose `Recalculated` as a standalone outcome label.
-- Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation and repeated scheduled-start metrics.
+- Mobile entry details are bottom sheets with the shared grab handle, top-only radius and safe-area padding. Desktop may use the right-hand sidepanel. Mobile hides neighbour navigation. Across both surfaces, scheduled start times belong in the entry subtitle rather than a separate summary metric.
 - The summary divider is conditional: omit it when there is no detail below. When a core-market box score exists, place it directly below the divider and before the picks; render team names, periods and totals at 14px.
 - Spread picks do not receive a live progress rail or provisional result. Totals and player-stat picks may show numerical progress; hit, miss and void outcomes use the canonical icons and labels wrap rather than truncate.
 - A three-metric mobile row distributes all metrics across the available width and centers the middle value. Resolved payouts remain in the metrics row rather than dropping to a new row.
-- Single moneyline detail removes redundant context: use a subtitle such as `vs SF`, omit `Starts`, omit the repeated scheduled-start metric, and show no divider when nothing follows.
+- Single moneyline detail removes redundant context: use a subtitle such as `vs SF • 3:25pm`, omit the separate `Starts` metric, and show no divider when nothing follows. Other pregame Sports details follow the same rule with matchup-and-time subtitles such as `SF @ PHI • 3:25pm`.
 
 ## Slip provider notice
 

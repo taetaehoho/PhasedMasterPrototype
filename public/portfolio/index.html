@@ -4093,7 +4093,7 @@ const TPL = {
     rows:[{state:'live', label:'NYJ @ WAS • Game total', result:'41 points', progress:{current:41,target:43.5,unit:'points'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'first-half-total-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','First-half total points · Over 24.5','SF @ PHI • 3:25pm'), shareLabel:'SF @ PHI first-half total over 24.5',
-    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['3:25pm','Starts']],
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'SF @ PHI • First-half total points', result:'Over 24.5 • Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -4124,7 +4124,7 @@ const TPL = {
     rows:[{state:'miss', label:'CeeDee Lamb under 5.5 receptions', result:'7 receptions', progress:{current:7,target:5.5,unit:'receptions',dir:'under'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'sf-total-under':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','Under 45.5 game total','SF @ PHI • 3:25pm'), shareLabel:'SF @ PHI under 45.5',
-    metrics:[['1.92x','Multiplier'],['$20','Amount'],['$38.40','Potential payout'],['3:25pm','Starts']],
+    metrics:[['1.92x','Multiplier'],['$20','Amount'],['$38.40','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'Under 45.5 game total', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -4136,8 +4136,8 @@ const TPL = {
       {state:'pending', label:'Over 45.5 game total', result:'Pending'},
       {state:'pending', label:'PHI Eagles −2.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
-  'phi-ml-pre':{ kind:'active', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','vs SF'), shareLabel:'PHI Eagles to win',
-    metrics:[['1.74x','Multiplier'],['$25','Amount'],['$43.50','Potential payout'],['3:25pm','Starts']],
+  'phi-ml-pre':{ kind:'active', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','vs SF • 3:25pm'), shareLabel:'PHI Eagles to win',
+    metrics:[['1.74x','Multiplier'],['$25','Amount'],['$43.50','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'SF @ PHI • Winner', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -4171,22 +4171,22 @@ const TPL = {
     note:{after:0, cls:'muted', text:'The game is Final, but settlement is not complete. The entry remains Active until the official result is confirmed.'},
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'phi-atd-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','A.J. Brown anytime touchdown','SF @ PHI • 3:25pm'), shareLabel:'A.J. Brown anytime touchdown',
-    metrics:[['2.90x','Multiplier'],['$10','Amount'],['$29','Potential payout'],['3:25pm','Starts']],
+    metrics:[['2.90x','Multiplier'],['$10','Amount'],['$29','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'A.J. Brown anytime TD', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'sf-spread-pre':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','SF 49ers +2.5','SF @ PHI • 3:25pm'), shareLabel:'SF 49ers +2.5',
-    metrics:[['1.90x','Multiplier'],['$20','Amount'],['$38','Potential payout'],['3:25pm','Starts']],
+    metrics:[['1.90x','Multiplier'],['$20','Amount'],['$38','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'SF @ PHI • Spread', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'nba-total-single':{ kind:'active', brand:pteam(['BOS','OKC'],'nba','Over 221.5 points','BOS @ OKC • 7:30pm'), shareLabel:'BOS @ OKC over 221.5',
-    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['7:30pm','Starts']],
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'Game total • Over 221.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'nhl-spread-single':{ kind:'active', brand:pteam(['TOR','NYR'],'nhl','TOR Maple Leafs −1.5','TOR @ NYR • 6pm'), shareLabel:'Maple Leafs −1.5',
-    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['6pm','Starts']],
+    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'pending', label:'TOR −1.5', result:'Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -5404,16 +5404,12 @@ function openPanel(key,trigger){
   /* A zero Payout or Returned value is the absence of a customer-visible
      outcome. Lifecycle and result evidence already explain the loss, while
      positive payouts and refunds remain explicit. */
-  const mobileSheet = document.documentElement.classList.contains('mobile-preview') || window.matchMedia('(max-width:600px)').matches;
   const panelMetrics = (t.metrics||[]).filter(m=>
     /* Live evidence belongs in the entry subheader and pick detail, never in a
        bespoke financial-summary column on sports side panels or sheets. */
     m[1]!=='Live result' &&
     !(m[1]==='Picks' && ((t.rows||[]).length===1 || /^\s*\d+\s*\/\s*1\s*$/.test(m[0]))) &&
-    !portfolioMetricIsHiddenZeroOutcome(m) &&
-    /* The event line already gives the scheduled time on a phone. Repeating it
-       as a fourth metric crowds the sheet without adding information. */
-    !(mobileSheet && m[1]==='Starts'));
+    !portfolioMetricIsHiddenZeroOutcome(m));
   const metrics = panelMetrics.length?`<div class="pv-metrics">${panelMetrics.map(m=>
     `<div class="metric left"><span class="mk">${m[1]}</span><span class="mv${m[2]==='won'?' won':''}">${m[0]}</span></div>`).join('')}</div>`:'';
   const copy = t.copy?`<p class="pv-copy">${t.copy}</p>`:'';
