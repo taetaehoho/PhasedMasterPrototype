@@ -2224,7 +2224,7 @@ const MARKET_SELECTIONS: Selection[] = [
   s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today • 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
   s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
   s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "Resolves on confirmed birth • No fixed date", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
+  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "Resolves on confirmed birth", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
