@@ -39,6 +39,7 @@ Copied review links must preserve every visible dependent control.
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
+- On desktop, use 20px between the winner profile/payout row and the topic/results block; retain the tighter 12px gap on mobile.
 - Context artwork uses a shared 48px height across market cards. Non-sports market artwork uses the same rounded-square container; sports matchups and contest medallions are the shaped exceptions:
   - Sports: show both teams as two 48px bubbles with a small overlap; the full matchup remains in the header, for example `Chiefs @ Bills`.
   - Mentions: the relevant company logo; Nebius uses the official square Nebius mark, edge-to-edge within the rounded tile with no inset frame. Ticker text is a load-failure fallback only and must not appear beside a successfully loaded logo.

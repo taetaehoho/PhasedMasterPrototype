@@ -11402,7 +11402,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
 }
@@ -11518,7 +11518,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* Tail & fade feed */
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 720px) { .tailFadeList { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .winnerCard { gap: 12px; }
+  .tailFadeList { grid-template-columns: minmax(0, 1fr); }
+}
 .tailFadeEmpty {
   display: flex;
   flex-direction: column;
