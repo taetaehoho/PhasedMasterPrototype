@@ -7270,17 +7270,39 @@ function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void
 }
 
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean }) {
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
   const person = personFor(entry.handle);
   const legs = entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+
+  useEffect(() => {
+    if (!entryModalOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setEntryModalOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [entryModalOpen]);
+
   if (!legs.length) return null;
   const isParlay = legs.length > 1;
   const isTailed = legs.every((leg) => selected.some((item) => item.id === leg.id));
-  const visibleLegs = expanded ? legs : legs.slice(0, 3);
-  const hiddenCount = legs.length - visibleLegs.length;
+  const visibleLegs = legs.slice(0, 3);
+  const hiddenCount = Math.max(0, legs.length - visibleLegs.length);
   const legsId = `community-entry-${entry.id}-legs`;
+  const multiplier = multiplierFor(legs);
   const copyAll = () => onCopySelections(legs.filter((leg) => !selected.some((item) => item.id === leg.id)));
+
+  const renderLeg = (leg: Selection) => {
+    const legGame = GAMES.find((item) => item.id === leg.gameId);
+    const legTeam = legGame && leg.team
+      ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
+      : legGame?.home;
+    const subtitle = communityPickSubtitle(leg, legGame);
+    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
+  };
+
   return (
+    <>
     <article className="feedCard">
       <header className="feedCard__head">
         <button type="button" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
@@ -7291,19 +7313,31 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       </header>
       <div className="feedEntry__legs">
         <div className="feedEntry__rows" id={legsId}>
-          {visibleLegs.map((leg) => {
-            const legGame = GAMES.find((item) => item.id === leg.gameId);
-            const legTeam = legGame && leg.team
-              ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
-              : legGame?.home;
-            const subtitle = communityPickSubtitle(leg, legGame);
-            return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
-          })}
+          {visibleLegs.map(renderLeg)}
         </div>
-        {legs.length > 3 && <button type="button" className="feedEntry__more" aria-expanded={expanded} aria-controls={legsId} onClick={() => setExpanded((value) => !value)}><span>{expanded ? "Show fewer picks" : `View ${hiddenCount} more ${hiddenCount === 1 ? "pick" : "picks"}`}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button>}
+        {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplierFor(legs))}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplierFor(legs))}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
+    {entryModalOpen && <div className="dialogLayer" role="presentation">
+      <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
+      <section className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
+        <div className="winnerEntryModal__head">
+          <h2 id={`${entry.id}-entry-title`}>{legs.length} pick combo</h2>
+          <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)}><LibraryIcon name="X" /></button>
+        </div>
+        <div className="winnerEntryModal__summary">
+          <span><small>Multiplier</small><strong>{formatMultiplier(multiplier)}</strong></span>
+          <span><small>Potential payout</small><strong>{formatGroupedEntryAmount(entry.stake * multiplier)}</strong></span>
+        </div>
+        <div className="winnerEntryModal__context communityEntryModal__context">
+          <button type="button" className="feedCard__who" onClick={() => { onOpenProfile(person); setEntryModalOpen(false); }}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
+          <span>Entry details</span>
+        </div>
+        <div className="feedEntry__rows communityEntryModal__picks">{legs.map(renderLeg)}</div>
+      </section>
+    </div>}
+    </>
   );
 }
 
