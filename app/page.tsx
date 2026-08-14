@@ -2534,13 +2534,13 @@ function communityPickCopy(selection: Selection, game?: Game) {
   return `${metric.player} ${selection.label.toLowerCase()}`;
 }
 
-function communityPickSubtitle(selection: Selection, game?: Game) {
+function communityPickSubtitle(selection: Selection, game?: Game, includeSchedule = true) {
   if (selection.feed) return selection.feed.context ?? "";
   if (!game) return "";
   const schedule = `${shortDay(game.day)}, ${shortTime(game.time)}`;
-  if (!selection.team) return `${game.away.abbr} @ ${game.home.abbr} • ${schedule}`;
+  if (!selection.team) return includeSchedule ? `${game.away.abbr} @ ${game.home.abbr} • ${schedule}` : `${game.away.abbr} @ ${game.home.abbr}`;
   const opponent = game.home.abbr === selection.team ? game.away.abbr : game.home.abbr;
-  return `@ ${opponent} • ${schedule}`;
+  return includeSchedule ? `@ ${opponent} • ${schedule}` : `@ ${opponent}`;
 }
 
 function slipLegDetail(selection: Selection) {
@@ -7312,7 +7312,8 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
     const legTeam = legGame && leg.team
       ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
       : legGame?.home;
-    const subtitle = communityPickSubtitle(leg, legGame);
+    const isFirstLegForEvent = !legGame || legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
+    const subtitle = communityPickSubtitle(leg, legGame, isFirstLegForEvent);
     return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
   };
 
