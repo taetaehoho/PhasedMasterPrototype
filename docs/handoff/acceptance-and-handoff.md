@@ -331,7 +331,14 @@ broadcasts move to Phase 4.
 - Closed, suspended, unavailable, stale, or unlaunched-league lines do not appear as playable inventory. Empty data collapses the affected rail without leaving an empty card shell.
 - Home and Markets show the same ordered inventory and selection state. Desktop, 768px and 390px prove density, overflow, touch targets and the downstream slip update.
 
-### Your updates (Personalized home section) — Phase 15
+### Trending markets — Phase 15
+
+- Home and the Markets lobby render the same ordered mixed-domain Trending markets source.
+- Focused Search with an empty query renders a Trending markets section before recent and suggested searches.
+- Every item opens its canonical sports event or market destination; no unavailable, settled, stale, or duplicate destination is ranked.
+- Sports, Crypto, Mentions, and Culture are represented. Desktop, 768px, and 390px preserve readable hierarchy, valid imagery, keyboard order, and touch targets.
+
+### Your updates (Personalized home section) — Phase 16
 
 - The section contains only meaningful changes since the user's last visit: required action, material live risk/delta, newly certified result, earned achievement, or strong-intent reminder.
 - A certified result explicitly marked `escalated` may lead when delaying an unseen elimination or settlement would mislead. Otherwise candidates rank action due → live risk/boundary/material delta → result → achievement → reminder, with priority then numeric rank resolving order within a family.
@@ -346,9 +353,9 @@ broadcasts move to Phase 4.
 - Community Picks remains part of Phase 10 and is not duplicated. **Your updates** remains a digest, not a second Portfolio, notification center, Activity feed, or Community feed.
 - Desktop, 768px, and 390px preserve primary/supporting hierarchy, evidence, status, destination, financial meaning, keyboard order, independent targets, and 44px touch targets.
 
-### Final — Phase 16
+### Final — Phase 17
 
-- `?phase=16&section=components` renders the release-readiness audit at desktop, 768px responsive, and 390px mobile. It introduces no customer-facing component inventory.
+- `?phase=17&section=components` renders the release-readiness audit at desktop, 768px responsive, and 390px mobile. It introduces no customer-facing component inventory.
 - Route/state matrix, feature flags, analytics, accessibility, supported browsers, responsive layouts, live/resolved lifecycles, and provider failures have release evidence.
 - No earlier phase leaks a later phase when selected in the demo control.
 - Rollback behavior returns users to the last complete phase without broken links or incompatible persisted slip/portfolio state.

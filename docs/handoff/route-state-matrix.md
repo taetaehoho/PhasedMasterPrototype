@@ -30,8 +30,9 @@ The viewport query is part of every copied Components review link and preserves 
 | Player/team/aggregate search | Net new | 13 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
 | People in Search | Net new | 13 | Searches Phase 10 profiles by name or handle | No change |
 | Popular players | Net new Home and Markets section | 14 | Six highest-action player lines across the open slate | No change |
-| Your updates | Net new Home section | 15 | Personalized highest-priority change digest; one primary plus at most two supporting stories; omitted when no signed-in candidate qualifies; logged-out sign-in recovery does not fabricate activity | No change |
-| Final release-readiness audit | Validation-only Components route | 16 | `?phase=16&section=components`; no customer navigation entry | No change |
+| Trending markets | Net new Home, Markets, and Search section | 15 | One ranked mixed-domain source; shared Home/Markets cards and compact focused-Search rows | No change |
+| Your updates | Net new Home section | 16 | Personalized highest-priority change digest; one primary plus at most two supporting stories; omitted when no signed-in candidate qualifies; logged-out sign-in recovery does not fabricate activity | No change |
+| Final release-readiness audit | Validation-only Components route | 17 | `?phase=17&section=components`; no customer navigation entry | No change |
 | Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
 
 ## Shared shell gating
@@ -246,5 +247,6 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 12 | Search foundation — Home/Search | Recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 13 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
 | 14 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
-| 15 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |
-| 16 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |
+| 15 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
+| 16 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |
+| 17 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |

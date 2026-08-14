@@ -9,7 +9,7 @@
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "2ba414d975b858ec24540362edfc116de9b5e05001dcbf0d161b2cbc8dda2d1b"
+      "sha256": "35995076c498b87b48cf70966ce5c1b440a6b83678d6e2900f542aaca8e164ec"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -17,7 +17,7 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "1458053bf3287c2ecf000b244bb293e5e9f4d04188384e18b5b34bcd65454859"
+      "sha256": "005fb7230e9fec455cdc8524140bb615fe15cc4221a682a43cd4268e8c490a0e"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
@@ -25,7 +25,7 @@
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "64360ef2ecf1c51a6dd2b27d338c5e8fe81d1f9a98481c900e3d480c74ff494f"
+      "sha256": "30b30fada5c542b1dd2ea01c31d81b824a4474fc8b076efa3258e1f5c234be9f"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
@@ -41,11 +41,11 @@
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "200a8ab53bc37cbcfb25df7e10c0d285677f761c1990cb19312c02ed5f274abd"
+      "sha256": "d7918823f0a04186240cf54d40ef20271921b5706355d3b73d62e0dad57beda7"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
-      "sha256": "d18ba1ff2ef463c516dbb62361de97d3b9818b457504af1ef0a40661d01e5ba3"
+      "sha256": "923956d6462ea54539c6381231e1fc5463ae9a12372b5f3280ef01d03e12c47c"
     },
     "docs/handoff/scoreboard-scenarios.md": {
       "selection": "portfolio-blocks",
@@ -57,7 +57,7 @@
     },
     "docs/handoff/visual-regression-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "fcad5d406c4dc62f4e724a07e0cae71ae1f13ae8866f0209075827be999eb855"
+      "sha256": "2a959365917a60287a84c310a95c5ac2df24e844a5dd24709d39039efbd70b45"
     }
   }
 }

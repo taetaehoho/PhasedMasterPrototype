@@ -70,8 +70,9 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [12, "Search foundation"],
     [13, "Advanced search"],
     [14, "Popular players"],
-    [15, "Your updates (Personalized home section)"],
-    [16, "Final"],
+    [15, "Trending markets"],
+    [16, "Your updates (Personalized home section)"],
+    [17, "Final"],
   ]);
 
   assert.deepEqual(
@@ -95,6 +96,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [14, "WIP"],
       [15, "WIP"],
       [16, "WIP"],
+      [17, "WIP"],
     ],
   );
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\}/);
@@ -1436,7 +1438,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
 
-  for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16]) {
+  for (const phase of [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16, 17]) {
     assert.match(specimen, new RegExp(`phase === ${phase} \\?`), `Phase ${phase} must own an explicit component branch`);
   }
   assert.match(specimen, /phase === 6 \? nflComponents/);
@@ -1446,7 +1448,8 @@ test("keeps every phase component page wired to in-context renderers", async () 
   const phaseEight = sliceBetween(specimen, ": phase === 8 ? <>", ": phase === 3 ? <>");
   const phaseFourteen = sliceBetween(specimen, ": phase === 14 ? <>", ": phase === 15 ? <>");
   const phaseFifteen = sliceBetween(specimen, ": phase === 15 ? <>", ": phase === 16 ? <>");
-  const phaseSixteen = sliceBetween(specimen, ": phase === 16 ? <>", ": null;");
+  const phaseSixteen = sliceBetween(specimen, ": phase === 16 ? <>", ": phase === 17 ? <>");
+  const phaseSeventeen = sliceBetween(specimen, ": phase === 17 ? <>", ": null;");
   for (const renderer of ["PhaseMarketCardSpecimen", "PhaseMarketHeaderSpecimen", "PhaseMentionLiveAudioSpecimen", "PhaseMarketChartSpecimen", "PhaseMarketContractRowSpecimen", "PhaseMarketInfoSpecimen", "PhaseRelatedMarketSpecimen", "PhaseSlipSpecimen", "EarningsPortfolioCardsSpecimen", "EarningsPortfolioDetailSpecimen"]) {
     assert.match(phaseThree, new RegExp(`<${renderer}\\b`), `Phase 3 must render ${renderer}`);
   }
@@ -1468,9 +1471,12 @@ test("keeps every phase component page wired to in-context renderers", async () 
     "PhaseYourUpdatesLoggedOutSpecimen",
     "PhaseYourUpdatesEmptySpecimen",
   ]) {
+    assert.match(phaseSixteen, new RegExp(`<${renderer}\\b`), `Phase 16 must render ${renderer}`);
+  }
+  for (const renderer of ["PhaseTrendingMarketsSpecimen", "PhaseTrendingSearchSpecimen"]) {
     assert.match(phaseFifteen, new RegExp(`<${renderer}\\b`), `Phase 15 must render ${renderer}`);
   }
-  assert.match(phaseSixteen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 16 must render the cumulative release-readiness audit");
+  assert.match(phaseSeventeen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 17 must render the cumulative release-readiness audit");
 
   const legacyReplicaClasses = [
     "phaseStreakPreview", "phaseContestPreview", "phaseInviteRow", "phaseWinnerCard",
@@ -1856,7 +1862,8 @@ test("the component index and built specimen lists stay reconciled across every 
     13: cardTitles(sliceBetween(page, ": phase === 13 ? <>", ": phase === 14 ? <>")),
     14: cardTitles(sliceBetween(page, ": phase === 14 ? <>", ": phase === 15 ? <>")),
     15: cardTitles(sliceBetween(page, ": phase === 15 ? <>", ": phase === 16 ? <>")),
-    16: cardTitles(sliceBetween(page, ": phase === 16 ? <>", ": null;")),
+    16: cardTitles(sliceBetween(page, ": phase === 16 ? <>", ": phase === 17 ? <>")),
+    17: cardTitles(sliceBetween(page, ": phase === 17 ? <>", ": null;")),
   };
 
   const groupedIndexPhases = new Set([9, 11, 12, 13]);
@@ -3135,7 +3142,27 @@ test("Your updates registry covers every feed, variant, and golden scenario", as
   assert.match(registry, /validateYourUpdatesRegistry/);
 });
 
-test("Your updates uses one shared card system, documented variants, and isolated Phase 15 composition", async () => {
+test("Trending markets shares one ranked source across Home, Markets, and focused Search", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
+  const markets = sliceTopLevelFunction(page, "AllMarketsLobby");
+  const trending = sliceTopLevelFunction(page, "TrendingMarkets");
+  const phaseFifteen = sliceBetween(page, ": phase === 15 ? <>", ": phase === 16 ? <>");
+
+  assert.match(page, /const TRENDING_MARKETS: TrendingMarket\[\]/);
+  for (const marketId of ["sports-kc-buf", "crypto-btc-targets", "mention-earnings-words", "more-bieber-baby"]) {
+    assert.match(page, new RegExp(`marketId: "${marketId}"`), `Trending source must include ${marketId}`);
+  }
+  assert.match(home, /\{demoPhase >= 15 && <TrendingMarkets surface="home"/);
+  assert.match(markets, /\{demoPhase >= 15 && <TrendingMarkets surface="markets"/);
+  assert.match(page, /const trendingSearchResults = demoPhase >= 15 \? TRENDING_SEARCH_RESULTS : \[\]/);
+  assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
+  assert.match(trending, /TRENDING_MARKETS\.flatMap/);
+  assert.match(phaseFifteen, /<PhaseTrendingMarketsSpecimen\b/);
+  assert.match(phaseFifteen, /<PhaseTrendingSearchSpecimen\b/);
+});
+
+test("Your updates uses one shared card system, documented variants, and isolated Phase 16 composition", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
@@ -3144,11 +3171,11 @@ test("Your updates uses one shared card system, documented variants, and isolate
   const section = sliceTopLevelFunction(page, "YourUpdatesSection");
   const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
   const phaseFourteen = sliceBetween(page, ": phase === 14 ? <>", ": phase === 15 ? <>");
-  const phaseFifteen = sliceBetween(page, ": phase === 15 ? <>", ": phase === 16 ? <>");
+  const phaseSixteen = sliceBetween(page, ": phase === 16 ? <>", ": phase === 17 ? <>");
   const contract = sliceTopLevelFunction(page, "PhaseYourUpdatesContractSpecimen");
   const matrix = sliceTopLevelFunction(page, "PhaseYourUpdatesScenarioMatrixSpecimen");
   const analyticsCatalog = sliceBetween(page, "const PHASE_ANALYTICS", "const FINAL_DEMO_PHASE");
-  const analytics = sliceBetween(analyticsCatalog, "  15: {", "\n  },");
+  const analytics = sliceBetween(analyticsCatalog, "  16: {", "\n  },");
   const variants = [
     "Action",
     "LiveDelta",
@@ -3172,7 +3199,7 @@ test("Your updates uses one shared card system, documented variants, and isolate
   for (const variant of variants) {
     const specimenName = `PhaseYourUpdates${variant}Specimen`;
     assert.match(page, new RegExp(`function ${specimenName}\\b`), `Missing ${variant} documentation specimen`);
-    assert.match(phaseFifteen, new RegExp(`<${specimenName}\\b`), `Phase 15 must catalogue ${variant} independently`);
+    assert.match(phaseSixteen, new RegExp(`<${specimenName}\\b`), `Phase 16 must catalogue ${variant} independently`);
   }
   for (const specimenName of [
     "PhaseYourUpdatesContractSpecimen",
@@ -3180,20 +3207,20 @@ test("Your updates uses one shared card system, documented variants, and isolate
     "PhaseYourUpdatesLoggedOutSpecimen",
     "PhaseYourUpdatesEmptySpecimen",
   ]) {
-    assert.match(phaseFifteen, new RegExp(`<${specimenName}\\b`), `Phase 15 must render ${specimenName}`);
+    assert.match(phaseSixteen, new RegExp(`<${specimenName}\\b`), `Phase 16 must render ${specimenName}`);
   }
   assert.match(contract, /eligib|priority|rank/i, "The Components page must explain selection and priority, not only card visuals");
   assert.match(contract, /supersed|dedup/i, "The Components page must document story replacement and deduplication");
   assert.match(matrix, /YOUR_UPDATE_SCENARIOS\.map/, "The scenario matrix must be generated from the canonical registry");
   for (const heading of ["Trigger", "Priority", "Lifetime"]) assert.match(matrix, new RegExp(heading));
 
-  assert.equal([...home.matchAll(/demoPhase >= 15/g)].length, 1, "Home must retain one explicit Phase 15 launch gate");
-  assert.match(home, /\{demoPhase >= 15 && <YourUpdatesSection\b/);
-  assert.doesNotMatch(phaseFourteen, /YourUpdates|YourUpdate/, "Phase 15 component names must not leak into the Phase 14 branch");
+  assert.equal([...home.matchAll(/demoPhase >= 16/g)].length, 1, "Home must retain one explicit Phase 16 launch gate");
+  assert.match(home, /\{demoPhase >= 16 && <YourUpdatesSection\b/);
+  assert.doesNotMatch(phaseFourteen, /YourUpdates|YourUpdate/, "Phase 16 component names must not leak into the Phase 14 branch");
 
   assert.match(analytics, /Your updates/);
   for (const event of ["updates_module_impression", "update_story_impression", "update_story_opened", "update_action_started", "update_action_completed"]) {
-    assert.match(analytics, new RegExp(`name: "${event}"`), `Missing Phase 15 analytics event: ${event}`);
+    assert.match(analytics, new RegExp(`name: "${event}"`), `Missing Phase 16 analytics event: ${event}`);
   }
   assert.doesNotMatch(analytics, /pickup_/i, "The old resume-rail analytics vocabulary must not survive the Your updates redesign");
 });

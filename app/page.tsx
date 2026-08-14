@@ -250,8 +250,9 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 12, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
   { id: 13, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
   { id: 14, name: "Popular players", summary: "Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.", status: "WIP" },
-  { id: 15, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
-  { id: 16, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
+  { id: 15, name: "Trending markets", summary: "A shared mixed-domain Trending markets module launches on Home, the Markets lobby, and the focused Search state.", status: "WIP" },
+  { id: 16, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
+  { id: 17, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
 ];
 
 function readComponentReviewLocation() {
@@ -479,6 +480,18 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     guardrails: ["Stale or settled line rate", "Suspended line impression rate", "Duplicate line rate across surfaces"],
   },
   15: {
+    objective: "Measure whether a consistent cross-domain trending module improves market discovery from Home, Markets, and Search.",
+    events: [
+      { name: "trending_markets_impression", trigger: "The Trending markets module is visible." },
+      { name: "trending_market_impression", trigger: "A ranked trending market is visible." },
+      { name: "trending_market_selected", trigger: "A trending market is opened." },
+      { name: "trending_markets_view_all", trigger: "The module's View all markets link is used." },
+    ],
+    properties: ["surface", "market_id", "market_domain", "trend_rank", "activity_bucket", "auth_state", "viewport"],
+    successMetrics: ["Module impression → market open rate", "Trending-assisted market selection rate", "Cross-domain discovery rate", "Search empty-state engagement rate"],
+    guardrails: ["Stale market rate", "Unavailable destination rate", "Duplicate market rate", "Domain concentration"],
+  },
+  16: {
     objective: "Measure whether prioritized Your updates stories help people understand and act on meaningful changes since their last visit.",
     events: [
       { name: "updates_module_impression", trigger: "The personalized module is visible with at least one eligible story." },
@@ -493,7 +506,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
   },
 };
 
-const FINAL_DEMO_PHASE = DEMO_PHASES.at(-1)?.id ?? 15;
+const FINAL_DEMO_PHASE = DEMO_PHASES.at(-1)?.id ?? 17;
 
 function TopicIcon({ topic }: { topic: string }) {
   const normalizedTopic = topic.toLowerCase();
@@ -1214,6 +1227,22 @@ const MIXED_MARKETS: MixedMarket[] = [
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
   { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience" },
+];
+
+type TrendingMarket = {
+  marketId: MixedMarket["id"];
+  searchResultId: string;
+  activity: string;
+};
+
+// One ranked source powers Home, Markets, and the focused Search state. The
+// mixed domains are deliberate: Trending describes current activity across the
+// product, not another sports-only rail or a duplicate of Popular players.
+const TRENDING_MARKETS: TrendingMarket[] = [
+  { marketId: "sports-kc-buf", searchResultId: "search-event-kc-buf", activity: "12.8K picks today" },
+  { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today" },
+  { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today" },
+  { marketId: "more-bieber-baby", searchResultId: "search-market-more-bieber-baby", activity: "3.7K picks today" },
 ];
 
 const DETAIL_MARKETS: DetailMarket[] = [
@@ -3500,10 +3529,12 @@ export default function Home() {
   const recentSearchResults = recentSearchIds
     .map((id) => phaseSearchEntities.find((result) => result.id === id))
     .filter((result): result is SearchResult => Boolean(result));
+  const trendingSearchResults = demoPhase >= 15 ? TRENDING_SEARCH_RESULTS : [];
   const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
     ...(normalizedSearchQuery ? searchResultGroups.flatMap((group) => group.results.map((result) => ({ key: `result:${result.id}`, result }))) : []),
+    ...(!normalizedSearchQuery ? trendingSearchResults.map((result) => ({ key: `trending:${result.id}`, result })) : []),
     ...(!normalizedSearchQuery ? recentSearchResults.map((result) => ({ key: `recent:${result.id}`, result })) : []),
     ...(showSearchSuggestions ? suggestedSearchResults.map((result) => ({ key: `suggested:${result.id}`, result })) : []),
   ];
@@ -4246,7 +4277,7 @@ export default function Home() {
     const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
-    if (nextPhase >= 15) setYourUpdatesFeed("mixed");
+    if (nextPhase >= 16) setYourUpdatesFeed("mixed");
     setSearchOpen(false);
     setSearchQuery("");
     setAggregateSearchId(null);
@@ -4437,6 +4468,19 @@ export default function Home() {
                 )}
                 {normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && (
                   <GlobalSearchEmptyState />
+                )}
+                {!normalizedSearchQuery && trendingSearchResults.length > 0 && (
+                  <section className="globalSearchGroup globalSearchTrending" aria-labelledby="search-trending-markets">
+                    <p className="globalSearchMenu__label" id="search-trending-markets">Trending markets</p>
+                    {trendingSearchResults.map((result) => <SearchOption
+                      className="globalSearchTrendingOption"
+                      key={`trending-${result.id}`}
+                      result={result}
+                      onSelect={chooseSearchResult}
+                      optionId={searchOptionId(`trending:${result.id}`)}
+                      selected={activeSearchOptionIndex === searchRowIndex(`trending:${result.id}`)}
+                    />)}
+                  </section>
                 )}
                 {!normalizedSearchQuery && recentSearchResults.length > 0 && (
                   <>
@@ -6891,6 +6935,9 @@ if (!SEARCH_REGISTRY_VALIDATION.valid) {
   throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
 }
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 13).map((candidate) => ({ ...candidate, score: 0 }));
+const TRENDING_SEARCH_RESULTS = TRENDING_MARKETS
+  .map((entry) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === entry.searchResultId))
+  .filter((result): result is SearchResult => Boolean(result));
 const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
   .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
   .filter((result): result is SearchResult => Boolean(result));
@@ -7647,7 +7694,7 @@ function HomeOverview({
 }) {
   return (
     <div className="homeOverview">
-      {demoPhase >= 15 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+      {demoPhase >= 16 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
@@ -7656,6 +7703,8 @@ function HomeOverview({
       {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
       {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+
+      {demoPhase >= 15 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={onOpenMarkets} />}
 
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
@@ -7739,6 +7788,52 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
   </button>;
 }
 
+function TrendingMarkets({
+  surface,
+  onOpenMarket,
+  onOpenSportsGame,
+  onViewAll,
+}: {
+  surface: "home" | "markets";
+  onOpenMarket: (id: string) => void;
+  onOpenSportsGame: (id: string) => void;
+  onViewAll: () => void;
+}) {
+  const rankedMarkets = TRENDING_MARKETS.flatMap((entry, index) => {
+    const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
+    return market ? [{ entry, market, rank: index + 1 }] : [];
+  });
+
+  return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
+    <div className="recentWins__head">
+      <div>
+        <h2 id={`trending-markets-${surface}-title`}>Trending markets</h2>
+        <p>Popular across sports, crypto, mentions, and culture right now</p>
+      </div>
+      <button type="button" className="sectionArrowLink" onClick={onViewAll}>View all markets <LibraryIcon name="ArrowRight" /></button>
+    </div>
+    <div className="trendingMarkets__grid">
+      {rankedMarkets.map(({ entry, market, rank }) => <button
+        type="button"
+        className="trendingMarketCard"
+        key={market.id}
+        onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}
+      >
+        <span className="trendingMarketCard__visual"><img src={market.image} alt={market.imageAlt} loading="lazy" /></span>
+        <span className="trendingMarketCard__copy">
+          <span className="trendingMarketCard__eyebrow"><b>#{rank} trending</b><small>{entry.activity}</small></span>
+          <strong>{market.title}</strong>
+          <small>{market.context ?? market.meta}</small>
+        </span>
+        <span className="trendingMarketCard__options">
+          <span><b>{market.left.label}</b><small>{market.left.odds}</small></span>
+          <span><b>{market.right.label}</b><small>{market.right.odds}</small></span>
+        </span>
+      </button>)}
+    </div>
+  </section>;
+}
+
 function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 9 : demoPhase >= 11);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
@@ -7773,6 +7868,8 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
       {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
       {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
+
+      {demoPhase >= 15 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={() => {}} />}
 
       {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
         <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
@@ -11598,7 +11695,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
         {phase === 13 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map((query) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{query}</button>)}</div></div>}
-        {section === "context" && phase === 15 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
+        {section === "context" && phase === 16 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
             {YOUR_UPDATES_FEED_OPTIONS.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
@@ -15310,6 +15407,24 @@ function PhaseSearchInputStatesSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search input state">{(["default", "focused", "query"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item === "query" ? "Query entered" : item}</button>)}</div><PhaseSearchFieldSpecimen state={state} /></div>;
 }
 
+function PhaseTrendingMarketsSpecimen({ surface = "home" }: { surface?: "home" | "markets" }) {
+  return <div className="phaseActualComponent phaseActualComponent--page">
+    <TrendingMarkets surface={surface} onOpenMarket={() => {}} onOpenSportsGame={() => {}} onViewAll={() => {}} />
+  </div>;
+}
+
+function PhaseTrendingSearchSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--search">
+    <GlobalSearchField value="" open onOpen={() => {}} onChange={() => {}} onClose={() => {}} onSubmit={() => {}} />
+    <div className="globalSearchMenu globalSearchMenu--quick" role="listbox" aria-label="Focused search results">
+      <section className="globalSearchGroup globalSearchTrending" aria-labelledby="phase-search-trending-markets">
+        <p className="globalSearchMenu__label" id="phase-search-trending-markets">Trending markets</p>
+        {TRENDING_SEARCH_RESULTS.map((result) => <SearchOption className="globalSearchTrendingOption" key={result.id} result={result} onSelect={() => {}} />)}
+      </section>
+    </div>
+  </div>;
+}
+
 function PhaseSearchLifecycleSpecimen() {
   const [state, setState] = useState<"open" | "live" | "resolved" | "settled" | "alias" | "unavailable">("open");
   const openMarket = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-crypto-btc-targets")!;
@@ -15591,7 +15706,7 @@ function PhaseReleaseReadinessSpecimen() {
     <ul>
       <li>Lifecycle and component states remain URL-backed in framed reviews.</li>
       <li>Visual baselines and accessibility results are recorded in the handoff evidence ledger.</li>
-      <li>Phase 16 adds no product inventory; it audits the cumulative prototype.</li>
+      <li>Phase 17 adds no product inventory; it audits the cumulative prototype.</li>
     </ul>
   </div>;
 }
@@ -15979,6 +16094,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Popular player card", <SportsPopularPlayersSpecimen league="NFL" />, "The exact selectable Popular players specimen used on Home and the sports market lobby.")}
     {actualCard("Hot streak card", <SportsHotStreaksSpecimen league="NFL" />, "The exact selectable Hot streak specimen used on Home and the sports market lobby.")}
   </> : phase === 15 ? <>
+    {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
+    {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
+  </> : phase === 16 ? <>
     {actualCard("System contract", <PhaseYourUpdatesContractSpecimen />, "Visible documentation for eligibility, assembly, ranking, anatomy, and financial-language rules.")}
     {actualCard("Action update", <PhaseYourUpdatesActionSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Required actions, combined result-plus-next-action stories, and lower-priority reminders.")}
     {actualCard("Live delta update", <PhaseYourUpdatesLiveDeltaSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Meaningful live changes without treating every tick as a new story.")}
@@ -15989,7 +16107,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Logged-out alternative", <PhaseYourUpdatesLoggedOutSpecimen />, "The signed-out recovery state never exposes account history.")}
     {actualCard("No meaningful updates", <PhaseYourUpdatesEmptySpecimen />, "When no candidate clears the threshold, the section yields to the rest of Home.")}
     {actualCard("Golden scenario matrix", <PhaseYourUpdatesScenarioMatrixSpecimen />, "All canonical scenarios, actions, lifetimes, and supersession rules.")}
-  </> : phase === 16 ? <>
+  </> : phase === 17 ? <>
     {actualCard("Release-readiness audit", <PhaseReleaseReadinessSpecimen />, "The final phase audits cumulative behavior at the canonical desktop, responsive, and mobile viewports without introducing another product component.")}
   </> : null;
 
@@ -16098,7 +16216,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   }[selectedComponentIndex] ?? []) : phase === 14 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 15 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 16 ? ({
     1: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.action.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     2: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS["live-delta"].map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     5: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.result.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
