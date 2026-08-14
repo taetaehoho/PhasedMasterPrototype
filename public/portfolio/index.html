@@ -605,7 +605,7 @@ svg.wide{overflow:hidden}
 
 /* ---------- Figma-parity card structures (nodes 4002:1487/1512/1564/1592) ---------- */
 /* generic prediction card: header + body column, pt20 px20 pb16, gap 24 */
-.fcard{display:flex;flex-direction:column;gap:24px;padding:20px 20px 16px}
+.fcard{display:flex;flex-direction:column;gap:24px;min-height:84px;padding:20px 20px 16px;box-sizing:border-box}
 @media (min-width:769px){
   .portfolioComboCard{padding-top:12px;padding-bottom:12px}
 }
@@ -681,7 +681,7 @@ svg.wide{overflow:hidden}
 .cmetrics{display:flex;gap:24px;align-items:center}
 
 /* resolved compact row (node 4061:1147) */
-.rrow{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;gap:16px}
+.rrow{display:flex;align-items:center;justify-content:space-between;min-height:84px;padding:20px 20px 16px;gap:16px;box-sizing:border-box}
 /* circle coin fills its box; seals have optical margin — shrink coin inside the 48 slot to match */
 .topicimg.coin48{width:44px;height:44px;margin:2px;flex:none}
 .rrow .fid{gap:12px}
