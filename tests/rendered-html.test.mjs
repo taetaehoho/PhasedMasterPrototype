@@ -3926,6 +3926,19 @@ test("desktop Portfolio combo cards use compact vertical padding across domains"
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/, "mobile combo cards must retain the established mobile padding");
 });
 
+test("active Portfolio cards consistently label future returns Potential payout", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const activeCards = sliceBetween(portfolio, 'id="screen-active"', 'id="screen-resolved"');
+
+  assert.doesNotMatch(activeCards, /<span class="mk">Payout<\/span>/, "active in-context cards must not use the ambiguous Payout label");
+  for (const panel of ["btc", "sgp-kc-buf", "phi-ml-pre", "nvidia-ai-mention-single", "culture-awards-active", "ulta"]) {
+    const cardStart = activeCards.indexOf(`data-panel="${panel}"`);
+    assert.notEqual(cardStart, -1, `${panel} must remain represented in the active Portfolio feed`);
+    assert.match(activeCards.slice(cardStart, cardStart + 1800), /<span class="mk">Potential payout<\/span>/, `${panel} must use the shared Potential payout label`);
+  }
+  assert.match(portfolio, /'multi-parlay':\{[\s\S]{0,260}\['\$569\.53','Potential payout'\]/, "the dynamic Crypto detail must use the same label");
+});
+
 test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
@@ -4199,8 +4212,8 @@ test("Portfolio universally omits zero Returned metrics while presenting refunds
   for (const card of lostCards) {
     assert.doesNotMatch(card, /<span class="mk">Returned<\/span>/, "zero-return loss cards must omit the Returned metric before hydration");
   }
-  assert.match(portfolio, /const portfolioMetricIsHiddenZeroOutcome=metric=>\['Payout','Returned'\]\.includes\(metric\?\.\[1\]\)[\s\S]*?===0;/);
-  assert.match(portfolio, /function portfolioPruneHiddenZeroOutcomeMetrics\(root\)[\s\S]*?\['Payout','Returned'\]\.includes\(label\)[\s\S]*?metric\.remove\(\)/, "legacy or future static fixtures must prune zero Payout and Returned metrics by the same universal rule");
+  assert.match(portfolio, /const portfolioMetricIsHiddenZeroOutcome=metric=>\['Potential payout','Payout','Returned'\]\.includes\(metric\?\.\[1\]\)[\s\S]*?===0;/);
+  assert.match(portfolio, /function portfolioPruneHiddenZeroOutcomeMetrics\(root\)[\s\S]*?\['Potential payout','Payout','Returned'\]\.includes\(label\)[\s\S]*?metric\.remove\(\)/, "current and legacy zero-outcome labels must be pruned by the same universal rule");
   assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsHiddenZeroOutcome\(m\)/, "details must filter zero Payout and Returned metrics");
   assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>[\s\S]{0,180}!portfolioMetricIsHiddenZeroOutcome\(metric\)\)/, "parameterized cards must filter zero Payout and Returned metrics");
   assert.doesNotMatch(portfolio, /showZeroReturned/, "zero Returned must not be controlled by per-fixture exceptions");
@@ -4321,7 +4334,7 @@ test("Portfolio whole-dollar amounts omit redundant cents", async () => {
   ]);
 
   assert.doesNotMatch(portfolio, /\$[0-9][0-9,]*\.00\b/);
-  assert.match(portfolio, /<span class="mk">Payout<\/span><span class="mv">\$38<\/span>/);
+  assert.match(portfolio, /<span class="mk">Potential payout<\/span><span class="mv">\$38<\/span>/);
   assert.match(page, /<b>\{formatEntryAmount\(payout\)\}<\/b>/);
   assert.match(page, /\[formatEntryAmount\(payout\), "Potential payout"\]/);
   assert.match(page, /\[formatEntryAmount\(displayedPayout\), "Paid"\]/);
