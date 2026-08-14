@@ -1002,13 +1002,13 @@ const AGGREGATE_SEARCH_DEFINITIONS: AggregateSearchDefinition[] = [
 ];
 
 const ADVANCED_SEARCH_DEMO_QUERIES = [
-  "Patrick Mahomes",
-  "Christian McCaffrey",
-  "Dallas",
-  "passing yards",
-  "winner",
-  "Fourth and Long",
-  "Basketball Daily Roster",
+  { label: "Patrick Mahomes", query: "Patrick Mahomes" },
+  { label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey" },
+  { label: "Dallas", query: "Dallas" },
+  { label: "passing yards", query: "passing yards" },
+  { label: "winner", query: "winner" },
+  { label: "Fourth and Long", query: "Fourth and Long" },
+  { label: "Basketball Daily Roster", query: "Basketball Daily Roster" },
 ] as const;
 
 function aggregateSearchPredictionsFor(query: string) {
@@ -5165,10 +5165,10 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
           <p>{team.city} {team.name}{profile ? ` • ${profile.position}${showJerseyNumbers ? ` • #${profile.number}` : ""}` : ""}</p>
         </span>
       </div>
-      <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
+      {status !== "Available" && <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
         <strong>{status}</strong>
         <span>{availabilityDetail}</span>
-      </div>
+      </div>}
     </header>
   );
 }
@@ -11781,7 +11781,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
-        {phase === 13 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map((query) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{query}</button>)}</div></div>}
+        {phase === 13 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
         {section === "context" && phase === 16 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
