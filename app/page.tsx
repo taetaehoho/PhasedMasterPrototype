@@ -15924,8 +15924,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
-    {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
-    {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Market winner card", <PhaseWinnerCardSpecimen variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} />, "The shared Single and Combo market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
     {actualCard("Contest winner card", <PhaseContestWinnerCardSpecimen contest={winnerContestReview.key} />, "The shared contest winner card with Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast fixtures.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
@@ -16048,7 +16047,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "contest winner card", "winner detail modal"].includes(componentLabel);
+  const isWinnerCardReview = phase === 7 && ["market winner card", "contest winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -16129,12 +16128,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const phaseThreeStateForReview = phaseThreeStateOptionsForReview.some((state) => state.key === requestedPhaseThreeState)
     ? requestedPhaseThreeState
     : phaseThreeStateOptionsForReview[0]?.key;
-
-  useEffect(() => {
-    if (phase !== 7 || ![0, 1].includes(selectedComponentIndex)) return;
-    const next = selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : WINNER_ENTRY_TYPE_OPTIONS[1];
-    if (next && winnerEntryTypeReview.key !== next.key) setWinnerEntryTypeReview(next);
-  }, [phase, selectedComponentIndex, setWinnerEntryTypeReview, winnerEntryTypeReview.key]);
 
   useEffect(() => {
     if (embedded || typeof window === "undefined") return;
@@ -16278,10 +16271,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                   <span>Entry type</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
                     {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
-                      <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => {
-                        setWinnerEntryTypeReview(item);
-                        if (componentLabel === "combo winner card" || componentLabel === "single winner card") setActiveComponentIndex(item.key === "combo" ? 0 : 1);
-                      }}>{item.label}</button>
+                      <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => setWinnerEntryTypeReview(item)}>{item.label}</button>
                     ))}
                   </div>
                 </div>}
