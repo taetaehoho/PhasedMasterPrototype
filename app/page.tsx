@@ -1281,7 +1281,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     callDuration: "61 min",
     closesAt: "2026-08-12T08:00:00-04:00",
     volume: "$59K volume",
-    identity: { symbol: "NBIS", name: "Nebius Group N.V.", color: "#ffe900", logo: "https://logo.clearbit.com/nebius.com" },
+    identity: { symbol: "NBIS", name: "Nebius Group N.V.", color: "#ffe900", logo: "/assets/markets/nebius-logo.svg" },
     contracts: [
       { id: "earn-cash", label: "Cash", chance: 92, yes: 1.09, no: 12.5, volume: "$9K" },
       { id: "earn-gigawatt", label: "Gigawatt", chance: 91, yes: 1.10, no: 11.1, volume: "$8K" },
@@ -7042,6 +7042,7 @@ function winnerHasHiddenPicks(winner: MarketWinner) {
 }
 
 function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
+  if (market?.category === "Mention" && market.identity?.logo) return market.identity.logo;
   if (market?.image) return market.image.src;
   if (winner.cryptoWindows?.length) {
     const assets = new Set(winner.cryptoWindows.flatMap((window) => Object.keys(window.picks)));
