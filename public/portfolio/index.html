@@ -1029,6 +1029,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
    the Push and Void pills rather than reading as another neutral chip. */
 .pl-state.void{background:transparent}
 .pl-state.pending,.pl-state.live{background:url(assets/figma/live-ring-16.svg) center/112.5% 112.5% no-repeat}
+/* The animated ring extends 1px beyond its 16px status box. Give leading
+   Portfolio row indicators a small inset so that overdraw never lands on the
+   panel's clipped content edge. */
+.pm-row .pm-l > .pl-state.pending,.pm-row .pm-l > .pl-state.live{margin-left:2px}
 /* A sports leg still in play shows no marker at all - the ring read as a
    spinner, and the rail beneath it already says the leg is running. */
 .pm-row.has-progress .pl-state.pending,.pm-row.has-progress .pl-state.live{display:none}

@@ -4188,6 +4188,12 @@ test("portfolio fixtures include live and settlement-pending mentions details", 
   }
 });
 
+test("Portfolio live row indicators are inset from the panel clip edge", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /\.pm-row \.pm-l > \.pl-state\.pending,\.pm-row \.pm-l > \.pl-state\.live\{margin-left:2px\}/);
+});
+
 test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fixtures with neutral factual language", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const activeBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"');
