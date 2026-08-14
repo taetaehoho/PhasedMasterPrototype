@@ -16598,6 +16598,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       <span className="winnerCard__context">
         <strong>{winner.contest}</strong>
         {winner.contestType === "Roster" && <small>132.4 total points</small>}
+        {winner.contestType === "Survivor" && <small>Survived all 7 days</small>}
         {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
         {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
       </span>
@@ -16619,27 +16620,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   }
 
   if (winner.contestType === "Survivor") {
-    const path = winner.survivorFormat === "daily"
-      ? [
-        { day: "Mon", picks: ["BTC ↑"] },
-        { day: "Tue", picks: ["Fed · No"] },
-        { day: "Wed", picks: ["AAPL ↑"] },
-        { day: "Thu", picks: ["CPI <3%"] },
-        { day: "Fri", picks: ["ETH ↑"] },
-        { day: "Sat", picks: ["BTC ↑", "DOGE ↓"] },
-        { day: "Sun", picks: ["SOL ↑", "Gold ↓"] },
-      ]
-      : ["OKC", "BOS", "DEN", "NYK", "MIL", "MIN", "CLE"].map((pick, index) => ({ day: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index], picks: [pick] }));
-    return <div className="winnerContestResult winnerContestResult--survivor">
-      <div className="winnerContestResult__headline"><strong>Survived all 7 days</strong></div>
-      <div className="winnerSurvivorPath" aria-label="Seven-day survivor path">
-        {path.map(({ day, picks }) => <span key={day}>
-          <small>{day}</small>
-          <span className="winnerSurvivorPath__picks">{picks.map((pick) => <b key={pick}>{pick}</b>)}</span>
-          <em>✓</em>
-        </span>)}
-      </div>
-    </div>;
+    return null;
   }
 
   if (winner.contestType === "Classic lineup") {
