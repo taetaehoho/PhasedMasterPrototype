@@ -11348,14 +11348,16 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   const singleMetric = single ? playerMetric(single) : undefined;
   const singleStat = singleMetric && singleMetric.player !== single?.detail ? singleMetric.label : undefined;
   const priorityProgress = !isCombo && single?.group === "total";
-  /* Pregame single-player props use one contract everywhere: player name as
-     the title and the selected line immediately below it. Whether this card is
-     the newly submitted entry or an earlier entry must not change its anatomy;
-     that distinction previously made the in-context rail drift from the
-     documentation fixture. */
-  const compactPregamePlayerProp = gameState === "pregame" && !settled && !isCombo && Boolean(singleStat);
+  /* A single-player prop with no evidence rail uses one compact identity:
+     player name as the title and the selected line immediately below it.
+     Pregame has no stats yet; a fully voided single has no result to chart.
+     Keeping both compact prevents the selected line from floating as a
+     combo-style leg beneath an otherwise complete single-entry header. */
+  const compactSinglePlayerProp = !isCombo && Boolean(singleStat) && (
+    (gameState === "pregame" && !settled) || (settled && outcome === "void")
+  );
   const singleSubheader = singleStat
-    ? compactPregamePlayerProp ? single!.label : singleStat
+    ? compactSinglePlayerProp ? single!.label : singleStat
     : undefined;
   /* A winner or a spread has no number to run toward, so its leg carries no rail
      and only ever restated the header: "Winner" over "Chiefs". Those two fold
@@ -11410,7 +11412,7 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
             : <span className="entryCard__payout">{formatGroupedEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatGroupedEntryAmount(displayedPayout)}</b></span>}
         </div>}
       </div>
-      {!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">
+      {!foldedSingle && !compactSinglePlayerProp && <div className="entryCard__legs">
         {entry.selections.map((selection, index) => {
           const lostLeg = settled && outcome === "lost" && index === entry.selections.length - 1;
           /* `void` means the complete entry was voided and its stake refunded,

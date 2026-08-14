@@ -3256,7 +3256,7 @@ test("sports entry result icons center in single-line rows and align with the la
   assert.match(css, /\.entriesPanel\[data-entry-domain="sports"\] \.entryCard__leg:has\(\.entryCard__legCopy small\) \.entryCard__voidIcon \{ align-self: start; margin-top: 4px; \}/);
 });
 
-test("pregame single player props fold their selection into the subheader without changing live or settled legs", async () => {
+test("single player props without an evidence rail fold their selection into the subheader", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const helper = sliceBetween(page, "function sportsEntryHeaderPlayerName", "function SportsEntryCard");
   const card = sliceBetween(page, "function SportsEntryCard", "function SportsEntriesPanel");
@@ -3264,9 +3264,9 @@ test("pregame single player props fold their selection into the subheader withou
   assert.match(helper, /return `\$\{parts\[0\]\.charAt\(0\)\.toUpperCase\(\)\}\. \$\{lastName\}`/);
   assert.match(helper, /parts\.slice\(-2\)\.join\(" "\)/, "suffixes such as Jr. stay attached to the last name");
   assert.match(card, /singleStat \? sportsEntryHeaderPlayerName\(singleMetric!\.player\)/);
-  assert.match(card, /const compactPregamePlayerProp = gameState === "pregame" && !settled && !isCombo && Boolean\(singleStat\)/);
-  assert.match(card, /compactPregamePlayerProp \? single!\.label : singleStat/);
-  assert.match(card, /!foldedSingle && !compactPregamePlayerProp && <div className="entryCard__legs">/, "live and settled entries retain their leg rows");
+  assert.match(card, /const compactSinglePlayerProp = !isCombo && Boolean\(singleStat\)[\s\S]{0,180}gameState === "pregame" && !settled[\s\S]{0,100}settled && outcome === "void"/);
+  assert.match(card, /compactSinglePlayerProp \? single!\.label : singleStat/);
+  assert.match(card, /!foldedSingle && !compactSinglePlayerProp && <div className="entryCard__legs">/, "live, won, and lost entries retain their evidence rows while pregame and fully voided singles stay compact");
 });
 
 test("sports hit and miss icons have matching visible diameters", async () => {
