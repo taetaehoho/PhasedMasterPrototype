@@ -7012,7 +7012,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
   { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Crypto Daily: BTC Close", contestType: "Crypto Daily", place: "Closest prediction", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
-  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["102 posts"], stake: 0, payout: 85 },
+  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["rasmr.eth", "toly"], stake: 0, payout: 85 },
 ];
 
 const WINNER_CARD_VISIBLE_PICKS = 6;
@@ -16631,11 +16631,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
 
   if (winner.contestType === "Tweet count") {
     return <div className="winnerContestResult winnerContestResult--twitter">
-      <div className="winnerTwitterMatchups" aria-label="Winning Crypto Twitter matchups">
-        <span><b>rasmr.eth</b><small>88 posts</small><em>›</em><small>64 posts</small><b>notthreadguy</b></span>
-        <span><b>toly</b><small>88 posts</small><em>›</em><small>64 posts</small><b>blknoiz06</b></span>
-        <small>+6 correct matchups</small>
-      </div>
+      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={2} overflowCount={6} />
     </div>;
   }
 
