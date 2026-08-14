@@ -76,4 +76,4 @@ Copied review links must preserve every visible dependent control.
 - The combined market lobby reuses the Phase 6 matchup discovery and compact combo modules in context; Phase 7 does not re-catalog them.
 - With no live Mention cards, the crypto chart uses the full row. One or two Mention cards occupy the adjacent rail; only third-and-later Mention cards continue below.
 - A standalone collection with exactly two market cards uses two equal full-width columns and never reserves an empty third track.
-- Recent Winners appears after the market discovery content and uses only inventory launched by the selected cumulative phase.
+- Featured topics appears before Recent Winners in the combined market lobby. Recent Winners follows the primary discovery surfaces and uses only inventory launched by the selected cumulative phase.
