@@ -16665,7 +16665,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       <div className="winnerCard__what winnerCard__what--market">
         <span className="winnerCard__topicRow">
           {game
-            ? <GameTeamsDiagonal game={game} />
+            ? <MatchupVisual game={game} />
             : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
           <strong>{context}</strong>
         </span>

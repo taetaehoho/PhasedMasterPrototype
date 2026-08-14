@@ -11444,6 +11444,9 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__what--market { flex-direction: column; gap: 8px; }
 .winnerCard__topicRow { min-width: 0; width: 100%; display: flex; align-items: center; gap: 10px; }
 .winnerCard__topicRow > .slipGameMark { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); border-radius: var(--radius-12); background: #292b30; }
+.winnerCard__topicRow > .matchupVisual { min-width: 0; gap: 4px; }
+.winnerCard__topicRow > .matchupVisual > .teamChip { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); font-size: 12px; }
+.winnerCard__topicRow > .matchupVisual > .teamChip + .teamChip { margin-left: 0; }
 .winnerCard--contest .winnerCard__what { flex-wrap: wrap; }
 .winnerCard__context { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard--contest .winnerCard__context { gap: 0; }
