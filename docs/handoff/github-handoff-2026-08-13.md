@@ -60,6 +60,7 @@ Phase 5 · Home Lobby is marked **Complete** in the master prototype and phase c
 ### Card and detail presentation
 
 - Single-selection identity is carried by the main title/subtitle; it does not repeat the option in a separate chip row.
+- Combo titles identify the matchup or topic and never embed the selection count; the Picks metric or supporting metadata is the canonical count across Sports, Mentions, and Culture.
 - Desktop multi-selection cards show submitted option chips. Collapsed mobile cards never show option chips; the mobile bottom sheet remains the source for full selection detail.
 - Mobile status chips occupy the top-right corner. Outcome icons are vertically centered with their labels.
 - Lost entries show the miss icon on the incorrect selection. Voided selections use the supplied Figma void icon in warning yellow.
