@@ -1062,7 +1062,7 @@ const SEARCH_KIND_LABEL: Record<SearchEntityKind, string> = {
   Player: "Players",
   Team: "Teams",
   League: "Leagues",
-  Event: "Games and events",
+  Event: "Events",
   Market: "Markets",
   Contest: "Contests",
   Profile: "Profiles",
