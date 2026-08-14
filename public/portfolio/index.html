@@ -2942,7 +2942,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="sgp-recalc" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #4f2683 0 50%, #008e97 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13 • Recalculated</div></div>
+        <div><div class="ft">Vikings @ Dolphins Combo</div><div class="fs">Sep 13</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -5943,7 +5943,7 @@ function applySportsComboSize(key,count){
     const priced=rows.filter(row=>row.state!=='void');
     mult=portfolioSportsMultiplier(priced); stake=10; payout=stake*mult;
     metrics=[[`${priced.length} / ${priced.length}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Amount'],[portfolioCash(payout),'Won','won']];
-    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13 • Recalculated`;
+    cardMetrics=metrics; subtitle=`${portfolioPickLabel(count)} • Sep 13`;
     target.brand=pteam(['MIN','MIA'],'nfl','Vikings @ Dolphins Combo','Won • recalculated','won');
     target.note={after:count-1,cls:'muted',text:`One of the ${count} submitted picks voided. The remaining ${priced.length} ${priced.length===1?'pick was':'picks were'} repriced to ${mult.toFixed(1)}x and won.`};
   }else{

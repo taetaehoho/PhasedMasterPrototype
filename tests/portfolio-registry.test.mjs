@@ -676,7 +676,8 @@ test("shipping card and detail source independently satisfy registry anatomy and
   assert.match(portfolio, /class="pv-btn \$\{t\.cta\.cls/, "the observed CTA field must remain connected to rendered actions");
   assert.match(portfolio, /const et = t\.entryTabs;/, "the observed entryTabs field must remain connected to the rendered detail switcher");
   assert.match(portfolio, /class="pv-etabs"/, "the multiple-entry detail switcher must remain rendered as interactive anatomy");
-  assert.match(portfolio, /key==='sgp-recalc'[\s\S]{0,900}subtitle=`\$\{portfolioPickLabel\(count\)\} • Sep 13 • Recalculated`[\s\S]{0,300}Won • recalculated/, "parameterized recalculated combos must preserve that settlement meaning in card and detail");
+  assert.match(portfolio, /key==='sgp-recalc'[\s\S]{0,900}subtitle=`\$\{portfolioPickLabel\(count\)\} • Sep 13`[\s\S]{0,300}Won • recalculated/, "parameterized partial-void combos keep the card subheader concise while preserving settlement meaning in detail");
+  assert.doesNotMatch(portfolio, /Vikings @ Dolphins Combo<\/div><div class="fs">Sep 13 • Recalculated/, "the fixed card must not repeat recalculated in its subheader");
 
   for (const scenario of PORTFOLIO_SCENARIOS) {
     if (scenario.provenance !== "shipping") continue;
