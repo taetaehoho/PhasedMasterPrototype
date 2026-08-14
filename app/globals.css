@@ -7086,6 +7086,21 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
+.phaseActualComponent--winner-section { width: 100%; display: grid; gap: 16px; }
+.phaseWinnerSectionPreview__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.phaseWinnerSectionPreview__header h2 { margin: 0; font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 28px; }
+.phaseWinnerSectionPreview__header > span { display: inline-flex; align-items: center; gap: 8px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.phaseWinnerSectionPreview__header .libraryIcon { width: 16px; height: 16px; }
+.phaseWinnerSectionPreview__grid { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); align-items: start; gap: 16px; }
+.phaseWinnerSectionPreview__item { min-width: 0; display: grid; gap: 8px; }
+.phaseWinnerSectionPreview__item > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
+.phaseWinnerSectionPreview__item > .winnerCard { width: 100%; }
+@media (max-width: 1000px) {
+  .phaseWinnerSectionPreview__grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+}
+@media (max-width: 620px) {
+  .phaseWinnerSectionPreview__grid { grid-template-columns: minmax(0, 1fr); }
+}
 .phaseActualComponent--winner-modal { width: 100%; min-height: 220px; display: grid; place-items: center; }
 /* The component catalogue's sticky tab rail sits above ordinary page content.
    An overlay specimen still has to cover that documentation chrome exactly as

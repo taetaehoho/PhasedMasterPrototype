@@ -15789,14 +15789,51 @@ function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, cultu
 }
 
 function PhaseContestWinnerCardSpecimen({ contest, survivorFormat }: { contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
+  const winner = phaseContestWinnerForReview(contest, survivorFormat);
+  if (!winner) return null;
+  return <div className="phaseActualComponent phaseActualComponent--winner-card"><ContestWinnerCard winner={winner} /></div>;
+}
+
+function phaseContestWinnerForReview(contest: WinnerContestReview, survivorFormat: WinnerSurvivorFormatReview = "nba") {
   const contestType = WINNER_CONTEST_OPTIONS.find((item) => item.key === contest)?.contestType;
-  const winner = contestType === "Survivor" && survivorFormat === "daily"
+  return contestType === "Survivor" && survivorFormat === "daily"
     ? PHASE_DAILY_SURVIVOR_WINNER
     : RECENT_WINNERS.find(
       (item): item is ContestWinner => item.kind === "contest" && item.contestType === contestType,
     );
-  if (!winner) return null;
-  return <div className="phaseActualComponent phaseActualComponent--winner-card"><ContestWinnerCard winner={winner} /></div>;
+}
+
+function PhaseRecentWinnersSectionSpecimen() {
+  const marketExamples = [
+    { label: "Market · Sports combo", winner: phaseWinnerForReview("sports", "combo") },
+    { label: "Market · Mentions single", winner: phaseWinnerForReview("mentions", "single") },
+    { label: "Market · Crypto multi-asset", winner: phaseWinnerForReview("crypto", "single", "multi") },
+    { label: "Market · Culture multi-selection", winner: phaseWinnerForReview("culture", "single", "btc", "multi-selection") },
+  ].filter((item): item is { label: string; winner: MarketWinner } => Boolean(item.winner));
+  const contestExamples = [
+    { label: "Contest · Roster", winner: phaseContestWinnerForReview("roster") },
+    { label: "Contest · Survivor", winner: phaseContestWinnerForReview("survivor", "daily") },
+    { label: "Contest · Classic lineups", winner: phaseContestWinnerForReview("classic-lineups") },
+    { label: "Contest · Crypto Twitter", winner: phaseContestWinnerForReview("crypto-twitter") },
+    { label: "Contest · Crypto Dailies", winner: phaseContestWinnerForReview("crypto-dailies") },
+  ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
+
+  return <section className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
+    <header className="phaseWinnerSectionPreview__header">
+      <h2>Recent winners</h2>
+      <span>View leaderboard <LibraryIcon name="ArrowRight" /></span>
+    </header>
+    <div className="phaseWinnerSectionPreview__grid">
+      {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
+        <small>{label}</small>
+        <SportsWinnerCard winner={winner} games={GAMES} />
+      </div>)}
+      {contestExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
+        <small>{label}</small>
+        <ContestWinnerCard winner={winner} />
+      </div>)}
+    </div>
+  </section>;
 }
 
 function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
@@ -16036,6 +16073,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
+    {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}

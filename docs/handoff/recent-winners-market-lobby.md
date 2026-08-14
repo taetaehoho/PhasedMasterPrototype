@@ -12,11 +12,14 @@ This document is the canonical Phase 7 contract for Recent Winners. It records t
 
 ## Components review structure
 
-Phase 7 Components has three top-level tabs:
+Phase 7 Components has four top-level tabs:
 
 1. Winner card
-2. Winner detail modal
-3. Analytics & metrics
+2. Section preview
+3. Winner detail modal
+4. Analytics & metrics
+
+Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview; customer-facing sections still render at most three cards.
 
 Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market cards use `winnerEntryType=single|combo` and `winnerCategory=sports|mentions|crypto|culture`. Contest cards use `winnerContest=roster|survivor|classic-lineups|crypto-twitter|crypto-dailies`. Outcast is intentionally unsupported in Recent Winners.
 
