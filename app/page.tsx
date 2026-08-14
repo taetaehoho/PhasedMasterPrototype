@@ -3314,6 +3314,7 @@ export default function Home() {
   // after hydration so saved searches cannot change the rendered tree mid-hydrate.
   const [recentSearchIds, setRecentSearchIds] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(DEFAULT_FOLLOWING);
+  const [portfolioConnections, setPortfolioConnections] = useState<{ profile: Person; tab: "followers" | "following"; isSelf: boolean } | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountClosing, setAccountClosing] = useState(false);
   const [accountTab, setAccountTab] = useState<"notifications" | "account">("account");
@@ -4583,11 +4584,25 @@ export default function Home() {
         ) : activePage === "Contests" ? (
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
-          portfolioProfile ? (
-            <div className="portfolioViewer">
-              <PortfolioProfileFollowBar profile={portfolioProfile} following={following.includes(portfolioProfile.handle)} onToggleFollow={toggleFollow} />
+          demoPhase >= 10 ? (() => {
+            const profile = portfolioProfile ?? SELF_PROFILE;
+            const isSelf = !portfolioProfile;
+            const followsProfile = following.includes(profile.handle);
+            const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
+            const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
+            const followingCount = isSelf ? following.length : profile.following ?? 0;
+            return <div className="portfolioViewer">
+              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
+                src={`/portfolio/index.html?embed&socialHeader=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
+                title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
+              />
+            </div>;
+          })() : portfolioProfile ? (
+            <div className="portfolioViewer">
+              <iframe
+                className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"}
                 src={`/portfolio/index.html?embed&phase=${demoPhase}&profile=${encodeURIComponent(portfolioProfile.name)}&handle=${encodeURIComponent(portfolioProfile.handle)}&avatar=${encodeURIComponent(portfolioProfile.avatar)}&joined=${encodeURIComponent(portfolioProfile.joined)}`}
                 title={`${portfolioProfile.name}'s portfolio`}
               />
@@ -4760,6 +4775,8 @@ export default function Home() {
         </>}
         </>}
       </main>
+
+      {portfolioConnections && <SocialConnectionsDialog profile={portfolioConnections.profile} initialTab={portfolioConnections.tab} following={following} isSelf={portfolioConnections.isSelf} onClose={() => setPortfolioConnections(null)} onToggleFollow={toggleFollow} onOpenProfile={openProfile} />}
 
       {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
@@ -6647,17 +6664,19 @@ function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentio
 // ─── Social layer: people registry, following, recent winners, tail & fade ───
 // Handles/avatars are reused from the Profile search results so a person reads
 // consistently wherever they appear (search, winners, feed, portfolio).
-type Person = { name: string; handle: string; avatar: string; joined: string };
+type Person = { name: string; handle: string; avatar: string; joined: string; followers?: number; following?: number };
 
 const SOCIAL_USERS: Person[] = [
-  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026" },
-  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026" },
-  { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026" },
-  { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026" },
-  { name: "North Star", handle: "northstar", avatar: "/assets/avatars/cat-pop.png", joined: "Joined Feb 2026" },
-  { name: "pho_guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026" },
-  { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026" },
+  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63 },
+  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91 },
+  { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026", followers: 517, following: 38 },
+  { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026", followers: 376, following: 52 },
+  { name: "North Star", handle: "northstar", avatar: "/assets/avatars/cat-pop.png", joined: "Joined Feb 2026", followers: 694, following: 74 },
+  { name: "pho_guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026", followers: 219, following: 31 },
+  { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026", followers: 1080, following: 46 },
 ];
+
+const SELF_PROFILE: Person = { name: "gambloor", handle: "gambloor", avatar: "", joined: "Joined Apr 2026", followers: 128, following: 4 };
 
 const uniqueSearchAliases = (aliases: SearchAlias[]) => aliases.filter((alias, index, rows) => {
   const normalized = normalizeSearchText(alias.value);
@@ -6947,6 +6966,17 @@ function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "" };
 }
 const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher", "kai_btc"];
+const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: string[] }> = {
+  gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: DEFAULT_FOLLOWING },
+  bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
+  fourthandlong: { followers: ["gambloor", "bobcombos", "linewatcher", "combopapi", "northstar"], following: ["bobcombos", "linewatcher", "kai_btc"] },
+  linewatcher: { followers: ["gambloor", "bobcombos", "fourthandlong", "pho_guy"], following: ["fourthandlong", "northstar"] },
+  kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
+};
+
+const formatSocialCount = (count: number) => count >= 1000
+  ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")}K`
+  : String(count);
 
 function FollowButton({ handle, following, onToggle, size = "md" }: { handle: string; following: boolean; onToggle: (handle: string) => void; size?: "sm" | "md" }) {
   return (
@@ -6962,16 +6992,77 @@ function FollowButton({ handle, following, onToggle, size = "md" }: { handle: st
   );
 }
 
-function PortfolioProfileFollowBar({ profile, following, onToggleFollow }: { profile: Person; following: boolean; onToggleFollow: (handle: string) => void }) {
+function SocialAvatar({ profile, className }: { profile: Person; className: string }) {
+  return <span className={className}>{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.name.slice(0, 1).toUpperCase()}</span>;
+}
+
+function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, onToggleFollow, onOpenConnections }: {
+  profile: Person;
+  following: boolean;
+  isSelf?: boolean;
+  followerCount: number;
+  followingCount: number;
+  onToggleFollow: (handle: string) => void;
+  onOpenConnections: (tab: "followers" | "following") => void;
+}) {
   return (
     <div className="portfolioViewer__bar">
-      <button type="button" className="portfolioViewer__who" aria-label={`${profile.name} profile`}>
-        <span className="portfolioViewer__avatar"><img src={profile.avatar} alt="" /></span>
+      <div className="portfolioViewer__who">
+        <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
         <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
-      </button>
-      <FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} />
+      </div>
+      <div className="portfolioViewer__social">
+        <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
+        <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
+        {!isSelf && <FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} />}
+      </div>
     </div>
   );
+}
+
+function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClose, onToggleFollow, onOpenProfile }: {
+  profile: Person;
+  initialTab: "followers" | "following";
+  following: string[];
+  isSelf: boolean;
+  onClose: () => void;
+  onToggleFollow: (handle: string) => void;
+  onOpenProfile: (profile: Person) => void;
+}) {
+  const [tab, setTab] = useState(initialTab);
+  useEffect(() => {
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
+  const fixtureHandles = SOCIAL_CONNECTIONS[profile.handle]?.[tab] ?? (tab === "following" ? DEFAULT_FOLLOWING : ["fourthandlong", "bobcombos", "linewatcher"]);
+  const handles = isSelf && tab === "following" ? following : fixtureHandles;
+  const visiblePeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
+  const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
+
+  return <div className="socialConnections" role="presentation">
+    <button type="button" className="socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
+    <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
+      <header className="socialConnections__head">
+        <div><h2 id="social-connections-title">{profile.name}</h2><p>@{profile.handle}</p></div>
+        <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}>×</button>
+      </header>
+      <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
+        <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? SOCIAL_CONNECTIONS[profile.handle]?.followers.length ?? 0)}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "following"} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? SOCIAL_CONNECTIONS[profile.handle]?.following.length ?? 0)}</span></button>
+      </div>
+      <div className="socialConnections__list" aria-label={`${count} ${tab}`}>
+        {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" key={person.handle}>
+          <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
+            <SocialAvatar profile={person} className="socialConnections__avatar" />
+            <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
+          </button>
+          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" />
+        </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
+      </div>
+    </section>
+  </div>;
 }
 
 const REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"];
@@ -13832,7 +13923,7 @@ function PhaseCommunityEmptySpecimen() {
 function PhasePortfolioFollowSpecimen() {
   const profile = personFor("bobcombos");
   const [following, setFollowing] = useState(() => initialComponentState(["follow", "following"] as const, "follow") === "following");
-  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} onToggleFollow={() => setFollowing((value) => !value)} /></div>;
+  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} followerCount={(profile.followers ?? 0) + (following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves

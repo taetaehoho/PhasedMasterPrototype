@@ -2209,6 +2209,8 @@ test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropria
 
 test("portfolio visitor profiles and Phase 10 share the same follow control", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   const phaseTen = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "const REACTION_EMOJI");
@@ -2217,6 +2219,15 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(phaseTen, /<PhasePortfolioFollowSpecimen\b/);
   assert.doesNotMatch(phaseTen, /<RecentWinners\b|<PhaseRecentWinnersSpecimen\b/, "The Social component page must not recreate the Recent winners section");
   assert.match(profileBar, /<FollowButton\b/);
+  assert.match(profileBar, />Followers</);
+  assert.match(profileBar, />Following</);
+  assert.match(profileBar, /function SocialConnectionsDialog/);
+  assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
+  assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
+  assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
+  assert.match(appShell, /socialHeader=1/, "the embedded portfolio should hide its duplicate identity header");
+  assert.match(portfolio, /social-header-external/);
+  assert.match(css, /\.socialConnections__dialog/);
   assert.match(phaseTen, /Portfolio profile follow control/);
 });
 
