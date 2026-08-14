@@ -85,7 +85,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [3, "Ready for handoff"],
       [4, "Ready for handoff"],
       [5, "Complete"],
-      [6, "WIP"],
+      [6, "Ready for handoff"],
       [7, "WIP"],
       [8, "Complete"],
       [9, "WIP"],
@@ -2400,7 +2400,10 @@ test("sports specimens reuse the in-context component renderers and expose lifec
 });
 
 test("Phase 6 portfolio documentation covers market entries, not contests", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const [{ PORTFOLIO_SPORTS_SCENARIOS }, page] = await Promise.all([
+    portfolioRegistryModule,
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+  ]);
   const portfolioStates = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
   const phaseSix = sliceBetween(page, "const nflComponents =", "const leagueName =");
   const cards = sliceBetween(page, "function SportsPortfolioCardsSpecimen", "function SportsPortfolioSidepanelSpecimen");
@@ -2414,6 +2417,40 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
   assert.match(panel, /reviewViewport=\{reviewViewport\}/, "NFL Portfolio detail must pass the selected viewport to the shared Portfolio renderer");
   assert.doesNotMatch(panel, /<PortfolioSpecimenFrame[^>]*\smobile(?:\s|\/|>)/, "NFL Portfolio detail must not force the mobile bottom-sheet presentation");
   assert.match(phaseSix, /<SportsPortfolioSidepanelSpecimen reviewViewport=\{reviewViewport\}/, "Phase 6 must keep the detail presentation synchronized with its viewport control");
+
+  const phaseSixCatalog = [...portfolioStates.matchAll(/\{ key: "([^"]+)", label: "([^"]+)"(?:, market: "([^"]+)")? \}/g)]
+    .map(([, fixture, label, market]) => ({ fixture, label, market }));
+  const supplementalPhaseZeroFixtures = new Set([
+    "eagles-spread-won",
+    "kelce-atd-single",
+    "mahomes-passing-single",
+    "brown-atd-won",
+  ]);
+  const phaseSixFixtures = new Set(phaseSixCatalog.map(({ fixture }) => fixture));
+  const phaseZeroNflScenarios = PORTFOLIO_SPORTS_SCENARIOS.filter(({ id }) => id.startsWith("nfl-"));
+
+  for (const authoritative of phaseSixCatalog) {
+    const mirrors = phaseZeroNflScenarios.filter(({ fixture }) => fixture === authoritative.fixture);
+    assert.equal(mirrors.length, 1, `Phase 0 must mirror authoritative Phase 6 fixture ${authoritative.fixture} exactly once`);
+    assert.equal(mirrors[0].choiceLabel, authoritative.label, `Phase 0 label drifted from Phase 6 for ${authoritative.fixture}`);
+    if (authoritative.market && mirrors[0].axes.family !== "operations") {
+      const expectedGroup = {
+        moneyline: "Moneyline",
+        spread: "Spread / puck line",
+        total: "Full-game total",
+        "game-prop": "Game props",
+        prop: "Player props",
+      }[authoritative.market];
+      assert.equal(mirrors[0].groupLabel, expectedGroup, `Phase 0 market assignment drifted from Phase 6 for ${authoritative.fixture}`);
+    }
+  }
+  assert.deepEqual(
+    phaseZeroNflScenarios.filter(({ fixture }) => !phaseSixFixtures.has(fixture)).map(({ fixture }) => fixture).sort(),
+    [...supplementalPhaseZeroFixtures].sort(),
+    "Phase 0-only NFL fixtures must remain an explicit supplemental set rather than silently extending Phase 6",
+  );
+  assert.match(page, /const PHASE_SIX_VARIABLE_COMBO_FIXTURE = "sgp-kc-buf"/);
+  assert.match(page, /value\.specimen === PHASE_SIX_VARIABLE_COMBO_FIXTURE \? <PortfolioPickCountControl/);
 });
 
 test("Phase 6 combo lifecycle uses matchup titles and keeps pick counts out of titles", async () => {
@@ -3807,7 +3844,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.deepEqual(
     [...reviewOptions.matchAll(/\{\s*key: "([^"]+)",\s*label: "([^"]+)"/g)].map(([, key, label]) => [key, label]),
     [
-      ["sports", "Sports · WIP"],
+      ["sports", "Sports · NFL Portfolio ready"],
       ["mentions", "Mentions · Ready"],
       ["crypto", "Crypto · WIP"],
       ["culture", "Culture / general · Ready"],
@@ -3827,9 +3864,10 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(documentation, /domain\.key === "sports"[\s\S]*?<SportsPortfolioAuditPicker options=\{REGISTERED_PORTFOLIO_AUDIT_SPORTS\} value=\{sports\} onChange=\{setSports\} pickCount=\{sportsPickCount\} onPickCountChange=\{setSportsPickCount\} operationEntry=\{sportsOperationEntry\} onOperationEntryChange=\{setSportsOperationEntry\} \/>[\s\S]*?domain\.key === "mentions"[\s\S]*?<MentionsPortfolioAuditPicker[\s\S]*?domain\.key === "culture"[\s\S]*?<CulturePortfolioAuditPicker[\s\S]*?: <PortfolioAuditPicker/);
   assert.match(documentation, /useSpecimenUrlState\("portfolioStreaks", REGISTERED_PORTFOLIO_AUDIT_STREAKS\)/);
   assert.doesNotMatch(documentation, /Browse all \{REGISTERED_PORTFOLIO_SCENARIOS\.length\} category scenarios/);
-  assert.match(documentation, /Culture \+ Mentions · Ready for handoff/);
+  assert.match(documentation, /Culture \+ Mentions \+ NFL · Ready for handoff/);
   assert.match(documentation, /PORTFOLIO_HANDOFF_READY_DOMAINS\.has\(domain\.key\)/);
-  assert.match(documentation, /activeDomainReady \? "Ready for handoff" : "Work in progress"/);
+  assert.match(documentation, /NFL Portfolio · Ready for handoff/);
+  assert.match(documentation, /Phase 6 remains authoritative/);
   assert.doesNotMatch(documentation, /Scenario coverage, paired in-context|Existing scenarios remain available/, "readiness must remain a compact label rather than a callout");
   assert.doesNotMatch(documentation, /Coverage matrix|portfolio-coverage|REGISTERED_PORTFOLIO_COVERAGE\.map/);
   assert.deepEqual(PORTFOLIO_STREAK_SCENARIOS.map(({ id }) => id), ["streak-ready", "streak-voided", "streak-pending", "streak-completed", "streak-expired", "streak-ended"]);
@@ -3843,6 +3881,7 @@ test("phase 0 exposes one canonical portfolio-scenario review section", async ()
   assert.match(pickCount, /<legend>Picks in entry<\/legend>/);
   assert.match(pickCount, /aria-pressed=\{item\.key === value\.key\}/);
   assert.match(pickCount, /<output className="srOnly" aria-live="polite">/);
+  assert.match(sportsPicker, /value\.specimen === PHASE_SIX_VARIABLE_COMBO_FIXTURE \? <PortfolioPickCountControl/);
   assert.doesNotMatch(`${sportsPicker}${mentionsPicker}${picker}${buttonGroup}${pickCount}`, /<select\b|role="tablist"/, "Portfolio scenario filters should use visible pressed buttons instead of a dropdown or tab semantics");
   assert.equal((documentation.match(/<PortfolioAuditPair\b/g) ?? []).length, 1, "category tabs should keep one evidence renderer");
   assert.match(documentation, /<PortfolioAuditPair option=\{activeDomain\.value\}[^>]*legCount=\{activeLegCount\}/);
@@ -4100,7 +4139,7 @@ test("Portfolio Sports exposes market type, scenario family, and contextual exam
   assert.match(picker, /option\.lifecycleKey\.toLowerCase\(\)/);
   assert.doesNotMatch(picker, /const text = `\$\{option\.choiceLabel/, "cross-family preservation must use structured semantics rather than parse visible labels");
   assert.match(picker, /preferredOption\(group\.options\)/);
-  assert.ok(PORTFOLIO_SPORTS_SCENARIOS.some(({ fixture, choiceLabel }) => fixture === "first-half-total-pre" && choiceLabel === "First-half total · Pregame"));
+  assert.ok(PORTFOLIO_SPORTS_SCENARIOS.some(({ fixture, choiceLabel }) => fixture === "first-half-total-pre" && choiceLabel === "Pregame"));
   assert.match(portfolio, /data-panel="first-half-total-pre"[^>]*data-doc-only/);
   assert.match(portfolio, /'first-half-total-pre':\{ kind:'active'/);
   assert.match(portfolio, /First-half total points · Over 24\.5/);
@@ -4132,7 +4171,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(mentionsOptions, /String\(index \+ 1\)/);
   assert.doesNotMatch(mentionsOptions, /key: "0"/);
   assert.match(mentionsOptions, /PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS = PORTFOLIO_MENTIONS_PICK_COUNT_OPTIONS\.filter\(\(item\) => Number\(item\.key\) >= 2\)/, "Multiple selections must expose only 2–9 picks");
-  assert.match(sportsPicker, /entryType === "combo" \? <PortfolioPickCountControl domain="Sports combo"/);
+  assert.match(sportsPicker, /entryType === "combo" && value\.specimen === PHASE_SIX_VARIABLE_COMBO_FIXTURE \? <PortfolioPickCountControl domain="Sports combo"/);
   assert.match(mentionsPicker, /<legend>Selection composition<\/legend>/);
   assert.match(mentionsPicker, />Single selection<\/button>[\s\S]*>Multiple selections<\/button>/);
   assert.match(mentionsPicker, /composition === "multiple" \? <PortfolioPickCountControl domain="Mentions" options=\{PORTFOLIO_MENTIONS_MULTIPLE_PICK_COUNT_OPTIONS\}/, "Single must hide the redundant count control while Multiple exposes 2–9");

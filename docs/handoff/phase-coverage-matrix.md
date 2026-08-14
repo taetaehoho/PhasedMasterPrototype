@@ -4,12 +4,12 @@ This is the completeness ledger for the phased prototype. It connects each cumul
 
 Use this matrix with the [component specimen index](./component-index.md) for renderer-level ownership and the [route and state matrix](./route-state-matrix.md) for route gating. A phase is documentation-complete only when all three agree.
 
-## Engineering status · Aug 11, 2026
+## Engineering status · Aug 14, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
-- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets.
+- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch.
 - **Complete:** Phase 5 · Home Lobby.
-- **WIP:** Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phases 9–17.
+- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 9–17.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -98,6 +98,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 6 — NFL
 
 - Owns the shared sports foundations later specialized by NHL and NBA.
+- **Ready for handoff and authoritative for NFL Portfolio.** Phase 0 mirrors the Phase 6 Single/Combo catalogue, customer labels, fixture mappings, operational outcomes, and Combo composition rules. Phase 0 may retain explicitly labelled supplemental regression scenarios, but they cannot redefine the Phase 6 NFL contract or inherit its readiness claim.
 - Scoreboard exceptions explicitly drive market availability, slip behavior and Portfolio consequences.
 - Mobile slips, matchup stats and Portfolio details use bottom sheets. Component previews must make those sheets visible without page scrolling.
 - Adds compact NFL matchup and combo modules to the already-launched Home without creating Home-only sports renderers.

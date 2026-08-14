@@ -239,7 +239,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
-  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "WIP" },
+  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
@@ -13656,7 +13656,8 @@ function PortfolioEntryTabs({ state, onSelect }: { state: PortfolioEntryState; o
 /* The combo is the only entry whose size is a variable, so the control appears
    for it alone. 2 to 9 because nine is what one NFL fixture can supply without
    two picks conflicting - the same ceiling the Slip specimen uses. */
-const COMBO_SIZE_KEYS = new Set(["sgp-kc-buf"]);
+const PHASE_SIX_VARIABLE_COMBO_FIXTURE = "sgp-kc-buf";
+const COMBO_SIZE_KEYS = new Set([PHASE_SIX_VARIABLE_COMBO_FIXTURE]);
 
 /* Held as options rather than a number so the size travels in the URL like
    every other specimen state, which is what lets the mobile review bar drive it
@@ -14327,7 +14328,7 @@ function SportsPortfolioAuditPicker({ options, value, onChange, pickCount, onPic
     <span className="portfolioAuditPicker__label">Sports scenario</span>
     <PortfolioAuditButtonGroup label="Scenario family" options={entryTypes.map((item) => { const candidates = options.filter((option) => entryTypeFor(option) === item.key); return { ...item, option: preferredOption(candidates) }; })} value={entryType} onChange={onChange} />
     {entryType === "single" ? <PortfolioAuditButtonGroup label="Selection type" options={singleGroups.map((group) => ({ key: group.key, label: group.label, option: preferredOption(group.options) }))} value={activeSingleGroup.key} onChange={onChange} /> : null}
-    {entryType === "combo" ? <PortfolioPickCountControl domain="Sports combo" options={PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}
+    {entryType === "combo" && value.specimen === PHASE_SIX_VARIABLE_COMBO_FIXTURE ? <PortfolioPickCountControl domain="Sports combo" options={PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}
     {entryType === "operations" ? <><fieldset className="portfolioAuditPicker__group"><legend>Entry type</legend><div className="portfolioAuditPicker__buttons">{PORTFOLIO_SPORTS_OPERATION_ENTRY_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={operationEntry.key === item.key} onClick={() => onOperationEntryChange(item)}>{item.label}</button>)}</div></fieldset>{operationEntry.key === "combo" ? <PortfolioPickCountControl domain="Sports operational combo" options={PORTFOLIO_SPORTS_PICK_COUNT_OPTIONS} value={pickCount} onChange={onPickCountChange} /> : null}</> : null}
     <PortfolioAuditButtonGroup label={entryType === "operations" ? "Operational state" : "Lifecycle or example"} options={activeOptions.map((option) => ({ key: option.key, label: option.choiceLabel ?? option.label, option }))} value={value.key} onChange={onChange} descriptionId="portfolio-sports-scenario-note" />
     {entryType === "single" && leagueExamples.length ? <details className="portfolioPickerExamples"><summary>League-specific examples</summary><div>{leagueExamples.map((option) => <button key={option.key} type="button" aria-pressed={value.key === option.key} onClick={() => onChange(option)}>{option.key === "nhl-single" ? "Hockey puck line" : "Basketball total"}</button>)}</div></details> : null}
@@ -14425,7 +14426,7 @@ function PortfolioLifecycleAuditSpecimen({ option, detail, viewport }: { option:
 
 type PortfolioDomainKey = PortfolioDomain;
 const PORTFOLIO_DOMAIN_OPTIONS: ScenarioDomainOption<PortfolioDomainKey>[] = [
-  { key: "sports", label: "Sports · WIP", note: "Singles, combos, league variants, and operational exceptions remain work in progress." },
+  { key: "sports", label: "Sports · NFL Portfolio ready", note: "Phase 6 is the NFL Portfolio source of truth. This Phase 0 audit mirrors that contract and keeps later-league and supplemental coverage explicitly separate." },
   { key: "mentions", label: "Mentions · Ready", note: "Phrase bundles retain their scheduled, live, settlement-pending, and resolved evidence inside the shared Portfolio shell." },
   { key: "crypto", label: "Crypto · WIP", note: "Timed-window lifecycle documentation remains work in progress." },
   { key: "culture", label: "Culture / general · Ready", note: "Standalone Yes/No, Culture binary, and independently resolving multi-outcome entries use the shipping Portfolio card and detail renderer with market-specific facts." },
@@ -14536,13 +14537,16 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
     streaks: { label: "Streaks scenario", groupLegend: "State family", choiceLegend: "Lifecycle or result", options: REGISTERED_PORTFOLIO_AUDIT_STREAKS, value: streaks, onChange: setStreaks },
   }[domain.key];
   const activeDomainReady = PORTFOLIO_HANDOFF_READY_DOMAINS.has(domain.key);
+  const activeDomainReadiness = domain.key === "sports"
+    ? { ready: true, label: "NFL Portfolio · Ready for handoff" }
+    : { ready: activeDomainReady, label: activeDomainReady ? "Ready for handoff" : "Work in progress" };
   const activeLegCount = domain.key === "mentions"
     ? activeMentions.key === PORTFOLIO_MENTION_SINGLE_ACTIVE_ID ? undefined : Number(activeMentionsPickCount.key)
-    : domain.key === "sports" && (sports.groupKey === "combo" || sports.groupKey === "operations" && sportsOperationEntry.key === "combo")
+    : domain.key === "sports" && (sports.specimen === PHASE_SIX_VARIABLE_COMBO_FIXTURE || sports.groupKey === "operations" && sportsOperationEntry.key === "combo")
       ? Number(sportsPickCount.key)
       : undefined;
   return <main className="phaseSpecimen slipScenarioPage portfolioScenarioPage">
-    <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Culture + Mentions · Ready for handoff</span><h1>Portfolio components</h1><p>Culture/general and Mentions are handoff-ready. Sports, Crypto, Contests, and Streaks remain clearly marked work in progress without removing their existing scenarios.</p></header>
+    <header className="phaseSpecimenHeader"><span>Shared system · category evidence</span><span className="phaseSpecimenStatus phaseSpecimenStatus--complete">Culture + Mentions + NFL · Ready for handoff</span><h1>Portfolio components</h1><p>Culture/general, Mentions, and the Phase 6 NFL Portfolio contract are handoff-ready. Phase 6 remains authoritative; later-league and supplemental Sports audit coverage stays explicitly separate and in progress.</p></header>
     <div className="portfolioScenarioToolbar">
       <div className="portfolioAuditViewport"><span>Review layout</span><div className="phaseStateTabs" role="group" aria-label="Portfolio review viewport">{PORTFOLIO_VIEWPORT_OPTIONS.map((item) => <button key={item.key} type="button" aria-pressed={viewport.key === item.key} onClick={() => setViewport(item)}>{item.label}</button>)}</div></div>
     </div>
@@ -14551,7 +14555,7 @@ function SharedPortfolioScenarioDocumentation({ phase }: { phase: number }) {
       <div className="scenarioDomainPanel" id="portfolio-scenarios-panel" role="tabpanel" aria-labelledby={`portfolio-domain-tab-${domain.key}`}>
         <div className={`portfolioScenarioWorkspace${viewport.key === "both" ? " portfolioScenarioWorkspace--compare" : ""}`}>
           <aside className="portfolioScenarioControls" aria-label={`${activeDomain.label} controls`}>
-            <div className={`portfolioReadiness portfolioReadiness--${activeDomainReady ? "ready" : "wip"}`}>{activeDomainReady ? "Ready for handoff" : "Work in progress"}</div>
+            <div className={`portfolioReadiness portfolioReadiness--${activeDomainReadiness.ready ? "ready" : "wip"}`}>{activeDomainReadiness.label}</div>
             {domain.key === "sports"
               ? <SportsPortfolioAuditPicker options={REGISTERED_PORTFOLIO_AUDIT_SPORTS} value={sports} onChange={setSports} pickCount={sportsPickCount} onPickCountChange={setSportsPickCount} operationEntry={sportsOperationEntry} onOperationEntryChange={setSportsOperationEntry} />
               : domain.key === "mentions"

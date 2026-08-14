@@ -178,9 +178,10 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–17\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 7 · Market lobby \+ Recent winners section; Phases 9–17\./);
+  assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });
@@ -562,14 +563,14 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   }
   assert.match(docs.portfolio, /portfolioSports=<scenario-key>[^\n]*source of truth/i);
   assert.match(docs.portfolio, /preserves the current lifecycle/i);
-  assert.match(docs.portfolio, /Sports Combo exposes \*\*Picks in entry\*\* values 2–9/i);
+  assert.match(docs.portfolio, /Phase 6 Live Sports Combo exposes \*\*Picks in entry\*\* values 2–9/i);
   assert.match(docs.portfolio, /Single selection[\s\S]{0,120}exactly one pick[\s\S]{0,160}Multiple selections[\s\S]{0,120}2–9/i);
   assert.match(docs.portfolio, /page can never show Single with 2–9 picks or Multiple with one pick/i);
   assert.match(docs.portfolio, /portfolioSportsPicks=2\|3\|4\|5\|6\|7\|8\|9/);
   assert.match(docs.portfolio, /portfolioMentionsPicks=1\|2\|3\|4\|5\|6\|7\|8\|9/);
   assert.match(docs.portfolio, /zero picks is never a valid state/i);
   assert.match(docs.portfolio, /legacy `comboSize=2\.\.9` parameter remains accepted/i);
-  assert.match(docs.routes, /`portfolioSportsPicks=2\.\.9` controls Sports Combo and operational Combo composition/i);
+  assert.match(docs.routes, /`portfolioSportsPicks=2\.\.9` controls the Phase 6 live Sports Combo and the supplemental operational-Combo audit/i);
   assert.match(docs.routes, /portfolioMentionsPicks[\s\S]{0,160}`1` is Single and `2\.\.9` are Multiple/i);
   assert.match(docs.portfolio, /coverage remains enforced by the registry and automated safeguards without rendering a second matrix/i);
   assert.match(docs.portfolio, /portfolioViewport=both\|desktop\|responsive\|mobile/);
