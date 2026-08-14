@@ -3029,6 +3029,7 @@ test("Search foundation documents representative states plus generated coverage 
   const keyboardSpecimen = sliceBetween(page, "function PhaseSearchKeyboardSpecimen", "const searchDestinationLabel");
   const coverageSpecimen = sliceBetween(page, "function PhaseSearchCoverageSpecimen", "function PhaseProfileSearchSpecimen");
   const optionRenderer = sliceBetween(page, "function SearchOption", "function AggregateSearchOption");
+  const aggregateOptionRenderer = sliceBetween(page, "function AggregateSearchOption", "function GlobalSearchField");
   const recentSpecimen = sliceBetween(page, "function PhaseRecentSearchesSpecimen", "function PhaseSearchRecoverySpecimen");
   const recoverySpecimen = sliceBetween(page, "function PhaseSearchRecoverySpecimen", "type PhaseSearchFieldState");
 
@@ -3053,6 +3054,9 @@ test("Search foundation documents representative states plus generated coverage 
   assert.doesNotMatch(rowsSpecimen, /GLOBAL_SEARCH_RESULTS\.filter\([\s\S]*?\.map/, "Completeness belongs in the generated audit, not the carousel");
   assert.match(rowsSpecimen, /SEARCH_KIND_LABEL\[groupedKind\]/);
   assert.match(phaseTwelve, /<PhaseRecentSearchesSpecimen\b/);
+  assert.match(aggregateOptionRenderer, /aria-label=\{`View all \$\{definition\.label\} markets`\}/, "Aggregate rows should retain an accessible action label");
+  assert.match(aggregateOptionRenderer, /<LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" \/>/, "Aggregate rows should use the shared navigation arrow");
+  assert.doesNotMatch(aggregateOptionRenderer, />View all</, "Aggregate rows should not repeat View all visually");
   assert.match(recentSpecimen, /PHASE_SEARCH_RECENT_IDS/);
   assert.match(recentSpecimen, /!PHASE_SEARCH_RECENT_IDS\.includes\(result\.id\)/, "Recent results must be suppressed from suggestions");
   assert.match(page, /const PHASE_SEARCH_RECENT_IDS = \["search-event-kc-buf", "search-league-nba", "search-contest-btc-daily-live", "search-topic-crypto"\]/, "The history specimen must show four canonical, versioned IDs");

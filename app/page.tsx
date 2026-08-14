@@ -1142,10 +1142,10 @@ function AggregateSearchOption({ definition, onSelect, selected = false, optionI
   const optionCount = aggregateSearchOptionCount(definition);
   const matchupCount = GAMES.filter((game) => aggregateSelectionsForGame(game, definition).length > 0).length;
   return (
-    <button id={optionId} className={`globalSearchOption globalSearchAggregateOption${selected ? " globalSearchOption--active" : ""}`} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
+    <button id={optionId} className={`globalSearchOption globalSearchAggregateOption${selected ? " globalSearchOption--active" : ""}`} role="option" aria-label={`View all ${definition.label} markets`} aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
       <span className="searchResultGlyph" style={{ WebkitMaskImage: "url(/assets/icons/ChartBar.svg)", maskImage: "url(/assets/icons/ChartBar.svg)" }} aria-hidden="true" />
       <span className="globalSearchOption__copy"><strong>{definition.label}</strong><small>{optionCount} available options across {matchupCount} {matchupCount === 1 ? "matchup" : "matchups"}</small></span>
-      <span className="globalSearchOption__kind">View all</span>
+      <span className="globalSearchOption__trailing" aria-hidden="true"><LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" /></span>
     </button>
   );
 }
