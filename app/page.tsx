@@ -5176,7 +5176,11 @@ function playerSearchRecommendations(target: { name: string; team: string }, gam
       return aRank - bRank || a.name.localeCompare(b.name);
     })
     .slice(0, 3)
-    .map((candidate) => playerSearchResultFor(candidate, games));
+    .map((candidate) => {
+      const result = playerSearchResultFor(candidate, games);
+      const { team, profile } = playerSearchData(candidate, games);
+      return { ...result, meta: `${team.abbr} ${team.name} • ${profile?.position ?? "Player"}` };
+    });
 }
 
 function CompactMatchupHeader({ game }: { game: Game }) {

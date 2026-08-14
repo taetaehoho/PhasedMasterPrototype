@@ -3109,6 +3109,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(page, /<h2>\{playerProps\.length > 0 \? "Available props" : recommendations\.length > 0 \? "Players to watch"/, "Recommendations should replace the dead-end empty heading");
   assert.match(page, /resultTeam \? \([\s\S]*?<TeamChip team=\{resultTeam\} size="sm"/, "Recommendation rows should reuse team identity bubbles");
   assert.match(page, /recommendations\.map\(\(result\) => <SearchOption[^>]*teamBubble/, "Player recommendations should opt into team bubbles without changing ordinary Search rows");
+  assert.match(page, /return \{ \.\.\.result, meta: `\$\{team\.abbr\} \$\{team\.name\} • \$\{profile\?\.position \?\? "Player"\}` \}/, "Player recommendations should show position instead of market count");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");
   assert.match(sharedAdvanced, /` • \$\{profile\.position\} • #\$\{profile\.number\}`/, "Player search identity should always include the jersey number when profile data exists");
   assert.match(page, /label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey"/, "Demo Controls should explicitly identify an injured-player search example");
