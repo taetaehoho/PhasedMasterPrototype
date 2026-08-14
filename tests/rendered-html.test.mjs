@@ -4475,6 +4475,20 @@ test("stat-corrected Portfolio cards fold the official result into the subtitle"
   }
 });
 
+test("corrected-to-won sports detail panels keep the subheader concise", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  for (const fixture of [
+    "phi-spread-correction-won",
+    "phi-total-correction-won",
+    "phi-game-prop-correction-won",
+    "phi-prop-correction-won",
+  ]) {
+    const panelFixture = sliceBetween(portfolio, `'${fixture}':{`, "cta:{label:'Share'");
+    assert.match(panelFixture, /brand:pteam\([^\n]+,'Won','won'\)/);
+    assert.doesNotMatch(panelFixture, /Stat corrected • Won/);
+  }
+});
+
 test("portfolio fixtures expose ordinary settled sports single losses separately from corrections", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");

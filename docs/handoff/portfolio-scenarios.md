@@ -226,6 +226,7 @@ Result coverage is explicit and category-appropriate:
 - Crypto lifecycles use Active → Settling → Won/Lost/Voided. Culture entry controls use Active → Won/Lost while their underlying market evidence remains Open/Resolved; Culture reuses the Portfolio shell without reusing Mention-specific factual language.
 - Streaks uses Active → Won/Lost/Expired, with Voided and Pending pick facts inside the active lifecycle.
 - A stat correction or void adjustment includes a plain-language explanation of what changed and how the amount was recalculated.
+- Corrected-to-Won sports detail panels use only `Won` in the header subline; the corrected score or statistic and transition explanation remain in the detail body.
 
 ## Review controls and URL contract
 
