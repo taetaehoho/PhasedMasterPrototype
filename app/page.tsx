@@ -3004,9 +3004,9 @@ function PlayerLastFive({ selection }: { selection: Selection }) {
   );
 }
 
-function MatchupVisual({ game }: { game: Game }) {
+function MatchupVisual({ game, diagonal = false }: { game: Game; diagonal?: boolean }) {
   return (
-    <span className="matchupVisual" aria-hidden="true">
+    <span className={diagonal ? "matchupVisual matchupVisual--diagonal" : "matchupVisual"} aria-hidden="true">
       <TeamChip team={game.home} size="sm" />
       <TeamChip team={game.away} size="sm" />
     </span>
@@ -16454,7 +16454,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 }
 
 function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game) return `${game.home.abbr} @ ${game.away.abbr}`;
+  if (game) return `${game.home.name} @ ${game.away.name}`;
   if (market?.category === "More") return market.title;
   return market?.topic ?? winner.result;
 }
@@ -16491,7 +16491,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       </div>
       <div className="winnerCard__what">
         {game
-          ? <MatchupVisual game={game} />
+          ? <MatchupVisual game={game} diagonal />
           : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
         <span className="winnerCard__context">
           <strong>{context}</strong>
