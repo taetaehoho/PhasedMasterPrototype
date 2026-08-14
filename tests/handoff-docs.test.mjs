@@ -31,6 +31,7 @@ const docs = {
   githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
+  githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
@@ -114,6 +115,20 @@ test("Thursday GitHub handoff records the current Portfolio candidate and keeps 
   assert.match(docs.githubHandoffThursday, /git push origin main/);
   assert.match(docs.rootReadme, /github-handoff-2026-08-13\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-13\.md/);
+});
+
+test("Friday published handoff records the cumulative live release without overstating readiness", () => {
+  assert.match(docs.githubHandoffFriday, /private Sites version: \*\*461\*\*/i);
+  assert.match(docs.githubHandoffFriday, /fed3a654/);
+  assert.match(docs.githubHandoffFriday, /590b23a0/);
+  assert.match(docs.githubHandoffFriday, /c11e2807/);
+  assert.match(docs.githubHandoffFriday, /71852142/);
+  assert.match(docs.githubHandoffFriday, /346 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffFriday, /Phase 6 remains \*\*Ready for handoff\*\*[^\n]+latest source of truth/i);
+  assert.match(docs.githubHandoffFriday, /does not silently promote Phases 7, 10, or 13/i);
+  assert.match(docs.githubHandoffFriday, /does not perform or claim that push/i);
+  assert.match(docs.rootReadme, /github-handoff-2026-08-14\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-14\.md/);
 });
 
 test("all handoff links resolve to files that exist", () => {

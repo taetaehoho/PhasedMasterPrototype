@@ -19,8 +19,9 @@ This repository contains the cumulative Longshot product prototype for the Conte
 12. Search foundation
 13. Advanced search
 14. Popular players
-15. Your updates (Personalized home section)
-16. Final
+15. Trending markets
+16. Your updates (Personalized home section)
+17. Final
 
 The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 
@@ -28,6 +29,7 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 
 The implementation handoff is the source of truth:
 
+- [Friday published handoff — 2026-08-14](./docs/handoff/github-handoff-2026-08-14.md) — current private Sites version 461
 - [Thursday GitHub handoff — 2026-08-13](./docs/handoff/github-handoff-2026-08-13.md)
 - [Wednesday GitHub handoff — 2026-08-12](./docs/handoff/github-handoff-2026-08-12.md) — historical version 306 candidate
 - [Historical cumulative candidate record — 2026-08-12](./docs/handoff/my-entries-release-candidate-2026-08-12.md)
