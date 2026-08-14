@@ -3928,6 +3928,21 @@ test("desktop Portfolio combo cards use compact vertical padding across domains"
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/, "mobile combo cards must retain the established mobile padding");
 });
 
+test("desktop Portfolio single cards keep one height rhythm across lifecycle states", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /\.fcard\{display:flex;flex-direction:column;gap:24px;padding:20px 20px 16px\}/);
+  assert.match(portfolio, /\.rrow\{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;gap:16px\}/);
+  for (const panel of ["phi-ml-pre", "phi-ml-no-contest", "phi-ml-canceled", "chiefs-winner-resolved"]) {
+    assert.match(
+      portfolio,
+      new RegExp(`<div class="card (?:fcard|rrow)"[^>]*data-panel="${panel}"`),
+      `${panel} must use the shared single-entry card rhythm`,
+    );
+  }
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.rrow\{flex-direction:column;align-items:stretch;gap:16px;padding:16px\}/, "mobile resolved cards must retain the shared mobile padding");
+});
+
 test("active Portfolio cards consistently label future returns Potential payout", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const activeCards = sliceBetween(portfolio, 'id="screen-active"', 'id="screen-resolved"');
