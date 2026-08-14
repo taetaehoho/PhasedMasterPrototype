@@ -2235,7 +2235,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(phaseTen, /Portfolio profile follow control/);
 });
 
-test("Community components use shared cards and expose disclosure, copied, reaction, and empty states", async () => {
+test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
@@ -2246,13 +2246,14 @@ test("Community components use shared cards and expose disclosure, copied, react
   const phaseTen = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
 
   assert.match(feed, /<CommunityPickCard\b/);
-  assert.match(feed, /<CommunityFeedEmpty\b/);
+  assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
+  assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
   assert.match(feed, /const entries = FOLLOW_FEED\.slice\(0, 4\);/, "The lobby should show only the four most recent Community cards");
   assert.match(page, /\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The visible Community feed should represent Crypto, Mentions, and Culture alongside Sports");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
-  assert.match(feed, /Live entries from across the community/);
+  assert.match(feed, /Who's on what, right now/);
   assert.doesNotMatch(feed, /people you follow/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
@@ -2261,24 +2262,25 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(compactCopy, /replace\(\/ yards\$\/, " yds"\)/, "Yardage props should use the compact yds label");
   assert.doesNotMatch(compactCopy, /opponentSuffix/, "Sports pick titles should not append the opponent inline");
   assert.match(compactCopy, /if \(selection\.feed\) return selection\.feed\.context \?\? "";/, "Non-sports picks should move market timing and settlement details into a subtitle");
-  assert.match(compactCopy, /const schedule = `\$\{shortDay\(game\.day\)\} • \$\{shortTime\(game\.time\)\}`;/, "Sports pick subtitles should include the event date and time");
-  assert.match(compactCopy, /return `@ \$\{opponent\} • \$\{schedule\}`;/, "Team and player picks should move the opponent and schedule into a subtitle");
+  assert.match(compactCopy, /const schedule = `\$\{shortDay\(game\.day\)\}, \$\{shortTime\(game\.time\)\}`;/, "Sports pick subtitles should separate the event date and time with a comma");
+  assert.match(compactCopy, /return includeSchedule \? `@ \$\{opponent\} • \$\{schedule\}` : `@ \$\{opponent\}`;/, "Team and player picks should show the shared schedule once and retain opponent context on later same-event legs");
   assert.doesNotMatch(compactCopy, /selection\.detail\}\$\{selection\.feed\.context/, "Community pick titles should not repeat subtitle details inline");
-  assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame\);/);
+  assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
+  assert.match(page, /selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should model a multi-asset market as one selection with one multiplier");
   assert.match(page, /id: "feed-mahomes"[\s\S]*?selectionIds: \["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"\]/, "The visible Community feed should demonstrate a combo longer than three picks");
-  assert.match(card, /const visibleLegs = expanded \? legs : legs\.slice\(0, 3\);/, "Long Community entries should stay compact until expanded");
-  assert.match(card, /aria-controls=\{legsId\}[\s\S]*?setExpanded\(\(value\) => !value\)/, "The long-entry disclosure should expand and collapse the remaining picks");
-  assert.match(card, /expanded \? "Show fewer picks" : `View \$\{hiddenCount\} more/, "Long Community entries should state how many picks remain hidden");
+  assert.match(card, /const visibleLegs = legs\.slice\(0, 3\);/, "Long Community entries should keep three picks visible on the card");
+  assert.match(card, /aria-haspopup="dialog"[\s\S]*?setEntryModalOpen\(true\)/, "The long-entry disclosure should open the full entry modal");
+  assert.match(card, />\+ \{hiddenCount\} more<\/button>/, "Long Community entries should state how many picks remain hidden");
+  assert.match(card, /className="winnerEntryModal communityEntryModal" role="dialog"/, "Long Community entries should reuse the winner-style modal treatment");
   assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
   assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
-  assert.match(page, /context: "Today • 10–10:05am"/, "Crypto picks should show their active window as a subtitle");
-  assert.match(page, /context: "Nebius Q2 call • Aug 12 • 8am"/, "Mention picks should show the call date and time as a subtitle");
-  assert.match(page, /context: "Resolves on confirmed birth • No fixed date"/, "Culture picks should show settlement timing as a subtitle");
-  assert.match(page, /artwork: "\/assets\/icons\/bitcoin\.svg"/, "Bitcoin picks should use the actual Bitcoin logo");
-  assert.match(page, /artwork: "https:\/\/ethereum\.org\//, "Ethereum picks should use Ethereum artwork");
-  assert.match(page, /artwork: "https:\/\/solana\.com\//, "Solana picks should use Solana artwork");
+  assert.match(page, /context: "Today, 10–10:05am"/, "Crypto picks should show their active window as a subtitle");
+  assert.match(page, /context: "Nebius Q2 call • Aug 12, 8am"/, "Mention picks should separate the call date and time with a comma");
+  assert.match(page, /context: "To be a boy"/, "Culture picks should separate the market title from the selected outcome");
+  assert.match(page, /artwork: "\/assets\/social\/bitcoin-community\.png"/, "Bitcoin picks should use the supplied Bitcoin artwork");
+  assert.match(page, /artwork: "\/assets\/social\/ethereum-community\.png"/, "Ethereum picks should use the supplied Ethereum artwork");
+  assert.match(page, /artwork: "\/assets\/social\/solana-community\.png"/, "Solana picks should use the supplied Solana artwork");
   assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
   assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
   assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
@@ -2292,7 +2294,6 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
-  assert.match(css, /\.feedEntry__more \{[^}]*width: 100%;[^}]*justify-content: space-between;/, "The long-entry disclosure should read as a full-width row beneath the visible picks");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
   assert.match(css, /\.feedEntry__asset \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Community artwork should align to the shared identity footprint");
@@ -2304,7 +2305,7 @@ test("Community components use shared cards and expose disclosure, copied, react
   }
   assert.match(specimens, /const \[following, setFollowing\] = useState\(false\);/);
   assert.match(specimens, /<CommunityPickCard[^>]*following=\{following\}[^>]*onToggleFollow=\{\(\) => setFollowing/);
-  assert.match(phaseTen, /<PhaseCommunityEmptySpecimen\b/);
+  assert.doesNotMatch(phaseTen, /<PhaseCommunityEmptySpecimen\b/);
   assert.doesNotMatch(phaseTen, /<PhaseCommunityPicksSpecimen\b|<TailFadeFeed\b/, "The component page must not recreate the full feed");
 });
 
@@ -4766,7 +4767,7 @@ test("entry combo counts use unhyphenated customer labels", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
   assert.doesNotMatch(page, /\$\{(?:legs\.length|entry\.selections\.length)\}-pick combo/);
-  assert.equal((page.match(/\$\{legs\.length\} pick combo/g) ?? []).length, 2);
+  assert.equal((page.match(/\$\{legs\.length\} pick combo/g) ?? []).length, 3);
   assert.match(page, /\$\{entry\.selections\.length\} pick combo/);
 });
 
