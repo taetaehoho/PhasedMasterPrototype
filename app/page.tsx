@@ -7046,7 +7046,7 @@ function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.image) return market.image.src;
   if (winner.cryptoWindows?.length) {
     const assets = new Set(winner.cryptoWindows.flatMap((window) => Object.keys(window.picks)));
-    if (assets.size > 1) return "/portfolio/assets/figma/coins.svg";
+    if (assets.size > 1) return "/assets/markets/crypto-price-multiasset.png";
     if (assets.size === 1 && assets.has("eth")) return "/assets/markets/crypto-price-ethereum.png";
     if (assets.size === 1 && assets.has("sol")) return "/assets/markets/crypto-price-solana.png";
     return "/assets/markets/crypto-price-bitcoin.png";
