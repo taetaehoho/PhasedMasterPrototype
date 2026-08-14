@@ -1161,10 +1161,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
    is the box score's own treatment, not a mirror of one: team name takes the
    slack, periods are a fixed narrow column each, and the total is the only
    figure at full contrast. */
-.pv-linescore{width:100%;margin:14px 0 2px;border-collapse:collapse;font:400 14px/20px Inter;font-feature-settings:"lnum" 1,"tnum" 1}
+.pv-linescore{width:100%;margin:14px 0 2px;border-collapse:collapse;table-layout:fixed;font:400 14px/20px Inter;font-feature-settings:"lnum" 1,"tnum" 1}
 .pv-linescore th,.pv-linescore td{padding:5px 0;font-weight:400;text-align:right}
 .pv-linescore thead th{color:var(--text-tertiary)}
-.pv-linescore th:first-child{width:100%;color:var(--text-tertiary);text-align:left}
+.pv-linescore th:first-child{width:auto;color:var(--text-tertiary);text-align:left}
 .pv-linescore tbody th:first-child{overflow:hidden;color:var(--text-primary);text-overflow:ellipsis;white-space:nowrap}
 /* Tricode and nickname, not the full club name: "Kansas City Chiefs" ellipsised
    on a phone to something that could be any Kansas City team, and the row's job
@@ -1172,7 +1172,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
    and drops back a step so the nickname stays the thing you read. */
 .pv-linescore tbody th:first-child .tri{color:var(--text-tertiary);margin-right:2px}
 .pv-linescore tbody tr:first-child th,.pv-linescore tbody tr:first-child td{border-top:1px solid var(--divider-subtle)}
-.pv-linescore td{min-width:22px;padding-left:10px;color:var(--text-secondary);font-size:14px;line-height:20px}
+.pv-linescore th:not(:first-child),.pv-linescore td{width:42px;min-width:42px;padding-left:0}
+.pv-linescore td{color:var(--text-secondary);font-size:14px;line-height:20px}
 .pv-linescore .pv-linescore-total{color:var(--text-primary);font-weight:600}
 /* A period the live game has not reached yet. */
 .pv-linescore .pv-linescore-pending{color:var(--text-disabled,var(--text-tertiary))}

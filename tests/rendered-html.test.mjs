@@ -3360,8 +3360,9 @@ test("Settings displays the linked profile photo without an unsupported edit act
 
 test("portfolio box-score labels and values use the readable 14px size", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  assert.match(portfolio, /\.pv-linescore\{width:100%;margin:14px 0 2px;border-collapse:collapse;font:400 14px\/20px Inter;/);
-  assert.match(portfolio, /\.pv-linescore td\{min-width:22px;padding-left:10px;color:var\(--text-secondary\);font-size:14px;line-height:20px\}/);
+  assert.match(portfolio, /\.pv-linescore\{width:100%;margin:14px 0 2px;border-collapse:collapse;table-layout:fixed;font:400 14px\/20px Inter;/);
+  assert.match(portfolio, /\.pv-linescore th:not\(:first-child\),\.pv-linescore td\{width:42px;min-width:42px;padding-left:0\}/);
+  assert.match(portfolio, /\.pv-linescore td\{color:var\(--text-secondary\);font-size:14px;line-height:20px\}/);
 });
 
 test("portfolio box scores sit close to their preceding metric divider", async () => {
