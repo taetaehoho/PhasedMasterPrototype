@@ -672,7 +672,8 @@ test("shipping detail templates are reverse-closed against the registry or an ex
 test("shipping card and detail source independently satisfy registry anatomy and financial meaning", async () => {
   const { PORTFOLIO_SCENARIOS } = await registryModule;
   const portfolio = await read("public/portfolio/index.html");
-  assert.match(portfolio, /class="pv-brand">\$\{t\.brand\}/, "the observed brand field must remain connected to rendered identity");
+  assert.match(portfolio, /const detailBrand = refundOnlySummary[\s\S]*?: t\.brand;/, "the observed brand field must remain connected to rendered identity");
+  assert.match(portfolio, /class="pv-brand">\$\{detailBrand\}/, "the resolved detail brand must remain connected to rendered identity");
   assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)/, "the observed metrics field must remain connected to rendered metrics");
   assert.match(portfolio, /const activeRows = \(et \? et\[panelEntryTab\]\.rows : t\.rows\)/, "the observed rows must remain connected to rendered evidence");
   assert.match(portfolio, /class="pv-btn \$\{t\.cta\.cls/, "the observed CTA field must remain connected to rendered actions");

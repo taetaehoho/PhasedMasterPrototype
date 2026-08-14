@@ -4430,6 +4430,18 @@ test("canceled Portfolio subtitles do not repeat the refund treatment", async ()
   assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
 });
 
+test("fully refunded single-entry details move the refund into the subtitle", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const renderer = sliceBetween(portfolio, "const panelMetrics =", "const copy =");
+
+  assert.match(renderer, /const refundOnlySummary = panelMetrics\.length===2/);
+  assert.match(renderer, /m\[1\]===['"]Multiplier['"]/);
+  assert.match(renderer, /m\[1\]===['"]Refunded['"]/);
+  assert.match(renderer, /visiblePanelMetrics = refundOnlySummary \? \[\] : panelMetrics/);
+  assert.match(renderer, /\$\{status\} • \$\{refundMetric\[0\]\} refunded/);
+  assert.match(portfolio, /<div class="pv-brand">\$\{detailBrand\}<\/div>/);
+});
+
 test("Portfolio whole-dollar amounts omit redundant cents", async () => {
   const [page, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
