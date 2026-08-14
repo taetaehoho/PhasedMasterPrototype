@@ -312,6 +312,13 @@ test("undated Culture discovery cards add context without inventing a deadline",
   assert.match(featuredCard, /market\.closes \?[^\n]+: market\.description/);
 });
 
+test("timed topic cards lead with their resolution date", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const mixedMarkets = sliceBetween(page, "const MIXED_MARKETS", "const DETAIL_MARKETS");
+  assert.match(mixedMarkets, /id: "crypto-btc-targets"[^\n]+meta: "Resolves Jun 30 • 11:59pm CT"/);
+  assert.doesNotMatch(mixedMarkets, /id: "crypto-btc-targets"[^\n]+meta: "Five price targets"/);
+});
+
 test("culture markets may omit unknowable event dates without leaving empty timing UI", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
