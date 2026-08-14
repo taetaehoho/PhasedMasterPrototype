@@ -242,7 +242,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "WIP" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks.", status: "WIP" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "Recent winner cards cover market entries and every contest family across Markets and Home before Search and Community Picks.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
@@ -15594,6 +15594,7 @@ function PhaseReleaseReadinessSpecimen() {
 
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
+type WinnerContestReview = "roster" | "survivor" | "crypto-twitter" | "crypto-dailies" | "outcast";
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
   { key: "sports", label: "Sports" },
@@ -15605,6 +15606,14 @@ const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string 
 const WINNER_ENTRY_TYPE_OPTIONS: Array<{ key: WinnerEntryTypeReview; label: string }> = [
   { key: "single", label: "Single" },
   { key: "combo", label: "Combo" },
+];
+
+const WINNER_CONTEST_OPTIONS: Array<{ key: WinnerContestReview; label: string; contestType: ContestWinner["contestType"] }> = [
+  { key: "roster", label: "Roster", contestType: "Roster" },
+  { key: "survivor", label: "Survivor", contestType: "Survivor" },
+  { key: "crypto-twitter", label: "Crypto Twitter", contestType: "Tweet count" },
+  { key: "crypto-dailies", label: "Crypto Dailies", contestType: "Crypto Daily" },
+  { key: "outcast", label: "Outcast", contestType: "Outcast" },
 ];
 
 const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
@@ -15675,6 +15684,15 @@ function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "si
   const winner = phaseWinnerForReview(category, variant);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
+}
+
+function PhaseContestWinnerCardSpecimen({ contest }: { contest: WinnerContestReview }) {
+  const contestType = WINNER_CONTEST_OPTIONS.find((item) => item.key === contest)?.contestType;
+  const winner = RECENT_WINNERS.find(
+    (item): item is ContestWinner => item.kind === "contest" && item.contestType === contestType,
+  );
+  if (!winner) return null;
+  return <div className="phaseActualComponent phaseActualComponent--winner-card"><ContestWinnerCard winner={winner} /></div>;
 }
 
 function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
@@ -15776,6 +15794,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
   const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
+  const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -15910,6 +15929,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
     {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Contest winner card", <PhaseContestWinnerCardSpecimen contest={winnerContestReview.key} />, "The shared contest winner card with Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast fixtures.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
@@ -16031,7 +16051,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
+  const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "contest winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -16114,7 +16134,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     : phaseThreeStateOptionsForReview[0]?.key;
 
   useEffect(() => {
-    if (phase !== 7) return;
+    if (phase !== 7 || ![0, 1].includes(selectedComponentIndex)) return;
     const next = selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : WINNER_ENTRY_TYPE_OPTIONS[1];
     if (next && winnerEntryTypeReview.key !== next.key) setWinnerEntryTypeReview(next);
   }, [phase, selectedComponentIndex, setWinnerEntryTypeReview, winnerEntryTypeReview.key]);
@@ -16249,25 +16269,34 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               ))}
             </>}
             {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
-              {componentLabel !== "winner detail modal" && <div className="phaseComponentReviewControlRow">
-                <span>Entry type</span>
-                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
-                  {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
-                    <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => {
-                      setWinnerEntryTypeReview(item);
-                      if (componentLabel === "combo winner card" || componentLabel === "single winner card") setActiveComponentIndex(item.key === "combo" ? 0 : 1);
-                    }}>{item.label}</button>
+              {componentLabel === "contest winner card" ? <div className="phaseComponentReviewControlRow">
+                <span>Contest type</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner contest type">
+                  {WINNER_CONTEST_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={winnerContestReview.key === item.key} onClick={() => setWinnerContestReview(item)}>{item.label}</button>
                   ))}
                 </div>
-              </div>}
-              <div className="phaseComponentReviewControlRow">
-                <span>Market type</span>
-                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
-                  {WINNER_CATEGORY_OPTIONS.map((item) => (
-                    <button key={item.key} type="button" aria-pressed={winnerCategoryReview.key === item.key} onClick={() => setWinnerCategoryReview(item)}>{item.label}</button>
-                  ))}
+              </div> : <>
+                {componentLabel !== "winner detail modal" && <div className="phaseComponentReviewControlRow">
+                  <span>Entry type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
+                    {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => {
+                        setWinnerEntryTypeReview(item);
+                        if (componentLabel === "combo winner card" || componentLabel === "single winner card") setActiveComponentIndex(item.key === "combo" ? 0 : 1);
+                      }}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+                <div className="phaseComponentReviewControlRow">
+                  <span>Market type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
+                    {WINNER_CATEGORY_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerCategoryReview.key === item.key} onClick={() => setWinnerCategoryReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </>}
             </div>}
             {isFramedComponentReview(reviewViewport) && (isPortfolioCardReview || isPortfolioPanelReview) && <>
               <div className="phaseComponentReviewContestControls">
@@ -16385,7 +16414,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerContestReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
