@@ -3075,6 +3075,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
   assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
   assert.match(page, /`\$\{availableOptionCount\} \$\{availableOptionCount === 1 \? "market" : "markets"\}`/, "Playable player rows should use concise market-count copy");
+  assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
   assert.match(page, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase\)/, "Product search must query the canonical candidate index");
   assert.match(demoControls, /phase === 13[\s\S]*?Example searches[\s\S]*?ADVANCED_SEARCH_DEMO_QUERIES\.map/, "Phase 13 demo controls should expose the runnable example-query set");
   assert.match(page, /onExampleSearch=\{\(query\) => \{[\s\S]*?setSearchQuery\(query\);[\s\S]*?setSearchOpen\(true\);[\s\S]*?setDemoControlsMinimized\(true\);/, "Example queries should open Search and collapse the controls so results are visible");
