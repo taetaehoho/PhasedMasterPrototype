@@ -2509,7 +2509,9 @@ h1, h2, h3, p { margin: 0; }
   transform: translateY(-50%);
 }
 .navSubLinks {
-  max-width: 280px;
+  /* Six launched categories (NFL, NHL, NBA, Crypto, Mentions, Culture) need
+     enough room for the final label and the trailing group hairline. */
+  max-width: 360px;
   padding-left: 16px;
   display: flex;
   align-items: center;
