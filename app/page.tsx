@@ -9787,7 +9787,7 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
     <article className={!voided && (won || partialVoid) ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="culture" data-entry-state={status?.toLowerCase() ?? "active"} data-entry-financial-mode={financialMode}>
       <div className="entryCard__head">
         <div className="entryCard__ident">{status && <span className={voided ? "entryCard__pill entryCard__pill--void" : won || partialVoid ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
-        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>${payout.toFixed(2)}</b> {voided ? "Refunded" : resolved ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
+        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>{formatEntryAmount(payout)}</b> {voided ? "Refunded" : resolved ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
       </div>
       <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const legVoided = voided || (partialVoid && contract.id === legs[0]?.contract.id);
@@ -9903,7 +9903,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
     <article className={!voided && (won || partialVoid) ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="mentions" data-entry-state={status?.toLowerCase() ?? state} data-entry-financial-mode={voided ? "returned" : partialVoid ? "recalculated" : decided ? won ? "settled" : "zero" : "potential"}>
       <div className="entryCard__head">
         <div className="entryCard__ident">{status && <span className={voided ? "entryCard__pill entryCard__pill--void" : won || partialVoid ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? <>{legs[0].contract.label}<span className="entryCard__legChoice"> • {legs[0].selection.side === "yes" ? "Yes" : "No"}</span></> : `${legs.length} pick combo`}</strong>{singleResult && <small className={singleResult === "Under review" ? "mentionEntrySingleResult mentionEntrySingleResult--warning" : "mentionEntrySingleResult"} aria-label={singlePredictionMatched === null ? singleResult : `${singlePredictionMatched ? "Correct pick" : "Missed pick"}: ${singleResult}`}>{singlePredictionMatched !== null && <EntryLegResultMark correct={singlePredictionMatched} />}<span>{singleResult}</span></small>}</span></div>
-        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>${payout.toFixed(2)}</b> {voided ? "Refunded" : decided ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
+        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>{formatEntryAmount(payout)}</b> {voided ? "Refunded" : decided ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
       </div>
       {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }, index) => {
         const legVoided = voided || (partialVoid && index === 0);
@@ -11649,7 +11649,7 @@ function SportsLiveEntry({ game, selections, stake, multiplier, payout }: { game
           <p>Placed before kickoff</p>
         </div>
       </header>
-      <EntryMetrics items={[[formatMultiplier(multiplier, 1), "Multiplier"], [`$${stake}`, "Amount"], [`$${payout.toFixed(2)}`, "Potential payout"]]} />
+      <EntryMetrics items={[[formatMultiplier(multiplier, 1), "Multiplier"], [formatEntryAmount(stake), "Amount"], [formatEntryAmount(payout), "Potential payout"]]} />
       <div className="sportsLiveEntry__listHead"><span>Your picks</span><span>Status</span></div>
       <div className="sportsLiveEntry__picks">
         {selections.map((selection) => <SportsLivePickRow key={selection.id} selection={selection} game={game} />)}
@@ -11734,7 +11734,7 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
           <p>{summary}</p>
         </div>
       </header>
-      <EntryMetrics items={[[`${profit > 0 ? "+" : ""}$${profit.toFixed(2)}`, "Profit"], [`$${displayedPayout.toFixed(2)}`, "Paid"], [formatMultiplier(multiplier, 1), "Multiplier"], [`$${stake.toFixed(2)}`, "Amount"]]} />
+      <EntryMetrics items={[[`${profit > 0 ? "+" : ""}${formatEntryAmount(profit)}`, "Profit"], [formatEntryAmount(displayedPayout), "Paid"], [formatMultiplier(multiplier, 1), "Multiplier"], [formatEntryAmount(stake), "Amount"]]} />
       <div className="sportsLiveEntry__listHead"><span>Your picks</span><span>Result</span></div>
       <div className="sportsLiveEntry__picks">
         {selections.map((selection, index) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} result={outcome === "lost" && index === selections.length - 1 ? "lost" : outcome !== "won" && index === selections.length - 1 ? "void" : "won"} />)}

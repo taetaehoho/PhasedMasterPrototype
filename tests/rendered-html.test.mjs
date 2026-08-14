@@ -4293,6 +4293,19 @@ test("canceled Portfolio subtitles do not repeat the refund treatment", async ()
   assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
 });
 
+test("Portfolio whole-dollar amounts omit redundant cents", async () => {
+  const [page, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+
+  assert.doesNotMatch(portfolio, /\$[0-9][0-9,]*\.00\b/);
+  assert.match(portfolio, /<span class="mk">Payout<\/span><span class="mv">\$38<\/span>/);
+  assert.match(page, /<b>\{formatEntryAmount\(payout\)\}<\/b>/);
+  assert.match(page, /\[formatEntryAmount\(payout\), "Potential payout"\]/);
+  assert.match(page, /\[formatEntryAmount\(displayedPayout\), "Paid"\]/);
+});
+
 test("stat corrections cover both result directions across every statistic-settled Sports market", async () => {
   const [page, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
