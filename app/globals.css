@@ -11396,7 +11396,7 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .winnerCard {
-  --winner-context-artwork-size: 40px;
+  --winner-context-artwork-size: 48px;
   min-width: 0;
   padding: 16px;
   display: flex;
