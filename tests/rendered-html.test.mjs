@@ -2539,12 +2539,13 @@ test("sports event controls exclude entry-only settlement and correction states 
   const nhlEventStates = sliceBetween(page, "const NHL_DEMO_GAME_STATES", "const NBA_DEMO_GAME_STATES");
   const nbaEventStates = sliceBetween(page, "const NBA_DEMO_GAME_STATES", "const sportsDemoStatesForLeague");
 
-  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["no-contest", "No contest"], ["forfeit", "Forfeit"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
+  for (const [id, label] of [["delayed", "Delayed"], ["suspended", "Suspended"], ["rescheduled", "Rescheduled"], ["no-contest", "No contest"], ["postponed", "Postponed"], ["canceled", "Canceled"]]) {
     assert.match(page, new RegExp(`\\{ id: "${id}", label: "${label}" \\}`));
   }
   for (const catalog of [nflEventStates, nhlEventStates, nbaEventStates]) {
     assert.doesNotMatch(catalog, /settlement-pending|Settlement pending|stat-correction|Stat correction/);
   }
+  assert.doesNotMatch(nflEventStates, /forfeit/i, "NFL should not offer a forfeit scenario because the league has no recorded forfeited games");
   assert.doesNotMatch(nhlEventStates, /forfeit/i, "NHL should not offer a forfeit scenario");
   assert.doesNotMatch(nbaEventStates, /forfeit/i, "NBA should not offer a forfeit scenario");
   assert.match(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);

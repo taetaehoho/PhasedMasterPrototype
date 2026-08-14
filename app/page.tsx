@@ -92,7 +92,6 @@ const SPORTS_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }>
   { id: "suspended", label: "Suspended" },
   { id: "rescheduled", label: "Rescheduled" },
   { id: "no-contest", label: "No contest" },
-  { id: "forfeit", label: "Forfeit" },
   { id: "postponed", label: "Postponed" },
   { id: "canceled", label: "Canceled" },
 ];
