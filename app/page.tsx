@@ -7762,9 +7762,8 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
   const railMentionMarkets = availableMentionMarkets.slice(0, 2);
   const featuredMixedMarkets = MIXED_MARKETS.filter((market) => {
-    if (market.category === "Mention") return false;
     if (demoPhase < 4) return false;
-    return market.category !== "Sports" || demoPhase >= 6;
+    return market.category === "More" || market.category === "Culture";
   }).slice(0, 3);
   return (
     <>
