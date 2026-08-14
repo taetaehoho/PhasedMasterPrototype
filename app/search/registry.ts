@@ -9,7 +9,7 @@ import type {
 
 export const SEARCH_FOUNDATION_KINDS: SearchEntityKind[] = ["League", "Event", "Market", "Contest", "Topic"];
 export const SEARCH_ADVANCED_KINDS: SearchEntityKind[] = ["Team", "Player", "Profile", "Concept"];
-export const SEARCH_KIND_ORDER: SearchEntityKind[] = ["Player", "Team", "League", "Event", "Market", "Contest", "Profile", "Topic", "Concept"];
+export const SEARCH_KIND_ORDER: SearchEntityKind[] = ["Player", "Event", "Team", "League", "Market", "Contest", "Profile", "Topic", "Concept"];
 
 export function normalizeSearchText(value: string) {
   return value
