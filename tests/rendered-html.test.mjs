@@ -4202,6 +4202,13 @@ test("Portfolio side-panel footers only render Share actions", async () => {
   assert.doesNotMatch(portfolio, /const ctaClick =/);
 });
 
+test("sports detail panels never render a Live result metric column", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /m\[1\]!==['"]Live result['"] &&/);
+  assert.doesNotMatch(portfolio, /\[['"][^'"\]]+['"],['"]Live result['"]\]/);
+});
+
 test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fixtures with neutral factual language", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const activeBinaryCard = sliceBetween(portfolio, 'data-panel="culture-bieber-active"', 'data-panel="culture-awards-active"');

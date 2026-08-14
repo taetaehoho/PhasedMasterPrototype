@@ -4087,7 +4087,7 @@ const TPL = {
     rows:[{state:'live', label:'GB @ DET • Spread', result:'Lions lead by 11'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'kc-total-single':{ kind:'active', brand:pteam(['NYJ','WAS'],'nfl','Over 43.5 points','<span class="livedot" aria-label="Live"></span>NYJ 24 – WAS 17 • Q4 11:05'), shareLabel:'Over 43.5 points',
-    metrics:[['1.88x','Multiplier'],['$15','Amount'],['$28.20','Potential payout'],['41 points','Live result']],
+    metrics:[['1.88x','Multiplier'],['$15','Amount'],['$28.20','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     linescore:{period:'Q', rows:[['<span class="tri">NYJ</span> Jets',[7,7,10,null]],['<span class="tri">WAS</span> Commanders',[3,7,7,null]]]},
     rows:[{state:'live', label:'NYJ @ WAS • Game total', result:'41 points', progress:{current:41,target:43.5,unit:'points'}}],
@@ -4098,23 +4098,23 @@ const TPL = {
     rows:[{state:'pending', label:'SF @ PHI • First-half total points', result:'Over 24.5 • Pending'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'first-half-total-live':{ kind:'active', brand:pteam(['PHI','SF'],'nfl','First-half total points · Over 24.5','<span class="livedot" aria-label="Live"></span>SF 10 – PHI 14 • Q2 2:12'), shareLabel:'SF @ PHI first-half total over 24.5',
-    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout'],['24 points','Live result']],
+    metrics:[['1.88x','Multiplier'],['$10','Amount'],['$18.80','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     linescore:{period:'Q', rows:[['<span class="tri">SF</span> 49ers',[10,null]],['<span class="tri">PHI</span> Eagles',[14,null]]]},
     rows:[{state:'live', label:'SF @ PHI • First-half total points', result:'24 of 24.5 points', progress:{current:24,target:24.5,unit:'points'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'kelce-atd-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Travis Kelce anytime touchdown','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Travis Kelce anytime touchdown',
-    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout'],['0 TDs','Live result']],
+    metrics:[['2.45x','Multiplier'],['$10','Amount'],['$24.50','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'BUF @ KC • Anytime TD', result:'No TD yet • 4 targets'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'mahomes-passing-single':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','Patrick Mahomes 275+ passing yds','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'Patrick Mahomes 275+ passing yds',
-    metrics:[['1.83x','Multiplier'],['$10','Amount'],['$18.30','Potential payout'],['214 yds','Live result']],
+    metrics:[['1.83x','Multiplier'],['$10','Amount'],['$18.30','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'Patrick Mahomes • 275+ passing yds', result:'214 yds'}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
   'cook-rush-under':{ kind:'active', brand:pteam(['BUF','KC'],'nfl','James Cook under 65.5 rushing yds','<span class="livedot" aria-label="Live"></span>BUF 17 – KC 20 • Q3 7:12'), shareLabel:'James Cook under 65.5 rushing yds',
-    metrics:[['1.85x','Multiplier'],['$15','Amount'],['$27.75','Potential payout'],['41 yds','Live result']],
+    metrics:[['1.85x','Multiplier'],['$15','Amount'],['$27.75','Potential payout']],
     listHead:['Your pick','Status'], listType:'mentions',
     rows:[{state:'live', label:'James Cook under 65.5 rushing yds', result:'41 yds', progress:{current:41,target:65.5,unit:'yds',dir:'under'}}],
     cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'} },
@@ -5402,6 +5402,9 @@ function openPanel(key,trigger){
      positive payouts and refunds remain explicit. */
   const mobileSheet = document.documentElement.classList.contains('mobile-preview') || window.matchMedia('(max-width:600px)').matches;
   const panelMetrics = (t.metrics||[]).filter(m=>
+    /* Live evidence belongs in the entry subheader and pick detail, never in a
+       bespoke financial-summary column on sports side panels or sheets. */
+    m[1]!=='Live result' &&
     !(m[1]==='Picks' && ((t.rows||[]).length===1 || /^\s*\d+\s*\/\s*1\s*$/.test(m[0]))) &&
     !portfolioMetricIsHiddenZeroOutcome(m) &&
     /* The event line already gives the scheduled time on a phone. Repeating it
