@@ -667,7 +667,7 @@ function SharePageMenu({ title, className = "" }: { title: string; className?: s
   return (
     <div className={`sharePageMenu ${className}`.trim()} ref={rootRef}>
       <button className="sharePageTrigger" type="button" aria-label="Share this market" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((value) => !value)}>
-        <img src="/assets/icons/ShareFat.svg" alt="" />
+        <LibraryIcon name="ShareFat" />
       </button>
       {open && (
         <div className="sharePagePopover" role="menu" aria-label="Share page">
