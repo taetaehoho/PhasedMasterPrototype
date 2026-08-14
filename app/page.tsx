@@ -4645,7 +4645,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -7712,7 +7712,7 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
   </button>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 9 : demoPhase >= 11);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -7748,7 +7748,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
       {demoPhase >= 14 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
       {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
-        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div></div>
+        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
         <div className="mixedMarketRows">
           {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
         </div>

@@ -1976,6 +1976,8 @@ test("the combined Markets lobby keeps Mention discovery concise and leaves over
   assert.doesNotMatch(allMarkets, /overflowMentionMarkets/);
   assert.match(allMarkets, /const featuredMixedMarkets = MIXED_MARKETS\.filter[\s\S]*?\.slice\(0, 3\);/);
   assert.match(allMarkets, /<h2 id="featured-topics-title">Featured topics<\/h2>/);
+  assert.match(allMarkets, /className="sectionArrowLink" onClick=\{onOpenCulture\}>More Culture <LibraryIcon name="ArrowRight"/);
+  assert.match(page, /onOpenCulture=\{\(\) => selectMarketSection\("more"\)\}/, "The Featured topics link must open the Culture collection");
   assert.doesNotMatch(allMarkets, />Browse markets<\/h2>/);
   assert.match(controls, /demo-phase-five-mentions/);
   assert.match(page, /type PhaseFiveMentionState = "none" \| "one" \| "two" \| "overflow";/);
