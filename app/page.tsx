@@ -1090,7 +1090,9 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
   const classes = ["globalSearchOption", result.kind === "Profile" ? "globalSearchProfileOption" : "", selected ? "globalSearchOption--active" : "", className].filter(Boolean).join(" ");
   const resultIcon = searchResultIcon(result);
   const lifecycleLabel = searchLifecycleLabel(result.lifecycle);
-  const aliasCopy = result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
+  const aliasCopy = result.kind === "Event"
+    ? undefined
+    : result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
   const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : null;
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
@@ -6751,7 +6753,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       meta: `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
       aliases: uniqueSearchAliases([
         ...teamAliases.map((value) => ({ value, role: "team" as const })),
-        ...marketAliases.map((value) => ({ value, role: "outcome" as const, display: `Matched market: ${value}` })),
+        ...marketAliases.map((value) => ({ value, role: "outcome" as const })),
         { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
       ]),
       introducedInPhase: 12,
