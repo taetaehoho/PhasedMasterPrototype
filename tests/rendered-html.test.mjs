@@ -1531,7 +1531,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
 
 test("winner modal close icon has no circular fill", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const headStyles = sliceBetween(css, ".winnerEntryModal__head {", ".winnerEntryModal__head h2");
   const closeStyles = sliceBetween(css, ".winnerEntryModal__close {", ".winnerEntryModal__close .libraryIcon");
+  assert.match(headStyles, /align-items: center/);
   assert.match(closeStyles, /background: transparent/);
   assert.match(closeStyles, /width: 44px/);
   assert.match(closeStyles, /height: 44px/);

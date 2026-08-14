@@ -11430,7 +11430,7 @@ h1, h2, h3, p { margin: 0; }
   transform: translate(-50%, -50%);
   animation: dialogIn var(--motion-sheet) var(--ease-sheet);
 }
-.winnerEntryModal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.winnerEntryModal__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .winnerEntryModal__head h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
 .winnerEntryModal__close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .winnerEntryModal__close:hover { background: transparent; color: var(--color-text-secondary); }
