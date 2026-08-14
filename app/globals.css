@@ -11561,16 +11561,19 @@ h1, h2, h3, p { margin: 0; }
 .feedCard__kind { align-self: flex-start; padding: 3px 9px; border-radius: var(--radius-control-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .feedEntry__legs,
 .feedEntry__rows { display: flex; flex-direction: column; gap: 8px; }
+.feedEntry__rows { gap: 0; }
 .feedEntry__more { align-self: flex-start; min-height: 28px; padding: 4px 2px; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: var(--type-desktop-default-sm-font-size); font-weight: 400; cursor: pointer; transition: color var(--motion-micro) var(--ease-standard); }
 .feedEntry__more:hover { color: var(--color-text-primary); }
 .feedEntry {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius-12);
-  background: var(--color-surface-raised);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
 }
+.feedEntry:last-child { border-bottom: 0; }
 .feedEntry > .teamChip--sm { width: 32px; height: 32px; font-size: 10px; }
 .feedEntry__mark {
   width: 32px;
