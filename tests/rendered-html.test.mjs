@@ -2412,6 +2412,19 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
   assert.match(panel, /<PortfolioSpecimenFrame[^>]*phase=\{6\}/, "NFL Portfolio sidepanels must frame the Phase 6 shipping inventory");
 });
 
+test("Phase 6 combo lifecycle includes pregame and uses matchup-specific titles", async () => {
+  const [page, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+  const states = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
+
+  assert.match(states, /key: "combo"[\s\S]*?key: "sgp-phi-sf-pre", label: "Pregame"[\s\S]*?key: "sgp-kc-buf", label: "Live"/);
+  assert.match(portfolio, /data-panel="sgp-cross-lost"[\s\S]{0,700}<div class="ft">Bills @ Chiefs Combo<\/div>/);
+  assert.match(portfolio, /'sgp-cross-lost':\{[^\n]*brand:pteam\(\['BUF','KC'\],'nfl','Bills @ Chiefs Combo','Lost'\)/);
+  assert.doesNotMatch(portfolio, /Sunday 3-pick Combo/);
+});
+
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2825,8 +2838,8 @@ test("lost sports combos show multiple misses with the dedicated outcome icons",
   assert.match(portfolio, /const hitOutcomeIcon='<img class="pl-outcome-icon" src="assets\/figma\/hit\.svg" alt="Hit">';/);
   assert.match(portfolio, /const missOutcomeIcon='<img class="pl-outcome-icon" src="assets\/figma\/miss\.svg" alt="Miss">';/);
   assert.match(portfolio, /metrics:\[\['1 \/ 3','Picks'\]/);
-  assert.match(portfolio, /\{state:'miss', label:'Over 44\.5 game total', result:'41 points'\}/);
-  assert.match(portfolio, /\{state:'miss', label:'CeeDee Lamb anytime TD', result:'No touchdown'\}/);
+  assert.match(portfolio, /\{state:'miss', label:'Over 47\.5 game total', result:'44 points'\}/);
+  assert.match(portfolio, /\{state:'miss', label:'Travis Kelce anytime TD', result:'No touchdown'\}/);
   assert.match(hitIcon, /viewBox="0 0 36 36"/);
   assert.match(missIcon, /viewBox="0 0 36 36"/);
 });
@@ -3115,11 +3128,11 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(player, /Isiah Pacheco/);
   assert.match(playerView, /games = GAMES/);
   assert.doesNotMatch(playerView, /Back to Markets|aggregateSearchBack/, "Player search destinations should not imply they originated in the Markets browse page");
-  for (const component of ["PlayerSearchIdentityHeader", "MatchupSummaryHeader", "PlayerPropsPanel"]) {
+  for (const component of ["PlayerSearchIdentityHeader", "MatchupLinkHeader", "PlayerPropsPanel"]) {
     assert.match(playerView, new RegExp(`<${component}\\b`), `PlayerSearchView must assemble ${component}`);
     assert.match(phaseThirteen, new RegExp(`<Phase${component.replace("Search", "").replace("Header", "").replace("Panel", "")}Specimen\\b|<PhasePlayer`), `Phase 13 must catalogue the player molecules`);
   }
-  for (const component of ["PlayerSearchIdentityHeader", "MatchupSummaryHeader", "PlayerPropsPanel", "AggregateSearchHeader", "AggregateSearchGameGroup", "AggregateSearchEmpty"]) {
+  for (const component of ["PlayerSearchIdentityHeader", "MatchupLinkHeader", "PlayerPropsPanel", "AggregateSearchHeader", "AggregateSearchGameGroup", "AggregateSearchEmpty"]) {
     assert.match(sharedAdvanced, new RegExp(`function ${component}\\b`), `Advanced search must define shared ${component}`);
   }
 
