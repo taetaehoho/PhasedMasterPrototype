@@ -209,6 +209,7 @@ Result coverage is explicit and category-appropriate:
 - When the card's visible inline Details button is omitted, a native keyboard Details trigger remains in the card's focus order with dialog relationship and a visible focus outline. Opening moves focus to Close; Tab stays inside the sheet; dismissal returns focus to that exact trigger.
 - Multi-entry Contest switcher buttons retain a minimum 44px mobile target.
 - Summary metrics distribute across the available width. When only three metrics exist, all three flex evenly and the middle value is centered.
+- Sports detail summaries reserve metrics for financial or progress values. Delayed, suspended, rescheduled, postponed, and settlement-pending context appears in the entry subheader or selection detail, never as a redundant fourth `Status`, `Pick`, date, or carry-over column.
 - The card and sheet use the same entry data and selected contest entry as desktop.
 
 ## Cross-surface parity rules

@@ -2670,7 +2670,11 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /data-panel="phi-ml-rescheduled"[\s\S]*?Rescheduled • Mon, Sep 14, 7:20pm/);
   assert.doesNotMatch(portfolio, /Rescheduled • Mon, Sep 14, 7:20pm • Pick carries over/);
   assert.doesNotMatch(portfolio, /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}(?:, \d{4})? • \d{1,2}(?::\d{2})?(?:am|pm)\b/);
-  assert.match(portfolio, /'phi-ml-postponed':\{[\s\S]*?\['Date TBD','Status'\]/);
+  for (const key of ["phi-ml-postponed", "phi-ml-delayed", "phi-ml-suspended", "phi-ml-rescheduled", "phi-ml-settlement-pending"]) {
+    const fixture = sliceBetween(portfolio, `'${key}':{`, "cta:{label:'Share'");
+    assert.match(fixture, /metrics:\[\['1\.74x','Multiplier'\],\['\$25','Amount'\],\['\$43\.50','Potential payout'\]\]/);
+    assert.doesNotMatch(fixture, /\['(?:Date TBD|Start pending|Active|Carries over|Settlement pending)','(?:Status|Pick)'\]/);
+  }
   assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Refunded'\]/);
   assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
   assert.match(portfolio, /This demo uses the carry-over policy/);
