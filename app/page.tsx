@@ -13969,25 +13969,39 @@ const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   mentions: "feed-mentions",
   culture: "feed-culture",
 };
+type CommunityPickReviewState = "collapsed" | "expanded" | "copied" | "no-reactions";
+const COMMUNITY_PICK_STATES: readonly CommunityPickReviewState[] = ["collapsed", "expanded", "copied", "no-reactions"];
+const COMMUNITY_PICK_COMPACT_STATES: readonly CommunityPickReviewState[] = ["collapsed", "copied", "no-reactions"];
+const communityEntryIdForReview = (topic: CommunityTopicReview, cryptoEntry: CryptoEntryReview) => topic === "crypto" && cryptoEntry === "single-asset"
+  ? "feed-crypto-single"
+  : COMMUNITY_TOPIC_ENTRY[topic];
+const communityPickStatesForEntry = (entry: FeedEntry) => entry.selectionIds.length > 3
+  ? COMMUNITY_PICK_STATES
+  : COMMUNITY_PICK_COMPACT_STATES;
 
 function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { topic: CommunityTopicReview; cryptoEntry: CryptoEntryReview; reviewState?: string }) {
-  const initialState = reviewState === "collapsed" || reviewState === "expanded" || reviewState === "copied" || reviewState === "no-reactions"
-    ? reviewState
-    : initialComponentState(["collapsed", "expanded", "copied", "no-reactions"] as const, "collapsed");
-  const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">(initialState);
-  const [following, setFollowing] = useState(false);
-  const entryId = topic === "crypto" && cryptoEntry === "single-asset" ? "feed-crypto-single" : COMMUNITY_TOPIC_ENTRY[topic];
+  const entryId = communityEntryIdForReview(topic, cryptoEntry);
   const entry = FOLLOW_FEED.find((item) => item.id === entryId)!;
-  const displayEntry = state === "no-reactions" ? { ...entry, reactions: [] } : entry;
-  const [selected, setSelected] = useState<Selection[]>(() => initialState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
+  const stateOptions = communityPickStatesForEntry(entry);
+  const requestedState = stateOptions.includes(reviewState as CommunityPickReviewState)
+    ? reviewState as CommunityPickReviewState
+    : initialComponentState(stateOptions, "collapsed");
+  const [state, setState] = useState<CommunityPickReviewState>(requestedState);
+  const effectiveState = stateOptions.includes(state) ? state : "collapsed";
+  const [following, setFollowing] = useState(false);
+  const displayEntry = effectiveState === "no-reactions" ? { ...entry, reactions: [] } : entry;
+  const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
   const chooseState = (next: typeof state) => setState(next);
   useEffect(() => {
-    setSelected(state === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
-  }, [entry, state]);
+    if (!stateOptions.includes(state)) setState("collapsed");
+  }, [state, stateOptions]);
+  useEffect(() => {
+    setSelected(effectiveState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
+  }, [effectiveState, entry]);
   return <div className="phaseActualComponent phaseActualComponent--community-card">
-    <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{(["collapsed", "expanded", "copied", "no-reactions"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
-    <CommunityPickCard key={`${topic}-${cryptoEntry}-${state}`} entry={displayEntry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={state === "expanded"} />
+    <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{stateOptions.map((item) => <button key={item} type="button" role="tab" aria-selected={effectiveState === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
+    <CommunityPickCard key={`${topic}-${cryptoEntry}-${effectiveState}`} entry={displayEntry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={effectiveState === "expanded"} />
   </div>;
 }
 
@@ -16226,7 +16240,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
-    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, expanded, copied-to-slip, and no-reaction states. Crypto includes distinct single-asset and multi-asset entry displays.")}
+    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -16394,9 +16408,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   /* A partially voided settlement needs at least two picks. Keep it out of the
      shared review bar for every single-market entry instead of silently
      translating an impossible selection into a full void inside the card. */
-  const phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
+  let phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
     ? phaseThreeStateOptions.filter((state) => state.key !== "partial")
     : phaseThreeStateOptions;
+  if (isCommunityPickReview) {
+    const communityEntry = FOLLOW_FEED.find((item) => item.id === communityEntryIdForReview(communityTopicReview.key, cryptoEntryReview.key));
+    if (communityEntry && communityEntry.selectionIds.length <= 3) {
+      phaseThreeStateOptionsForReview = phaseThreeStateOptionsForReview.filter((state) => state.key !== "expanded");
+    }
+  }
   const requestedPhaseThreeState = isEntryPanelReview && entryShapeReview.key !== "combo" && phaseThreeReviewState === "partial"
     ? "void"
     : phaseThreeReviewState;
