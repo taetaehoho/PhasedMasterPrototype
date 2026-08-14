@@ -6989,7 +6989,7 @@ type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" |
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
-  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Tweet count" | "Outcast" | "Crypto Daily"; place: string; picks?: string[]; stake: number; payout: number };
+  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Tweet count" | "Outcast" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
 type ContestWinner = Extract<Winner, { kind: "contest" }>;
@@ -7005,7 +7005,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", place: "3-way winner", stake: 2, payout: 66.66 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", place: "3-way winner", stake: 2, payout: 66.66 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
@@ -7053,7 +7053,7 @@ function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
 
 function contestWinnerBadge(winner: ContestWinner) {
   if (winner.contestType === "Roster") return "/assets/home/featured-contests/badge-roster-nba.png";
-  if (winner.contestType === "Survivor") return "/assets/home/featured-contests/badge-survivor-nba.png";
+  if (winner.contestType === "Survivor") return winner.survivorFormat === "daily" ? "/assets/contests/badge-survivor-holo.png" : "/assets/home/featured-contests/badge-survivor-nba.png";
   if (winner.contestType === "Tweet count") return "/assets/contests/badge-x.png";
   if (winner.contestType === "Outcast") return "/assets/contests/badge-outcast.png";
   return "/assets/contests/badge-btc-daily.png";
@@ -15598,6 +15598,7 @@ type WinnerEntryTypeReview = "single" | "combo";
 type WinnerCardFamilyReview = "market" | "contest";
 type WinnerCryptoAssetReview = "btc" | "eth";
 type WinnerContestReview = "roster" | "survivor" | "crypto-twitter" | "crypto-dailies" | "outcast";
+type WinnerSurvivorFormatReview = "nba" | "daily";
 
 const WINNER_CARD_FAMILY_OPTIONS: Array<{ key: WinnerCardFamilyReview; label: string }> = [
   { key: "market", label: "Market" },
@@ -15628,6 +15629,23 @@ const WINNER_CONTEST_OPTIONS: Array<{ key: WinnerContestReview; label: string; c
   { key: "crypto-dailies", label: "Crypto Dailies", contestType: "Crypto Daily" },
   { key: "outcast", label: "Outcast", contestType: "Outcast" },
 ];
+
+const WINNER_SURVIVOR_FORMAT_OPTIONS: Array<{ key: WinnerSurvivorFormatReview; label: string }> = [
+  { key: "nba", label: "NBA" },
+  { key: "daily", label: "Daily" },
+];
+
+const PHASE_DAILY_SURVIVOR_WINNER: ContestWinner = {
+  kind: "contest",
+  handle: "pho_guy",
+  when: "Aug 5, 2026",
+  contest: "Daily Survivor",
+  contestType: "Survivor",
+  survivorFormat: "daily",
+  place: "Winner",
+  stake: 2,
+  payout: 66.66,
+};
 
 const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   kind: "market",
@@ -15703,18 +15721,20 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
           : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
 }
 
-function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, contest }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; contest: WinnerContestReview }) {
-  if (family === "contest") return <PhaseContestWinnerCardSpecimen contest={contest} />;
+function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, contest, survivorFormat }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
+  if (family === "contest") return <PhaseContestWinnerCardSpecimen contest={contest} survivorFormat={survivorFormat} />;
   const winner = phaseWinnerForReview(category, variant, cryptoAsset);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
 }
 
-function PhaseContestWinnerCardSpecimen({ contest }: { contest: WinnerContestReview }) {
+function PhaseContestWinnerCardSpecimen({ contest, survivorFormat }: { contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
   const contestType = WINNER_CONTEST_OPTIONS.find((item) => item.key === contest)?.contestType;
-  const winner = RECENT_WINNERS.find(
-    (item): item is ContestWinner => item.kind === "contest" && item.contestType === contestType,
-  );
+  const winner = contestType === "Survivor" && survivorFormat === "daily"
+    ? PHASE_DAILY_SURVIVOR_WINNER
+    : RECENT_WINNERS.find(
+      (item): item is ContestWinner => item.kind === "contest" && item.contestType === contestType,
+    );
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><ContestWinnerCard winner={winner} /></div>;
 }
@@ -15821,6 +15841,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [winnerCardFamilyReview, setWinnerCardFamilyReview] = useSpecimenUrlState("winnerCardFamily", WINNER_CARD_FAMILY_OPTIONS);
   const [winnerCryptoAssetReview, setWinnerCryptoAssetReview] = useSpecimenUrlState("winnerCryptoAsset", WINNER_CRYPTO_ASSET_OPTIONS);
   const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
+  const [winnerSurvivorFormatReview, setWinnerSurvivorFormatReview] = useSpecimenUrlState("winnerSurvivorFormat", WINNER_SURVIVOR_FORMAT_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -15953,7 +15974,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
-    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} contest={winnerContestReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast contests.")}
+    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Crypto Twitter, Crypto Dailies, and Outcast contests.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
@@ -16295,14 +16316,24 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                   ))}
                 </div>
               </div>}
-              {componentLabel === "winner card" && winnerCardFamilyReview.key === "contest" ? <div className="phaseComponentReviewControlRow">
-                <span>Contest type</span>
-                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner contest type">
-                  {WINNER_CONTEST_OPTIONS.map((item) => (
-                    <button key={item.key} type="button" aria-pressed={winnerContestReview.key === item.key} onClick={() => setWinnerContestReview(item)}>{item.label}</button>
-                  ))}
+              {componentLabel === "winner card" && winnerCardFamilyReview.key === "contest" ? <>
+                <div className="phaseComponentReviewControlRow">
+                  <span>Contest type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner contest type">
+                    {WINNER_CONTEST_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerContestReview.key === item.key} onClick={() => setWinnerContestReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
                 </div>
-              </div> : <>
+                {winnerContestReview.key === "survivor" && <div className="phaseComponentReviewControlRow">
+                  <span>Survivor format</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner survivor format">
+                    {WINNER_SURVIVOR_FORMAT_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerSurvivorFormatReview.key === item.key} onClick={() => setWinnerSurvivorFormatReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+              </> : <>
                 {componentLabel === "winner card" && <div className="phaseComponentReviewControlRow">
                   <span>Entry type</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
@@ -16445,7 +16476,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerContestReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
@@ -16576,11 +16607,25 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   }
 
   if (winner.contestType === "Survivor") {
-    const path = [["Mon", "OKC"], ["Tue", "BOS"], ["Wed", "DEN"], ["Thu", "NYK"], ["Fri", "MIL"], ["Sat", "MIN"], ["Sun", "CLE"]];
+    const path = winner.survivorFormat === "daily"
+      ? [
+        { day: "Mon", picks: ["BTC ↑"] },
+        { day: "Tue", picks: ["Fed · No"] },
+        { day: "Wed", picks: ["AAPL ↑"] },
+        { day: "Thu", picks: ["CPI <3%"] },
+        { day: "Fri", picks: ["ETH ↑"] },
+        { day: "Sat", picks: ["BTC ↑", "DOGE ↓"] },
+        { day: "Sun", picks: ["SOL ↑", "Gold ↓"] },
+      ]
+      : ["OKC", "BOS", "DEN", "NYK", "MIL", "MIN", "CLE"].map((pick, index) => ({ day: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index], picks: [pick] }));
     return <div className="winnerContestResult winnerContestResult--survivor">
-      <div className="winnerContestResult__headline"><strong>Survived all 7 days</strong><small>3 entries split the $200 pool</small></div>
+      <div className="winnerContestResult__headline"><strong>Survived all 7 days</strong></div>
       <div className="winnerSurvivorPath" aria-label="Seven-day survivor path">
-        {path.map(([day, pick]) => <span key={day}><small>{day}</small><b>{pick}</b><em>✓</em></span>)}
+        {path.map(({ day, picks }) => <span key={day}>
+          <small>{day}</small>
+          <span className="winnerSurvivorPath__picks">{picks.map((pick) => <b key={pick}>{pick}</b>)}</span>
+          <em>✓</em>
+        </span>)}
       </div>
     </div>;
   }
