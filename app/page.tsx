@@ -15610,6 +15610,7 @@ type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
 type WinnerCardFamilyReview = "market" | "contest";
 type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "multi";
+type WinnerCultureFormatReview = "yes-no" | "multi-selection";
 type WinnerContestReview = "roster" | "survivor" | "classic-lineups" | "crypto-twitter" | "crypto-dailies";
 type WinnerSurvivorFormatReview = "nba" | "daily";
 
@@ -15623,6 +15624,11 @@ const WINNER_CRYPTO_ASSET_OPTIONS: Array<{ key: WinnerCryptoAssetReview; label: 
   { key: "eth", label: "ETH" },
   { key: "sol", label: "SOL" },
   { key: "multi", label: "Multi-asset" },
+];
+
+const WINNER_CULTURE_FORMAT_OPTIONS: Array<{ key: WinnerCultureFormatReview; label: string }> = [
+  { key: "yes-no", label: "Yes / No" },
+  { key: "multi-selection", label: "Multi-selection" },
 ];
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
@@ -15738,7 +15744,18 @@ const PHASE_CULTURE_COMBO_WINNER: MarketWinner = {
   payout: 74,
 };
 
-function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" | "single", cryptoAsset: WinnerCryptoAssetReview = "btc") {
+const PHASE_CULTURE_MULTI_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Mar 8, 2027",
+  marketId: "more-awards-winners",
+  result: "North Star • Yes",
+  picks: ["North Star • Yes"],
+  stake: 12,
+  payout: 20.64,
+};
+
+function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" | "single", cryptoAsset: WinnerCryptoAssetReview = "btc", cultureFormat: WinnerCultureFormatReview = "yes-no") {
   return category === "sports"
     ? RECENT_WINNERS.find(
       (item): item is MarketWinner => item.kind === "market" && GAMES.find((game) => game.id === item.gameId)?.league === "NFL" && (variant === "combo" ? Boolean(item.picks?.length) : !item.picks?.length),
@@ -15759,12 +15776,14 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
                 : PHASE_CRYPTO_SINGLE_WINNER
         : variant === "combo"
           ? PHASE_CULTURE_COMBO_WINNER
-          : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
+          : cultureFormat === "multi-selection"
+            ? PHASE_CULTURE_MULTI_SINGLE_WINNER
+            : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
 }
 
-function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, contest, survivorFormat }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
+function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, cultureFormat, contest, survivorFormat }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; cultureFormat: WinnerCultureFormatReview; contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
   if (family === "contest") return <PhaseContestWinnerCardSpecimen contest={contest} survivorFormat={survivorFormat} />;
-  const winner = phaseWinnerForReview(category, variant, cryptoAsset);
+  const winner = phaseWinnerForReview(category, variant, cryptoAsset, cultureFormat);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
 }
@@ -15881,6 +15900,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
   const [winnerCardFamilyReview, setWinnerCardFamilyReview] = useSpecimenUrlState("winnerCardFamily", WINNER_CARD_FAMILY_OPTIONS);
   const [winnerCryptoAssetReview, setWinnerCryptoAssetReview] = useSpecimenUrlState("winnerCryptoAsset", WINNER_CRYPTO_ASSET_OPTIONS);
+  const [winnerCultureFormatReview, setWinnerCultureFormatReview] = useSpecimenUrlState("winnerCultureFormat", WINNER_CULTURE_FORMAT_OPTIONS);
   const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
   const [winnerSurvivorFormatReview, setWinnerSurvivorFormatReview] = useSpecimenUrlState("winnerSurvivorFormat", WINNER_SURVIVOR_FORMAT_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -16015,7 +16035,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
-    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
+    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
@@ -16399,6 +16419,14 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     ))}
                   </div>
                 </div>}
+                {componentLabel === "winner card" && winnerCategoryReview.key === "culture" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                  <span>Culture format</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner culture market format">
+                    {WINNER_CULTURE_FORMAT_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerCultureFormatReview.key === item.key} onClick={() => setWinnerCultureFormatReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
               </>}
             </div>}
             {isFramedComponentReview(reviewViewport) && (isPortfolioCardReview || isPortfolioPanelReview) && <>
@@ -16517,7 +16545,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
