@@ -4670,7 +4670,6 @@ export default function Home() {
             reasonFor={isLocked}
             onSelect={addSelection}
             onOpenGame={openSportsDetail}
-            onBack={() => { setPlayerSearchTarget(null); setMarketSection("all"); }}
           />
         ) : activeAggregateSearch ? (
           <AggregateMarketSearchView
@@ -4680,7 +4679,6 @@ export default function Home() {
             reasonFor={isLocked}
             onSelect={addSelection}
             onOpenGame={openSportsDetail}
-            onBack={() => { setAggregateSearchId(null); setMarketSection("all"); }}
           />
         ) : displayedDetailMarket
           && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
@@ -5160,7 +5158,6 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
       <div className="playerSearchIdentity">
         <TeamChip team={team} size="lg" />
         <span>
-          <small>Player props</small>
           <h1>{target.name}</h1>
           <p>{team.city} {team.name}{profile ? ` • ${profile.position}${showJerseyNumbers ? ` • #${profile.number}` : ""}` : ""}</p>
         </span>
@@ -5253,13 +5250,12 @@ function AggregateSearchEmpty({ definition }: { definition: AggregateSearchDefin
   return <section className="playerSearchEmpty"><strong>No open options found</strong><p>There are no currently available {definition.label.toLowerCase()} markets.</p></section>;
 }
 
-function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, onBack, games = GAMES, altTreatment = false }: {
+function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, games = GAMES, altTreatment = false }: {
   target: { name: string; team: string };
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
   onOpenGame: (game: Game) => void;
-  onBack: () => void;
   games?: Game[];
   altTreatment?: boolean;
 }) {
@@ -5267,7 +5263,6 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
 
   return (
     <div className="aggregateSearchPage playerSearchPage">
-      <button type="button" className="backButton aggregateSearchBack" onClick={onBack}><LibraryIcon name="ArrowRight" className="backButton__arrow" rotate={180} /> Back to Markets</button>
       <PlayerSearchIdentityHeader target={target} games={games} />
 
       <div className="aggregateSearchGroups">
@@ -5283,13 +5278,12 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
   );
 }
 
-function AggregateMarketSearchView({ definition, selections, reasonFor, onSelect, onOpenGame, onBack, games = GAMES, altTreatment = false }: {
+function AggregateMarketSearchView({ definition, selections, reasonFor, onSelect, onOpenGame, games = GAMES, altTreatment = false }: {
   definition: AggregateSearchDefinition;
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
   onOpenGame: (game: Game) => void;
-  onBack: () => void;
   games?: Game[];
   altTreatment?: boolean;
 }) {
@@ -5301,7 +5295,6 @@ function AggregateMarketSearchView({ definition, selections, reasonFor, onSelect
     : count + group.selections.reduce((total, selection) => total + propMilestones(selection).filter((milestone) => !milestone.suspended).length, 0), 0);
   return (
     <div className="aggregateSearchPage">
-      <button type="button" className="backButton aggregateSearchBack" onClick={onBack}><LibraryIcon name="ArrowRight" className="backButton__arrow" rotate={180} /> Back to Markets</button>
       <AggregateSearchHeader definition={definition} optionCount={optionCount} groupCount={groups.length} />
       <div className="aggregateSearchGroups">
         {groups.length === 0 && <AggregateSearchEmpty definition={definition} />}
