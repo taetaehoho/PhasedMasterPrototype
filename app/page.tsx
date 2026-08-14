@@ -13688,7 +13688,7 @@ function SportsPortfolioCardsSpecimen() {
   );
 }
 
-function SportsPortfolioSidepanelSpecimen() {
+function SportsPortfolioSidepanelSpecimen({ reviewViewport }: { reviewViewport?: PortfolioSingleViewport }) {
   const [state, setState] = useSpecimenUrlState("portfolioPanel", PORTFOLIO_ENTRY_STATES);
   const [comboSize, setComboSize] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
   const sizeable = COMBO_SIZE_KEYS.has(state.key);
@@ -13698,7 +13698,7 @@ function SportsPortfolioSidepanelSpecimen() {
         <PortfolioEntryTabs state={state} onSelect={setState} />
         {sizeable && <ComboSizeTabs size={comboSize.key} onChange={setComboSize} />}
       </div>
-      <PortfolioSpecimenFrame specimen={`panel:${state.key}`} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} detail panel, ${state.label}`} mobile comboSize={sizeable ? Number(comboSize.key) : undefined} phase={6} />
+      <PortfolioSpecimenFrame specimen={`panel:${state.key}`} label={`Portfolio ${portfolioEntryType(state).label.toLowerCase()} detail panel, ${state.label}`} reviewViewport={reviewViewport} comboSize={sizeable ? Number(comboSize.key) : undefined} phase={6} />
     </div>
   );
 }
@@ -13724,11 +13724,11 @@ function EarningsPortfolioCardsSpecimen() {
   </div>;
 }
 
-function EarningsPortfolioDetailSpecimen() {
+function EarningsPortfolioDetailSpecimen({ reviewViewport }: { reviewViewport?: PortfolioSingleViewport }) {
   const [state, setState] = useSpecimenUrlState("earningsPortfolioPanel", EARNINGS_PORTFOLIO_STATES, {}, "componentState");
   return <div className="phaseActualComponent sportsPortfolioSidepanelSpecimen">
     <div className="sportsPortfolioSpecimen__controls"><EarningsPortfolioStateTabs state={state} onSelect={setState} /></div>
-    <PortfolioSpecimenFrame specimen={`panel:${state.key}`} phase={3} label={`Earnings Portfolio detail, ${state.label}`} mobile />
+    <PortfolioSpecimenFrame specimen={`panel:${state.key}`} phase={3} label={`Earnings Portfolio detail, ${state.label}`} reviewViewport={reviewViewport} />
   </div>;
 }
 
@@ -16065,7 +16065,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · sports market detail slip, phase 6 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen reviewViewport={reviewViewport} /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Home matchup discovery card</strong>
         <div className="phaseActualComponent"><PhaseHomeMatchupSpecimen /></div>
@@ -16161,7 +16161,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Related market row", <PhaseRelatedMarketSpecimen section="mentions" />, "The compact related-market navigation row.")}
     {actualCard("Slip", <PhaseSlipSpecimen section="mentions" />, "The shared entry slip with empty and selected states.")}
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
-    {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
+    {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen />, "The visitor-profile identity bar and shared Follow/Following control used above another user’s portfolio.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
