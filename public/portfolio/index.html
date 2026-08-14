@@ -1188,6 +1188,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 /* A period the live game has not reached yet. */
 .pv-linescore .pv-linescore-pending{color:var(--text-disabled,var(--text-tertiary))}
 .pv-linescore .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Keep the score readable as one block before the entry's selected market.
+   The table already owns 2px of bottom margin, so 14px here produces a
+   consistent 16px separation without loosening rows inside either block. */
+.pv-linescore + .pv-list:not(:empty){margin-top:14px}
 .pv-fill{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;margin:auto 0;padding:56px 0 40px}
 .pv-fill img{width:120px;height:32px}
 .pv-fill span{font:400 16px/20px Inter;color:var(--text-primary)}

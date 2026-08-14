@@ -3478,6 +3478,11 @@ test("portfolio box scores sit close to their preceding metric divider", async (
   assert.match(portfolio, /pv-divider\$\{t\.linescore&&!chart&&!etabs\?' pv-divider--linescore':''\}/);
 });
 
+test("portfolio box scores keep one section gap before their selection list", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  assert.match(portfolio, /\.pv-linescore \+ \.pv-list:not\(:empty\)\{margin-top:14px\}/);
+});
+
 test("voided portfolio legs wrap their full pick label instead of truncating it", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   assert.match(portfolio, /\.pm-row\.is-void \.pm-label\{white-space:normal;overflow:visible;text-overflow:clip\}/);
