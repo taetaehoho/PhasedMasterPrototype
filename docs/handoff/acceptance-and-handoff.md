@@ -39,7 +39,7 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - The specimen is private, complete, and mapped to production names.
 - Default, hover, focus, pressed, selected, disabled, locked, error, loading, and reduced-motion states are demonstrated.
 - Product navigation, Home, Search, future routes, Deposit Match, Search-result rows, matchup selectors, L5, contest cards, Mention cards, and social components remain absent from the foundation-primitives inventory. Later-domain fixtures may appear only inside their named cross-vertical audit section.
-- `?phase=0&section=slips#slip-composition` selects the consolidated workspace's Conflicts tab and renders one canonical Sports + Mentions cross-market conflict inside the shipping slip shell. The panel does not repeat equivalent vertical pairings or expose a pairing selector. Both incompatible picks remain visible and removable, the shared **These picks can’t be combined** warning blocks submission, and the footer reads **Remove picks to continue** until the conflict is cleared. An attempted-selection card, a **Start [market] slip** CTA, or any separate-slip facsimile fails acceptance.
+- `?phase=0&section=slips#slip-composition` selects the consolidated workspace's Conflicts tab and renders one canonical Sports + Mentions cross-market conflict inside the shipping slip shell. The panel does not repeat equivalent vertical pairings or expose a pairing selector. Both incompatible picks remain visible and removable, the warning names both incompatible product verticals, and the footer reads **Remove picks to continue** until the conflict is cleared. **One game per combo** is reserved for Sports picks spanning fixtures; **These picks can’t be combined** remains the within-vertical conflict fallback. An attempted-selection card, a **Start [market] slip** CTA, or any separate-slip facsimile fails acceptance.
 - `?phase=0&section=entries` opens the shared My entries audit and renders the shipping Sports, Mentions, integrated Crypto, and Culture entry implementations. Its default comparison shows the desktop embedded rail beside the domain's mobile My entries tab. The mobile half is not a Portfolio bottom sheet.
 
 ### Contest lobby UI refresh (denser UI) — Phase 1
@@ -219,6 +219,8 @@ broadcasts move to Phase 4.
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
 - Community cards omit Following chips, use share instead of location, and progressively disclose entries with more than three picks.
 - The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
+- Community Crypto entries use windows of at least 15 minutes. Five-minute windows never enter the featured feed.
+- Visible entries are revalidated against current availability and combination rules. An entry that can no longer be copied exits with a brief refresh transition, the next eligible entry replaces it, the change is announced, and reduced-motion preferences remove the movement.
 - The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
 - Profile search remains absent until Advanced Search in Phase 13.
 

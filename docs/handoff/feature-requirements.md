@@ -86,7 +86,7 @@ The universal and domain-specific behavior is defined in [Master slip scenarios]
 - Render every scenario—including wallet funding, recovery, and eligibility—through the shipping domain slip. Documentation controls may configure supported notice, action, stake, and funding inputs, but they never redraw the slip as a local facsimile.
 - Support sports, Culture/Other, Mention, yes/no, single, and combo selections.
 - Keep Culture slip rows text-only; do not repeat discovery or event-header artwork beside a Culture selection.
-- Keep one compatible product vertical per submitted slip. NFL/NHL/NBA selections may share the sports slip when composition rules allow. When a cross-market pick conflicts, show both legs in the shipping slip, apply the standard **These picks can’t be combined** warning, and block submission until one is removed.
+- Keep one compatible product vertical per submitted slip. NFL/NHL/NBA selections may share the sports slip when composition rules allow. When picks cross product verticals, show both legs and name the incompatible categories—for example, **Sports and Crypto can’t be combined** with **Create separate entries for Sports and Crypto picks.** Reserve **One game per combo** for Sports picks that actually span fixtures, and reserve **These picks can’t be combined** for conflicting picks inside one product vertical.
 - Deliver NFL slip support with the NFL event phase, then add each later market taxonomy in its own launch phase rather than treating the slip as a separate product phase.
 - Demonstrate each extension on a compatible event/detail surface; never place a sports selection beside the Crypto chart merely to show the slip.
 - Use one normalized desktop sidebar, floating drawer, and mobile bottom-sheet presentation. At mobile widths, a slip is never an inline card: it opens from its compact launcher into a bottom-anchored sheet with a scrim, grab handle, top-only radius, and safe-area bottom padding. The 390px component review must show this same sheet anatomy.
@@ -376,6 +376,8 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Use share action instead of location metadata.
 - For more than three picks, show a concise preview and an explicit reveal control.
 - Mix Sports, Crypto, Mentions, and Culture entries in the feed. Use compact one-line selection copy, one multiplier, and a recognizable team or domain mark rather than sports-only card anatomy.
+- Feature Crypto windows of 15 minutes or longer; five-minute Crypto windows are too close to expiry for Community Picks.
+- Revalidate visible entries as their markets change. When an entry can no longer be copied, fade it out, replace it with the next eligible entry, announce the refresh, and honor reduced-motion preferences.
 - Keep Community Picks separate from Your updates personalization.
 - Use a mixed fixture set of supplied portrait, stylized-person, cat, and object/food avatars rather than repeating a single synthetic-character style. The supplied pho image maps to the `pho_guy` profile fixture.
 

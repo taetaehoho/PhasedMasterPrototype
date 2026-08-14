@@ -155,6 +155,7 @@ from the lobby.
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
 - Populate the Community feed from every supported entry domain—Sports, Crypto, Mentions, and Culture—rather than treating it as a sports-only rail. Use compact one-line pick copy and domain-appropriate identity marks.
+- Exclude five-minute Crypto windows, revalidate featured entries against current availability and combination rules, and replace an ineligible card with the next eligible entry using an announced reduced-motion-safe transition.
 - Do not show Following chips on Community Picks cards.
 - Use a mixed supplied avatar set rather than repeating one synthetic style.
 - Keep profile search out until Advanced Search.

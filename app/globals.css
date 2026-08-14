@@ -11638,9 +11638,20 @@ h1, h2, h3, p { margin: 0; }
   gap: 14px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
-  transition: opacity var(--motion-micro) var(--ease-standard);
+  transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard);
 }
 .feedCard--faded { opacity: .55; }
+.feedCard--replacing { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.feedCard--refreshed { animation: communityCardRefreshIn 360ms var(--ease-standard); }
+.communityRefreshStatus { min-height: 20px; color: var(--color-text-tertiary); font-size: 12px; line-height: 20px; }
+@keyframes communityCardRefreshIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedCard--replacing { transform: none; }
+  .feedCard--refreshed { animation: none; }
+}
 .feedCard__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .feedCard__headActions { flex: none; display: flex; align-items: center; gap: 8px; }
 .feedCard__headActions .sharePageMenu { margin-left: 0; }

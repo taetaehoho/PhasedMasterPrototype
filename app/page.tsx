@@ -713,7 +713,7 @@ type Selection = {
   detail: string;
   multiplier: number;
   team?: string;
-  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string; assets?: { mark: string; artwork: string; direction?: "up" | "down" }[] };
+  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; windowMinutes?: number; artwork?: string; assets?: { mark: string; artwork: string; direction?: "up" | "down" }[] };
   suspended?: boolean;
   blockedWith?: string[];
 };
@@ -2230,14 +2230,14 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-crypto-multi", "market-crypto-10-1005", "NFL", "BTC + ETH + SOL • 10–10:05am window", "Multi-asset", "BTC up · ETH up · SOL down", 7.5, undefined, { feed: { domain: "crypto", mark: "MULTI", context: "Today, 10–10:05am", assets: [
+  s("mkt-crypto-multi", "market-crypto-10-1015", "NFL", "BTC + ETH + SOL • 10–10:15am window", "Multi-asset", "BTC up · ETH up · SOL down", 7.5, undefined, { feed: { domain: "crypto", mark: "MULTI", context: "Today, 10–10:15am", windowMinutes: 15, assets: [
     { mark: "BTC", artwork: "/assets/social/bitcoin-community.png", direction: "up" },
     { mark: "ETH", artwork: "/assets/social/ethereum-community.png", direction: "up" },
     { mark: "SOL", artwork: "/assets/social/solana-community.png", direction: "down" },
   ] } }),
-  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:05am", artwork: "/assets/social/bitcoin-community.png" } }),
-  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:05am", artwork: "/assets/social/ethereum-community.png" } }),
-  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
+  s("mkt-btc-up", "market-crypto-10-1015", "NFL", "BTC • 10–10:15am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/bitcoin-community.png" } }),
+  s("mkt-eth-up", "market-crypto-10-1015", "NFL", "ETH • 10–10:15am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/ethereum-community.png" } }),
+  s("mkt-sol-down", "market-crypto-10-1015", "NFL", "SOL • 10–10:15am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/solana-community.png" } }),
   s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
   s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
   s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber baby gender", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "To be a boy", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
@@ -5947,6 +5947,16 @@ function Slip({
   // same way a conflicting pair does.
   const gameIds = [...new Set(selections.map((selection) => selection.gameId))];
   const spansGames = gameIds.length > 1;
+  const slipVerticals = [...new Set(selections.map((selection) => {
+    if (!selection.feed) return "Sports";
+    return selection.feed.domain === "mention"
+      ? "Mentions"
+      : selection.feed.domain.charAt(0).toUpperCase() + selection.feed.domain.slice(1);
+  }))];
+  const crossesProductVerticals = slipVerticals.length > 1;
+  const verticalList = slipVerticals.length > 2
+    ? `${slipVerticals.slice(0, -1).join(", ")}, and ${slipVerticals.at(-1)}`
+    : slipVerticals.join(" and ");
   const affectedSelection = selections.at(-1);
   // One message covers both triggers — a real blockedWith clash and the demo's
   // forced cannot-combine state — since they describe the same condition. It
@@ -5954,7 +5964,7 @@ function Slip({
   const showsConflict = Boolean(conflictPair) || demoState === "cannot-combine";
   const conflictPick = conflictPair?.pick ?? affectedSelection;
   const conflictAgainst = conflictPair?.against ?? selections.find((selection) => selection.id !== conflictPick?.id);
-  const blocksSubmission = spansGames || showsConflict || demoState === "price-unavailable" || demoState === "suspended" || demoState === "repricing";
+  const blocksSubmission = crossesProductVerticals || spansGames || showsConflict || demoState === "price-unavailable" || demoState === "suspended" || demoState === "repricing";
   const selectionLocked = Boolean(interruption?.lockEditing);
   const stakeLocked = selectionLocked || Boolean(interruption?.lockStake);
   const bonusLocked = selectionLocked || Boolean(interruption?.lockBonus);
@@ -5964,6 +5974,7 @@ function Slip({
      more. See the notice site below for why the order runs composition, then
      leg, then price. */
   const topSlipWarning = [
+    crossesProductVerticals && { id: "cross-vertical", title: `${verticalList} can’t be combined`, body: `Create separate entries for ${verticalList} picks.` },
     spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
     demoState === "suspended" && affectedSelection && { id: "suspended", title: "Market suspended", body: "There’s a pick in this slip you can’t submit while its market is suspended." },
@@ -5986,7 +5997,7 @@ function Slip({
     ? "Sign up to submit entry"
     : demoState === "repricing"
       ? "Checking price…"
-      : demoState === "cannot-combine"
+      : crossesProductVerticals || spansGames || demoState === "cannot-combine"
         ? "Remove picks to continue"
         : demoState === "price-unavailable"
           ? "Price unavailable"
@@ -7345,24 +7356,37 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
   );
 }
 
-type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[] };
+type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[]; expiresAfterMs?: number };
 
 const FOLLOW_FEED: FeedEntry[] = [
-  { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
+  { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: 10000 },
   { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
-  { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "allen-50rush", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
+  { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
   { id: "feed-sga", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
   { id: "feed-jokic", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-mcdavid", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
-function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean }) {
+function communityEntrySelections(entry: FeedEntry) {
+  return entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+}
+
+function communityEntryIsEligible(entry: FeedEntry) {
+  const legs = communityEntrySelections(entry);
+  if (legs.length !== entry.selectionIds.length || legs.some((leg) => leg.suspended)) return false;
+  const verticals = new Set(legs.map((leg) => leg.feed?.domain ?? "sports"));
+  if (verticals.size !== 1) return false;
+  if (verticals.has("sports") && new Set(legs.map((leg) => leg.gameId)).size !== 1) return false;
+  return legs.every((leg) => leg.feed?.domain !== "crypto" || (leg.feed.windowMinutes ?? 0) >= 15);
+}
+
+function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false, replacing = false, refreshed = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean; replacing?: boolean; refreshed?: boolean }) {
   const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
   const person = personFor(entry.handle);
-  const legs = entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+  const legs = communityEntrySelections(entry);
 
   useEffect(() => {
     if (!entryModalOpen) return;
@@ -7394,7 +7418,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
 
   return (
     <>
-    <article className="feedCard">
+    <article className={`feedCard${replacing ? " feedCard--replacing" : ""}${refreshed ? " feedCard--refreshed" : ""}`}>
       <header className="feedCard__head">
         <button type="button" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
         <div className="feedCard__headActions">
@@ -7428,7 +7452,49 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
 }
 
 function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
-  const entries = FOLLOW_FEED.slice(0, 4);
+  const [entries, setEntries] = useState(() => FOLLOW_FEED.filter(communityEntryIsEligible).slice(0, 4));
+  const [replacingEntryId, setReplacingEntryId] = useState<string | null>(null);
+  const [refreshedEntryId, setRefreshedEntryId] = useState<string | null>(null);
+  const [refreshMessage, setRefreshMessage] = useState("");
+  const retiredEntryIds = useRef(new Set<string>());
+
+  useEffect(() => {
+    const expiringEntry = entries.find((entry) => entry.expiresAfterMs && !retiredEntryIds.current.has(entry.id));
+    if (!expiringEntry?.expiresAfterMs) return;
+    let replaceTimer: number | null = null;
+    let messageTimer: number | null = null;
+    let refreshedTimer: number | null = null;
+    const expiryTimer = window.setTimeout(() => {
+      setReplacingEntryId(expiringEntry.id);
+      setRefreshMessage("Refreshing an unavailable combo…");
+      const transitionMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
+      replaceTimer = window.setTimeout(() => {
+        retiredEntryIds.current.add(expiringEntry.id);
+        const visibleIds = new Set(entries.map((entry) => entry.id));
+        const replacement = FOLLOW_FEED.find((entry) => (
+          communityEntryIsEligible(entry)
+          && !visibleIds.has(entry.id)
+          && !retiredEntryIds.current.has(entry.id)
+        ));
+        setEntries((current) => {
+          if (!replacement) return current.filter((entry) => entry.id !== expiringEntry.id);
+          return current.map((entry) => entry.id === expiringEntry.id ? replacement : entry);
+        });
+        setReplacingEntryId(null);
+        setRefreshedEntryId(replacement?.id ?? null);
+        setRefreshMessage("Community picks refreshed");
+        refreshedTimer = window.setTimeout(() => setRefreshedEntryId(null), 420);
+        messageTimer = window.setTimeout(() => setRefreshMessage(""), 1800);
+      }, transitionMs);
+    }, expiringEntry.expiresAfterMs);
+    return () => {
+      window.clearTimeout(expiryTimer);
+      if (replaceTimer !== null) window.clearTimeout(replaceTimer);
+      if (messageTimer !== null) window.clearTimeout(messageTimer);
+      if (refreshedTimer !== null) window.clearTimeout(refreshedTimer);
+    };
+  }, []);
+
   if (entries.length === 0) return null;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
@@ -7437,9 +7503,10 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
           <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
           <p>Who's on what, right now</p>
         </div>
+        <span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>
       </div>
       <div className="tailFadeList">
-        {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
+        {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
       </div>
     </section>
   );
@@ -12429,6 +12496,7 @@ function SportsSlipSpecimen({ game, providerStates = false, variant = "panel" }:
    carries the rule, the body carries the fix, and nothing restates what the leg
    list above it already shows. */
 const SLIP_NOTICE_SPECIMENS: Array<{ id: string; tone: SlipNoticeTone; title: string; body: string; trigger: string }> = [
+  { id: "cross-vertical", tone: "warning", title: "Sports and Crypto can’t be combined", body: "Create separate entries for Sports and Crypto picks.", trigger: "Picks span product verticals. The live message derives the category names from the selections in the slip." },
   { id: "one-game", tone: "warning", title: "One game per combo", body: "Remove picks until they’re all from the same game.", trigger: "Picks span more than one fixture. The count is left out: the leg list already groups by game." },
   { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Selected picks conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
   { id: "price-unavailable", tone: "warning", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly.", trigger: "The provider returned no price for the combo." },

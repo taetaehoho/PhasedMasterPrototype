@@ -2251,7 +2251,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
-  assert.match(feed, /const entries = FOLLOW_FEED\.slice\(0, 4\);/, "The lobby should show only the four most recent Community cards");
+  assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, 4\)/, "The lobby should show the four most recent eligible Community cards");
   assert.match(page, /\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The visible Community feed should represent Crypto, Mentions, and Culture alongside Sports");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
@@ -2271,14 +2271,19 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
   assert.match(page, /selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should model a multi-asset market as one selection with one multiplier");
-  assert.match(page, /id: "feed-mahomes"[\s\S]*?selectionIds: \["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"\]/, "The visible Community feed should demonstrate a combo longer than three picks");
+  assert.match(page, /id: "feed-hurts"[\s\S]*?selectionIds: \["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"\]/, "The Community feed should retain a valid same-game combo longer than three picks");
   assert.match(card, /const visibleLegs = legs\.slice\(0, 3\);/, "Long Community entries should keep three picks visible on the card");
   assert.match(card, /aria-haspopup="dialog"[\s\S]*?setEntryModalOpen\(true\)/, "The long-entry disclosure should open the full entry modal");
   assert.match(card, />\+ \{hiddenCount\} more<\/button>/, "Long Community entries should state how many picks remain hidden");
   assert.match(card, /className="winnerEntryModal communityEntryModal" role="dialog"/, "Long Community entries should reuse the winner-style modal treatment");
   assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
   assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
-  assert.match(page, /context: "Today, 10–10:05am"/, "Crypto picks should show their active window as a subtitle");
+  assert.match(page, /context: "Today, 10–10:15am", windowMinutes: 15/, "Crypto picks should use a Community-safe window of at least 15 minutes");
+  assert.doesNotMatch(page, /context: "Today, 10–10:05am"/, "Five-minute Crypto windows should not be featured in Community Picks");
+  assert.match(page, /function communityEntryIsEligible[\s\S]*?windowMinutes \?\? 0\) >= 15/, "Community eligibility should reject Crypto windows under 15 minutes");
+  assert.match(feed, /Refreshing an unavailable combo…[\s\S]*?Community picks refreshed/, "Unavailable Community entries should announce their replacement");
+  assert.match(feed, /prefers-reduced-motion: reduce/, "The replacement timing should honor reduced-motion preferences");
+  assert.match(card, /feedCard--replacing[\s\S]*?feedCard--refreshed/, "Community cards should expose outgoing and replacement animation states");
   assert.match(page, /context: "Nebius Q2 call • Aug 12, 8am"/, "Mention picks should separate the call date and time with a comma");
   assert.match(page, /context: "To be a boy"/, "Culture picks should separate the market title from the selected outcome");
   assert.match(page, /artwork: "\/assets\/social\/bitcoin-community\.png"/, "Bitcoin picks should use the supplied Bitcoin artwork");
@@ -2296,6 +2301,9 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,120}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,20}\}/);
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
+  assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
+  assert.match(css, /\.feedCard--refreshed \{ animation: communityCardRefreshIn/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedCard--refreshed \{ animation: none; \}/);
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
@@ -2956,7 +2964,7 @@ test("customer-facing wall-clock copy uses compact lowercase meridiem", async ()
   assert.match(page, /closes: "Sep 30 • 11:59pm CT"/);
   assert.match(page, /closes: "Mar 8 • 7pm CT"/);
   assert.match(page, /meta: `\$\{game\.league\} • \$\{shortDay\(game\.day\)\}, \$\{compactTimeCopy\(game\.time\)\}`/, "Search event metadata must derive from the same compact time formatter as the shipping game data");
-  assert.match(page, /10–10:05am window/);
+  assert.match(page, /10–10:15am window/);
   assert.match(page, /, 2am"/);
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9])(?::[0-5]\d)?\s+(?:AM|PM)\b/);
   assert.doesNotMatch(customerCopy, /\b(?:1[0-2]|[1-9]):00(?:am|pm)\b/i);
@@ -3807,6 +3815,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /function CrossVerticalConflictSlip[\s\S]*?<Slip[\s\S]*?demoState=\{selections\.length > 1 \? "cannot-combine" : "normal"\}/);
   assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
   assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);
+  assert.match(page, /crossesProductVerticals && \{ id: "cross-vertical", title: `\$\{verticalList\} can’t be combined`, body: `Create separate entries for \$\{verticalList\} picks\.` \}/);
   assert.match(page, /crossVerticalSpecimen__slip/);
   assert.match(page, /demoState === "cannot-combine"[\s\S]{0,100}"Remove picks to continue"/);
   assert.match(css, /\.crossVerticalSpecimen \{ width: min\(100%, 800px\); \}/);

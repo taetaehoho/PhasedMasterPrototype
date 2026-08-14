@@ -282,6 +282,9 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
   assert.match(docs.coverage, /Mixed Sports\/Crypto\/Mentions\/Culture community feed/);
   assert.match(docs.acceptance, /supported Sports, Crypto, Mentions, and Culture entries/);
   assert.match(docs.componentIndex, /CommunityPickCard`, `communityPickCopy`/);
+  assert.match(docs.features, /Crypto windows of 15 minutes or longer/);
+  assert.match(docs.acceptance, /Five-minute windows never enter the featured feed/);
+  assert.match(docs.acceptance, /next eligible entry replaces it/);
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
