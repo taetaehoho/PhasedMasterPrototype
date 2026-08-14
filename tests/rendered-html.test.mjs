@@ -2722,6 +2722,13 @@ test("mobile resolved cards distribute their metrics across the full row", async
   assert.match(mobile, /\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}/);
 });
 
+test("desktop resolved Portfolio metrics cluster beside their actions", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.doesNotMatch(portfolio, /class="metric rspacer"/);
+  assert.doesNotMatch(portfolio, /\.rmetrics \.rspacer\{display:flex\}/);
+});
+
 test("mobile portfolio-panel specimens show non-interactive navigation", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 

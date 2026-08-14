@@ -521,7 +521,6 @@ polyline{stroke-linecap:round;stroke-linejoin:round}
 .chead .meta{display:flex;align-items:center;gap:32px;margin-left:auto}
 /* Metric Position: value above label, right-aligned (node 4002:1535) */
 .metric{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:0}
-.rspacer{display:none}   /* desktop-only empty column so a lost row's dots align with the won rows */
 .metric.left{align-items:flex-start}
 .metric .mk{color:var(--text-tertiary);font:400 12px/16px Inter}
 .metric .mv{font:400 16px/20px Inter}
@@ -704,7 +703,6 @@ svg.wide{overflow:hidden}
   .rmetrics{gap:24px}
   .rmetrics .metric{flex:none;width:88px;align-items:flex-start}
   .rmetrics .metric.left{flex:none;width:132px;align-items:flex-start}
-  .rmetrics .rspacer{display:flex}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
      columns line up vertically down the whole list: title flexes, then a fixed 132px lead column
      (date / progress dots), fixed 88px money columns, uniform 24px gaps, button pinned right. */
@@ -2874,7 +2872,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">2.05x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric rspacer" aria-hidden="true"></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('CeeDee Lamb under 5.5 receptions')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
@@ -2952,7 +2949,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <div class="metric left"><span class="mk">Picks</span><span class="mv">2 / 3</span></div>
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">6.8x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$15</span></div>
-          <div class="metric rspacer" aria-hidden="true"></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Sunday 3-pick Combo')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
@@ -3385,7 +3381,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Progress</span><span class="mv">25/25</span></div>
           <div class="metric"><span class="mk">Entry</span><span class="mv">Free</span></div>
-          <div class="metric rspacer" aria-hidden="true"></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Streaks • expired')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
@@ -3404,7 +3399,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
         <div class="rmetrics">
           <div class="metric"><span class="mk">Progress</span><span class="mv">5/25</span></div>
           <div class="metric"><span class="mk">Entry</span><span class="mv">Free</span></div>
-          <div class="metric rspacer" aria-hidden="true"></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Streaks • ended')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
@@ -3444,7 +3438,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <div class="metric left"><span class="mk">6/8 correct</span><span class="mv fdots"><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd done"></span><span class="pd"></span><span class="pd"></span></span></div>
           <div class="metric"><span class="mk">Multiplier</span><span class="mv">1.61x</span></div>
           <div class="metric"><span class="mk">Amount</span><span class="mv">$10</span></div>
-          <div class="metric rspacer" aria-hidden="true"></div>
         </div>
         <div class="rbtns">
           <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('BTC entry • lost')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
