@@ -711,7 +711,7 @@ type Selection = {
   detail: string;
   multiplier: number;
   team?: string;
-  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string };
+  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string; assets?: { mark: string; artwork: string }[] };
   suspended?: boolean;
   blockedWith?: string[];
 };
@@ -2219,6 +2219,11 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
+  s("mkt-crypto-multi", "market-crypto-10-1005", "NFL", "BTC + ETH + SOL • 10–10:05am window", "Multi-asset", "BTC up · ETH up · SOL down", 7.5, undefined, { feed: { domain: "crypto", mark: "MULTI", context: "Today, 10–10:05am", assets: [
+    { mark: "BTC", artwork: "/assets/social/bitcoin-community.png" },
+    { mark: "ETH", artwork: "/assets/social/ethereum-community.png" },
+    { mark: "SOL", artwork: "/assets/social/solana-community.png" },
+  ] } }),
   s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:05am", artwork: "/assets/social/bitcoin-community.png" } }),
   s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:05am", artwork: "/assets/social/ethereum-community.png" } }),
   s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
@@ -7265,7 +7270,7 @@ type FeedEntry = { id: string; handle: string; when: string; selectionIds: strin
 
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
-  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
@@ -7304,7 +7309,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
       : legGame?.home;
     const subtitle = communityPickSubtitle(leg, legGame);
-    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
+    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets ? <span className="feedEntry__assetStack" aria-label={leg.feed.assets.map((asset) => asset.mark).join(", ")}>{leg.feed.assets.map((asset) => <img key={asset.mark} src={asset.artwork} alt="" loading="lazy" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
   };
 
   return (
@@ -7330,7 +7335,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       <section className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
         <div className="winnerEntryModal__head">
           <div className="communityEntryModal__title">
-            <h2 id={`${entry.id}-entry-title`}>{legs.length} pick combo</h2>
+            <h2 id={`${entry.id}-entry-title`}>{legs[0]?.feed?.assets ? "Multi-asset pick" : isParlay ? `${legs.length} pick combo` : "1 pick"}</h2>
             <p>{formatMultiplier(multiplier)} multiplier</p>
           </div>
           <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)}><LibraryIcon name="X" /></button>
@@ -13955,8 +13960,8 @@ const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = 
   { key: "culture", label: "Culture" },
 ];
 const CRYPTO_ENTRY_OPTIONS: { key: CryptoEntryReview; label: string }[] = [
-  { key: "multi-asset", label: "Multi asset" },
-  { key: "single-asset", label: "Single asset" },
+  { key: "multi-asset", label: "Multi-asset market" },
+  { key: "single-asset", label: "Single-asset market" },
 ];
 const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   sports: "feed-hurts",
@@ -16534,7 +16539,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={item.key} type="button" aria-pressed={communityTopicReview.key === item.key} onClick={() => setCommunityTopicReview(item)}>{item.label}</button>
               ))}
               {communityTopicReview.key === "crypto" && <>
-                <span className="phaseComponentReviewStateLabel">Crypto entry</span>
+                <span className="phaseComponentReviewStateLabel">Market structure</span>
                 {CRYPTO_ENTRY_OPTIONS.map((item) => (
                   <button key={item.key} type="button" aria-pressed={cryptoEntryReview.key === item.key} onClick={() => setCryptoEntryReview(item)}>{item.label}</button>
                 ))}

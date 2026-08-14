@@ -11636,6 +11636,22 @@ h1, h2, h3, p { margin: 0; }
 .feedEntry__asset img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .feedEntry__asset--crypto img { width: 100%; height: 100%; object-fit: cover; }
 .feedEntry__asset--eth img { filter: none; }
+.feedEntry__assetStack {
+  width: 48px;
+  height: 32px;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.feedEntry__assetStack img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: cover;
+  border: 2px solid var(--color-surface-base);
+  border-radius: 50%;
+}
+.feedEntry__assetStack img + img { margin-left: -18px; }
 .feedEntry__copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .feedEntry__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .feedEntry__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
