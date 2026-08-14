@@ -7012,7 +7012,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
   { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "BTC Daily Close", contestType: "Crypto Daily", place: "Winner", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
-  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["rasmr.eth", "toly"], stake: 0, payout: 85 },
+  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["rasmr.eth", "goodalexander", "jords", "toly", "MINHxDYNASTY", "cz_binance", "based16z", "chooserich"], stake: 0, payout: 85 },
 ];
 
 const WINNER_CARD_VISIBLE_PICKS = 6;
@@ -16732,7 +16732,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
 
   if (winner.contestType === "Tweet count") {
     return <div className="winnerContestResult winnerContestResult--twitter">
-      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={2} overflowCount={6} />
+      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={4} overflowCount={4} />
     </div>;
   }
 
