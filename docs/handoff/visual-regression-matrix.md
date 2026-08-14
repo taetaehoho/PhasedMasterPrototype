@@ -41,7 +41,7 @@ At minimum, every phase includes:
 - At 1440px, capture signed-in product context in Phases 1, 3, 4, and 5. Phase 1 omits Mentions; Phase 3 uses **Contests / Crypto / Mentions / Portfolio / Leaderboard** when inventory is open; Phase 4 inserts Culture after Mentions when Culture inventory is open; Phase 5 prepends Home. The early flat header brackets the available market group with hairlines: Crypto starts it, Mentions ends it when Culture is unavailable, and Culture ends it when available. The footer exposes only launched, stocked category links and no **All markets** link. No capture has a Markets parent, NFL/Sports item, second tier, wrapping, collision, or horizontal overflow.
 - Phase 1 proves Home, Mentions, and Culture are absent. Phase 3 captures both Mention inventory states: at one or more open markets, Mentions is enabled while Home and Culture remain absent; at zero, Mentions is removed from desktop and mobile navigation and the closing hairline moves to Crypto. Phase 4 captures Culture at one or more markets and at zero: the zero state removes Culture from the early desktop row, responsive inline categories, mobile drawer, and footer, then routes an active Culture lobby to Mentions when available or Crypto otherwise. Phase 5 proves Home appears first and active by default and no NFL content leaks into the product.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
-- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and the hairline behaves as documented through Phase 11.
+- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and leading/trailing hairlines enclose that group through Phase 12. Phase 12 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
 
 ### Slip scenarios
 
@@ -100,8 +100,9 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 ### Search
 
 - Capture Phase 12 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
+- Confirm ordinary rows have no trailing entity-kind labels. Capture Basketball Daily Roster with the basketball glyph and concise `Open • Tonight’s five-player slate` metadata.
 - Capture the Phase 12 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
-- Capture Phase 13 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens.
+- Capture Phase 13 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
 - Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
 
 ### Scoreboards and live surfaces

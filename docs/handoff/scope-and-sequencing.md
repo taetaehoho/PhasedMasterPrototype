@@ -154,6 +154,7 @@ from the lobby.
 
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
+- Populate the Community feed from every supported entry domain—Sports, Crypto, Mentions, and Culture—rather than treating it as a sports-only rail. Use compact one-line pick copy and domain-appropriate identity marks.
 - Do not show Following chips on Community Picks cards.
 - Use a mixed supplied avatar set rather than repeating one synthetic style.
 - Keep profile search out until Advanced Search.
@@ -192,6 +193,9 @@ from the lobby.
 - Add people search by display name or handle while preserving follow state from Phase 10.
 - Avoid dead ends by explaining unavailable results and offering relevant alternatives.
 - Dynamic team, player, profile, and concept results participate in versioned recent history.
+- Ordinary result rows omit redundant trailing kind labels. Preserve meaningful historical lifecycle states, concise contest metadata, and the basketball glyph for Basketball Daily Roster.
+- A healthy player with zero playable markets reads **No open options**; do not pair **Available** with a zero-option count.
+- Demo Controls expose clickable example queries that populate/open Search and collapse the controls for immediate review.
 - `13.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 13 coverage audit.
 - `13.b In context`: player, team, aggregate-market, and people-search flows.
 
@@ -221,7 +225,7 @@ from the lobby.
 ## Shell and cumulative-phase rules
 
 - In signed-in product context for Phases 1–5, the desktop header is one flat row. With open Mention and Culture inventory, Phase 3 uses `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. With zero open Mention or Culture markets, omit the affected destination from the row and return an active unavailable category to the next available market destination. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
-- Mentions is absent before Phase 3 and whenever zero Mention markets are open. Culture is absent before Phase 4 and whenever zero Culture markets are open. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 11; both children remain governed by their open-inventory gates.
+- Mentions is absent before Phase 3 and whenever zero Mention markets are open. Culture is absent before Phase 4 and whenever zero Culture markets are open. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 12; both children remain governed by their open-inventory gates. Leading and trailing hairlines enclose that group, and the Phase 12 Search field yields width so the desktop header remains one row.
 - Search is absent before Phase 12. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
 - Footer destinations are capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 under that name only while open inventory exists; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 9.

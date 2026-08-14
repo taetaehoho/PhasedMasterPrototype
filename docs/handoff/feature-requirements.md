@@ -11,7 +11,7 @@
 - Space that early flat desktop row with `clamp(20px, 1.8vw, 32px)`. Position the market-group hairlines at half of the same fluid gap so they remain centred from the 1100px compact-navigation boundary through wide desktop.
 - Keep Home absent before Phase 5. Keep Mentions absent before Phase 3 and whenever zero Mention markets are open; keep Culture absent before Phase 4 and whenever zero Culture markets are open. The same open-inventory gate applies to desktop navigation, the mobile drawer, inline market categories, footer links, and direct opening attempts. If inventory reaches zero while its lobby is active, return to the next valid market destination. At Phase 5, introduce Home and make it the default route.
 - From Phase 5, the mobile wordmark returns to Home. The mobile header carries no Home row and the drawer lists market and account destinations only, so the wordmark is the way back; before Phase 5 it stays a plain label because Home does not exist.
-- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 11. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Crypto, Mentions, and Culture category links continue to route directly before then.
+- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 12. Enclose Markets and its categories with leading/trailing hairlines. When Search arrives in Phase 12, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Crypto, Mentions, and Culture category links continue to route directly before then.
 - Hide Search completely until Phase 12.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
@@ -364,6 +364,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Remove Following chips from cards.
 - Use share action instead of location metadata.
 - For more than three picks, show a concise preview and an explicit reveal control.
+- Mix Sports, Crypto, Mentions, and Culture entries in the feed. Use compact one-line selection copy, one multiplier, and a recognizable team or domain mark rather than sports-only card anatomy.
 - Keep Community Picks separate from Your updates personalization.
 - Use a mixed fixture set of supplied portrait, stylized-person, cat, and object/food avatars rather than repeating a single synthetic-character style. The supplied pho image maps to the `pho_guy` profile fixture.
 
@@ -384,6 +385,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Sports phases expose the current league's full supported game-state set and Entry states **No entry**, **Placed**, and **Multiple** so the event page's lifecycle can be reviewed without waiting on fixtures.
 - Culture event pages expose logged-in Entry states **No entry** and **Placed** in Demo Controls from Phase 4 onward. **Placed** seeds the shipping generic My entries card beneath the open slip or in the resolved event rail; a real submitted Culture entry takes precedence over the seeded fixture, and **No entry** clears either state.
 - Sports phases expose a Jersey numbers selector (Show / Hide). Hide is the default: the position and the stat identify the market, and the jersey is supplementary.
+- Phase 13 exposes example-search chips for representative player, ambiguous-team, aggregate-concept, profile, and contest queries. Activating a chip opens Search with that query and collapses Demo Controls so the results remain visible.
 - Keep demo controls above account-panel and modal scrims and fully operable at desktop and mobile widths.
 - Exclude demo controls from production navigation, analytics, and accessibility landmarks intended for customers.
 

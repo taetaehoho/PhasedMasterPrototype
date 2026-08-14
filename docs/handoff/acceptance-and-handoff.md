@@ -216,6 +216,7 @@ broadcasts move to Phase 4.
 
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
 - Community cards omit Following chips, use share instead of location, and progressively disclose entries with more than three picks.
+- The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
 - The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
 - Profile search remains absent until Advanced Search in Phase 13.
 
@@ -237,7 +238,7 @@ broadcasts move to Phase 4.
 ### Markets and topics — Phases 3, 4, 6, 9, and 11
 
 - Phase 3 contains existing Crypto plus a top-level Mentions entry point and working earnings-call destinations whenever at least one Mention market is open. Setting open Mention inventory to zero removes that entry point instead of leaving a disabled label.
-- Through Phase 5, available market categories are direct labels in the flat desktop header. Mentions is absent before its Phase 3 launch and whenever zero Mention markets are open; Culture is absent before its Phase 4 launch and whenever zero Culture markets are open. Phase 6 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 11, retaining both inventory gates.
+- Through Phase 5, available market categories are direct labels in the flat desktop header. Mentions is absent before its Phase 3 launch and whenever zero Mention markets are open; Culture is absent before its Phase 4 launch and whenever zero Culture markets are open. Phase 6 replaces those direct labels with the Markets parent and its inline category hierarchy through Phase 12, retaining both inventory gates. Hairlines enclose the complete Markets group, and Phase 12 shrinks Search as needed to preserve one desktop row.
 - Recent Winners appears before Search/Community and contains only market winners, using one shared implementation on Markets and Home.
 - NHL and NBA sections appear only with their event routes.
 - Novel/Culture launches in Phase 4 after earnings-call Mentions, Home follows in Phase 5 without NFL inventory, and NFL follows in Phase 6. Each market taxonomy remains absent from filters, discovery, and Portfolio until its own launch. Culture winner data ships with Phase 4 but remains hidden until the shared Recent Winners surface arrives in Phase 7.

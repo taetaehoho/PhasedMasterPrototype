@@ -1339,7 +1339,9 @@ test("contest identities use canonical badge artwork across Search, Contests, an
 
   assert.match(searchCandidates, /for \(const contest of CONTEST_LOBBY_ITEMS\)/);
   assert.match(searchCandidates, /id: `search-contest-\$\{contest\.id\}`/);
-  assert.match(searchCandidates, /icon: contest\.badge/, "Search must consume the canonical badge already owned by each contest instance");
+  assert.match(searchCandidates, /icon: contest\.kind === "Roster" \? "\/assets\/icons\/Basketball\.svg" : contest\.badge/, "Basketball roster search results should use the legible basketball glyph while other contests keep their canonical artwork");
+  assert.match(searchCandidates, /: `Open • \$\{contest\.subtitle\}`/, "Open contest metadata should not repeat the contest kind already present in the title");
+  assert.doesNotMatch(searchCandidates, /`\$\{contest\.kind\} • Open/, "Roster must not be repeated beneath Basketball Daily Roster");
   assert.match(page, /Contest result \$\{result\.id\} is missing its canonical badge asset/, "Unknown contests must fail loudly instead of receiving a fabricated glyph");
   assert.match(searchIcon, /if \(result\.icon\) return result\.icon;/, "Canonical registry artwork must win before heuristic icons");
 
@@ -2054,8 +2056,9 @@ test("Phase 6 restores the Markets parent and Phase 9 onward splits launched spo
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
 
-  assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 11;/, "the Markets parent and one-line category group should begin after Home and remain through Phase 11");
+  assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 12;/, "the Markets parent and one-line category group should remain inline when Search launches in Phase 12");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
+  assert.match(desktopNav, /className=\{showNavMarketSections \? "navLinkGroup navLinkGroup--open" : "navLinkGroup"\}/, "the Markets parent should join its categories inside one bordered group");
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
   assert.match(desktopNav, /\{demoPhase >= 6 && \(demoPhase >= 9 \? availableLeagues : \["NFL"\]\)\.map\(\(league\) =>/);
   assert.match(desktopNav, /const activeLeague = marketSection === "sports" && selectedLeagues\.length === 1 && selectedLeagues\[0\] === league/);
@@ -2064,7 +2067,10 @@ test("Phase 6 restores the Markets parent and Phase 9 onward splits launched spo
   assert.doesNotMatch(desktopNav, /aria-selected=\{marketSection === "more"\}[\s\S]{0,400}>More<\/button>/, "the former More category label should not remain in navigation");
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
-  assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--divider\);[\s\S]{0,40}\}/);
+  assert.match(css, /\.topNav__inner \{[\s\S]{0,300}flex-wrap: nowrap;/, "the desktop top navigation should stay on one row");
+  assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1500px\) \{[\s\S]{0,220}\.globalSearch \{[\s\S]{0,220}min-width: 44px;[\s\S]{0,220}flex-basis: clamp\(44px, calc\(100vw - 1100px\), 220px\);/, "Search should yield width to the inline market categories");
+  assert.match(css, /\.navLinkGroup--open::before \{[\s\S]{0,240}left: calc\(var\(--desktop-nav-gap\) \/ -2\);[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;/, "a leading hairline should sit before Markets");
+  assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--color-border-default\);[\s\S]{0,80}opacity: \.45;/, "a trailing hairline should close the market categories");
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");
 });
 
@@ -2126,12 +2132,14 @@ test("Community components use shared cards and expose disclosure, copied, react
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
   const followButton = sliceBetween(page, "function FollowButton", "function PortfolioProfileFollowBar");
+  const compactCopy = sliceBetween(page, "function communityPickCopy", "function slipLegDetail");
   const specimens = sliceBetween(page, "function PhaseCommunityPickCardSpecimen", "function PhasePortfolioFollowSpecimen");
   const phaseTen = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
 
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /<CommunityFeedEmpty\b/);
   assert.match(feed, /const entries = FOLLOW_FEED\.slice\(0, 4\);/, "The lobby should show only the four most recent Community cards");
+  assert.match(page, /\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The visible Community feed should represent Crypto, Mentions, and Culture alongside Sports");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
@@ -2140,7 +2148,12 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(card, /const copyAll = \(\) => onCopySelections\(legs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
+  assert.match(compactCopy, /replace\(\/ yards\$\/, " yds"\)/, "Yardage props should use the compact yds label");
+  assert.match(compactCopy, /opponentSuffix/, "Player and team picks should end with the opponent instead of repeating the full matchup");
   assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
+  assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
+  assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
   assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
@@ -2153,6 +2166,8 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
+  assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
+  assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
   for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
@@ -2881,6 +2896,7 @@ test("Search foundation documents representative states plus generated coverage 
   assert.match(lifecycleSpecimen, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, "North Star", 12\)/, "Alias evidence must come from the real matcher");
   assert.match(lifecycleSpecimen, /lifecycle: "resolved", actionable: false/);
   assert.match(optionRenderer, /globalSearchOption__kind--\$\{result\.lifecycle\}/, "Historical status must be visible on the shipping result row");
+  assert.doesNotMatch(optionRenderer, /:\s*result\.kind/, "Search result rows must not show their result type as a trailing label");
   assert.match(optionRenderer, /Matched outcome:/, "Alias matches must explain the matched child while preserving the parent row");
   for (const semantic of [/onNavigate=\{navigate\}/, /activeDescendant=\{activeId\}/, /role="listbox"/, /selected=\{activeIndex === index\}/]) {
     assert.match(keyboardSpecimen, semantic, "The keyboard specimen must exercise the real combobox/listbox contract");
@@ -2906,13 +2922,18 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   const sharedAdvanced = sliceBetween(page, "function playerSearchData", "function PlayerSearchView");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 15 ? <>");
   const responsiveControls = sliceBetween(page, "const phaseThreeStateOptions", "const phaseThreeStateForReview");
+  const demoControls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
 
   for (const state of ["available", "questionable", "out", "player-out", "team-no-game"]) {
     assert.match(advancedRows, new RegExp(`"${state}"`), `Advanced result rows must expose ${state}`);
   }
   assert.match(advancedRows, /playerSearchResultFor\(target\)/, "The component specimen must use the same player-result factory as product search");
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
+  assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
+  assert.doesNotMatch(page, /\$\{availableOptionCount\} available \$\{availableOptionCount === 1/, "Player rows should not pair a health-status Available label with a zero-option count");
   assert.match(page, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase\)/, "Product search must query the canonical candidate index");
+  assert.match(demoControls, /phase === 13[\s\S]*?Example searches[\s\S]*?ADVANCED_SEARCH_DEMO_QUERIES\.map/, "Phase 13 demo controls should expose the runnable example-query set");
+  assert.match(page, /onExampleSearch=\{\(query\) => \{[\s\S]*?setSearchQuery\(query\);[\s\S]*?setSearchOpen\(true\);[\s\S]*?setDemoControlsMinimized\(true\);/, "Example queries should open Search and collapse the controls so results are visible");
   assert.match(advancedRows, /candidate\.id === "winner"/);
   assert.match(advancedRows, /candidate\.id === "passing-yards"/);
   assert.match(advancedRows, /<GlobalSearchNotice\b/);

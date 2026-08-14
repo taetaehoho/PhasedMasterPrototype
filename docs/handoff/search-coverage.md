@@ -31,9 +31,15 @@ Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavaila
 - Unavailable results explain that state and never imply that a selection can be placed.
 - An exact historical title or alias match remains findable. For otherwise equivalent broad matches, live and open results rank above historical results.
 
+Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows retain their **View all** action.
+
+Player health and market availability are separate inputs but must produce one coherent subtitle. Healthy players with playable markets report the number of **open options** without a redundant **Available** label. A zero-market player reads **No open options**. Questionable/out details appear only when relevant, and an Out result never implies that its indexed props are actionable.
+
 ## Destinations
 
 Every indexed result has a typed destination: sports game, detail market, specific contest instance and lifecycle tab, league filter, market section, team, player, public profile, or aggregate concept. Selecting a specific contest opens its matching Open, Live, or Settled directory state and focuses the named row.
+
+Contest subtitles avoid repeating a type already present in the title. Basketball Daily Roster uses the shared basketball glyph in Search and concise lifecycle/timing copy; other contest families retain their canonical contest artwork.
 
 Contract and outcome aliases open the neutral parent market. They do not preselect a side.
 
@@ -51,7 +57,7 @@ Recent history stores stable canonical result IDs, keeps at most four items, mov
 
 Phase 12 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 12 coverage audit.
 
-Phase 13 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 13 coverage audit.
+Phase 13 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 13 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
 
 The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={12|13}` renders the complete candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason.
 

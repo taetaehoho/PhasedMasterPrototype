@@ -49,8 +49,8 @@ The viewport query is part of every copied Components review link and preserves 
 - In signed-in product context for Phases 1–5, use one flat desktop row. With open Mention and Culture inventory, Phase 3 uses `Contests, Crypto, Mentions, Portfolio, Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. With zero open Mention or Culture markets, remove the affected destination from that sequence rather than reserving an inert label. Do not show a Markets parent, NFL/Sports link, category separator, or second navigation tier in this interval.
 - Home is absent before Phase 5. Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4 and whenever zero Culture markets are open. These inventory gates also remove the mobile-drawer, inline-category, and footer destinations; if an active category becomes unavailable, route to the next available market destination while preserving the zero-inventory review control. Contests remains the default through Phase 4; Home appears and becomes the default in Phase 5.
 - Logged-out navigation preserves the same early order but omits Portfolio. Phase 0 is a private component catalogue and does not render the product header.
-- Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 11.
-- Search appears only from Phase 12. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
+- Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 12. A leading hairline precedes Markets and a trailing hairline closes the category group.
+- Search appears only from Phase 12. At constrained desktop widths the Search field shrinks before navigation wraps, keeping Markets, its categories, Search, Deposit Match, and the avatar on one row. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 
 ### Footer capability gates

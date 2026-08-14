@@ -100,13 +100,16 @@ test("Wednesday GitHub handoff records the cumulative candidate without rewritin
 test("Thursday GitHub handoff records the current Portfolio candidate and keeps the prior handoff historical", () => {
   assert.match(docs.githubHandoffThursday, /owner-only Sites project/i);
   assert.match(docs.githubHandoffThursday, /3320e08/);
-  assert.match(docs.githubHandoffThursday, /22 commits ahead of the recorded `origin\/main`/i);
+  assert.match(docs.githubHandoffThursday, /2a4ebb7/);
+  assert.match(docs.githubHandoffThursday, /96 commits ahead of the recorded `origin\/main`/i);
+  assert.match(docs.githubHandoffThursday, /could not read Username/i);
   assert.match(docs.githubHandoffThursday, /does \*\*not\*\* push it/i);
   assert.match(docs.githubHandoffThursday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
   assert.match(docs.githubHandoffThursday, /collapsed mobile cards never show option chips/i);
   assert.match(docs.githubHandoffThursday, /warning-yellow void icon/i);
   assert.match(docs.githubHandoffThursday, /Full void:[\s\S]+profit is zero/i);
   assert.match(docs.githubHandoffThursday, /291 tests/);
+  assert.match(docs.githubHandoffThursday, /319 tests/);
   assert.match(docs.githubHandoffThursday, /git fetch origin --prune/);
   assert.match(docs.githubHandoffThursday, /git push origin main/);
   assert.match(docs.rootReadme, /github-handoff-2026-08-13\.md/);
@@ -193,6 +196,10 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
   assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{12\|13\}/);
+  assert.match(docs.search, /do not append their entity kind/);
+  assert.match(docs.search, /No open options/);
+  assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
+  assert.match(docs.search, /runnable example queries/);
 
   for (const [name, source] of [
     ["feature requirements", docs.features],
@@ -249,6 +256,16 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
+  assert.match(docs.routes, /inline market categories, which remain through Phase 12/);
+  assert.match(docs.routes, /Search field[\s\S]*shrinks before navigation wraps/i);
+});
+
+test("Social handoff preserves the mixed-domain Community Picks contract", () => {
+  assert.match(docs.features, /Mix Sports, Crypto, Mentions, and Culture entries in the feed/);
+  assert.match(docs.scope, /every supported entry domain—Sports, Crypto, Mentions, and Culture/);
+  assert.match(docs.coverage, /Mixed Sports\/Crypto\/Mentions\/Culture community feed/);
+  assert.match(docs.acceptance, /supported Sports, Crypto, Mentions, and Culture entries/);
+  assert.match(docs.componentIndex, /CommunityPickCard`, `communityPickCopy`/);
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {

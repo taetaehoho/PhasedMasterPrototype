@@ -2,11 +2,35 @@
 
 ## Candidate status
 
-The latest master prototype is implemented, locally committed, verified, and published to the owner-only Sites project as private version **371** at <https://longshot-sports-markets.kia1400.chatgpt.site/>. The current application/source anchor before this documentation refresh is `3320e08` (`Complete mentions and culture entry coverage`). The documentation-preparation commit containing this refresh follows that application anchor and becomes the final local GitHub candidate tip; it changes handoff evidence only.
+The last published private candidate remains version **371** on the owner-only Sites project at <https://longshot-sports-markets.kia1400.chatgpt.site/>, anchored historically at `3320e08` (`Complete mentions and culture entry coverage`). The current local GitHub candidate is a later cumulative successor based on `2a4ebb7` (`Cap featured topics on markets lobby`) plus the Social/navigation/Search reconciliation documented below. It has not been republished.
 
-This document prepares the current branch for GitHub; it does **not** push it. Before the documentation-preparation commit, local `main` is **22 commits ahead of the recorded `origin/main`**; the final documented candidate will therefore be 23 commits ahead if the remote does not move. The Sites source repository used for private deployment is separate from the GitHub `origin`.
+This document prepares the current branch for GitHub; it does **not** push it. Before the final preparation commit, local `main` is **96 commits ahead of the recorded `origin/main`**; the final documented candidate will therefore be 97 commits ahead if the remote does not move. A fresh `git fetch origin --prune` was attempted on August 13 but the shell had no GitHub credentials (`could not read Username`), so the recorded remote-tracking state could not be refreshed. Complete the final fetch and fast-forward check in the authenticated GitHub client before pushing. The Sites source repository used for private deployment is separate from the GitHub `origin`.
 
 The August 12 handoff remains a historical record of the earlier version 306 candidate. This file supersedes it as the current GitHub handoff.
+
+## Unpublished working-tree refresh
+
+The working tree after the version 371 candidate contains an additional reviewed UI reconciliation. It is intentionally documented here without changing the published-version claim above:
+
+- Community Picks includes supported Sports, Crypto, Mentions, and Culture entries. Pick rows use compact customer copy, domain-specific marks, one multiplier, and the existing three-pick disclosure boundary.
+- The Phase 6–12 desktop Markets parent/category group is surrounded by hairlines. Phase 12 retains the group on the primary row and lets Search shrink at constrained desktop widths instead of wrapping the header.
+- Standard Search result rows omit redundant entity-kind tails such as `League`, `Topic`, `Contest`, `Event`, and `Player`; meaningful non-open lifecycle states remain visible.
+- Basketball Daily Roster uses a basketball glyph and `Open • Tonight’s five-player slate`, avoiding both the irregular masked badge and repeated `Roster` copy.
+- Player result metadata treats injury status and market inventory separately. A healthy player with zero playable markets reads **No open options**; playable rows report their open-option count, and injury status appears only when relevant.
+- Phase 13 Demo Controls expose runnable example queries for player, team ambiguity, aggregate concept, profile, and contest results. Selecting one opens Search with that query and collapses the controls.
+
+This refresh is not committed, pushed, or published by this documentation update. The version 371 verification record below remains historical evidence for that published candidate.
+
+| Working-tree gate | Result |
+| --- | --- |
+| Complete source, handoff, Search, Portfolio, Entries, Slip, and wallet parity suite | Pass — **319 tests**, 0 failures |
+| Handoff documentation contract alone | Pass — **26 tests**, 0 failures |
+| Typography scale | Pass — 120 active source files |
+| Patch whitespace | Pass — `git diff --check` |
+| Production build | Pass — all five Vinext build environments completed; existing large-chunk advisory remains non-blocking |
+| Private deployment | Not republished for this working-tree refresh |
+
+The governed Portfolio documentation digests were refreshed only after reconciling the affected canonical requirements and their implemented/tested behavior. This preserves the conservation tripwire at the new documented boundary.
 
 ## Current handoff scope
 

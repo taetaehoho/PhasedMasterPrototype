@@ -697,6 +697,7 @@ type Selection = {
   detail: string;
   multiplier: number;
   team?: string;
+  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string };
   suspended?: boolean;
   blockedWith?: string[];
 };
@@ -935,12 +936,18 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
 
 function playerSearchResultFor(target: { name: string; team: string }, games = GAMES): SearchResult {
   const { team, status, availabilityDetail, availableOptionCount } = playerSearchData(target, games);
+  const healthCopy = status === "Available"
+    ? ""
+    : `${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • `;
+  const optionCopy = status === "Out" || availableOptionCount === 0
+    ? "No open options"
+    : `${availableOptionCount} open ${availableOptionCount === 1 ? "option" : "options"}`;
   return {
     id: `search-player-${target.team.toLowerCase()}-${target.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     kind: "Player",
     category: "Sports",
     title: target.name,
-    meta: `${team.abbr} ${team.name} • ${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • ${availableOptionCount} available ${availableOptionCount === 1 ? "option" : "options"}`,
+    meta: `${team.abbr} ${team.name} • ${healthCopy}${optionCopy}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
     introducedInPhase: 13,
     actionable: status !== "Out" && availableOptionCount > 0,
@@ -981,6 +988,16 @@ const AGGREGATE_SEARCH_DEFINITIONS: AggregateSearchDefinition[] = [
   { id: "anytime-touchdown", label: "Anytime touchdown", aliases: ["anytime touchdown", "anytime touchdown scorer", "touchdown scorer", "to score a touchdown"], metric: "Anytime touchdown" },
   { id: "anytime-goal", label: "Anytime goal", aliases: ["anytime goal", "anytime goalscorer", "goal scorer", "to score a goal"], metric: "Anytime goal" },
 ];
+
+const ADVANCED_SEARCH_DEMO_QUERIES = [
+  "Patrick Mahomes",
+  "Christian McCaffrey",
+  "Dallas",
+  "passing yards",
+  "winner",
+  "Fourth and Long",
+  "Basketball Daily Roster",
+] as const;
 
 function aggregateSearchPredictionsFor(query: string) {
   const normalized = query.trim().toLowerCase();
@@ -1061,7 +1078,7 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
   const resultIcon = searchResultIcon(result);
   const lifecycleLabel = searchLifecycleLabel(result.lifecycle);
   const aliasCopy = result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
-  const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : result.kind;
+  const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : null;
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
   // nested inside the row button.
@@ -1094,7 +1111,7 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
         <span className="searchResultGlyph"><TopicIcon topic={result.title} /></span>
       )}
       <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
-      <span className={`globalSearchOption__kind${lifecycleLabel && result.lifecycle !== "open" ? ` globalSearchOption__kind--${result.lifecycle}` : ""}`}>{trailingStatus}</span>
+      {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
     </button>
   );
 }
@@ -2171,9 +2188,12 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-btc", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9),
-  s("mkt-eth-up", "market-eth", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85),
-  s("mkt-sol-down", "market-sol", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14),
+  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "10–10:05am" } }),
+  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "10–10:05am" } }),
+  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "10–10:05am" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call" } }),
+  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
@@ -2435,6 +2455,49 @@ function parlayLegCopy(selection: Selection) {
   }
 
   return `${selection.detail}: ${selection.label}`;
+}
+
+function communityPickCopy(selection: Selection, game?: Game) {
+  if (selection.feed?.domain === "crypto") {
+    return `${selection.detail}${selection.feed.context ? ` · ${selection.feed.context}` : ""}`;
+  }
+  if (selection.feed?.domain === "mention") {
+    const result = selection.label.toLowerCase() === "no" ? "not mentioned" : "mentioned";
+    return `“${selection.detail}” ${result}${selection.feed.context ? ` · ${selection.feed.context}` : ""}`;
+  }
+  if (selection.feed?.domain === "culture") return selection.detail;
+
+  const matchup = game ? `${game.home.abbr} @ ${game.away.abbr}` : "";
+  const opponent = game && selection.team
+    ? (game.home.abbr === selection.team ? game.away.abbr : game.home.abbr)
+    : "";
+  const opponentSuffix = opponent ? ` @ ${opponent}` : "";
+
+  if (selection.group === "moneyline") return `${selection.label} to win${opponentSuffix}`;
+  if (selection.group === "spread") return `${selection.label}${opponentSuffix}`;
+  if (selection.group === "total") return `${selection.label} total${matchup ? ` · ${matchup}` : ""}`;
+
+  const metric = playerMetric(selection);
+  const isPlayerProp = metric.player !== selection.detail;
+  if (!isPlayerProp) return `${selection.detail}: ${selection.label}${matchup ? ` · ${matchup}` : ""}`;
+
+  const stat = metric.label
+    .toLowerCase()
+    .replace(/ yards$/, " yds")
+    .replace(/^passing touchdowns$/, "passing TDs");
+  const direction = selection.label.match(/^(over|under)\s+(.+)$/i);
+  if (direction) return `${metric.player} ${direction[1].toLowerCase()} ${direction[2]} ${stat}${opponentSuffix}`;
+
+  const milestone = selection.label.match(/^(\d+\+)\s+(.+)$/);
+  if (milestone) {
+    const labelStat = milestone[2].toLowerCase();
+    const compactStat = /^(yards?|yds?)$/.test(labelStat) || stat === "passing TDs"
+      ? stat
+      : labelStat;
+    return `${metric.player} ${milestone[1]} ${compactStat}${opponentSuffix}`;
+  }
+
+  return `${metric.player} ${selection.label.toLowerCase()}${opponentSuffix}`;
 }
 
 function slipLegDetail(selection: Selection) {
@@ -3483,8 +3546,9 @@ export default function Home() {
     });
   // The Home launch closes the early flat-nav era. Phase 6 introduces the NFL
   // slice beneath a Markets parent and keeps its categories on the same desktop
-  // row through Phase 11; Phase 12 adds global search and the standalone treatment.
-  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 11;
+  // row through Phase 12. Phase 12 adds global search, which yields width before
+  // the market group drops to a second tier.
+  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 12;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !activeAggregateSearch;
   /* Annotated rather than inferred: from a mixed literal TypeScript builds one
      element type with every property optional, so `"group" in item` narrowed
@@ -4320,7 +4384,7 @@ export default function Home() {
                     // group stays mounted while Markets is inactive so leaving the
                     // page collapses it instead of cutting it away.
                     return (
-                      <div className="navLinkGroup" key={item}>
+                      <div className={showNavMarketSections ? "navLinkGroup navLinkGroup--open" : "navLinkGroup"} key={item}>
                         {link}
                         <div
                           className={showNavMarketSections ? "navSubLinks" : "navSubLinks navSubLinks--closed"}
@@ -4737,7 +4801,7 @@ export default function Home() {
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} />}
 
-      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
+      {!isComponentReviewEmbed && <SportsDemoControls phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onExampleSearch={(query) => { setActivePage("Home"); setDetailMarketId(null); setSportsDetailGameId(null); setAggregateSearchId(null); setPlayerSearchTarget(null); setSearchQuery(query); setActiveSearchOptionIndex(-1); setSearchOpen(true); setDemoControlsMinimized(true); window.setTimeout(() => searchInputRef.current?.focus(), 0); }} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
       {detailMarket && detailTradeLegs.length > 0 && displayedMarketAcceptsTrades && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
@@ -6678,8 +6742,8 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       meta: contest.state === "settled"
         ? `Settled ${contest.timing} • Final results available`
         : contest.state === "live"
-          ? `Live contest • ${contest.subtitle}`
-          : `${contest.kind} • Open • ${contest.subtitle}`,
+          ? `Live • ${contest.subtitle}`
+          : `Open • ${contest.subtitle}`,
       aliases: uniqueSearchAliases([
         { value: contest.subtitle, role: "subject" },
         { value: `${contest.kind} contest ${contest.title}`, role: "synonym" },
@@ -6688,7 +6752,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       lifecycle,
       actionable: contest.state !== "settled",
       destination: { type: "contest", contestId: contest.id, state: contest.state },
-      icon: contest.badge,
+      icon: contest.kind === "Roster" ? "/assets/icons/Basketball.svg" : contest.badge,
       source: "CONTEST_LOBBY_ITEMS",
       sourceId: contest.id,
       coverageStatus: "indexed",
@@ -7027,11 +7091,13 @@ type FeedEntry = { id: string; handle: string; when: string; selectionIds: strin
 
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
-  { id: "feed-hurts", handle: "bobcombos", when: "26m ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "allen-50rush", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
-  { id: "feed-sga", handle: "combopapi", when: "41m ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
-  { id: "feed-jokic", handle: "linewatcher", when: "1h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-mcdavid", handle: "northstar", when: "2h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
-  { id: "feed-kcml", handle: "kai_btc", when: "3h ago", selectionIds: ["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"], stake: 50, reactions: [{ emoji: "💀", count: 2, mine: false }] },
+  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
+  { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
+  { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "allen-50rush", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
+  { id: "feed-sga", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
+  { id: "feed-jokic", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
+  { id: "feed-mcdavid", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
 function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void }) {
@@ -7060,7 +7126,10 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       <div className="feedEntry__legs">
         {visibleLegs.map((leg) => {
           const legGame = GAMES.find((item) => item.id === leg.gameId);
-          return <div className="feedEntry" key={leg.id}>{legGame && <TeamChip team={legGame.home} size="sm" />}<div className="feedEntry__copy"><strong>{leg.detail}</strong><small>{legGame ? `${legGame.home.abbr} @ ${legGame.away.abbr}` : leg.group}</small></div><span className="feedEntry__pick"><span>{/^(over|under)\b/i.test(leg.label) ? `${leg.label} ${playerMetric(leg).label.toLowerCase().replace("yards", "yds")}` : leg.label}</span><strong>{formatMultiplier(leg.multiplier)}</strong></span></div>;
+          const legTeam = legGame && leg.team
+            ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
+            : legGame?.home;
+          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong></div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
         })}
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-expanded={expanded} onClick={() => setExpanded(true)}>+{hiddenCount} more {hiddenCount === 1 ? "pick" : "picks"}</button>}
         {expanded && legs.length > 3 && <button type="button" className="feedEntry__more" onClick={() => setExpanded(false)}>Show less</button>}
@@ -11460,7 +11529,7 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
   );
 }
 
-function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+function SportsDemoControls({ phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onExampleSearch, onMinimize, onClose, onOpen }: { phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
@@ -11498,6 +11567,7 @@ function SportsDemoControls({ phase, phases, section, activePage, authState, inv
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
+        {phase === 13 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map((query) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{query}</button>)}</div></div>}
         {section === "context" && phase === 15 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>

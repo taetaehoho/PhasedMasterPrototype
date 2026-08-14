@@ -42,7 +42,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 7 | Recent Winners | Combo and single winner cards; winner modal; Sports, Mentions, Crypto, and Culture subfilters | One shared Recent Winners module on Home and Markets, including the launched Culture winner fixture; the combined lobby reuses Phase 6 matchup discovery in context | Crypto timed-window selection semantics; settled My Entries/Portfolio sports-leg rows | Single/combo across launched market categories; top multiplier/payout; detailed scrollable Sports results; launched-league filtering, browse-only before Social, no contest winners; all widths |
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
 | 9 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
-| 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Community feed, public profile and Home social modules | Shared profile and slip-copy behavior | Follow/following, collapsed/expanded/copied, no reactions, empty recovery; logged in/out and all widths |
+| 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile and compact domain-aware pick-copy behavior | Follow/following, collapsed/expanded/copied, no reactions, empty recovery; logged in/out and all widths |
 | 11 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
 | 12 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 12 coverage audit | Global search overlay and typed launched/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
 | 13 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 13 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
@@ -123,6 +123,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 10 — Social
 
 - Launches Following profiles and Community Picks together.
+- Community Picks includes Sports, Crypto, Mentions, and Culture entries with compact one-line descriptions and recognizable team/domain marks.
 - Reactions are included on Community Pick cards, including the explicit no-reactions state. Copying a pick uses the shared slip contract and reports incompatibility there.
 - Your updates is later personalization and is not part of this phase.
 
@@ -141,6 +142,8 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Adds predictive, profile, first-class team, player and aggregate-concept queries plus ambiguous-team handling and dynamic recent history.
 - Out/unavailable players and no-upcoming-game conditions explain the constraint and preserve useful recovery.
+- Zero-market players say **No open options** without a contradictory **Available** label; ordinary rows omit redundant trailing entity kinds while preserving meaningful lifecycle status.
+- Phase 13 Demo Controls include runnable example-query chips that populate and open Search.
 - Component documentation uses representative advanced rows and destination states. The cumulative Phase 13 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 12.
 
 ### Phase 14 — Popular players
