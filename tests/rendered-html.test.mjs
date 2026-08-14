@@ -2826,9 +2826,9 @@ test("live sports detail subheaders own the game clock without a duplicate Statu
 test("portfolio sheets omit the metric divider when no detail follows", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(portfolio, /const hasDetailBelowMetrics = Boolean\(chart \|\| etabs \|\| rows \|\| linescore \|\| fill\);/);
+  assert.match(portfolio, /const hasDetailBelowMetrics = Boolean\(chart \|\| etabs \|\| rows \|\| linescore \|\| scoreSelection \|\| fill\);/);
   assert.match(portfolio, /const detailDivider = hasDetailBelowMetrics \? `<div class="pv-divider\$\{t\.linescore&&!chart&&!etabs\?' pv-divider--linescore':''\}"><\/div>` : '';/);
-  assert.match(portfolio, /\$\{detailDivider\}\n      \$\{chart\}/);
+  assert.match(portfolio, /const dividerBeforeDetails = scoreOutcome \? '' : detailDivider;/);
 });
 
 test("live spread legs show no premature result or progress rail", async () => {
@@ -2859,7 +2859,7 @@ test("portfolio detail bodies scroll beneath a pinned header", async () => {
   assert.match(portfolio, /\.pv-top\{[^}]*position:sticky;top:0;z-index:2;[^}]*background:var\(--surface-base\)/);
   assert.match(portfolio, /\.pv-scroll\{[^}]*flex:1;overflow-y:auto;min-height:0;/);
   assert.match(portfolio, /<div class="pv-top">[\s\S]*?<\/div>\n    <div class="pv-scroll">/);
-  assert.match(portfolio, /<div class="pv-scroll">\n      \$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}[\s\S]*?\$\{linescore\}[\s\S]*?<div class="pv-list[^`]+>\$\{rows\}<\/div>\$\{fill\}\n    <\/div>/);
+  assert.match(portfolio, /<div class="pv-scroll">\n      \$\{copy\}\$\{ctatop\}\$\{metrics\}\n      \$\{dividerBeforeDetails\}[\s\S]*?\$\{linescore\}\n      \$\{scoreSelection\}\$\{dividerAfterScoreOutcome\}[\s\S]*?<div class="pv-list[^`]+>\$\{rows\}<\/div>\$\{fill\}\n    <\/div>/);
 });
 
 test("single moneyline portfolio panels put the opponent and start time beneath the pick", async () => {
@@ -3498,13 +3498,14 @@ test("voided portfolio legs wrap their full pick label instead of truncating it"
   assert.match(portfolio, /label:'De\\u2019Von Achane rushing yds', result:'Inactive \\u2022 pick voided'/);
 });
 
-test("single game-total panels place the selected outcome ahead of the linescore", async () => {
+test("single game-total panels place the box score before the selected outcome and its hairline", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(portfolio, /const leadOutcome = t\.linescore && listRows\.length===1 && listRows\[0\]\?\.progress/);
-  assert.match(portfolio, /const scrollRows = leadOutcome \? \[\] : listRows;/);
-  assert.match(portfolio, /\$\{copy\}\$\{ctatop\}\$\{metrics\}\$\{lead\}\n      \$\{detailDivider\}/);
-  assert.match(portfolio, /\.pv-lead-outcome\{flex:none;margin:14px 0 2px\}/);
+  assert.match(portfolio, /const scoreOutcome = t\.linescore && listRows\.length===1 && listRows\[0\]\?\.progress/);
+  assert.match(portfolio, /const scrollRows = scoreOutcome \? \[\] : listRows;/);
+  assert.match(portfolio, /\$\{linescore\}\n      \$\{scoreSelection\}\$\{dividerAfterScoreOutcome\}/);
+  assert.match(portfolio, /const dividerAfterScoreOutcome = scoreOutcome \? detailDivider : '';/);
+  assert.match(portfolio, /\.pv-score-outcome\{flex:none;margin:14px 0 0\}/);
 });
 
 test("single game-total entries keep the market and selected outcome on one header line", async () => {
