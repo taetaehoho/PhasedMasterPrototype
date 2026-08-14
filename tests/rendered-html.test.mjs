@@ -2819,8 +2819,8 @@ test("three-column portfolio metric rows centre their middle value", async () =>
 test("two-column portfolio detail metrics anchor to opposite edges", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
-  assert.match(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\)\{justify-content:space-between;gap:24px\}/);
-  assert.doesNotMatch(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\)\{justify-content:flex-start/);
+  assert.match(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\)\{justify-content:flex-start;gap:24px\}/);
+  assert.match(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\) > \.metric:last-child\{\s*margin-left:auto;align-items:flex-end;text-align:right\s*\}/);
 });
 
 test("live sports detail subheaders own the game clock without a duplicate Status metric", async () => {
