@@ -947,11 +947,8 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
 }
 
 function playerSearchResultFor(target: { name: string; team: string }, games = GAMES): SearchResult {
-  const { team, status, availabilityDetail, availableOptionCount } = playerSearchData(target, games);
-  const healthCopy = status === "Available"
-    ? ""
-    : `${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • `;
-  const optionCopy = status === "Out" || availableOptionCount === 0
+  const { team, status, availableOptionCount } = playerSearchData(target, games);
+  const optionCopy = availableOptionCount === 0
     ? "No open options"
     : `${availableOptionCount} ${availableOptionCount === 1 ? "market" : "markets"}`;
   return {
@@ -959,10 +956,10 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     kind: "Player",
     category: "Sports",
     title: target.name,
-    meta: `${team.abbr} ${team.name} • ${healthCopy}${optionCopy}`,
+    meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
     introducedInPhase: 13,
-    actionable: status !== "Out" && availableOptionCount > 0,
+    actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
     sourceId: `${target.team}:${target.name}`,
@@ -1062,7 +1059,7 @@ const SEARCH_KIND_LABEL: Record<SearchEntityKind, string> = {
   Player: "Players",
   Team: "Teams",
   League: "Leagues",
-  Event: "Games and events",
+  Event: "Events",
   Market: "Markets",
   Contest: "Contests",
   Profile: "Profiles",
@@ -1086,7 +1083,7 @@ function searchResultIcon(result: SearchResult) {
 
 const searchLifecycleLabel = (lifecycle?: SearchLifecycle) => lifecycle ? `${lifecycle.slice(0, 1).toUpperCase()}${lifecycle.slice(1)}` : null;
 
-function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false, optionId }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean; optionId?: string }) {
+function SearchOption({ result, onSelect, className = "", following, onToggleFollow, selected = false, optionId, teamBubble = false }: { result: SearchResult; onSelect: (result: SearchResult) => void; className?: string; following?: string[]; onToggleFollow?: (handle: string) => void; selected?: boolean; optionId?: string; teamBubble?: boolean }) {
   const classes = ["globalSearchOption", result.kind === "Profile" ? "globalSearchProfileOption" : "", selected ? "globalSearchOption--active" : "", className].filter(Boolean).join(" ");
   const resultIcon = searchResultIcon(result);
   const lifecycleLabel = searchLifecycleLabel(result.lifecycle);
@@ -1094,6 +1091,8 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
     ? undefined
     : result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
   const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : null;
+  const playerStatus = result.kind === "Player" && result.player ? playerSearchData(result.player, GAMES).status : "Available";
+  const resultTeam = teamBubble && result.player ? TEAM[result.player.team] : undefined;
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
   // nested inside the row button.
@@ -1112,21 +1111,29 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
       >
         <img className="searchResultAvatar" src={result.profile.avatar} alt="" />
         <span className="globalSearchOption__copy"><strong>{result.title}</strong><small>{result.meta}</small>{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
-        <FollowButton handle={handle} following={following.includes(handle)} onToggle={onToggleFollow} size="sm" />
+        <span className="globalSearchOption__trailing">
+          <FollowButton handle={handle} following={following.includes(handle)} onToggle={onToggleFollow} size="sm" />
+          <LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" />
+        </span>
       </div>
     );
   }
   return (
     <button id={optionId} className={classes} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(result)}>
-      {result.profile && resultIcon ? (
+      {resultTeam ? (
+        <TeamChip team={resultTeam} size="sm" />
+      ) : result.profile && resultIcon ? (
         <img className="searchResultAvatar" src={resultIcon} alt="" />
       ) : resultIcon ? (
         <span className="searchResultGlyph" style={{ WebkitMaskImage: `url(${resultIcon})`, maskImage: `url(${resultIcon})` }} aria-hidden="true" />
       ) : (
         <span className="searchResultGlyph"><TopicIcon topic={result.title} /></span>
       )}
-      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
-      {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
+      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}{playerStatus !== "Available" && <><span className="globalSearchOption__metaDivider"> • </span><span className="globalSearchOption__injuryStatus">{playerStatus}</span></>}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
+      <span className="globalSearchOption__trailing">
+        {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
+        <LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" />
+      </span>
     </button>
   );
 }
@@ -1135,10 +1142,10 @@ function AggregateSearchOption({ definition, onSelect, selected = false, optionI
   const optionCount = aggregateSearchOptionCount(definition);
   const matchupCount = GAMES.filter((game) => aggregateSelectionsForGame(game, definition).length > 0).length;
   return (
-    <button id={optionId} className={`globalSearchOption globalSearchAggregateOption${selected ? " globalSearchOption--active" : ""}`} role="option" aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
+    <button id={optionId} className={`globalSearchOption globalSearchAggregateOption${selected ? " globalSearchOption--active" : ""}`} role="option" aria-label={`View all ${definition.label} markets`} aria-selected={selected} tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={() => onSelect(definition)}>
       <span className="searchResultGlyph" style={{ WebkitMaskImage: "url(/assets/icons/ChartBar.svg)", maskImage: "url(/assets/icons/ChartBar.svg)" }} aria-hidden="true" />
       <span className="globalSearchOption__copy"><strong>{definition.label}</strong><small>{optionCount} available options across {matchupCount} {matchupCount === 1 ? "matchup" : "matchups"}</small></span>
-      <span className="globalSearchOption__kind">View all</span>
+      <span className="globalSearchOption__trailing" aria-hidden="true"><LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" /></span>
     </button>
   );
 }
@@ -4660,6 +4667,10 @@ export default function Home() {
             reasonFor={isLocked}
             onSelect={addSelection}
             onOpenGame={openSportsDetail}
+            onOpenPlayer={(target) => {
+              setPlayerSearchTarget(target);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           />
         ) : activeAggregateSearch ? (
           <AggregateMarketSearchView
@@ -5127,7 +5138,10 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
   const profile = PLAYER_PROFILES[target.name];
   const injury = TEAM_AVAILABILITY[target.team]?.injuries.find(([name]) => name === target.name);
   const nextGame = gamesByStart(games.filter((game) => game.home.key === target.team || game.away.key === target.team))[0];
-  const playerProps = nextGame?.props.filter((selection) => playerMetric(selection).player === target.name) ?? [];
+  const status = injury?.[2] ?? "Available";
+  const playerProps = status === "Available"
+    ? nextGame?.props.filter((selection) => playerMetric(selection).player === target.name) ?? []
+    : [];
   const availableOptionCount = playerProps.reduce((count, selection) => count + propMilestones(selection).filter((option) => !option.suspended).length, 0);
   return {
     team,
@@ -5135,9 +5149,38 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
     nextGame,
     playerProps,
     availableOptionCount,
-    status: injury?.[2] ?? "Available",
+    status,
     availabilityDetail: injury?.[1] ?? "No injury designation",
   };
+}
+
+function playerSearchRecommendations(target: { name: string; team: string }, games: Game[]) {
+  const current = playerSearchData(target, games);
+  if (!current.nextGame) return [];
+  const candidates = new Map<string, { name: string; team: string }>();
+  for (const selection of current.nextGame.props) {
+    const name = playerMetric(selection).player;
+    if (!name || !selection.team || name === target.name) continue;
+    candidates.set(`${selection.team}:${name}`, { name, team: selection.team });
+  }
+  return [...candidates.values()]
+    .filter((candidate) => {
+      const data = playerSearchData(candidate, games);
+      return data.status === "Available" && data.availableOptionCount > 0;
+    })
+    .sort((a, b) => {
+      const aProfile = PLAYER_PROFILES[a.name];
+      const bProfile = PLAYER_PROFILES[b.name];
+      const aRank = aProfile?.position === current.profile?.position ? 0 : a.team === target.team ? 1 : 2;
+      const bRank = bProfile?.position === current.profile?.position ? 0 : b.team === target.team ? 1 : 2;
+      return aRank - bRank || a.name.localeCompare(b.name);
+    })
+    .slice(0, 3)
+    .map((candidate) => {
+      const result = playerSearchResultFor(candidate, games);
+      const { team, profile } = playerSearchData(candidate, games);
+      return { ...result, meta: `${team.abbr} ${team.name} • ${profile?.position ?? "Player"}` };
+    });
 }
 
 function CompactMatchupHeader({ game }: { game: Game }) {
@@ -5171,20 +5214,16 @@ function MatchupLinkHeader({ game, onOpen, title, meta }: { game: Game; onOpen: 
 }
 
 function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name: string; team: string }; games?: Game[] }) {
-  const { team, profile, status, availabilityDetail } = playerSearchData(target, games);
+  const { team, profile, status } = playerSearchData(target, games);
   return (
     <header className="playerSearchHeader">
       <div className="playerSearchIdentity">
         <TeamChip team={team} size="lg" />
         <span>
           <h1>{target.name}</h1>
-          <p>{team.city} {team.name}{profile ? ` • ${profile.position} • #${profile.number}` : ""}</p>
+          <p>{team.city} {team.name}{profile ? ` • ${profile.position} • #${profile.number}` : ""}{status !== "Available" && <><span aria-hidden="true"> • </span><strong className="playerSearchIdentity__status">{status}</strong></>}</p>
         </span>
       </div>
-      {status !== "Available" && <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
-        <strong>{status}</strong>
-        <span>{availabilityDetail}</span>
-      </div>}
     </header>
   );
 }
@@ -5193,22 +5232,27 @@ function PlayerNoUpcomingMatchup({ teamName }: { teamName: string }) {
   return <section className="playerSearchEmpty"><strong>No upcoming matchup listed</strong><p>There is not a scheduled game available for {teamName} yet.</p></section>;
 }
 
-function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altTreatment = false, embedded = false }: {
+function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, onOpenPlayer, altTreatment = false, embedded = false }: {
   target: { name: string; team: string };
   games: Game[];
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
+  onOpenPlayer?: (target: { name: string; team: string }) => void;
   altTreatment?: boolean;
   embedded?: boolean;
 }) {
   const [altView, setAltView] = useState<AltView>("milestones");
   const { status, playerProps } = playerSearchData(target, games);
+  const recommendations = playerProps.length === 0 ? playerSearchRecommendations(target, games) : [];
   return (
     <section className={`aggregateSearchGroup playerSearchProps${embedded ? " playerSearchProps--embedded" : ""}`}>
       <header className="playerSearchProps__head">
-        <h2>Available props</h2>
-        {altTreatment && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
+        <div>
+          <h2>{playerProps.length > 0 ? "Available props" : recommendations.length > 0 ? "Players to watch" : "Available props"}</h2>
+          {recommendations.length > 0 && <p>Available in the next matchup</p>}
+        </div>
+        {altTreatment && playerProps.length > 0 && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
           <button role="tab" aria-selected={altView === "milestones"} className={altView === "milestones" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("milestones")}>Milestones</button>
           <button role="tab" aria-selected={altView === "twoSided"} className={altView === "twoSided" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("twoSided")}>O/U</button>
         </div>}
@@ -5217,15 +5261,21 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altT
         <div className="propMilestoneList aggregatePropRows">
           {playerProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={selections} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView={altView} />)}
         </div>
+      ) : recommendations.length > 0 ? (
+        <div className="playerSearchRecommendations">
+          {recommendations.map((result) => <SearchOption key={result.id} result={result} teamBubble onSelect={(nextResult) => {
+            if (nextResult.player) onOpenPlayer?.(nextResult.player);
+          }} />)}
+        </div>
       ) : (
-        <div className="playerSearchEmpty playerSearchEmpty--in-card"><strong>No props currently available</strong><p>{status === "Out" ? `${target.name} is listed out, so no player markets are open.` : `Markets for ${target.name} have not opened for the next matchup.`}</p></div>
+        <div className="playerSearchEmpty playerSearchEmpty--in-card"><strong>No props currently available</strong><p>{status !== "Available" ? `${target.name} is ${status.toLowerCase()}, so no player markets are open.` : `Markets for ${target.name} have not opened for the next matchup.`}</p></div>
       )}
     </section>
   );
 }
 
 function AggregateSearchHeader({ definition, optionCount, groupCount }: { definition: AggregateSearchDefinition; optionCount: number; groupCount: number }) {
-  return <header className="aggregateSearchHeader"><span>Search results</span><h1>{definition.label}</h1><p>{optionCount} available options across {groupCount} {groupCount === 1 ? "matchup" : "matchups"}</p></header>;
+  return <header className="aggregateSearchHeader"><h1>{definition.label}</h1><p>{optionCount} available options across {groupCount} {groupCount === 1 ? "matchup" : "matchups"}</p></header>;
 }
 
 function AggregateSearchGameGroup({ definition, game, gameSelections, selections, reasonFor, onSelect, onOpenGame, altTreatment = false }: {
@@ -5260,12 +5310,13 @@ function AggregateSearchEmpty({ definition }: { definition: AggregateSearchDefin
   return <section className="playerSearchEmpty"><strong>No open options found</strong><p>There are no currently available {definition.label.toLowerCase()} markets.</p></section>;
 }
 
-function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, games = GAMES, altTreatment = false }: {
+function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, onOpenPlayer, games = GAMES, altTreatment = false }: {
   target: { name: string; team: string };
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
   onOpenGame: (game: Game) => void;
+  onOpenPlayer: (target: { name: string; team: string }) => void;
   games?: Game[];
   altTreatment?: boolean;
 }) {
@@ -5279,13 +5330,13 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
         {nextGame ? (
           <div className="aggregateSearchGroup playerSearchOverview">
             <header className="aggregateSearchMatchupHeader">
-              <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{nextGame.league} • {shortDay(nextGame.day)} • {compactTimeCopy(nextGame.time)} • <CoverageMeta coverage={nextGame.coverage} /></>} />
+              <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{shortDay(nextGame.day)} {compactTimeCopy(nextGame.time)} • {nextGame.coverage.split(" • ")[0]}</>} />
             </header>
-            <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} embedded />
+            <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} onOpenPlayer={onOpenPlayer} altTreatment={altTreatment} embedded />
           </div>
         ) : <>
           <PlayerNoUpcomingMatchup teamName={team.name} />
-          <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} />
+          <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} onOpenPlayer={onOpenPlayer} altTreatment={altTreatment} />
         </>}
       </div>
     </div>
@@ -6815,10 +6866,10 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       category: "Contests",
       title: contest.title,
       meta: contest.state === "settled"
-        ? `Settled ${contest.timing} • Final results available`
+        ? `Contest • Settled ${contest.timing} • Final results available`
         : contest.state === "live"
-          ? `Live • ${contest.subtitle}`
-          : `Open • ${contest.subtitle}`,
+          ? `Contest • Live • ${contest.subtitle}`
+          : `Open Contest • ${contest.subtitle}`,
       aliases: uniqueSearchAliases([
         { value: contest.subtitle, role: "subject" },
         { value: `${contest.kind} contest ${contest.title}`, role: "synonym" },
