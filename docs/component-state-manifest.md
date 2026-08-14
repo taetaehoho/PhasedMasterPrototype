@@ -89,6 +89,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Event-entry coverage includes moneyline/winner, spread/puck line, Over and Under game totals, game props, player props, and combos. Entry-level live/won/lost/void/recalculated states remain distinct from pick-level hit/miss/void/pending evidence; mixed and all-hit combos are independently reviewable.
 - Event chat: feed, reply, reactions, composer, and the logged-out sign-in gate.
 - Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
+- Phase 6 is the authoritative NFL Portfolio catalogue and is ready for handoff. Phase 0 must mirror its fixtures, customer labels, market assignments, card/detail mappings, operational outcomes, and live-Combo-only 2–9-pick control. Four Phase 0-only Sports regression fixtures remain explicitly supplemental and do not redefine the Phase 6 contract.
 - The compact matchup and combo modules join the already-launched Home in context in this phase; their shipping renderers remain the same ones used by NFL Markets rather than Home-specific forks.
 
 ### 7 • Recent winners

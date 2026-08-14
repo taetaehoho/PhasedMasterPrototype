@@ -78,17 +78,20 @@ The migration preserves `portfolioDomain`, `portfolioViewport`, `portfolioSports
 | PORT-D005 | Protected Crypto keys say `single-window` and `multi-window`, while the shipping fixtures are BTC across 8 windows and BTC/ETH/SOL across 2 windows. | Actual-shape reviewer labels are corrected. Decision required only for renaming/remapping the protected keys or fixtures; preserve the stable keys and URLs until then. | Renaming the Crypto composition axis or remapping its fixtures |
 | PORT-D006 | Shipping contains unregistered Daily Mention, BTC closest-price, Tweet-wars, and Outcast Contest details plus category-specific partial-roster examples; Survivor and Lineups have no Portfolio detail fixture. | Decision required; preserve and classify the existing implementations through the reverse-closure manifest, but do not claim mechanic-level scenario completeness. | Defining or registering a Contest mechanic/category axis, lifecycle/result cells, entry-count limits, evidence anatomy, or financial treatment |
 
+| PORT-D008 | Phase 0 NFL Portfolio review labels and composition controls had drifted from the later Phase 6 catalog. | Approved 2026-08-14: Phase 6 is authoritative; Phase 0 mirrors it, with four named supplemental regression fixtures kept separate. | Changing the Phase 6 parity set, labels, mappings, operational outcomes, or live-Combo-only count rule |
+
 New conflicts discovered during implementation must be added here before either documentation or in-context behavior changes.
 
 ## Proposed retirements or normalizations requiring approval
 
-`PORT-D007` approves retirement of the unsupported NFL forfeit lifecycle. PORT-D002 remains a proposal only.
+`PORT-D007` approves retirement of the unsupported NFL forfeit lifecycle. `PORT-D008` approves the Phase 6-to-Phase 0 NFL Portfolio reconciliation. PORT-D002 remains a proposal only.
 
 ## Approved baseline changes
 
 | Decision | Scenario | Approved change | Approval evidence | Status |
 | --- | --- | --- | --- | --- |
 | PORT-D007 | `nfl-forfeit` | Retire the unsupported NFL forfeit lifecycle, fixture, and review route | User instruction: “thought we got rid of Forfeit as a concept” | Approved |
+| PORT-D008 | Phase 6 NFL catalog → Phase 0 parity subset | Treat Phase 6 as the source of truth; mirror every fixture, label, market assignment, mapping, operational outcome, and the live-Combo-only 2–9 control; keep four Phase 0-only regression fixtures explicitly supplemental | User instruction: “NO phase 6 is the latest source of truth” | Approved |
 
 ## Authorized reviewer-label normalization
 
