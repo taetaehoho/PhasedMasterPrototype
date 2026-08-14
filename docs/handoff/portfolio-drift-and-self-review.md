@@ -4,11 +4,11 @@ This is the source-and-evidence status audit for the shared Portfolio contract a
 
 ## Outcome
 
-- **86 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus 18 documented additions. No protected record is retired, renamed, remapped, or repurposed.
+- **93 live scenarios** are discoverable from one workspace across Sports, Mentions, Crypto, Culture/general, Contests, and Streaks: the immutable original 68 protected records plus 25 documented additions. No protected record is retired, renamed, remapped, or repurposed.
 - The workspace exposes only the six category evidence tabs, with Sports first/default. It adds no synthetic reference domain, Browse-all record, coverage row, provenance class, or baseline entry, and does not resolve PORT-D002.
 - `portfolioViewport=both` is presentation-only and first/default across category tabs. It stacks the fluid full-width desktop evidence first, with the mobile evidence below; focused desktop, responsive, and mobile routes remain unchanged.
 - Every live state is recorded in `portfolio-scenario-baseline.json` with its mapping and normalized semantic contract. A separate protected 68-state snapshot, fixed digest, and approval ledger fail closed if an original state is retired, remapped, changes provenance, or changes lifecycle/composition/ranges/anatomy/financial meaning without an exact approved decision—even if the registry and live baseline are edited together. Additions remain independently documented and auditable.
-- The 18 additions include the previously documented lifecycle/result gaps plus the approved Culture void fixtures: `general-binary-no-void`, `culture-binary-void`, `culture-awards-partial-void`, and `culture-awards-void`. The partial Culture void preserves the remaining settled selections; the full-entry void refunds the complete stake. Each addition is traced to its missing matrix cell, registered card/detail hooks, and source-derived semantic observation in the canonical contract. Fresh browser artifacts remain Pending until the current tree is published and reviewed.
+- The 25 additions include the previously documented lifecycle/result gaps plus the approved Culture void fixtures: `general-binary-no-void`, `culture-binary-void`, `culture-awards-partial-void`, and `culture-awards-void`. The partial Culture void preserves the remaining settled selections; the full-entry void refunds the complete stake. Each addition is traced to its missing matrix cell, registered card/detail hooks, and source-derived semantic observation in the canonical contract. Fresh browser artifacts remain Pending until the current tree is published and reviewed.
 - Streaks contributes all six shipping states: Ready, Voided pick, Pending pick, Completed 25/25, Time expired, and Incorrect pick. Completed maps to Won, Incorrect pick maps to Lost, and Time expired maps to the distinct Expired result and may still award its approved bonus.
 - No state, URL parameter, fixture, or documentation source was retired.
 - The Streaks review renders the same shipping cards and detail panels used by `public/portfolio/index.html`; the in-context components received stable `data-panel` hooks rather than documentation-only copies.
@@ -74,7 +74,7 @@ The statuses below distinguish source implementation from execution evidence. Th
 | Gate | Current disposition |
 | --- | --- |
 | Registry validation | Verified on the current tree · unique-ID, fixture, parity, anatomy, financial, viewport, pick-range, provenance, and non-empty-domain checks pass. |
-| State conservation | Verified on the current tree · 86 live records, protected original 68, and 18-addition metadata pass. |
+| State conservation | Verified on the current tree · 93 live records, protected original 68, and 25-addition metadata pass. |
 | Shipping pairability | Source-implemented · registered card/detail hooks exist for shipping scenarios, including the additions; Pending fresh execution and browser rendering |
 | Shipping reverse closure | Source-implemented · all current TPL-only keys are classified and hook/template reachability is executable; Pending fresh execution. Exceptions remain variants, partials, phase scope, or decision-required gaps—not registered coverage. |
 | Shipping semantic observation | Source-implemented · independently derived source checks cover required/prohibited anatomy, financial meaning, and Contest switcher boundaries; Pending fresh execution. These checks do not prove pixels or responsive layout. |
@@ -90,7 +90,7 @@ The statuses below distinguish source implementation from execution evidence. Th
 | Mobile interaction review | Pending named keyboard/touch review for Enter/Space, focus entry/containment/return, Escape, Close, entry tabs, and safe-area behavior |
 | Visual evidence matrix | Pending. The 18 saved focused captures and four supplements are historical/superseded; current scope is 18 fresh focused captures plus default-both/addition obligations, with an optimized 28-capture core minimum. |
 | Contest result coverage | Source-defined · the protected and additive fixtures complete the documented result × Entry-shape source matrix; Pending fresh execution and visual proof. Contest Void remains Decision required. |
-| Coverage | Requirement defined for all 86 live scenarios, 68 protected originals, 18 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
+| Coverage | Requirement defined for all 93 live scenarios, 68 protected originals, 25 additions, six domains, focused viewports, and default Desktop + mobile; current execution evidence is Pending. |
 
 The complete repository test command passed on the reconciled handoff candidate: 289 tests, 0 failures. This verifies the source and documentation gates; the fresh visual and accessibility evidence rows above remain Pending and are not implied by the automated pass.
 

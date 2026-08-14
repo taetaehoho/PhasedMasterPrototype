@@ -48,7 +48,7 @@ The private hosted route required an owner sign-in that was unavailable to the a
 
 ### Historical Portfolio six-domain × three-viewport evidence · superseded
 
-The 18 files below were committed in `64539bb` on 2026-08-12. They are retained as historical route/layout references only. They predate the 18 additions, the default Desktop + mobile view, the current full-width layout, and the current Mentions, Crypto, and Contest controls/data. They do not certify the current implementation or any uncaptured card/detail content below the image viewport.
+The 18 files below were committed in `64539bb` on 2026-08-12. They are retained as historical route/layout references only. They predate the 25 additions, the default Desktop + mobile view, the current full-width layout, and the current Mentions, Crypto, and Contest controls/data. They do not certify the current implementation or any uncaptured card/detail content below the image viewport.
 
 | Domain and representative scenario | Desktop · 1200px product stage | Responsive · 768px product stage | Mobile · 390px product stage | Result |
 | --- | --- | --- | --- | --- |
