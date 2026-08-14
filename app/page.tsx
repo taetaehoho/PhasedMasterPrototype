@@ -15649,9 +15649,9 @@ function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "si
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
 }
 
-function PhaseWinnerModalSpecimen({ category, variant }: { category: WinnerCategoryReview; variant: WinnerEntryTypeReview }) {
+function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
   const [open, setOpen] = useState(true);
-  const winner = phaseWinnerForReview(category, variant);
+  const winner = phaseWinnerForReview(category, "combo");
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-modal">
     <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
@@ -15882,7 +15882,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
     {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`} category={winnerCategoryReview.key} variant={winnerEntryTypeReview.key} />, "The shared full-entry modal opened from winner cards, with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -16078,7 +16078,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 
   useEffect(() => {
     if (phase !== 7) return;
-    const next = selectedComponentIndex === 0 ? WINNER_ENTRY_TYPE_OPTIONS[1] : selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : undefined;
+    const next = selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : WINNER_ENTRY_TYPE_OPTIONS[1];
     if (next && winnerEntryTypeReview.key !== next.key) setWinnerEntryTypeReview(next);
   }, [phase, selectedComponentIndex, setWinnerEntryTypeReview, winnerEntryTypeReview.key]);
 
@@ -16198,7 +16198,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               ))}
             </>}
             {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
-              <div className="phaseComponentReviewControlRow">
+              {componentLabel !== "winner detail modal" && <div className="phaseComponentReviewControlRow">
                 <span>Entry type</span>
                 <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
                   {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
@@ -16208,7 +16208,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     }}>{item.label}</button>
                   ))}
                 </div>
-              </div>
+              </div>}
               <div className="phaseComponentReviewControlRow">
                 <span>Market type</span>
                 <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
