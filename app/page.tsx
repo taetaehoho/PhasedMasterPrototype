@@ -7046,7 +7046,9 @@ function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.image) return market.image.src;
   if (winner.cryptoWindows?.length) {
     const assets = new Set(winner.cryptoWindows.flatMap((window) => Object.keys(window.picks)));
+    if (assets.size > 1) return "/portfolio/assets/figma/coins.svg";
     if (assets.size === 1 && assets.has("eth")) return "/assets/markets/crypto-price-ethereum.png";
+    if (assets.size === 1 && assets.has("sol")) return "/portfolio/assets/figma/coin-sol.png";
     return "/assets/markets/crypto-price-bitcoin.png";
   }
   return undefined;
@@ -15607,7 +15609,7 @@ function PhaseReleaseReadinessSpecimen() {
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
 type WinnerCardFamilyReview = "market" | "contest";
-type WinnerCryptoAssetReview = "btc" | "eth";
+type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "multi";
 type WinnerContestReview = "roster" | "survivor" | "classic-lineups" | "crypto-twitter" | "crypto-dailies";
 type WinnerSurvivorFormatReview = "nba" | "daily";
 
@@ -15619,6 +15621,8 @@ const WINNER_CARD_FAMILY_OPTIONS: Array<{ key: WinnerCardFamilyReview; label: st
 const WINNER_CRYPTO_ASSET_OPTIONS: Array<{ key: WinnerCryptoAssetReview; label: string }> = [
   { key: "btc", label: "BTC" },
   { key: "eth", label: "ETH" },
+  { key: "sol", label: "SOL" },
+  { key: "multi", label: "Multi-asset" },
 ];
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
@@ -15693,6 +15697,26 @@ const PHASE_CRYPTO_ETH_SINGLE_WINNER: MarketWinner = {
   payout: 18,
 };
 
+const PHASE_CRYPTO_SOL_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  result: "SOL price down",
+  cryptoWindows: cryptoActivityWindows("a4"),
+  stake: 10,
+  payout: 21,
+};
+
+const PHASE_CRYPTO_MULTI_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  result: "Multi-asset crypto entry",
+  cryptoWindows: cryptoActivityWindows("a1").slice(0, 1),
+  stake: 10,
+  payout: 54,
+};
+
 const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
@@ -15726,7 +15750,13 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
       : category === "crypto"
         ? variant === "combo"
           ? PHASE_CRYPTO_COMBO_WINNER
-          : cryptoAsset === "eth" ? PHASE_CRYPTO_ETH_SINGLE_WINNER : PHASE_CRYPTO_SINGLE_WINNER
+          : cryptoAsset === "eth"
+            ? PHASE_CRYPTO_ETH_SINGLE_WINNER
+            : cryptoAsset === "sol"
+              ? PHASE_CRYPTO_SOL_SINGLE_WINNER
+              : cryptoAsset === "multi"
+                ? PHASE_CRYPTO_MULTI_SINGLE_WINNER
+                : PHASE_CRYPTO_SINGLE_WINNER
         : variant === "combo"
           ? PHASE_CULTURE_COMBO_WINNER
           : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
