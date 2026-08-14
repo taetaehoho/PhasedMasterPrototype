@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "0754570a4caaca6f9285f229bfb03acd0568f39ae5c56895e024092ba651d3ca";
+const PROTECTED_DOCUMENTATION_DIGEST = "74ee16a890d0d251e0ddd885afb4b88227a78e8efa47a6ba88ce0768284e4856";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -375,6 +375,7 @@ test("Portfolio registry matches the locked conservation baseline exactly", asyn
   const protectedReview = Object.fromEntries(PORTFOLIO_SCENARIOS.filter(({ id }) => protectedIds.has(id)).map((scenario) => [scenario.id, protectedReviewSemantics(scenario)]));
   const originalProtectedReview = structuredClone(protectedReview);
   Object.assign(originalProtectedReview, {
+    "nfl-forfeit": { label: "Sports · Operations · Forfeit", groupLabel: "Operations", choiceLabel: "Forfeit", result: null },
     "mentions-single-active": { label: "Mentions · Single selection · Active", groupLabel: "Single selection", choiceLabel: "Active", result: null },
     "culture-binary-resolved": { label: "Culture / general · Binary · Resolved", groupLabel: "Binary", choiceLabel: "Resolved", result: null },
     "culture-awards-resolved": { label: "Culture / general · Multi-outcome · Resolved", groupLabel: "Multi-outcome", choiceLabel: "Resolved", result: null },
@@ -483,7 +484,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 93, "the live registry must retain the protected 68 and all 25 documented additions");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 92, "the live registry must retain 67 protected originals after the approved retirement and all 25 documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -889,7 +890,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(states, /decision for the product owner/i);
   assert.match(states, /Streaks is required Portfolio scope/);
   assert.match(states, /PORT-D006[\s\S]+Contest mechanic\/category axis/i);
-  assert.match(states, /None approved/);
+  assert.match(states, /PORT-D007[\s\S]+Approved/);
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
@@ -916,7 +917,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /93 live scenarios/);
+  assert.match(review, /92 live scenarios/);
   assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);

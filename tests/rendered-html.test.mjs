@@ -2563,7 +2563,7 @@ test("NHL final shootout scoreboards state the shootout result", async () => {
   const finalShootout = scenario.match(/"nhl-final-so": \{[^\n]+/)?.[0] ?? "";
 
   assert.match(finalShootout, /status: "Final", context: `\$\{game\.home\.abbr\} won shootout 2–1`/);
-  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /const showsSettledDetail = gameState === "nhl-final-so";/);
   assert.match(scoreboard, /showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>/);
   assert.match(scoreboard, /presentation\.context && !isSuspended && game\.league !== "NBA" && <span className=/, "mobile scoreline should retain supported result context");
 });
@@ -2622,11 +2622,10 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(scenario, /Game suspended/);
   assert.match(scenario, /game\.league === "NHL" \? "Game paused" : "Game suspended"/);
   assert.match(page, /No contest/);
-  assert.match(scenario, /const forfeitingTeam = final\.homeScore >= final\.awayScore \? game\.away : game\.home;/);
-  assert.match(scenario, /gameState === "forfeit"[\s\S]{0,120}status: "Final", context: `\$\{forfeitingTeam\.abbr\} forfeited`/);
-  assert.doesNotMatch(scenario, /status: "Final • Forfeit"/);
-  assert.match(scoreboard, /const showsSettledDetail = isForfeit \|\| gameState === "nhl-final-so";/);
-  assert.match(scoreboard, /showsSettledDetail \? presentation\.context \?\? \(isForfeit \? "Forfeit" : ""\) : ""/);
+  assert.doesNotMatch(page, /forfeit/i, "forfeit is not a supported Sports lifecycle concept");
+  assert.doesNotMatch(portfolio, /forfeit/i, "forfeit is not a supported Portfolio scenario");
+  assert.match(scoreboard, /const showsSettledDetail = gameState === "nhl-final-so";/);
+  assert.match(scoreboard, /showsSettledDetail \? presentation\.context \?\? "" : ""/);
   assert.match(scoreboard, /showsSettledDetail \? null : presentation\.context/);
   assert.match(scoreboard, /<strong>\{presentation\.status\}<\/strong>[\s\S]*?\{presentation\.context && !isSuspended && game\.league !== "NBA" && <span/);
   assert.match(page, /Affected entries will be refunded/);
@@ -2638,7 +2637,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.doesNotMatch(scoreboard, /isUnavailable\s*&&\s*<SportsProbabilityChart/);
   assert.match(portfolioStates, /key: "phi-ml-postponed", label: "Postponed"/);
   assert.match(portfolioStates, /key: "phi-ml-canceled", label: "Canceled • refunded"/);
-  for (const key of ["phi-ml-delayed", "phi-ml-suspended", "phi-ml-rescheduled", "phi-ml-settlement-pending", "phi-stat-correction", "phi-ml-no-contest", "phi-ml-forfeit"]) {
+  for (const key of ["phi-ml-delayed", "phi-ml-suspended", "phi-ml-rescheduled", "phi-ml-settlement-pending", "phi-stat-correction", "phi-ml-no-contest"]) {
     assert.match(portfolioStates, new RegExp(`key: "${key}"`));
     assert.match(portfolio, new RegExp(`data-panel="${key}"`));
     assert.match(portfolio, new RegExp(`'${key}':\\{`));
@@ -2655,7 +2654,6 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /This demo uses the carry-over policy/);
   assert.match(portfolio, /remains Active until the official result is confirmed/);
   assert.match(portfolio, /changed from Won to Lost/);
-  assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
 test("sports entry sidebars use the concise Voided result only where leg-level status is useful", async () => {
@@ -3927,7 +3925,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
-  assert.equal(PORTFOLIO_SCENARIOS.length, 93);
+  assert.equal(PORTFOLIO_SCENARIOS.length, 92);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
@@ -4273,8 +4271,8 @@ test("resolved loss cards keep Lost out of a dedicated metric column", async () 
 
 test("no-contest Portfolio subtitles do not repeat the refund treatment", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
-  const card = sliceBetween(portfolio, 'data-panel="phi-ml-no-contest"', 'data-panel="phi-ml-forfeit"');
-  const detail = sliceBetween(portfolio, "'phi-ml-no-contest':{", "'phi-ml-forfeit':{");
+  const card = sliceBetween(portfolio, 'data-panel="phi-ml-no-contest"', 'data-panel="kelce-rec-under"');
+  const detail = sliceBetween(portfolio, "'phi-ml-no-contest':{", "'min-total-won':{");
 
   assert.match(card, /<div class="fs">No contest<\/div>/);
   assert.match(detail, /'PHI Eagles to win','No contest'/);

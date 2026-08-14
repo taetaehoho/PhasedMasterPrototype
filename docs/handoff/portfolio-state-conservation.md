@@ -1,6 +1,6 @@
 # Portfolio state conservation ledger
 
-This ledger prevents a documented or implemented Portfolio state from disappearing or silently changing meaning during the shared-renderer migration. The canonical scenario behavior lives in `app/portfolio/registry.ts`; each live record in [portfolio-scenario-baseline.json](./portfolio-scenario-baseline.json) stores both its ID/domain/archetype/fixture/provenance mapping and its normalized semantic contract. The semantic contract covers axes, composition, lifecycle, pick/entry ranges, parity groups, required/prohibited anatomy, financial meaning, viewports, legacy IDs, and local-renderer selectors. The independent [portfolio-state-change-approvals.json](./portfolio-state-change-approvals.json) file preserves the immutable original 68 records and records any product-owner-approved destructive or semantic change. A second anchored digest protects the original 68 reviewer-facing `label`, `groupLabel`, `choiceLabel`, and explicit `result` values, so result-copy drift cannot bypass the normalized structural snapshot. The live inventory is **93 scenarios: those protected 68 plus 25 documented additions**. The test suite compares the runtime registry to the live baseline and every protected record to that separate snapshot.
+This ledger prevents a documented or implemented Portfolio state from disappearing or silently changing meaning during the shared-renderer migration. The canonical scenario behavior lives in `app/portfolio/registry.ts`; each live record in [portfolio-scenario-baseline.json](./portfolio-scenario-baseline.json) stores both its ID/domain/archetype/fixture/provenance mapping and its normalized semantic contract. The semantic contract covers axes, composition, lifecycle, pick/entry ranges, parity groups, required/prohibited anatomy, financial meaning, viewports, legacy IDs, and local-renderer selectors. The independent [portfolio-state-change-approvals.json](./portfolio-state-change-approvals.json) file preserves the immutable original 68 records and records any product-owner-approved destructive or semantic change. A second anchored digest protects the original 68 reviewer-facing `label`, `groupLabel`, `choiceLabel`, and explicit `result` values, so result-copy drift cannot bypass the normalized structural snapshot. The live inventory is **92 scenarios: 67 retained protected originals after the approved `PORT-D007` retirement plus 25 documented additions**. The test suite compares the runtime registry to the live baseline and every protected record to that separate snapshot.
 
 ## Decision policy
 
@@ -27,7 +27,7 @@ The automated gate validates the approval record and its exact before/after mapp
 | Family | Existing states | Disposition |
 | --- | --- | --- |
 | Sports single | Moneyline, spread/puck line, total, game prop, player prop across applicable Pregame, Live, Won, Lost, Push, and Void states | Preserve and register |
-| Sports operations | Delayed, Suspended, Rescheduled, Postponed, Canceled, Settlement pending, Stat corrected, No contest, Forfeit | Preserve and register |
+| Sports operations | Delayed, Suspended, Rescheduled, Postponed, Canceled, Settlement pending, Stat corrected, No contest | Preserve and register; `nfl-forfeit` retired by `PORT-D007` |
 | Sports combo | Pregame, Live, Won, Lost, one pick voided/recalculated, fully voided/refunded; 2–9 picks | Preserve the original records and add Pregame without remapping them |
 | Mentions | Protected Single Active at exactly one pick; protected `multiple` Scheduled, Live, Closed/pending, Won, Lost, partial void, and full void records retain their original 1–9 ranges | Preserve every ID, axis, range, fixture, and provenance. Reviewer-visible composition is derived non-destructively: one pick is Single; 2–9 are Multiple. |
 | Crypto | Protected `single-window` and `multi-window` keys across Active, Settling, Won, Lost, and Voided; shipping examples are BTC across eight windows and BTC/ETH/SOL across two windows | Preserve the stable keys and retain explicit local-audit provenance where shipping fixtures do not exist; do not treat the keys as reliable customer taxonomy or remap them without PORT-D005 approval. |
@@ -38,7 +38,7 @@ The automated gate validates the approval record and its exact before/after mapp
 
 ## Documented additions to the protected 68
 
-These 14 records are additive only. Their full card/detail evidence is defined in [Portfolio scenario contract](./portfolio-scenarios.md); none authorizes a protected-record edit.
+These 25 records are additive only. Their full card/detail evidence is defined in [Portfolio scenario contract](./portfolio-scenarios.md); none authorizes a protected-record edit.
 
 | Scenario ID | Missing matrix cell now covered |
 | --- | --- |
@@ -82,13 +82,13 @@ New conflicts discovered during implementation must be added here before either 
 
 ## Proposed retirements or normalizations requiring approval
 
-None approved. PORT-D002 is a proposal only. Every candidate remains implemented, mapped in the locked baseline, and documented until the product owner records an explicit decision here.
+`PORT-D007` approves retirement of the unsupported NFL forfeit lifecycle. PORT-D002 remains a proposal only.
 
 ## Approved baseline changes
 
 | Decision | Scenario | Approved change | Approval evidence | Status |
 | --- | --- | --- | --- | --- |
-| — | — | No retirements, remaps, or provenance changes are approved. | — | None approved |
+| PORT-D007 | `nfl-forfeit` | Retire the unsupported NFL forfeit lifecycle, fixture, and review route | User instruction: “thought we got rid of Forfeit as a concept” | Approved |
 
 ## Authorized reviewer-label normalization
 

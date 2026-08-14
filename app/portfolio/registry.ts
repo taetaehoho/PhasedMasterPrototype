@@ -37,7 +37,7 @@ function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype
       ? "refund"
       : /lost|incorrect/.test(lifecycle)
         ? "lost"
-        : /won|resolved|completed|forfeit/.test(lifecycle)
+        : /won|resolved|completed/.test(lifecycle)
           ? "won"
           : "potential-payout");
   const categoryBlocks: PortfolioContractBlock[] = scenario.archetype === "contest-entry"
@@ -139,7 +139,6 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-settlement", "phi-ml-settlement-pending", "operations", "Operations", "Settlement pending", "The scoreboard is final while Portfolio remains active pending certification."),
   sports("nfl-correction", "phi-stat-correction", "operations", "Operations", "Stat corrected", "Explain the official correction and recalculated return."),
   sports("nfl-no-contest", "phi-ml-no-contest", "operations", "Operations", "No contest", "Void affected picks and return the stake."),
-  sports("nfl-forfeit", "phi-ml-forfeit", "operations", "Operations", "Forfeit", "Settle from explicit market rules rather than an ordinary final."),
   sports("nfl-canceled", "phi-ml-canceled", "operations", "Operations", "Canceled", "Close the entry and identify the refund."),
 ];
 
@@ -348,7 +347,7 @@ export const PORTFOLIO_RESULT_COMPLETENESS_MATRIX: PortfolioResultCompletenessRo
 
 export const PORTFOLIO_COVERAGE_FAMILIES = [
   { family: "Sports single", domain: "sports", coverage: "Pregame, live, won, lost, push, void", rule: "Use market-specific evidence; progress appears only when meaningful." },
-  { family: "Sports operations", domain: "sports", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", rule: "Event and settlement state remain separate." },
+  { family: "Sports operations", domain: "sports", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest", rule: "Event and settlement state remain separate." },
   { family: "Sports combo", domain: "sports", coverage: "2–9 picks; pregame, live, won, lost, partial void, full refund", rule: "One entry owns all picks; voids reprice or refund." },
   { family: "Mentions", domain: "mentions", coverage: "Single/multiple; scheduled, live, closed, won, lost, partial/full void", rule: "Phrase facts remain separate from financial result." },
   { family: "Crypto", domain: "crypto", coverage: "Single/multi-window; active, settling, won, lost, voided", rule: "Directions remain attached to timed windows." },

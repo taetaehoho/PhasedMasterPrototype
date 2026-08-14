@@ -80,7 +80,7 @@ type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
 type TradeTicketState = "ready" | "repricing" | "submitting" | "success" | "price-changed" | "unavailable" | "suspended";
 type SportsDemoGameState =
-  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "no-contest" | "forfeit" | "postponed" | "canceled"
+  | "pregame" | "live" | "final" | "delayed" | "suspended" | "rescheduled" | "no-contest" | "postponed" | "canceled"
   | "nhl-power-play" | "nhl-penalties" | "nhl-two-man-advantage" | "nhl-empty-net" | "nhl-intermission" | "nhl-overtime" | "nhl-playoff-overtime" | "nhl-shootout" | "nhl-final-ot" | "nhl-final-so"
   | "nba-bonus" | "nba-bonus-both" | "nba-end-quarter" | "nba-end-third" | "nba-halftime" | "nba-overtime" | "nba-double-overtime" | "nba-final-ot" | "nba-final-2ot";
 
@@ -134,7 +134,7 @@ const sportsLeagueForPhase = (phase: number): LeagueId => phase === 9 ? "NHL" : 
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
-const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "forfeit", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
+const sportsStateHasFinalScore = (state: SportsDemoGameState) => ["final", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state);
 const sportsStateHasRunningClock = (state: SportsDemoGameState) => sportsStateHasLiveScore(state) && !["suspended", "nhl-intermission", "nhl-shootout", "nba-end-quarter", "nba-end-third", "nba-halftime"].includes(state);
 // A delay, postponement, or confirmed reschedule changes when the game starts,
 // not the probability history already established for the matchup. Terminal
@@ -150,8 +150,6 @@ type MobileDrawerRow = MobileDrawerLink | { group: string; items: MobileDrawerLi
 // A submitted entry, snapshotted away from the slip that produced it.
 type PlacedSportsEntry = { selections: Selection[]; stake: number; multiplier: number; payout: number };
 // A state-level result is only used when every market shares the same treatment.
-// Forfeit is intentionally resolved per entry in sportsEntriesFor: winner picks
-// can follow the official result while margin, total, and prop picks are void.
 const sportsStateEntryOutcome = (state: SportsDemoGameState): SettledEntryOutcome | undefined => ["final", "nhl-final-ot", "nhl-final-so", "nba-final-ot", "nba-final-2ot"].includes(state) ? "won" : state === "canceled" || state === "no-contest" ? "void" : undefined;
 // States where the whistle has gone. Everything else - pregame, and the four
 // ways a start can slip - has no stat line yet, so an entry on one cannot show
@@ -10164,10 +10162,7 @@ function sportsScenarioFor(game: Game, gameState: SportsDemoGameState): SportsSc
     if (state) return { score: state.score, targetScore: state.targetScore ?? final, presentation: state.presentation, marketMode, marketMessage: pausedMessage };
   }
 
-  const forfeitingTeam = final.homeScore >= final.awayScore ? game.away : game.home;
-  const finalPresentation = gameState === "forfeit"
-        ? { running: false, status: "Final", context: `${forfeitingTeam.abbr} forfeited` }
-        : { running: false, status: "Final" };
+  const finalPresentation = { running: false, status: "Final" };
   const isFinal = sportsStateHasFinalScore(gameState);
   const score = isFinal ? { ...base, ...final, period: "Final", clock: "0:00" } : base;
   const presentation = gameState === "live"
@@ -10550,7 +10545,6 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const isSuspended = gameState === "suspended";
   const hasLiveScore = sportsStateHasLiveScore(gameState);
   const hasFinalScore = sportsStateHasFinalScore(gameState);
-  const isForfeit = gameState === "forfeit";
   const isDelayed = gameState === "delayed";
   const isRescheduled = gameState === "rescheduled";
   const isNoContest = gameState === "no-contest";
@@ -10569,8 +10563,8 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   const mobileEventMessage = isCanceled || isNoContest ? "Entries refunded" : eventMessage;
   const powerPlay = ["nhl-power-play", "nhl-penalties", "nhl-two-man-advantage"].includes(gameState) ? { team: game.home.abbr } : null;
   const activeStatus = presentation.status;
-  const showsSettledDetail = isForfeit || gameState === "nhl-final-so";
-  const activeDetail = showsSettledDetail ? presentation.context ?? (isForfeit ? "Forfeit" : "") : "";
+  const showsSettledDetail = gameState === "nhl-final-so";
+  const activeDetail = showsSettledDetail ? presentation.context ?? "" : "";
   const scoreLabel = hasFinalScore || isSuspended ? activeStatus : "Live score";
   const accessibleContext = isSuspended ? "" : [presentation.period, game.league === "NBA" || showsSettledDetail ? null : presentation.context].filter(Boolean).join(". ");
 
@@ -10943,7 +10937,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             <summary><span>Postponed and suspended markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
             <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
                 <p>Delayed or suspended markets cannot be selected. Rescheduled picks carry over only when the market rule explicitly says so.</p>
-                <p>No-contest and canceled picks are voided. Forfeits follow the explicit rule for each market rather than normal-final settlement.</p>
+                <p>No-contest and canceled picks are voided and the affected stake is refunded.</p>
             </div></div></div>
           </details>
         </div>
@@ -11403,9 +11397,7 @@ type SportsEntry = {
 // is what gets reviewed, not a one-card special case.
 function sportsEntriesFor(game: Game, placed: PlacedSportsEntry | null, outcome?: SettledEntryOutcome, extra = false, gameState?: SportsDemoGameState): SportsEntry[] {
   const entries: SportsEntry[] = [];
-  const outcomeFor = (selections: Selection[]) => gameState === "forfeit"
-    ? (selections.length > 0 && selections.every((selection) => selection.group === "moneyline") ? "won" : "void")
-    : outcome;
+  const outcomeFor = (_selections: Selection[]) => outcome;
   // The Multiple demo state adds standing entries so the panel can be reviewed
   // as a list. They deliberately span the market types — a spread, a total
   // under, and different prop shapes — rather than repeating one kind of leg.
@@ -13564,7 +13556,6 @@ const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; byMarket?: bool
       { key: "phi-ml-postponed", label: "Postponed", market: "moneyline" },
       { key: "phi-ml-settlement-pending", label: "Settlement pending", market: "moneyline" },
       { key: "phi-ml-no-contest", label: "No contest • refunded", market: "moneyline" },
-      { key: "phi-ml-forfeit", label: "Final • forfeit", market: "moneyline" },
       { key: "phi-ml-canceled", label: "Canceled • refunded", market: "moneyline" },
       { key: "chiefs-winner-single", label: "Live", market: "moneyline" },
       { key: "chiefs-winner-resolved", label: "Won", market: "moneyline" },
@@ -16028,7 +16019,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
-        <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, forfeit, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
+        <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Matchup stats overlay</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page, inside the scoreboard hero’s centre column, pregame only (desktop and mobile). Nested inside the Event scoreboard header.</p>

@@ -2858,9 +2858,6 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow" data-cat="market" data-panel="phi-ml-no-contest" data-min-phase="6">
       <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">No contest</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Refunded</span><span class="mv">$25</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-no-contest')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
     </div>
-    <div class="card rrow" data-cat="market" data-panel="phi-ml-forfeit" data-min-phase="6">
-      <div class="fid"><span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #aa0000 0 50%, #004c54 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span><div><div class="ft">PHI Eagles to win</div><div class="fs">Final • Forfeit</div></div></div><div class="rdetails"><div class="rmetrics"><div class="metric"><span class="mk">Amount</span><span class="mv">$25</span></div><div class="metric"><span class="mk">Won</span><span class="mv won">$43.50</span></div></div><button class="btn btn-tertiary" onclick="openPanel('phi-ml-forfeit')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button></div>
-    </div>
 
     <!-- NFL player prop single • an under already busted mid-game. The clock is
          still running but the entry cannot come back, so it settles now rather
@@ -4348,12 +4345,6 @@ const TPL = {
     rows:[{state:'void', label:'SF @ PHI • Winner', result:'No contest'}],
     note:{after:0, cls:'muted', text:'The event was declared no contest. The affected pick was voided and your $25 stake was refunded.'},
     cta:{label:'Back to markets', icon:'arrow-right-light.svg', cls:'tertiary'} },
-  'phi-ml-forfeit':{ kind:'resolved', brand:pteam(['SF','PHI'],'nfl','PHI Eagles to win','Final • Forfeit','won'), shareLabel:'PHI Eagles to win', fill:true,
-    metrics:[['1 / 1','Picks'],['1.74x','Multiplier'],['$25','Amount'],['$43.50','Won','won']],
-    listHead:['Your pick','Result'], listType:'mentions',
-    rows:[{state:'done', label:'SF @ PHI • Winner', result:'PHI won by forfeit'}],
-    note:{after:0, cls:'muted', text:'Forfeit settlement follows explicit market rules: this winner pick settled on the official forfeit result; spreads, totals, and player-stat markets are voided unless their rules say otherwise.'},
-    cta:{label:'Share', icon:'share-fat.svg', cls:'primary'} },
   /* Settled game total. The box score is the whole argument here: 24 and 20 sum
      to 44, half a point over the line, which is why the pick paid. */
   'min-total-won':{ kind:'resolved', brand:pteam(['MIN','CHI'],'nfl','Over 43.5 points','Won','won'), shareLabel:'MIN @ CHI over 43.5', fill:true,
@@ -5834,7 +5825,7 @@ document.getElementById('screen-resolved').addEventListener('click',function(e){
    resized, so a count intended for one iframe can never alter another fixture. */
 const PORTFOLIO_MENTION_KEYS=['ulta','ulta-live','ulta-closed','ulta-won','ulta-lost','ulta-partial-void','ulta-void'];
 const PORTFOLIO_SPORTS_COMBO_KEYS=['sgp-kc-buf','sgp-phi-sf-pre','sgp-buf-kc-won','sgp-cross-lost','sgp-recalc','sgp-kelce-void'];
-const PORTFOLIO_SPORTS_OPERATION_KEYS=['phi-ml-delayed','phi-ml-suspended','phi-ml-rescheduled','phi-ml-postponed','phi-ml-settlement-pending','phi-stat-correction','phi-ml-no-contest','phi-ml-forfeit','phi-ml-canceled'];
+const PORTFOLIO_SPORTS_OPERATION_KEYS=['phi-ml-delayed','phi-ml-suspended','phi-ml-rescheduled','phi-ml-postponed','phi-ml-settlement-pending','phi-stat-correction','phi-ml-no-contest','phi-ml-canceled'];
 const LIVE_KC_BUF_LINESCORE=TPL['sgp-kc-buf']&&TPL['sgp-kc-buf'].linescore;
 
 /* Keep a ninth, authored Ulta phrase available to the 1–9 control while the
@@ -6032,10 +6023,10 @@ function applyComboSize(count){applySportsComboSize('sgp-kc-buf',count);}
 function applySportsOperationLegCount(key,count){
   const target=TPL[key], card=document.querySelector(`[data-panel="${key}"]`);
   if(!target||!card)return;
-  const state=key==='phi-stat-correction'?'miss':key==='phi-ml-forfeit'?'done':/canceled|no-contest/.test(key)?'void':'pending';
-  const result=key==='phi-stat-correction'?'Official result did not cover':key==='phi-ml-forfeit'?'Won by forfeit':/canceled|no-contest/.test(key)?'Voided • stake refunded':'Awaiting official decision';
+  const state=key==='phi-stat-correction'?'miss':/canceled|no-contest/.test(key)?'void':'pending';
+  const result=key==='phi-stat-correction'?'Official result did not cover':/canceled|no-contest/.test(key)?'Voided • stake refunded':'Awaiting official decision';
   const labels=['PHI Eagles to win','PHI Eagles −2.5','Over 45.5 game total','A.J. Brown anytime touchdown','Jalen Hurts 225+ passing yards','Saquon Barkley 60+ rushing yards','DeVonta Smith 50+ receiving yards','SF 49ers +2.5','Under 51.5 game total'];
-  const rows=labels.slice(0,count).map((label,index)=>({state:index===count-1?state:state==='miss'?'done':state,label,result:index===count-1?result:state==='done'?'Won by forfeit':state==='void'?'Voided • stake refunded':'Awaiting official decision'}));
+  const rows=labels.slice(0,count).map((label,index)=>({state:index===count-1?state:state==='miss'?'done':state,label,result:index===count-1?result:state==='void'?'Voided • stake refunded':'Awaiting official decision'}));
   const multiplier=Number(Math.pow(1.38,count).toFixed(2));
   const stake=25, payout=stake*multiplier;
   const statusByKey={
@@ -6046,7 +6037,6 @@ function applySportsOperationLegCount(key,count){
     'phi-ml-settlement-pending':'Settlement pending',
     'phi-stat-correction':'Stat corrected',
     'phi-ml-no-contest':'No contest',
-    'phi-ml-forfeit':'Forfeit',
     'phi-ml-canceled':'Canceled'
   };
   const status=statusByKey[key]||'Operational update';

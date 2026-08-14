@@ -54,7 +54,7 @@ The closed detail-block set is `pick-list`, `scoreboard`, `numeric-progress`, `p
 | `contest-entry` | Contests | `contest-roster`; `contest-entry-switcher` when multiple entries exist | Mention, Crypto, and Streak-specific evidence |
 | `streak-entry` | Streaks | `streak-progress`, `streak-history` | Contest rank/roster and market multiplier/window evidence |
 
-`app/portfolio/registry.ts` owns scenario selection, axes, provenance, parity groups, required/prohibited blocks, financial meaning, and viewport coverage for exactly **93 live scenarios** across six domains. That inventory is the immutable original 68 protected records plus 25 additive records; no original ID, mapping, semantic contract, or provenance is retired or rewritten. The live [Portfolio scenario baseline](./portfolio-scenario-baseline.json) owns the conserved ID → domain/archetype/fixture/provenance mapping; the separately protected 68-record snapshot and approval ledger prevent an unapproved retirement, remap, or provenance change from being hidden by editing the registry and live baseline together. Shipping summary-card markup and detail-template data are separate authored structures in `public/portfolio/index.html`, joined by one fixture key. One gate proves that every shipping registry record has both hooks. A second, independently derived source observer extracts the real card subtree and matching detail template to check shared anatomy, category-owned evidence, contest entry-switcher behavior, and financial meaning. Browser review remains required for pixel-level and responsive parity.
+`app/portfolio/registry.ts` owns scenario selection, axes, provenance, parity groups, required/prohibited blocks, financial meaning, and viewport coverage for exactly **92 live scenarios** across six domains. That inventory is 67 retained originals after approved retirement `PORT-D007` plus 25 additive records; the immutable original-68 snapshot remains unchanged. The live [Portfolio scenario baseline](./portfolio-scenario-baseline.json) owns the conserved ID → domain/archetype/fixture/provenance mapping; the separately protected 68-record snapshot and approval ledger prevent an unapproved retirement, remap, or provenance change from being hidden by editing the registry and live baseline together. Shipping summary-card markup and detail-template data are separate authored structures in `public/portfolio/index.html`, joined by one fixture key. One gate proves that every shipping registry record has both hooks. A second, independently derived source observer extracts the real card subtree and matching detail template to check shared anatomy, category-owned evidence, contest entry-switcher behavior, and financial meaning. Browser review remains required for pixel-level and responsive parity.
 
 Markdown is not a runtime data source. A behavioral documentation change must therefore update the registry, locked baseline when applicable, affected shipping in-context card/detail, and proving test in one change. Editing this file alone does not update the prototype.
 
@@ -105,9 +105,9 @@ Result coverage is explicit and category-appropriate:
 - Pregame/scheduled, live, won, lost, push, and void.
 - Moneyline, spread, total, game prop, and player prop examples.
 - NFL is the base contract; NBA and NHL specimens verify league-specific labels and data without forking the Portfolio shell.
-- Operational event cases: delayed, suspended, rescheduled, postponed, canceled, no contest, forfeit, final awaiting settlement, and stat correction.
+- Operational event cases: delayed, suspended, rescheduled, postponed, canceled, no contest, final awaiting settlement, and stat correction.
 - Delayed, suspended, rescheduled, postponed, and settlement-pending entries remain Active until the provider declares a terminal outcome.
-- Canceled and no-contest entries explain the void/refund. A forfeit names the rule used rather than assuming it settles like an ordinary final.
+- Canceled and no-contest entries explain the void/refund.
 
 ### Sports combo entries
 
@@ -259,6 +259,6 @@ Result coverage is explicit and category-appropriate:
 - The additive Culture Void records are `general-binary-no-void`, `culture-binary-void`, `culture-awards-partial-void`, and `culture-awards-void`; each maps to a shipping card and matching detail fixture. Multiple-selection Culture entries distinguish **One selection voided** (the remaining selections still settle the entry) from **Full entry void** (every selection is voided and the full stake is refunded).
 - Contest documentation covers **1 entry** and **Multiple entries** shapes across Scheduled/Live/Won/Lost, preserves the matching result when shape changes, and treats **Out of money** as customer copy for Lost. Contest Void remains visibly **Decision required**, not implemented.
 - Streaks documentation covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through shipping in-context cards and details; the Voided pick stays Active and is not an entry-level Void result.
-- The live registry exposes exactly 93 scenarios: every protected original record plus all 25 additions listed in this document. The additions close lifecycle/result gaps without changing any protected scenario.
+- The live registry exposes exactly **92 live scenarios** across six domains: 67 retained protected originals after the approved `PORT-D007` retirement plus all 25 additions listed in this document.
 - Documentation-only Mention fixtures are excluded from the normal Portfolio feed.
 - The visible page ends after the component workspace; it does not append a scenario browser or numbered Coverage matrix.
