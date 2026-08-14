@@ -83,7 +83,7 @@ test("Wednesday GitHub handoff records the cumulative candidate without rewritin
   assert.match(docs.githubHandoffWednesday, /private Sites version \*\*306\*\*/i);
   assert.match(docs.githubHandoffWednesday, /521e800/);
   assert.match(docs.githubHandoffWednesday, /Nothing in this candidate has been pushed to GitHub/i);
-  assert.match(docs.githubHandoffWednesday, /86 live scenarios[\s\S]+original 68/i);
+  assert.match(docs.githubHandoffWednesday, /92 live scenarios[\s\S]+original.?68/i);
   assert.match(docs.githubHandoffWednesday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
   assert.match(docs.githubHandoffWednesday, /Sports, Crypto, Contests, and Streaks remain visibly \*\*WIP\*\*/i);
   assert.match(docs.githubHandoffWednesday, /PORT-D006/);
@@ -164,12 +164,12 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 7 — Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Home matchup discovery card \|/m);
   assert.doesNotMatch(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Combo winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Single winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Sports, Mentions, Crypto, and Culture subfilters/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Section preview \|.*four market examples and five supported contest examples/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Market entries only/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
   assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
@@ -180,7 +180,7 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
   assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–16\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–17\./);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });
@@ -269,9 +269,9 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
-  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Recent winners section/);
-  assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
-  assert.match(docs.features, /winnerCategory.*subfilters/i);
+  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Market lobby \+ Recent winners section/);
+  assert.match(docs.features, /four top-level tabs only:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.features, /family, entry type, market type, contest type, and dependent variant controls/i);
   assert.match(docs.features, /9 pick combo/);
   assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
   assert.match(docs.features, /bare X.*transparent background/is);
@@ -280,7 +280,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.features, /asset, direction, and time range/i);
   assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
-  assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*winnerCategory=sports\|mentions\|crypto\|culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 
@@ -538,8 +538,8 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
   assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests\|streaks/);
   assert.doesNotMatch(docs.portfolio, /\bMaster\b|portfolioDomain=master|portfolioMaster/i, "the retired Master reference must not remain in the canonical handoff");
-  assert.match(docs.portfolio, /exactly \*\*86 live scenarios\*\* across six domains/i);
-  assert.match(docs.portfolio, /immutable original 68 protected records plus 18 additive records/i);
+  assert.match(docs.portfolio, /exactly \*\*92 live scenarios\*\* across six domains/i);
+  assert.match(docs.portfolio, /67 retained originals[\s\S]+25 additive records/i);
   assert.match(docs.portfolio, /there is no synthetic reference view/i);
   for (const id of ["nfl-combo-pregame", "nfl-spread-won", "nfl-spread-lost", "nfl-total-lost", "nfl-game-prop-live", "nfl-game-prop-won", "nfl-game-prop-lost", "nfl-prop-won", "general-binary-no-won", "general-binary-no-lost", "culture-binary-lost", "culture-awards-lost", "contest-lost-one", "contest-won-multi"]) {
     assert.match(docs.portfolio, new RegExp(`\\b${id}\\b`), `${id} must remain documented as an additive state`);

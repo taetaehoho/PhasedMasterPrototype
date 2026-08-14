@@ -22,7 +22,7 @@ Use a stable viewport height, deterministic fixture time, reduced motion, loaded
 
 ## Route coverage
 
-Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–15 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 16 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
+Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–16 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 17 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
 
 At minimum, every phase includes:
 
@@ -90,7 +90,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Recent Winners — Phase 7
 
-- Capture component 1 Winner card, component 2 Winner detail modal, and component 3 Analytics & metrics. Winner card capture covers both `winnerCardFamily=market|contest`; no family, entry type, category, or contest type may appear as another top-level component tab.
+- Capture component 1 Winner card, component 2 Section preview, component 3 Winner detail modal, and component 4 Analytics & metrics. Winner card capture covers both `winnerCardFamily=market|contest`; Section preview compares all supported market and contest families side by side using the production card renderers. No family, entry type, category, or contest type may appear as another top-level component tab.
 - Market captures cover Sports, Mentions, Crypto, and Culture for Single/Combo. Crypto single captures add BTC, ETH, SOL, and Multi-asset; Culture single captures add Yes / No and Multi-selection. Crypto retains asset, Up/Down direction, and time range; reject generic price-target copy or a nested trade-window panel.
 - Contest captures cover Roster, NBA/Daily Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies. Reject Outcast, repeated rank, tiers-hit, split-winnings, tiebreaker callouts, and redundant `Closest prediction` copy.
 - The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
@@ -123,7 +123,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture Mention inventory at exact 0, 1, 2, and 3-card stops. The two-card standalone collection fills two equal columns with no empty third track; the three-card state returns to three columns. In the combined Markets layout, zero expands the crypto chart, one/two fill the adjacent rail, and only the third card moves to More mention markets.
 - Capture Phase 11 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
 
-### Your updates — Phase 15
+### Trending markets — Phase 15
+
+- Capture Home, Markets, and focused empty-query Search at 1440px, 768px, and 390px.
+- Verify identical rank, domain mix, assets, copy, and destination identity across all three surfaces; only the Search row layout may adapt.
+- Verify Sports, Crypto, Mentions, and Culture coverage; exclude stale, settled, unavailable, and duplicate destinations.
+
+### Your updates — Phase 16
 
 - Capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at 1440px, 768px, and 390px. The contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list, including an active Streaks action, an adverse live delta, and an ordinary settled loss.
 - Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.

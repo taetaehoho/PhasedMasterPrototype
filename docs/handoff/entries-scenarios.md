@@ -18,6 +18,8 @@ The review page must render the product implementations rather than redraw docum
 
 Documentation wrappers may choose deterministic source fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior. Derived entry values must come from the shipping helpers: Crypto documentation builds snapshots with `buildEntrySnapshot` and resolves them with `resolveEntry`; Sports uses `multiplierFor` and the shipping entry renderer; Mentions and Culture use the same declared-result helpers as their event pages.
 
+The compact resolved-summary rule belongs to Portfolio, not to this event-level surface. Across Sports, Mentions, and Culture, Portfolio Won, Lost, partial-void, and refunded combo cards omit option pills and place per-selection outcomes in Details. My entries may continue to render its shipping pick or phrase rows after resolution because those rows are the event-context evidence, not duplicated Portfolio summary pills. Components review and in-context pages must mount those same owning renderers rather than reproduce either treatment.
+
 ## Terms and outcome hierarchy
 
 - An **entry** is one submitted wager. A single contains one pick; a combo contains multiple picks or timed-window legs.

@@ -27,13 +27,17 @@ function scenarioExpectations(scenario: Pick<PortfolioReviewScenario, "archetype
         : lifecycle === "active"
           ? "potential-payout"
           : "not-applicable"
-    : explicitMarketResult ?? (/partial|one pick|corrected/.test(lifecycle)
+    : explicitMarketResult ?? (/corrected.*won/.test(lifecycle)
+      ? "won"
+      : /corrected.*lost/.test(lifecycle)
+        ? "lost"
+        : /partial|one pick|corrected/.test(lifecycle)
       ? "recalculated"
     : isRefund
       ? "refund"
       : /lost|incorrect/.test(lifecycle)
         ? "lost"
-        : /won|resolved|completed|forfeit/.test(lifecycle)
+        : /won|resolved|completed/.test(lifecycle)
           ? "won"
           : "potential-payout");
   const categoryBlocks: PortfolioContractBlock[] = scenario.archetype === "contest-entry"
@@ -97,23 +101,30 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-spread-live", "kc-spread-single", "single", "Spread / puck line", "NFL · Live", "Official score and selected line without a provisional win rail."),
   sports("nfl-spread-won", "eagles-spread-won", "single", "Spread / puck line", "Won", "Official final score, selected spread, winning margin, and return."),
   sports("nfl-spread-lost", "niners-spread-lost", "single", "Spread / puck line", "Lost", "Official final score and selected spread make the losing margin explicit."),
+  sports("nfl-spread-correction-won", "phi-spread-correction-won", "single", "Spread / puck line", "Corrected to Won", "An official score correction changes the spread result from lost to won."),
+  sports("nfl-spread-correction-lost", "phi-spread-correction-lost", "single", "Spread / puck line", "Corrected to Lost", "An official score correction changes the spread result from won to lost."),
   sports("nfl-single-push", "chiefs-spread-push", "single", "Spread / puck line", "NFL · Push", "Returned stake and an explanation of the final margin."),
   sports("nhl-single", "nhl-spread-single", "single", "Spread / puck line", "NHL · Pregame", "Shared entry contract with hockey-specific puck-line language."),
   sports("nfl-total-pregame", "sf-total-under", "single", "Full-game total", "NFL · Pregame", "Scheduled Over/Under side, line, matchup, and potential payout."),
   sports("nfl-total-live", "kc-total-single", "single", "Full-game total", "NFL · Live", "Numeric score progress while the result remains unsettled."),
   sports("nfl-total-won", "min-total-won", "single", "Full-game total", "NFL · Won", "Official final score, winning side, and return."),
   sports("nfl-total-lost", "sf-total-lost", "single", "Full-game total", "Lost", "Official final score and combined points make the losing total explicit."),
+  sports("nfl-total-correction-won", "phi-total-correction-won", "single", "Full-game total", "Corrected to Won", "An official scoring correction moves the combined total over the selected line."),
+  sports("nfl-total-correction-lost", "phi-total-correction-lost", "single", "Full-game total", "Corrected to Lost", "An official scoring correction moves the combined total below the selected line."),
   sports("nba-single", "nba-total-single", "single", "Full-game total", "NBA · Pregame", "Shared entry contract with basketball scoring and period context."),
   sports("nfl-game-prop-pregame", "first-half-total-pre", "single", "Game props", "First-half total · Pregame", "Event-level prop that settles from first-half evidence."),
   sports("nfl-game-prop-live", "first-half-total-live", "single", "Game props", "First-half total · Live", "First-half score and clock show live progress without using full-game evidence."),
   sports("nfl-game-prop-won", "first-half-total-won", "single", "Game props", "First-half total · Won", "The halftime score proves the event-level prop won and shows the return."),
   sports("nfl-game-prop-lost", "first-half-total-lost", "single", "Game props", "First-half total · Lost", "The halftime score proves the event-level prop lost without a zero-return column."),
+  sports("nfl-game-prop-correction-won", "phi-game-prop-correction-won", "single", "Game props", "Corrected to Won", "A corrected halftime score changes the event-level prop from lost to won."),
+  sports("nfl-game-prop-correction-lost", "phi-game-prop-correction-lost", "single", "Game props", "Corrected to Lost", "A corrected halftime score changes the event-level prop from won to lost."),
   sports("nfl-prop-pregame", "phi-atd-pre", "single", "Player props", "Anytime TD · Pregame", "Scheduled player, matchup, and payout without progress."),
   sports("nfl-prop-live-atd", "kelce-atd-single", "single", "Player props", "Anytime TD · Live", "Remains live until the player scores or the market can no longer win."),
   sports("nfl-prop-live-passing", "mahomes-passing-single", "single", "Player props", "Passing yards · Live", "Countable progress toward the selected threshold."),
   sports("nfl-prop-live-under", "cook-rush-under", "single", "Player props", "Rushing yards · Under", "An Under remains active only while its result can change."),
   sports("nfl-prop-lost", "kelce-rec-under", "single", "Player props", "Receptions · Lost", "An Under that crossed its line settles as lost."),
   sports("nfl-prop-won", "brown-atd-won", "single", "Player props", "Anytime TD · Won", "The recorded touchdown proves the selected player prop won and shows the return."),
+  sports("nfl-prop-correction-won", "phi-prop-correction-won", "single", "Player props", "Corrected to Won", "An official player-stat correction changes the selected prop from lost to won."),
   sports("nfl-single-void", "kelce-receptions-void", "single", "Player props", "Receptions · Void", "Returned stake and an explicit void reason."),
   sports("nfl-combo-pregame", "sgp-phi-sf-pre", "combo", "Combo", "Pregame", "Scheduled combo with the same 2–9-pick contract as its live and settled states."),
   sports("nfl-combo-live", "sgp-kc-buf", "combo", "Combo", "Live", "One combined entry with every pick and individual live state."),
@@ -128,7 +139,6 @@ export const PORTFOLIO_SPORTS_SCENARIOS: PortfolioReviewScenario[] = [
   sports("nfl-settlement", "phi-ml-settlement-pending", "operations", "Operations", "Settlement pending", "The scoreboard is final while Portfolio remains active pending certification."),
   sports("nfl-correction", "phi-stat-correction", "operations", "Operations", "Stat corrected", "Explain the official correction and recalculated return."),
   sports("nfl-no-contest", "phi-ml-no-contest", "operations", "Operations", "No contest", "Void affected picks and return the stake."),
-  sports("nfl-forfeit", "phi-ml-forfeit", "operations", "Operations", "Forfeit", "Settle from explicit market rules rather than an ordinary final."),
   sports("nfl-canceled", "phi-ml-canceled", "operations", "Operations", "Canceled", "Close the entry and identify the refund."),
 ];
 
@@ -312,7 +322,7 @@ function portfolioLifecyclePhase(scenario: PortfolioReviewScenario): PortfolioLi
 export function validatePortfolioLifecycleCompleteness(scenarios: readonly PortfolioReviewScenario[] = PORTFOLIO_SCENARIOS) {
   const errors: string[] = [];
   for (const requirement of PORTFOLIO_LIFECYCLE_SHAPE_REQUIREMENTS) {
-    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
+    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && !scenario.axes.lifecycle.toLowerCase().includes("corrected") && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
     for (const lifecycle of requirement.requiredLifecycles) {
       if (!shapeScenarios.some((scenario) => portfolioLifecyclePhase(scenario) === lifecycle)) {
         errors.push(`Missing required Portfolio lifecycle: ${requirement.domain} · ${requirement.label} · ${lifecycle}`);
@@ -337,7 +347,7 @@ export const PORTFOLIO_RESULT_COMPLETENESS_MATRIX: PortfolioResultCompletenessRo
 
 export const PORTFOLIO_COVERAGE_FAMILIES = [
   { family: "Sports single", domain: "sports", coverage: "Pregame, live, won, lost, push, void", rule: "Use market-specific evidence; progress appears only when meaningful." },
-  { family: "Sports operations", domain: "sports", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest, forfeit", rule: "Event and settlement state remain separate." },
+  { family: "Sports operations", domain: "sports", coverage: "Delayed, suspended, rescheduled, postponed, canceled, pending, corrected, no contest", rule: "Event and settlement state remain separate." },
   { family: "Sports combo", domain: "sports", coverage: "2–9 picks; pregame, live, won, lost, partial void, full refund", rule: "One entry owns all picks; voids reprice or refund." },
   { family: "Mentions", domain: "mentions", coverage: "Single/multiple; scheduled, live, closed, won, lost, partial/full void", rule: "Phrase facts remain separate from financial result." },
   { family: "Crypto", domain: "crypto", coverage: "Single/multi-window; active, settling, won, lost, voided", rule: "Directions remain attached to timed windows." },
@@ -373,7 +383,7 @@ export const PORTFOLIO_PARITY_CONTRACTS: Record<string, {
 export function validatePortfolioResultCompleteness(scenarios: readonly PortfolioReviewScenario[] = PORTFOLIO_SCENARIOS) {
   const errors: string[] = [];
   for (const requirement of PORTFOLIO_RESULT_SHAPE_REQUIREMENTS) {
-    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
+    const shapeScenarios = scenarios.filter((scenario) => scenario.domain === requirement.domain && !scenario.axes.lifecycle.toLowerCase().includes("corrected") && Object.entries(requirement.axes).every(([axis, value]) => scenario.axes[axis as keyof typeof requirement.axes] === value));
     for (const result of requirement.requiredResults) {
       if (!shapeScenarios.some((scenario) => portfolioScenarioResult(scenario) === result)) {
         errors.push(`Missing required Portfolio result: ${requirement.domain} · ${requirement.label} · ${result}`);

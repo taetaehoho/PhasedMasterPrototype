@@ -43,7 +43,7 @@ The final candidate intentionally keeps product behavior, canonical documentatio
 
 - Removes the temporary synthetic Master view and the redundant Find a scenario block; the six real category tabs remain the source of review context.
 - Defaults every category to **Desktop + mobile**, with the full-width desktop card/sidepanel first and the 390px mobile card/bottom sheet below.
-- Preserves exactly **86 live scenarios**: the immutable original 68 plus 18 documented additions. No protected scenario, URL, fixture, or semantic mapping was retired.
+- Preserves exactly **92 live scenarios**: 67 retained originals after approved retirement `PORT-D007` plus 25 documented additions. The immutable original-68 protection snapshot remains intact.
 - Marks only **Mentions** and **Culture / general** as **Ready for handoff**. Sports, Crypto, Contests, and Streaks remain visibly **WIP** without losing their scenarios.
 - Prevents contradictory Mentions controls: Single is exactly one pick; Multiple exposes only 2–9 picks; the documented partial-void and one-pick canonicalization rules remain intact.
 - Covers Culture/general standalone, binary, and multi-outcome Active/Won/Lost/Void states with paired shipping cards and details. Culture Void refunds the full stake and omits payout.
@@ -52,7 +52,7 @@ The final candidate intentionally keeps product behavior, canonical documentatio
 
 ## Conservation and unresolved decisions
 
-- No registered state or normative requirement was approved for retirement, merging, or remapping.
+- `PORT-D007` now records the approved retirement of the unsupported NFL forfeit scenario; no other state is approved for retirement, merging, or remapping.
 - Category-specific evidence, terminology, assets, and financial meaning remain explicit rather than being normalized for visual symmetry.
 - Culture Void (`PORT-D003`) is approved and implemented. Contest Void (`PORT-D004`), protected Crypto key taxonomy (`PORT-D005`), and mechanic-specific Contest Portfolio coverage (`PORT-D006`) remain open product decisions.
 - A Streak voided pick remains an Active entry condition; it is not an entry-level Void.

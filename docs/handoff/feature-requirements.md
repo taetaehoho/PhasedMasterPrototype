@@ -19,7 +19,7 @@
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
 - Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 9, when a second league arrives). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
-- Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata uses ` • ` (`Mar 8 • 7pm`), and a required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
+- Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata generally uses ` • ` (`Mar 8 • 7pm`), while Portfolio cards and details use a comma between the date and time (`Mar 8, 7pm`) and reserve bullets for state or other metadata. A required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 
 ## Contest lobby
 
@@ -138,8 +138,8 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
 - Live headers show inline score and hide the Matchup stats trigger.
-- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; no contest closes the game and refunds; forfeit shows `Final` as the primary state with `Forfeit` underneath; postponed and canceled retain their existing neutral status treatment. Settlement pending and stat correction are entry-owned and do not replace `Final` on an event page.
-- Portfolio explains the consequence for each entry. Delayed, suspended, rescheduled, and settlement-pending entries remain Active. The rescheduled demo explicitly carries picks to the new start. Stat corrections show the official value and whether an entry was recalculated. Canceled/no-contest picks are voided and the full stake is `Returned`. Forfeit settlement is market-specific: the demo winner market settles on the official forfeit result while spreads, totals, and player-stat markets void unless explicit rules say otherwise.
+- Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; no contest closes the game and refunds; postponed and canceled retain their existing neutral status treatment. Settlement pending and stat correction are entry-owned and do not replace `Final` on an event page.
+- Portfolio explains the consequence for each entry. Delayed, suspended, rescheduled, and settlement-pending entries remain Active. Stat corrections show the official value and updated entry result. Canceled/no-contest picks are voided and the full stake is refunded.
 - Use weather only for outdoor sports; remove the bullet between temperature and weather icon.
 - Use team colors for event market selections.
 - Support winner, spread, total, alt lines, player props, and distinct game props.
@@ -256,7 +256,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** extension and UI refresh of an existing Crypto-capable route.
 
 - Preserve Crypto rows and behavior.
-- Consolidate Sports, Mentions, Crypto, Culture, Contests, and Streaks inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests|streaks` controls six accessible review tabs and one visible panel through the shared tab primitive. Sports is first/default, every tab renders in-context category evidence, and the workspace adds no synthetic reference domain, scenario, fixture, or provenance value. Preserve every original protected scenario and expose exactly 86 live scenarios—the immutable original 68 plus 18 documented additions—across the six category families; also preserve the shared viewport, all per-family scenario query values, and Sports/Mentions composition values across tab changes. Dependent controls canonicalize before rendering so a copied URL cannot display a category, lifecycle, shape, or count combination the selected fixture does not support. Do not append a separate visible coverage matrix; keep result, shape, viewport, and reverse-closure coverage enforced by the registry and automated safeguards. `portfolioViewport=both|desktop|responsive|mobile` defaults to Desktop + mobile evidence for every category, stacking the full-width desktop stage first and the mobile stage below while preserving all three focused modes. PORT-D002 and PORT-D005 remain open. Streaks covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through its shipping Portfolio cards and details; a voided pick remains Active rather than becoming an entry-level Void.
+- Consolidate Sports, Mentions, Crypto, Culture, Contests, and Streaks inside one `#portfolio-scenarios` documentation workspace. `portfolioDomain=sports|mentions|crypto|culture|contests|streaks` controls six accessible review tabs and one visible panel through the shared tab primitive. Sports is first/default, every tab renders in-context category evidence, and the workspace adds no synthetic reference domain, scenario, fixture, or provenance value. Expose exactly 92 live scenarios—67 retained originals after approved retirement `PORT-D007` plus 25 documented additions—across the six category families; also preserve the shared viewport, all per-family scenario query values, and Sports/Mentions composition values across tab changes. Dependent controls canonicalize before rendering so a copied URL cannot display a category, lifecycle, shape, or count combination the selected fixture does not support. Do not append a separate visible coverage matrix; keep result, shape, viewport, and reverse-closure coverage enforced by the registry and automated safeguards. `portfolioViewport=both|desktop|responsive|mobile` defaults to Desktop + mobile evidence for every category, stacking the full-width desktop stage first and the mobile stage below while preserving all three focused modes. PORT-D002 and PORT-D005 remain open. Streaks covers Ready, Voided pick, Pending pick, Completed, Expired, and Incorrect/ended through its shipping Portfolio cards and details; a voided pick remains Active rather than becoming an entry-level Void.
 - Add singles, combos, winner/spread/total, game props, player props, Culture/Other, yes/no, and Mention entries in the same launch phase as each taxonomy.
 - Treat Portfolio as part of every market launch definition, never as a downstream catch-up phase.
 - In each cumulative demo phase, put the newest available launch cohort at the top of both Active and Resolved Portfolio list groupings so the phase's additions can be reviewed without searching through older entries. Preserve the established ordering within that cohort and keep future-phase entries excluded. `Resolved` here names the account-history grouping; terminal scenario controls and cards still expose the applicable Won/Lost/Void result explicitly.
@@ -278,7 +278,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - The fourth metric on a resolved sports entry is the settled date, not a restatement of the final number; the progress rail already carries the number.
 - A settled entry that took a **core market** — winner, spread or game total — carries a box score in its detail panel, since all three settle on the same number and the panel should show how it was reached. A player prop does not qualify, and neither does a cross-game combo, which has no single game to score.
 - A busted under pins its rail marker to the end of the track, as a hit does. Leaving the marker short implies there is track still to run when the leg is already over.
-- On mobile, entry detail opens as a bottom sheet. Neighbour arrows are omitted, but a visible 44 × 44px Close action remains; the grab handle is not treated as an action. The sheet uses modal dialog semantics, focus entry/trapping/return, Escape dismissal, contained scrolling, and bottom safe-area padding. Compact cards retain a native keyboard Details trigger when the visible CTA is omitted. Repeated scheduled-start metrics are omitted, and a divider appears only when additional detail follows it.
+- On mobile, entry detail opens as a bottom sheet. Neighbour arrows are omitted, but a visible 44 × 44px Close action remains; the grab handle is not treated as an action. The sheet uses modal dialog semantics, focus entry/trapping/return, Escape dismissal, contained scrolling, and bottom safe-area padding. Compact cards retain a native keyboard Details trigger when the visible CTA is omitted. Sports scheduled starts appear in the subtitle on both desktop and mobile rather than in a separate summary metric, and a divider appears only when additional detail follows it.
 - Core-market box scores sit immediately below the summary divider and before the pick list, use 14px team/period/total text, and stay close to that divider. A live spread shows the score context without a progress rail or a provisional win/loss statement.
 - Mobile cards distribute three metrics across the full row, center the middle metric, and keep a resolved payout in that same row. Dense cards omit overflow chips such as `+9 more` rather than creating a truncated pseudo-row.
 - Loss and void examples show every outcome with the canonical hit/miss/void marks; labels wrap instead of truncating meaningful pick or inactive-player copy.
@@ -305,7 +305,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
-- Following profiles and Community Picks launch together in Phase 10. Your updates remains a separate personalized section in Phase 15, after Popular players in Phase 14.
+- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 15 after Popular players, and Your updates remains a separate personalized section in Phase 16.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -315,7 +315,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Render one shared implementation on Home and Markets; do not fork the cards by destination.
 - Market-lobby feeds show settled market wins with a concrete market, outcome, and stake-to-payout context. Home may include one representative contest win using the same card presentation.
 - Support one Winner card specimen with `winnerCardFamily=market|contest`. Market covers Single/Combo across Sports, Mentions, Crypto, and Culture. Contest covers Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded.
-- Components keeps three top-level tabs only: Winner card, Winner detail modal, and Analytics & metrics. Family, entry type, market type, contest type, and dependent variant controls are URL-backed rows inside Winner card review.
+- Components keeps four top-level tabs only: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers; family, entry type, market type, contest type, and dependent variant controls are URL-backed rows inside Winner card review.
 - Crypto winner cards must use the Crypto product’s timed-window selection model: one asset or the complete BTC + ETH + SOL set per window, Up/Down direction chips, and the associated time range. Do not translate Crypto into generic price-target picks.
 - Use compact Crypto winner chips that retain asset, direction, and time range. Do not nest the full Crypto trade-window panel inside the winner card.
 - Crypto single-card review supports BTC, ETH, SOL, and the complete BTC + ETH + SOL Multi-asset set. Culture single-card review supports binary Yes / No and Multi-selection markets.
@@ -334,6 +334,15 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 - Add **Popular players** to Home and Markets with the six highest-action open player lines across launched leagues.
 - Add **On a hot streak** as a companion rail using qualifying 4-of-last-5 player form. Keep ranking reason and copy distinct from Popular players.
+
+## Trending markets
+
+**Change type:** net-new shared discovery section at Phase 15.
+
+- Rank one mixed-domain market source across Sports, Crypto, Mentions, and Culture.
+- Render that source on Home and the Markets lobby using one shared card module.
+- When Search is focused with no query, render a Trending markets section from the same ranking and canonical destinations.
+- Exclude stale, settled, unavailable, and duplicate markets; adapt presentation by surface without changing rank, content, or destination.
 - Reuse the launched player identity, prop line, selection and slip renderers; these sections do not own a new selection model.
 - Default and selected states stay synchronized across Home, Markets and the slip.
 - Remove closed, suspended, unavailable, stale and unlaunched-league inventory before ranking. Collapse an empty rail without an empty shell or misleading fallback fixture.
@@ -342,7 +351,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Your updates
 
-**Change type:** net-new personalized Home section at Phase 15.
+**Change type:** net-new personalized Home section at Phase 16.
 
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.

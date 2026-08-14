@@ -92,6 +92,41 @@
       "addedOn": "2026-08-12",
       "documentedIn": "docs/handoff/portfolio-scenarios.md",
       "summary": "Completes the Player props result pair with a recorded touchdown win."
+    },
+    "nfl-spread-correction-won": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds an official score correction that changes a spread selection from Lost to Won."
+    },
+    "nfl-spread-correction-lost": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds an official score correction that changes a spread selection from Won to Lost."
+    },
+    "nfl-total-correction-won": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds an official scoring correction that changes a full-game total from Lost to Won."
+    },
+    "nfl-total-correction-lost": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds an official scoring correction that changes a full-game total from Won to Lost."
+    },
+    "nfl-game-prop-correction-won": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds a corrected halftime score that changes a game prop from Lost to Won."
+    },
+    "nfl-game-prop-correction-lost": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds a corrected halftime score that changes a game prop from Won to Lost."
+    },
+    "nfl-prop-correction-won": {
+      "addedOn": "2026-08-14",
+      "documentedIn": "docs/handoff/portfolio-scenarios.md",
+      "summary": "Adds an official player-stat correction that changes a player prop from Lost to Won."
     }
   },
   "scenarios": {
@@ -1430,48 +1465,6 @@
         ],
         "legacyStateIds": [
           "nfl-no-contest"
-        ],
-        "reviewKind": null,
-        "rendererLifecycle": null,
-        "rendererComposition": null
-      }
-    },
-    "nfl-forfeit": {
-      "mapping": [
-        "sports",
-        "market-entry",
-        "phi-ml-forfeit",
-        "shipping"
-      ],
-      "semanticContract": {
-        "axes": {
-          "family": "operations",
-          "lifecycle": "forfeit"
-        },
-        "parityGroups": [
-          "market-single-entry"
-        ],
-        "expectations": {
-          "requiredBlocks": [
-            "actions",
-            "identity",
-            "metrics",
-            "pick-list",
-            "status"
-          ],
-          "prohibitedBlocks": [
-            "contest-roster",
-            "streak-history"
-          ],
-          "financialMeaning": "won"
-        },
-        "viewports": [
-          "desktop",
-          "mobile",
-          "responsive"
-        ],
-        "legacyStateIds": [
-          "nfl-forfeit"
         ],
         "reviewKind": null,
         "rendererLifecycle": null,
@@ -3297,10 +3290,178 @@
         "rendererComposition": null
       }
     },
-    "general-binary-no-void": {"mapping":["culture","market-entry","ai-launch-no-void","shipping"],"semanticContract":{"axes":{"family":"general-binary","composition":"binary","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["general-binary-no-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "culture-binary-void": {"mapping":["culture","market-entry","culture-bieber-void","shipping"],"semanticContract":{"axes":{"family":"binary","composition":"binary","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["culture-binary-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "culture-awards-partial-void": {"mapping":["culture","market-entry","culture-awards-partial-void","shipping"],"semanticContract":{"axes":{"family":"multi-outcome","composition":"multi-outcome","lifecycle":"resolved"},"parityGroups":["settled-win"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["culture-awards-partial-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "culture-awards-void": {"mapping":["culture","market-entry","culture-awards-void","shipping"],"semanticContract":{"axes":{"family":"multi-outcome","composition":"multi-outcome","lifecycle":"voided"},"parityGroups":["market-voided"],"expectations":{"requiredBlocks":["actions","identity","metrics","outcome-evidence","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"refund"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["culture-awards-void"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
+    "general-binary-no-void": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "ai-launch-no-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "general-binary",
+          "composition": "binary",
+          "lifecycle": "voided"
+        },
+        "parityGroups": [
+          "market-voided"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "general-binary-no-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-binary-void": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-bieber-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "binary",
+          "composition": "binary",
+          "lifecycle": "voided"
+        },
+        "parityGroups": [
+          "market-voided"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-binary-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-awards-partial-void": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-awards-partial-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multi-outcome",
+          "composition": "multi-outcome",
+          "lifecycle": "resolved"
+        },
+        "parityGroups": [
+          "settled-win"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-awards-partial-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "culture-awards-void": {
+      "mapping": [
+        "culture",
+        "market-entry",
+        "culture-awards-void",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "multi-outcome",
+          "composition": "multi-outcome",
+          "lifecycle": "voided"
+        },
+        "parityGroups": [
+          "market-voided"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "outcome-evidence",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "refund"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "culture-awards-void"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
     "contest-lost-one": {
       "mapping": [
         "contests",
@@ -3392,12 +3553,607 @@
         "rendererComposition": null
       }
     },
-    "nfl-spread-won": {"mapping":["sports","market-entry","eagles-spread-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Spread / puck line","lifecycle":"won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-spread-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-spread-lost": {"mapping":["sports","market-entry","niners-spread-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Spread / puck line","lifecycle":"lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-spread-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-total-lost": {"mapping":["sports","market-entry","sf-total-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Full-game total","lifecycle":"lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-total-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-game-prop-live": {"mapping":["sports","market-entry","first-half-total-live","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · live"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"potential-payout"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-live"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-game-prop-won": {"mapping":["sports","market-entry","first-half-total-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-game-prop-lost": {"mapping":["sports","market-entry","first-half-total-lost","shipping"],"semanticContract":{"axes":{"family":"single","market":"Game props","lifecycle":"first-half total · lost"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"lost"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-game-prop-lost"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}},
-    "nfl-prop-won": {"mapping":["sports","market-entry","brown-atd-won","shipping"],"semanticContract":{"axes":{"family":"single","market":"Player props","lifecycle":"anytime td · won"},"parityGroups":["market-single-entry"],"expectations":{"requiredBlocks":["actions","identity","metrics","pick-list","status"],"prohibitedBlocks":["contest-roster","streak-history"],"financialMeaning":"won"},"viewports":["desktop","mobile","responsive"],"legacyStateIds":["nfl-prop-won"],"reviewKind":null,"rendererLifecycle":null,"rendererComposition":null}}
+    "nfl-spread-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "eagles-spread-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-spread-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "niners-spread-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "sf-total-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-live": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "first-half-total-live",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "first-half total · live"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "potential-payout"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-live"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "first-half-total-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "first-half total · won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "first-half-total-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "first-half total · lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "brown-atd-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "anytime td · won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-spread-correction-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-spread-correction-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "corrected to won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-correction-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-spread-correction-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-spread-correction-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Spread / puck line",
+          "lifecycle": "corrected to lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-spread-correction-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-correction-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-total-correction-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "corrected to won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-correction-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-total-correction-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-total-correction-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Full-game total",
+          "lifecycle": "corrected to lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-total-correction-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-correction-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-game-prop-correction-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "corrected to won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-correction-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-game-prop-correction-lost": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-game-prop-correction-lost",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Game props",
+          "lifecycle": "corrected to lost"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "lost"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-game-prop-correction-lost"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    },
+    "nfl-prop-correction-won": {
+      "mapping": [
+        "sports",
+        "market-entry",
+        "phi-prop-correction-won",
+        "shipping"
+      ],
+      "semanticContract": {
+        "axes": {
+          "family": "single",
+          "market": "Player props",
+          "lifecycle": "corrected to won"
+        },
+        "parityGroups": [
+          "market-single-entry"
+        ],
+        "expectations": {
+          "requiredBlocks": [
+            "actions",
+            "identity",
+            "metrics",
+            "pick-list",
+            "status"
+          ],
+          "prohibitedBlocks": [
+            "contest-roster",
+            "streak-history"
+          ],
+          "financialMeaning": "won"
+        },
+        "viewports": [
+          "desktop",
+          "mobile",
+          "responsive"
+        ],
+        "legacyStateIds": [
+          "nfl-prop-correction-won"
+        ],
+        "reviewKind": null,
+        "rendererLifecycle": null,
+        "rendererComposition": null
+      }
+    }
   }
 }

@@ -77,7 +77,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Featured-combo cards.
 - Compact matchup card (Featured matchups rail) with bottom-pinned moneyline selectors.
 - The composed Featured combos + Featured matchups hero block: one featured combo beside a rail of up to three matchup cards under a shared-height contract. Variants: combo-plus-matchups, no-combo (matchups expand full-width), and one-game (the rail needs two-plus games, so the parlay is featured alone at full block width).
-- Pregame, live, final, delayed, suspended, rescheduled, final/settlement-pending, stat-correction, no-contest, forfeit, postponed, and canceled scoreboards. The same controls drive market availability and matching Portfolio specimens: delayed/suspended entries remain Active, rescheduled picks explicitly carry over in the demo, settlement-pending remains Active, corrections explain recalculation, no-contest/canceled return stake, and forfeits use market-specific rules.
+- Pregame, live, final, delayed, suspended, rescheduled, final/settlement-pending, stat-correction, no-contest, postponed, and canceled scoreboards. The same controls drive market availability and matching Portfolio specimens: delayed/suspended entries remain Active, rescheduled picks retain the revised schedule, settlement-pending remains Active, corrections show the official result, and no-contest/canceled entries refund the stake.
 - The Matchup stats overlay: trigger, team switcher tabs, L5 and head-to-head records, and the dated game log.
 - Default, selected, and suspended market selectors and player props, across both prop surfaces — the Milestones / O-U toggle sets the treatment for every row at once and defaults to Milestones. Locked is not a selector state: slip conflicts surface in the slip's cannot-combine flow, not on the buttons.
 - The slip demos all eleven submission states, including `submitting`, at valid counts from one to nine picks; cannot-combine starts at two. Desktop presentations are the event-page panel and lobby floating drawer. Mobile uses the shared bottom sheet, opened from a launcher whose count and lifecycle feedback stay in sync. Pointer removal is inline; touch removal is swipe-to-delete; submitting forces the sheet expanded.
@@ -158,7 +158,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
 
-### 15 • Your updates
+### 15 • Trending markets
+
+- One ranked mixed-domain source feeds Home, the Markets lobby, and focused Search.
+- Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
+- Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
+
+### 16 • Your updates
 
 - One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
 - The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
@@ -168,6 +174,6 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
 - All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
-### 16 • Final
+### 17 • Final
 
 - No new component inventory. This phase validates responsive behavior, accessibility, motion, lifecycle coverage, and regression checks across the previous phases.
