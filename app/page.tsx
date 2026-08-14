@@ -7011,7 +7011,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
-  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Crypto Daily: BTC Close", contestType: "Crypto Daily", place: "Winner", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
+  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "BTC Daily Close", contestType: "Crypto Daily", place: "Winner", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
   { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["rasmr.eth", "toly"], stake: 0, payout: 85 },
 ];
 
