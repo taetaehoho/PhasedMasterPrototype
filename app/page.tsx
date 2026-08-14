@@ -5158,7 +5158,6 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
       <div className="playerSearchIdentity">
         <TeamChip team={team} size="lg" />
         <span>
-          <small>Player props</small>
           <h1>{target.name}</h1>
           <p>{team.city} {team.name}{profile ? ` • ${profile.position}${showJerseyNumbers ? ` • #${profile.number}` : ""}` : ""}</p>
         </span>
