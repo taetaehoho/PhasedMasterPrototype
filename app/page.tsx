@@ -7043,7 +7043,7 @@ function winnerHasHiddenPicks(winner: MarketWinner) {
 
 function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.image) return market.image.src;
-  if (winner.cryptoWindows?.length) return "/assets/markets/bitcoin-unsplash.jpg";
+  if (winner.cryptoWindows?.length) return "/assets/markets/crypto-price-bitcoin.png";
   return undefined;
 }
 
