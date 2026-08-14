@@ -90,8 +90,9 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Recent Winners — Phase 7
 
-- Capture component 1 Combo winner card, component 2 Single winner card, and component 3 Winner detail modal at `winnerCategory=sports|mentions|crypto|culture`. The category control is a subfilter row; no category may appear as a fifth or later component tab.
-- Crypto card and modal captures retain each asset, Up/Down direction, and time range. Reject generic price-target copy or the full trade-window panel nested inside a winner card.
+- Capture component 1 Winner card, component 2 Winner detail modal, and component 3 Analytics & metrics. Winner card capture covers both `winnerCardFamily=market|contest`; no family, entry type, category, or contest type may appear as another top-level component tab.
+- Market captures cover Sports, Mentions, Crypto, and Culture for Single/Combo. Crypto single captures add BTC, ETH, SOL, and Multi-asset; Culture single captures add Yes / No and Multi-selection. Crypto retains asset, Up/Down direction, and time range; reject generic price-target copy or a nested trade-window panel.
+- Contest captures cover Roster, NBA/Daily Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies. Reject Outcast, repeated rank, tiers-hit, split-winnings, tiebreaker callouts, and redundant `Closest prediction` copy.
 - The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
 - Desktop 1440px, responsive 768px, and mobile 390px captures show the Sports identity/market/selected-line/result anatomy. The nine-leg list scrolls inside the modal, every leg is reachable, and the page behind the scrim does not scroll.
 - Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.

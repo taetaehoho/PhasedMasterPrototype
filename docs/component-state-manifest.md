@@ -91,9 +91,10 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
 - The compact matchup and combo modules join the already-launched Home in context in this phase; their shipping renderers remain the same ones used by NFL Markets rather than Home-specific forks.
 
-### 7 • Recent winners
+### 7 • Market lobby + Recent winners
 
-- Single-market and multi-pick winner cards plus the full-entry winner modal, all shared by Markets and Home. **Sports**, **Mentions**, **Crypto**, and **Culture** are URL-backed `winnerCategory` subfilters for those three component specimens; they are not additional top-level component tabs. Crypto variants preserve the product’s timed-window data and compact `BTC ▲` / `ETH ▼` / `SOL ▲` chips with their time ranges.
+- One shared Winner card specimen covers `winnerCardFamily=market|contest`; Winner detail modal and Analytics & metrics complete the three top-level tabs. Market cards use URL-backed Sports, Mentions, Crypto, and Culture subfilters plus Single/Combo entry type. Contest cards cover Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded. Crypto single-card review includes BTC, ETH, SOL, and Multi-asset, while Culture single-card review includes Yes / No and Multi-selection.
+- The all-Markets and league-lobby feeds remain market-only. Home may mix one representative contest winner into the shared presentation.
 - The combined Markets lobby reuses the Phase 6 matchup discovery card in context; it is not re-cataloged here.
 - The shared in-context feed can now surface the settled Culture winner whose data launched in Phase 4.
 - The winner modal puts **Multiplier** and **Payout** at the top, uses a bare 44×44px close target with no circular fill, and does not repeat payout below the picks. Sports wins resolve `selectionIds` through the shipping selection model and reuse `SportsSettledPickRow`, so every leg shows identity, market, selected line, win mark, and recorded result inside the scrollable detail. The nine-leg fixture title is exactly **9 pick combo**.

@@ -1,0 +1,75 @@
+# Recent Winners and market-lobby contract
+
+This document is the canonical Phase 7 contract for Recent Winners. It records the current prototype after the August 14 review and supersedes earlier descriptions of separate Combo and Single card tabs.
+
+## Placement and inventory
+
+- `RecentSportsWins` is the shared section renderer. Cards are not forked by destination.
+- The all-Markets lobby and league market lobbies remain market-only. They may show Sports, Mentions, Crypto, and Culture winners that are valid for the selected cumulative phase; league lobbies remain league-scoped.
+- Home may use the same presentation with a mixed feed that includes one representative contest winner alongside launched market categories.
+- Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
+- Before Phase 10, winner identity is browse-only: no Follow control and no public-profile destination.
+
+## Components review structure
+
+Phase 7 Components has three top-level tabs:
+
+1. Winner card
+2. Winner detail modal
+3. Analytics & metrics
+
+Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market cards use `winnerEntryType=single|combo` and `winnerCategory=sports|mentions|crypto|culture`. Contest cards use `winnerContest=roster|survivor|classic-lineups|crypto-twitter|crypto-dailies`. Outcast is intentionally unsupported in Recent Winners.
+
+Additional URL-backed card controls:
+
+- Crypto single cards: `winnerCryptoAsset=btc|eth|sol|multi`.
+- Culture single cards: `winnerCultureFormat=yes-no|multi-selection`.
+- Survivor cards: `winnerSurvivorFormat=nba|daily`.
+- Viewport: Desktop, Responsive · 768px, and Mobile · 390px.
+
+Copied review links must preserve every visible dependent control.
+
+## Shared card anatomy
+
+- Winner avatar, display name, and factual win date lead the card.
+- Payout is the only accent-green value; stake-to-payout copy is secondary.
+- Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
+- Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
+- Cards have normalized dark surfaces and no internal hairline dividers.
+- Context artwork occupies one compact leading slot:
+  - Sports: one generic league glyph (football, basketball, or hockey); the full matchup remains in the header, for example `Chiefs @ Bills`.
+  - Mentions: the relevant company logo; Nebius uses the official square Nebius mark.
+  - Crypto: BTC, ETH, or SOL artwork for one asset; a shared coins mark for Multi-asset.
+  - Culture: the market’s editorial artwork.
+  - Contest: the contest medallion with no added grey backing circle.
+
+## Market winner variants
+
+- Sports cards use exact winning selection labels and compact neutral chips. A combo never stops at a generic pick-count label.
+- Mentions cards use the company identity and the earnings-call/event title. Phrase results remain compact chips.
+- Crypto cards preserve the shipping timed-window model. Chips retain asset, Up/Down direction, and time range. Single-asset coverage includes BTC, ETH, and SOL; Multi-asset uses the complete BTC + ETH + SOL set. Do not convert these to generic price targets or nest the full trading panel in a winner card.
+- Culture supports both binary Yes/No and multi-selection markets. Multi-selection review uses the awards fixture and shows the selected film outcome under the multi-outcome market title.
+
+## Contest winner variants
+
+- Roster: show the contest title, total points in the subheader, and the five roster selections with their points in a full-width two-column grid. Do not show final rank or tiers hit.
+- Survivor: show the contest title and concise `Survived all 7 days` subheader. Do not show daily pick boxes or split-winnings callouts in the compact card. NBA and Daily formats share this summary contract.
+- Classic lineups: show normalized selection chips and `10 of 12 correct` using the written `of` form.
+- Crypto Twitter: show the selected X personalities as chips and `8 of 8 correct`. Do not foreground tiebreakers or matchup comparison rows.
+- Crypto Dailies: show prediction, final asset price, and difference directly. Do not add `Closest prediction` or rank copy.
+- Rank is never repeated on any Recent Winners card; presence in the section already establishes that the entry won.
+
+## Winner detail modal
+
+- The modal is for market entries with hidden selections. Contest cards remain compact and do not open this market-entry modal.
+- Use the concise result title. The nine-leg Sports fixture is `9 pick combo`.
+- Put Multiplier and Payout directly below the title and do not repeat a payout footer.
+- The close action is a transparent 44×44px X target labelled `Close full entry`; X, scrim, and Escape dismiss it.
+- Sports legs reuse the settled My Entries/Portfolio row and retain identity, market, selected line, win mark, and recorded result. Dense lists scroll inside the modal without dropping legs.
+
+## Market-lobby composition
+
+- The combined market lobby reuses the Phase 6 matchup discovery and compact combo modules in context; Phase 7 does not re-catalog them.
+- With no live Mention cards, the crypto chart uses the full row. One or two Mention cards occupy the adjacent rail; only third-and-later Mention cards continue below.
+- A standalone collection with exactly two market cards uses two equal full-width columns and never reserves an empty third track.
+- Recent Winners appears after the market discovery content and uses only inventory launched by the selected cumulative phase.

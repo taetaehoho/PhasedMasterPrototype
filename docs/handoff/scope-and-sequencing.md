@@ -125,10 +125,10 @@ from the lobby.
 
 - Launch the shared Recent Winners section on Markets and the already-launched Home Lobby.
 - In the all-Markets view, place up to two live Mention cards in the rail beside the crypto chart. Only third-and-later cards appear below as overflow; with no live Mention cards, the chart uses the full row.
-- Markets shows market winners only; no contest winners.
+- Market lobbies show market winners only. Home may mix one representative contest winner into the shared Recent Winners presentation.
 - Remove card hairlines, normalize surfaces, and support single, combo, and numerical-result disclosure.
 - Surface the settled Culture winner fixture that shipped with the Phase 4 Culture data set alongside the already supported Sports, Mentions, and Crypto winner content.
-- `7.a Components`: three top-level specimens—multi-pick winner card, single-market winner card, and full-entry winner modal. Sports, Mentions, Crypto, and Culture are URL-backed subfilters on the winner specimens rather than additional component tabs. Crypto preserves compact asset/direction/window chips. The modal leads with multiplier and payout, uses a bare 44px X, and reuses the settled My Entries/Portfolio row for detailed Sports legs; the nine-leg fixture title is **9 pick combo**. The combined lobby reuses Phase 6 matchup discovery in context rather than re-cataloging it.
+- `7.a Components`: three top-level specimens—Winner card, Winner detail modal, and Analytics & metrics. Winner card owns Market/Contest families; Market adds Single/Combo and Sports/Mentions/Crypto/Culture, while Contest adds Roster/Survivor/Classic lineups/Crypto Twitter/Crypto Dailies. Dependent controls cover Crypto BTC/ETH/SOL/Multi-asset, Culture Yes / No or Multi-selection, and NBA/Daily Survivor. The modal leads with multiplier and payout, uses a bare 44px X, and reuses the settled My Entries/Portfolio row for detailed Sports legs; the nine-leg fixture title is **9 pick combo**. The combined lobby reuses Phase 6 matchup discovery in context rather than re-cataloging it.
 - `7.b In context`: Recent Winners on Markets and Home with a representative Sports, Mentions, Crypto, and Culture mix; sports-only destinations remain scoped to their launched leagues.
 
 ### Phase 8 — Settings UI refresh (Can pick up whenever)

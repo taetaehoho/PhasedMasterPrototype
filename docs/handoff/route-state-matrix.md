@@ -238,7 +238,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 4 | Novel and culture markets — detail | Markets/Portfolio switch; wider single-phrase Mention outcomes, related markets, slip, and Portfolio states; the Culture winner fixture is prepared here and first appears in Phase 7 |
 | 5 | Home Lobby — Home | Logged in/out Home; Home becomes default and includes launched Contest, Crypto, Mention, and Culture content without NFL leakage |
 | 6 | NFL market launch • Sep 9 — Markets and Home | Markets/Portfolio switch; event lifecycle; slip/provider states; NFL matchup/combo modules join the existing Home |
-| 7 | Recent winners section — Markets and Home | Shared Sports, Mentions, Crypto, and Culture winner examples; component indices 1–4 use `winnerCategory=sports|mentions|crypto|culture`; modal keeps top totals and detailed settled Sports legs |
+| 7 | Market lobby + Recent winners — Markets and Home | Three component tabs: Winner card, Winner detail modal, Analytics & metrics. Winner card switches Market/Contest families; market review covers Sports/Mentions/Crypto/Culture plus dependent Crypto/Culture formats, while contest review covers five supported contest types. Market lobbies remain market-only; Home may mix one contest winner. |
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 9 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
 | 10 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
