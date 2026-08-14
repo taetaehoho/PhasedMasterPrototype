@@ -1388,7 +1388,7 @@ test("contest identities use canonical badge artwork across Search, Contests, an
   assert.match(searchCandidates, /for \(const contest of CONTEST_LOBBY_ITEMS\)/);
   assert.match(searchCandidates, /id: `search-contest-\$\{contest\.id\}`/);
   assert.match(searchCandidates, /icon: contest\.kind === "Roster" \? "\/assets\/icons\/Basketball\.svg" : contest\.badge/, "Basketball roster search results should use the legible basketball glyph while other contests keep their canonical artwork");
-  assert.match(searchCandidates, /: `Contest • Open • \$\{contest\.subtitle\}`/, "Open contest metadata should identify the result type in its subheader");
+  assert.match(searchCandidates, /: `Open Contest • \$\{contest\.subtitle\}`/, "Open contest metadata should pair lifecycle and result type without an internal bullet");
   assert.match(searchCandidates, /\? `Contest • Live • \$\{contest\.subtitle\}`/, "Live contest metadata should identify the result type in its subheader");
   assert.doesNotMatch(searchCandidates, /`\$\{contest\.kind\} • Open/, "Roster must not be repeated beneath Basketball Daily Roster");
   assert.match(page, /Contest result \$\{result\.id\} is missing its canonical badge asset/, "Unknown contests must fail loudly instead of receiving a fabricated glyph");

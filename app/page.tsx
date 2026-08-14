@@ -6869,7 +6869,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         ? `Contest • Settled ${contest.timing} • Final results available`
         : contest.state === "live"
           ? `Contest • Live • ${contest.subtitle}`
-          : `Contest • Open • ${contest.subtitle}`,
+          : `Open Contest • ${contest.subtitle}`,
       aliases: uniqueSearchAliases([
         { value: contest.subtitle, role: "subject" },
         { value: `${contest.kind} contest ${contest.title}`, role: "synonym" },

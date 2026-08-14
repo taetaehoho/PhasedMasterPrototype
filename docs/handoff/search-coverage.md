@@ -39,7 +39,7 @@ Player health and market availability are separate inputs but must produce one c
 
 Every indexed result has a typed destination: sports game, detail market, specific contest instance and lifecycle tab, league filter, market section, team, player, public profile, or aggregate concept. Selecting a specific contest opens its matching Open, Live, or Settled directory state and focuses the named row.
 
-Contest subtitles avoid repeating a type already present in the title. Basketball Daily Roster uses the shared basketball glyph in Search and concise lifecycle/timing copy; other contest families retain their canonical contest artwork.
+Contest subtitles avoid repeating a type already present in the title. Basketball Daily Roster uses the shared basketball glyph in Search and the concise `Open Contest • timing` pattern; other contest families retain their canonical contest artwork.
 
 Contract and outcome aliases open the neutral parent market. They do not preselect a side.
 
