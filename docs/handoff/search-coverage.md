@@ -31,21 +31,23 @@ Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavaila
 - Unavailable results explain that state and never imply that a selection can be placed.
 - An exact historical title or alias match remains findable. For otherwise equivalent broad matches, live and open results rank above historical results.
 
-Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows retain their **View all** action.
+Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows use the shared navigation arrow with an accessible **View all** label.
 
-Player health and market availability are separate inputs but must produce one coherent subtitle. Healthy players with playable markets report the number of **open options** without a redundant **Available** label. A zero-market player reads **No open options**. Questionable/out details appear only when relevant, and an Out result never implies that its indexed props are actionable.
+Player health and market availability are separate inputs but must produce one coherent subtitle. Healthy players with playable markets report the number of **open options** without a redundant **Available** label. A zero-market player reads **No open options**. Questionable and Out rows show only that warning-color status, omit market counts, and expose no active prop inventory. On the player destination, that status stays in the identity subheader and unavailable props recover with up to three healthy players who have markets in the same matchup, prioritizing a similar position and then the same team. Those recommendation rows reuse each player's team identity bubble and show their position instead of a market count.
 
 ## Destinations
 
 Every indexed result has a typed destination: sports game, detail market, specific contest instance and lifecycle tab, league filter, market section, team, player, public profile, or aggregate concept. Selecting a specific contest opens its matching Open, Live, or Settled directory state and focuses the named row.
 
-Contest subtitles avoid repeating a type already present in the title. Basketball Daily Roster uses the shared basketball glyph in Search and concise lifecycle/timing copy; other contest families retain their canonical contest artwork.
+Contest subtitles avoid repeating a type already present in the title. Basketball Daily Roster uses the shared basketball glyph in Search and the concise `Open Contest • timing` pattern; other contest families retain their canonical contest artwork.
 
 Contract and outcome aliases open the neutral parent market. They do not preselect a side.
 
+Aggregate market destinations lead directly with the searched concept title and option count; they do not repeat a generic **Search results** eyebrow.
+
 ## Ranking and ambiguity
 
-Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
+Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Result groups prioritize Players, then Events, then Teams. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
 
 Ambiguous team terms return every canonical match. `Dallas`, for example, may return the Cowboys and Stars; Search must not silently choose the first registry entry.
 

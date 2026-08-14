@@ -501,7 +501,7 @@ type PlayerSearchDestinationProps = {
 - Show every currently open prop and all available thresholds for the player.
 - Keep the next matchup and injury or availability status visible even when no prop is playable.
 - Out, unavailable, or game-less states explain why and offer relevant alternatives instead of ending the flow.
-- Search-row metadata never combines the generic health label **Available** with `0 available options`. Healthy rows with inventory report their open-option count; zero inventory reads **No open options**; injury details appear only when relevant.
+- Search-row metadata never combines the generic health label **Available** with `0 available options`. Healthy rows with inventory report their open-option count; zero inventory reads **No open options**. Questionable and Out rows use one warning-color status, omit medical detail and market counts, and expose no active props.
 
 ## Upstream Deposit Match
 

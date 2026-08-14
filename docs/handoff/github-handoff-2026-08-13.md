@@ -16,7 +16,7 @@ The working tree after the version 371 candidate contains an additional reviewed
 - The Phase 6–12 desktop Markets parent/category group is surrounded by hairlines. Phase 12 retains the group on the primary row and lets Search shrink at constrained desktop widths instead of wrapping the header.
 - Standard Search result rows omit redundant entity-kind tails such as `League`, `Topic`, `Contest`, `Event`, and `Player`; meaningful non-open lifecycle states remain visible.
 - Basketball Daily Roster uses a basketball glyph and `Open • Tonight’s five-player slate`, avoiding both the irregular masked badge and repeated `Roster` copy.
-- Player result metadata treats injury status and market inventory separately. A healthy player with zero playable markets reads **No open options**; playable rows report their open-option count, and injury status appears only when relevant.
+- Player result metadata treats injury status and market inventory separately. A healthy player with zero playable markets reads **No open options**; playable rows report their open-option count. Questionable and Out rows show only the warning-color status and expose no active player markets.
 - Phase 13 Demo Controls expose runnable example queries for player, team ambiguity, aggregate concept, profile, and contest results. Selecting one opens Search with that query and collapses the controls.
 
 This refresh is not committed, pushed, or published by this documentation update. The version 371 verification record below remains historical evidence for that published candidate.

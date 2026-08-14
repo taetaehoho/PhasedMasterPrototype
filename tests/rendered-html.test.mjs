@@ -1388,7 +1388,8 @@ test("contest identities use canonical badge artwork across Search, Contests, an
   assert.match(searchCandidates, /for \(const contest of CONTEST_LOBBY_ITEMS\)/);
   assert.match(searchCandidates, /id: `search-contest-\$\{contest\.id\}`/);
   assert.match(searchCandidates, /icon: contest\.kind === "Roster" \? "\/assets\/icons\/Basketball\.svg" : contest\.badge/, "Basketball roster search results should use the legible basketball glyph while other contests keep their canonical artwork");
-  assert.match(searchCandidates, /: `Open • \$\{contest\.subtitle\}`/, "Open contest metadata should not repeat the contest kind already present in the title");
+  assert.match(searchCandidates, /: `Open Contest • \$\{contest\.subtitle\}`/, "Open contest metadata should pair lifecycle and result type without an internal bullet");
+  assert.match(searchCandidates, /\? `Contest • Live • \$\{contest\.subtitle\}`/, "Live contest metadata should identify the result type in its subheader");
   assert.doesNotMatch(searchCandidates, /`\$\{contest\.kind\} • Open/, "Roster must not be repeated beneath Basketball Daily Roster");
   assert.match(page, /Contest result \$\{result\.id\} is missing its canonical badge asset/, "Unknown contests must fail loudly instead of receiving a fabricated glyph");
   assert.match(searchIcon, /if \(result\.icon\) return result\.icon;/, "Canonical registry artwork must win before heuristic icons");
@@ -3091,6 +3092,7 @@ test("Search foundation documents representative states plus generated coverage 
   const keyboardSpecimen = sliceBetween(page, "function PhaseSearchKeyboardSpecimen", "const searchDestinationLabel");
   const coverageSpecimen = sliceBetween(page, "function PhaseSearchCoverageSpecimen", "function PhaseProfileSearchSpecimen");
   const optionRenderer = sliceBetween(page, "function SearchOption", "function AggregateSearchOption");
+  const aggregateOptionRenderer = sliceBetween(page, "function AggregateSearchOption", "function GlobalSearchField");
   const recentSpecimen = sliceBetween(page, "function PhaseRecentSearchesSpecimen", "function PhaseSearchRecoverySpecimen");
   const recoverySpecimen = sliceBetween(page, "function PhaseSearchRecoverySpecimen", "type PhaseSearchFieldState");
 
@@ -3115,6 +3117,9 @@ test("Search foundation documents representative states plus generated coverage 
   assert.doesNotMatch(rowsSpecimen, /GLOBAL_SEARCH_RESULTS\.filter\([\s\S]*?\.map/, "Completeness belongs in the generated audit, not the carousel");
   assert.match(rowsSpecimen, /SEARCH_KIND_LABEL\[groupedKind\]/);
   assert.match(phaseTwelve, /<PhaseRecentSearchesSpecimen\b/);
+  assert.match(aggregateOptionRenderer, /aria-label=\{`View all \$\{definition\.label\} markets`\}/, "Aggregate rows should retain an accessible action label");
+  assert.match(aggregateOptionRenderer, /<LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" \/>/, "Aggregate rows should use the shared navigation arrow");
+  assert.doesNotMatch(aggregateOptionRenderer, />View all</, "Aggregate rows should not repeat View all visually");
   assert.match(recentSpecimen, /PHASE_SEARCH_RECENT_IDS/);
   assert.match(recentSpecimen, /!PHASE_SEARCH_RECENT_IDS\.includes\(result\.id\)/, "Recent results must be suppressed from suggestions");
   assert.match(page, /const PHASE_SEARCH_RECENT_IDS = \["search-event-kc-buf", "search-league-nba", "search-contest-btc-daily-live", "search-topic-crypto"\]/, "The history specimen must show four canonical, versioned IDs");
@@ -3159,8 +3164,20 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
   assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
   assert.match(page, /`\$\{availableOptionCount\} \$\{availableOptionCount === 1 \? "market" : "markets"\}`/, "Playable player rows should use concise market-count copy");
+  assert.match(page, /const playerProps = status === "Available"[\s\S]*?: \[\];/, "Injured players must not retain active prop inventory");
+  assert.match(page, /globalSearchOption__injuryStatus/, "Injured player rows should use the concise warning-color status treatment");
+  assert.match(page, /meta: status === "Available"/, "Injured player rows should omit contradictory market counts");
   assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
-  assert.match(page, /status !== "Available" && <div className=\{`playerAvailability/, "Healthy players should not render a redundant availability card");
+  assert.match(page, /playerSearchIdentity__status/, "Injury status should sit in the player identity subheader");
+  assert.doesNotMatch(page, /<div className=\{`playerAvailability/, "Player detail should not render a detached injury badge");
+  assert.match(playerView, /shortDay\(nextGame\.day\)\} \{compactTimeCopy\(nextGame\.time\)\}/, "Player matchup metadata should join date and time without a bullet");
+  assert.doesNotMatch(playerView, /nextGame\.league|CoverageMeta coverage=\{nextGame\.coverage\}/, "Player matchup metadata should omit league and weather detail");
+  assert.match(page, /function playerSearchRecommendations[\s\S]*?\.slice\(0, 3\)/, "Unavailable player props should recover with a concise recommendation set");
+  assert.doesNotMatch(aggregateView, /<span>Search results<\/span>/, "Aggregate destinations should lead directly with the searched market concept");
+  assert.match(page, /<h2>\{playerProps\.length > 0 \? "Available props" : recommendations\.length > 0 \? "Players to watch"/, "Recommendations should replace the dead-end empty heading");
+  assert.match(page, /resultTeam \? \([\s\S]*?<TeamChip team=\{resultTeam\} size="sm"/, "Recommendation rows should reuse team identity bubbles");
+  assert.match(page, /recommendations\.map\(\(result\) => <SearchOption[^>]*teamBubble/, "Player recommendations should opt into team bubbles without changing ordinary Search rows");
+  assert.match(page, /return \{ \.\.\.result, meta: `\$\{team\.abbr\} \$\{team\.name\} • \$\{profile\?\.position \?\? "Player"\}` \}/, "Player recommendations should show position instead of market count");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");
   assert.match(sharedAdvanced, /` • \$\{profile\.position\} • #\$\{profile\.number\}`/, "Player search identity should always include the jersey number when profile data exists");
   assert.match(page, /label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey"/, "Demo Controls should explicitly identify an injured-player search example");
