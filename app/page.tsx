@@ -2190,12 +2190,12 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "10–10:05am", artwork: "/assets/icons/bitcoin.svg" } }),
-  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "10–10:05am", artwork: "https://ethereum.org/static/6b935ac0e6194247347855dc3d328e83/6ed5f/eth-diamond-black.webp" } }),
-  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "10–10:05am", artwork: "https://solana.com/src/img/branding/solanaLogoMark.svg" } }),
-  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
+  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today • 10–10:05am", artwork: "/assets/icons/bitcoin.svg" } }),
+  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today • 10–10:05am", artwork: "https://ethereum.org/static/6b935ac0e6194247347855dc3d328e83/6ed5f/eth-diamond-black.webp" } }),
+  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today • 10–10:05am", artwork: "https://solana.com/src/img/branding/solanaLogoMark.svg" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "Resolves on confirmed birth • No fixed date", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
@@ -2461,11 +2461,11 @@ function parlayLegCopy(selection: Selection) {
 
 function communityPickCopy(selection: Selection, game?: Game) {
   if (selection.feed?.domain === "crypto") {
-    return `${selection.detail}${selection.feed.context ? ` · ${selection.feed.context}` : ""}`;
+    return selection.detail;
   }
   if (selection.feed?.domain === "mention") {
     const result = selection.label.toLowerCase() === "no" ? "not mentioned" : "mentioned";
-    return `“${selection.detail}” ${result}${selection.feed.context ? ` · ${selection.feed.context}` : ""}`;
+    return `“${selection.detail}” ${result}`;
   }
   if (selection.feed?.domain === "culture") return selection.detail;
 
@@ -2497,10 +2497,12 @@ function communityPickCopy(selection: Selection, game?: Game) {
 }
 
 function communityPickSubtitle(selection: Selection, game?: Game) {
-  if (!game || selection.feed) return "";
-  if (!selection.team) return `${game.home.abbr} @ ${game.away.abbr}`;
+  if (selection.feed) return selection.feed.context ?? "";
+  if (!game) return "";
+  const schedule = `${shortDay(game.day)} • ${shortTime(game.time)}`;
+  if (!selection.team) return `${game.away.abbr} @ ${game.home.abbr} • ${schedule}`;
   const opponent = game.home.abbr === selection.team ? game.away.abbr : game.home.abbr;
-  return `@ ${opponent}`;
+  return `@ ${opponent} • ${schedule}`;
 }
 
 function slipLegDetail(selection: Selection) {
