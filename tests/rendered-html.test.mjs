@@ -2613,8 +2613,8 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /data-panel="phi-ml-postponed"[\s\S]*?SF @ PHI • Postponed/);
   assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?Canceled • Refunded/);
   assert.match(portfolio, /'phi-ml-postponed':\{[\s\S]*?\['Date TBD','Status'\]/);
-  assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Returned'\]/);
-  assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was returned\./);
+  assert.match(portfolio, /'phi-ml-canceled':\{[\s\S]*?\['\$25','Refunded'\]/);
+  assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
   assert.match(portfolio, /This demo uses the carry-over policy/);
   assert.match(portfolio, /remains Active until the official result is confirmed/);
   assert.match(portfolio, /recalculated from Won to Lost/);
@@ -4099,7 +4099,7 @@ test("standalone Culture/general No exposes explicit Won and Lost shipping outco
   assert.match(lost, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/);
 });
 
-test("Portfolio universally omits zero Returned metrics while preserving real returns", async () => {
+test("Portfolio universally omits zero Returned metrics while presenting refunds once", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const lostCards = [
     sliceBetween(portfolio, 'data-panel="ai-launch-no-lost"', 'data-panel="culture-bieber-won"'),
@@ -4116,8 +4116,12 @@ test("Portfolio universally omits zero Returned metrics while preserving real re
   assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)\.filter\(m=>[\s\S]*?!portfolioMetricIsHiddenZeroOutcome\(m\)/, "details must filter zero Payout and Returned metrics");
   assert.match(portfolio, /const visibleMetrics=metrics\.filter\(metric=>[\s\S]{0,180}!portfolioMetricIsHiddenZeroOutcome\(metric\)\)/, "parameterized cards must filter zero Payout and Returned metrics");
   assert.doesNotMatch(portfolio, /showZeroReturned/, "zero Returned must not be controlled by per-fixture exceptions");
-  assert.match(portfolio, /<span class="mk">Returned<\/span><span class="mv">\$25<\/span>/, "a real refund must remain visible on cards");
-  assert.match(portfolio, /\['\$25','Returned'\]/, "a real refund must remain visible in details");
+  const refundedComboCard = sliceBetween(portfolio, 'data-panel="sgp-kelce-void"', 'data-panel="sgp-bos-okc-won"');
+  const refundedComboDetail = sliceBetween(portfolio, "'sgp-kelce-void':", "'sgp-bos-okc-won':");
+  assert.match(refundedComboCard, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/, "a real refund must remain visible on cards");
+  assert.doesNotMatch(refundedComboCard, /<span class="mk">(?:Amount|Returned)<\/span>/, "a refunded card must not duplicate the stake or use Returned");
+  assert.match(refundedComboDetail, /\['\$25','Refunded'\]/, "a real refund must remain visible in details");
+  assert.doesNotMatch(refundedComboDetail, /\['\$25','(?:Amount|Returned)'\]/, "refunded details must present the refund once");
 });
 
 test("Contest Portfolio completes Won and out-of-money results for one and multiple entries", async () => {
