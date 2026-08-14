@@ -11454,9 +11454,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
 .winnerCard--contest .winnerContestResult { width: 100%; min-width: 0; margin-top: 0; }
-.winnerContestResult__headline small,
-.winnerPriceComparison small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
-.winnerPriceComparison strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 13px; font-weight: 500; line-height: 18px; }
+.winnerContestResult__headline small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerContestResult__headline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .winnerContestResult__headline > strong { font-size: 13px; line-height: 18px; }
 .winnerContestRoster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
@@ -11464,8 +11462,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerContestRoster b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 10px; line-height: 1; }
 .winnerContestRoster em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; }
 .winnerContestRoster small { white-space: nowrap; color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
-.winnerPriceComparison { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.winnerPriceComparison > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
 .winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
@@ -11508,8 +11504,6 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 520px) {
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
-  .winnerPriceComparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .winnerPriceComparison > span:last-child { grid-column: 1 / -1; }
   .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
   .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
 }

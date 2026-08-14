@@ -16698,6 +16698,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
         {winner.contestType === "Survivor" && <small>Survived all 7 days</small>}
         {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
         {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
+        {winner.contestType === "Crypto Daily" && <small>0.05% off</small>}
       </span>
       <ContestWinnerDetails winner={winner} />
     </div>
@@ -16729,16 +16730,6 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   if (winner.contestType === "Tweet count") {
     return <div className="winnerContestResult winnerContestResult--twitter">
       <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={2} overflowCount={6} />
-    </div>;
-  }
-
-  if (winner.contestType === "Crypto Daily") {
-    return <div className="winnerContestResult winnerContestResult--prices">
-      <div className="winnerPriceComparison">
-        <span><small>Winning prediction</small><strong>$116,240</strong></span>
-        <span><small>Final BTC price</small><strong>$116,187.42</strong></span>
-        <span><small>Difference</small><strong>$52.58</strong></span>
-      </div>
     </div>;
   }
 
