@@ -5194,11 +5194,11 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altT
   altTreatment?: boolean;
 }) {
   const [altView, setAltView] = useState<AltView>("milestones");
-  const { status, playerProps, availableOptionCount } = playerSearchData(target, games);
+  const { status, playerProps } = playerSearchData(target, games);
   return (
     <section className="aggregateSearchGroup playerSearchProps">
       <header className="playerSearchProps__head">
-        <div><h2>Available props</h2><p>{availableOptionCount} {availableOptionCount === 1 ? "option" : "options"} across {playerProps.length} {playerProps.length === 1 ? "market" : "markets"}</p></div>
+        <h2>Available props</h2>
         {altTreatment && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
           <button role="tab" aria-selected={altView === "milestones"} className={altView === "milestones" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("milestones")}>Milestones</button>
           <button role="tab" aria-selected={altView === "twoSided"} className={altView === "twoSided" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("twoSided")}>O/U</button>
