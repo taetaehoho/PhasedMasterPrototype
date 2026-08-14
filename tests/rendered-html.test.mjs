@@ -1506,6 +1506,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
   assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
   assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
+  assert.match(winnerCard, /winnerTopicArtwork\(winner, game, market\)/, "Winner cards must retain their source topic or matchup artwork");
+  assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
   assert.doesNotMatch(winnerCard, /<CryptoWindowSummary\b/, "Crypto winner cards must not nest the full trade-window panel");
@@ -1529,6 +1531,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
   assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "Home must intentionally place a contest winner in its visible three-card mix");
   assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");
+  assert.match(page, /function ContestWinnerCard[\s\S]*?contestWinnerBadge\(winner\)[\s\S]*?winnerCard__topicImage--contest/, "Contest winner cards must retain the canonical contest badge");
   for (const contestType of ["Roster", "Survivor", "Tweet count", "Outcast", "Crypto Daily"]) {
     assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
   }

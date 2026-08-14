@@ -7039,6 +7039,23 @@ function winnerHasHiddenPicks(winner: MarketWinner) {
   return pickCount > WINNER_CARD_VISIBLE_PICKS;
 }
 
+function winnerTopicArtwork(winner: MarketWinner, game?: Game, market?: DetailMarket) {
+  if (game?.league === "NFL") return "/assets/markets/football-stadium-unsplash.jpg";
+  if (game?.league === "NBA") return "/assets/icons/Basketball.svg";
+  if (game?.league === "NHL") return "/assets/icons/Hockey.svg";
+  if (market?.image) return market.image.src;
+  if (winner.cryptoWindows?.length) return "/assets/markets/bitcoin-unsplash.jpg";
+  return undefined;
+}
+
+function contestWinnerBadge(winner: ContestWinner) {
+  if (winner.contestType === "Roster") return "/assets/home/featured-contests/badge-roster-nba.png";
+  if (winner.contestType === "Survivor") return "/assets/home/featured-contests/badge-survivor-nba.png";
+  if (winner.contestType === "Tweet count") return "/assets/contests/badge-x.png";
+  if (winner.contestType === "Outcast") return "/assets/contests/badge-outcast.png";
+  return "/assets/contests/badge-btc-daily.png";
+}
+
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   const picks = windows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) =>
     `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"} • ${window.label}`
@@ -16367,6 +16384,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
+  const artwork = winnerTopicArtwork(winner, game, market);
   const cryptoWindows = winner.cryptoWindows ?? [];
   return (
     <article
@@ -16392,10 +16410,13 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
         </div>
       </div>
       <div className="winnerCard__what">
-        <strong>{context}</strong>
-        {cryptoWindows.length > 0
-          ? <WinnerCryptoChips windows={cryptoWindows} />
-          : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
+        {artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
+        <span className="winnerCard__context">
+          <strong>{context}</strong>
+          {cryptoWindows.length > 0
+            ? <WinnerCryptoChips windows={cryptoWindows} />
+            : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
+        </span>
       </div>
     </article>
   );
@@ -16404,6 +16425,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
 function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
   const person = personFor(winner.handle);
   const labels = [winner.contestType, winner.place, ...(winner.picks ?? [])];
+  const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
       <div className="winnerCard__who winnerCard__who--static">
@@ -16415,8 +16437,8 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       </div>
     </div>
     <div className="winnerCard__what">
-      <strong>{winner.contest}</strong>
-      <WinnerPickChips picks={labels} fallback={winner.place} />
+      <span className="winnerCard__topicImage winnerCard__topicImage--contest"><img src={badge} alt="" loading="lazy" /></span>
+      <span className="winnerCard__context"><strong>{winner.contest}</strong><WinnerPickChips picks={labels} fallback={winner.place} /></span>
     </div>
   </article>;
 }
