@@ -2127,7 +2127,7 @@ test("Phase 6 restores the Markets parent and Phase 9 onward splits launched spo
   assert.match(page, /className=\{usesInlineMarketNav \? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"\}/);
   assert.match(css, /@media \(min-width: 1100px\) \{ \.marketNavigation--desktopInline \{ display: none; \} \}/, "hide the second tier only when the desktop nav is visible");
   assert.match(css, /\.topNav__inner \{[\s\S]{0,300}flex-wrap: nowrap;/, "the desktop top navigation should stay on one row");
-  assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1500px\) \{[\s\S]{0,220}\.globalSearch \{[\s\S]{0,220}min-width: 44px;[\s\S]{0,220}flex-basis: clamp\(44px, calc\(100vw - 1100px\), 220px\);/, "Search should yield width to the inline market categories");
+  assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1500px\) \{[\s\S]{0,180}\.globalSearch,[\s\S]{0,80}\.depositMatchNav \{ display: none; \}/, "Search and the deposit offer should yield the intermediate desktop row to the inline market categories");
   assert.match(css, /\.navLinkGroup--open::before \{[\s\S]{0,240}left: calc\(var\(--desktop-nav-gap\) \/ -2\);[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;/, "a leading hairline should sit before Markets");
   assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--color-border-default\);[\s\S]{0,80}opacity: \.45;/, "a trailing hairline should close the market categories");
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");

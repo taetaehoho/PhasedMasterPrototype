@@ -576,16 +576,12 @@ h1, h2, h3, p { margin: 0; }
   .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
 }
 
-/* Phase 12 adds Search without displacing the inline Markets categories. Search
-   is the elastic item in the row: it contracts to an icon-sized field before
-   the established mobile navigation takes over at 1099px. */
+/* Preserve one clean desktop row while all inline market categories are
+   visible. Search returns in the mobile header below this range; the deposit
+   offer remains available in-page. */
 @media (min-width: 1100px) and (max-width: 1500px) {
-  .globalSearch {
-    min-width: 44px;
-    max-width: 220px;
-    flex-basis: clamp(44px, calc(100vw - 1100px), 220px);
-    overflow: hidden;
-  }
+  .globalSearch,
+  .depositMatchNav { display: none; }
 }
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
