@@ -4271,6 +4271,18 @@ test("resolved loss cards keep Lost out of a dedicated metric column", async () 
   assert.doesNotMatch(portfolio, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
 });
 
+test("no-contest Portfolio subtitles do not repeat the refund treatment", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const card = sliceBetween(portfolio, 'data-panel="phi-ml-no-contest"', 'data-panel="phi-ml-forfeit"');
+  const detail = sliceBetween(portfolio, "'phi-ml-no-contest':{", "'phi-ml-forfeit':{");
+
+  assert.match(card, /<div class="fs">No contest<\/div>/);
+  assert.match(detail, /'PHI Eagles to win','No contest'/);
+  assert.doesNotMatch(card, /No contest • Refunded/);
+  assert.doesNotMatch(detail, /No contest • Refunded/);
+  assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
+});
+
 test("stat corrections cover both result directions across every statistic-settled Sports market", async () => {
   const [page, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
