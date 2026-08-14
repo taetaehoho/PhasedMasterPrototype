@@ -13936,17 +13936,37 @@ function PhaseSettingsHandleDialogSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--settings-dialog"><div className="phaseStateTabs" role="tablist" aria-label="Handle dialog state">{(["default", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div><SettingsHandleDialog value={value} onChange={setValue} onCancel={() => chooseState("default")} onSave={() => {}} /></div>;
 }
 
-function PhaseCommunityPickCardSpecimen() {
-  const initialState = initialComponentState(["collapsed", "expanded", "copied", "no-reactions"] as const, "collapsed");
+type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
+const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
+  { key: "sports", label: "Sports" },
+  { key: "crypto", label: "Crypto" },
+  { key: "mentions", label: "Mentions" },
+  { key: "culture", label: "Culture" },
+];
+const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
+  sports: "feed-hurts",
+  crypto: "feed-crypto",
+  mentions: "feed-mentions",
+  culture: "feed-culture",
+};
+
+function PhaseCommunityPickCardSpecimen({ topic, reviewState }: { topic: CommunityTopicReview; reviewState?: string }) {
+  const initialState = reviewState === "collapsed" || reviewState === "expanded" || reviewState === "copied" || reviewState === "no-reactions"
+    ? reviewState
+    : initialComponentState(["collapsed", "expanded", "copied", "no-reactions"] as const, "collapsed");
   const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">(initialState);
   const [following, setFollowing] = useState(false);
-  const [selected, setSelected] = useState<Selection[]>(() => initialState === "copied" ? (FOLLOW_FEED.find((item) => item.id === "feed-hurts")?.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] ?? []) : []);
+  const entry = FOLLOW_FEED.find((item) => item.id === COMMUNITY_TOPIC_ENTRY[topic])!;
+  const displayEntry = state === "no-reactions" ? { ...entry, reactions: [] } : entry;
+  const [selected, setSelected] = useState<Selection[]>(() => initialState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
-  const entry = FOLLOW_FEED.find((item) => item.id === (state === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!;
-  const chooseState = (next: typeof state) => { const nextEntry = FOLLOW_FEED.find((item) => item.id === (next === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!; setState(next); setSelected(next === "copied" ? nextEntry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []); };
+  const chooseState = (next: typeof state) => setState(next);
+  useEffect(() => {
+    setSelected(state === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
+  }, [entry, state]);
   return <div className="phaseActualComponent phaseActualComponent--community-card">
     <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{(["collapsed", "expanded", "copied", "no-reactions"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
-    <CommunityPickCard key={state} entry={entry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={state === "expanded"} />
+    <CommunityPickCard key={`${topic}-${state}`} entry={displayEntry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={state === "expanded"} />
   </div>;
 }
 
@@ -16020,6 +16040,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
   const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
+  const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -16183,7 +16204,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
-    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
+    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, expanded, copied-to-slip, and no-reaction states.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -16278,6 +16299,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
   const isPortfolioFollowReview = phase === 10 && componentLabel === "portfolio profile follow control";
+  const isCommunityPickReview = phase === 10 && componentLabel === "community pick card";
   const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
@@ -16489,6 +16511,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 }}>{state.label}</button>
               ))}
             </>}
+            {isCommunityPickReview && <>
+              <span className="phaseComponentReviewStateLabel">Topic</span>
+              {COMMUNITY_TOPIC_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={communityTopicReview.key === item.key} onClick={() => setCommunityTopicReview(item)}>{item.label}</button>
+              ))}
+            </>}
             {isFramedComponentReview(reviewViewport) && isSlipReview && <>
               <span className="phaseComponentReviewStateLabel">Picks</span>
               {(phaseThreeStateForReview === "empty" ? [SLIP_EMPTY_PICK_OPTION] : COMBO_SIZE_OPTIONS).map((item) => (
@@ -16632,7 +16660,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${communityTopicReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
