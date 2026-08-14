@@ -16563,10 +16563,8 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   if (winner.contestType === "Roster") {
     const scores = ["34.0", "28.6", "27.0", "23.0", "19.8"];
     return <div className="winnerContestResult winnerContestResult--roster">
-      <div className="winnerContestResult__summary">
-        <span><small>Final rank</small><strong>{winner.place}</strong></span>
+      <div className="winnerContestResult__summary winnerContestResult__summary--single">
         <span><small>Total score</small><strong>132.4 pts</strong></span>
-        <span><small>Tiers hit</small><strong>4 of 5</strong></span>
       </div>
       <div className="winnerContestRoster" aria-label="Winning five-tier roster">
         {(winner.picks ?? []).map((pick, index) => <span key={pick}>
