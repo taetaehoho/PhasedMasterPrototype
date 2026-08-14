@@ -728,7 +728,14 @@ test("mobile sports slip review opens through the shared bottom-sheet presentati
   assert.match(specimen, /phaseMobileSlipSheet mobileSheet/);
   assert.match(page, /mobilePreview=\{reviewViewport === "mobile"\}/);
   assert.match(page, /reviewPicks=\{isFramedComponentReview\(reviewViewport\) \? slipPicksReview\.key : undefined\}/);
-  assert.match(css, /\.appShell--componentReviewEmbed \.phaseSlipVariants--mobileReview \.phaseMobileSlipLayer \{ min-height: 100%; height: 100%; \}/);
+  const embeddedStage = sliceBetween(
+    css,
+    ".appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer {",
+    ".appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar {",
+  );
+  assert.match(embeddedStage, /min-height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/, "the embedded phone stage needs a concrete height so its absolutely positioned sheet cannot collapse");
+  assert.match(embeddedStage, /height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/);
+  assert.match(embeddedStage, /phaseMobileSlipSheet\.mobileSheet \{ max-height: 100%; \}/, "the expanded sheet should remain inside the visible phone stage");
 });
 
 test("component review supports desktop, intermediate responsive, and phone viewports", async () => {
