@@ -11424,6 +11424,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
+.winnerCard--contest .winnerCard__what { flex-wrap: wrap; }
 .winnerCard__what > .matchupVisual--diagonal { position: relative; width: 62px; min-width: 62px; height: 50px; }
 .winnerCard__what > .matchupVisual--diagonal > .teamChip--sm { position: absolute; width: 36px; height: 36px; font-size: 11px; }
 .winnerCard__what > .matchupVisual--diagonal > .teamChip:first-child { top: 0; left: 0; z-index: 1; }
@@ -11438,6 +11439,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.winnerCard--contest .winnerContestResult { width: 100%; min-width: 0; margin-top: 0; }
 .winnerContestResult__headline small,
 .winnerPriceComparison small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerPriceComparison strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 13px; font-weight: 500; line-height: 18px; }

@@ -16600,8 +16600,8 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
         {winner.contestType === "Roster" && <small>132.4 total points</small>}
         {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
         {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
-        <ContestWinnerDetails winner={winner} />
       </span>
+      <ContestWinnerDetails winner={winner} />
     </div>
   </article>;
 }
