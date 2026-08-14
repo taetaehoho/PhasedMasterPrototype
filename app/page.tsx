@@ -7007,14 +7007,16 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
 }) {
   return (
     <div className="portfolioViewer__bar">
-      <div className="portfolioViewer__who">
-        <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
-        <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
-      </div>
-      <div className="portfolioViewer__social">
-        <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
-        <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
-        {!isSelf && <FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} />}
+      <div className="portfolioViewer__barInner">
+        <div className="portfolioViewer__who">
+          <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
+          <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
+        </div>
+        <div className="portfolioViewer__social">
+          <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
+          <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
+          {!isSelf && <FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} />}
+        </div>
       </div>
     </div>
   );
