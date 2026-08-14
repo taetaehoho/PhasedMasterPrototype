@@ -1538,7 +1538,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
-  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><\/div>/, "Winner modals must keep only the event context above the list");
+  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
@@ -1546,7 +1546,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /<WinnerSettledMarketPickRow[^>]+market=\{market\}/, "Non-Sports winner modals must use the current in-context settled-row treatment");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__picks/, "Documented winner modals must not retain the retired numbered-list treatment");
   assert.match(winnerModal, /<SportsSettledPickRow[^>]*showResultIcon=\{false\}/, "Recent winner results must not repeat success checkmarks on every leg");
-  assert.match(winnerModal, /winnerEntryModal__listHead"><span>Result<\/span>/, "Recent-winner modals must retain the result-column label");
+  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Recent-winner modals must align the market context and result label on one header row");
   assert.doesNotMatch(winnerModal, /<span>Picks<\/span>/, "Recent-winner modals must not add a redundant Picks label");
   assert.doesNotMatch(winnerModal, /<span>Your picks<\/span>/, "Recent-winner modals must not present another customer's selections as the viewer's picks");
   assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");

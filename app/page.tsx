@@ -16439,8 +16439,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
         <span><small>Payout</small><strong>{formatGroupedEntryAmount(winner.payout)}</strong></span>
       </div>
-      <div className="winnerEntryModal__context"><strong>{context}</strong></div>
-      <div className="sportsLiveEntry__listHead winnerEntryModal__listHead"><span>Result</span></div>
+      <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
         {game && sportsSelections.length > 0
           ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
