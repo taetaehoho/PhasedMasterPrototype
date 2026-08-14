@@ -2413,7 +2413,8 @@ test("suspended scoreboards omit live context and possession while keeping a cle
   assert.match(scoreboard, /\{showsSettledDetail && <small className="scoreboardCenter__eventMessage">\{activeDetail\}<\/small>\}/);
   assert.doesNotMatch(scoreboard, /\{isSuspended && <small/);
   assert.match(css, /@media \(min-width: 901px\) \{[\s\S]{0,300}\.matchupScoreboard--suspended \{ grid-template-columns: minmax\(0, 1fr\) 280px minmax\(0, 1fr\); \}/);
-  assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; \}/, "the mobile suspended label should stay subordinate to the scores");
+  assert.match(css, /\.matchupScoreboard--suspended\.matchupScoreboard--active \{[\s\S]{0,160}grid-template-columns: 68px auto minmax\(116px, 1fr\) auto 68px;/, "the shared mobile suspended state should reserve enough width for its status");
+  assert.match(css, /\.matchupScoreboard--suspended \.scoreboardMobileScoreline__state strong \{ font-size: 16px; line-height: 18px; white-space: nowrap; \}/, "the mobile suspended label should stay subordinate to the scores and remain on one line");
 });
 
 test("NHL power plays identify the advantaged team without an unsupported countdown", async () => {

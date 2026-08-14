@@ -9033,7 +9033,11 @@ h1, h2, h3, p { margin: 0; }
   .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline > b,
   .matchupScoreboard--postseason.matchupScoreboard--active .scoreboardMobileScoreline__state { grid-row: 2; }
   .scoreboardMobileScoreline__state strong { font-family: var(--font-brand); font-size: var(--type-mobile-heading-xs-font-size); font-weight: 500; line-height: 1; }
-  .matchupScoreboard--suspended .scoreboardMobileScoreline__state strong { font-size: 16px; line-height: 18px; }
+  .matchupScoreboard--suspended.matchupScoreboard--active {
+    grid-template-columns: 68px auto minmax(116px, 1fr) auto 68px;
+    column-gap: 4px;
+  }
+  .matchupScoreboard--suspended .scoreboardMobileScoreline__state strong { font-size: 16px; line-height: 18px; white-space: nowrap; }
   .scoreboardMobileScoreline__state small { color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
   .scoreboardMobileScoreline__meta { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
   /* Hockey and basketball have a real game-context row rather than football's
