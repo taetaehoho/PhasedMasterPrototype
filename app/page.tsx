@@ -6987,9 +6987,10 @@ type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" |
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
-  | { kind: "contest"; handle: string; when: string; contest: string; place: string; picks?: string[]; stake: number; payout: number };
+  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Tweet count" | "Outcast" | "Crypto Daily"; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
+type ContestWinner = Extract<Winner, { kind: "contest" }>;
 
 const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 6, 2026", gameId: "kc-buf", result: "9 pick combo", picks: ["Chiefs to win", "Game total over 47.5", "P. Mahomes 275+ pass yds", "T. Kelce 6+ receptions", "J. Allen 265+ pass yds", "J. Allen 50+ rush yds", "K. Shakir 50+ receiving yds", "Chiefs -3.5", "J. Cook 65+ rush yds"], selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "shakir-50rec", "kc-spread", "cook-65rush"], stake: 10, payout: 1248 },
@@ -6998,16 +6999,18 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
-  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
+  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", place: "Survived day 7", stake: 2, payout: 120 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", place: "Survived day 7", stake: 2, payout: 120 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
-  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Daily BTC", place: "2nd of 180", stake: 10, payout: 74 },
+  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Crypto Daily: BTC Close", contestType: "Crypto Daily", place: "Closest prediction", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
+  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "1st of 123", picks: ["102 posts"], stake: 0, payout: 85 },
+  { kind: "contest", handle: "fourthandlong", when: "Aug 3, 2026", contest: "Outcast: BTC Price", contestType: "Outcast", place: "Won • not last", picks: ["Predicted $118,420"], stake: 100, payout: 105 },
 ];
 
 const WINNER_CARD_VISIBLE_PICKS = 6;
@@ -7633,7 +7636,7 @@ function HomeOverview({
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
       ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories />
+        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners />
       ) : null}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
@@ -16398,6 +16401,26 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   );
 }
 
+function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
+  const person = personFor(winner.handle);
+  const labels = [winner.contestType, winner.place, ...(winner.picks ?? [])];
+  return <article className="winnerCard winnerCard--contest">
+    <div className="winnerCard__top">
+      <div className="winnerCard__who winnerCard__who--static">
+        <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
+        <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
+      </div>
+      <div className="winnerCard__foot winnerCard__foot--corner">
+        <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>{winner.stake > 0 ? `$${winner.stake} → $${winner.payout}` : `Free → $${winner.payout}`}</small></span>
+      </div>
+    </div>
+    <div className="winnerCard__what">
+      <strong>{winner.contest}</strong>
+      <WinnerPickChips picks={labels} fallback={winner.place} />
+    </div>
+  </article>;
+}
+
 function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
@@ -16449,9 +16472,10 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   </div>;
 }
 
-function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; mixedCategories?: boolean }) {
+function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
+  const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
   const isMentionWinner = (winner: MarketWinner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "Mention"));
   const gameIds = new Set(games.map((game) => game.id));
   const leagues = new Set(games.map((game) => game.league));
@@ -16464,8 +16488,9 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
-  const marketWinners = (mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, 3);
-  if (marketWinners.length === 0) return null;
+  const homeWinners = [sportsWinners[0], contestWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
+  const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, 3);
+  if (winners.length === 0) return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <div className="recentWins__head">
@@ -16473,12 +16498,14 @@ function RecentSportsWins({ games, mixedCategories = false }: { games: Game[]; m
         <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
       </div>
       <div className="winnersGrid">
-        {marketWinners.map((winner) => <SportsWinnerCard
-          key={`${winner.handle}-${winner.when}`}
-          winner={winner}
-          games={games}
-          onOpen={winnerHasHiddenPicks(winner) ? () => setOpenWinner(winner) : undefined}
-        />)}
+        {winners.map((winner) => winner.kind === "contest"
+          ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
+          : <SportsWinnerCard
+            key={`${winner.handle}-${winner.when}`}
+            winner={winner}
+            games={games}
+            onOpen={winnerHasHiddenPicks(winner) ? () => setOpenWinner(winner) : undefined}
+          />)}
       </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>

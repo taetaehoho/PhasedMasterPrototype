@@ -1472,7 +1472,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(homeOverview, /<article className="homeMatchupCard"/, "Home must not maintain a second matchup-card implementation");
   assert.match(leaguePreview, /<HomeMatchupCard\b/);
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "Home must show a cross-category Recent winners row");
+  assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,220}includeContestWinners/, "Home must include contest winners in Recent winners");
   assert.match(allMarketsLobby, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "All Markets must show a cross-category Recent winners row");
+  assert.doesNotMatch(allMarketsLobby, /includeContestWinners/, "The Markets lobby must retain its market-only Recent winners mix");
 
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   assert.match(appShell, /<GlobalSearchField\b/);
@@ -1525,6 +1527,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /onOpen=\{winnerHasHiddenPicks\(winner\) \? \(\) => setOpenWinner\(winner\) : undefined\}/, "Only winner cards with hidden picks should open the detail modal");
   assert.match(page, /function winnerHasHiddenPicks[\s\S]*?pickCount > WINNER_CARD_VISIBLE_PICKS/, "Winner-card interactivity must follow the shared visible-pick limit");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
+  assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "Home must intentionally place a contest winner in its visible three-card mix");
+  assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");
+  for (const contestType of ["Roster", "Survivor", "Tweet count", "Outcast", "Crypto Daily"]) {
+    assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
+  }
   assert.match(recentSportsWins, /\.slice\(0, 3\)/, "Every Recent winners section must cap the visible row at three cards");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
   for (const gameIds of [
