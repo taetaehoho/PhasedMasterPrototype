@@ -11438,13 +11438,8 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
-.winnerContestResult__summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: var(--radius-8); background: var(--color-border-default); }
-.winnerContestResult__summary--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.winnerContestResult__summary > span { min-width: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; background: var(--color-surface-raised); }
-.winnerContestResult__summary small,
 .winnerContestResult__headline small,
 .winnerPriceComparison small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
-.winnerContestResult__summary strong,
 .winnerPriceComparison strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 13px; font-weight: 500; line-height: 18px; }
 .winnerContestResult__headline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .winnerContestResult__headline > strong { font-size: 13px; line-height: 18px; }
@@ -11511,8 +11506,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 
 @media (max-width: 520px) {
-  .winnerContestResult__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .winnerContestResult__summary > span:last-child:nth-child(3) { grid-column: 1 / -1; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
   .winnerSurvivorPath { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .winnerPriceComparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }

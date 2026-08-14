@@ -16588,6 +16588,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       <span className="winnerCard__context">
         <strong>{winner.contest}</strong>
         {winner.contestType === "Roster" && <small>132.4 total points</small>}
+        {winner.contestType === "Tweet count" && <small>8/8 correct</small>}
         <ContestWinnerDetails winner={winner} />
       </span>
     </div>
@@ -16632,10 +16633,6 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
 
   if (winner.contestType === "Tweet count") {
     return <div className="winnerContestResult winnerContestResult--twitter">
-      <div className="winnerContestResult__summary winnerContestResult__summary--two">
-        <span><small>Final result</small><strong>8/8 correct</strong></span>
-        <span><small>Tiebreaker</small><strong>Won</strong></span>
-      </div>
       <div className="winnerTwitterMatchups" aria-label="Winning Crypto Twitter matchups">
         <span><b>rasmr.eth</b><small>88 posts</small><em>›</em><small>64 posts</small><b>notthreadguy</b></span>
         <span><b>toly</b><small>88 posts</small><em>›</em><small>64 posts</small><b>blknoiz06</b></span>
