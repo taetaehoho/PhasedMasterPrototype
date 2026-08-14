@@ -2416,7 +2416,7 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
   assert.match(phaseSix, /<SportsPortfolioSidepanelSpecimen reviewViewport=\{reviewViewport\}/, "Phase 6 must keep the detail presentation synchronized with its viewport control");
 });
 
-test("Phase 6 combo lifecycle includes pregame and uses matchup-specific titles", async () => {
+test("Phase 6 combo lifecycle uses matchup titles and keeps pick counts out of titles", async () => {
   const [page, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
@@ -2426,7 +2426,11 @@ test("Phase 6 combo lifecycle includes pregame and uses matchup-specific titles"
   assert.match(states, /key: "combo"[\s\S]*?key: "sgp-phi-sf-pre", label: "Pregame"[\s\S]*?key: "sgp-kc-buf", label: "Live"/);
   assert.match(portfolio, /data-panel="sgp-cross-lost"[\s\S]{0,700}<div class="ft">Bills @ Chiefs Combo<\/div>/);
   assert.match(portfolio, /'sgp-cross-lost':\{[^\n]*brand:pteam\(\['BUF','KC'\],'nfl','Bills @ Chiefs Combo','Lost'\)/);
+  assert.match(portfolio, /data-panel="sgp-kelce-void"[\s\S]{0,700}<div class="ft">Bills @ Chiefs Combo<\/div>/);
+  assert.match(portfolio, /'sgp-kelce-void':\{[^\n]*brand:pteam\(\['BUF','KC'\],'nfl','Bills @ Chiefs Combo','Void'\)/);
+  assert.match(portfolio, /cardMetrics=metrics; title='Bills @ Chiefs Combo'; subtitle='Sep 13'/);
   assert.doesNotMatch(portfolio, /Sunday 3-pick Combo/);
+  assert.doesNotMatch(portfolio, /\d+-pick Combo/);
 });
 
 test("delayed and rescheduled sports events preserve their pregame context and probability history", async () => {

@@ -2990,7 +2990,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-kelce-void" data-min-phase="6">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #00338d 0 50%, #e31837 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-FootballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
-        <div><div class="ft">Chiefs 2-pick Combo</div><div class="fs">Sep 13</div></div>
+        <div><div class="ft">Bills @ Chiefs Combo</div><div class="fs">Sep 13</div></div>
       </div>
       <div class="rdetails">
         <div class="rmetrics">
@@ -2999,7 +2999,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
           <div class="metric"><span class="mk">Refunded</span><span class="mv">$25</span></div>
         </div>
         <div class="rbtns">
-          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Chiefs 2-pick Combo')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
+          <button class="btn btn-tertiary btn-iconly rshare" onclick="shareEntry('Bills @ Chiefs Combo')" aria-label="Share"><img class="ic" src="assets/figma/share-fat.svg" alt="" /></button>
           <button class="btn btn-tertiary" onclick="openPanel('sgp-kelce-void')">Details<img class="ic" src="assets/figma/arrow-right-light.svg" alt="" /></button>
         </div>
       </div>
@@ -4252,7 +4252,7 @@ const TPL = {
      two that are left; here both legs are markets on the same player, so when he
      is ruled out there is nothing left to price and the whole stake returns.
      Same ruling as kelce-receptions-void, which is that single's version of it. */
-  'sgp-kelce-void':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Chiefs 2-pick Combo','Void'), shareLabel:'Chiefs 2-pick Combo',
+  'sgp-kelce-void':{ kind:'resolved', brand:pteam(['BUF','KC'],'nfl','Bills @ Chiefs Combo','Void'), shareLabel:'Bills @ Chiefs Combo',
     hideCta:true,
     metrics:[['2 / 2','Picks'],['4.3x','Multiplier'],['$25','Refunded']],
     listHead:['Your picks','Result'], listType:'mentions',
@@ -6014,7 +6014,7 @@ function applySportsComboSize(key,count){
     rows=portfolioCloneRows(PORTFOLIO_SPORTS_ROWS[key].slice(0,count));
     mult=portfolioSportsMultiplier(rows); stake=25;
     metrics=[[`${count} / ${count}`,'Picks'],[`${mult.toFixed(1)}x`,'Multiplier'],[portfolioCash(stake),'Refunded']];
-    cardMetrics=metrics; title=`Chiefs ${count}-pick Combo`; subtitle='Sep 13';
+    cardMetrics=metrics; title='Bills @ Chiefs Combo'; subtitle='Sep 13';
     target.brand=pteam(['BUF','KC'],'nfl',title,'Void');
     target.note={after:count-1,cls:'muted',text:`Travis Kelce was ruled out before kickoff. All ${count} picks were markets on him, so the combo had nothing left to price and your ${portfolioCash(stake)} was refunded.`};
   }
