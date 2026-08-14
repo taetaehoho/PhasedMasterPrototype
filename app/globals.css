@@ -475,9 +475,6 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-control-pill);
   object-fit: cover;
 }
-.globalSearchOption:hover,
-.globalSearchOption:focus-visible,
-.globalSearchOption--active { background: var(--color-surface-base); }
 .globalSearchOption:hover .searchResultGlyph,
 .globalSearchOption:focus-visible .searchResultGlyph { background: var(--color-icon-primary); }
 .globalSearchOption:hover .globalSearchOption__arrow,
