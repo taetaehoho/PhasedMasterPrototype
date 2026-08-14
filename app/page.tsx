@@ -4563,7 +4563,6 @@ export default function Home() {
             following={following}
             onToggleFollow={toggleFollow}
             onOpenProfile={openProfile}
-            onDiscoverPeople={() => { setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 0); }}
             onOpenActivity={() => navigatePrimary("Portfolio")}
             onOpenContests={() => navigatePrimary("Contests")}
             onOpenLeaderboard={() => navigatePrimary("Leaderboard")}
@@ -7265,10 +7264,6 @@ const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mcdavid", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
-function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void }) {
-  return <div className="tailFadeEmpty"><strong>No community picks right now</strong><p>New entries will show up here as they&rsquo;re shared.</p><button type="button" className="secondaryButton" onClick={onDiscoverPeople}>Find people to follow</button></div>;
-}
-
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean }) {
   const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
   const person = personFor(entry.handle);
@@ -7337,8 +7332,9 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   );
 }
 
-function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, onDiscoverPeople, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; onDiscoverPeople: () => void; isLoggedOut: boolean; onAuth: () => void }) {
+function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
   const entries = FOLLOW_FEED.slice(0, 4);
+  if (entries.length === 0) return null;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
       <div className="recentWins__head">
@@ -7347,13 +7343,9 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
           <p>Who's on what, right now</p>
         </div>
       </div>
-      {entries.length === 0 ? (
-        <CommunityFeedEmpty onDiscoverPeople={onDiscoverPeople} />
-      ) : (
-        <div className="tailFadeList">
-          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
-        </div>
-      )}
+      <div className="tailFadeList">
+        {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
+      </div>
     </section>
   );
 }
@@ -7774,7 +7766,6 @@ function HomeOverview({
   following,
   onToggleFollow,
   onOpenProfile,
-  onDiscoverPeople,
   onOpenActivity,
   onOpenContests,
   onOpenLeaderboard,
@@ -7797,7 +7788,6 @@ function HomeOverview({
   following: string[];
   onToggleFollow: (handle: string) => void;
   onOpenProfile: (profile: Person) => void;
-  onDiscoverPeople: () => void;
   onOpenActivity: () => void;
   onOpenContests: () => void;
   onOpenLeaderboard: () => void;
@@ -7839,7 +7829,7 @@ function HomeOverview({
 
       {demoPhase >= 11 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} onDiscoverPeople={onDiscoverPeople} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
@@ -13960,10 +13950,6 @@ function PhaseCommunityPickCardSpecimen() {
   </div>;
 }
 
-function PhaseCommunityEmptySpecimen() {
-  return <div className="phaseActualComponent phaseActualComponent--community-card"><CommunityFeedEmpty onDiscoverPeople={() => {}} /></div>;
-}
-
 function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
@@ -16198,7 +16184,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 10 ? <>
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
-    {actualCard("Community feed empty state", <PhaseCommunityEmptySpecimen />, "The shared recovery state shown when the user follows no profiles.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
