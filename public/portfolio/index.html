@@ -5480,8 +5480,11 @@ function openPanel(key,trigger){
   const fill = t.fill?`<div class="pv-fill"><img src="assets/nav-logo.svg" alt="Longshot"><span>Some shots are worth taking</span></div>`:'';
   const hasDetailBelowMetrics = Boolean(chart || etabs || rows || linescore || fill);
   const detailDivider = hasDetailBelowMetrics ? `<div class="pv-divider${t.linescore&&!chart&&!etabs?' pv-divider--linescore':''}"></div>` : '';
-  const ctaClick = t.hideCta ? '' : (t.cta.cls==='primary'||t.cta.icon==='share-network.svg'||t.cta.icon==='share-fat.svg') ? 'sharePanel()' : `goContest('${t.shareLabel}')`;
-  const detailCta = t.hideCta ? '' : `<button class="pv-btn ${t.cta.cls||'tertiary'}" onclick="${ctaClick}">${t.cta.label}<img src="assets/figma/${t.cta.icon||'share-network.svg'}" alt=""></button>`;
+  /* Portfolio detail panels have one consistent footer rule: a Share action or
+     no action. Legacy destination CTAs (for example, Back to markets) stay out
+     of every desktop side panel and mobile bottom sheet. */
+  const showShareCta = !t.hideCta && t.cta?.label === 'Share';
+  const detailCta = showShareCta ? `<button class="pv-btn ${t.cta.cls||'tertiary'}" onclick="sharePanel()">Share<img src="assets/figma/${t.cta.icon||'share-network.svg'}" alt=""></button>` : '';
   /* The component catalogue keeps the explicit dismissal control active. Its
      neighbouring-entry navigation is static in a mobile specimen, so only
      those hidden arrows are disabled; Close must still read and behave like
