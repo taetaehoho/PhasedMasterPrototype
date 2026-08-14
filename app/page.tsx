@@ -7113,7 +7113,10 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
         </button>
       ))}
       <div className="reactionAddWrap">
-        <button type="button" className="reactionAdd" aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>+</button>
+        <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
+          {visibleReactions.length === 0 && <img src="/assets/icons/longshot-icon-Smiley.svg" alt="" aria-hidden="true" />}
+          <span aria-hidden="true">+</span>
+        </button>
         {pickerOpen && (
           <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
             {REACTION_EMOJI.map((emoji) => (
