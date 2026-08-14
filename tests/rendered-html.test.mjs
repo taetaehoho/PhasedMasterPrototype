@@ -3908,6 +3908,21 @@ test("Portfolio labels Crypto controls with the actual shipping entry shapes", a
   assert.match(multiAssetCard, /alt="BTC"[\s\S]*alt="ETH"[\s\S]*alt="SOL"[\s\S]*Crypto • 2 windows[\s\S]*<span class="mk">Amount<\/span><span class="mv">\$50<\/span>/);
 });
 
+test("desktop Portfolio combo cards use compact vertical padding across domains", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /@media \(min-width:769px\)\{\s*\.portfolioComboCard\{padding-top:12px;padding-bottom:12px\}\s*\}/);
+  for (const panel of ["sgp-kc-buf", "multi-parlay", "ulta", "culture-awards-active", "sgp-recalc", "multi-parlay-won"]) {
+    assert.match(
+      portfolio,
+      new RegExp(`<div class="card (?:fcard|rrow) portfolioComboCard"[^>]*data-panel="${panel}"`),
+      `${panel} must opt into the shared desktop combo spacing`,
+    );
+  }
+  assert.match(portfolio, /<div class="card fcard"[^>]*data-panel="chiefs-winner-single"/, "single entries must retain their existing desktop padding");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/, "mobile combo cards must retain the established mobile padding");
+});
+
 test("Portfolio stacks its analytics rail when the shared navigation compacts", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
