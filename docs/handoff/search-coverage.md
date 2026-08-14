@@ -43,6 +43,8 @@ Contest subtitles avoid repeating a type already present in the title. Basketbal
 
 Contract and outcome aliases open the neutral parent market. They do not preselect a side.
 
+Aggregate market destinations lead directly with the searched concept title and option count; they do not repeat a generic **Search results** eyebrow.
+
 ## Ranking and ambiguity
 
 Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Result groups prioritize Players, then Events, then Teams. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.

@@ -5275,7 +5275,7 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, onOp
 }
 
 function AggregateSearchHeader({ definition, optionCount, groupCount }: { definition: AggregateSearchDefinition; optionCount: number; groupCount: number }) {
-  return <header className="aggregateSearchHeader"><span>Search results</span><h1>{definition.label}</h1><p>{optionCount} available options across {groupCount} {groupCount === 1 ? "matchup" : "matchups"}</p></header>;
+  return <header className="aggregateSearchHeader"><h1>{definition.label}</h1><p>{optionCount} available options across {groupCount} {groupCount === 1 ? "matchup" : "matchups"}</p></header>;
 }
 
 function AggregateSearchGameGroup({ definition, game, gameSelections, selections, reasonFor, onSelect, onOpenGame, altTreatment = false }: {

@@ -3110,6 +3110,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(playerView, /shortDay\(nextGame\.day\)\} \{compactTimeCopy\(nextGame\.time\)\}/, "Player matchup metadata should join date and time without a bullet");
   assert.doesNotMatch(playerView, /nextGame\.league|CoverageMeta coverage=\{nextGame\.coverage\}/, "Player matchup metadata should omit league and weather detail");
   assert.match(page, /function playerSearchRecommendations[\s\S]*?\.slice\(0, 3\)/, "Unavailable player props should recover with a concise recommendation set");
+  assert.doesNotMatch(aggregateView, /<span>Search results<\/span>/, "Aggregate destinations should lead directly with the searched market concept");
   assert.match(page, /<h2>\{playerProps\.length > 0 \? "Available props" : recommendations\.length > 0 \? "Players to watch"/, "Recommendations should replace the dead-end empty heading");
   assert.match(page, /resultTeam \? \([\s\S]*?<TeamChip team=\{resultTeam\} size="sm"/, "Recommendation rows should reuse team identity bubbles");
   assert.match(page, /recommendations\.map\(\(result\) => <SearchOption[^>]*teamBubble/, "Player recommendations should opt into team bubbles without changing ordinary Search rows");
