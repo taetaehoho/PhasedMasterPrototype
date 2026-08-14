@@ -11533,6 +11533,19 @@ h1, h2, h3, p { margin: 0; }
 .feedEntry__mark--crypto { color: #ffbd38; }
 .feedEntry__mark--mention { color: #bda7ff; }
 .feedEntry__mark--culture { color: #ff9fc8; }
+.feedEntry__asset {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-surface-strong);
+}
+.feedEntry__asset img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.feedEntry__asset--crypto img { width: 24px; height: 24px; object-fit: contain; }
+.feedEntry__asset--eth img { filter: invert(1); }
 .feedEntry__copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .feedEntry__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .feedEntry__odds { flex: none; color: var(--color-text-secondary); font-size: 12px; font-weight: 400; line-height: 16px; }

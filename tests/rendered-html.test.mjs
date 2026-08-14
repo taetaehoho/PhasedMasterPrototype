@@ -2213,6 +2213,11 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(page, /selectionIds: \["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"\]/, "Kai's Community card should retain all three crypto picks");
   assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
   assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
+  assert.match(page, /artwork: "\/assets\/icons\/bitcoin\.svg"/, "Bitcoin picks should use the actual Bitcoin logo");
+  assert.match(page, /artwork: "https:\/\/ethereum\.org\//, "Ethereum picks should use Ethereum artwork");
+  assert.match(page, /artwork: "https:\/\/solana\.com\//, "Solana picks should use Solana artwork");
+  assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
+  assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
   assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
@@ -2226,6 +2231,7 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
+  assert.match(css, /\.feedEntry__asset \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Community artwork should align to the shared identity footprint");
   assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);

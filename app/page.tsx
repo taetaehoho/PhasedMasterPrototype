@@ -697,7 +697,7 @@ type Selection = {
   detail: string;
   multiplier: number;
   team?: string;
-  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string };
+  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string };
   suspended?: boolean;
   blockedWith?: string[];
 };
@@ -2189,12 +2189,12 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "10–10:05am" } }),
-  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "10–10:05am" } }),
-  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "10–10:05am" } }),
-  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call" } }),
-  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call" } }),
-  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL" } }),
+  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "10–10:05am", artwork: "/assets/icons/bitcoin.svg" } }),
+  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "10–10:05am", artwork: "https://ethereum.org/static/6b935ac0e6194247347855dc3d328e83/6ed5f/eth-diamond-black.webp" } }),
+  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "10–10:05am", artwork: "https://solana.com/src/img/branding/solanaLogoMark.svg" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
@@ -7150,7 +7150,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
           const legTeam = legGame && leg.team
             ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
             : legGame?.home;
-          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong></div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
+          return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong></div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
         })}
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-expanded={expanded} onClick={() => setExpanded(true)}>+{hiddenCount} more {hiddenCount === 1 ? "pick" : "picks"}</button>}
         {expanded && legs.length > 3 && <button type="button" className="feedEntry__more" onClick={() => setExpanded(false)}>Show less</button>}
