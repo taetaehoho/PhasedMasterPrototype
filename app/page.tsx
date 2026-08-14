@@ -11429,12 +11429,12 @@ function SportsEntryCard({ game, gameState = "live", entry, started = true }: { 
   );
 }
 
-function SportsEntriesPanel({ game, gameState = "live", entries, started = true }: { game: Game; gameState?: SportsDemoGameState; entries: SportsEntry[]; started?: boolean }) {
+function SportsEntriesPanel({ game, gameState = "live", entries, started = true, showHeading = true }: { game: Game; gameState?: SportsDemoGameState; entries: SportsEntry[]; started?: boolean; showHeading?: boolean }) {
   return (
     <section className="entriesPanel" aria-label="My entries" data-entry-domain="sports">
-      <div className="entriesPanel__head">
+      {showHeading && <div className="entriesPanel__head">
         <h2>My entries</h2>
-      </div>
+      </div>}
       {entries.length === 0 ? (
         <div className="entriesPanel__empty">
           <strong>No entries yet</strong>
@@ -12318,7 +12318,7 @@ const ENTRY_SHAPES = [
 const ENTRY_SHAPE_OPTIONS = ENTRY_SHAPES.map((item) => ({ key: item.key as string, label: item.label }));
 const ENTRY_COUNT_OPTIONS = [{ key: "single", label: "1 entry" }, { key: "multiple", label: "Multiple entries" }];
 
-function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewState?: string }) {
+function SportsEntryStateSpecimen({ game, reviewState, mobilePreview = false }: { game: Game; reviewState?: string; mobilePreview?: boolean }) {
   const [localState, setLocalState] = useState<"pregame" | "live" | SettledEntryOutcome>("pregame");
   const [shapeState, setShape] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [countState, setEntryCount] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
@@ -12365,7 +12365,7 @@ function SportsEntryStateSpecimen({ game, reviewState }: { game: Game; reviewSta
           when the entries panel replaced them - so the card documented a
           component that no longer existed in the product. One entry is the same
           panel holding one card. */}
-      <SportsEntriesPanel game={game} gameState={state === "pregame" ? "pregame" : "live"} started={state !== "pregame"} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} />
+      <SportsEntriesPanel game={game} gameState={state === "pregame" ? "pregame" : "live"} started={state !== "pregame"} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} showHeading={!mobilePreview} />
     </div>
   );
 }
@@ -15836,7 +15836,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · sports market detail slip, phase 6 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -15882,7 +15882,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} live and settled entry states</strong>
-        <SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
+        <SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} />
         <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "The shared entry lifecycle uses hockey stats, progress units, and results." : "The shared entry lifecycle uses basketball stats, progress units, and results."}</small>
       </article>
     </>
