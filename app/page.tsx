@@ -16735,7 +16735,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   if (winner.contestType === "Crypto Daily") {
     return <div className="winnerContestResult winnerContestResult--prices">
       <div className="winnerPriceComparison">
-        <span><small>Your prediction</small><strong>$116,240</strong></span>
+        <span><small>Winning prediction</small><strong>$116,240</strong></span>
         <span><small>Final BTC price</small><strong>$116,187.42</strong></span>
         <span><small>Difference</small><strong>$52.58</strong></span>
       </div>

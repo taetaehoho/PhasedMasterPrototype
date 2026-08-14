@@ -59,7 +59,7 @@ Copied review links must preserve every visible dependent control.
 - Survivor: show the contest title and concise `Survived all 7 days` subheader. Do not show daily pick boxes or split-winnings callouts in the compact card. NBA and Daily formats share this summary contract.
 - Classic lineups: show normalized selection chips and `10 of 12 correct` using the written `of` form.
 - Crypto Twitter: show the selected X personalities as chips and `8 of 8 correct`. Do not foreground tiebreakers or matchup comparison rows.
-- Crypto Dailies: show prediction, final asset price, and difference directly. Do not add `Closest prediction` or rank copy.
+- Crypto Dailies: show `Winning prediction`, final asset price, and difference directly. Never use viewer-relative `Your prediction` copy, and do not add `Closest prediction` or rank copy.
 - Rank is never repeated on any Recent Winners card; presence in the section already establishes that the entry won.
 
 ## Winner detail modal
