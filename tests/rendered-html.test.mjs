@@ -3074,7 +3074,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(advancedRows, /playerSearchResultFor\(target\)/, "The component specimen must use the same player-result factory as product search");
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
   assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
-  assert.doesNotMatch(page, /\$\{availableOptionCount\} available \$\{availableOptionCount === 1/, "Player rows should not pair a health-status Available label with a zero-option count");
+  assert.match(page, /`\$\{availableOptionCount\} \$\{availableOptionCount === 1 \? "market" : "markets"\}`/, "Playable player rows should use concise market-count copy");
   assert.match(page, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, normalizedSearchQuery, demoPhase\)/, "Product search must query the canonical candidate index");
   assert.match(demoControls, /phase === 13[\s\S]*?Example searches[\s\S]*?ADVANCED_SEARCH_DEMO_QUERIES\.map/, "Phase 13 demo controls should expose the runnable example-query set");
   assert.match(page, /onExampleSearch=\{\(query\) => \{[\s\S]*?setSearchQuery\(query\);[\s\S]*?setSearchOpen\(true\);[\s\S]*?setDemoControlsMinimized\(true\);/, "Example queries should open Search and collapse the controls so results are visible");
@@ -4291,6 +4291,19 @@ test("canceled Portfolio subtitles do not repeat the refund treatment", async ()
   assert.doesNotMatch(card, /Canceled • Refunded/);
   assert.doesNotMatch(detail, /Canceled • Refunded/);
   assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
+});
+
+test("Portfolio whole-dollar amounts omit redundant cents", async () => {
+  const [page, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+
+  assert.doesNotMatch(portfolio, /\$[0-9][0-9,]*\.00\b/);
+  assert.match(portfolio, /<span class="mk">Payout<\/span><span class="mv">\$38<\/span>/);
+  assert.match(page, /<b>\{formatEntryAmount\(payout\)\}<\/b>/);
+  assert.match(page, /\[formatEntryAmount\(payout\), "Potential payout"\]/);
+  assert.match(page, /\[formatEntryAmount\(displayedPayout\), "Paid"\]/);
 });
 
 test("stat corrections cover both result directions across every statistic-settled Sports market", async () => {
