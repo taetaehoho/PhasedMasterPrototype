@@ -11440,7 +11440,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__summary small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerEntryModal__summary strong { font-size: 18px; line-height: 24px; }
 .winnerEntryModal__summary > span:last-child strong { color: var(--color-text-accent); }
-.winnerEntryModal__context { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--divider); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.winnerEntryModal__context { margin-top: 24px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
 .winnerEntryModal__listHead { justify-content: flex-end; margin-top: 16px; }
 .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 1px; }

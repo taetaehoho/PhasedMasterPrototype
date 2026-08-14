@@ -1546,6 +1546,12 @@ test("winner modal summary sits flush without a filled inset container", async (
   assert.doesNotMatch(summaryStyles, /border-radius:/);
 });
 
+test("winner modal event context has no hairline", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const contextStyles = sliceBetween(css, ".winnerEntryModal__context {", ".winnerEntryModal__context span");
+  assert.doesNotMatch(contextStyles, /border-/);
+});
+
 test("winner modal game marks match the team bubble footprint", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.winnerEntryModal__settledPicks \.slipGameMark \{ width: 28px; height: 28px; \}/);
