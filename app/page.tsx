@@ -7348,7 +7348,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       <div className="recentWins__head">
         <div>
           <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
-          <p>Live entries from across the community</p>
+          <p>Who's on what, right now</p>
         </div>
       </div>
       {entries.length === 0 ? (
