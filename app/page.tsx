@@ -240,7 +240,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "Market-only winner cards launch on Markets and Home before Search and Community Picks.", status: "WIP" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
@@ -332,13 +332,13 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
   7: {
     objective: "Measure whether recent-winner proof builds useful engagement with markets and people.",
     events: [
-      { name: "winner_card_impression", trigger: "A Sports, Mentions, Crypto, or Culture winner card is visible." },
+      { name: "winner_card_impression", trigger: "A Market or Contest winner card is visible." },
       { name: "winner_card_opened", trigger: "A winner card is opened." },
-      { name: "winner_profile_opened", trigger: "The winner’s profile is opened." },
+      { name: "winner_profile_opened", trigger: "The winner’s profile is opened after Social launches in Phase 10." },
       { name: "winner_market_opened", trigger: "A market or pick is opened from the card." },
       { name: "leaderboard_opened", trigger: "View leaderboard is selected." },
     ],
-    properties: ["winner_card_type", "market_count", "payout_bucket", "profile_id", "viewport"],
+    properties: ["winner_card_family", "winner_entry_type", "winner_category", "winner_contest_type", "market_count", "payout_bucket", "profile_id", "viewport"],
     successMetrics: ["Winner-card engagement rate", "Profile click-through rate", "Market click-through rate", "Leaderboard click-through rate"],
     guardrails: ["Stale or unavailable destination rate", "Payout-data mismatch rate", "Duplicate impression rate"],
   },
@@ -1223,7 +1223,7 @@ const CRYPTO_ASSETS = [
 const MIXED_MARKETS: MixedMarket[] = [
   { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
   { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
-  { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "Resolves on confirmed birth", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
+  { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
   { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience" },
@@ -1310,7 +1310,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     callDuration: "61 min",
     closesAt: "2026-08-12T08:00:00-04:00",
     volume: "$59K volume",
-    identity: { symbol: "NBIS", name: "Nebius Group N.V.", color: "#ffe900", logo: "https://logo.clearbit.com/nebius.com" },
+    identity: { symbol: "NBIS", name: "Nebius Group N.V.", color: "#ffe900", logo: "/assets/markets/nebius-mark.svg" },
     contracts: [
       { id: "earn-cash", label: "Cash", chance: 92, yes: 1.09, no: 12.5, volume: "$9K" },
       { id: "earn-gigawatt", label: "Gigawatt", chance: 91, yes: 1.10, no: 11.1, volume: "$8K" },
@@ -7138,7 +7138,7 @@ type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" |
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
-  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Tweet count" | "Outcast" | "Crypto Daily"; place: string; picks?: string[]; stake: number; payout: number };
+  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Classic lineup" | "Tweet count" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
 type ContestWinner = Extract<Winner, { kind: "contest" }>;
@@ -7150,26 +7150,26 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
-  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "1st of 44", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
+  { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "Winner", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", place: "Survived day 7", stake: 2, payout: 120 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", place: "3-way winner", stake: 2, payout: 66.66 },
+  { kind: "contest", handle: "northstar", when: "Aug 14, 2026", contest: "Trump remarks · New York", contestType: "Classic lineup", place: "Winner", picks: ["Barack Obama · No", "Zohran Mamdani · Yes", "National Guard · Yes", "Healthcare · No"], stake: 2, payout: 15 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
   { kind: "market", handle: "fourthandlong", when: "Aug 4, 2026", gameId: "edm-col", result: "Avalanche to win", selectionIds: ["col-ml"], stake: 20, payout: 36.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 4, 2026", gameId: "vgk-dal", result: "2 pick combo", selectionIds: ["dal-ml", "robo-3shot"], stake: 10, payout: 28.39 },
-  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "Crypto Daily: BTC Close", contestType: "Crypto Daily", place: "Closest prediction", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
-  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "1st of 123", picks: ["102 posts"], stake: 0, payout: 85 },
-  { kind: "contest", handle: "fourthandlong", when: "Aug 3, 2026", contest: "Outcast: BTC Price", contestType: "Outcast", place: "Won • not last", picks: ["Predicted $118,420"], stake: 100, payout: 105 },
+  { kind: "contest", handle: "kai_btc", when: "Aug 5, 2026", contest: "BTC Daily Close", contestType: "Crypto Daily", place: "Winner", picks: ["Predicted $116,240"], stake: 0, payout: 125 },
+  { kind: "contest", handle: "linewatcher", when: "Aug 4, 2026", contest: "X Personality Showdown", contestType: "Tweet count", place: "Winner", picks: ["rasmr.eth", "goodalexander", "jords", "toly", "MINHxDYNASTY", "cz_binance", "based16z", "chooserich"], stake: 0, payout: 85 },
 ];
 
 const WINNER_CARD_VISIBLE_PICKS = 6;
 
-function WinnerPickChips({ picks, fallback }: { picks?: string[]; fallback: string }) {
+function WinnerPickChips({ picks, fallback, visibleLimit = WINNER_CARD_VISIBLE_PICKS, overflowCount }: { picks?: string[]; fallback: string; visibleLimit?: number; overflowCount?: number }) {
   const allPicks = picks?.length ? picks : [fallback];
-  const visiblePicks = allPicks.slice(0, WINNER_CARD_VISIBLE_PICKS);
-  const hiddenCount = allPicks.length - visiblePicks.length;
+  const visiblePicks = allPicks.slice(0, visibleLimit);
+  const hiddenCount = overflowCount ?? allPicks.length - visiblePicks.length;
   return <span className="winnerCard__picks">
     {visiblePicks.map((pick) => <em key={pick}>{pick}</em>)}
     {hiddenCount > 0 && <span className="winnerCard__pickOverflow">+{hiddenCount}</span>}
@@ -7190,27 +7190,34 @@ function winnerHasHiddenPicks(winner: MarketWinner) {
   return pickCount > WINNER_CARD_VISIBLE_PICKS;
 }
 
-function winnerTopicArtwork(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game?.league === "NFL") return "/assets/markets/football-stadium-unsplash.jpg";
-  if (game?.league === "NBA") return "/assets/icons/Basketball.svg";
-  if (game?.league === "NHL") return "/assets/icons/Hockey.svg";
+function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
+  if (market?.category === "Mention" && market.identity?.logo) return market.identity.logo;
   if (market?.image) return market.image.src;
-  if (winner.cryptoWindows?.length) return "/assets/markets/bitcoin-unsplash.jpg";
+  if (winner.cryptoWindows?.length) {
+    const assets = new Set(winner.cryptoWindows.flatMap((window) => Object.keys(window.picks)));
+    if (assets.size > 1) return "/assets/markets/crypto-price-multiasset.png";
+    if (assets.size === 1 && assets.has("eth")) return "/assets/markets/crypto-price-ethereum.png";
+    if (assets.size === 1 && assets.has("sol")) return "/assets/markets/crypto-price-solana.png";
+    return "/assets/markets/crypto-price-bitcoin.png";
+  }
   return undefined;
 }
 
 function contestWinnerBadge(winner: ContestWinner) {
   if (winner.contestType === "Roster") return "/assets/home/featured-contests/badge-roster-nba.png";
-  if (winner.contestType === "Survivor") return "/assets/home/featured-contests/badge-survivor-nba.png";
+  if (winner.contestType === "Survivor") return winner.survivorFormat === "daily" ? "/assets/contests/badge-survivor-holo.png" : "/assets/home/featured-contests/badge-survivor-nba.png";
+  if (winner.contestType === "Classic lineup") return "/assets/home/contest-badge-mentions.png";
   if (winner.contestType === "Tweet count") return "/assets/contests/badge-x.png";
-  if (winner.contestType === "Outcast") return "/assets/contests/badge-outcast.png";
   return "/assets/contests/badge-btc-daily.png";
 }
 
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
-  const picks = windows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) =>
-    `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"} • ${window.label}`
-  ));
+  const picks = windows.map((window) => {
+    const outcomes = Object.entries(window.picks).map(([asset, direction]) =>
+      `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"}`
+    );
+    return `${window.label} • ${outcomes.join(" ")}`;
+  });
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
 
@@ -7237,7 +7244,17 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
           const game = isMarket ? GAMES.find((item) => item.id === winner.gameId) : undefined;
           const market = isMarket && winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
           const context = isMarket ? (game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result) : `${winner.contest} • Contest`;
-          const detail = isMarket ? winner.result : winner.place;
+          const detail = isMarket
+            ? winner.result
+            : winner.contestType === "Survivor"
+              ? "Survived all 7 days"
+              : winner.contestType === "Crypto Daily"
+                ? "Predicted $116,240"
+                : winner.contestType === "Tweet count"
+                  ? "8 of 8 correct"
+                  : winner.contestType === "Roster"
+                    ? "132.4 total points"
+                    : "10 of 12 correct";
           return (
             <article className="winnerCard" key={`${winner.handle}-${winner.when}`}>
               <div className="winnerCard__top">
@@ -7880,7 +7897,7 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
       <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
       <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
     </span>
-    <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.context && <small>{market.context}</small>}<small>{market.meta}</small></span>
+    <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.context && <small>{market.context}</small>}{market.meta && <small>{market.meta}</small>}</span>
     {market.selectionChips ? <span className="mixedMarketSelectionChips">
       {market.selectionChips.map((label) => <span key={label}>{label}</span>)}
       {market.remainingSelections ? <small>+{market.remainingSelections} more</small> : null}
@@ -7944,9 +7961,8 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   const availableMentionMarkets = demoPhase >= 3 ? DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, mentionMarketCount) : [];
   const railMentionMarkets = availableMentionMarkets.slice(0, 2);
   const featuredMixedMarkets = MIXED_MARKETS.filter((market) => {
-    if (market.category === "Mention") return false;
     if (demoPhase < 4) return false;
-    return market.category !== "Sports" || demoPhase >= 6;
+    return market.category === "More" || market.category === "Culture";
   }).slice(0, 3);
   return (
     <>
@@ -7963,6 +7979,13 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
         </aside>}
       </section>
 
+      {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
+        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
+        <div className="mixedMarketRows">
+          {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
+        </div>
+      </section>}
+
       {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories />}
 
       {demoPhase >= 14 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
@@ -7971,12 +7994,6 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
 
       {demoPhase >= 15 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={() => {}} />}
 
-      {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
-        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
-        <div className="mixedMarketRows">
-          {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
-        </div>
-      </section>}
     </>
   );
 }
@@ -8018,7 +8035,7 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
                 <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
                 <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
               </span>
-              <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
+              <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.meta && <small>{market.meta}</small>}</span>
               <span className="mixedMarketOptions"><span><strong>{market.left.label}</strong><small>{market.left.odds}</small></span><span><strong>{market.right.label}</strong><small>{market.right.odds}</small></span></span>
             </button>
           ))}
@@ -8034,7 +8051,8 @@ function DetailIdentity({ market }: { market: DetailMarket }) {
   }
   if (market.identity) {
     if (market.identity.logo) {
-      return <span className="detailIdentity detailIdentity--logo" style={{ backgroundColor: market.identity.color }}><img src={market.identity.logo} alt={market.identity.name} loading="lazy" onError={(event) => { const fallback = event.currentTarget.nextElementSibling; event.currentTarget.remove(); fallback?.removeAttribute("hidden"); }} /><span className="detailIdentity__fallback" hidden>{market.identity.symbol}</span></span>;
+      const fillsTile = market.identity.logo === "/assets/markets/nebius-mark.svg";
+      return <span className={`detailIdentity detailIdentity--logo${fillsTile ? " detailIdentity--logoFill" : ""}`} style={{ backgroundColor: market.identity.color }}><img src={market.identity.logo} alt={market.identity.name} loading="lazy" onError={(event) => { const fallback = event.currentTarget.nextElementSibling; event.currentTarget.remove(); fallback?.removeAttribute("hidden"); }} /><span className="detailIdentity__fallback" hidden>{market.identity.symbol}</span></span>;
     }
     return <span className="detailIdentity" style={{ backgroundColor: market.identity.color }}>{market.identity.symbol}</span>;
   }
@@ -15826,6 +15844,28 @@ function PhaseReleaseReadinessSpecimen() {
 
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
+type WinnerCardFamilyReview = "market" | "contest";
+type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "multi";
+type WinnerCultureFormatReview = "yes-no" | "multi-selection";
+type WinnerContestReview = "roster" | "survivor" | "classic-lineups" | "crypto-twitter" | "crypto-dailies";
+type WinnerSurvivorFormatReview = "nba" | "daily";
+
+const WINNER_CARD_FAMILY_OPTIONS: Array<{ key: WinnerCardFamilyReview; label: string }> = [
+  { key: "market", label: "Market" },
+  { key: "contest", label: "Contest" },
+];
+
+const WINNER_CRYPTO_ASSET_OPTIONS: Array<{ key: WinnerCryptoAssetReview; label: string }> = [
+  { key: "btc", label: "BTC" },
+  { key: "eth", label: "ETH" },
+  { key: "sol", label: "SOL" },
+  { key: "multi", label: "Multi-asset" },
+];
+
+const WINNER_CULTURE_FORMAT_OPTIONS: Array<{ key: WinnerCultureFormatReview; label: string }> = [
+  { key: "yes-no", label: "Yes / No" },
+  { key: "multi-selection", label: "Multi-selection" },
+];
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
   { key: "sports", label: "Sports" },
@@ -15838,6 +15878,31 @@ const WINNER_ENTRY_TYPE_OPTIONS: Array<{ key: WinnerEntryTypeReview; label: stri
   { key: "single", label: "Single" },
   { key: "combo", label: "Combo" },
 ];
+
+const WINNER_CONTEST_OPTIONS: Array<{ key: WinnerContestReview; label: string; contestType: ContestWinner["contestType"] }> = [
+  { key: "roster", label: "Roster", contestType: "Roster" },
+  { key: "survivor", label: "Survivor", contestType: "Survivor" },
+  { key: "classic-lineups", label: "Classic lineups", contestType: "Classic lineup" },
+  { key: "crypto-twitter", label: "Crypto Twitter", contestType: "Tweet count" },
+  { key: "crypto-dailies", label: "Crypto Dailies", contestType: "Crypto Daily" },
+];
+
+const WINNER_SURVIVOR_FORMAT_OPTIONS: Array<{ key: WinnerSurvivorFormatReview; label: string }> = [
+  { key: "nba", label: "NBA" },
+  { key: "daily", label: "Daily" },
+];
+
+const PHASE_DAILY_SURVIVOR_WINNER: ContestWinner = {
+  kind: "contest",
+  handle: "pho_guy",
+  when: "Aug 5, 2026",
+  contest: "Daily Survivor",
+  contestType: "Survivor",
+  survivorFormat: "daily",
+  place: "Winner",
+  stake: 2,
+  payout: 66.66,
+};
 
 const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   kind: "market",
@@ -15864,6 +15929,36 @@ const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
   payout: 15,
 };
 
+const PHASE_CRYPTO_ETH_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  result: "ETH price up",
+  cryptoWindows: cryptoActivityWindows("a5").slice(0, 1),
+  stake: 10,
+  payout: 18,
+};
+
+const PHASE_CRYPTO_SOL_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  result: "SOL price down",
+  cryptoWindows: cryptoActivityWindows("a4"),
+  stake: 10,
+  payout: 21,
+};
+
+const PHASE_CRYPTO_MULTI_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 9, 2026",
+  result: "Multi-asset crypto entry",
+  cryptoWindows: cryptoActivityWindows("a1").slice(0, 1),
+  stake: 10,
+  payout: 54,
+};
+
 const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
@@ -15885,7 +15980,18 @@ const PHASE_CULTURE_COMBO_WINNER: MarketWinner = {
   payout: 74,
 };
 
-function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" | "single") {
+const PHASE_CULTURE_MULTI_SINGLE_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Mar 8, 2027",
+  marketId: "more-awards-winners",
+  result: "North Star • Yes",
+  picks: ["North Star • Yes"],
+  stake: 12,
+  payout: 20.64,
+};
+
+function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" | "single", cryptoAsset: WinnerCryptoAssetReview = "btc", cultureFormat: WinnerCultureFormatReview = "yes-no") {
   return category === "sports"
     ? RECENT_WINNERS.find(
       (item): item is MarketWinner => item.kind === "market" && GAMES.find((game) => game.id === item.gameId)?.league === "NFL" && (variant === "combo" ? Boolean(item.picks?.length) : !item.picks?.length),
@@ -15897,16 +16003,73 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
       : category === "crypto"
         ? variant === "combo"
           ? PHASE_CRYPTO_COMBO_WINNER
-          : PHASE_CRYPTO_SINGLE_WINNER
+          : cryptoAsset === "eth"
+            ? PHASE_CRYPTO_ETH_SINGLE_WINNER
+            : cryptoAsset === "sol"
+              ? PHASE_CRYPTO_SOL_SINGLE_WINNER
+              : cryptoAsset === "multi"
+                ? PHASE_CRYPTO_MULTI_SINGLE_WINNER
+                : PHASE_CRYPTO_SINGLE_WINNER
         : variant === "combo"
           ? PHASE_CULTURE_COMBO_WINNER
-          : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
+          : cultureFormat === "multi-selection"
+            ? PHASE_CULTURE_MULTI_SINGLE_WINNER
+            : RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && item.marketId === "more-bieber-baby");
 }
 
-function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "single"; category: WinnerCategoryReview }) {
-  const winner = phaseWinnerForReview(category, variant);
+function PhaseWinnerCardSpecimen({ family, variant, category, cryptoAsset, cultureFormat, contest, survivorFormat }: { family: WinnerCardFamilyReview; variant: "combo" | "single"; category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; cultureFormat: WinnerCultureFormatReview; contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
+  if (family === "contest") return <PhaseContestWinnerCardSpecimen contest={contest} survivorFormat={survivorFormat} />;
+  const winner = phaseWinnerForReview(category, variant, cryptoAsset, cultureFormat);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
+}
+
+function PhaseContestWinnerCardSpecimen({ contest, survivorFormat }: { contest: WinnerContestReview; survivorFormat: WinnerSurvivorFormatReview }) {
+  const winner = phaseContestWinnerForReview(contest, survivorFormat);
+  if (!winner) return null;
+  return <div className="phaseActualComponent phaseActualComponent--winner-card"><ContestWinnerCard winner={winner} /></div>;
+}
+
+function phaseContestWinnerForReview(contest: WinnerContestReview, survivorFormat: WinnerSurvivorFormatReview = "nba") {
+  const contestType = WINNER_CONTEST_OPTIONS.find((item) => item.key === contest)?.contestType;
+  return contestType === "Survivor" && survivorFormat === "daily"
+    ? PHASE_DAILY_SURVIVOR_WINNER
+    : RECENT_WINNERS.find(
+      (item): item is ContestWinner => item.kind === "contest" && item.contestType === contestType,
+    );
+}
+
+function PhaseRecentWinnersSectionSpecimen() {
+  const marketExamples = [
+    { label: "Market · Sports combo", winner: phaseWinnerForReview("sports", "combo") },
+    { label: "Market · Mentions single", winner: phaseWinnerForReview("mentions", "single") },
+    { label: "Market · Crypto multi-asset", winner: phaseWinnerForReview("crypto", "single", "multi") },
+    { label: "Market · Culture multi-selection", winner: phaseWinnerForReview("culture", "single", "btc", "multi-selection") },
+  ].filter((item): item is { label: string; winner: MarketWinner } => Boolean(item.winner));
+  const contestExamples = [
+    { label: "Contest · Roster", winner: phaseContestWinnerForReview("roster") },
+    { label: "Contest · Survivor", winner: phaseContestWinnerForReview("survivor", "daily") },
+    { label: "Contest · Classic lineups", winner: phaseContestWinnerForReview("classic-lineups") },
+    { label: "Contest · Crypto Twitter", winner: phaseContestWinnerForReview("crypto-twitter") },
+    { label: "Contest · Crypto Dailies", winner: phaseContestWinnerForReview("crypto-dailies") },
+  ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
+
+  return <section className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
+    <header className="phaseWinnerSectionPreview__header">
+      <h2>Recent winners</h2>
+      <span>View leaderboard <LibraryIcon name="ArrowRight" /></span>
+    </header>
+    <div className="phaseWinnerSectionPreview__grid">
+      {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
+        <small>{label}</small>
+        <SportsWinnerCard winner={winner} games={GAMES} />
+      </div>)}
+      {contestExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
+        <small>{label}</small>
+        <ContestWinnerCard winner={winner} />
+      </div>)}
+    </div>
+  </section>;
 }
 
 function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
@@ -16008,6 +16171,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
   const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
+  const [winnerCardFamilyReview, setWinnerCardFamilyReview] = useSpecimenUrlState("winnerCardFamily", WINNER_CARD_FAMILY_OPTIONS);
+  const [winnerCryptoAssetReview, setWinnerCryptoAssetReview] = useSpecimenUrlState("winnerCryptoAsset", WINNER_CRYPTO_ASSET_OPTIONS);
+  const [winnerCultureFormatReview, setWinnerCultureFormatReview] = useSpecimenUrlState("winnerCultureFormat", WINNER_CULTURE_FORMAT_OPTIONS);
+  const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
+  const [winnerSurvivorFormatReview, setWinnerSurvivorFormatReview] = useSpecimenUrlState("winnerSurvivorFormat", WINNER_SURVIVOR_FORMAT_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -16140,8 +16308,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
-    {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
-    {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
+    {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
@@ -16266,7 +16434,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
+  const isWinnerCardReview = phase === 7 && ["winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -16347,12 +16515,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const phaseThreeStateForReview = phaseThreeStateOptionsForReview.some((state) => state.key === requestedPhaseThreeState)
     ? requestedPhaseThreeState
     : phaseThreeStateOptionsForReview[0]?.key;
-
-  useEffect(() => {
-    if (phase !== 7) return;
-    const next = selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : WINNER_ENTRY_TYPE_OPTIONS[1];
-    if (next && winnerEntryTypeReview.key !== next.key) setWinnerEntryTypeReview(next);
-  }, [phase, selectedComponentIndex, setWinnerEntryTypeReview, winnerEntryTypeReview.key]);
 
   useEffect(() => {
     if (embedded || typeof window === "undefined") return;
@@ -16484,25 +16646,65 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               ))}
             </>}
             {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
-              {componentLabel !== "winner detail modal" && <div className="phaseComponentReviewControlRow">
-                <span>Entry type</span>
-                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
-                  {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
-                    <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => {
-                      setWinnerEntryTypeReview(item);
-                      if (componentLabel === "combo winner card" || componentLabel === "single winner card") setActiveComponentIndex(item.key === "combo" ? 0 : 1);
-                    }}>{item.label}</button>
+              {componentLabel === "winner card" && <div className="phaseComponentReviewControlRow">
+                <span>Card family</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner card family">
+                  {WINNER_CARD_FAMILY_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={winnerCardFamilyReview.key === item.key} onClick={() => setWinnerCardFamilyReview(item)}>{item.label}</button>
                   ))}
                 </div>
               </div>}
-              <div className="phaseComponentReviewControlRow">
-                <span>Market type</span>
-                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
-                  {WINNER_CATEGORY_OPTIONS.map((item) => (
-                    <button key={item.key} type="button" aria-pressed={winnerCategoryReview.key === item.key} onClick={() => setWinnerCategoryReview(item)}>{item.label}</button>
-                  ))}
+              {componentLabel === "winner card" && winnerCardFamilyReview.key === "contest" ? <>
+                <div className="phaseComponentReviewControlRow">
+                  <span>Contest type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner contest type">
+                    {WINNER_CONTEST_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerContestReview.key === item.key} onClick={() => setWinnerContestReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+                {winnerContestReview.key === "survivor" && <div className="phaseComponentReviewControlRow">
+                  <span>Survivor format</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner survivor format">
+                    {WINNER_SURVIVOR_FORMAT_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerSurvivorFormatReview.key === item.key} onClick={() => setWinnerSurvivorFormatReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+              </> : <>
+                {componentLabel === "winner card" && <div className="phaseComponentReviewControlRow">
+                  <span>Entry type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
+                    {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => setWinnerEntryTypeReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+                <div className="phaseComponentReviewControlRow">
+                  <span>Market type</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
+                    {WINNER_CATEGORY_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerCategoryReview.key === item.key} onClick={() => setWinnerCategoryReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>
+                {componentLabel === "winner card" && winnerCategoryReview.key === "crypto" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                  <span>Crypto asset</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner crypto asset">
+                    {WINNER_CRYPTO_ASSET_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerCryptoAssetReview.key === item.key} onClick={() => setWinnerCryptoAssetReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+                {componentLabel === "winner card" && winnerCategoryReview.key === "culture" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                  <span>Culture format</span>
+                  <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner culture market format">
+                    {WINNER_CULTURE_FORMAT_OPTIONS.map((item) => (
+                      <button key={item.key} type="button" aria-pressed={winnerCultureFormatReview.key === item.key} onClick={() => setWinnerCultureFormatReview(item)}>{item.label}</button>
+                    ))}
+                  </div>
+                </div>}
+              </>}
             </div>}
             {isFramedComponentReview(reviewViewport) && (isPortfolioCardReview || isPortfolioPanelReview) && <>
               <div className="phaseComponentReviewContestControls">
@@ -16620,7 +16822,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
@@ -16663,7 +16865,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 }
 
 function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game) return `${game.home.abbr} @ ${game.away.abbr}`;
+  if (game) return `${game.home.name} @ ${game.away.name}`;
+  if (winner.cryptoWindows?.length) return "Crypto price";
   if (market?.category === "More") return market.title;
   return market?.topic ?? winner.result;
 }
@@ -16673,7 +16876,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
-  const artwork = winnerTopicArtwork(winner, game, market);
+  const artwork = winnerTopicArtwork(winner, market);
   const cryptoWindows = winner.cryptoWindows ?? [];
   return (
     <article
@@ -16698,14 +16901,16 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
           <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>
         </div>
       </div>
-      <div className="winnerCard__what">
-        {artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
-        <span className="winnerCard__context">
+      <div className="winnerCard__what winnerCard__what--market">
+        <span className="winnerCard__topicRow">
+          {game
+            ? <MatchupVisual game={game} />
+            : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
           <strong>{context}</strong>
-          {cryptoWindows.length > 0
-            ? <WinnerCryptoChips windows={cryptoWindows} />
-            : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
         </span>
+        {cryptoWindows.length > 0
+          ? <WinnerCryptoChips windows={cryptoWindows} />
+          : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
       </div>
     </article>
   );
@@ -16713,7 +16918,6 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
 
 function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
   const person = personFor(winner.handle);
-  const labels = [winner.contestType, winner.place, ...(winner.picks ?? [])];
   const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
@@ -16726,10 +16930,49 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       </div>
     </div>
     <div className="winnerCard__what">
-      <span className="winnerCard__topicImage winnerCard__topicImage--contest"><img src={badge} alt="" loading="lazy" /></span>
-      <span className="winnerCard__context"><strong>{winner.contest}</strong><WinnerPickChips picks={labels} fallback={winner.place} /></span>
+      <img className="winnerCard__contestBadge" src={badge} alt="" loading="lazy" />
+      <span className="winnerCard__context">
+        <strong>{winner.contest}</strong>
+        {winner.contestType === "Roster" && <small>132.4 total points</small>}
+        {winner.contestType === "Survivor" && <small>Survived all 7 days</small>}
+        {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
+        {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
+        {winner.contestType === "Crypto Daily" && <small>0.05% off</small>}
+      </span>
+      <ContestWinnerDetails winner={winner} />
     </div>
   </article>;
+}
+
+function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
+  if (winner.contestType === "Roster") {
+    const scores = ["34.0", "28.6", "27.0", "23.0", "19.8"];
+    return <div className="winnerContestResult winnerContestResult--roster">
+      <div className="winnerContestRoster" aria-label="Winning five-tier roster">
+        {(winner.picks ?? []).map((pick, index) => <span key={pick}>
+          <b>{index + 1}</b><em>{pick}</em><small>{scores[index]} pts</small>
+        </span>)}
+      </div>
+    </div>;
+  }
+
+  if (winner.contestType === "Survivor") {
+    return null;
+  }
+
+  if (winner.contestType === "Classic lineup") {
+    return <div className="winnerContestResult winnerContestResult--classic">
+      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={4} overflowCount={8} />
+    </div>;
+  }
+
+  if (winner.contestType === "Tweet count") {
+    return <div className="winnerContestResult winnerContestResult--twitter">
+      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={4} overflowCount={4} />
+    </div>;
+  }
+
+  return null;
 }
 
 function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {

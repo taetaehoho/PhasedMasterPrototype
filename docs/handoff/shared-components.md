@@ -444,7 +444,7 @@ type DemoControlProps = {
 ```ts
 type RecentWinnerCardProps = {
   winner: {
-    kind: "market";
+    kind: "market" | "contest";
     handle: string;
     when: string;
     gameId?: string;
@@ -460,17 +460,20 @@ type RecentWinnerCardProps = {
     payout: number;
   };
   games: GameSummary[];
-  onOpen?: () => void;
+  onOpen?: () => void; // market entries with hidden picks only
 };
 ```
 
-- The Phase 7 Markets and Home module filters to `kind: "market"`; contest results stay on Contest surfaces.
-- Components owns four top-level specimens. `winnerCategory=sports|mentions|crypto` is a shared subfilter for the Combo card, Single card, and Winner detail modal, not another set of component tabs.
+- The all-Markets and league-lobby feeds filter to `kind: "market"`. Home may mix one representative `kind: "contest"` result into the same shared presentation.
+- Components owns four top-level specimens: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers. Winner card switches between Market and Contest families; Single/Combo is a dependent Market control rather than a top-level tab.
+- Market review exposes Sports, Mentions, Crypto, and Culture. Crypto single cards add BTC/ETH/SOL/Multi-asset and Culture single cards add Yes / No or Multi-selection. Contest review exposes Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is unsupported.
 - `SportsWinnerCard` is the shared card renderer. `WinnerCryptoChips` converts shipping Crypto activity windows into compact `BTC ▲ • {range}` / `ETH ▼ • {range}` selections and never invents price-target markets.
 - `WinnerEntryModal` derives the multiplier from payout/stake, places Multiplier and Payout immediately under the title, and omits the old bottom stake/payout block. Its close control is a transparent 44×44px X target labelled **Close full entry**.
 - Sports fixtures carry `selectionIds`. Recent-winner cards resolve those IDs through the shared selection map and show the exact winning picks as chips, so a combo never stops at a generic `2 pick combo` label. The modal uses the same IDs to render `SportsSettledPickRow`, the detailed identity/market/line/result row shared with settled My Entries and Portfolio. Long combos scroll inside the modal without truncating the source list. Generic Mention/Crypto fallbacks retain their phrase or window/asset/direction copy.
 - The nine-leg Sports fixture uses the customer title **9 pick combo**.
-- Phase 4 adds the settled Bieber Culture fixture to the shared data set. It first becomes customer-visible when the Recent Winners module launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
+- Sports uses one compact league glyph while the header supplies the full matchup. Mentions uses company identity, Crypto uses asset or Multi-asset artwork, Culture uses market artwork, and Contest uses its medallion without a backing circle.
+- Contest cards never repeat rank. Roster puts total points in the subheader; Survivor uses the concise completion summary; Classic lineups and Crypto Twitter use normalized chips plus written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant `Closest prediction` heading.
+- Phase 4 adds the settled Bieber binary Culture fixture and the multi-selection awards fixture to the shared data set. Both become customer-visible when Recent Winners launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
 - Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 12.
 

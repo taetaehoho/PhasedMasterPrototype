@@ -3695,8 +3695,10 @@ h1, h2, h3, p { margin: 0; }
 
 .detailIdentity--image { object-fit: cover; }
 .detailIdentity--logo { padding: 9px; }
+.detailIdentity--logoFill { padding: 0; }
 .detailIdentity--logo > img { width: 100%; height: 100%; object-fit: contain; }
 .detailIdentity__fallback { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.detailIdentity__fallback[hidden] { display: none; }
 
 .detailIdentity--mention { background: var(--color-brand-active); color: var(--color-text-primary); font-family: var(--font-brand); font-size: 22px; }
 .detailIdentity--more { background: var(--identity-avatar-placeholder-bg); color: var(--color-text-primary); }
@@ -7086,6 +7088,21 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
+.phaseActualComponent--winner-section { width: 100%; display: grid; gap: 16px; }
+.phaseWinnerSectionPreview__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.phaseWinnerSectionPreview__header h2 { margin: 0; font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 28px; }
+.phaseWinnerSectionPreview__header > span { display: inline-flex; align-items: center; gap: 8px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.phaseWinnerSectionPreview__header .libraryIcon { width: 16px; height: 16px; }
+.phaseWinnerSectionPreview__grid { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); align-items: start; gap: 16px; }
+.phaseWinnerSectionPreview__item { min-width: 0; display: grid; gap: 8px; }
+.phaseWinnerSectionPreview__item > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
+.phaseWinnerSectionPreview__item > .winnerCard { width: 100%; }
+@media (max-width: 1000px) {
+  .phaseWinnerSectionPreview__grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+}
+@media (max-width: 620px) {
+  .phaseWinnerSectionPreview__grid { grid-template-columns: minmax(0, 1fr); }
+}
 .phaseActualComponent--winner-modal { width: 100%; min-height: 220px; display: grid; place-items: center; }
 /* The component catalogue's sticky tab rail sits above ordinary page content.
    An overlay specimen still has to cover that documentation chrome exactly as
@@ -11425,11 +11442,12 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .winnerCard {
+  --winner-context-artwork-size: 48px;
   min-width: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 20px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
 }
@@ -11469,15 +11487,34 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
+.winnerCard__what--market { flex-direction: column; gap: 8px; }
+.winnerCard__topicRow { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.winnerCard__topicRow > .slipGameMark { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); border-radius: var(--radius-12); background: #292b30; }
+.winnerCard__topicRow > .matchupVisual { min-width: 0; gap: 0; }
+.winnerCard__topicRow > .matchupVisual > .teamChip { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); font-size: 12px; }
+.winnerCard__topicRow > .matchupVisual > .teamChip + .teamChip { margin-left: -8px; }
+.winnerCard--contest .winnerCard__what { flex-direction: column; gap: 8px; }
 .winnerCard__context { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.winnerCard__topicImage { width: 40px; height: 40px; flex: none; display: block; overflow: hidden; border-radius: var(--radius-12); background: var(--color-surface-strong); }
+.winnerCard--contest .winnerCard__context { width: 100%; gap: 0; }
+.winnerCard__topicImage { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); flex: none; display: block; overflow: hidden; border-radius: var(--radius-12); background: var(--color-surface-strong); }
 .winnerCard__topicImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.winnerCard__topicImage--contest { border-radius: var(--radius-pill); }
-.winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
+.winnerCard__contestBadge { width: 56px; height: 56px; flex: none; display: block; object-fit: contain; }
+.winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__what small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
+.winnerCard__what--market > .winnerCard__picks { width: 100%; margin-top: 0; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.winnerCard--contest .winnerContestResult { width: 100%; min-width: 0; margin-top: 0; }
+.winnerContestResult__headline small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
+.winnerContestResult__headline { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.winnerContestResult__headline > strong { font-size: 13px; line-height: 18px; }
+.winnerContestRoster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 6px 12px; }
+.winnerContestRoster > span { min-width: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.winnerContestRoster b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 10px; line-height: 1; }
+.winnerContestRoster em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; }
+.winnerContestRoster small { white-space: nowrap; color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerCard__foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
 .winnerCard__foot--corner { flex: none; margin: 0; padding: 0; text-align: right; }
 .winnerCard__foot--corner .winnerCard__amount { align-items: flex-end; }
@@ -11519,13 +11556,17 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 
 @media (max-width: 520px) {
+  .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
   .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
   .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
 }
 
 /* Tail & fade feed */
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 720px) { .tailFadeList { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .winnerCard { gap: 12px; }
+  .tailFadeList { grid-template-columns: minmax(0, 1fr); }
+}
 .tailFadeEmpty {
   display: flex;
   flex-direction: column;

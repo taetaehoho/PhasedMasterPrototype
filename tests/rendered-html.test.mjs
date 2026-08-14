@@ -1521,8 +1521,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
   const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
-  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
-  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /<PhaseWinnerCardSpecimen family=\{winnerCardFamilyReview\.key\} variant=\{winnerEntryTypeReview\.key\} category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /actualCard\("Section preview", <PhaseRecentWinnersSectionSpecimen/);
   assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\}/);
   assert.doesNotMatch(phaseSeven, /<PhaseWinnerModalSpecimen[^>]+variant=/, "Winner detail review must not expose an unsupported single-entry modal");
   assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
@@ -1540,7 +1540,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
   assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
   assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
-  assert.match(winnerCard, /winnerTopicArtwork\(winner, game, market\)/, "Winner cards must retain their source topic or matchup artwork");
+  assert.match(winnerCard, /winnerTopicArtwork\(winner, market\)/, "Winner cards must retain their source topic artwork while sports uses the shared matchup visual");
   assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
@@ -1553,10 +1553,10 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /aria-label="Winner entry type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
   assert.match(componentBrowser, /WINNER_ENTRY_TYPE_OPTIONS\.map/);
-  assert.match(componentBrowser, /setActiveComponentIndex\(item\.key === "combo" \? 0 : 1\)/, "Single and Combo controls must switch the corresponding card specimen");
+  assert.match(componentBrowser, /onClick=\{\(\) => setWinnerEntryTypeReview\(item\)\}/, "Single and Combo controls must update the shared winner-card specimen");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?phaseWinnerForReview\(category, "combo"\)/, "Winner detail review must use combo fixtures only");
-  assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
-  assert.match(componentBrowser, /componentLabel !== "winner detail modal"[\s\S]*?aria-label="Winner entry type"/, "The detail modal must hide Single and Combo controls because only combo winners open it");
+  assert.match(componentBrowser, /\["winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
+  assert.match(componentBrowser, /componentLabel === "winner card"[\s\S]*?aria-label="Winner entry type"/, "The detail modal must hide Single and Combo controls because only combo winners open it");
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
@@ -1565,10 +1565,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
   assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "Home must intentionally place a contest winner in its visible three-card mix");
   assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");
-  assert.match(page, /function ContestWinnerCard[\s\S]*?contestWinnerBadge\(winner\)[\s\S]*?winnerCard__topicImage--contest/, "Contest winner cards must retain the canonical contest badge");
-  for (const contestType of ["Roster", "Survivor", "Tweet count", "Outcast", "Crypto Daily"]) {
+  assert.match(page, /function ContestWinnerCard[\s\S]*?contestWinnerBadge\(winner\)[\s\S]*?winnerCard__contestBadge/, "Contest winner cards must retain the canonical contest badge");
+  for (const contestType of ["Roster", "Survivor", "Classic lineup", "Tweet count", "Crypto Daily"]) {
     assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
   }
+  assert.doesNotMatch(winnerSpecimens, /contestType: "Outcast"/, "Outcast must remain excluded from Recent Winners review");
   assert.match(recentSportsWins, /\.slice\(0, 3\)/, "Every Recent winners section must cap the visible row at three cards");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
   for (const gameIds of [
@@ -1855,7 +1856,7 @@ test("the component index and built specimen lists stay reconciled across every 
     4: cardTitles(sliceBetween(page, ": phase === 4 ? <>", ": phase === 12 ? <>")),
     5: cardTitles(sliceBetween(page, ": phase === 5 ? <>", ": phase === 8 ? <>")),
     6: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
-    7: cardTitles(sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>")),
+    7: [...cardTitles(sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>")), "Analytics & metrics"],
     8: cardTitles(sliceBetween(page, ": phase === 8 ? <>", ": phase === 3 ? <>")),
     10: cardTitles(sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>")),
     12: cardTitles(sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>")),
@@ -2185,7 +2186,8 @@ test("Phase 5 defaults to Home before Phase 6 unlocks the NFL vertical slice", a
   assert.match(home, /\{demoPhase >= 5 && <HomeLeaderboard\b/);
   assert.match(home, /\{demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home"/, "NFL must not leak onto Home before its own phase");
   assert.match(allMarkets, /league === "NFL" \? demoPhase >= 6/);
-  assert.match(allMarkets, /market\.category !== "Sports" \|\| demoPhase >= 6/);
+  assert.match(allMarkets, /if \(demoPhase < 4\) return false;/);
+  assert.match(allMarkets, /return market\.category === "More" \|\| market\.category === "Culture";/);
   assert.match(footer, /\{ label: "All markets", minPhase: 6, action: \(\) => onNavigate\("Markets"\) \}/, "the footer must not expose the combined Markets lobby before Phase 6");
   assert.match(footer, /\{ label: demoPhase === 6 \? "NFL" : "Sports", minPhase: 6, action: \(\) => onMarketSection\("sports"\) \}/);
 });
@@ -2288,7 +2290,7 @@ test("Community components use shared cards and expose disclosure, copied, react
   assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: wrap;[^}]*\}[\s\S]{0,160}\.feedCard__headActions \{[^}]*width: 100%;[^}]*justify-content: flex-end;/);
-  assert.match(css, /@media \(max-width: 720px\) \{ \.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,200}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");

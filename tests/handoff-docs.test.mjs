@@ -164,9 +164,9 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 7 — Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Home matchup discovery card \|/m);
   assert.doesNotMatch(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Combo winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Single winner card \|.*Sports, Mentions, Crypto, and Culture at launch/m);
-  assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Sports, Mentions, Crypto, and Culture subfilters/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Section preview \|.*four market examples and five supported contest examples/m);
+  assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Market entries only/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 16 \| Logged-out alternative \|/m);
@@ -270,9 +270,9 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
-  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Recent winners section/);
-  assert.match(docs.features, /four top-level tabs only:[\s\S]*Matchup discovery card[\s\S]*Combo winner card[\s\S]*Single winner card[\s\S]*Winner detail modal/i);
-  assert.match(docs.features, /winnerCategory.*subfilters/i);
+  assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Market lobby \+ Recent winners section/);
+  assert.match(docs.features, /four top-level tabs only:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.features, /family, entry type, market type, contest type, and dependent variant controls/i);
   assert.match(docs.features, /9 pick combo/);
   assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
   assert.match(docs.features, /bare X.*transparent background/is);
@@ -281,7 +281,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.features, /asset, direction, and time range/i);
   assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
-  assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*winnerCategory=sports\|mentions\|crypto\|culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 

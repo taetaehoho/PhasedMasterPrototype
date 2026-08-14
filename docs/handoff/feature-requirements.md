@@ -175,7 +175,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Add earnings-call Mentions in Phase 3, Novel/Culture in Phase 4, and NFL in Phase 6.
 - Use the shared combo-card implementation for Markets, league previews, and the already-launched Home beginning with the NFL phase. The Home-approved compact visual contract remains the source of truth even though Home launches one phase earlier without NFL inventory.
 - Do not fork combo-card markup or introduce a Markets-specific full-width CTA, proof row, typography scale, spacing model, or interaction treatment.
-- Recent Winners launches before Search; Markets contains market winners only.
+- Recent Winners launches before Search. Market lobbies contain market winners only; Home may use the shared card presentation with one representative contest winner.
 - Keep topic icons consistent with the Search topic icon system.
 - On mobile the matchup market card carries the **winner only**. Three price columns need a 620px floor, which put the card behind a sideways scroll and a feathered edge; two columns fit the page. Spread, total and everything else are one tap away on the event page, which the whole card already opens. Desktop keeps all three columns and their headings.
 - The card's kickoff time and broadcaster share a row with those column headings. Hiding the headings on mobile must not take the kickoff with them.
@@ -313,11 +313,13 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** net-new shared module at Phase 7.
 
 - Render one shared implementation on Home and Markets; do not fork the cards by destination.
-- Show settled market wins only, with a concrete market, outcome, amount/multiplier context and a route back to the launched market or matchup.
-- Support single-market and combo winner cards across Sports, Mentions, Crypto, and Culture. Contest winners stay in Contest surfaces and never enter this module.
-- Components keeps four top-level tabs only: Matchup discovery card, Combo winner card, Single winner card, and Winner detail modal. **Sports**, **Mentions**, **Crypto**, and **Culture** are `winnerCategory` subfilters on the two card specimens and the modal; do not promote them into separate component tabs.
+- Market-lobby feeds show settled market wins with a concrete market, outcome, and stake-to-payout context. Home may include one representative contest win using the same card presentation.
+- Support one Winner card specimen with `winnerCardFamily=market|contest`. Market covers Single/Combo across Sports, Mentions, Crypto, and Culture. Contest covers Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded.
+- Components keeps four top-level tabs only: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers; family, entry type, market type, contest type, and dependent variant controls are URL-backed rows inside Winner card review.
 - Crypto winner cards must use the Crypto product’s timed-window selection model: one asset or the complete BTC + ETH + SOL set per window, Up/Down direction chips, and the associated time range. Do not translate Crypto into generic price-target picks.
 - Use compact Crypto winner chips that retain asset, direction, and time range. Do not nest the full Crypto trade-window panel inside the winner card.
+- Crypto single-card review supports BTC, ETH, SOL, and the complete BTC + ETH + SOL Multi-asset set. Culture single-card review supports binary Yes / No and Multi-selection markets.
+- Contest cards do not repeat rank. Roster shows total points and a full-width five-player grid; Survivor stays to a concise completion summary; Classic lineups and Crypto Twitter use neutral chips with written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant status headline.
 - The winner modal title is the concise result label; the nine-leg Sports fixture is **9 pick combo**, not `9-pick same-game combo`. Put **Multiplier** and **Payout** immediately below the title, before the winner identity, and do not repeat a stake/payout footer below the picks.
 - The close action is a bare X on a transparent background in default and hover states. Keep its invisible target at least 44×44px and its accessible name **Close full entry**.
 - Sports winner fixtures retain canonical `selectionIds`. The modal resolves those IDs and reuses the settled My Entries/Portfolio pick row so every leg shows team or matchup identity, full market, selected line, win mark, and recorded result. Dense combos scroll inside the modal without dropping legs. Mention and Crypto details preserve their phrase or timed-window selection copy.

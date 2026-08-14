@@ -11,7 +11,7 @@ This repository contains the cumulative Longshot product prototype for the Conte
 4. Novel and culture markets
 5. Home Lobby
 6. NFL market launch • Sep 9
-7. Recent winners section
+7. Market lobby + Recent winners section
 8. Settings UI refresh (Can pick up whenever)
 9. NHL market launch • Sep 29
 10. Following profiles and community picks (social)
@@ -37,6 +37,7 @@ The implementation handoff is the source of truth:
 - [Route and state matrix](./docs/handoff/route-state-matrix.md)
 - [Feature requirements](./docs/handoff/feature-requirements.md)
 - [Shared component contracts](./docs/handoff/shared-components.md)
+- [Recent Winners and market-lobby contract](./docs/handoff/recent-winners-market-lobby.md)
 - [Acceptance and handoff checklist](./docs/handoff/acceptance-and-handoff.md)
 - [Design-system mapping](./DESIGN_SYSTEM_NOTES.md)
 
