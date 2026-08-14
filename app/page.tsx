@@ -7041,10 +7041,7 @@ function winnerHasHiddenPicks(winner: MarketWinner) {
   return pickCount > WINNER_CARD_VISIBLE_PICKS;
 }
 
-function winnerTopicArtwork(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game?.league === "NFL") return "/assets/markets/football-stadium-unsplash.jpg";
-  if (game?.league === "NBA") return "/assets/icons/Basketball.svg";
-  if (game?.league === "NHL") return "/assets/icons/Hockey.svg";
+function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.image) return market.image.src;
   if (winner.cryptoWindows?.length) return "/assets/markets/bitcoin-unsplash.jpg";
   return undefined;
@@ -16467,7 +16464,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
-  const artwork = winnerTopicArtwork(winner, game, market);
+  const artwork = winnerTopicArtwork(winner, market);
   const cryptoWindows = winner.cryptoWindows ?? [];
   return (
     <article
@@ -16493,7 +16490,9 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
         </div>
       </div>
       <div className="winnerCard__what">
-        {artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
+        {game
+          ? <MatchupVisual game={game} />
+          : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
         <span className="winnerCard__context">
           <strong>{context}</strong>
           {cryptoWindows.length > 0
