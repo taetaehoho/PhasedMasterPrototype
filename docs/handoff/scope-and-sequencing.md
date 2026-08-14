@@ -111,10 +111,10 @@ from the lobby.
 
 - Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 9.
 - Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12pm, 3:05pm, 3:25pm, and 7:20pm, Monday night) rather than a single time.
-- Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, no contest, forfeit, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences. Settlement pending and stat correction remain entry/Portfolio statuses.
+- Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, no contest, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences. Settlement pending and stat correction remain entry/Portfolio statuses.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
 - Extend the existing Crypto slip to NFL singles and combos, including cannot-combine, price-unavailable, price-changed, suspended/locked, and repricing states.
-- Extend Portfolio with NFL singles, combos, game markets, and player/game props in active, live, resolved, void/refund, suspended, rescheduled/carry-over, settlement-pending, stat-correction, and forfeit states.
+- Extend Portfolio with NFL singles, combos, game markets, and player/game props in active, live, resolved, void/refund, suspended, rescheduled, settlement-pending, and stat-correction states.
 - Introduce the shared compact combo and matchup modules on NFL discovery and the already-launched Home without creating Home-specific forks.
 - `6.a Components`: 16 cards — the combos/matchups hero block, compact matchup card, combo card, scoreboard, stats overlay, market card, alt lines, prop row and L5, prop spotlight, lineups & injuries, slip, slip warnings, event-page entry panel, NFL Portfolio cards, NFL Portfolio sidepanel, and the Home matchup discovery card that joins the cumulative Home in this phase.
 - Phase 6 Portfolio documentation covers market entries only: single and combo. Contest entries remain in the contest-owned documentation and must not appear as a Phase 6 type or state.
@@ -206,19 +206,26 @@ from the lobby.
 - `14.a Components`: the popular-player line card and the hot-streak card.
 - `14.b In context`: both sections on Home and on the Markets lobby.
 
-### Phase 15 — Your updates (Personalized home section)
+### Phase 15 — Trending markets
+
+- Add one shared mixed-domain Trending markets module to Home and the Markets lobby.
+- Add the same ranked destinations to the focused, empty-query Search results.
+- `15.a Components`: shared Trending markets rail and focused Search treatment.
+- `15.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
+
+### Phase 16 — Your updates (Personalized home section)
 
 - Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
 - Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then result, achievement, and reminder; never fill a vacancy with generic discovery.
 - Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
-- `15.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
-- `15.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
+- `16.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
+- `16.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
 - Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
 
-### Phase 16 — Final
+### Phase 17 — Final
 
 - Complete responsive, accessibility, keyboard, touch, reduced-motion, lifecycle, analytics, error, and regression validation.
-- Expose the release-readiness audit at `?phase=16&section=components`; it organizes cumulative evidence and adds no customer-facing inventory.
+- Expose the release-readiness audit at `?phase=17&section=components`; it organizes cumulative evidence and adds no customer-facing inventory.
 - Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. Framed states are URL-backed and reachable from the outer toolbar; the intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
@@ -246,4 +253,4 @@ from the lobby.
 | Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/terminal presentation ships with that market launch; terminal entries retain explicit Won/Lost/Void result language where applicable |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
-| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, and personalized Your updates in Phase 15 |
+| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, Trending markets in Phase 15, and personalized Your updates in Phase 16 |

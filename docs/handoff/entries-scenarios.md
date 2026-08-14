@@ -18,6 +18,8 @@ The review page must render the product implementations rather than redraw docum
 
 Documentation wrappers may choose deterministic source fixtures, viewport shells, and scenario controls. They may not fork card anatomy, settlement logic, labels, grouping, or empty-state behavior. Derived entry values must come from the shipping helpers: Crypto documentation builds snapshots with `buildEntrySnapshot` and resolves them with `resolveEntry`; Sports uses `multiplierFor` and the shipping entry renderer; Mentions and Culture use the same declared-result helpers as their event pages.
 
+The compact resolved-summary rule belongs to Portfolio, not to this event-level surface. Across Sports, Mentions, and Culture, Portfolio Won, Lost, partial-void, and refunded combo cards omit option pills and place per-selection outcomes in Details. My entries may continue to render its shipping pick or phrase rows after resolution because those rows are the event-context evidence, not duplicated Portfolio summary pills. Components review and in-context pages must mount those same owning renderers rather than reproduce either treatment.
+
 ## Terms and outcome hierarchy
 
 - An **entry** is one submitted wager. A single contains one pick; a combo contains multiple picks or timed-window legs.
@@ -128,7 +130,7 @@ The sports controls cover NFL, NBA, and NHL language without inventing league-sp
 - Combo fully voided / Refunded.
 - One-entry through nine-entry panels. The renderer creates exactly the selected number of deterministic cards so list density and scrolling can be reviewed at both endpoints and every value between them.
 
-Event-level settlement applies to the complete event-entry collection, not only to the entry submitted during the current session. When an event is **Canceled** or declared **No contest**, every affected current, earlier, and seeded card uses the Void treatment, every affected pick says `Voided`, and each card shows the stake returned unchanged. No card in that event may retain Win styling or a payout greater than its stake. Final and overtime-final states still use their declared result, while live, suspended, settlement-pending, and correction-review states remain unresolved until a result is certified.
+Event-level settlement applies to the complete event-entry collection, not only to the entry submitted during the current session. When an event is **Canceled** or declared **No contest**, every affected current, earlier, and seeded card uses the Void treatment, every affected pick says `Voided`, and each card shows the stake refunded unchanged. No card in that event may retain Win styling or a payout greater than its stake. Final and overtime-final states still use their declared result, while live, suspended, settlement-pending, and correction-review states remain unresolved until a result is certified.
 
 Live numerical fixtures are league and metric aware. An NBA points prop may use a basketball-scale value and scoring cadence; an NHL player-points prop starts from a plausible hockey value and advances only in one-point increments. A `1+ point` hockey fixture must not begin at `21 of 1 point` or settle immediately merely because it matched the generic word `point`. NHL totals and line explanations use **goals**, and NHL margin markets use **Puck line** in customer-facing copy. The internal shared market key may remain `spread` so selection, slip, analytics, and Portfolio routing do not fork by league.
 

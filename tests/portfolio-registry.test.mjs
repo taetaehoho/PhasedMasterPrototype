@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "5c93c4f426a1af0e795427c00a8a316d2891421ac1ecfc52f7f1ef55d16e0e82";
+const PROTECTED_DOCUMENTATION_DIGEST = "86e72627db54b0b907aac9431c733d459d74876192932e21de8c2d67831765c1";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -336,14 +336,15 @@ function observedShippingFixture(portfolio, scenario) {
         : undefined
     : undefined;
   let financialMeaning;
-  if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
+  if (scenario.id === "nfl-correction") financialMeaning = "recalculated";
+  else if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
   else if (blocks.has("streak-history")) {
     financialMeaning = /\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)
       ? "won"
       : detailKind === "active" ? "potential-payout" : "not-applicable";
   } else if (/recalculat/i.test(fixtureSource)) financialMeaning = "recalculated";
   else if (/\b(?:void|push|refund)/i.test(fixtureSource) && /\bReturned\b|\bRefunded\b/i.test(fixtureSource)) financialMeaning = "refund";
-  else if (/\bbrand\s*:[^\n]*['"]Lost['"]|\bLost\b[\s\S]*\$0|['"]\$?0(?:\.00)?['"]\s*,\s*['"]Returned['"]/i.test(fixtureSource)) financialMeaning = "lost";
+  else if (/\bbrand\s*:[^\n]*['"]Lost['"]|Stat corrected • Lost|\bLost\b[\s\S]*\$0|['"]\$?0(?:\.00)?['"]\s*,\s*['"]Returned['"]/i.test(fixtureSource)) financialMeaning = "lost";
   else if (/\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)) financialMeaning = "won";
   else if (detailKind === "active") financialMeaning = "potential-payout";
   else financialMeaning = "not-applicable";
@@ -374,6 +375,7 @@ test("Portfolio registry matches the locked conservation baseline exactly", asyn
   const protectedReview = Object.fromEntries(PORTFOLIO_SCENARIOS.filter(({ id }) => protectedIds.has(id)).map((scenario) => [scenario.id, protectedReviewSemantics(scenario)]));
   const originalProtectedReview = structuredClone(protectedReview);
   Object.assign(originalProtectedReview, {
+    "nfl-forfeit": { label: "Sports · Operations · Forfeit", groupLabel: "Operations", choiceLabel: "Forfeit", result: null },
     "mentions-single-active": { label: "Mentions · Single selection · Active", groupLabel: "Single selection", choiceLabel: "Active", result: null },
     "culture-binary-resolved": { label: "Culture / general · Binary · Resolved", groupLabel: "Binary", choiceLabel: "Resolved", result: null },
     "culture-awards-resolved": { label: "Culture / general · Multi-outcome · Resolved", groupLabel: "Multi-outcome", choiceLabel: "Resolved", result: null },
@@ -482,7 +484,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 86, "the live registry must retain the protected 68 and all 18 documented additions");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 92, "the live registry must retain 67 protected originals after the approved retirement and all 25 documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -670,13 +672,15 @@ test("shipping detail templates are reverse-closed against the registry or an ex
 test("shipping card and detail source independently satisfy registry anatomy and financial meaning", async () => {
   const { PORTFOLIO_SCENARIOS } = await registryModule;
   const portfolio = await read("public/portfolio/index.html");
-  assert.match(portfolio, /class="pv-brand">\$\{t\.brand\}/, "the observed brand field must remain connected to rendered identity");
+  assert.match(portfolio, /const detailBrand = refundOnlySummary[\s\S]*?: t\.brand;/, "the observed brand field must remain connected to rendered identity");
+  assert.match(portfolio, /class="pv-brand">\$\{detailBrand\}/, "the resolved detail brand must remain connected to rendered identity");
   assert.match(portfolio, /const panelMetrics = \(t\.metrics\|\|\[\]\)/, "the observed metrics field must remain connected to rendered metrics");
   assert.match(portfolio, /const activeRows = \(et \? et\[panelEntryTab\]\.rows : t\.rows\)/, "the observed rows must remain connected to rendered evidence");
   assert.match(portfolio, /class="pv-btn \$\{t\.cta\.cls/, "the observed CTA field must remain connected to rendered actions");
   assert.match(portfolio, /const et = t\.entryTabs;/, "the observed entryTabs field must remain connected to the rendered detail switcher");
   assert.match(portfolio, /class="pv-etabs"/, "the multiple-entry detail switcher must remain rendered as interactive anatomy");
-  assert.match(portfolio, /key==='sgp-recalc'[\s\S]{0,900}subtitle=`\$\{portfolioPickLabel\(count\)\} • Sep 13 • Recalculated`[\s\S]{0,300}Won • recalculated/, "parameterized recalculated combos must preserve that settlement meaning in card and detail");
+  assert.match(portfolio, /key==='sgp-recalc'[\s\S]{0,900}subtitle=`\$\{portfolioPickLabel\(count\)\} • Sep 13`[\s\S]{0,300}Won • recalculated/, "parameterized partial-void combos keep the card subheader concise while preserving settlement meaning in detail");
+  assert.doesNotMatch(portfolio, /Vikings @ Dolphins Combo<\/div><div class="fs">Sep 13 • Recalculated/, "the fixed card must not repeat recalculated in its subheader");
 
   for (const scenario of PORTFOLIO_SCENARIOS) {
     if (scenario.provenance !== "shipping") continue;
@@ -887,7 +891,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(states, /decision for the product owner/i);
   assert.match(states, /Streaks is required Portfolio scope/);
   assert.match(states, /PORT-D006[\s\S]+Contest mechanic\/category axis/i);
-  assert.match(states, /None approved/);
+  assert.match(states, /PORT-D007[\s\S]+Approved/);
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
@@ -914,7 +918,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /86 live scenarios/);
+  assert.match(review, /92 live scenarios/);
   assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);
