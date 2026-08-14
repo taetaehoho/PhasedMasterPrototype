@@ -3004,9 +3004,9 @@ function PlayerLastFive({ selection }: { selection: Selection }) {
   );
 }
 
-function MatchupVisual({ game, diagonal = false }: { game: Game; diagonal?: boolean }) {
+function MatchupVisual({ game }: { game: Game }) {
   return (
-    <span className={diagonal ? "matchupVisual matchupVisual--diagonal" : "matchupVisual"} aria-hidden="true">
+    <span className="matchupVisual" aria-hidden="true">
       <TeamChip team={game.home} size="sm" />
       <TeamChip team={game.away} size="sm" />
     </span>
@@ -16567,7 +16567,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       </div>
       <div className="winnerCard__what">
         {game
-          ? <MatchupVisual game={game} diagonal />
+          ? <GameTeamsDiagonal game={game} />
           : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
         <span className="winnerCard__context">
           <strong>{context}</strong>
