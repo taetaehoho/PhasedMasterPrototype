@@ -2816,6 +2816,13 @@ test("three-column portfolio metric rows centre their middle value", async () =>
   assert.match(portfolio, /\.pv-metrics \.metric:nth-child\(2\):nth-last-child\(2\)\{align-items:center;text-align:center\}/);
 });
 
+test("two-column portfolio detail metrics anchor to opposite edges", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\)\{justify-content:space-between;gap:24px\}/);
+  assert.doesNotMatch(portfolio, /\.pv-metrics:has\(> \.metric:nth-child\(2\):last-child\)\{justify-content:flex-start/);
+});
+
 test("live sports detail subheaders own the game clock without a duplicate Status metric", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const moneyline = sliceBetween(portfolio, "'chiefs-winner-single':", "'kc-spread-single':");
