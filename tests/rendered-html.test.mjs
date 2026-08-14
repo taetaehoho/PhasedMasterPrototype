@@ -2643,7 +2643,7 @@ test("sports event controls exclude entry-only settlement and correction states 
     assert.match(portfolio, new RegExp(`'${key}':\\{`));
   }
   assert.match(portfolio, /data-panel="phi-ml-postponed"[\s\S]*?SF @ PHI • Postponed/);
-  assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?Canceled • Refunded/);
+  assert.match(portfolio, /data-panel="phi-ml-canceled"[\s\S]*?<div class="fs">Canceled<\/div>/);
   assert.match(portfolio, /data-panel="phi-ml-suspended"[\s\S]*?Game suspended • Q3 7:12/);
   assert.doesNotMatch(portfolio, /Game suspended • Q3 7:12 • Awaiting ruling/);
   assert.match(portfolio, /data-panel="phi-ml-rescheduled"[\s\S]*?Rescheduled • Mon, Sep 14 • 7:20pm/);
@@ -4278,6 +4278,18 @@ test("no-contest Portfolio subtitles do not repeat the refund treatment", async 
   assert.match(detail, /'PHI Eagles to win','No contest'/);
   assert.doesNotMatch(card, /No contest • Refunded/);
   assert.doesNotMatch(detail, /No contest • Refunded/);
+  assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
+});
+
+test("canceled Portfolio subtitles do not repeat the refund treatment", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const card = sliceBetween(portfolio, 'data-panel="phi-ml-canceled"', 'data-panel="phi-spread-correction-won"');
+  const detail = sliceBetween(portfolio, "'phi-ml-canceled':{", "'phi-spread-correction-won':{");
+
+  assert.match(card, /<div class="fs">Canceled<\/div>/);
+  assert.match(detail, /'PHI Eagles to win','Canceled'/);
+  assert.doesNotMatch(card, /Canceled • Refunded/);
+  assert.doesNotMatch(detail, /Canceled • Refunded/);
   assert.match(card, /<span class="mk">Refunded<\/span><span class="mv">\$25<\/span>/);
 });
 
