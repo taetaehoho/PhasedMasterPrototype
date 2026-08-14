@@ -3950,6 +3950,16 @@ test("desktop Portfolio single cards keep one height rhythm across lifecycle sta
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.rrow\{flex-direction:column;align-items:stretch;gap:16px;padding:16px\}/, "mobile resolved cards must retain the shared mobile padding");
 });
 
+test("desktop resolved Portfolio terminal outcomes align to the right edge", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(
+    portfolio,
+    /@media \(min-width:769px\)\{[\s\S]*?\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}/,
+    "Won and equivalent terminal outcomes must right-align in the fixed rail before Details",
+  );
+});
+
 test("active Portfolio cards consistently label future returns Potential payout", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const activeCards = sliceBetween(portfolio, 'id="screen-active"', 'id="screen-resolved"');
