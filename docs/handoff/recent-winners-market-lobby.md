@@ -40,12 +40,12 @@ Copied review links must preserve every visible dependent control.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
 - Context artwork uses a shared 40px height across every market and contest card. Non-sports market artwork uses the same rounded-square container; sports matchups and contest medallions are the shaped exceptions:
-  - Sports: show both teams as two 40px bubbles side by side with a small gap; the full matchup remains in the header, for example `Chiefs @ Bills`.
+  - Sports: show both teams as two 40px bubbles with a small overlap; the full matchup remains in the header, for example `Chiefs @ Bills`.
   - Mentions: the relevant company logo; Nebius uses the official square Nebius mark. Ticker text is a load-failure fallback only and must not appear beside a successfully loaded logo.
   - Crypto: BTC, ETH, or SOL artwork for one asset; a shared coins mark for Multi-asset.
   - Culture: the market’s editorial artwork.
   - Contest: the contest medallion with no added grey backing circle.
-- On market winner cards, the topic image and title share the first content row. Selection and result chips sit in a separate full-width row beneath them rather than remaining indented beside the image.
+- Stack the content hierarchy vertically across winner cards: topic image or contest medallion first, title and subheader beneath it, then selections or results on a separate full-width row. Do not place the title beside the image.
 
 ## Market winner variants
 
