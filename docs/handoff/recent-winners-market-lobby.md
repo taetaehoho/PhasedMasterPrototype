@@ -37,7 +37,7 @@ Copied review links must preserve every visible dependent control.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
 - Context artwork occupies one compact leading slot:
-  - Sports: one generic league glyph (football, basketball, or hockey); the full matchup remains in the header, for example `Chiefs @ Bills`.
+  - Sports: one generic league glyph (football, basketball, or hockey) on a darker neutral circular background; the full matchup remains in the header, for example `Chiefs @ Bills`.
   - Mentions: the relevant company logo; Nebius uses the official square Nebius mark.
   - Crypto: BTC, ETH, or SOL artwork for one asset; a shared coins mark for Multi-asset.
   - Culture: the market’s editorial artwork.
