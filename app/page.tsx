@@ -665,7 +665,11 @@ function SharePageMenu({ title, className = "" }: { title: string; className?: s
   return (
     <div className={`sharePageMenu ${className}`.trim()} ref={rootRef}>
       <button className="sharePageTrigger" type="button" aria-label="Share this market" aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((value) => !value)}>
-        <img src="/assets/icons/ShareFat.svg" alt="" />
+        <span
+          className="libraryIcon sharePageTrigger__icon"
+          style={{ WebkitMaskImage: "url(/assets/icons/ShareFat.svg)", maskImage: "url(/assets/icons/ShareFat.svg)" }}
+          aria-hidden="true"
+        />
       </button>
       {open && (
         <div className="sharePagePopover" role="menu" aria-label="Share page">
@@ -709,7 +713,7 @@ type Selection = {
   detail: string;
   multiplier: number;
   team?: string;
-  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string };
+  feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; artwork?: string; assets?: { mark: string; artwork: string; direction?: "up" | "down" }[] };
   suspended?: boolean;
   blockedWith?: string[];
 };
@@ -2219,12 +2223,17 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today • 10–10:05am", artwork: "/assets/icons/bitcoin.svg" } }),
-  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today • 10–10:05am", artwork: "https://ethereum.org/static/6b935ac0e6194247347855dc3d328e83/6ed5f/eth-diamond-black.webp" } }),
-  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today • 10–10:05am", artwork: "https://solana.com/src/img/branding/solanaLogoMark.svg" } }),
-  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber’s next child is a boy", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "Resolves on confirmed birth • No fixed date", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
+  s("mkt-crypto-multi", "market-crypto-10-1005", "NFL", "BTC + ETH + SOL • 10–10:05am window", "Multi-asset", "BTC up · ETH up · SOL down", 7.5, undefined, { feed: { domain: "crypto", mark: "MULTI", context: "Today, 10–10:05am", assets: [
+    { mark: "BTC", artwork: "/assets/social/bitcoin-community.png", direction: "up" },
+    { mark: "ETH", artwork: "/assets/social/ethereum-community.png", direction: "up" },
+    { mark: "SOL", artwork: "/assets/social/solana-community.png", direction: "down" },
+  ] } }),
+  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:05am", artwork: "/assets/social/bitcoin-community.png" } }),
+  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:05am", artwork: "/assets/social/ethereum-community.png" } }),
+  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber baby gender", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "To be a boy", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
 
@@ -2525,13 +2534,13 @@ function communityPickCopy(selection: Selection, game?: Game) {
   return `${metric.player} ${selection.label.toLowerCase()}`;
 }
 
-function communityPickSubtitle(selection: Selection, game?: Game) {
+function communityPickSubtitle(selection: Selection, game?: Game, includeSchedule = true) {
   if (selection.feed) return selection.feed.context ?? "";
   if (!game) return "";
-  const schedule = `${shortDay(game.day)} • ${shortTime(game.time)}`;
-  if (!selection.team) return `${game.away.abbr} @ ${game.home.abbr} • ${schedule}`;
+  const schedule = `${shortDay(game.day)}, ${shortTime(game.time)}`;
+  if (!selection.team) return includeSchedule ? `${game.away.abbr} @ ${game.home.abbr} • ${schedule}` : `${game.away.abbr} @ ${game.home.abbr}`;
   const opponent = game.home.abbr === selection.team ? game.away.abbr : game.home.abbr;
-  return `@ ${opponent} • ${schedule}`;
+  return includeSchedule ? `@ ${opponent} • ${schedule}` : `@ ${opponent}`;
 }
 
 function slipLegDetail(selection: Selection) {
@@ -4553,7 +4562,6 @@ export default function Home() {
             following={following}
             onToggleFollow={toggleFollow}
             onOpenProfile={openProfile}
-            onDiscoverPeople={() => { setSearchOpen(true); setTimeout(() => searchInputRef.current?.focus(), 0); }}
             onOpenActivity={() => navigatePrimary("Portfolio")}
             onOpenContests={() => navigatePrimary("Contests")}
             onOpenLeaderboard={() => navigatePrimary("Leaderboard")}
@@ -6994,7 +7002,14 @@ function FollowButton({ handle, following, onToggle, size = "md", followLabel = 
       aria-label={following ? `Following @${handle}` : `${followLabel} @${handle}`}
       onClick={(event) => { event.stopPropagation(); onToggle(handle); }}
     >
-      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : followLabel}
+      {following ? (
+        <span key="following" className="followButton__label followButton__label--following">
+          <img className="followButton__check" src="/assets/icons/Check.svg" alt="" aria-hidden="true" />
+          Following
+        </span>
+      ) : (
+        <span key="follow" className="followButton__label">{followLabel}</span>
+      )}
     </button>
   );
 }
@@ -7121,7 +7136,10 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
         </button>
       ))}
       <div className="reactionAddWrap">
-        <button type="button" className="reactionAdd" aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>+</button>
+        <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
+          {visibleReactions.length === 0 && <img className="reactionAdd__glyph reactionAdd__smiley" src="/assets/icons/longshot-icon-SmileyFill.svg" alt="" aria-hidden="true" />}
+          <img className="reactionAdd__glyph reactionAdd__plus" src="/assets/icons/longshot-icon-Plus.svg" alt="" aria-hidden="true" />
+        </button>
         {pickerOpen && (
           <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
             {REACTION_EMOJI.map((emoji) => (
@@ -7280,7 +7298,8 @@ type FeedEntry = { id: string; handle: string; when: string; selectionIds: strin
 
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }] },
-  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up", "mkt-eth-up", "mkt-sol-down"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
   { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "allen-50rush", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
@@ -7289,22 +7308,41 @@ const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mcdavid", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
-function CommunityFeedEmpty({ onDiscoverPeople }: { onDiscoverPeople: () => void }) {
-  return <div className="tailFadeEmpty"><strong>No community picks right now</strong><p>New entries will show up here as they&rsquo;re shared.</p><button type="button" className="secondaryButton" onClick={onDiscoverPeople}>Find people to follow</button></div>;
-}
-
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean }) {
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
   const person = personFor(entry.handle);
   const legs = entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
+
+  useEffect(() => {
+    if (!entryModalOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setEntryModalOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [entryModalOpen]);
+
   if (!legs.length) return null;
   const isParlay = legs.length > 1;
   const isTailed = legs.every((leg) => selected.some((item) => item.id === leg.id));
-  const visibleLegs = expanded ? legs : legs.slice(0, 3);
-  const hiddenCount = legs.length - visibleLegs.length;
+  const visibleLegs = legs.slice(0, 3);
+  const hiddenCount = Math.max(0, legs.length - visibleLegs.length);
   const legsId = `community-entry-${entry.id}-legs`;
+  const multiplier = multiplierFor(legs);
   const copyAll = () => onCopySelections(legs.filter((leg) => !selected.some((item) => item.id === leg.id)));
+
+  const renderLeg = (leg: Selection) => {
+    const legGame = GAMES.find((item) => item.id === leg.gameId);
+    const legTeam = legGame && leg.team
+      ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
+      : legGame?.home;
+    const isFirstLegForEvent = !legGame || legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
+    const subtitle = communityPickSubtitle(leg, legGame, isFirstLegForEvent);
+    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
+  };
+
   return (
+    <>
     <article className="feedCard">
       <header className="feedCard__head">
         <button type="button" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
@@ -7315,39 +7353,43 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
       </header>
       <div className="feedEntry__legs">
         <div className="feedEntry__rows" id={legsId}>
-          {visibleLegs.map((leg) => {
-            const legGame = GAMES.find((item) => item.id === leg.gameId);
-            const legTeam = legGame && leg.team
-              ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
-              : legGame?.home;
-            const subtitle = communityPickSubtitle(leg, legGame);
-            return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div><strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong></div>;
-          })}
+          {visibleLegs.map(renderLeg)}
         </div>
-        {legs.length > 3 && <button type="button" className="feedEntry__more" aria-expanded={expanded} aria-controls={legsId} onClick={() => setExpanded((value) => !value)}><span>{expanded ? "Show fewer picks" : `View ${hiddenCount} more ${hiddenCount === 1 ? "pick" : "picks"}`}</span><LibraryIcon name="CaretDown" rotate={expanded ? 180 : 0} /></button>}
+        {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplierFor(legs))}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplierFor(legs))}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
+    {entryModalOpen && <div className="dialogLayer" role="presentation">
+      <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
+      <section className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
+        <div className="winnerEntryModal__head">
+          <div className="communityEntryModal__title">
+            <h2 id={`${entry.id}-entry-title`}>{legs[0]?.feed?.assets ? "Multi-asset pick" : isParlay ? `${legs.length} pick combo` : "1 pick"}</h2>
+            <p>{formatMultiplier(multiplier)} multiplier</p>
+          </div>
+          <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)}><LibraryIcon name="X" /></button>
+        </div>
+        <div className="feedEntry__rows communityEntryModal__picks">{legs.map(renderLeg)}</div>
+      </section>
+    </div>}
+    </>
   );
 }
 
-function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, onDiscoverPeople, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; onDiscoverPeople: () => void; isLoggedOut: boolean; onAuth: () => void }) {
+function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
   const entries = FOLLOW_FEED.slice(0, 4);
+  if (entries.length === 0) return null;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
       <div className="recentWins__head">
         <div>
           <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
-          <p>Live entries from across the community</p>
+          <p>Who's on what, right now</p>
         </div>
       </div>
-      {entries.length === 0 ? (
-        <CommunityFeedEmpty onDiscoverPeople={onDiscoverPeople} />
-      ) : (
-        <div className="tailFadeList">
-          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
-        </div>
-      )}
+      <div className="tailFadeList">
+        {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
+      </div>
     </section>
   );
 }
@@ -7768,7 +7810,6 @@ function HomeOverview({
   following,
   onToggleFollow,
   onOpenProfile,
-  onDiscoverPeople,
   onOpenActivity,
   onOpenContests,
   onOpenLeaderboard,
@@ -7791,7 +7832,6 @@ function HomeOverview({
   following: string[];
   onToggleFollow: (handle: string) => void;
   onOpenProfile: (profile: Person) => void;
-  onDiscoverPeople: () => void;
   onOpenActivity: () => void;
   onOpenContests: () => void;
   onOpenLeaderboard: () => void;
@@ -7833,7 +7873,7 @@ function HomeOverview({
 
       {demoPhase >= 11 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} onDiscoverPeople={onDiscoverPeople} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
@@ -13939,17 +13979,57 @@ function PhaseSettingsHandleDialogSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--settings-dialog"><div className="phaseStateTabs" role="tablist" aria-label="Handle dialog state">{(["default", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div><SettingsHandleDialog value={value} onChange={setValue} onCancel={() => chooseState("default")} onSave={() => {}} /></div>;
 }
 
-function PhaseCommunityPickCardSpecimen() {
-  const initialState = initialComponentState(["collapsed", "expanded", "copied", "no-reactions"] as const, "collapsed");
-  const [state, setState] = useState<"collapsed" | "expanded" | "copied" | "no-reactions">(initialState);
+type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
+type CryptoEntryReview = "multi-asset" | "single-asset";
+const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
+  { key: "sports", label: "Sports" },
+  { key: "crypto", label: "Crypto" },
+  { key: "mentions", label: "Mentions" },
+  { key: "culture", label: "Culture" },
+];
+const CRYPTO_ENTRY_OPTIONS: { key: CryptoEntryReview; label: string }[] = [
+  { key: "multi-asset", label: "Multi-asset market" },
+  { key: "single-asset", label: "Single-asset market" },
+];
+const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
+  sports: "feed-hurts",
+  crypto: "feed-crypto",
+  mentions: "feed-mentions",
+  culture: "feed-culture",
+};
+type CommunityPickReviewState = "collapsed" | "expanded" | "copied" | "no-reactions";
+const COMMUNITY_PICK_STATES: readonly CommunityPickReviewState[] = ["collapsed", "expanded", "copied", "no-reactions"];
+const COMMUNITY_PICK_COMPACT_STATES: readonly CommunityPickReviewState[] = ["collapsed", "copied", "no-reactions"];
+const communityEntryIdForReview = (topic: CommunityTopicReview, cryptoEntry: CryptoEntryReview) => topic === "crypto" && cryptoEntry === "single-asset"
+  ? "feed-crypto-single"
+  : COMMUNITY_TOPIC_ENTRY[topic];
+const communityPickStatesForEntry = (entry: FeedEntry) => entry.selectionIds.length > 3
+  ? COMMUNITY_PICK_STATES
+  : COMMUNITY_PICK_COMPACT_STATES;
+
+function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { topic: CommunityTopicReview; cryptoEntry: CryptoEntryReview; reviewState?: string }) {
+  const entryId = communityEntryIdForReview(topic, cryptoEntry);
+  const entry = FOLLOW_FEED.find((item) => item.id === entryId)!;
+  const stateOptions = communityPickStatesForEntry(entry);
+  const requestedState = stateOptions.includes(reviewState as CommunityPickReviewState)
+    ? reviewState as CommunityPickReviewState
+    : initialComponentState(stateOptions, "collapsed");
+  const [state, setState] = useState<CommunityPickReviewState>(requestedState);
+  const effectiveState = stateOptions.includes(state) ? state : "collapsed";
   const [following, setFollowing] = useState(false);
-  const [selected, setSelected] = useState<Selection[]>(() => initialState === "copied" ? (FOLLOW_FEED.find((item) => item.id === "feed-hurts")?.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] ?? []) : []);
+  const displayEntry = effectiveState === "no-reactions" ? { ...entry, reactions: [] } : entry;
+  const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
-  const entry = FOLLOW_FEED.find((item) => item.id === (state === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!;
-  const chooseState = (next: typeof state) => { const nextEntry = FOLLOW_FEED.find((item) => item.id === (next === "no-reactions" ? "feed-mcdavid" : "feed-hurts"))!; setState(next); setSelected(next === "copied" ? nextEntry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []); };
+  const chooseState = (next: typeof state) => setState(next);
+  useEffect(() => {
+    if (!stateOptions.includes(state)) setState("collapsed");
+  }, [state, stateOptions]);
+  useEffect(() => {
+    setSelected(effectiveState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
+  }, [effectiveState, entry]);
   return <div className="phaseActualComponent phaseActualComponent--community-card">
-    <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{(["collapsed", "expanded", "copied", "no-reactions"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
-    <CommunityPickCard key={state} entry={entry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={state === "expanded"} />
+    <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{stateOptions.map((item) => <button key={item} type="button" role="tab" aria-selected={effectiveState === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
+    <CommunityPickCard key={`${topic}-${cryptoEntry}-${effectiveState}`} entry={displayEntry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={effectiveState === "expanded"} />
   </div>;
 }
 
@@ -13957,10 +14037,14 @@ function PhaseCommunityEmptySpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--community-card"><CommunityFeedEmpty onDiscoverPeople={() => {}} /></div>;
 }
 
-function PhasePortfolioFollowSpecimen() {
-  const profile = personFor("bobcombos");
-  const [following, setFollowing] = useState(() => initialComponentState(["follow", "following"] as const, "follow") === "following");
-  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} followerCount={(profile.followers ?? 0) + (following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
+function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {
+  const account = reviewState === "your-account" || reviewState === "someone-else"
+    ? reviewState
+    : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
+  const isSelf = account === "your-account";
+  const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const [following, setFollowing] = useState(false);
+  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} isSelf={isSelf} followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -16176,6 +16260,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [winnerCultureFormatReview, setWinnerCultureFormatReview] = useSpecimenUrlState("winnerCultureFormat", WINNER_CULTURE_FORMAT_OPTIONS);
   const [winnerContestReview, setWinnerContestReview] = useSpecimenUrlState("winnerContest", WINNER_CONTEST_OPTIONS);
   const [winnerSurvivorFormatReview, setWinnerSurvivorFormatReview] = useSpecimenUrlState("winnerSurvivorFormat", WINNER_SURVIVOR_FORMAT_OPTIONS);
+  const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
+  const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -16338,9 +16424,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen />, "The visitor-profile identity bar and shared Follow/Following control used above another user’s portfolio.")}
-    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
-    {actualCard("Community feed empty state", <PhaseCommunityEmptySpecimen />, "The shared recovery state shown when the user follows no profiles.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
+    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -16434,7 +16519,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isWinnerCardReview = phase === 7 && ["winner card", "winner detail modal"].includes(componentLabel);
+  const isPortfolioFollowReview = phase === 10 && componentLabel === "portfolio profile follow control";
+  const isCommunityPickReview = phase === 10 && componentLabel === "community pick card";
+  const isWinnerCardReview = phase === 7 && ["winner card", "combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -16483,7 +16570,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
   }[selectedComponentIndex] ?? []) : phase === 10 ? ({
-    0: [{ key: "follow", label: "Follow" }, { key: "following", label: "Following" }],
+    0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
   }[selectedComponentIndex] ?? []) : phase === 13 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
@@ -16506,9 +16593,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   /* A partially voided settlement needs at least two picks. Keep it out of the
      shared review bar for every single-market entry instead of silently
      translating an impossible selection into a full void inside the card. */
-  const phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
+  let phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
     ? phaseThreeStateOptions.filter((state) => state.key !== "partial")
     : phaseThreeStateOptions;
+  if (isCommunityPickReview) {
+    const communityEntry = FOLLOW_FEED.find((item) => item.id === communityEntryIdForReview(communityTopicReview.key, cryptoEntryReview.key));
+    if (communityEntry && communityEntry.selectionIds.length <= 3) {
+      phaseThreeStateOptionsForReview = phaseThreeStateOptionsForReview.filter((state) => state.key !== "expanded");
+    }
+  }
   const requestedPhaseThreeState = isEntryPanelReview && entryShapeReview.key !== "combo" && phaseThreeReviewState === "partial"
     ? "void"
     : phaseThreeReviewState;
@@ -16629,8 +16722,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={value} type="button" aria-pressed={heroReviewVariant === value} onClick={() => setHeroReviewVariant(value)}>{label}</button>
               ))}
             </>}
-            {isFramedComponentReview(reviewViewport) && phaseThreeStateOptionsForReview.length > 0 && <>
-              <span className="phaseComponentReviewStateLabel">Component state</span>
+            {(isFramedComponentReview(reviewViewport) || isPortfolioFollowReview) && phaseThreeStateOptionsForReview.length > 0 && <>
+              <span className="phaseComponentReviewStateLabel">{isPortfolioFollowReview ? "Account" : "Component state"}</span>
               {phaseThreeStateOptionsForReview.map((state) => (
                 <button key={state.key} type="button" aria-pressed={phaseThreeStateForReview === state.key} onClick={() => {
                   setPhaseThreeReviewState(state.key);
@@ -16638,6 +16731,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                   else if (isSlipReview && slipPicksReview.key === "0") setSlipPicksReview(COMBO_SIZE_OPTIONS[0]);
                 }}>{state.label}</button>
               ))}
+            </>}
+            {isCommunityPickReview && <>
+              <span className="phaseComponentReviewStateLabel">Topic</span>
+              {COMMUNITY_TOPIC_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={communityTopicReview.key === item.key} onClick={() => setCommunityTopicReview(item)}>{item.label}</button>
+              ))}
+              {communityTopicReview.key === "crypto" && <>
+                <span className="phaseComponentReviewStateLabel">Market structure</span>
+                {CRYPTO_ENTRY_OPTIONS.map((item) => (
+                  <button key={item.key} type="button" aria-pressed={cryptoEntryReview.key === item.key} onClick={() => setCryptoEntryReview(item)}>{item.label}</button>
+                ))}
+              </>}
             </>}
             {isFramedComponentReview(reviewViewport) && isSlipReview && <>
               <span className="phaseComponentReviewStateLabel">Picks</span>
@@ -16822,7 +16927,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
