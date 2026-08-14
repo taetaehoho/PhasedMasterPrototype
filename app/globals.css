@@ -11431,7 +11431,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__context { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard__topicImage { width: 40px; height: 40px; flex: none; display: block; overflow: hidden; border-radius: var(--radius-12); background: var(--color-surface-strong); }
 .winnerCard__topicImage img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.winnerCard__topicImage--contest { border-radius: 0; background: transparent; }
+.winnerCard__contestBadge { width: 40px; height: 40px; flex: none; display: block; object-fit: contain; }
 .winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__what small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }

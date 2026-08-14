@@ -16554,7 +16554,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       </div>
     </div>
     <div className="winnerCard__what">
-      <span className="winnerCard__topicImage winnerCard__topicImage--contest"><img src={badge} alt="" loading="lazy" /></span>
+      <img className="winnerCard__contestBadge" src={badge} alt="" loading="lazy" />
       <span className="winnerCard__context"><strong>{winner.contest}</strong><WinnerPickChips picks={labels} fallback={winner.place} /></span>
     </div>
   </article>;
