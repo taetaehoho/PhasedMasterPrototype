@@ -1487,7 +1487,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="combo" category=\{winnerCategoryReview\.key\}/);
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen variant="single" category=\{winnerCategoryReview\.key\}/);
-  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen key=\{winnerCategoryReview\.key\} category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\} variant=\{winnerEntryTypeReview\.key\}/);
   assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
   assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
   assert.match(winnerSpecimens, /result: "BTC price up"/);
@@ -1507,8 +1507,13 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerCryptoChips, /<WinnerPickChips\b/, "Crypto details must reuse the shared Sports and Mentions chip renderer");
   assert.match(winnerCryptoChips, /asset\.toUpperCase\(\)[\s\S]*?direction === "up"[\s\S]*?window\.label/, "Crypto chips must retain the asset, direction, and time window");
   assert.match(componentBrowser, /useSpecimenUrlState\("winnerCategory", WINNER_CATEGORY_OPTIONS\)/);
+  assert.match(componentBrowser, /useSpecimenUrlState\("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS\)/);
   assert.match(componentBrowser, /aria-label="Winner market type"/);
+  assert.match(componentBrowser, /aria-label="Winner entry type"/);
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
+  assert.match(componentBrowser, /WINNER_ENTRY_TYPE_OPTIONS\.map/);
+  assert.match(componentBrowser, /setActiveComponentIndex\(item\.key === "combo" \? 0 : 1\)/, "Single and Combo controls must switch the corresponding card specimen");
+  assert.match(winnerSpecimens, /phaseWinnerForReview\(category, variant\)/, "Winner detail review must support both single and combo fixtures");
   assert.match(componentBrowser, /\["combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");

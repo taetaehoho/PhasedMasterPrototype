@@ -15565,12 +15565,18 @@ function PhaseReleaseReadinessSpecimen() {
 }
 
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
+type WinnerEntryTypeReview = "single" | "combo";
 
 const WINNER_CATEGORY_OPTIONS: Array<{ key: WinnerCategoryReview; label: string }> = [
   { key: "sports", label: "Sports" },
   { key: "mentions", label: "Mentions" },
   { key: "crypto", label: "Crypto" },
   { key: "culture", label: "Culture" },
+];
+
+const WINNER_ENTRY_TYPE_OPTIONS: Array<{ key: WinnerEntryTypeReview; label: string }> = [
+  { key: "single", label: "Single" },
+  { key: "combo", label: "Combo" },
 ];
 
 const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
@@ -15643,9 +15649,9 @@ function PhaseWinnerCardSpecimen({ variant, category }: { variant: "combo" | "si
   return <div className="phaseActualComponent phaseActualComponent--winner-card"><SportsWinnerCard winner={winner} games={GAMES} /></div>;
 }
 
-function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
+function PhaseWinnerModalSpecimen({ category, variant }: { category: WinnerCategoryReview; variant: WinnerEntryTypeReview }) {
   const [open, setOpen] = useState(true);
-  const winner = phaseWinnerForReview(category, "combo");
+  const winner = phaseWinnerForReview(category, variant);
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-modal">
     <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
@@ -15741,6 +15747,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [entryCountReview, setEntryCountReview] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const [winnerCategoryReview, setWinnerCategoryReview] = useSpecimenUrlState("winnerCategory", WINNER_CATEGORY_OPTIONS);
+  const [winnerEntryTypeReview, setWinnerEntryTypeReview] = useSpecimenUrlState("winnerEntryType", WINNER_ENTRY_TYPE_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
@@ -15875,7 +15882,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [9, 11].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Combo winner card", <PhaseWinnerCardSpecimen variant="combo" category={winnerCategoryReview.key} />, "The shared multi-pick winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
     {actualCard("Single winner card", <PhaseWinnerCardSpecimen variant="single" category={winnerCategoryReview.key} />, "The shared single-market winner card with Sports, Mentions, Crypto, and Culture fixtures.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened from winner cards, with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`} category={winnerCategoryReview.key} variant={winnerEntryTypeReview.key} />, "The shared full-entry modal opened from winner cards, with Sports, Mentions, Crypto, and Culture fixtures.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -16070,6 +16077,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     : phaseThreeStateOptions[0]?.key;
 
   useEffect(() => {
+    if (phase !== 7) return;
+    const next = selectedComponentIndex === 0 ? WINNER_ENTRY_TYPE_OPTIONS[1] : selectedComponentIndex === 1 ? WINNER_ENTRY_TYPE_OPTIONS[0] : undefined;
+    if (next && winnerEntryTypeReview.key !== next.key) setWinnerEntryTypeReview(next);
+  }, [phase, selectedComponentIndex, setWinnerEntryTypeReview, winnerEntryTypeReview.key]);
+
+  useEffect(() => {
     if (embedded || typeof window === "undefined") return;
     const url = componentReviewUrl(phase, selectedComponentIndex, reviewViewport, false, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview);
     if (url) window.history.replaceState({}, "", url);
@@ -16186,6 +16199,17 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             </>}
             {isWinnerCardReview && <div className="phaseComponentReviewContestControls">
               <div className="phaseComponentReviewControlRow">
+                <span>Entry type</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner entry type">
+                  {WINNER_ENTRY_TYPE_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={winnerEntryTypeReview.key === item.key} onClick={() => {
+                      setWinnerEntryTypeReview(item);
+                      if (componentLabel === "combo winner card" || componentLabel === "single winner card") setActiveComponentIndex(item.key === "combo" ? 0 : 1);
+                    }}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="phaseComponentReviewControlRow">
                 <span>Market type</span>
                 <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner market type">
                   {WINNER_CATEGORY_OPTIONS.map((item) => (
@@ -16287,7 +16311,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}`}
               src={componentReviewUrl(phase, selectedComponentIndex, reviewViewport, true, streaksReviewAuth, isScoreboardReview ? scoreboardReviewState : undefined, isHeroBlockReview ? heroReviewVariant : undefined, isFeaturedContestCardReview ? contestCardReviewView : undefined, isFeaturedContestCardReview ? contestCardReviewVariant : undefined, phaseThreeStateForReview)}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
             />
