@@ -13964,10 +13964,14 @@ function PhaseCommunityEmptySpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--community-card"><CommunityFeedEmpty onDiscoverPeople={() => {}} /></div>;
 }
 
-function PhasePortfolioFollowSpecimen() {
-  const profile = personFor("bobcombos");
-  const [following, setFollowing] = useState(() => initialComponentState(["follow", "following"] as const, "follow") === "following");
-  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} followerCount={(profile.followers ?? 0) + (following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
+function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {
+  const account = reviewState === "your-account" || reviewState === "someone-else"
+    ? reviewState
+    : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
+  const isSelf = account === "your-account";
+  const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const [following, setFollowing] = useState(false);
+  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} isSelf={isSelf} followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -16192,7 +16196,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen />, "The visitor-profile identity bar and shared Follow/Following control used above another user’s portfolio.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen />, "The shared card in collapsed, expanded, copied-to-slip, and no-reaction states.")}
     {actualCard("Community feed empty state", <PhaseCommunityEmptySpecimen />, "The shared recovery state shown when the user follows no profiles.")}
   </> : phase === 4 ? <>
@@ -16288,6 +16292,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
+  const isPortfolioFollowReview = phase === 10 && componentLabel === "portfolio profile follow control";
   const isWinnerCardReview = phase === 7 && ["combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
@@ -16337,7 +16342,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
   }[selectedComponentIndex] ?? []) : phase === 10 ? ({
-    0: [{ key: "follow", label: "Follow" }, { key: "following", label: "Following" }],
+    0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
   }[selectedComponentIndex] ?? []) : phase === 13 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
@@ -16489,8 +16494,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={value} type="button" aria-pressed={heroReviewVariant === value} onClick={() => setHeroReviewVariant(value)}>{label}</button>
               ))}
             </>}
-            {isFramedComponentReview(reviewViewport) && phaseThreeStateOptionsForReview.length > 0 && <>
-              <span className="phaseComponentReviewStateLabel">Component state</span>
+            {(isFramedComponentReview(reviewViewport) || isPortfolioFollowReview) && phaseThreeStateOptionsForReview.length > 0 && <>
+              <span className="phaseComponentReviewStateLabel">{isPortfolioFollowReview ? "Account" : "Component state"}</span>
               {phaseThreeStateOptionsForReview.map((state) => (
                 <button key={state.key} type="button" aria-pressed={phaseThreeStateForReview === state.key} onClick={() => {
                   setPhaseThreeReviewState(state.key);
