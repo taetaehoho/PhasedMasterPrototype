@@ -118,12 +118,12 @@ test("Thursday GitHub handoff records the current Portfolio candidate and keeps 
 });
 
 test("Friday published handoff records the cumulative live release without overstating readiness", () => {
-  assert.match(docs.githubHandoffFriday, /private Sites version: \*\*461\*\*/i);
-  assert.match(docs.githubHandoffFriday, /fed3a654/);
+  assert.match(docs.githubHandoffFriday, /private Sites version: \*\*462\*\*/i);
+  assert.match(docs.githubHandoffFriday, /c97ec317/);
   assert.match(docs.githubHandoffFriday, /590b23a0/);
   assert.match(docs.githubHandoffFriday, /c11e2807/);
   assert.match(docs.githubHandoffFriday, /71852142/);
-  assert.match(docs.githubHandoffFriday, /346 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffFriday, /347 tests passed, 0 failed/i);
   assert.match(docs.githubHandoffFriday, /Phase 6 remains \*\*Ready for handoff\*\*[^\n]+latest source of truth/i);
   assert.match(docs.githubHandoffFriday, /does not silently promote Phases 7, 10, or 13/i);
   assert.match(docs.githubHandoffFriday, /does not perform or claim that push/i);

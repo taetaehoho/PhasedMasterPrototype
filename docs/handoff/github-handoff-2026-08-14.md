@@ -5,8 +5,8 @@
 The cumulative Longshot prototype is merged locally, validated, and published to the existing owner-only Sites project:
 
 - Live prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites version: **461**
-- Published application/source commit: `fed3a654`
+- Private Sites version: **462**
+- Published application/source commit: `c97ec317`
 - Advanced Search preparation commit: `590b23a0`
 - Community Picks merge commit: `c11e2807`
 - NFL + Recent Winners release commit: `71852142`
@@ -44,7 +44,7 @@ The published source contains the cumulative NFL, Recent Winners, Following prof
 ## Verification
 
 - Production build: **Pass**
-- Complete seven-file release suite: **346 tests passed, 0 failed**
+- Complete seven-file release suite: **347 tests passed, 0 failed**
 - Hosting identity check: **Pass**
 - Documentation links and protected Portfolio documentation checks: rerun with this handoff update before publication
 - Browser visual QA: not newly performed for this documentation-only reconciliation; existing pending visual and assistive-technology rows remain pending
