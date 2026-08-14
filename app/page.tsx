@@ -4664,6 +4664,10 @@ export default function Home() {
             reasonFor={isLocked}
             onSelect={addSelection}
             onOpenGame={openSportsDetail}
+            onOpenPlayer={(target) => {
+              setPlayerSearchTarget(target);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           />
         ) : activeAggregateSearch ? (
           <AggregateMarketSearchView
@@ -5147,6 +5151,31 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
   };
 }
 
+function playerSearchRecommendations(target: { name: string; team: string }, games: Game[]) {
+  const current = playerSearchData(target, games);
+  if (!current.nextGame) return [];
+  const candidates = new Map<string, { name: string; team: string }>();
+  for (const selection of current.nextGame.props) {
+    const name = playerMetric(selection).player;
+    if (!name || !selection.team || name === target.name) continue;
+    candidates.set(`${selection.team}:${name}`, { name, team: selection.team });
+  }
+  return [...candidates.values()]
+    .filter((candidate) => {
+      const data = playerSearchData(candidate, games);
+      return data.status === "Available" && data.availableOptionCount > 0;
+    })
+    .sort((a, b) => {
+      const aProfile = PLAYER_PROFILES[a.name];
+      const bProfile = PLAYER_PROFILES[b.name];
+      const aRank = aProfile?.position === current.profile?.position ? 0 : a.team === target.team ? 1 : 2;
+      const bRank = bProfile?.position === current.profile?.position ? 0 : b.team === target.team ? 1 : 2;
+      return aRank - bRank || a.name.localeCompare(b.name);
+    })
+    .slice(0, 3)
+    .map((candidate) => playerSearchResultFor(candidate, games));
+}
+
 function CompactMatchupHeader({ game }: { game: Game }) {
   return (
     <header className="compactMatchupHeader">
@@ -5185,12 +5214,9 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
         <TeamChip team={team} size="lg" />
         <span>
           <h1>{target.name}</h1>
-          <p>{team.city} {team.name}{profile ? ` • ${profile.position} • #${profile.number}` : ""}</p>
+          <p>{team.city} {team.name}{profile ? ` • ${profile.position} • #${profile.number}` : ""}{status !== "Available" && <><span aria-hidden="true"> • </span><strong className="playerSearchIdentity__status">{status}</strong></>}</p>
         </span>
       </div>
-      {status !== "Available" && <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
-        <strong>{status}</strong>
-      </div>}
     </header>
   );
 }
@@ -5199,22 +5225,27 @@ function PlayerNoUpcomingMatchup({ teamName }: { teamName: string }) {
   return <section className="playerSearchEmpty"><strong>No upcoming matchup listed</strong><p>There is not a scheduled game available for {teamName} yet.</p></section>;
 }
 
-function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altTreatment = false, embedded = false }: {
+function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, onOpenPlayer, altTreatment = false, embedded = false }: {
   target: { name: string; team: string };
   games: Game[];
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
+  onOpenPlayer?: (target: { name: string; team: string }) => void;
   altTreatment?: boolean;
   embedded?: boolean;
 }) {
   const [altView, setAltView] = useState<AltView>("milestones");
   const { status, playerProps } = playerSearchData(target, games);
+  const recommendations = playerProps.length === 0 ? playerSearchRecommendations(target, games) : [];
   return (
     <section className={`aggregateSearchGroup playerSearchProps${embedded ? " playerSearchProps--embedded" : ""}`}>
       <header className="playerSearchProps__head">
-        <h2>Available props</h2>
-        {altTreatment && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
+        <div>
+          <h2>{playerProps.length > 0 ? "Available props" : recommendations.length > 0 ? "Players to watch" : "Available props"}</h2>
+          {recommendations.length > 0 && <p>Available in the next matchup</p>}
+        </div>
+        {altTreatment && playerProps.length > 0 && <div className={altView === "twoSided" ? "viewTabs viewTabs--surface viewTabs--second" : "viewTabs viewTabs--surface"} role="tablist" aria-label="Prop surface">
           <button role="tab" aria-selected={altView === "milestones"} className={altView === "milestones" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("milestones")}>Milestones</button>
           <button role="tab" aria-selected={altView === "twoSided"} className={altView === "twoSided" ? "viewTab viewTab--active" : "viewTab"} onClick={() => setAltView("twoSided")}>O/U</button>
         </div>}
@@ -5222,6 +5253,12 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altT
       {playerProps.length > 0 ? (
         <div className="propMilestoneList aggregatePropRows">
           {playerProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={selections} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView={altView} />)}
+        </div>
+      ) : recommendations.length > 0 ? (
+        <div className="playerSearchRecommendations">
+          {recommendations.map((result) => <SearchOption key={result.id} result={result} onSelect={(nextResult) => {
+            if (nextResult.player) onOpenPlayer?.(nextResult.player);
+          }} />)}
         </div>
       ) : (
         <div className="playerSearchEmpty playerSearchEmpty--in-card"><strong>No props currently available</strong><p>{status !== "Available" ? `${target.name} is ${status.toLowerCase()}, so no player markets are open.` : `Markets for ${target.name} have not opened for the next matchup.`}</p></div>
@@ -5266,12 +5303,13 @@ function AggregateSearchEmpty({ definition }: { definition: AggregateSearchDefin
   return <section className="playerSearchEmpty"><strong>No open options found</strong><p>There are no currently available {definition.label.toLowerCase()} markets.</p></section>;
 }
 
-function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, games = GAMES, altTreatment = false }: {
+function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame, onOpenPlayer, games = GAMES, altTreatment = false }: {
   target: { name: string; team: string };
   selections: Selection[];
   reasonFor: (selection: Selection) => string;
   onSelect: (selection: Selection) => void;
   onOpenGame: (game: Game) => void;
+  onOpenPlayer: (target: { name: string; team: string }) => void;
   games?: Game[];
   altTreatment?: boolean;
 }) {
@@ -5287,11 +5325,11 @@ function PlayerSearchView({ target, selections, reasonFor, onSelect, onOpenGame,
             <header className="aggregateSearchMatchupHeader">
               <MatchupLinkHeader game={nextGame} onOpen={() => onOpenGame(nextGame)} title={`${nextGame.away.city} at ${nextGame.home.city}`} meta={<>{nextGame.league} • {shortDay(nextGame.day)} • {compactTimeCopy(nextGame.time)} • <CoverageMeta coverage={nextGame.coverage} /></>} />
             </header>
-            <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} embedded />
+            <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} onOpenPlayer={onOpenPlayer} altTreatment={altTreatment} embedded />
           </div>
         ) : <>
           <PlayerNoUpcomingMatchup teamName={team.name} />
-          <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} altTreatment={altTreatment} />
+          <PlayerPropsPanel target={target} games={games} selections={selections} reasonFor={reasonFor} onSelect={onSelect} onOpenPlayer={onOpenPlayer} altTreatment={altTreatment} />
         </>}
       </div>
     </div>

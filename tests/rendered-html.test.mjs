@@ -3100,7 +3100,10 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(page, /globalSearchOption__injuryStatus/, "Injured player rows should use the concise warning-color status treatment");
   assert.match(page, /meta: status === "Available"/, "Injured player rows should omit contradictory market counts");
   assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
-  assert.match(page, /status !== "Available" && <div className=\{`playerAvailability/, "Healthy players should not render a redundant availability card");
+  assert.match(page, /playerSearchIdentity__status/, "Injury status should sit in the player identity subheader");
+  assert.doesNotMatch(page, /<div className=\{`playerAvailability/, "Player detail should not render a detached injury badge");
+  assert.match(page, /function playerSearchRecommendations[\s\S]*?\.slice\(0, 3\)/, "Unavailable player props should recover with a concise recommendation set");
+  assert.match(page, /<h2>\{playerProps\.length > 0 \? "Available props" : recommendations\.length > 0 \? "Players to watch"/, "Recommendations should replace the dead-end empty heading");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");
   assert.match(sharedAdvanced, /` • \$\{profile\.position\} • #\$\{profile\.number\}`/, "Player search identity should always include the jersey number when profile data exists");
   assert.match(page, /label: "Injured player · Christian McCaffrey", query: "Christian McCaffrey"/, "Demo Controls should explicitly identify an injured-player search example");

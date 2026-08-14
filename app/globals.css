@@ -11988,10 +11988,7 @@ h1, h2, h3, p { margin: 0; }
 .playerSearchIdentity > span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .playerSearchIdentity h1 { margin: 0; overflow: hidden; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 32px; font-weight: 500; line-height: 38px; letter-spacing: -.6px; text-overflow: ellipsis; white-space: nowrap; }
 .playerSearchIdentity p { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.playerAvailability { flex: none; min-width: 180px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.playerAvailability strong { color: var(--color-text-primary); font-size: 12px; }
-.playerAvailability span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.playerAvailability--out strong, .playerAvailability--questionable strong, .playerAvailability--day-to-day strong { color: var(--color-warning-content); }
+.playerSearchIdentity__status { color: var(--color-warning-content); font-weight: 500; }
 .playerSearchProps__head { padding: 18px 20px 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .playerSearchProps--embedded { border-top: 1px solid var(--color-border-subtle); border-radius: 0; background: transparent; }
 .playerSearchProps__head h2 { margin: 0; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 18px; font-weight: 500; line-height: 24px; }
@@ -11999,6 +11996,9 @@ h1, h2, h3, p { margin: 0; }
 .playerSearchEmpty { padding: 20px; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .playerSearchEmpty strong { color: var(--color-text-primary); font-size: 14px; }
 .playerSearchEmpty--in-card { margin: 0 12px 12px; background: var(--color-surface-raised); }
+.playerSearchRecommendations { padding: 0 20px 12px; }
+.playerSearchRecommendations .globalSearchOption { border-radius: 0; }
+.playerSearchRecommendations .globalSearchOption + .globalSearchOption { border-top: 1px solid var(--divider); }
 
 @media (max-width: 720px) {
   .aggregateSearchHeader h1 { font-size: 26px; line-height: 32px; }
