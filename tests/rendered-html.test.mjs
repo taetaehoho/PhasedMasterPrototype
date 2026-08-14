@@ -4127,7 +4127,7 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.doesNotMatch(portfolio, /Every prediction was voided and your \$10 was returned\./, "the fully voided Mentions detail must not repeat the visible void and refund values");
   assert.match(portfolio, /'ulta-void':\{[\s\S]{0,220}hideCta:true,/, "fully voided Mentions details must suppress terminal CTAs");
   assert.match(portfolio, /'ulta-void':\{[^\n]*brand:pbrand\('assets\/figma\/topic-ulta\.png','Ulta earnings call','Entry voided'/, "full-entry void details must identify that the entry, not merely a selection, was voided");
-  assert.match(portfolio, /const detailCta = t\.hideCta \? '' : `<button class="pv-btn/, "the shared detail renderer must omit CTAs for fully voided entries");
+  assert.match(portfolio, /const showShareCta = !t\.hideCta && t\.cta\?\.label === 'Share';/, "the shared detail renderer must omit CTAs for fully voided entries");
   assert.match(portfolio, /target\.hideCta=true;[\s\S]{0,40}delete target\.cta;/, "one-selection full voids must not inherit the recalculated-entry Share action");
   assert.doesNotMatch(portfolio, /subtitle=(?:`|'|\")\$?\{?selection\}?[\s\S]{0,30}Refunded|subtitle=(?:`|'|\")May 30 • Refunded/, "fully voided Mentions cards must not repeat Refunded in the subtitle and financial metric");
   assert.match(portfolio, /Ulta earnings call/, "Mentions portfolio fixtures must use the concise source title");
@@ -4192,6 +4192,14 @@ test("Portfolio live row indicators are inset from the panel clip edge", async (
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
   assert.match(portfolio, /\.pm-row \.pm-l > \.pl-state\.pending,\.pm-row \.pm-l > \.pl-state\.live\{margin-left:2px\}/);
+});
+
+test("Portfolio side-panel footers only render Share actions", async () => {
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+
+  assert.match(portfolio, /const showShareCta = !t\.hideCta && t\.cta\?\.label === 'Share';/);
+  assert.match(portfolio, /const detailCta = showShareCta \?/);
+  assert.doesNotMatch(portfolio, /const ctaClick =/);
 });
 
 test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fixtures with neutral factual language", async () => {
