@@ -7330,10 +7330,6 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
           <span><small>Multiplier</small><strong>{formatMultiplier(multiplier)}</strong></span>
           <span><small>Potential payout</small><strong>{formatGroupedEntryAmount(entry.stake * multiplier)}</strong></span>
         </div>
-        <div className="winnerEntryModal__context communityEntryModal__context">
-          <button type="button" className="feedCard__who" onClick={() => { onOpenProfile(person); setEntryModalOpen(false); }}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
-          <span>Entry details</span>
-        </div>
         <div className="feedEntry__rows communityEntryModal__picks">{legs.map(renderLeg)}</div>
       </section>
     </div>}

@@ -11605,11 +11605,8 @@ h1, h2, h3, p { margin: 0; }
 .feedEntry__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .feedEntry__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .feedEntry__odds { flex: none; color: var(--color-text-secondary); font-size: 12px; font-weight: 400; line-height: 16px; }
-.communityEntryModal__context { align-items: center; }
 .communityEntryModal .winnerEntryModal__summary > span:last-child strong { color: var(--color-text-primary); }
-.communityEntryModal__context .feedCard__who { flex: 1; }
-.communityEntryModal__context > span { flex: none; }
-.communityEntryModal__picks { margin-top: 12px; }
+.communityEntryModal__picks { margin-top: 24px; }
 @media (max-width: 520px) {
   .feedEntry__copy strong { white-space: normal; }
 }
