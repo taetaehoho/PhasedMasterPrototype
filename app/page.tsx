@@ -7067,7 +7067,7 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
     const outcomes = Object.entries(window.picks).map(([asset, direction]) =>
       `${asset.toUpperCase()} ${direction === "up" ? "▲" : "▼"}`
     );
-    return `${window.label} • ${outcomes.join(" · ")}`;
+    return `${window.label} • ${outcomes.join(" ")}`;
   });
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
