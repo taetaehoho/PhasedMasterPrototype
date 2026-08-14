@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "7de470ef1da1b97dab4a88f59ddbb8354bde0aa63f28d03277e6fe606339c3a6";
-const PROTECTED_DOCUMENTATION_DIGEST = "811006e8fd472f06f88e7461c7830729fdfce10366c5a8dd6efebf71927d1feb";
+const PROTECTED_DOCUMENTATION_DIGEST = "0754570a4caaca6f9285f229bfb03acd0568f39ae5c56895e024092ba651d3ca";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -336,14 +336,15 @@ function observedShippingFixture(portfolio, scenario) {
         : undefined
     : undefined;
   let financialMeaning;
-  if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
+  if (scenario.id === "nfl-correction") financialMeaning = "recalculated";
+  else if (blocks.has("contest-roster")) financialMeaning = "not-applicable";
   else if (blocks.has("streak-history")) {
     financialMeaning = /\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)
       ? "won"
       : detailKind === "active" ? "potential-payout" : "not-applicable";
   } else if (/recalculat/i.test(fixtureSource)) financialMeaning = "recalculated";
   else if (/\b(?:void|push|refund)/i.test(fixtureSource) && /\bReturned\b|\bRefunded\b/i.test(fixtureSource)) financialMeaning = "refund";
-  else if (/\bbrand\s*:[^\n]*['"]Lost['"]|\bLost\b[\s\S]*\$0|['"]\$?0(?:\.00)?['"]\s*,\s*['"]Returned['"]/i.test(fixtureSource)) financialMeaning = "lost";
+  else if (/\bbrand\s*:[^\n]*['"]Lost['"]|Stat corrected • Lost|\bLost\b[\s\S]*\$0|['"]\$?0(?:\.00)?['"]\s*,\s*['"]Returned['"]/i.test(fixtureSource)) financialMeaning = "lost";
   else if (/\[\s*['"][^'"]+['"]\s*,\s*['"]Won['"]/.test(detail)) financialMeaning = "won";
   else if (detailKind === "active") financialMeaning = "potential-payout";
   else financialMeaning = "not-applicable";
@@ -482,7 +483,7 @@ test("Portfolio baseline governance fails closed for unapproved destructive chan
 
 test("Portfolio registry includes every required domain and Streaks state", async () => {
   const [{ PORTFOLIO_SCENARIOS, PORTFOLIO_SCENARIOS_BY_DOMAIN, PORTFOLIO_REGISTRY_ERRORS }, registry] = await Promise.all([registryModule, read("app/portfolio/registry.ts")]);
-  assert.equal(PORTFOLIO_SCENARIOS.length, 86, "the live registry must retain the protected 68 and all 18 documented additions");
+  assert.equal(PORTFOLIO_SCENARIOS.length, 93, "the live registry must retain the protected 68 and all 25 documented additions");
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master must remain outside the executable domain registry");
   for (const domain of ["sports", "mentions", "crypto", "culture", "contests", "streaks"]) {
@@ -915,7 +916,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
 
 test("Portfolio self-review records drift decisions and verification gates", async () => {
   const review = await read("docs/handoff/portfolio-drift-and-self-review.md");
-  assert.match(review, /86 live scenarios/);
+  assert.match(review, /93 live scenarios/);
   assert.match(review, /protected 68/);
   assert.match(review, /Compact controls versus the documented visible-button contract/);
   assert.match(review, /Shipping renderer normalization/);

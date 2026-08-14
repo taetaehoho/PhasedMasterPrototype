@@ -83,7 +83,7 @@ test("Wednesday GitHub handoff records the cumulative candidate without rewritin
   assert.match(docs.githubHandoffWednesday, /private Sites version \*\*306\*\*/i);
   assert.match(docs.githubHandoffWednesday, /521e800/);
   assert.match(docs.githubHandoffWednesday, /Nothing in this candidate has been pushed to GitHub/i);
-  assert.match(docs.githubHandoffWednesday, /86 live scenarios[\s\S]+original 68/i);
+  assert.match(docs.githubHandoffWednesday, /93 live scenarios[\s\S]+original 68/i);
   assert.match(docs.githubHandoffWednesday, /Mentions[\s\S]+Culture \/ general[\s\S]+Ready for handoff/i);
   assert.match(docs.githubHandoffWednesday, /Sports, Crypto, Contests, and Streaks remain visibly \*\*WIP\*\*/i);
   assert.match(docs.githubHandoffWednesday, /PORT-D006/);
@@ -538,8 +538,8 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /stable panel ID is `portfolio-scenarios-panel`/i);
   assert.match(docs.portfolio, /portfolioDomain=sports\|mentions\|crypto\|culture\|contests\|streaks/);
   assert.doesNotMatch(docs.portfolio, /\bMaster\b|portfolioDomain=master|portfolioMaster/i, "the retired Master reference must not remain in the canonical handoff");
-  assert.match(docs.portfolio, /exactly \*\*86 live scenarios\*\* across six domains/i);
-  assert.match(docs.portfolio, /immutable original 68 protected records plus 18 additive records/i);
+  assert.match(docs.portfolio, /exactly \*\*93 live scenarios\*\* across six domains/i);
+  assert.match(docs.portfolio, /immutable original 68 protected records plus 25 additive records/i);
   assert.match(docs.portfolio, /there is no synthetic reference view/i);
   for (const id of ["nfl-combo-pregame", "nfl-spread-won", "nfl-spread-lost", "nfl-total-lost", "nfl-game-prop-live", "nfl-game-prop-won", "nfl-game-prop-lost", "nfl-prop-won", "general-binary-no-won", "general-binary-no-lost", "culture-binary-lost", "culture-awards-lost", "contest-lost-one", "contest-won-multi"]) {
     assert.match(docs.portfolio, new RegExp(`\\b${id}\\b`), `${id} must remain documented as an additive state`);

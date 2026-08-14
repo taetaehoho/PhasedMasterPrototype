@@ -2227,6 +2227,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
+  assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
   assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
   assert.match(appShell, /socialHeader=1/, "the embedded portfolio should hide its duplicate identity header");
   assert.match(portfolio, /social-header-external/);
@@ -2653,7 +2654,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(portfolio, /The game was canceled, so the pick was voided and your \$25 was refunded\./);
   assert.match(portfolio, /This demo uses the carry-over policy/);
   assert.match(portfolio, /remains Active until the official result is confirmed/);
-  assert.match(portfolio, /recalculated from Won to Lost/);
+  assert.match(portfolio, /changed from Won to Lost/);
   assert.match(portfolio, /Forfeit settlement follows explicit market rules/);
 });
 
@@ -3926,7 +3927,7 @@ test("the runtime Portfolio registry covers every domain and responsive detail s
   const optionProjection = sliceBetween(page, "function portfolioAuditGroupKey", "const REGISTERED_PORTFOLIO_AUDIT_SPORTS");
   const picker = sliceTopLevelFunction(page, "PortfolioAuditPicker");
 
-  assert.equal(PORTFOLIO_SCENARIOS.length, 86);
+  assert.equal(PORTFOLIO_SCENARIOS.length, 93);
   assert.deepEqual(Object.keys(PORTFOLIO_SCENARIOS_BY_DOMAIN), ["sports", "mentions", "crypto", "culture", "contests", "streaks"]);
   assert.equal(PORTFOLIO_SCENARIOS_BY_DOMAIN.master, undefined, "Master is a review architecture reference, not a seventh registry domain");
   assert.deepEqual(
@@ -4266,8 +4267,31 @@ test("resolved loss cards keep Lost out of a dedicated metric column", async () 
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const statCorrectionCard = sliceBetween(portfolio, 'data-panel="phi-stat-correction"', 'data-panel="phi-ml-no-contest"');
 
-  assert.match(statCorrectionCard, /Stat corrected • Recalculated to Lost/);
+  assert.match(statCorrectionCard, /Stat corrected • Lost/);
   assert.doesNotMatch(portfolio, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
+});
+
+test("stat corrections cover both result directions across every statistic-settled Sports market", async () => {
+  const [page, portfolio] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
+  ]);
+  const states = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
+
+  assert.doesNotMatch(states, /phi-stat-correction[^\n]+market: "moneyline"/);
+  assert.match(page, /key: "game-prop", label: "Game prop"/);
+  for (const fixture of [
+    "phi-spread-correction-won", "phi-spread-correction-lost",
+    "phi-total-correction-won", "phi-total-correction-lost",
+    "phi-game-prop-correction-won", "phi-game-prop-correction-lost",
+    "phi-prop-correction-won", "phi-stat-correction",
+  ]) {
+    assert.match(states, new RegExp(`key: "${fixture}"`));
+    assert.match(portfolio, new RegExp(`data-panel="${fixture}"`));
+    assert.match(portfolio, new RegExp(`'${fixture}':\\{`));
+  }
+  assert.match(portfolio, /official final score changed from 23–21 to 24–21[\s\S]*changed from Lost to Won/);
+  assert.match(portfolio, /official statistic changed from 225 to 224 passing yards[\s\S]*changed from Won to Lost/);
 });
 
 test("portfolio fixtures include an ordinary settled sports single loss", async () => {

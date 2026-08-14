@@ -6978,16 +6978,16 @@ const formatSocialCount = (count: number) => count >= 1000
   ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")}K`
   : String(count);
 
-function FollowButton({ handle, following, onToggle, size = "md" }: { handle: string; following: boolean; onToggle: (handle: string) => void; size?: "sm" | "md" }) {
+function FollowButton({ handle, following, onToggle, size = "md", followLabel = "Follow" }: { handle: string; following: boolean; onToggle: (handle: string) => void; size?: "sm" | "md"; followLabel?: "Follow" | "Follow back" }) {
   return (
     <button
       type="button"
       className={`followButton followButton--${size} ${following ? "followButton--following" : ""}`}
       aria-pressed={following}
-      aria-label={following ? `Following @${handle}` : `Follow @${handle}`}
+      aria-label={following ? `Following @${handle}` : `${followLabel} @${handle}`}
       onClick={(event) => { event.stopPropagation(); onToggle(handle); }}
     >
-      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : "Follow"}
+      {following ? <><img src="/assets/icons/Check.svg" alt="" aria-hidden="true" />Following</> : followLabel}
     </button>
   );
 }
@@ -7043,12 +7043,12 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   const visiblePeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
 
-  return <div className="socialConnections" role="presentation">
-    <button type="button" className="socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
+  return <div className="dialogLayer socialConnections" role="presentation">
+    <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
     <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
       <header className="socialConnections__head">
         <div><h2 id="social-connections-title">{profile.name}</h2><p>@{profile.handle}</p></div>
-        <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}>×</button>
+        <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
         <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? SOCIAL_CONNECTIONS[profile.handle]?.followers.length ?? 0)}</span></button>
@@ -7060,7 +7060,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
             <SocialAvatar profile={person} className="socialConnections__avatar" />
             <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
           </button>
-          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" />
+          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
         </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
       </div>
     </section>
@@ -13544,6 +13544,7 @@ const PORTFOLIO_MARKETS = [
   { key: "moneyline", label: "Moneyline" },
   { key: "spread", label: "Spread" },
   { key: "total", label: "Total" },
+  { key: "game-prop", label: "Game prop" },
   { key: "prop", label: "Player prop" },
 ];
 
@@ -13562,7 +13563,6 @@ const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; byMarket?: bool
       { key: "phi-ml-rescheduled", label: "Rescheduled • carries", market: "moneyline" },
       { key: "phi-ml-postponed", label: "Postponed", market: "moneyline" },
       { key: "phi-ml-settlement-pending", label: "Settlement pending", market: "moneyline" },
-      { key: "phi-stat-correction", label: "Stat corrected", market: "moneyline" },
       { key: "phi-ml-no-contest", label: "No contest • refunded", market: "moneyline" },
       { key: "phi-ml-forfeit", label: "Final • forfeit", market: "moneyline" },
       { key: "phi-ml-canceled", label: "Canceled • refunded", market: "moneyline" },
@@ -13570,12 +13570,24 @@ const PORTFOLIO_ENTRY_TYPES: Array<{ key: string; label: string; byMarket?: bool
       { key: "chiefs-winner-resolved", label: "Won", market: "moneyline" },
       { key: "sf-spread-pre", label: "Pregame", market: "spread" },
       { key: "kc-spread-single", label: "Live", market: "spread" },
+      { key: "phi-spread-correction-won", label: "Corrected to Won", market: "spread" },
+      { key: "phi-spread-correction-lost", label: "Corrected to Lost", market: "spread" },
       { key: "chiefs-spread-push", label: "Push", market: "spread" },
       { key: "sf-total-under", label: "Pregame", market: "total" },
       { key: "kc-total-single", label: "Live", market: "total" },
+      { key: "phi-total-correction-won", label: "Corrected to Won", market: "total" },
+      { key: "phi-total-correction-lost", label: "Corrected to Lost", market: "total" },
       { key: "min-total-won", label: "Won", market: "total" },
+      { key: "first-half-total-pre", label: "Pregame", market: "game-prop" },
+      { key: "first-half-total-live", label: "Live", market: "game-prop" },
+      { key: "phi-game-prop-correction-won", label: "Corrected to Won", market: "game-prop" },
+      { key: "phi-game-prop-correction-lost", label: "Corrected to Lost", market: "game-prop" },
+      { key: "first-half-total-won", label: "Won", market: "game-prop" },
+      { key: "first-half-total-lost", label: "Lost", market: "game-prop" },
       { key: "phi-atd-pre", label: "Pregame", market: "prop" },
       { key: "cook-rush-under", label: "Live", market: "prop" },
+      { key: "phi-prop-correction-won", label: "Corrected to Won", market: "prop" },
+      { key: "phi-stat-correction", label: "Corrected to Lost", market: "prop" },
       { key: "kelce-rec-under", label: "Missed", market: "prop" },
       { key: "kelce-receptions-void", label: "Void", market: "prop" },
     ],
