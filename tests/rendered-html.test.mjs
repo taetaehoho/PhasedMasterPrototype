@@ -2410,6 +2410,10 @@ test("Phase 6 portfolio documentation covers market entries, not contests", asyn
   assert.doesNotMatch(phaseSix, /scheduled roster contests|multi-entry contests/);
   assert.match(cards, /<PortfolioSpecimenFrame[^>]*phase=\{6\}/, "NFL Portfolio cards must frame the Phase 6 shipping inventory");
   assert.match(panel, /<PortfolioSpecimenFrame[^>]*phase=\{6\}/, "NFL Portfolio sidepanels must frame the Phase 6 shipping inventory");
+  assert.match(panel, /function SportsPortfolioSidepanelSpecimen\(\{ reviewViewport \}/, "NFL Portfolio detail must receive the selected review viewport");
+  assert.match(panel, /reviewViewport=\{reviewViewport\}/, "NFL Portfolio detail must pass the selected viewport to the shared Portfolio renderer");
+  assert.doesNotMatch(panel, /<PortfolioSpecimenFrame[^>]*\smobile(?:\s|\/|>)/, "NFL Portfolio detail must not force the mobile bottom-sheet presentation");
+  assert.match(phaseSix, /<SportsPortfolioSidepanelSpecimen reviewViewport=\{reviewViewport\}/, "Phase 6 must keep the detail presentation synchronized with its viewport control");
 });
 
 test("Phase 6 combo lifecycle includes pregame and uses matchup-specific titles", async () => {
