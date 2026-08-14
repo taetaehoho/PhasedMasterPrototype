@@ -364,7 +364,7 @@ test("closed Mention portfolio cards do not repeat pending settlement as a metri
   assert.match(closedCard, /<div class="optrow">[\s\S]*AI[\s\S]*Space NK[\s\S]*Rare Beauty[\s\S]*Target/);
   assert.match(parameterizedClosed, /cardMetrics=\[metrics\[0\],metrics\[1\],metrics\[2\]\]/);
   assert.doesNotMatch(parameterizedClosed, /cardMetrics=\[[^\]]*metrics\[3\]/);
-  assert.match(portfolio, /portfolioWriteCardChips\(card,rows\)[\s\S]{0,100}chipRow\.hidden=count===1/, "Mention chip visibility must be composition-based rather than lifecycle-based");
+  assert.match(portfolio, /portfolioWriteCardChips\(card,rows,target\.kind!==\'resolved\'\)[\s\S]{0,100}chipRow\.hidden=count===1/, "pending Mention chip visibility must remain composition-aware while resolved summaries stay compact");
 });
 
 test("Search indexes binary and multi-outcome Culture markets and routes them through the detail registry", async () => {
@@ -4103,14 +4103,15 @@ test("Portfolio enforces composition-aware pick counts without losing lifecycle 
   assert.match(portfolio, /function applySportsComboSize\(key,count\)/);
   assert.match(portfolio, /function applySportsOperationLegCount\(key,count\)/);
   assert.match(portfolio, /function applyMentionLegCount\(key,count\)/);
-  assert.match(portfolio, /portfolioWriteCardChips\(card,rows\);[\s\S]{0,100}chipRow\.hidden=count===1/, "every Mention lifecycle must show chips for multiple selections and hide them for single selections");
+  assert.match(portfolio, /portfolioWriteCardChips\(card,rows,target\.kind!==\'resolved\'\);[\s\S]{0,100}chipRow\.hidden=count===1/, "unresolved Mention cards must show chips for multiple selections and hide them for single selections");
   assert.match(portfolio, /\.optrow\[hidden\]\{display:none!important\}/, "single-selection cards must not let the option-row display rule override the hidden state");
   assert.match(portfolio, /if\(count===1&&rows\[0\]\)[\s\S]*?const selection=[\s\S]*?subtitle=`\$\{selection\}/, "single-selection Mention states must move the selected phrase into the card header context");
   assert.match(portfolio, /target\.brand=pbrand\([\s\S]*?'Live','live',1\)[\s\S]*?`Won • \$\{selection\}`[\s\S]*?`Lost • \$\{selection\}`[\s\S]*?`Entry voided • \$\{selection\}`/, "live details must use a lifecycle-only subtitle while terminal single-selection headers retain the selected phrase");
   assert.doesNotMatch(portfolio, /`Live • \$\{selection\}`/, "Mentions and Culture live detail subtitles must not repeat the selected option");
   assert.match(portfolio, /if\(key==='ulta-lost'\)rows\.sort\(\(a,b\)=>\(a\.state==='miss'\?0:1\)-\(b\.state==='miss'\?0:1\)\)/, "lost multi-selection Mentions entries must keep the incorrect pick visible ahead of collapsed correct picks");
   assert.match(portfolio, /if\(key==='ulta-partial-void'\)rows\.sort\(\(a,b\)=>\(a\.state==='void'\?0:1\)-\(b\.state==='void'\?0:1\)\)/, "recalculated multi-selection Mentions entries must keep the voided pick visible ahead of collapsed correct picks");
-  assert.match(portfolio, /if\(!chips\)\{chips=document\.createElement\('div'\);chips\.className='optrow';card\.appendChild\(chips\);\}/, "resolved cards must create their selection-summary row when their static fixture does not have one");
+  assert.match(portfolio, /function portfolioWriteCardChips\(card,rows,visible=true\)[\s\S]*?if\(!visible\)\{if\(chips\)chips\.remove\(\);return;\}/, "the shared card renderer must remove selection pills from resolved summaries");
+  assert.match(portfolio, /\.rrow > \.optrow\{display:none!important\}/, "resolved summaries must remain compact even if stale selection pills exist");
   assert.match(portfolio, /\[portfolioCash\(recalculatedPayout\),'Won','won'\][\s\S]{0,220}subtitle='May 30'/, "partial-void cards must label the successful result Won without repeating it in the subtitle");
   assert.doesNotMatch(portfolio, /Won after 1 selection was voided/);
   assert.match(portfolio, /const voidOutcomeIcon='<img class="pl-outcome-icon" src="assets\/figma\/void\.svg" alt="Voided">'/, "voided detail rows must use the Icon Library MinusCircle asset");
@@ -4194,7 +4195,7 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   }
   assert.match(lostAwardsCard, /Lost/);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
-  assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\]\)/, "Culture multi-selection cards must reuse their panel rows as option chips");
+  assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\],target\.kind!==\'resolved\'\)/, "Culture must show option pills only while a multi-selection entry is unresolved");
   assert.match(portfolio, /hydrateCultureMultiSelectionCardChips\(\);/, "Culture multi-selection option chips must be hydrated on load");
   assert.doesNotMatch(portfolio, /\['culture-bieber-active','culture-awards-active'/, "single-selection Culture cards must remain chip-free");
   const partialVoidCard = sliceBetween(portfolio, 'data-panel="culture-awards-partial-void"', '<!-- Additive Sports lifecycle specimens');

@@ -745,8 +745,9 @@ svg.wide{overflow:hidden}
 /* Option chip (node 4002:1588): transparent, 1px divider border, 36px pill, Regular 14/20 */
 .optrow{display:flex;gap:8px;flex-wrap:wrap}
 .optrow[hidden]{display:none!important}
-.rrow:has(> .optrow){flex-wrap:wrap}
-.rrow > .optrow{flex:0 0 100%;order:2}
+/* Resolved summaries stay compact across Sports, Mentions, and Culture.
+   Per-selection outcomes live in Details. */
+.rrow > .optrow{display:none!important}
 .optchip{background:transparent;border:1px solid var(--border-subtle);border-radius:var(--r-pill);height:36px;
   padding:0 16px;font:400 14px/20px Inter;color:var(--text-primary);display:inline-flex;align-items:center;gap:4px}
 .optchip .sep{color:var(--text-tertiary)}
@@ -5926,9 +5927,10 @@ function portfolioWriteCardMetrics(card,metrics){
     !portfolioMetricIsHiddenZeroOutcome(metric));
   box.innerHTML=visibleMetrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
 }
-function portfolioWriteCardChips(card,rows){
+function portfolioWriteCardChips(card,rows,visible=true){
   if(!card)return;
   let chips=card.querySelector('.optrow');
+  if(!visible){if(chips)chips.remove();return;}
   if(!chips){chips=document.createElement('div');chips.className='optrow';card.appendChild(chips);}
   chips.innerHTML=rows.map(row=>`<span class="optchip">${row.state==='done'?'<span data-ic="hit" class="optchip__hit"></span>':row.state==='miss'?'<img src="assets/figma/miss.svg" class="optchip__miss" alt="Miss">':row.state==='void'?'<img src="assets/figma/void.svg" class="optchip__void" alt="Voided">':''}${row.label}</span>`).join('');
 }
@@ -5938,15 +5940,14 @@ function portfolioFinishCard(card){
   if(typeof collapseChips==='function')collapseChips();
 }
 
-/* Culture multi-outcome entries use the same selected-option evidence as
-   Mentions multi-selection entries. Keep this tied to the detail rows so the
-   desktop card and in-context panel cannot drift; mobile cards remain compact
-   through the shared mobile `.optrow` rule. */
+/* Unresolved Culture multi-outcome cards use the same selected-option evidence
+   as Mentions. Resolved summaries stay compact; Details owns per-selection
+   outcomes across Culture, Mentions, and Sports. */
 function hydrateCultureMultiSelectionCardChips(){
   ['culture-awards-active','culture-awards-won','culture-awards-lost','culture-awards-partial-void','culture-awards-void'].forEach(key=>{
     const target=TPL[key], card=document.querySelector(`.card[data-panel="${key}"]`);
     if(!target||!card)return;
-    portfolioWriteCardChips(card,target.rows||[]);
+    portfolioWriteCardChips(card,target.rows||[],target.kind!=='resolved');
     portfolioFinishCard(card);
   });
 }
@@ -5964,7 +5965,6 @@ function applySportsComboSize(key,count){
     target.brand=pteam(['PHI','SF'],'nfl','SF @ PHI','3:25pm');
     target.linescore=undefined;
     target.showPendingRows=true;
-    portfolioWriteCardChips(card,rows);
   }else if(key==='sgp-kc-buf'){
     rows=portfolioRowsWithRequiredState(TPL['sgp-kc-buf-9'].rows,count,'live');
     mult=portfolioSportsMultiplier(rows); stake=20; payout=stake*mult;
@@ -5975,7 +5975,6 @@ function applySportsComboSize(key,count){
     target.brand=pteam(['BUF','KC'],'nfl','BUF 17 – KC 20','<span class=\'livedot\' aria-label=\'Live\'></span> Q3 7:12');
     const core=/(^|\s)(−|\+)\d|game total|to win/i;
     target.linescore=rows.some(row=>core.test(row.label))?LIVE_KC_BUF_LINESCORE:undefined;
-    portfolioWriteCardChips(card,rows);
   }else if(key==='sgp-buf-kc-won'){
     rows=portfolioCloneRows(PORTFOLIO_SPORTS_ROWS[key].slice(0,count));
     mult=portfolioSportsMultiplier(rows); stake=20; payout=stake*mult;
@@ -6010,6 +6009,7 @@ function applySportsComboSize(key,count){
   const cardSubtitle=card.querySelector('.fid .fs');
   if(cardSubtitle)cardSubtitle.textContent=subtitle.replace(/May 30/g,'May\u00a030');
   portfolioWriteCardMetrics(card,cardMetrics);
+  portfolioWriteCardChips(card,rows,target.kind!=='resolved');
   portfolioFinishCard(card);
 }
 /* Kept for old console snippets and review harnesses that called the original
@@ -6153,7 +6153,7 @@ function applyMentionLegCount(key,count){
   }
   const cardSubtitle=card.querySelector('.fid .fs'); if(cardSubtitle)cardSubtitle.textContent=subtitle;
   portfolioWriteCardMetrics(card,cardMetrics);
-  portfolioWriteCardChips(card,rows);
+  portfolioWriteCardChips(card,rows,target.kind!=='resolved');
   const chipRow=card.querySelector('.optrow');
   if(chipRow)chipRow.hidden=count===1;
   portfolioFinishCard(card);
