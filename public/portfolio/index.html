@@ -864,8 +864,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-ctatop .pv-btn{height:44px}
 .pv-cta-sub{font:400 12px/16px Inter;color:var(--text-tile-label)}
 .pv-metrics{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:16px}
-/* two-metric sets cluster left (node 4002:3058) */
-.pv-metrics:has(> .metric:nth-child(2):last-child){justify-content:flex-start;gap:64px}
+/* Two-metric summaries span the full row: identity left, outcome right. */
+.pv-metrics:has(> .metric:nth-child(2):last-child){justify-content:space-between;gap:24px}
 .pv-metrics .metric{align-items:flex-start}
 .pv-metrics .metric:nth-child(2):nth-last-child(2){align-items:center;text-align:center}
 .pv-metrics .metric:last-child{align-items:flex-end}
