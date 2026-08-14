@@ -3436,6 +3436,8 @@ test("recalculated sports combos explain revised payouts from the multiplier", a
   assert.match(card, /remaining .* changed the multiplier from .* and recalculated the payout from/);
   assert.match(card, /aria-label=\{`\$\{formatMultiplier\(displayedMultiplier, 1\)\} recalculated multiplier\. Show payout explanation`\}/);
   assert.match(css, /\.entryCard__recalculatedDisclosure:is\(\[open\], :hover, :focus-within\) \.entryCard__recalculatedTooltip \{ display: block; \}/);
+  assert.match(css, /\.entryCard__recalculatedTooltip \{[^}]*border: 0;/);
+  assert.doesNotMatch(css, /\.entryCard__recalculatedTooltip \{[^}]*border: 1px/);
 });
 
 test("X contest cards share the canonical badge asset", async () => {
