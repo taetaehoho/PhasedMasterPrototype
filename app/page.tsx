@@ -7850,7 +7850,8 @@ function DetailIdentity({ market }: { market: DetailMarket }) {
   }
   if (market.identity) {
     if (market.identity.logo) {
-      return <span className="detailIdentity detailIdentity--logo" style={{ backgroundColor: market.identity.color }}><img src={market.identity.logo} alt={market.identity.name} loading="lazy" onError={(event) => { const fallback = event.currentTarget.nextElementSibling; event.currentTarget.remove(); fallback?.removeAttribute("hidden"); }} /><span className="detailIdentity__fallback" hidden>{market.identity.symbol}</span></span>;
+      const fillsTile = market.identity.logo === "/assets/markets/nebius-mark.svg";
+      return <span className={`detailIdentity detailIdentity--logo${fillsTile ? " detailIdentity--logoFill" : ""}`} style={{ backgroundColor: market.identity.color }}><img src={market.identity.logo} alt={market.identity.name} loading="lazy" onError={(event) => { const fallback = event.currentTarget.nextElementSibling; event.currentTarget.remove(); fallback?.removeAttribute("hidden"); }} /><span className="detailIdentity__fallback" hidden>{market.identity.symbol}</span></span>;
     }
     return <span className="detailIdentity" style={{ backgroundColor: market.identity.color }}>{market.identity.symbol}</span>;
   }
