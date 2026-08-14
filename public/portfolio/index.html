@@ -5418,7 +5418,19 @@ function openPanel(key,trigger){
     m[1]!=='Live result' &&
     !(m[1]==='Picks' && ((t.rows||[]).length===1 || /^\s*\d+\s*\/\s*1\s*$/.test(m[0]))) &&
     !portfolioMetricIsHiddenZeroOutcome(m));
-  const metrics = panelMetrics.length?`<div class="pv-metrics">${panelMetrics.map(m=>
+  /* Fully refunded singles have no meaningful multiplier. Put the refund in
+     the subheader and remove the otherwise sparse two-column summary row. */
+  const refundOnlySummary = panelMetrics.length===2 &&
+    panelMetrics.some(m=>m[1]==='Multiplier') &&
+    panelMetrics.some(m=>m[1]==='Refunded');
+  const refundMetric = panelMetrics.find(m=>m[1]==='Refunded');
+  const detailBrand = refundOnlySummary && refundMetric
+    ? t.brand.replace(
+        /(<span class="pv-hstat[^"]*">)(.*?)(<\/span>)/,
+        (_,open,status,close)=>`${open}${status} • ${refundMetric[0]} refunded${close}`)
+    : t.brand;
+  const visiblePanelMetrics = refundOnlySummary ? [] : panelMetrics;
+  const metrics = visiblePanelMetrics.length?`<div class="pv-metrics">${visiblePanelMetrics.map(m=>
     `<div class="metric left"><span class="mk">${m[1]}</span><span class="mv${m[2]==='won'?' won':''}">${m[0]}</span></div>`).join('')}</div>`:'';
   const copy = t.copy?`<p class="pv-copy">${t.copy}</p>`:'';
   const chart = t.chart?`<div class="pv-chart">${t.chart.ts?`<span class="pv-chart-ts">${t.chart.ts}</span>`:''}
@@ -5507,7 +5519,7 @@ function openPanel(key,trigger){
   const navigationDisabled = previewNavigationDisabled ? ' disabled aria-disabled="true"' : '';
   p.innerHTML = `<div class="pv">
     <div class="pv-top">
-      <div class="pv-brand">${t.brand}</div>
+      <div class="pv-brand">${detailBrand}</div>
       <div class="pv-nav">${(i>=0 && keys.length>1)?`<div class="pv-arrows">
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(-1)" aria-label="Previous entry"><img src="assets/figma/caret-left.svg" alt=""></button>
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(1)" aria-label="Next entry"><img src="assets/figma/caret-right.svg" alt=""></button></div>`:''}<button class="pv-x" onclick="closePanel()" aria-label="Close"><img src="assets/figma/x-20.svg" alt=""></button></div>

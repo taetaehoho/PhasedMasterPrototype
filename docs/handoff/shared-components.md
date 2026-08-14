@@ -340,6 +340,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 - Spread picks do not receive a live progress rail or provisional result. Totals and player-stat picks may show numerical progress; hit, miss and void outcomes use the canonical icons and labels wrap rather than truncate.
 - A three-metric mobile row distributes all metrics across the available width and centers the middle value. Resolved payouts remain in the metrics row rather than dropping to a new row.
 - Every two-metric sports detail summary spans the full available width in every lifecycle state: the first metric is left-aligned and the second is pinned flush right with right-aligned content. Do not leave the second metric floating in a vacant middle column.
+- Fully refunded single-entry details collapse the otherwise sparse `Multiplier` + `Refunded` pair: omit the summary row and append the amount to the subtitle (`No contest • $25 refunded`, `Push • $25 refunded`, etc.). Refunded combos keep Picks plus refund data because the leg count remains meaningful.
 - Single moneyline detail removes redundant context: use a subtitle such as `vs SF • 3:25pm`, omit the separate `Starts` metric, and show no divider when nothing follows. Other pregame Sports details follow the same rule with matchup-and-time subtitles such as `SF @ PHI • 3:25pm`.
 
 ## Slip provider notice
