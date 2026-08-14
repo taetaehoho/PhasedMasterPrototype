@@ -11441,7 +11441,9 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
-.winnerCard__what > .slipGameMark { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); border-radius: var(--radius-12); background: #292b30; }
+.winnerCard__what--market { flex-direction: column; gap: 8px; }
+.winnerCard__topicRow { min-width: 0; width: 100%; display: flex; align-items: center; gap: 10px; }
+.winnerCard__topicRow > .slipGameMark { width: var(--winner-context-artwork-size); height: var(--winner-context-artwork-size); border-radius: var(--radius-12); background: #292b30; }
 .winnerCard--contest .winnerCard__what { flex-wrap: wrap; }
 .winnerCard__context { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard--contest .winnerCard__context { gap: 0; }
@@ -11451,6 +11453,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__what strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-brand); font-size: 14px; font-weight: 500; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__what small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
+.winnerCard__what--market > .winnerCard__picks { width: 100%; margin-top: 0; }
 .winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }

@@ -16662,16 +16662,16 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
           <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>
         </div>
       </div>
-      <div className="winnerCard__what">
-        {game
-          ? <GameTeamsDiagonal game={game} />
-          : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
-        <span className="winnerCard__context">
+      <div className="winnerCard__what winnerCard__what--market">
+        <span className="winnerCard__topicRow">
+          {game
+            ? <GameTeamsDiagonal game={game} />
+            : artwork && <span className="winnerCard__topicImage"><img src={artwork} alt="" loading="lazy" /></span>}
           <strong>{context}</strong>
-          {cryptoWindows.length > 0
-            ? <WinnerCryptoChips windows={cryptoWindows} />
-            : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
         </span>
+        {cryptoWindows.length > 0
+          ? <WinnerCryptoChips windows={cryptoWindows} />
+          : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
       </div>
     </article>
   );

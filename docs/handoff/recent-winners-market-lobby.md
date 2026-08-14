@@ -45,6 +45,7 @@ Copied review links must preserve every visible dependent control.
   - Crypto: BTC, ETH, or SOL artwork for one asset; a shared coins mark for Multi-asset.
   - Culture: the market’s editorial artwork.
   - Contest: the contest medallion with no added grey backing circle.
+- On market winner cards, the topic image and title share the first content row. Selection and result chips sit in a separate full-width row beneath them rather than remaining indented beside the image.
 
 ## Market winner variants
 
