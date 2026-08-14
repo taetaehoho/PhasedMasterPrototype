@@ -101,6 +101,8 @@ Result coverage is explicit and category-appropriate:
 
 ### Sports single entries
 
+- Ordinary **Lost** is a first-class lifecycle state for every single-market type. It is separate from **Corrected to Lost**, which is reserved for a previously settled result changed by an official review.
+
 - Every Sports Single and Operations example represents one submitted pick. Its composition is fixed rather than presented as an adjustable control.
 - Pregame/scheduled, live, won, lost, push, and void.
 - Moneyline, spread, total, game prop, and player prop examples.

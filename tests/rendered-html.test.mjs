@@ -4467,12 +4467,26 @@ test("stat-corrected Portfolio cards fold the official result into the subtitle"
   }
 });
 
-test("portfolio fixtures include an ordinary settled sports single loss", async () => {
+test("portfolio fixtures expose ordinary settled sports single losses separately from corrections", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const states = sliceBetween(page, "const PORTFOLIO_ENTRY_TYPES", "const PORTFOLIO_ENTRY_STATES");
+  const ordinaryLosses = [
+    ["ravens-winner-lost", "moneyline"],
+    ["niners-spread-lost", "spread"],
+    ["sf-total-lost", "total"],
+    ["first-half-total-lost", "game-prop"],
+    ["kelce-rec-under", "prop"],
+  ];
 
-  assert.match(portfolio, /data-panel="ravens-winner-lost"[^>]*data-doc-only/);
-  assert.match(portfolio, /'ravens-winner-lost':\{ kind:'resolved'/);
-  assert.match(portfolio, /BAL Ravens to win','Lost'/);
+  for (const [fixture, market] of ordinaryLosses) {
+    assert.match(states, new RegExp(`key: "${fixture}", label: "Lost", market: "${market}"`));
+    assert.match(portfolio, new RegExp(`data-panel="${fixture}"`));
+    assert.doesNotMatch(portfolio, new RegExp(`data-panel="${fixture}"[^>]*data-doc-only`));
+    assert.match(portfolio, new RegExp(`'${fixture}':\\{ kind:'resolved'`));
+  }
+
+  assert.doesNotMatch(states, /key: "kelce-rec-under", label: "Missed"/);
 });
 
 test("the portfolio handoff documents the desktop and mobile behavior contract", async () => {
