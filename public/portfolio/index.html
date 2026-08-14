@@ -898,10 +898,9 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-scroll::-webkit-scrollbar{width:0;height:0}
 .pv-list{display:flex;flex-direction:column;gap:12px}
 .pv-list .pv-divider{margin:0}
-/* A one-pick game total has one thing to follow: the selected line. Keep that
-   live outcome directly under the entry header; the linescore then explains how
-   the number was reached instead of pushing the outcome below the table. */
-.pv-lead-outcome{flex:none;margin:14px 0 2px}
+/* A one-pick game total reads score first, then the selected line and progress.
+   The following hairline closes that complete score-and-pick detail block. */
+.pv-score-outcome{flex:none;margin:14px 0 0}
 /* settled price chart in resolved panels (nodes 4096:5743 BTC daily / 4096:5654 outcast) */
 .pv-chart{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none;margin-bottom:20px}
 .pv-chart .pv-chart-ts{font:400 14px/20px Inter;color:var(--text-tertiary)}
@@ -5460,16 +5459,17 @@ function openPanel(key,trigger){
   const listRows = allPending && !t.showPendingRows
     ? (activeRows.length===1 ? [] : activeRows.map(r=>({...r, result:''})))
     : activeRows;
-  /* A single core-market total is its own hierarchy: first state the selected
-     over/under line, then show the box score that explains it. Keeping this
-     row in the scroll list made the score table read before the actual pick. */
-  const leadOutcome = t.linescore && listRows.length===1 && listRows[0]?.progress
+  /* A single core-market total is its own hierarchy: the box score establishes
+     the game state, then the selected over/under line shows how the entry is
+     tracking. Its hairline closes that detail block instead of splitting the
+     score from the pick it explains. */
+  const scoreOutcome = t.linescore && listRows.length===1 && listRows[0]?.progress
     ? listRows[0]
     : null;
-  const scrollRows = leadOutcome ? [] : listRows;
+  const scrollRows = scoreOutcome ? [] : listRows;
   const rows = scrollRows.map((r,idx)=>render(r)
     +(t.note&&idx===t.note.after?`<div class="pv-note ${t.note.cls}">${t.note.cls==='bonus'?'<img src="assets/figma/gift.svg" alt="">':''}${t.note.text}</div>`:'')).join(joiner);
-  const lead = leadOutcome ? `<div class="pv-lead-outcome">${render(leadOutcome)}</div>` : '';
+  const scoreSelection = scoreOutcome ? `<div class="pv-score-outcome">${render(scoreOutcome)}</div>` : '';
   /* Box score, for an entry that took a core market. The moneyline, the
      spread and the game total all settle on the same number, so the panel shows
      how that number was reached rather than only the final. It is not
@@ -5485,8 +5485,10 @@ function openPanel(key,trigger){
       t.linescore.rows.map(r=>`<tr><th scope="row">${r[0]}</th>${r[1].map(v=>v==null?'<td class="pv-linescore-pending">–</td>':`<td>${v}</td>`).join('')}<td class="pv-linescore-total">${r[1].reduce((a,b)=>a+(b||0),0)}</td></tr>`).join('')
     }</tbody></table>`:'';
   const fill = t.fill?`<div class="pv-fill"><img src="assets/nav-logo.svg" alt="Longshot"><span>Some shots are worth taking</span></div>`:'';
-  const hasDetailBelowMetrics = Boolean(chart || etabs || rows || linescore || fill);
+  const hasDetailBelowMetrics = Boolean(chart || etabs || rows || linescore || scoreSelection || fill);
   const detailDivider = hasDetailBelowMetrics ? `<div class="pv-divider${t.linescore&&!chart&&!etabs?' pv-divider--linescore':''}"></div>` : '';
+  const dividerBeforeDetails = scoreOutcome ? '' : detailDivider;
+  const dividerAfterScoreOutcome = scoreOutcome ? detailDivider : '';
   /* Portfolio detail panels have one consistent footer rule: a Share action or
      no action. Legacy destination CTAs (for example, Back to markets) stay out
      of every desktop side panel and mobile bottom sheet. */
@@ -5506,11 +5508,12 @@ function openPanel(key,trigger){
           <button class="pv-navbtn"${navigationDisabled} onclick="panelGo(1)" aria-label="Next entry"><img src="assets/figma/caret-right.svg" alt=""></button></div>`:''}<button class="pv-x" onclick="closePanel()" aria-label="Close"><img src="assets/figma/x-20.svg" alt=""></button></div>
     </div>
     <div class="pv-scroll">
-      ${copy}${ctatop}${metrics}${lead}
-      ${detailDivider}
+      ${copy}${ctatop}${metrics}
+      ${dividerBeforeDetails}
       ${chart}
       ${etabs}
       ${linescore}
+      ${scoreSelection}${dividerAfterScoreOutcome}
       <div class="pv-list${t.listType!=='picks'?' plain':''}${t.noMarker?' no-marker':''}${t.restatesScore?' restates-score':''}">${rows}</div>${fill}
     </div>
     <div class="pv-bottom"><span class="pv-fade" id="pvFade"></span>
