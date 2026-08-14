@@ -11725,7 +11725,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.portfolioViewer__social { display: flex; align-items: center; gap: 10px; }
+.portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__stat { min-width: 72px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: var(--color-surface-subtle); }
 .portfolioViewer__stat:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
@@ -11767,7 +11767,7 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
   .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   .portfolioViewer__who { width: 100%; }
-  .portfolioViewer__social { width: 100%; }
+  .portfolioViewer__social { width: 100%; margin-left: 0; }
   .portfolioViewer__stat { flex: 1; align-items: center; }
   .portfolioViewer__social .followButton { min-width: 108px; }
   .socialConnections { padding: 0; place-items: end center; }
