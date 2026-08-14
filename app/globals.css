@@ -451,6 +451,8 @@ h1, h2, h3, p { margin: 0; }
   font-size: var(--type-desktop-default-sm-font-size);
   line-height: var(--type-desktop-default-sm-line-height);
 }
+.globalSearchOption__metaDivider { color: var(--color-text-tertiary); }
+.globalSearchOption__injuryStatus { color: var(--color-warning-content); font-weight: 500; }
 .searchResultGlyph {
   width: 18px;
   height: 18px;

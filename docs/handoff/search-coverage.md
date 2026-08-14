@@ -33,7 +33,7 @@ Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavaila
 
 Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows retain their **View all** action.
 
-Player health and market availability are separate inputs but must produce one coherent subtitle. Healthy players with playable markets report the number of **open options** without a redundant **Available** label. A zero-market player reads **No open options**. Questionable/out details appear only when relevant, and an Out result never implies that its indexed props are actionable.
+Player health and market availability are separate inputs but must produce one coherent subtitle. Healthy players with playable markets report the number of **open options** without a redundant **Available** label. A zero-market player reads **No open options**. Questionable and Out rows show only that warning-color status, omit market counts, and expose no active prop inventory.
 
 ## Destinations
 

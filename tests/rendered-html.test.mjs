@@ -3096,6 +3096,9 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(candidateBuilder, /const result = playerSearchResultFor\(\{ name, team: teamKey \}\)/, "The canonical player index must use the shared product result factory");
   assert.match(page, /availableOptionCount === 0[\s\S]*?\? "No open options"/, "Players without markets should have one unambiguous availability message");
   assert.match(page, /`\$\{availableOptionCount\} \$\{availableOptionCount === 1 \? "market" : "markets"\}`/, "Playable player rows should use concise market-count copy");
+  assert.match(page, /const playerProps = status === "Available"[\s\S]*?: \[\];/, "Injured players must not retain active prop inventory");
+  assert.match(page, /globalSearchOption__injuryStatus/, "Injured player rows should use the concise warning-color status treatment");
+  assert.match(page, /meta: status === "Available"/, "Injured player rows should omit contradictory market counts");
   assert.match(page, /demoPhase >= 9 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch/, "Search destination pages should not inherit the Markets topic filters");
   assert.match(page, /status !== "Available" && <div className=\{`playerAvailability/, "Healthy players should not render a redundant availability card");
   assert.doesNotMatch(sharedAdvanced, /<small>Player props<\/small>/, "Player search identity should lead directly with the player's name");

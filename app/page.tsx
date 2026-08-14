@@ -947,11 +947,8 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
 }
 
 function playerSearchResultFor(target: { name: string; team: string }, games = GAMES): SearchResult {
-  const { team, status, availabilityDetail, availableOptionCount } = playerSearchData(target, games);
-  const healthCopy = status === "Available"
-    ? ""
-    : `${status}${availabilityDetail !== "No injury designation" ? ` • ${availabilityDetail}` : ""} • `;
-  const optionCopy = status === "Out" || availableOptionCount === 0
+  const { team, status, availableOptionCount } = playerSearchData(target, games);
+  const optionCopy = availableOptionCount === 0
     ? "No open options"
     : `${availableOptionCount} ${availableOptionCount === 1 ? "market" : "markets"}`;
   return {
@@ -959,10 +956,10 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     kind: "Player",
     category: "Sports",
     title: target.name,
-    meta: `${team.abbr} ${team.name} • ${healthCopy}${optionCopy}`,
+    meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
     introducedInPhase: 13,
-    actionable: status !== "Out" && availableOptionCount > 0,
+    actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
     sourceId: `${target.team}:${target.name}`,
@@ -1094,6 +1091,7 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
     ? undefined
     : result.matchedAlias?.display ?? (result.matchedAlias && ["contract", "outcome"].includes(result.matchedAlias.role) ? `Matched outcome: ${result.matchedAlias.value}` : undefined);
   const trailingStatus = lifecycleLabel && result.lifecycle !== "open" ? lifecycleLabel : null;
+  const playerStatus = result.kind === "Player" && result.player ? playerSearchData(result.player, GAMES).status : "Available";
   // Profile rows get a Follow control in place of the kind label. The row
   // becomes a div (option semantics preserved) so the Follow button isn't
   // nested inside the row button.
@@ -1128,7 +1126,7 @@ function SearchOption({ result, onSelect, className = "", following, onToggleFol
       ) : (
         <span className="searchResultGlyph"><TopicIcon topic={result.title} /></span>
       )}
-      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
+      <span className="globalSearchOption__copy"><strong>{result.title}</strong>{result.kind !== "League" && <small>{result.meta}{playerStatus !== "Available" && <><span className="globalSearchOption__metaDivider"> • </span><span className="globalSearchOption__injuryStatus">{playerStatus}</span></>}</small>}{aliasCopy && <small className="globalSearchOption__match">{aliasCopy}</small>}</span>
       <span className="globalSearchOption__trailing">
         {trailingStatus ? <span className={`globalSearchOption__kind globalSearchOption__kind--${result.lifecycle}`}>{trailingStatus}</span> : null}
         <LibraryIcon name="ArrowRight" className="globalSearchOption__arrow" />
@@ -5133,7 +5131,10 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
   const profile = PLAYER_PROFILES[target.name];
   const injury = TEAM_AVAILABILITY[target.team]?.injuries.find(([name]) => name === target.name);
   const nextGame = gamesByStart(games.filter((game) => game.home.key === target.team || game.away.key === target.team))[0];
-  const playerProps = nextGame?.props.filter((selection) => playerMetric(selection).player === target.name) ?? [];
+  const status = injury?.[2] ?? "Available";
+  const playerProps = status === "Available"
+    ? nextGame?.props.filter((selection) => playerMetric(selection).player === target.name) ?? []
+    : [];
   const availableOptionCount = playerProps.reduce((count, selection) => count + propMilestones(selection).filter((option) => !option.suspended).length, 0);
   return {
     team,
@@ -5141,7 +5142,7 @@ function playerSearchData(target: { name: string; team: string }, games: Game[])
     nextGame,
     playerProps,
     availableOptionCount,
-    status: injury?.[2] ?? "Available",
+    status,
     availabilityDetail: injury?.[1] ?? "No injury designation",
   };
 }
@@ -5177,7 +5178,7 @@ function MatchupLinkHeader({ game, onOpen, title, meta }: { game: Game; onOpen: 
 }
 
 function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name: string; team: string }; games?: Game[] }) {
-  const { team, profile, status, availabilityDetail } = playerSearchData(target, games);
+  const { team, profile, status } = playerSearchData(target, games);
   return (
     <header className="playerSearchHeader">
       <div className="playerSearchIdentity">
@@ -5189,7 +5190,6 @@ function PlayerSearchIdentityHeader({ target, games = GAMES }: { target: { name:
       </div>
       {status !== "Available" && <div className={`playerAvailability playerAvailability--${status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
         <strong>{status}</strong>
-        <span>{availabilityDetail}</span>
       </div>}
     </header>
   );
@@ -5224,7 +5224,7 @@ function PlayerPropsPanel({ target, games, selections, reasonFor, onSelect, altT
           {playerProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={selections} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView={altView} />)}
         </div>
       ) : (
-        <div className="playerSearchEmpty playerSearchEmpty--in-card"><strong>No props currently available</strong><p>{status === "Out" ? `${target.name} is listed out, so no player markets are open.` : `Markets for ${target.name} have not opened for the next matchup.`}</p></div>
+        <div className="playerSearchEmpty playerSearchEmpty--in-card"><strong>No props currently available</strong><p>{status !== "Available" ? `${target.name} is ${status.toLowerCase()}, so no player markets are open.` : `Markets for ${target.name} have not opened for the next matchup.`}</p></div>
       )}
     </section>
   );
