@@ -16455,6 +16455,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 
 function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
   if (game) return `${game.home.name} @ ${game.away.name}`;
+  if (winner.cryptoWindows?.length) return "Crypto price";
   if (market?.category === "More") return market.title;
   return market?.topic ?? winner.result;
 }
