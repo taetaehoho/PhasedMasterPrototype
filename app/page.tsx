@@ -16098,9 +16098,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     5: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.result.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     6: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.achievement.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
   }[selectedComponentIndex] ?? []) : [];
-  const phaseThreeStateForReview = phaseThreeStateOptions.some((state) => state.key === phaseThreeReviewState)
-    ? phaseThreeReviewState
-    : phaseThreeStateOptions[0]?.key;
+  /* A partially voided settlement needs at least two picks. Keep it out of the
+     shared review bar for every single-market entry instead of silently
+     translating an impossible selection into a full void inside the card. */
+  const phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
+    ? phaseThreeStateOptions.filter((state) => state.key !== "partial")
+    : phaseThreeStateOptions;
+  const requestedPhaseThreeState = isEntryPanelReview && entryShapeReview.key !== "combo" && phaseThreeReviewState === "partial"
+    ? "void"
+    : phaseThreeReviewState;
+  const phaseThreeStateForReview = phaseThreeStateOptionsForReview.some((state) => state.key === requestedPhaseThreeState)
+    ? requestedPhaseThreeState
+    : phaseThreeStateOptionsForReview[0]?.key;
 
   useEffect(() => {
     if (phase !== 7) return;
@@ -16221,9 +16230,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={value} type="button" aria-pressed={heroReviewVariant === value} onClick={() => setHeroReviewVariant(value)}>{label}</button>
               ))}
             </>}
-            {isFramedComponentReview(reviewViewport) && phaseThreeStateOptions.length > 0 && <>
+            {isFramedComponentReview(reviewViewport) && phaseThreeStateOptionsForReview.length > 0 && <>
               <span className="phaseComponentReviewStateLabel">Component state</span>
-              {phaseThreeStateOptions.map((state) => (
+              {phaseThreeStateOptionsForReview.map((state) => (
                 <button key={state.key} type="button" aria-pressed={phaseThreeStateForReview === state.key} onClick={() => {
                   setPhaseThreeReviewState(state.key);
                   if (isSlipReview && state.key === "empty") setSlipPicksReview(SLIP_EMPTY_PICK_OPTION);
@@ -16304,7 +16313,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                   <span>Market</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Entry market">
                     {ENTRY_SHAPE_OPTIONS.map((item) => (
-                      <button key={item.key} type="button" aria-pressed={entryShapeReview.key === item.key} onClick={() => setEntryShapeReview(item)}>{item.label}</button>
+                      <button key={item.key} type="button" aria-pressed={entryShapeReview.key === item.key} onClick={() => {
+                        setEntryShapeReview(item);
+                        if (item.key !== "combo" && phaseThreeStateForReview === "partial") setPhaseThreeReviewState("void");
+                      }}>{item.label}</button>
                     ))}
                   </div>
                 </div>

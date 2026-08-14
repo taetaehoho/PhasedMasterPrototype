@@ -672,6 +672,16 @@ test("the mobile review bar owns every specimen control, and the phone frame own
   assert.match(browser, /portfolioCardReview\.key\}-\$\{portfolioPanelReview\.key\}/);
 });
 
+test("sports entry review offers Partial only for combos", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const browser = sliceBetween(page, "function PhaseComponentSpecimen", "function SportsWinnerCard");
+
+  assert.match(browser, /entryShapeReview\.key !== "combo"[\s\S]{0,180}filter\(\(state\) => state\.key !== "partial"\)/);
+  assert.match(browser, /entryShapeReview\.key !== "combo" && phaseThreeReviewState === "partial"[\s\S]{0,80}\? "void"/);
+  assert.match(browser, /phaseThreeStateOptionsForReview\.map/);
+  assert.match(browser, /item\.key !== "combo" && phaseThreeStateForReview === "partial"[\s\S]{0,100}setPhaseThreeReviewState\("void"\)/);
+});
+
 test("mobile Mention slip review uses the shared bottom-sheet presentation", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
