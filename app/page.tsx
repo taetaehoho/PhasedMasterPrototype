@@ -1210,7 +1210,7 @@ const CRYPTO_ASSETS = [
 const MIXED_MARKETS: MixedMarket[] = [
   { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
   { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
-  { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "Resolves on confirmed birth", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
+  { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
   { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience" },
@@ -7724,7 +7724,7 @@ function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: M
       <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
       <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
     </span>
-    <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.context && <small>{market.context}</small>}<small>{market.meta}</small></span>
+    <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.context && <small>{market.context}</small>}{market.meta && <small>{market.meta}</small>}</span>
     {market.selectionChips ? <span className="mixedMarketSelectionChips">
       {market.selectionChips.map((label) => <span key={label}>{label}</span>)}
       {market.remainingSelections ? <small>+{market.remainingSelections} more</small> : null}
@@ -7814,7 +7814,7 @@ function CryptoMarketsLobby({ selected, onSelect, onOpenMarket }: { selected: st
                 <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
                 <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
               </span>
-              <span className="mixedMarketCopy"><strong>{market.title}</strong><small>{market.meta}</small></span>
+              <span className="mixedMarketCopy"><strong>{market.title}</strong>{market.meta && <small>{market.meta}</small>}</span>
               <span className="mixedMarketOptions"><span><strong>{market.left.label}</strong><small>{market.left.odds}</small></span><span><strong>{market.right.label}</strong><small>{market.right.odds}</small></span></span>
             </button>
           ))}
