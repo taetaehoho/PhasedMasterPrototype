@@ -11449,11 +11449,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerContestRoster b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-secondary); font-size: 10px; line-height: 1; }
 .winnerContestRoster em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; }
 .winnerContestRoster small { white-space: nowrap; color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
-.winnerClassicLineup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.winnerClassicLineup > span { min-width: 0; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-raised); }
-.winnerClassicLineup b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-primary); font-size: 11px; line-height: 14px; }
-.winnerClassicLineup em { color: var(--color-text-accent); font-size: 11px; font-style: normal; font-weight: 600; line-height: 14px; }
-.winnerClassicLineup > small { color: var(--color-text-tertiary); font-size: 11px; line-height: 14px; }
 .winnerSurvivorPath { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .winnerSurvivorPath > span { min-width: 0; padding: 6px 4px; display: grid; grid-template-columns: 1fr auto; align-items: center; border-radius: var(--radius-8); background: var(--color-surface-raised); }
 .winnerSurvivorPath small { grid-column: 1 / -1; color: var(--color-text-tertiary); font-size: 9px; line-height: 12px; }

@@ -7018,10 +7018,10 @@ const RECENT_WINNERS: Winner[] = [
 
 const WINNER_CARD_VISIBLE_PICKS = 6;
 
-function WinnerPickChips({ picks, fallback }: { picks?: string[]; fallback: string }) {
+function WinnerPickChips({ picks, fallback, visibleLimit = WINNER_CARD_VISIBLE_PICKS, overflowCount }: { picks?: string[]; fallback: string; visibleLimit?: number; overflowCount?: number }) {
   const allPicks = picks?.length ? picks : [fallback];
-  const visiblePicks = allPicks.slice(0, WINNER_CARD_VISIBLE_PICKS);
-  const hiddenCount = allPicks.length - visiblePicks.length;
+  const visiblePicks = allPicks.slice(0, visibleLimit);
+  const hiddenCount = overflowCount ?? allPicks.length - visiblePicks.length;
   return <span className="winnerCard__picks">
     {visiblePicks.map((pick) => <em key={pick}>{pick}</em>)}
     {hiddenCount > 0 && <span className="winnerCard__pickOverflow">+{hiddenCount}</span>}
@@ -16637,13 +16637,7 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
 
   if (winner.contestType === "Classic lineup") {
     return <div className="winnerContestResult winnerContestResult--classic">
-      <div className="winnerClassicLineup" aria-label="Winning classic lineup selections">
-        {(winner.picks ?? []).map((pick) => {
-          const [label, result] = pick.split(" · ");
-          return <span key={pick}><b>{label}</b><em>{result}</em></span>;
-        })}
-        <small>+8 selections</small>
-      </div>
+      <WinnerPickChips picks={winner.picks} fallback={winner.contest} visibleLimit={4} overflowCount={8} />
     </div>;
   }
 
