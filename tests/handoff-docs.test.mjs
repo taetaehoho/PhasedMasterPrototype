@@ -169,7 +169,7 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Sports, Mentions, Crypto, and Culture subfilters/m);
   assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Logged-out alternative \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
   assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
@@ -180,7 +180,7 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
   assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–16\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phases 9–17\./);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });

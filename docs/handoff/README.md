@@ -25,7 +25,7 @@ This folder is the implementation source of truth for the UI expansion represent
 - [Portfolio state conservation](./portfolio-state-conservation.md): no-loss policy, existing family inventory, URL compatibility, and product decisions that require explicit approval.
 - [Portfolio documentation conservation](./portfolio-documentation-conservation.md): comprehensive Markdown-source inventory, canonical ownership, and conflict/consolidation rules.
 - [Portfolio drift and self-review](./portfolio-drift-and-self-review.md): conservation results, cross-category drift boundaries, decision flags, and repeatable verification gates.
-- [Your updates scenarios](./your-updates-scenarios.md): canonical Phase 15 triggers, ranking families, evidence variants, lifetimes, dedupe, supersession, and in-context feeds.
+- [Your updates scenarios](./your-updates-scenarios.md): canonical Phase 16 triggers, ranking families, evidence variants, lifetimes, dedupe, supersession, and in-context feeds.
 - [Accessibility verification](./accessibility-verification.md): live announcements, transcript and price updates, sheet focus, reduced motion, and recovery-state checks.
 - [Visual regression matrix](./visual-regression-matrix.md): required desktop, responsive, and mobile screenshot baselines across phase and shared-scenario routes.
 - [Verification evidence](./evidence/verification-ledger.md): dated automated, visual, keyboard, and assistive-technology results.
@@ -70,7 +70,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice: visible NFL discovery, NFL event routes, NFL slip support, NFL Portfolio lifecycle support, and NFL modules added to the existing Home. The parent Sports filter appears with NHL in Phase 9, when the hierarchy has more than one supported league; NBA follows in Phase 11 using the same complete-slice contract.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Phase 14 introduces two companion player-prop sections on Home and the Markets lobby: Popular players contains the six highest-action open lines, and On a hot streak contains qualifying 4-of-last-5 form. Your updates is the personalized Home section that follows in Phase 15.
+- Phase 14 introduces two companion player-prop sections on Home and the Markets lobby. Phase 15 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Your updates is the personalized Home section that follows in Phase 16.
 
 ## Required feature-spec format
 

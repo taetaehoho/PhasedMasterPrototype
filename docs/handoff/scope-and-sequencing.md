@@ -206,19 +206,26 @@ from the lobby.
 - `14.a Components`: the popular-player line card and the hot-streak card.
 - `14.b In context`: both sections on Home and on the Markets lobby.
 
-### Phase 15 — Your updates (Personalized home section)
+### Phase 15 — Trending markets
+
+- Add one shared mixed-domain Trending markets module to Home and the Markets lobby.
+- Add the same ranked destinations to the focused, empty-query Search results.
+- `15.a Components`: shared Trending markets rail and focused Search treatment.
+- `15.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
+
+### Phase 16 — Your updates (Personalized home section)
 
 - Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
 - Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then result, achievement, and reminder; never fill a vacancy with generic discovery.
 - Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
-- `15.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
-- `15.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
+- `16.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
+- `16.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
 - Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
 
-### Phase 16 — Final
+### Phase 17 — Final
 
 - Complete responsive, accessibility, keyboard, touch, reduced-motion, lifecycle, analytics, error, and regression validation.
-- Expose the release-readiness audit at `?phase=16&section=components`; it organizes cumulative evidence and adds no customer-facing inventory.
+- Expose the release-readiness audit at `?phase=17&section=components`; it organizes cumulative evidence and adds no customer-facing inventory.
 - Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. Framed states are URL-backed and reachable from the outer toolbar; the intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
@@ -246,4 +253,4 @@ from the lobby.
 | Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/terminal presentation ships with that market launch; terminal entries retain explicit Won/Lost/Void result language where applicable |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
-| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, and personalized Your updates in Phase 15 |
+| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 14, Trending markets in Phase 15, and personalized Your updates in Phase 16 |

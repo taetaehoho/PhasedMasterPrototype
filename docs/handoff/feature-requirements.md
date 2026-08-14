@@ -305,7 +305,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 11.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
-- Following profiles and Community Picks launch together in Phase 10. Your updates remains a separate personalized section in Phase 15, after Popular players in Phase 14.
+- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 15 after Popular players, and Your updates remains a separate personalized section in Phase 16.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -332,6 +332,15 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 - Add **Popular players** to Home and Markets with the six highest-action open player lines across launched leagues.
 - Add **On a hot streak** as a companion rail using qualifying 4-of-last-5 player form. Keep ranking reason and copy distinct from Popular players.
+
+## Trending markets
+
+**Change type:** net-new shared discovery section at Phase 15.
+
+- Rank one mixed-domain market source across Sports, Crypto, Mentions, and Culture.
+- Render that source on Home and the Markets lobby using one shared card module.
+- When Search is focused with no query, render a Trending markets section from the same ranking and canonical destinations.
+- Exclude stale, settled, unavailable, and duplicate markets; adapt presentation by surface without changing rank, content, or destination.
 - Reuse the launched player identity, prop line, selection and slip renderers; these sections do not own a new selection model.
 - Default and selected states stay synchronized across Home, Markets and the slip.
 - Remove closed, suspended, unavailable, stale and unlaunched-league inventory before ranking. Collapse an empty rail without an empty shell or misleading fallback fixture.
@@ -340,7 +349,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Your updates
 
-**Change type:** net-new personalized Home section at Phase 15.
+**Change type:** net-new personalized Home section at Phase 16.
 
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.

@@ -9,7 +9,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
 - **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets.
 - **Complete:** Phase 5 · Home Lobby.
-- **WIP:** Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phases 9–16.
+- **WIP:** Phase 0 · Universal foundations; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phases 9–17.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -47,8 +47,9 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 12 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 12 coverage audit | Global search overlay and typed launched/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
 | 13 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 13 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
 | 14 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
-| 15 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
-| 16 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
+| 15 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
+| 16 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
+| 17 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
 
 ## Phase ownership notes
 
@@ -152,7 +153,13 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Both use the same selectable player-prop renderer and destination contract as launched sports surfaces.
 - Neither rail may show closed, unavailable or unlaunched-league inventory.
 
-### Phase 15 — Your updates
+### Phase 15 — Trending markets
+
+- Owns one ranked mixed-domain market source shared by Home, Markets, and focused Search.
+- Home and Markets retain the same order, content, assets, and destinations; Search adapts only the presentation to its compact result-row pattern.
+- The fixture includes Sports, Crypto, Mentions, and Culture and excludes stale, settled, unavailable, or duplicate destinations.
+
+### Phase 16 — Your updates
 
 - Owns the Home digest of the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
 - Owns the extensible `YOUR_UPDATE_SCENARIOS` fixture registry, six evidence variants, ranking/composition contract, object-level dedupe and supersession, and the generated [scenario review matrix](./your-updates-scenarios.md).
@@ -161,7 +168,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Logged-out recovery is independently demonstrated and never invents personal history. When a signed-in user has no meaningful change, the section is omitted.
 - Community Picks stays in Phase 10.
 
-### Phase 16 — Final
+### Phase 17 — Final
 
 - Adds no new product components.
 - `section=components` renders the release-readiness audit used to organize proof across the cumulative route/state matrix, all three viewport modes, accessibility, analytics, provider failure and rollback behavior.
