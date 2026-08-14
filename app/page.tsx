@@ -2219,11 +2219,11 @@ const ALL_SELECTIONS = GAMES.flatMap((game) => [...game.selections, ...game.prop
 // windows, mention markets), not only sports parlays. The league field is unused
 // by the feed for these — it renders the group as the subtitle and no team chip.
 const MARKET_SELECTIONS: Selection[] = [
-  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today • 10–10:05am", artwork: "/assets/social/bitcoin-community.png" } }),
-  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today • 10–10:05am", artwork: "/assets/social/ethereum-community.png" } }),
-  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today • 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
-  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12 • 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-btc-up", "market-crypto-10-1005", "NFL", "BTC • 10–10:05am window", "Up", "Bitcoin price up", 1.9, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:05am", artwork: "/assets/social/bitcoin-community.png" } }),
+  s("mkt-eth-up", "market-crypto-10-1005", "NFL", "ETH • 10–10:05am window", "Up", "Ethereum price up", 1.85, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:05am", artwork: "/assets/social/ethereum-community.png" } }),
+  s("mkt-sol-down", "market-crypto-10-1005", "NFL", "SOL • 10–10:05am window", "Down", "Solana price down", 2.14, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:05am", artwork: "/assets/social/solana-community.png" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
     s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber baby gender", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "To be a boy", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
@@ -2528,7 +2528,7 @@ function communityPickCopy(selection: Selection, game?: Game) {
 function communityPickSubtitle(selection: Selection, game?: Game) {
   if (selection.feed) return selection.feed.context ?? "";
   if (!game) return "";
-  const schedule = `${shortDay(game.day)} • ${shortTime(game.time)}`;
+  const schedule = `${shortDay(game.day)}, ${shortTime(game.time)}`;
   if (!selection.team) return `${game.away.abbr} @ ${game.home.abbr} • ${schedule}`;
   const opponent = game.home.abbr === selection.team ? game.away.abbr : game.home.abbr;
   return `@ ${opponent} • ${schedule}`;
