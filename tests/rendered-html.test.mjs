@@ -2315,8 +2315,10 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(page, /artwork: "\/assets\/social\/bitcoin-community\.png"/, "Bitcoin picks should use the supplied Bitcoin artwork");
   assert.match(page, /artwork: "\/assets\/social\/ethereum-community\.png"/, "Ethereum picks should use the supplied Ethereum artwork");
   assert.match(page, /artwork: "\/assets\/social\/solana-community\.png"/, "Solana picks should use the supplied Solana artwork");
+  assert.match(page, /mark: "MULTI"[\s\S]*?artwork: "\/assets\/markets\/crypto-price-multiasset\.png"/, "Multi-asset Community picks should use the shared multi-asset chart artwork");
   assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
   assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
+  assert.match(card, /leg\.feed\?\.assets && leg\.feed\.artwork/, "Multi-asset Community picks should render their shared artwork ahead of the directional fallback");
   assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
