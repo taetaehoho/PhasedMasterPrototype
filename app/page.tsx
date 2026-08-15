@@ -6749,7 +6749,7 @@ const SOCIAL_USERS: Person[] = [
   { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026", followers: 517, following: 38 },
   { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026", followers: 376, following: 52 },
   { name: "North Star", handle: "northstar", avatar: "/assets/avatars/cat-pop.png", joined: "Joined Feb 2026", followers: 694, following: 74 },
-  { name: "pho_guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026", followers: 219, following: 31 },
+  { name: "Pho Guy", handle: "pho_guy", avatar: "/assets/avatars/pho-guy.png", joined: "Joined May 2026", followers: 219, following: 31 },
   { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026", followers: 1080, following: 46 },
 ];
 
@@ -7223,11 +7223,13 @@ type Winner =
 type MarketWinner = Extract<Winner, { kind: "market" }>;
 type ContestWinner = Extract<Winner, { kind: "contest" }>;
 
+const formatWinnerCurrency = (value: number) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 6, 2026", gameId: "kc-buf", result: "9 pick combo", picks: ["Chiefs to win", "Game total over 47.5", "P. Mahomes 275+ pass yds", "T. Kelce 6+ receptions", "J. Allen 265+ pass yds", "J. Allen 50+ rush yds", "K. Shakir 50+ receiving yds", "Chiefs -3.5", "J. Cook 65+ rush yds"], selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "shakir-50rec", "kc-spread", "cook-65rush"], stake: 10, payout: 1248 },
   { kind: "market", handle: "bobcombos", when: "Aug 6, 2026", gameId: "dal-den", result: "Broncos to win", selectionIds: ["den-ml-dal-den"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "linewatcher", when: "Aug 12, 2026", marketId: "mention-earnings-words", result: "2 winning mention markets", picks: ["Cash • Yes", "Gigawatt • Yes"], stake: 20, payout: 128 },
-  { kind: "market", handle: "kai_btc", when: "Dec 14, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
+  { kind: "market", handle: "kai_btc", when: "Aug 13, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
   { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "Winner", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
@@ -7346,7 +7348,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
               </div>
               <div className="winnerCard__what"><strong>{context}</strong>{isMarket ? <WinnerPickChips picks={winnerPickLabels(winner)} fallback={detail} /> : winner.picks ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : <small>{detail}</small>}</div>
               <div className="winnerCard__foot">
-                <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>
+                <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
               </div>
             </article>
           );
@@ -16175,7 +16177,7 @@ const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
 const PHASE_CULTURE_COMBO_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
-  when: "Mar 8, 2027",
+  when: "Aug 8, 2026",
   marketId: "more-awards-winners",
   result: "3-outcome awards entry",
   picks: ["North Star • Yes", "Afterlight • No", "Second City • Yes"],
@@ -16186,7 +16188,7 @@ const PHASE_CULTURE_COMBO_WINNER: MarketWinner = {
 const PHASE_CULTURE_MULTI_SINGLE_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
-  when: "Mar 8, 2027",
+  when: "Aug 8, 2026",
   marketId: "more-awards-winners",
   result: "North Star • Yes",
   picks: ["North Star • Yes"],
@@ -16382,6 +16384,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
+  const componentFrameObserver = useRef<ResizeObserver | null>(null);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
   const isNhlPhase = phase === 9;
   const isNbaPhase = phase === 11;
@@ -16647,6 +16651,34 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   // viewport space.
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
   const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
+  const isContentHeightReview = phase === 7 && ["section preview", "winner detail modal"].includes(componentLabel);
+  const componentFrameHeightFloor = componentLabel === "winner detail modal" ? 1400 : 844;
+  const syncComponentFrameHeight = (event: SyntheticEvent<HTMLIFrameElement>) => {
+    if (!isContentHeightReview) return;
+    componentFrameObserver.current?.disconnect();
+    const frame = event.currentTarget;
+    try {
+      const documentElement = frame.contentDocument?.documentElement;
+      const body = frame.contentDocument?.body;
+      if (!documentElement) return;
+      const updateHeight = () => {
+        const measuredHeight = Math.max(documentElement.scrollHeight, body?.scrollHeight ?? 0, componentFrameHeightFloor);
+        setComponentFrameHeight(Math.ceil(measuredHeight));
+      };
+      updateHeight();
+      const observer = new ResizeObserver(updateHeight);
+      observer.observe(documentElement);
+      if (body) observer.observe(body);
+      componentFrameObserver.current = observer;
+    } catch {
+      setComponentFrameHeight(componentFrameHeightFloor);
+    }
+  };
+  useEffect(() => () => componentFrameObserver.current?.disconnect(), []);
+  useEffect(() => {
+    componentFrameObserver.current?.disconnect();
+    setComponentFrameHeight(null);
+  }, [phase, reviewViewport, selectedComponentIndex]);
   const isEntryPanelReview = componentLabel.includes("live and settled entry") || componentLabel === "event page entry panel";
   const isPortfolioCardReview = componentLabel === "nfl portfolio cards";
   const isPortfolioPanelReview = componentLabel === "nfl portfolio sidepanel";
@@ -17040,7 +17072,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
           </div>
         ) : isFramedComponentReview(reviewViewport) ? (
           <div
-            className={`phaseComponentMobileFrame${reviewViewport === "responsive" ? " phaseComponentMobileFrame--responsive" : ""}${isBottomSheetReview ? " phaseComponentMobileFrame--bottomSheet" : ""}`}
+            className={`phaseComponentMobileFrame${reviewViewport === "responsive" ? " phaseComponentMobileFrame--responsive" : ""}${isBottomSheetReview ? " phaseComponentMobileFrame--bottomSheet" : ""}${isContentHeightReview ? " phaseComponentMobileFrame--content" : ""}`}
+            style={isContentHeightReview && componentFrameHeight ? { height: componentFrameHeight } : undefined}
             id={`phase-${phase}-component-panel`}
             role="tabpanel"
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
@@ -17049,6 +17082,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
+              onLoad={syncComponentFrameHeight}
             />
           </div>
         ) : (
@@ -17122,7 +17156,7 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
           <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
         </div>
         <div className="winnerCard__foot winnerCard__foot--corner">
-          <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>${winner.stake} → ${winner.payout}</small></span>
+          <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
         </div>
       </div>
       <div className="winnerCard__what winnerCard__what--market">
@@ -17150,7 +17184,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
         <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
       </div>
       <div className="winnerCard__foot winnerCard__foot--corner">
-        <span className="winnerCard__amount"><strong>${winner.payout}</strong><small>{winner.stake > 0 ? `$${winner.stake} → $${winner.payout}` : `Free → $${winner.payout}`}</small></span>
+        <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
       </div>
     </div>
     <div className="winnerCard__what">
@@ -17238,7 +17272,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
       </div>
       <div className="winnerEntryModal__summary">
         <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
-        <span><small>Payout</small><strong>{formatGroupedEntryAmount(winner.payout)}</strong></span>
+        <span><small>Payout</small><strong>{formatWinnerCurrency(winner.payout)}</strong></span>
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">

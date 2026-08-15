@@ -297,9 +297,15 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.features, /44×44px/);
   assert.match(docs.features, /selectionIds[\s\S]*settled My Entries\/Portfolio pick row/i);
   assert.match(docs.features, /asset, direction, and time range/i);
+  assert.match(docs.features, /one Recent Winners currency formatter[\s\S]*exactly two decimal places/i);
+  assert.match(docs.features, /evidence dates cannot be later than the prototype snapshot/i);
+  assert.match(docs.features, /all four market and five contest examples[\s\S]*all nine Sports result rows/i);
   assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
+  assert.match(docs.acceptance, /\$34\.80[\s\S]*\$66\.66[\s\S]*\$1,248\.00/);
+  assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 

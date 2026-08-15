@@ -424,8 +424,28 @@ test("Recent winners includes a phase-gated Culture result", async () => {
   const renderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
 
   assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Next child is a boy • Yes"/);
+  assert.match(fixtures, /when: "Aug 13, 2026"[^\n]+marketId: "more-bieber-baby"/);
+  assert.doesNotMatch(fixtures, /when: "(?:Dec 14, 2026|Mar 8, 2027)"/);
   assert.match(renderer, /market && !marketAvailable\(market, demoPhase\)/);
   assert.match(renderer, /\}\)\.slice\(0, 3\)/);
+});
+
+test("Recent winners share precise currency, factual dates, and display-name identity", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const formatter = sliceBetween(page, "const formatWinnerCurrency", "const RECENT_WINNERS");
+  const homeRenderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
+  const phaseFixtures = sliceBetween(page, "const PHASE_CULTURE_COMBO_WINNER", "function phaseWinnerForReview");
+  const winnerCards = sliceBetween(page, "function SportsWinnerCard", "function WinnerSettledMarketPickRow");
+  const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
+
+  assert.match(formatter, /minimumFractionDigits: 2, maximumFractionDigits: 2/);
+  assert.match(homeRenderer, /formatWinnerCurrency\(winner\.payout\)/);
+  assert.match(winnerCards, /formatWinnerCurrency\(winner\.stake\)/);
+  assert.match(winnerCards, /formatWinnerCurrency\(winner\.payout\)/);
+  assert.match(winnerModal, /formatWinnerCurrency\(winner\.payout\)/);
+  assert.doesNotMatch(`${homeRenderer}\n${winnerCards}`, /\$\{winner\.(?:stake|payout)\}/);
+  assert.doesNotMatch(phaseFixtures, /when: "Mar 8, 2027"/);
+  assert.match(page, /\{ name: "Pho Guy", handle: "pho_guy"/);
 });
 
 test("Recent sports combo winners expose the picks that produced the win", async () => {
@@ -1065,6 +1085,12 @@ test("mobile overlay reviews stage sheets by default", async () => {
   assert.match(browser, /reviewViewport === "responsive" \? " phaseComponentMobileFrame--responsive"/);
   assert.match(browser, /isBottomSheetReview \? " phaseComponentMobileFrame--bottomSheet"/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
+  assert.match(browser, /const isContentHeightReview = phase === 7 && \["section preview", "winner detail modal"\]\.includes\(componentLabel\)/);
+  assert.match(browser, /componentLabel === "winner detail modal" \? 1400 : 844/);
+  assert.match(browser, /Math\.max\(documentElement\.scrollHeight, body\?\.scrollHeight \?\? 0, componentFrameHeightFloor\)/);
+  assert.match(browser, /isContentHeightReview \? " phaseComponentMobileFrame--content"/);
+  assert.match(browser, /onLoad=\{syncComponentFrameHeight\}/);
+  assert.match(css, /\.phaseComponentMobileFrame--content \{ overflow: visible; transition: height 180ms ease; \}/);
   assert.match(statsSpecimen, /defaultOpen=\{state === "open"\}/);
   assert.match(statsSpecimen, /reviewPreview=\{Boolean\(reviewState\)\}/);
   assert.match(page, /reviewPreview \? <div className="matchupFormStats__reviewSheet">\{statsPopover\}<\/div>/);

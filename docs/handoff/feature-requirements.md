@@ -316,6 +316,8 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Market-lobby feeds show settled market wins with a concrete market, outcome, and stake-to-payout context. Home may include one representative contest win using the same card presentation.
 - Support one Winner card specimen with `winnerCardFamily=market|contest`. Market covers Single/Combo across Sports, Mentions, Crypto, and Culture. Contest covers Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded.
 - Components keeps four top-level tabs only: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers; family, entry type, market type, contest type, and dependent variant controls are URL-backed rows inside Winner card review.
+- Use one Recent Winners currency formatter on every card and modal: US-dollar grouping separators and exactly two decimal places for stakes and payouts (for example, `$34.80`, `$66.66`, and `$1,248.00`).
+- Winner evidence dates cannot be later than the prototype snapshot. The August 14, 2026 review fixtures remain within August 4–14, 2026, and identity always resolves the people registry's display name rather than leaking a handle into the name slot.
 - Crypto winner cards must use the Crypto product’s timed-window selection model: one asset or the complete BTC + ETH + SOL set per window, Up/Down direction chips, and the associated time range. Do not translate Crypto into generic price-target picks.
 - Use compact Crypto winner chips that retain asset, direction, and time range. Do not nest the full Crypto trade-window panel inside the winner card.
 - Crypto single-card review supports BTC, ETH, SOL, and the complete BTC + ETH + SOL Multi-asset set. Culture single-card review supports binary Yes / No and Multi-selection markets.
@@ -326,7 +328,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 11.
 - Before Social launches in Phase 10, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.
-- Desktop, 768px and 390px preserve card order, horizontal browsing, touch targets, truncation and destination semantics.
+- Desktop, 768px and 390px preserve card order, horizontal browsing, touch targets, truncation and destination semantics. In Components review, long non-overlay specimens expand the frame to their measured content height: all four market and five contest examples in Section preview and all nine Sports result rows in Winner detail remain reachable. Fixed-height staging remains reserved for true sheets and overlays.
 
 ## Popular players and hot streaks
 
