@@ -7833,6 +7833,9 @@ const transactionAmount = (transaction: TransactionRecord) => {
     : `${prefix}${absolute.toLocaleString("en-US")} Credits`;
 };
 
+const isTransactionAccent = (transaction: TransactionRecord) =>
+  transaction.status === "Won" || (transaction.type === "credits" && transaction.status === "Completed" && transaction.amount > 0);
+
 function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
   if (transaction.status === "Failed") {
     return <span className="transactionMark transactionMark--error"><LibraryIcon name="WarningFill" /></span>;
@@ -7851,7 +7854,7 @@ function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
 
 function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecord; onOpen: (transaction: TransactionRecord) => void }) {
   return (
-    <button type="button" className="transactionRow" onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transaction.detail}, ${transaction.timestamp}, ${transactionAmount(transaction)}, ${transaction.status}`}>
+    <button type="button" className={`transactionRow${isTransactionAccent(transaction) ? " transactionRow--accent" : ""}`} onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transaction.detail}, ${transaction.timestamp}, ${transactionAmount(transaction)}, ${transaction.status}`}>
       <TransactionMark transaction={transaction} />
       <span className="transactionRow__copy"><strong>{transaction.title}</strong><small>{transaction.detail} · {transaction.timestamp}</small></span>
       <span className={`transactionRow__amount transactionRow__amount--${transaction.status.toLowerCase()}`}><strong>{transactionAmount(transaction)}</strong><small>{transaction.status}</small></span>
@@ -7907,7 +7910,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <h2 id="transaction-detail-title">{transaction.title}</h2>
           <button type="button" className="winnerEntryModal__close" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button>
         </div>
-        <div className="winnerEntryModal__summary transactionDetail__summary">
+        <div className={`winnerEntryModal__summary transactionDetail__summary${isTransactionAccent(transaction) ? " transactionDetail__summary--accent" : ""}`}>
           <span><small>Amount</small><strong>{transactionAmount(transaction)}</strong></span>
           <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>
         </div>
