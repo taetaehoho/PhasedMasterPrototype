@@ -3501,10 +3501,10 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /id: "contest-multi-entry"[\s\S]{0,260}amount: -1248/, "Contest entry fees must remain realistic rather than borrowing a winner payout fixture");
   assert.match(transactions, /id: "market-win-8421"[\s\S]*title: "Market winnings"[\s\S]*amount: 68\.5[\s\S]*status: "Won"[\s\S]*reference: "MKT-8421"/, "Market winnings must be a separate positive settlement tied to the original entry");
   assert.match(transactions, /id: "contest-win-1907"[\s\S]*title: "UFC 330: Makhachev vs Garry"[\s\S]*amount: 45[\s\S]*status: "Won"[\s\S]*reference: "CON-1907"/, "Contest winnings must repeat the actual contest title in a separate positive settlement tied to the original entry");
-  assert.match(css, /transactionRow__amount--won[^}]*color: var\(--color-positive-content\)/, "Winning payouts must use the established positive color token");
+  assert.match(css, /transactionRow__amount--won[^}]*color: var\(--color-text-accent\)/, "Winning payouts must use the established accent-green text token");
   assert.match(transactions, /isTransactionAccent[\s\S]*transaction\.status === "Won"[\s\S]*transaction\.type === "credits"[\s\S]*transaction\.status === "Completed"[\s\S]*transaction\.amount > 0/, "Won payouts and positive completed Credits additions must share the accent treatment");
-  assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-positive-content\); \}/, "Accent transaction amounts must use the design-system positive token");
-  assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-positive-content\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
+  assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-text-accent\); \}/, "Accent transaction amounts must use the design-system accent-green token");
+  assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
