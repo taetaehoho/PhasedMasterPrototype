@@ -3467,6 +3467,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
 
   assert.match(page, /showTransactionHistory=\{demoPhase >= 9\}/);
   assert.match(account, />Portfolio<[\s\S]*?>Transaction history<[\s\S]*?>Settings</, "The account panel must place Transaction history between Portfolio and Settings");
+  for (const icon of ["TrendUpOutline", "ArrowsDownUpOutline", "GearOutline", "SignOutOutline"]) assert.match(account, new RegExp(`/assets/icons/${icon}\\.svg`));
+  assert.doesNotMatch(account, /longshot-icon-ArrowsDownUp\.svg/, "The account menu must not use the older solid transfer glyph");
   for (const filter of ["All", "Deposits", "Withdrawals", "Credits", "Markets", "Contests"]) assert.match(transactions, new RegExp(`label: "${filter}"`));
   for (const range of ["All time", "Last 7 days", "Last 30 days", "Last 90 days"]) assert.match(transactions, new RegExp(`label: "${range}"`));
   assert.match(transactions, /transaction\.ageDays <= rangeDays\[timeRange\]/, "The time-range control must filter the ledger using deterministic transaction ages");

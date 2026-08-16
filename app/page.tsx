@@ -8023,10 +8023,10 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
             {showReferrals && <AccountReferralRow inviteCount={inviteCount} onOpen={onReferrals} />}
 
             <div className="accountMenu">
-              <button type="button" className="accountMenu__item" onClick={onPortfolio}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/TrendUp.svg)", maskImage: "url(/assets/icons/TrendUp.svg)" }} aria-hidden="true" />Portfolio</button>
-              {showTransactionHistory && <button type="button" className="accountMenu__item" onClick={onTransactionHistory}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/longshot-icon-ArrowsDownUp.svg)", maskImage: "url(/assets/icons/longshot-icon-ArrowsDownUp.svg)" }} aria-hidden="true" />Transaction history</button>}
-              <button type="button" className="accountMenu__item" onClick={onSettings}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/Gear.svg)", maskImage: "url(/assets/icons/Gear.svg)" }} aria-hidden="true" />Settings</button>
-              <button type="button" className="accountMenu__item accountMenu__item--danger"><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/SignOut.svg)", maskImage: "url(/assets/icons/SignOut.svg)" }} aria-hidden="true" />Log out</button>
+              <button type="button" className="accountMenu__item" onClick={onPortfolio}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/TrendUpOutline.svg)", maskImage: "url(/assets/icons/TrendUpOutline.svg)" }} aria-hidden="true" />Portfolio</button>
+              {showTransactionHistory && <button type="button" className="accountMenu__item" onClick={onTransactionHistory}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/ArrowsDownUpOutline.svg)", maskImage: "url(/assets/icons/ArrowsDownUpOutline.svg)" }} aria-hidden="true" />Transaction history</button>}
+              <button type="button" className="accountMenu__item" onClick={onSettings}><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/GearOutline.svg)", maskImage: "url(/assets/icons/GearOutline.svg)" }} aria-hidden="true" />Settings</button>
+              <button type="button" className="accountMenu__item accountMenu__item--danger"><span className="accountMenu__icon" style={{ WebkitMaskImage: "url(/assets/icons/SignOutOutline.svg)", maskImage: "url(/assets/icons/SignOutOutline.svg)" }} aria-hidden="true" />Log out</button>
             </div>
           </div>
         ) : (
