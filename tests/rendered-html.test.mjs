@@ -3477,6 +3477,9 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   assert.match(css, /\.transactionMark--market \.transactionMark__category[^{]*\{[^}]*TrendUp\.svg/);
   assert.match(css, /\.transactionMark--contest \.transactionMark__category[^{]*\{[^}]*TrophyFill\.svg/);
+  assert.match(css, /\.transactionMark--deposit \.transactionMark__transfer[^{]*\{[^}]*HandDeposit\.svg/);
+  assert.match(css, /\.transactionMark--withdrawal \.transactionMark__transfer[^{]*\{[^}]*HandWithdraw\.svg/);
+  assert.doesNotMatch(css, /\.transactionMark--withdrawal \.transactionMark__transfer \{[^}]*transform:/, "Withdrawal must use its own canonical glyph rather than rotating the deposit glyph");
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
   assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
