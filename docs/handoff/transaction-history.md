@@ -54,6 +54,7 @@ The phase documents history opened, type or time-range filter selected, detail o
 - Transaction history is absent before Phase 9 and appears at Phase 9 for signed-in users.
 - Phase 9 In Context lands on the complete page; Components covers rows, statuses, details, empty, loading/error recovery, and analytics.
 - Empty states render only their heading and guidance text directly on the page. They do not use a card background, border, or decorative icon.
+- Skeleton loading states render only the animated row placeholders. Loading copy remains available to assistive technology but is not displayed visually.
 - NHL and every later launch remain unavailable until their renumbered phase.
 - **Last 7 days** means today plus the six preceding customer-local calendar dates. The same inclusive-calendar rule applies to Last 30 days and Last 90 days; this prototype uses deterministic day ages rather than a rolling 168-hour boundary.
 - Desktop keeps type and time controls on one row when space allows; mobile stacks the unlabelled-but-accessibly-named time-range control below a horizontally scrollable type control with a visible overflow affordance. The detail presentation switches to a bottom sheet at 720px and below; 768px and 390px remain the required centered-dialog and bottom-sheet QA checkpoints. All preserve legibility, filtering, complete timestamps, detail access, and unit clarity.
