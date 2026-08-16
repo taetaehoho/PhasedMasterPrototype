@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **509**
-- Current application product anchor: `3a1c4522` (transaction icon geometry and modal lifecycle hardening)
+- Private Sites application and documentation version: **510**
+- Current winning-status emphasis correction: commit containing this handoff (the amount alone is accent green; **Won** remains secondary text)
+- Prior application product anchor: `3a1c4522` (transaction icon geometry and modal lifecycle hardening)
 - Granular Phase 9 component-documentation anchor: `68fe513d`
 - Defined Credits-source language anchor: `30444464`
 - Accent winnings and Credits additions anchor: `5d085c1f`
