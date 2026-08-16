@@ -5,7 +5,7 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **513**
+- Private Sites application and documentation version: **514**
 - Current Phase 9 state-surface cleanup: commit containing this handoff (empty, loading, and error states use the page background without tinted wrapper panels)
 - Current Phase 9 control cleanup: commit containing this handoff (the irrelevant Markets/Portfolio Surface control is removed)
 - Current reversal-scenario removal: commit containing this handoff (Reversed is excluded until an operational requirement is defined)
@@ -82,7 +82,7 @@ This record reconciles the product and implementation changes published on Augus
 ### Documentation and protected contracts
 
 - Phase numbering, acceptance criteria, release indexes, and the verification ledger are reconciled to the same August 16 boundary.
-- Phase 9.a is a granular component inventory: type filters, the time-range control, date grouping, each ledger-row family, transfer statuses, transaction details, empty guidance, skeleton loading, and error recovery are independently reviewable. The full Transaction history page is reserved for Phase 9.b In Context.
+- Phase 9.a is a granular feature inventory: type filters, date grouping, each ledger-row family, transfer statuses, transaction details, empty guidance, skeleton loading, and error recovery are independently reviewable. Shared dropdown anatomy is documented in Phase 0; the working time-range filter remains visible only in the full Transaction history page in Phase 9.b In Context.
 - The product-owner-approved protected documentation snapshot was refreshed after the documented contract changes.
 - Portfolio conservation remains additive: **92 live scenarios** are documented while the immutable original 68-state baseline remains protected. Phase 6 remains authoritative for NFL Portfolio behavior.
 

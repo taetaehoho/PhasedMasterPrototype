@@ -8071,13 +8071,6 @@ function PhaseTransactionTypeFiltersSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionFilters" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{filters.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}</div></div>;
 }
 
-function PhaseTransactionTimeRangeSpecimen() {
-  const ranges = ["All time", "Last 7 days", "Last 30 days", "Last 90 days"];
-  const [selected, setSelected] = useState(ranges[0]);
-  const [open, setOpen] = useState(false);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionRange"><button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((value) => !value)}><span>{selected}</span><LibraryIcon name="CaretDown" /></button>{open && <div className="transactionRange__menu" role="listbox" aria-label="Time range">{ranges.map((range) => <button type="button" role="option" aria-selected={selected === range} key={range} onClick={() => { setSelected(range); setOpen(false); }}><span>{range}</span>{selected === range && <LibraryIcon name="Check" />}</button>)}</div>}</div></div>;
-}
-
 function PhaseTransactionRowsSpecimen({ ids }: { ids: string[] }) {
   const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
   return <div className="phaseActualComponent phaseActualComponent--transaction-rows"><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div>;
@@ -16937,7 +16930,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 9 ? <>
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
-    {actualCard("Time range", <PhaseTransactionTimeRangeSpecimen />, "The custom All time, 7-day, 30-day, and 90-day listbox.")}
     {actualCard("Ledger row • transfers", <PhaseTransactionRowsSpecimen ids={["dep-250", "wd-75", "dep-failed"]} />, "Deposit, withdrawal, and failed transfer anatomy.")}
     {actualCard("Ledger row • Credits", <PhaseTransactionRowsSpecimen ids={["credit-match", "credit-expired", "credit-referral"]} />, "Credits additions and expiration treatments.")}
     {actualCard("Ledger row • Markets", <PhaseTransactionRowsSpecimen ids={["market-entry-8421", "market-win-8421"]} />, "Entered stake and won payout rows for one market reference.")}

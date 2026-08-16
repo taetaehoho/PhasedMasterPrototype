@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Phase 9 dropdown documentation ownership | Rendered UI checks; production build; complete release suite | Pass · private Sites version 514 | Removed the redundant standalone time-range dropdown specimen from Phase 9.a. Shared dropdown anatomy remains owned by Phase 0; the working time-range filter remains in Phase 9.b In Context. |
 | Phase 9 state-surface cleanup | Production build; complete release suite | Pass · private Sites version 513 | Empty, loading, and error states render directly on the page background without a tinted wrapper panel; skeleton placeholders retain only their required loading fill. |
 | Phase 9 demo-control cleanup | Production build; complete release suite | Pass · private Sites version 512 | Transaction history no longer exposes the unrelated Markets/Portfolio Surface control. Its In-context review retains transaction-state and signed-in/signed-out controls only. |
 | Reversal-scenario removal | Production build; complete release suite | Pass · private Sites version 511 | Phase 9 no longer exposes speculative Reversed transfer or Credits fixtures, styles, or status handling. The contract explicitly defers reversal behavior until an operational requirement and customer-facing explanation exist. Phase 9 remains WIP; Phase 6 remains the authoritative Ready-for-handoff NFL source. |

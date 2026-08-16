@@ -2,7 +2,7 @@
 
 Phase 9 adds a signed-in **Transaction history** destination between Settings and the NHL launch. The Account panel exposes it between Portfolio and Settings. Logged-out users never receive the entry point or account ledger content.
 
-Phase 9.a documents the feature as isolated, interactive building blocks rather than repeating the assembled route: type filter, time range, each ledger-row family, date grouping, details overlay, and empty/loading/error states. The complete page composition remains in Phase 9.b **In context**.
+Phase 9.a documents the feature-specific building blocks rather than repeating the assembled route: type filter, each ledger-row family, date grouping, details overlay, and empty/loading/error states. The shared dropdown pattern belongs to Phase 0 documentation; the working time-range dropdown remains visible in Phase 9.b **In context** as part of the complete page composition.
 
 Phase 9 has no Surface demo control. Transaction history is one Account-ledger destination, not a Markets/Portfolio variation. In-context controls are limited to transaction state and signed-in/signed-out experience. Empty, loading, and error states sit directly on the page background without a separate tinted panel; only the skeleton placeholders retain their loading fill.
 
