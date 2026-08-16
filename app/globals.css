@@ -12167,12 +12167,18 @@ h1, h2, h3, p { margin: 0; }
 .transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .transactionFilters button[aria-selected="true"]:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
 .transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
-.transactionRange { flex: none; display: flex; align-items: center; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
-.transactionRange__select { position: relative; display: inline-flex; align-items: center; }
-.transactionRange select { min-height: 44px; padding: 0 38px 0 14px; appearance: none; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
-.transactionRange select:hover { background: var(--color-surface-overlay); }
-.transactionRange select:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
-.transactionRange__select .libraryIcon { position: absolute; right: 12px; width: 14px; height: 14px; color: var(--color-icon-secondary); pointer-events: none; }
+.transactionRange { position: relative; flex: none; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.transactionRange__trigger { min-width: 140px; min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
+.transactionRange__trigger:hover, .transactionRange__trigger[aria-expanded="true"] { background: var(--color-surface-subtle); }
+.transactionRange__trigger:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionRange__trigger .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-secondary); transition: transform var(--motion-menu) var(--ease-standard); }
+.transactionRange__trigger[aria-expanded="true"] .libraryIcon { transform: rotate(180deg); }
+.transactionRange__menu { min-width: 100%; padding: 6px; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: grid; gap: 4px; border-radius: 14px; background: var(--color-surface-overlay); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); animation: transactionRangeMenuIn var(--motion-menu) var(--ease-standard); transform-origin: top right; }
+.transactionRange__menu button { width: 100%; min-height: 40px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
+.transactionRange__menu button:hover, .transactionRange__menu button:focus-visible { outline: none; background: rgba(255, 255, 255, .06); }
+.transactionRange__menu button[aria-selected="true"] { background: rgba(255, 255, 255, .04); }
+.transactionRange__menu .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-primary); }
+@keyframes transactionRangeMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
@@ -12851,8 +12857,8 @@ h1, h2, h3, p { margin: 0; }
   .transactionFilters { width: 100%; }
   .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
   .transactionRange { width: 100%; }
-  .transactionRange__select { flex: 1; }
-  .transactionRange select { width: 100%; }
+  .transactionRange__trigger { width: 100%; }
+  .transactionRange__menu { width: 100%; }
   .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
   .transactionMark { width: 40px; height: 40px; }
   .transactionRow__chevron { display: none; }

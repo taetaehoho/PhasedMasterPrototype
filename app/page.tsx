@@ -7894,6 +7894,10 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
 function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: "loaded" | "empty" | "loading" | "error"; specimenTransactionId?: string } = {}) {
   const [filter, setFilter] = useState<TransactionFilter>(specimenFilter ?? "all");
   const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
+  const [timeRangeOpen, setTimeRangeOpen] = useState(false);
+  const [activeTimeRangeIndex, setActiveTimeRangeIndex] = useState(0);
+  const timeRangeRef = useRef<HTMLDivElement>(null);
+  const timeRangeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
@@ -7915,6 +7919,36 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   ];
   const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
   const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
+  const selectedTimeRange = timeRanges.find((item) => item.id === timeRange) ?? timeRanges[0];
+
+  useEffect(() => {
+    if (!timeRangeOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!timeRangeRef.current?.contains(event.target as Node)) setTimeRangeOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTimeRangeOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [timeRangeOpen]);
+
+  const openTimeRange = () => {
+    const selectedIndex = timeRanges.findIndex((item) => item.id === timeRange);
+    setActiveTimeRangeIndex(selectedIndex);
+    setTimeRangeOpen(true);
+    requestAnimationFrame(() => timeRangeOptionRefs.current[selectedIndex]?.focus());
+  };
+
+  const moveTimeRangeFocus = (index: number) => {
+    const nextIndex = (index + timeRanges.length) % timeRanges.length;
+    setActiveTimeRangeIndex(nextIndex);
+    timeRangeOptionRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <div className="transactionHistoryContent">
@@ -7923,7 +7957,22 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <div className="transactionFilters" role="tablist" aria-label="Transaction type">
           {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
         </div>
-        <div className="transactionRange"><span className="transactionRange__select"><select aria-label="Time range" value={timeRange} onChange={(event) => setTimeRange(event.target.value as TransactionTimeRange)}>{timeRanges.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select><LibraryIcon name="CaretDown" /></span></div>
+        <div className="transactionRange" ref={timeRangeRef}>
+          <button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={timeRangeOpen} onClick={() => timeRangeOpen ? setTimeRangeOpen(false) : openTimeRange()} onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              openTimeRange();
+            }
+          }}><span>{selectedTimeRange.label}</span><LibraryIcon name="CaretDown" /></button>
+          {timeRangeOpen && <div className="transactionRange__menu" role="listbox" aria-label="Time range">
+            {timeRanges.map((item, index) => <button ref={(node) => { timeRangeOptionRefs.current[index] = node; }} type="button" role="option" aria-selected={timeRange === item.id} tabIndex={activeTimeRangeIndex === index ? 0 : -1} key={item.id} onClick={() => { setTimeRange(item.id); setTimeRangeOpen(false); }} onKeyDown={(event) => {
+              if (event.key === "ArrowDown") { event.preventDefault(); moveTimeRangeFocus(index + 1); }
+              if (event.key === "ArrowUp") { event.preventDefault(); moveTimeRangeFocus(index - 1); }
+              if (event.key === "Home") { event.preventDefault(); moveTimeRangeFocus(0); }
+              if (event.key === "End") { event.preventDefault(); moveTimeRangeFocus(timeRanges.length - 1); }
+            }}><span>{item.label}</span>{timeRange === item.id && <LibraryIcon name="Check" />}</button>)}
+          </div>}
+        </div>
       </div>
       <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>

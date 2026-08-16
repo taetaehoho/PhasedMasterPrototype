@@ -3475,6 +3475,10 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /minimumFractionDigits: Number\.isInteger\(absolute\) \? 0 : 2, maximumFractionDigits: 2/, "Whole-dollar USDC transaction amounts must omit trailing .00 while fractional values retain cents");
   assert.match(transactions, /aria-label="Time range"/);
   assert.doesNotMatch(transactions, /<span>Time range<\/span>/, "The time-range dropdown must keep its accessible name without rendering a redundant visible label");
+  assert.doesNotMatch(transactions, /<select/, "The time-range control must not fall back to a browser-native menu");
+  assert.match(transactions, /aria-haspopup="listbox"[\s\S]*?role="listbox"[\s\S]*?role="option"/, "The time-range control must use the established custom listbox pattern");
+  assert.match(transactions, /closeOnOutsideClick[\s\S]*?event\.key === "Escape"[\s\S]*?event\.key === "ArrowDown"[\s\S]*?event\.key === "ArrowUp"/, "The custom listbox must support dismissal and keyboard navigation");
+  assert.match(css, /\.transactionRange__menu \{[^}]*background: var\(--color-surface-overlay\);[^}]*box-shadow:/, "The custom menu must use the design-system overlay surface");
   assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered"]) assert.match(transactions, new RegExp(`status: "${status}"`));
