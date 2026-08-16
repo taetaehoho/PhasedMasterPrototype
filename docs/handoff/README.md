@@ -4,7 +4,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
-- [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): current private Sites application version 483, Transaction history, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
+- [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): current private Sites application version 484, Transaction history, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.
 - [Thursday GitHub handoff — 2026-08-13](./github-handoff-2026-08-13.md): historical version 371 candidate, finalized Mentions/Culture Portfolio and My Entries rules, verification record, and authenticated GitHub preflight.
 - [Wednesday GitHub handoff — 2026-08-12](./github-handoff-2026-08-12.md): historical version 306 candidate, no-loss rationale, commit map, and earlier verification record.
