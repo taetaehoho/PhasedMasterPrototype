@@ -12159,7 +12159,6 @@ h1, h2, h3, p { margin: 0; }
 .transactionHistoryContent { width: min(100%, 760px); margin-inline: auto; display: grid; gap: 24px; }
 .transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
 .transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
-.transactionHistoryHeader p { margin-top: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .transactionFilterBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .transactionFilters { width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
 .transactionFilters::-webkit-scrollbar { display: none; }

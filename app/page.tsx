@@ -7918,7 +7918,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
 
   return (
     <div className="transactionHistoryContent">
-      <header className="transactionHistoryHeader"><div><h1>Transaction history</h1><p>Deposits, withdrawals, Credits, and entry spending in one place.</p></div></header>
+      <header className="transactionHistoryHeader"><h1>Transaction history</h1></header>
       <div className="transactionFilterBar">
         <div className="transactionFilters" role="tablist" aria-label="Transaction type">
           {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}

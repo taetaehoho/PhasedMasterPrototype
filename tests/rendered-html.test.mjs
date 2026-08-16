@@ -3472,6 +3472,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /transaction\.ageDays <= rangeDays\[timeRange\]/, "The time-range control must filter the ledger using deterministic transaction ages");
   assert.match(transactions, /minimumFractionDigits: Number\.isInteger\(absolute\) \? 0 : 2, maximumFractionDigits: 2/, "Whole-dollar USDC transaction amounts must omit trailing .00 while fractional values retain cents");
   assert.match(transactions, /aria-label="Time range"/);
+  assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
+  assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /type: "contest"[\s\S]*title: "Contest entry"[\s\S]*amount: -20[\s\S]*reference: "CON-1907"/);
