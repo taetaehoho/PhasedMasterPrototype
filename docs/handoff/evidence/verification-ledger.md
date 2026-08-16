@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Winning amount accent green | Rendered UI checks; production build; complete release suite | Pass at `36d03c29` · private Sites version 501 | Won Market/Contest amounts and successful positive Credits additions use the defined design-system accent-green text token in ledger rows and detail summaries. The complete suite passed **352 tests with 0 failures**. |
 | Transaction Contest titles | Rendered UI checks; production build; complete release suite | Pass at `ef9ab716` · private Sites version 500 | Contest entry and Won rows use the same customer-facing event title and reference; prize-pool shorthand no longer stands in for the contest name. The complete suite passed **352 tests with 0 failures**. |
 | Transaction skeleton-loader demo | Rendered UI checks; production build; complete release suite | Pass at `ada60a11` · private Sites version 499 | Phase 9 In Context explicitly labels the live loading treatment as Skeleton loader alongside Loaded, Empty, and Error. The complete suite passed **352 tests with 0 failures**. |
 | Transaction in-context state controls | Rendered UI checks; production build; complete release suite | Pass at `ed812f5a` · private Sites version 498 | Phase 9 In Context exposes Loaded, Empty, Loading, and Error controls wired to the live Transaction history page. The complete suite passed **352 tests with 0 failures**. |

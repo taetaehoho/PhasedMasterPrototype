@@ -5,8 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **500**
-- Current application change anchor: `ef9ab716` (actual customer-facing Contest titles in Transaction history)
+- Private Sites application version: **501**
+- Current application change anchor: `36d03c29` (design-system accent green for winning Transaction amounts)
 - Accent winnings and Credits additions anchor: `5d085c1f`
 - Winning Market and Contest settlement anchor: `daa0074f`
 - Realistic Contest entry fee anchor: `48e8295e`
