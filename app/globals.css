@@ -12196,15 +12196,15 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow:hover { background: var(--color-surface-overlay); }
 .transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .transactionMark img { width: 24px; height: 24px; object-fit: contain; }
-.transactionMark--error .libraryIcon { width: 24px; height: 24px; }
-.transactionMark__category { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
-.transactionStackIcon { width: 32px; height: 32px; position: relative; display: block; }
+.transactionMark--error .libraryIcon { width: 22px; height: 22px; }
+.transactionMark__category { width: 24px; height: 24px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.transactionStackIcon { width: 32px; height: 32px; position: relative; display: block; transform: scale(.84); }
 .transactionStackIcon img { position: absolute; display: block; max-width: none; object-fit: fill; }
 .transactionStackIcon img:nth-child(1) { width: 25.96px; height: 9.01px; left: 3.05px; top: 21px; }
 .transactionStackIcon img:nth-child(2) { width: 25.96px; height: 9.01px; left: 3.05px; top: 15px; }
 .transactionStackIcon img:nth-child(3) { width: 26px; height: 16px; left: 3px; top: 2px; }
 .transactionMark--contest .transactionMark__category { -webkit-mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); }
-.transactionMark__transfer { width: 24px; height: 24px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.transactionMark__transfer { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
 .transactionMark--deposit .transactionMark__transfer { -webkit-mask-image: url("/assets/icons/ArrowUpOutline.svg"); mask-image: url("/assets/icons/ArrowUpOutline.svg"); }
 .transactionMark--withdrawal .transactionMark__transfer { -webkit-mask-image: url("/assets/icons/ArrowDownOutline.svg"); mask-image: url("/assets/icons/ArrowDownOutline.svg"); }
 .transactionRow__copy, .transactionRow__amount { min-width: 0; display: flex; flex-direction: column; gap: 3px; }

@@ -3491,12 +3491,14 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
-  assert.match(css, /\.transactionStackIcon \{[^}]*width: 32px;[^}]*height: 32px;[^}]*position: relative;/, "Market entries must use the exact layered Stack icon geometry from Figma");
+  assert.match(css, /\.transactionStackIcon \{[^}]*width: 32px;[^}]*height: 32px;[^}]*position: relative;[^}]*transform: scale\(\.84\);/, "Market entries must retain the exact layered Stack geometry while correcting its optical mass");
   assert.match(css, /\.transactionMark--contest \.transactionMark__category[^{]*\{[^}]*TrophyFill\.svg/);
   assert.match(css, /\.transactionMark--deposit \.transactionMark__transfer[^{]*\{[^}]*ArrowUpOutline\.svg/);
   assert.match(css, /\.transactionMark--withdrawal \.transactionMark__transfer[^{]*\{[^}]*ArrowDownOutline\.svg/);
   assert.match(transactions, /transaction\.status === "Failed"[\s\S]*transactionMark--error[\s\S]*name="WarningFill"/, "Failed transactions must use the canonical exclamation icon instead of a transfer-direction glyph");
-  assert.match(css, /\.transactionMark--error \.libraryIcon[^{]*\{[^}]*width: 24px;[^}]*height: 24px;/);
+  assert.match(css, /\.transactionMark--error \.libraryIcon[^{]*\{[^}]*width: 22px;[^}]*height: 22px;/);
+  assert.match(css, /\.transactionMark__category \{[^}]*width: 24px;[^}]*height: 24px;/, "The lighter Contest trophy needs the larger optical box");
+  assert.match(css, /\.transactionMark__transfer \{[^}]*width: 22px;[^}]*height: 22px;/, "Directional arrows need the same optical box as the filled warning mark");
   assert.doesNotMatch(css, /\.transactionMark--withdrawal \.transactionMark__transfer \{[^}]*transform:/, "Withdrawal must use its own canonical glyph rather than rotating the deposit glyph");
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
