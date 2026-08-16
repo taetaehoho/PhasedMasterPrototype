@@ -18,7 +18,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - Type filters: All, Deposits, Withdrawals, Credits, Markets, Contests.
 - Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. Use the shared dark pill trigger and overlay listbox pattern rather than a browser-native select. The dropdown has no visible label but retains the accessible name “Time range,” shows a check beside the selected option, supports Arrow Up/Down, Home, End, Escape, and outside-click dismissal, and combines with the selected type rather than replacing it.
 - Rows are newest-first and grouped by customer-readable, title-case date headers such as Today, Yesterday, and Aug 12. Do not force these headers to all caps.
-- Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status. Deposits use the canonical outline **HandDeposit** icon and withdrawals use **HandWithdraw** from the shared Figma icon library; failed deposit attempts retain HandDeposit. Do not reuse or rotate one transfer glyph for both directions.
+- Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status. Deposits use the canonical Fill=False **ArrowUp** icon and withdrawals use Fill=False **ArrowDown** from the shared Figma icon library; failed deposit attempts retain ArrowUp. Keep the shared neutral circular mark surface, and do not rotate one glyph to create the other direction.
 - Failed transfers show the attempted amount without a positive or negative sign because the balance did not change.
 
 ## Details
