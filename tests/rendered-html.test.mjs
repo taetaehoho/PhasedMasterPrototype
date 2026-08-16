@@ -3486,12 +3486,15 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.transactionRange__menu \{[^}]*background: var\(--color-surface-overlay\);[^}]*box-shadow:/, "The custom menu must use the design-system overlay surface");
   assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
-  for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered"]) assert.match(transactions, new RegExp(`status: "${status}"`));
+  for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · 4 picks"/, "Market spending must repeat its explicit calendar date and time context");
   assert.match(transactions, /type: "contest"[\s\S]*title: "NFL Sunday \$10K"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
   assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "NFL Sunday \$50K"[\s\S]*amount: -5/, "Contest prize-pool titles must not leak payout-scale values into the entry fee");
   assert.doesNotMatch(transactions, /id: "contest-multi-entry"[\s\S]{0,260}amount: -1248/, "Contest entry fees must remain realistic rather than borrowing a winner payout fixture");
+  assert.match(transactions, /id: "market-win-8421"[\s\S]*title: "Market winnings"[\s\S]*amount: 68\.5[\s\S]*status: "Won"[\s\S]*reference: "MKT-8421"/, "Market winnings must be a separate positive settlement tied to the original entry");
+  assert.match(transactions, /id: "contest-win-1907"[\s\S]*title: "NFL Sunday \$10K winnings"[\s\S]*amount: 45[\s\S]*status: "Won"[\s\S]*reference: "CON-1907"/, "Contest winnings must be a separate positive settlement tied to the original entry");
+  assert.match(css, /transactionRow__amount--won[^}]*color: var\(--color-positive-content\)/, "Winning payouts must use the established positive color token");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
