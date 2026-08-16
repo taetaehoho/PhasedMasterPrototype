@@ -12183,6 +12183,9 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow:hover { background: var(--color-surface-overlay); }
 .transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .transactionMark img { width: 24px; height: 24px; object-fit: contain; }
+.transactionMark__category { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.transactionMark--market .transactionMark__category { -webkit-mask-image: url("/assets/icons/TrendUp.svg"); mask-image: url("/assets/icons/TrendUp.svg"); }
+.transactionMark--contest .transactionMark__category { -webkit-mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); }
 .transactionMark__transfer { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask: url("/assets/icons/longshot-icon-ArrowsDownUp.svg") center / contain no-repeat; mask: url("/assets/icons/longshot-icon-ArrowsDownUp.svg") center / contain no-repeat; }
 .transactionMark--withdrawal .transactionMark__transfer { transform: rotate(180deg); }
 .transactionRow__copy, .transactionRow__amount { min-width: 0; display: flex; flex-direction: column; gap: 3px; }

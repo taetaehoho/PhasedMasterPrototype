@@ -7769,9 +7769,9 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
   );
 }
 
-type TransactionFilter = "all" | "deposit" | "withdrawal" | "credits";
+type TransactionFilter = "all" | "deposit" | "withdrawal" | "credits" | "market" | "contest";
 type TransactionTimeRange = "all" | "7d" | "30d" | "90d";
-type TransactionStatus = "Completed" | "Pending" | "Failed" | "Reversed" | "Expired";
+type TransactionStatus = "Completed" | "Pending" | "Failed" | "Reversed" | "Expired" | "Entered";
 type TransactionRecord = {
   id: string;
   type: Exclude<TransactionFilter, "all">;
@@ -7790,13 +7790,18 @@ type TransactionRecord = {
   source?: string;
   expires?: string;
   reason?: string;
+  reference?: string;
+  funding?: "Cash" | "Credits" | "Cash + Credits";
+  selectionCount?: number;
 };
 
 const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
+  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "KC @ BUF · 4 picks", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash", selectionCount: 4 },
   { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c", transactionHashFull: "0x35ae6c98b45f727a63c5e0411e483a7069c245c6d40b32899b692e314bcb482c" },
   { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
+  { id: "contest-entry-1907", type: "contest", title: "Contest entry", detail: "NFL Sunday $10K · 1 lineup", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -20, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash", selectionCount: 1 },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome airdrop", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome airdrop", reason: "Credits expired 14 days after they were added." },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
   { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
@@ -7813,6 +7818,9 @@ const transactionAmount = (transaction: TransactionRecord) => {
 function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
   if (transaction.type === "credits") {
     return <span className="transactionMark transactionMark--credits"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>;
+  }
+  if (transaction.type === "market" || transaction.type === "contest") {
+    return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__category" aria-hidden="true" /></span>;
   }
   return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__transfer" aria-hidden="true" /></span>;
 }
@@ -7863,13 +7871,16 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
         </div>
         <dl className="transactionDetail__facts">
           <div><dt>Date</dt><dd>{transaction.group}, {transaction.timestamp}</dd></div>
-          <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
+          <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? "Market entry" : transaction.type === "contest" ? "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
           {transaction.transactionHash && <div><dt>Transaction hash</dt><dd>{transaction.transactionHash}</dd></div>}
           {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
+          {transaction.reference && <div><dt>Entry reference</dt><dd>{transaction.reference}</dd></div>}
+          {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
+          {typeof transaction.selectionCount === "number" && <div><dt>{transaction.type === "contest" ? "Lineups" : "Picks"}</dt><dd>{transaction.selectionCount}</dd></div>}
         </dl>
         {transaction.transactionHash && <div className="transactionDetail__actions">
           <button type="button" className="transactionDetail__copy" onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} />{hashCopied ? "Copied" : "Copy transaction hash"}</button>
@@ -7893,6 +7904,8 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
     { id: "deposit", label: "Deposits" },
     { id: "withdrawal", label: "Withdrawals" },
     { id: "credits", label: "Credits" },
+    { id: "market", label: "Markets" },
+    { id: "contest", label: "Contests" },
   ];
   const timeRanges: Array<{ id: TransactionTimeRange; label: string }> = [
     { id: "all", label: "All time" },
@@ -7900,12 +7913,12 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
     { id: "30d", label: "Last 30 days" },
     { id: "90d", label: "Last 90 days" },
   ];
-  const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : `${filter}s`;
+  const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
   const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
 
   return (
     <div className="transactionHistoryContent">
-      <header className="transactionHistoryHeader"><div><h1>Transaction history</h1><p>Deposits, withdrawals, and Credits activity in one place.</p></div></header>
+      <header className="transactionHistoryHeader"><div><h1>Transaction history</h1><p>Deposits, withdrawals, Credits, and entry spending in one place.</p></div></header>
       <div className="transactionFilterBar">
         <div className="transactionFilters" role="tablist" aria-label="Transaction type">
           {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
