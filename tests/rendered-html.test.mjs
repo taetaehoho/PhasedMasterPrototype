@@ -3495,11 +3495,12 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · 4 picks"/, "Market spending must repeat its explicit calendar date and time context");
-  assert.match(transactions, /type: "contest"[\s\S]*title: "NFL Sunday \$10K"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
-  assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "NFL Sunday \$50K"[\s\S]*amount: -5/, "Contest prize-pool titles must not leak payout-scale values into the entry fee");
+  assert.match(transactions, /type: "contest"[\s\S]*title: "UFC 330: Makhachev vs Garry"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
+  assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "Bitcoin Daily · Jun 7, 2026"[\s\S]*amount: -5/, "Contest rows must use the actual customer-facing event title rather than a prize-pool label");
+  assert.doesNotMatch(transactions, /title: "NFL Sunday \$(?:10K|50K)/, "Prize-pool marketing labels must not stand in for contest titles");
   assert.doesNotMatch(transactions, /id: "contest-multi-entry"[\s\S]{0,260}amount: -1248/, "Contest entry fees must remain realistic rather than borrowing a winner payout fixture");
   assert.match(transactions, /id: "market-win-8421"[\s\S]*title: "Market winnings"[\s\S]*amount: 68\.5[\s\S]*status: "Won"[\s\S]*reference: "MKT-8421"/, "Market winnings must be a separate positive settlement tied to the original entry");
-  assert.match(transactions, /id: "contest-win-1907"[\s\S]*title: "NFL Sunday \$10K winnings"[\s\S]*amount: 45[\s\S]*status: "Won"[\s\S]*reference: "CON-1907"/, "Contest winnings must be a separate positive settlement tied to the original entry");
+  assert.match(transactions, /id: "contest-win-1907"[\s\S]*title: "UFC 330: Makhachev vs Garry"[\s\S]*amount: 45[\s\S]*status: "Won"[\s\S]*reference: "CON-1907"/, "Contest winnings must repeat the actual contest title in a separate positive settlement tied to the original entry");
   assert.match(css, /transactionRow__amount--won[^}]*color: var\(--color-positive-content\)/, "Winning payouts must use the established positive color token");
   assert.match(transactions, /isTransactionAccent[\s\S]*transaction\.status === "Won"[\s\S]*transaction\.type === "credits"[\s\S]*transaction\.status === "Completed"[\s\S]*transaction\.amount > 0/, "Won payouts and positive completed Credits additions must share the accent treatment");
   assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-positive-content\); \}/, "Accent transaction amounts must use the design-system positive token");
