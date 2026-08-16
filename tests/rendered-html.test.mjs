@@ -3540,6 +3540,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.winnerEntryModal\.transactionDetail::before \{[^}]*position: sticky;[^}]*top: -12px;/, "The mobile sheet handle must remain visible as the detail content scrolls");
   assert.match(page, /Empty state • guidance[\s\S]*specimenState="empty"/, "The Phase 9 Components demo must expose the empty state directly");
   assert.doesNotMatch(transactions, />Reset filters</, "The empty state should use guidance text without adding an extra reset action");
+  assert.match(transactions, /groups\.length === 0 \? <div className="transactionState transactionState--empty"><h2>/, "The empty state should render text without a decorative icon");
+  assert.match(css, /\.transactionState--empty \{ border: 0; border-radius: 0; background: transparent; \}/, "The empty state should sit directly on the page without a card surface");
   assert.match(css, /\.transactionDetail__copyInline \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
   assert.match(css, /\.transactionDetail__copyInline \.libraryIcon \{ width: 16px; height: 16px; \}/, "The copy glyph must remain compact inside its accessible touch target");
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
