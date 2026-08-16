@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **486**
-- Current application change anchor: `127d0888` (compact inline Transaction ID copy action)
+- Private Sites application version: **487**
+- Current application change anchor: `67c8f365` (Transaction history review reconciliation)
+- Transaction ID copy anchor: `127d0888` (compact inline Transaction ID copy action)
 - Transaction filter motion anchor: `69ec883d` (animated Transaction type filter transitions)
 - Failed transaction icon anchor: `c54d48ab` (canonical exclamation mark)
 - Contest row simplification anchor: `15bd1e6f` (one concise ledger row per Contest entry)
@@ -38,6 +39,7 @@ This record reconciles the product and implementation changes published on Augus
 - Onchain transaction details place a compact copy icon directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.
+- Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide Reset filters, and the expanded fixtures exercise transfer reversal, fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
