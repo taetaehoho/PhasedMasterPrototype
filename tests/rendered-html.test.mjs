@@ -3466,6 +3466,10 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   const transactions = sliceBetween(page, "type TransactionFilter", "function AccountPanel");
 
   assert.match(page, /showTransactionHistory=\{demoPhase >= 9\}/);
+  assert.match(page, /type TransactionDemoState = "loaded" \| "empty" \| "loading" \| "error"/);
+  assert.match(page, /<TransactionHistoryPage specimenState=\{transactionDemoState\} \/>/, "The in-context page must respond to its transaction-state demo control");
+  assert.match(page, /phase === 9 && authState === "logged-in"[\s\S]*?<span>Transaction state<\/span>[\s\S]*?\["loaded", "empty", "loading", "error"\]/, "Phase 9 in-context controls must expose the complete transaction page-state set");
+  assert.match(transactions, /useEffect\(\(\) => setState\(specimenState\), \[specimenState\]\)/, "Changing the demo control must update the already-mounted Transaction history page");
   assert.match(account, />Portfolio<[\s\S]*?>Transaction history<[\s\S]*?>Settings</, "The account panel must place Transaction history between Portfolio and Settings");
   for (const icon of ["TrendUpOutline", "ArrowsDownUpOutline", "GearOutline", "SignOutOutline"]) assert.match(account, new RegExp(`/assets/icons/${icon}\\.svg`));
   for (const modifier of ["portfolio", "transactions", "settings", "logout"]) assert.match(account, new RegExp(`accountMenu__icon--${modifier}`), "Each Account destination needs an explicit optical-size hook");

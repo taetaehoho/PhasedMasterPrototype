@@ -37,7 +37,7 @@ Selecting a row opens the established shared detail overlay: a centered dialog o
 
 ## States and accessibility
 
-- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides concise guidance text without adding a reset action. The Phase 9 Components demo exposes this state directly.
+- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides concise guidance text without adding a reset action. The Phase 9 Components demo exposes each specimen directly, and the In Context demo control switches the live page among Loaded, Empty, Loading, and Error.
 - Filter changes announce one concise result-count or state message rather than replaying the full ledger. The mobile type control visibly signals horizontal overflow, and the detail sheet contains overscroll while keeping its drag handle visible as content scrolls.
 - Type filters use tab semantics and retain a 44px mobile target. The time range uses the custom accessible trigger and listbox described above, with the same minimum target and visible focus.
 - Transaction rows are single keyboard and touch targets; nested controls are not permitted.
