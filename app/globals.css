@@ -12167,7 +12167,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .transactionFilters button[aria-selected="true"]:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
 .transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
-.transactionRange { flex: none; display: flex; align-items: center; gap: 8px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.transactionRange { flex: none; display: flex; align-items: center; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
 .transactionRange__select { position: relative; display: inline-flex; align-items: center; }
 .transactionRange select { min-height: 44px; padding: 0 38px 0 14px; appearance: none; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
 .transactionRange select:hover { background: var(--color-surface-overlay); }
@@ -12850,7 +12850,7 @@ h1, h2, h3, p { margin: 0; }
   .transactionFilterBar { align-items: stretch; flex-direction: column; gap: 12px; }
   .transactionFilters { width: 100%; }
   .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
-  .transactionRange { width: 100%; justify-content: space-between; }
+  .transactionRange { width: 100%; }
   .transactionRange__select { flex: 1; }
   .transactionRange select { width: 100%; }
   .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }

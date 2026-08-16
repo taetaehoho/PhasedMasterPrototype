@@ -7923,7 +7923,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <div className="transactionFilters" role="tablist" aria-label="Transaction type">
           {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
         </div>
-        <label className="transactionRange"><span>Time range</span><span className="transactionRange__select"><select aria-label="Time range" value={timeRange} onChange={(event) => setTimeRange(event.target.value as TransactionTimeRange)}>{timeRanges.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select><LibraryIcon name="CaretDown" /></span></label>
+        <div className="transactionRange"><span className="transactionRange__select"><select aria-label="Time range" value={timeRange} onChange={(event) => setTimeRange(event.target.value as TransactionTimeRange)}>{timeRanges.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select><LibraryIcon name="CaretDown" /></span></div>
       </div>
       <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
