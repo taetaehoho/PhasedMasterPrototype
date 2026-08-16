@@ -12198,27 +12198,25 @@ h1, h2, h3, p { margin: 0; }
 .transactionState__icon .libraryIcon { width: 20px; height: 20px; }
 .transactionState h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 26px; }
 .transactionState p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.transactionState button, .transactionDetail__explorer { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-control-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.transactionState button { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-control-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 .transactionState--loading > span { width: min(100%, 420px); height: 56px; border-radius: var(--radius-12); background: linear-gradient(100deg, var(--color-surface-subtle) 20%, var(--color-surface-overlay) 38%, var(--color-surface-subtle) 56%); background-size: 200% 100%; animation: transactionShimmer 1.2s linear infinite; }
 @keyframes transactionShimmer { to { background-position-x: -200%; } }
-.transactionDetailLayer { display: grid; place-items: center; padding: 16px; }
-.transactionDetail { position: relative; z-index: 1; width: min(100%, 460px); max-height: calc(100dvh - 32px); padding: 24px; display: grid; gap: 24px; overflow-y: auto; border-radius: var(--radius-24); background: var(--color-surface-overlay); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
-.transactionDetail > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.transactionDetail > header > div { display: grid; gap: 3px; }
-.transactionDetail > header span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.transactionDetail > header h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; }
-.transactionDetail > header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); cursor: pointer; }
-.transactionDetail__hero { padding: 20px; display: grid; justify-items: center; gap: 10px; border-radius: var(--radius-16); background: var(--color-surface-raised); text-align: center; }
-.transactionDetail__hero > strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 32px; font-weight: 500; line-height: 38px; }
-.transactionStatus { padding: 4px 9px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
-.transactionStatus--pending { background: color-mix(in srgb, var(--color-warning-content) 14%, transparent); color: var(--color-warning-content); }
-.transactionStatus--failed, .transactionStatus--reversed { background: color-mix(in srgb, var(--color-error-content) 14%, transparent); color: var(--color-error-content); }
-.transactionDetail__facts { display: grid; }
+.transactionDetail__summary > span:last-child strong { color: var(--color-text-primary); }
+.transactionDetail__summary .transactionDetail__status--pending { color: var(--color-warning-content); }
+.transactionDetail__summary .transactionDetail__status--failed,
+.transactionDetail__summary .transactionDetail__status--reversed { color: var(--color-error-content); }
+.transactionDetail__summary .transactionDetail__status--expired { color: var(--color-text-secondary); }
+.transactionDetail__facts { margin-top: 24px; display: grid; }
 .transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--color-divider-default); }
 .transactionDetail__facts dt { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .transactionDetail__facts dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 12px; line-height: 18px; text-align: right; }
-.transactionDetail__explorer { width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
+.transactionDetail__actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.transactionDetail__copy, .transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; cursor: pointer; }
+.transactionDetail__copy { background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); }
+.transactionDetail__copy:hover { background: var(--color-action-tertiary-bg-hover); }
+.transactionDetail__explorer { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+.transactionDetail__explorer:hover { background: var(--color-action-primary-bg-hover); }
+.transactionDetail__copy .libraryIcon, .transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
 
 /* ─── Settings ─── */
 .settingsPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
@@ -12857,9 +12855,8 @@ h1, h2, h3, p { margin: 0; }
   .transactionRow__chevron { display: none; }
   .transactionRow__copy small { max-width: 42vw; }
   .transactionRow__amount strong { font-size: 12px; }
-  .transactionDetailLayer { place-items: end stretch; padding: 0; }
-  .transactionDetail { width: 100%; max-height: 92dvh; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); border-radius: var(--radius-24) var(--radius-24) 0 0; }
   .transactionDetail__facts > div { grid-template-columns: 96px minmax(0, 1fr); }
+  .transactionDetail__actions { align-items: stretch; flex-direction: column; }
   .settingsContent { gap: 44px; }
   .settingsHeader h1 { font-size: 32px; }
   .settingsProfileCard { padding: 16px; }

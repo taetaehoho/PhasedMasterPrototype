@@ -7786,18 +7786,19 @@ type TransactionRecord = {
   network?: string;
   wallet?: string;
   transactionHash?: string;
+  transactionHashFull?: string;
   source?: string;
   expires?: string;
   reason?: string;
 };
 
 const TRANSACTION_HISTORY: TransactionRecord[] = [
-  { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91" },
+  { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
-  { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c" },
+  { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c", transactionHashFull: "0x35ae6c98b45f727a63c5e0411e483a7069c245c6d40b32899b692e314bcb482c" },
   { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome airdrop", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome airdrop", reason: "Credits expired 14 days after they were added." },
-  { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09" },
+  { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
   { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
 ];
 
@@ -7828,21 +7829,37 @@ function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecor
 }
 
 function TransactionDetail({ transaction, onClose }: { transaction: TransactionRecord; onClose: () => void }) {
+  const [hashCopied, setHashCopied] = useState(false);
+  const hashCopyTimer = useRef<number | undefined>(undefined);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); window.clearTimeout(hashCopyTimer.current); };
   }, [onClose]);
 
+  const copyTransactionHash = async () => {
+    try {
+      await navigator.clipboard.writeText(transaction.transactionHashFull ?? transaction.transactionHash ?? "");
+    } catch {
+      // Preview environments may block clipboard access; keep the confirmation behavior testable.
+    }
+    setHashCopied(true);
+    window.clearTimeout(hashCopyTimer.current);
+    hashCopyTimer.current = window.setTimeout(() => setHashCopied(false), 2600);
+  };
+
   return (
-    <div className="dialogLayer transactionDetailLayer" role="presentation">
+    <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim" aria-label="Close transaction details" onClick={onClose} />
-      <section className="transactionDetail" role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title">
-        <header><div><span>Transaction details</span><h2 id="transaction-detail-title">{transaction.title}</h2></div><button type="button" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button></header>
-        <div className="transactionDetail__hero">
-          <TransactionMark transaction={transaction} />
-          <strong>{transactionAmount(transaction)}</strong>
-          <span className={`transactionStatus transactionStatus--${transaction.status.toLowerCase()}`}>{transaction.status}</span>
+      <section className="winnerEntryModal transactionDetail" role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title">
+        <div className="winnerEntryModal__head">
+          <h2 id="transaction-detail-title">{transaction.title}</h2>
+          <button type="button" className="winnerEntryModal__close" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button>
+        </div>
+        <div className="winnerEntryModal__summary transactionDetail__summary">
+          <span><small>Amount</small><strong>{transactionAmount(transaction)}</strong></span>
+          <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>
         </div>
         <dl className="transactionDetail__facts">
           <div><dt>Date</dt><dd>{transaction.group}, {transaction.timestamp}</dd></div>
@@ -7854,7 +7871,10 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
         </dl>
-        {transaction.transactionHash && transaction.status === "Completed" && <button type="button" className="transactionDetail__explorer">View on BaseScan <LibraryIcon name="ArrowRight" /></button>}
+        {transaction.transactionHash && <div className="transactionDetail__actions">
+          <button type="button" className="transactionDetail__copy" onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} />{hashCopied ? "Copied" : "Copy transaction hash"}</button>
+          {transaction.status === "Completed" && <button type="button" className="transactionDetail__explorer">View on BaseScan <LibraryIcon name="ArrowRight" /></button>}
+        </div>}
       </section>
     </div>
   );

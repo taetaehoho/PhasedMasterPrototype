@@ -3476,11 +3476,16 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
   assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
   assert.match(transactions, /transaction\.network[\s\S]*transaction\.wallet[\s\S]*transaction\.transactionHash/);
+  assert.match(transactions, /winnerEntryModal transactionDetail/, "Transaction details must reuse the established modal shell");
+  assert.match(transactions, /winnerEntryModal__head[\s\S]*winnerEntryModal__summary/, "Transaction details must reuse the established modal header and summary anatomy");
+  assert.doesNotMatch(transactions, /transactionDetail__hero/, "Transaction details must not invent a centered receipt-card hero");
+  assert.match(transactions, /navigator\.clipboard\.writeText\(transaction\.transactionHashFull \?\? transaction\.transactionHash/);
+  assert.match(transactions, /"Copied"/);
+  assert.match(transactions, /"Copy transaction hash"/);
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*background:\s*var\(--color-action-secondary-bg\);[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
   assert.doesNotMatch(transactions, /bonus credits/i);
-  assert.match(css, /\.transactionDetailLayer/);
-  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.transactionDetail \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;/);
+  assert.doesNotMatch(css, /\.transactionDetailLayer/, "Transaction details must not maintain a separate modal-positioning system");
 });
 
 test("BTC prediction demo retains its shared range control", async () => {
