@@ -77,7 +77,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
   ]);
 
   assert.deepEqual(
-    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for handoff|WIP)" \}/g)]
+    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for review|Ready for handoff|WIP)" \}/g)]
       .map(([, id, status]) => [Number(id), status]),
     [
       [0, "WIP"],
@@ -89,7 +89,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [6, "Ready for handoff"],
       [7, "WIP"],
       [8, "Complete"],
-      [9, "WIP"],
+      [9, "Ready for review"],
       [10, "WIP"],
       [11, "WIP"],
       [12, "WIP"],

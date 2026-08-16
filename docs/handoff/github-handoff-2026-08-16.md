@@ -5,7 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **516**
+- Private Sites application and documentation version: **517**
+- Phase 9 readiness audit: commit containing this handoff (Transaction history is Ready for review; this is not design approval or Ready for handoff)
 - Current Phase 9 state-surface cleanup: commit containing this handoff (empty, loading, and error states use the page background without tinted wrapper panels)
 - Current Phase 9 control cleanup: commit containing this handoff (the irrelevant Markets/Portfolio Surface control is removed)
 - Current reversal-scenario removal: commit containing this handoff (Reversed is excluded until an operational requirement is defined)
@@ -98,6 +99,7 @@ This record reconciles the product and implementation changes published on Augus
 
 - **Complete:** Phases 1, 2, 5, and 8
 - **Ready for handoff:** Phases 3, 4, and 6
-- **WIP:** Phase 0, Phase 7, and Phases 9–18
+- **Ready for review:** Phase 9
+- **WIP:** Phase 0, Phase 7, and Phases 10–18
 
-Publishing this cumulative prototype does not silently promote a WIP phase.
+Phase 9 was deliberately promoted after its product, documentation, responsive-specimen, and automated release-gate audit. Publishing this cumulative prototype does not silently promote any remaining WIP phase.

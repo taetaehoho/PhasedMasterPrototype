@@ -1,5 +1,7 @@
 # Transaction history contract
 
+**Phase status:** Ready for review as of August 16, 2026. This confirms that the product slice, granular component documentation, responsive variants, handoff contract, and automated release gates are aligned. It does not imply design approval or Ready for handoff.
+
 Phase 9 adds a signed-in **Transaction history** destination between Settings and the NHL launch. The Account panel exposes it between Portfolio and Settings. Logged-out users never receive the entry point or account ledger content.
 
 Phase 9.a documents the feature-specific building blocks rather than repeating the assembled route: type filter, one Ledger row component with Transfers, Credits, Markets, and Contests subtype filters, date grouping, details overlay, and empty/loading/error states. The shared dropdown pattern belongs to Phase 0 documentation; the working time-range dropdown remains visible in Phase 9.b **In context** as part of the complete page composition.
@@ -65,3 +67,4 @@ The phase documents history opened, type or time-range filter selected, detail o
 - Desktop keeps type and time controls on one row when space allows; mobile stacks the unlabelled-but-accessibly-named time-range control below a horizontally scrollable type control with a visible overflow affordance. The detail presentation switches to a bottom sheet at 720px and below; 768px and 390px remain the required centered-dialog and bottom-sheet QA checkpoints. All preserve legibility, filtering, complete timestamps, detail access, and unit clarity.
 - The desktop page shell uses the same `--page-max` cap and outer gutters as the global navigation. Do not add a narrower page-level max width that creates visibly larger side insets than the header; individual ledger content may remain intentionally readable within that shared shell.
 - Market and Contest rows retain an explicit calendar date beneath the entry title even when grouped below Today or Yesterday, followed by the exact entry time. The relative group alone is not the transaction record.
+- Review-readiness evidence: all documented row families and detail variants are URL-backed; loaded, empty, skeleton, and error states are selectable; desktop, responsive 768px, and mobile 390px specimens are present; the complete release suite and production build pass.

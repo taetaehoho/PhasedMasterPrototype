@@ -4,12 +4,13 @@ This is the completeness ledger for the phased prototype. It connects each cumul
 
 Use this matrix with the [component specimen index](./component-index.md) for renderer-level ownership and the [route and state matrix](./route-state-matrix.md) for route gating. A phase is documentation-complete only when all three agree.
 
-## Engineering status · Aug 14, 2026
+## Engineering status · Aug 16, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
 - **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch.
+- **Ready for review:** Phase 9 · Transaction history.
 - **Complete:** Phase 5 · Home Lobby.
-- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 9–18.
+- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 10–18.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -41,7 +42,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 6 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details, and NFL additions to Home | NFL lobby and event pages plus compact NFL matchup/combo modules on the existing Home | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
 | 7 | Market lobby + Recent Winners | Winner card, winner modal, and analytics; Market/Contest card families with dependent review controls | One shared Recent Winners presentation on Home and Markets; market lobbies remain market-only, Home may include one contest winner, and the combined lobby reuses Phase 6 matchup discovery in context | Crypto timed-window semantics; settled My Entries/Portfolio sports-leg rows; contest-format contracts | Market Single/Combo across launched categories; Contest Roster/Survivor/Classic lineups/Crypto Twitter/Crypto Dailies; BTC/ETH/SOL/Multi-asset; Culture Yes / No and Multi-selection; top multiplier/payout; detailed scrollable Sports results; launched-league filtering and all widths |
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
-| 9 | Transaction history | Filters and rows, transfer/Credits statuses, transaction details, empty state, loading/error recovery, and analytics | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits; Completed/Pending/Failed/Expired; USDC versus Credits unit clarity; transfer and Credits details; all widths |
+| 9 | Transaction history | Type filter; one Ledger row with Transfers/Credits/Markets/Contests subtypes; date groups; transaction-detail variants; empty, loading, and error recovery; analytics | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits/Markets/Contests; Completed/Pending/Failed/Expired/Entered/Won; USDC versus Credits unit clarity; all detail variants and states at all widths |
 | 10 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
 | 11 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
 | 12 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |

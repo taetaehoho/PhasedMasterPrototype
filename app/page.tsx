@@ -216,7 +216,7 @@ type DemoPhase = {
   id: number;
   name: string;
   summary: string;
-  status: "Complete" | "Ready for handoff" | "WIP";
+  status: "Complete" | "Ready for review" | "Ready for handoff" | "WIP";
 };
 
 type PhaseAnalyticsEvent = {
@@ -242,7 +242,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions and expirations, including transfer status and transaction details.", status: "WIP" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions and expirations, including transfer status and transaction details.", status: "Ready for review" },
   { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 11, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
   { id: 12, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
