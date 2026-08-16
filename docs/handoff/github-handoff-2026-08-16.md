@@ -5,8 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **478**
-- Current application change anchor: `12990fe8` (visible Time range label removed while retaining its accessible name)
+- Private Sites application version: **479**
+- Current application change anchor: `57704617` (native time-range select replaced with the design-system listbox)
 - Entry-spending ledger anchor: `4932c820` (auditable Market and Contest entry spending)
 - Transaction details modal anchor: `1f6ab237` (normalized modal and copy-hash action)
 - Transaction date-header anchor: `a9206bdb` (title-case Transaction date headers)
