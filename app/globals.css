@@ -12176,7 +12176,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionRange__select .libraryIcon { position: absolute; right: 12px; width: 14px; height: 14px; color: var(--color-icon-secondary); pointer-events: none; }
 .transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
 .transactionGroup { display: grid; gap: 10px; }
-.transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: uppercase; letter-spacing: .06em; }
+.transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
 .transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
 .transactionRow { width: 100%; min-height: 76px; padding: 14px 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 12px; border-radius: 0; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .transactionRow + .transactionRow { border-top: 1px solid var(--color-divider-default); }

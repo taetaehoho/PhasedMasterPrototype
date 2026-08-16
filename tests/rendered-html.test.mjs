@@ -3474,6 +3474,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
+  assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
   assert.match(transactions, /transaction\.network[\s\S]*transaction\.wallet[\s\S]*transaction\.transactionHash/);
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*background:\s*var\(--color-action-secondary-bg\);[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
