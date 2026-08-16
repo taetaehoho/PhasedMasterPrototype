@@ -7811,7 +7811,7 @@ const transactionAmount = (transaction: TransactionRecord) => {
   const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
   const absolute = Math.abs(transaction.amount);
   return transaction.unit === "USDC"
-    ? `${prefix}$${absolute.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    ? `${prefix}$${absolute.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(absolute) ? 0 : 2, maximumFractionDigits: 2 })}`
     : `${prefix}${absolute.toLocaleString("en-US")} Credits`;
 };
 
