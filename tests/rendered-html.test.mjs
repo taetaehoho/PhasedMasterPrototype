@@ -3503,6 +3503,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /"Copy transaction hash"/);
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*background:\s*var\(--color-action-secondary-bg\);[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
+  assert.match(transactions, /detail: "Welcome offer"[\s\S]*source: "Welcome offer"/, "Expired welcome Credits must use customer-facing offer language in both the row and details");
+  assert.doesNotMatch(transactions, /airdrop/i);
   assert.doesNotMatch(transactions, /bonus credits/i);
   assert.doesNotMatch(css, /\.transactionDetailLayer/, "Transaction details must not maintain a separate modal-positioning system");
 });
