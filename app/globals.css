@@ -12096,7 +12096,11 @@ h1, h2, h3, p { margin: 0; }
 
 .accountMenu { display: flex; flex-direction: column; }
 .accountMenu__item { min-height: 44px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: 14px; text-align: left; cursor: pointer; border-radius: var(--radius-8); transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
-.accountMenu__icon { width: 20px; height: 20px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.accountMenu__icon { width: 24px; height: 24px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.accountMenu__icon--portfolio { -webkit-mask-size: 24px 15.5px; mask-size: 24px 15.5px; }
+.accountMenu__icon--transactions { -webkit-mask-size: 20px 20px; mask-size: 20px 20px; }
+.accountMenu__icon--settings { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
+.accountMenu__icon--logout { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
 .accountMenu__item:hover { background: var(--color-surface-overlay); color: var(--color-text-primary); }
 .accountMenu__item--danger { color: var(--color-error-content); }
 

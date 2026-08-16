@@ -3468,6 +3468,9 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(page, /showTransactionHistory=\{demoPhase >= 9\}/);
   assert.match(account, />Portfolio<[\s\S]*?>Transaction history<[\s\S]*?>Settings</, "The account panel must place Transaction history between Portfolio and Settings");
   for (const icon of ["TrendUpOutline", "ArrowsDownUpOutline", "GearOutline", "SignOutOutline"]) assert.match(account, new RegExp(`/assets/icons/${icon}\\.svg`));
+  for (const modifier of ["portfolio", "transactions", "settings", "logout"]) assert.match(account, new RegExp(`accountMenu__icon--${modifier}`), "Each Account destination needs an explicit optical-size hook");
+  assert.match(css, /\.accountMenu__icon \{[^}]*width: 24px;[^}]*height: 24px;/, "Account destination icons must share one fixed layout slot");
+  assert.match(css, /\.accountMenu__icon--portfolio \{[^}]*24px 15\.5px;[\s\S]*\.accountMenu__icon--transactions \{[^}]*20px 20px;[\s\S]*\.accountMenu__icon--settings \{[^}]*19px 19px;[\s\S]*\.accountMenu__icon--logout \{[^}]*19px 19px;/, "Account destination glyphs must be optically balanced inside the shared slot");
   assert.doesNotMatch(account, /longshot-icon-ArrowsDownUp\.svg/, "The account menu must not use the older solid transfer glyph");
   for (const filter of ["All", "Deposits", "Withdrawals", "Credits", "Markets", "Contests"]) assert.match(transactions, new RegExp(`label: "${filter}"`));
   for (const range of ["All time", "Last 7 days", "Last 30 days", "Last 90 days"]) assert.match(transactions, new RegExp(`label: "${range}"`));
