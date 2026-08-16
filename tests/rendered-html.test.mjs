@@ -1509,6 +1509,13 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const renderer of ["PhaseTransactionTypeFiltersSpecimen", "PhaseTransactionRowsSpecimen", "PhaseTransactionDateGroupSpecimen", "PhaseTransactionDetailSpecimen", "PhaseTransactionStateSpecimen"]) {
     assert.match(phaseNine, new RegExp(`<${renderer}\\b`), `Phase 9 must render the granular ${renderer} documentation`);
   }
+  assert.match(phaseNine, /actualCard\("Ledger row", <PhaseTransactionRowsSpecimen category=\{transactionRowReview\.key\}/, "Ledger row variants must share one top-level documentation tab");
+  assert.doesNotMatch(phaseNine, /Ledger row •/, "Ledger row subtypes must not remain separate top-level documentation tabs");
+  assert.match(page, /aria-label="Ledger row type"/, "The shared Ledger row tab must expose a subtype filter group");
+  const transactionRowOptions = sliceBetween(page, "const TRANSACTION_ROW_REVIEW_OPTIONS", "function PhaseTransactionRowsSpecimen");
+  for (const label of ["Transfers", "Credits", "Markets", "Contests"]) {
+    assert.match(transactionRowOptions, new RegExp(`label: "${label}"`), `The shared Ledger row tab must expose the ${label} subtype`);
+  }
   assert.doesNotMatch(phaseNine, /<TransactionHistoryPage\b/, "Phase 9 Components must reserve the assembled page for In context");
   assert.match(phaseEighteen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 18 must render the cumulative release-readiness audit");
 
@@ -1936,7 +1943,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
 
   const expectedGroupedSourceCards = {
-    9: ["Type filter", "Ledger row • transfers", "Ledger row • Credits", "Ledger row • Markets", "Ledger row • Contests", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
+    9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     13: ["Search input states", "Search overlay anatomy", "Recent search history", "League result", "Game and event result", "Market and contest result states", "Topic result", "Keyboard navigation", "Search empty-state recovery", "Search entity coverage"],
     14: ["Search input • predictive completion", "Team result states", "Player result states", "Profile result states", "Market concept result", "Dynamic recent search", "Unavailable search recovery", "Player identity and injury status", "Player next-matchup summary", "Player available-props panel", "Aggregate results summary", "Aggregate matchup group", "Aggregate results empty state", "Search entity coverage"],
   };

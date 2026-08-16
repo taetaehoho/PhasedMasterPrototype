@@ -8071,7 +8071,16 @@ function PhaseTransactionTypeFiltersSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionFilters" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{filters.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}</div></div>;
 }
 
-function PhaseTransactionRowsSpecimen({ ids }: { ids: string[] }) {
+type TransactionRowReview = "transfers" | "credits" | "markets" | "contests";
+const TRANSACTION_ROW_REVIEW_OPTIONS: { key: TransactionRowReview; label: string; ids: string[] }[] = [
+  { key: "transfers", label: "Transfers", ids: ["dep-250", "wd-75", "dep-failed"] },
+  { key: "credits", label: "Credits", ids: ["credit-match", "credit-expired", "credit-referral"] },
+  { key: "markets", label: "Markets", ids: ["market-entry-8421", "market-win-8421"] },
+  { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907"] },
+];
+
+function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowReview }) {
+  const ids = TRANSACTION_ROW_REVIEW_OPTIONS.find((item) => item.key === category)?.ids ?? TRANSACTION_ROW_REVIEW_OPTIONS[0].ids;
   const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
   return <div className="phaseActualComponent phaseActualComponent--transaction-rows"><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div>;
 }
@@ -16777,6 +16786,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [winnerSurvivorFormatReview, setWinnerSurvivorFormatReview] = useSpecimenUrlState("winnerSurvivorFormat", WINNER_SURVIVOR_FORMAT_OPTIONS);
   const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
+  const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
@@ -16930,10 +16940,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 9 ? <>
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
-    {actualCard("Ledger row • transfers", <PhaseTransactionRowsSpecimen ids={["dep-250", "wd-75", "dep-failed"]} />, "Deposit, withdrawal, and failed transfer anatomy.")}
-    {actualCard("Ledger row • Credits", <PhaseTransactionRowsSpecimen ids={["credit-match", "credit-expired", "credit-referral"]} />, "Credits additions and expiration treatments.")}
-    {actualCard("Ledger row • Markets", <PhaseTransactionRowsSpecimen ids={["market-entry-8421", "market-win-8421"]} />, "Entered stake and won payout rows for one market reference.")}
-    {actualCard("Ledger row • Contests", <PhaseTransactionRowsSpecimen ids={["contest-entry-1907", "contest-win-1907"]} />, "Entered fee and won payout rows for one contest reference.")}
+    {actualCard("Ledger row", <PhaseTransactionRowsSpecimen category={transactionRowReview.key} />, "One shared row component with Transfers, Credits, Markets, and Contests subtypes.")}
     {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and bordered row group used to structure the ledger.")}
     {actualCard("Transaction details", <PhaseTransactionDetailSpecimen />, "Responsive onchain details show Transaction ID copy, network facts, and the BaseScan action.")}
     {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
@@ -17050,6 +17057,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const isPortfolioFollowReview = phase === 11 && componentLabel === "portfolio profile follow control";
   const isCommunityPickReview = phase === 11 && componentLabel === "community pick card";
   const isWinnerCardReview = phase === 7 && ["winner card", "combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
+  const isTransactionRowReview = phase === 9 && componentLabel === "ledger row";
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -17300,6 +17308,16 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 ))}
               </>}
             </>}
+            {isTransactionRowReview && <div className="phaseComponentReviewContestControls">
+              <div className="phaseComponentReviewControlRow">
+                <span>Row type</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Ledger row type">
+                  {TRANSACTION_ROW_REVIEW_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={transactionRowReview.key === item.key} onClick={() => setTransactionRowReview(item)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+            </div>}
             {isFramedComponentReview(reviewViewport) && isSlipReview && <>
               <span className="phaseComponentReviewStateLabel">Picks</span>
               {(phaseThreeStateForReview === "empty" ? [SLIP_EMPTY_PICK_OPTION] : COMBO_SIZE_OPTIONS).map((item) => (
@@ -17484,7 +17502,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}-${transactionRowReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
               onLoad={syncComponentFrameHeight}
