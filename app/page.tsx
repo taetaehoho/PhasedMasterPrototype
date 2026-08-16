@@ -7849,7 +7849,6 @@ function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecor
       <TransactionMark transaction={transaction} />
       <span className="transactionRow__copy"><strong>{transaction.title}</strong><small>{transaction.detail} · {transaction.timestamp}</small></span>
       <span className={`transactionRow__amount transactionRow__amount--${transaction.status.toLowerCase()}`}><strong>{transactionAmount(transaction)}</strong><small>{transaction.status}</small></span>
-      <LibraryIcon name="ArrowRight" className="transactionRow__chevron" />
     </button>
   );
 }

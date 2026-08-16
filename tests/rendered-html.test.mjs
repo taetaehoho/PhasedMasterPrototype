@@ -3510,6 +3510,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /href=\{`https:\/\/basescan\.org\/tx\/\$\{transaction\.transactionHashFull/, "The explorer action must open the selected transaction instead of rendering an inert control");
   assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\)/, "Transaction details must lock background scroll, contain focus, and restore it to the opening row");
   assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");
+  assert.doesNotMatch(transactions, /className="transactionRow__chevron"/, "Transaction rows must not repeat a disclosure arrow when the whole row is already the detail target");
+  assert.doesNotMatch(css, /\.transactionRow__chevron/, "Removed transaction disclosure arrows must not retain dead styling");
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*\.winnerEntryModal\.transactionDetail \{[^}]*bottom: 0;[^}]*border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[^}]*animation: sheetIn/, "Transaction details must use the shared bottom-sheet presentation on mobile");
   assert.match(page, /Empty state • guidance[\s\S]*specimenState="empty"/, "The Phase 9 Components demo must expose the empty state directly");
   assert.doesNotMatch(transactions, />Reset filters</, "The empty state should use guidance text without adding an extra reset action");
