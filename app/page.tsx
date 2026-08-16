@@ -7770,6 +7770,7 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
 }
 
 type TransactionFilter = "all" | "deposit" | "withdrawal" | "credits";
+type TransactionTimeRange = "all" | "7d" | "30d" | "90d";
 type TransactionStatus = "Completed" | "Pending" | "Failed" | "Reversed" | "Expired";
 type TransactionRecord = {
   id: string;
@@ -7777,6 +7778,7 @@ type TransactionRecord = {
   title: string;
   detail: string;
   group: string;
+  ageDays: number;
   timestamp: string;
   amount: number;
   unit: "USDC" | "credits";
@@ -7790,13 +7792,13 @@ type TransactionRecord = {
 };
 
 const TRANSACTION_HISTORY: TransactionRecord[] = [
-  { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91" },
-  { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
-  { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c" },
-  { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
-  { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome airdrop", group: "Aug 12", timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome airdrop", reason: "Credits expired 14 days after they were added." },
-  { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09" },
-  { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
+  { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91" },
+  { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
+  { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c" },
+  { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
+  { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome airdrop", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome airdrop", reason: "Credits expired 14 days after they were added." },
+  { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09" },
+  { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
 ];
 
 const transactionAmount = (transaction: TransactionRecord) => {
@@ -7858,11 +7860,13 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
   );
 }
 
-function TransactionHistoryPage({ specimenFilter, specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenState?: "loaded" | "empty" | "loading" | "error"; specimenTransactionId?: string } = {}) {
+function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: "loaded" | "empty" | "loading" | "error"; specimenTransactionId?: string } = {}) {
   const [filter, setFilter] = useState<TransactionFilter>(specimenFilter ?? "all");
+  const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
-  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY.filter((transaction) => filter === "all" || transaction.type === filter);
+  const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
+  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY.filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays <= rangeDays[timeRange]));
   const groups = [...new Set(transactions.map((transaction) => transaction.group))];
   const filters: Array<{ id: TransactionFilter; label: string }> = [
     { id: "all", label: "All" },
@@ -7870,17 +7874,28 @@ function TransactionHistoryPage({ specimenFilter, specimenState = "loaded", spec
     { id: "withdrawal", label: "Withdrawals" },
     { id: "credits", label: "Credits" },
   ];
+  const timeRanges: Array<{ id: TransactionTimeRange; label: string }> = [
+    { id: "all", label: "All time" },
+    { id: "7d", label: "Last 7 days" },
+    { id: "30d", label: "Last 30 days" },
+    { id: "90d", label: "Last 90 days" },
+  ];
+  const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : `${filter}s`;
+  const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
 
   return (
     <div className="transactionHistoryContent">
       <header className="transactionHistoryHeader"><div><h1>Transaction history</h1><p>Deposits, withdrawals, and Credits activity in one place.</p></div></header>
-      <div className="transactionFilters" role="tablist" aria-label="Transaction type">
-        {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+      <div className="transactionFilterBar">
+        <div className="transactionFilters" role="tablist" aria-label="Transaction type">
+          {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+        </div>
+        <label className="transactionRange"><span>Time range</span><span className="transactionRange__select"><select aria-label="Time range" value={timeRange} onChange={(event) => setTimeRange(event.target.value as TransactionTimeRange)}>{timeRanges.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select><LibraryIcon name="CaretDown" /></span></label>
       </div>
       <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
           : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
-            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : `${filter}s`} yet</h2><p>New activity will appear here when it happens.</p></div>
+            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
       </section>
       {selected && <TransactionDetail transaction={selected} onClose={() => setSelected(null)} />}

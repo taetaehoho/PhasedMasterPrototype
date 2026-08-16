@@ -12160,6 +12160,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
 .transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
 .transactionHistoryHeader p { margin-top: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.transactionFilterBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .transactionFilters { width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
 .transactionFilters::-webkit-scrollbar { display: none; }
 .transactionFilters button { min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
@@ -12167,6 +12168,12 @@ h1, h2, h3, p { margin: 0; }
 .transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .transactionFilters button[aria-selected="true"]:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
 .transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionRange { flex: none; display: flex; align-items: center; gap: 8px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.transactionRange__select { position: relative; display: inline-flex; align-items: center; }
+.transactionRange select { min-height: 44px; padding: 0 38px 0 14px; appearance: none; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+.transactionRange select:hover { background: var(--color-surface-overlay); }
+.transactionRange select:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionRange__select .libraryIcon { position: absolute; right: 12px; width: 14px; height: 14px; color: var(--color-icon-secondary); pointer-events: none; }
 .transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: uppercase; letter-spacing: .06em; }
@@ -12840,8 +12847,12 @@ h1, h2, h3, p { margin: 0; }
   .transactionHistoryPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
   .transactionHistoryContent { gap: 20px; }
   .transactionHistoryHeader h1 { font-size: 32px; line-height: 38px; }
+  .transactionFilterBar { align-items: stretch; flex-direction: column; gap: 12px; }
   .transactionFilters { width: 100%; }
   .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
+  .transactionRange { width: 100%; justify-content: space-between; }
+  .transactionRange__select { flex: 1; }
+  .transactionRange select { width: 100%; }
   .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
   .transactionMark { width: 40px; height: 40px; }
   .transactionRow__chevron { display: none; }
