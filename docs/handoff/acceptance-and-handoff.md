@@ -209,6 +209,7 @@ broadcasts move to Phase 4.
 - Row details preserve amount, unit, status, and timestamp. Transfer details may include network, wallet, and a shortened Transaction ID backed by the full hash; Credits details may include source and expiration. The adjacent copy action retains a 44px target with a compact glyph.
 - The detail switches from the shared centered dialog to the shared bottom sheet at 720px and below; 768px and 390px are the required QA checkpoints. Close, scrim, and Escape dismiss the detail; focus is contained and restored, background scrolling is locked, sheet overscroll is contained, and loading, filtered-empty, and error/retry states remain keyboard and screen-reader perceivable through concise status announcements.
 - Market and Contest spending rows repeat an explicit calendar date and exact entry time even beneath Today or Yesterday.
+- Contest prize-pool amounts in titles are not entry fees; Phase 9 Contest history fixtures debit a realistic $5 per entry.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
 ### NHL market launch — Phase 10

@@ -3489,7 +3489,9 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · 4 picks"/, "Market spending must repeat its explicit calendar date and time context");
-  assert.match(transactions, /type: "contest"[\s\S]*title: "NFL Sunday \$10K"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -20[\s\S]*reference: "CON-1907"/);
+  assert.match(transactions, /type: "contest"[\s\S]*title: "NFL Sunday \$10K"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
+  assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "NFL Sunday \$50K"[\s\S]*amount: -5/, "Contest prize-pool titles must not leak payout-scale values into the entry fee");
+  assert.doesNotMatch(transactions, /id: "contest-multi-entry"[\s\S]{0,260}amount: -1248/, "Contest entry fees must remain realistic rather than borrowing a winner payout fixture");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));

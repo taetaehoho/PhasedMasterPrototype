@@ -11,6 +11,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - **Reversed is a status change on the original transaction.** Do not create a separate compensating transaction. The original row retains its transaction type, requested or awarded amount, timestamp, destination/source, and reference; only its status and explanatory reason change. Because the signed balance effect no longer applies, Reversed rows show the original amount without a plus or minus sign.
 - Market and Contest spending uses **Entered** when the stake has been accepted. For this phase, entry-spending rows do not use Pending, Reversed, or Refunded; any future settlement-adjustment model requires a separate product decision.
 - Market and Contest entries record the exact stake, date and time, entry reference, funding source—including Cash, Credits, or Cash + Credits—and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
+- Contest titles may name a prize pool, such as **NFL Sunday $50K**, but that number is never the entry fee. The Phase 9 Contest fixtures use a realistic **$5** fee per submitted entry.
 
 ## Information architecture
 
