@@ -13,15 +13,16 @@ This repository contains the cumulative Longshot product prototype for the Conte
 6. NFL market launch • Sep 9
 7. Market lobby + Recent winners section
 8. Settings UI refresh (Can pick up whenever)
-9. NHL market launch • Sep 29
-10. Following profiles and community picks (social)
-11. NBA market launch • Oct 20 projected
-12. Search foundation
-13. Advanced search
-14. Popular players
-15. Trending markets
-16. Your updates (Personalized home section)
-17. Final
+9. Transaction history
+10. NHL market launch • Sep 29
+11. Following profiles and community picks (social)
+12. NBA market launch • Oct 20 projected
+13. Search foundation
+14. Advanced search
+15. Popular players
+16. Trending markets
+17. Your updates (Personalized home section)
+18. Final
 
 The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 
@@ -39,6 +40,7 @@ The implementation handoff is the source of truth:
 - [Route and state matrix](./docs/handoff/route-state-matrix.md)
 - [Feature requirements](./docs/handoff/feature-requirements.md)
 - [Shared component contracts](./docs/handoff/shared-components.md)
+- [Transaction history contract](./docs/handoff/transaction-history.md)
 - [Recent Winners and market-lobby contract](./docs/handoff/recent-winners-market-lobby.md)
 - [Acceptance and handoff checklist](./docs/handoff/acceptance-and-handoff.md)
 - [Design-system mapping](./DESIGN_SYSTEM_NOTES.md)

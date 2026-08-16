@@ -1794,11 +1794,13 @@ h1, h2, h3, p { margin: 0; }
   to { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
 }
 .slipLeg { min-height: 64px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 20px; align-items: center; gap: 9px; border-bottom: 1px solid var(--divider); }
+.slipLeg--market { grid-template-columns: minmax(0, 1fr) auto 20px; }
 @media (max-width: 720px) and (pointer: coarse) {
   /* Swipe replaces the inline remove control, so the column it would occupy is
      dropped. Left in, it held each leg's price 20px short of the payout row.
      Query mirrors the one Slip uses to turn swipe on. */
   .slipLeg { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .slipLeg--market { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLegs { padding-right: 0; }
 }
 
@@ -8309,6 +8311,7 @@ h1, h2, h3, p { margin: 0; }
    remove behavior: odds stay flush right until hover/focus reveals the X. */
 @media (hover: hover) and (pointer: fine) {
   .slipLeg { position: relative; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; }
+  .slipLeg--market { grid-template-columns: minmax(0, 1fr) auto; }
   .tradeTicket__leg--mention,
   .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLeg > strong { transition: transform var(--motion-micro) var(--ease-standard); }
@@ -11268,7 +11271,7 @@ h1, h2, h3, p { margin: 0; }
   .homeMatchupRail::-webkit-scrollbar { display: none; }
   .homeParlayCard { width: 100%; min-height: 0; }
   .homeMatchupCard { min-height: 0; padding: 20px; justify-content: flex-start; scroll-snap-align: start; }
-  .homeMatchupCard__teams { grid-template-columns: 1fr; gap: 18px; }
+  .homeMatchupCard__teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .homeMatchupCard__teams > div,
   .homeMatchupCard__teams > div:last-child { justify-content: flex-start; text-align: left; }
   /* The away-side markup is text-first on desktop. Reversing it restores the
@@ -11276,7 +11279,7 @@ h1, h2, h3, p { margin: 0; }
      main axis so the row stays aligned with the home team instead of drifting
      to the card's right edge. */
   .homeMatchupCard__teams > div:last-child { flex-direction: row-reverse; justify-content: flex-end; }
-  .homeMatchupCard__time { align-items: flex-start !important; order: 3; }
+  .homeMatchupCard__time { grid-column: 1 / -1; grid-row: 2; align-items: flex-start !important; order: 3; }
   .homeMatchupCard__actions { margin-top: var(--space-16); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Keep crypto aligned to the same 16px mobile page gutter as every other
@@ -11618,6 +11621,8 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
+  .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
+  .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); }
 }
 .tailFadeEmpty {
@@ -11658,9 +11663,10 @@ h1, h2, h3, p { margin: 0; }
 .feedCard__headActions { flex: none; display: flex; align-items: center; gap: 8px; }
 .feedCard__headActions .sharePageMenu { margin-left: 0; }
 @media (max-width: 520px) {
-  .feedCard__head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-  .feedCard__who { flex-basis: 100%; }
-  .feedCard__headActions { width: 100%; justify-content: flex-end; }
+  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 8px; }
+  .feedCard__who { flex-basis: auto; }
+  .feedCard__headActions { width: auto; justify-content: flex-end; }
+  .feedCard__headActions .followButton { padding-inline: 12px; }
 }
 .feedCard__who {
   min-width: 0; flex: 1;
@@ -12147,6 +12153,63 @@ h1, h2, h3, p { margin: 0; }
   .playerSearchIdentity h1 { font-size: 26px; line-height: 32px; }
   .playerAvailability { min-width: 0; }
 }
+
+/* ─── Transaction history ─── */
+.transactionHistoryPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
+.transactionHistoryContent { width: min(100%, 760px); margin-inline: auto; display: grid; gap: 24px; }
+.transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
+.transactionHistoryHeader p { margin-top: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.transactionFilters { width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
+.transactionFilters::-webkit-scrollbar { display: none; }
+.transactionFilters button { min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; }
+.transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-text-primary); }
+.transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
+.transactionGroup { display: grid; gap: 10px; }
+.transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: uppercase; letter-spacing: .06em; }
+.transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.transactionRow { width: 100%; min-height: 76px; padding: 14px 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 20px; align-items: center; gap: 12px; border-radius: 0; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.transactionRow + .transactionRow { border-top: 1px solid var(--color-divider-default); }
+.transactionRow:hover { background: var(--color-surface-overlay); }
+.transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
+.transactionMark img { width: 24px; height: 24px; object-fit: contain; }
+.transactionMark--credits { background: color-mix(in srgb, var(--color-accent-default) 20%, var(--color-surface-subtle)); }
+.transactionMark__transfer { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask: url("/assets/icons/longshot-icon-ArrowsDownUp.svg") center / contain no-repeat; mask: url("/assets/icons/longshot-icon-ArrowsDownUp.svg") center / contain no-repeat; }
+.transactionMark--withdrawal .transactionMark__transfer { transform: rotate(180deg); }
+.transactionRow__copy, .transactionRow__amount { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.transactionRow__copy strong, .transactionRow__amount strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.transactionRow__copy small, .transactionRow__amount small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.transactionRow__amount { align-items: flex-end; text-align: right; }
+.transactionRow__amount--failed strong, .transactionRow__amount--reversed strong, .transactionRow__amount--expired strong { color: var(--color-text-secondary); }
+.transactionRow__amount--pending small { color: var(--color-warning-content); }
+.transactionRow__amount--failed small, .transactionRow__amount--reversed small { color: var(--color-error-content); }
+.transactionRow__chevron { width: 18px; height: 18px; color: var(--color-text-tertiary); }
+.transactionState { min-height: 320px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); text-align: center; }
+.transactionState__icon { width: 44px; height: 44px; margin-bottom: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-weight: 700; }
+.transactionState__icon .libraryIcon { width: 20px; height: 20px; }
+.transactionState h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 26px; }
+.transactionState p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.transactionState button, .transactionDetail__explorer { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-control-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.transactionState--loading > span { width: min(100%, 420px); height: 56px; border-radius: var(--radius-12); background: linear-gradient(100deg, var(--color-surface-subtle) 20%, var(--color-surface-overlay) 38%, var(--color-surface-subtle) 56%); background-size: 200% 100%; animation: transactionShimmer 1.2s linear infinite; }
+@keyframes transactionShimmer { to { background-position-x: -200%; } }
+.transactionDetailLayer { display: grid; place-items: center; padding: 16px; }
+.transactionDetail { position: relative; z-index: 1; width: min(100%, 460px); max-height: calc(100dvh - 32px); padding: 24px; display: grid; gap: 24px; overflow-y: auto; border-radius: var(--radius-24); background: var(--color-surface-overlay); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.transactionDetail > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.transactionDetail > header > div { display: grid; gap: 3px; }
+.transactionDetail > header span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.transactionDetail > header h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; }
+.transactionDetail > header button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); cursor: pointer; }
+.transactionDetail__hero { padding: 20px; display: grid; justify-items: center; gap: 10px; border-radius: var(--radius-16); background: var(--color-surface-raised); text-align: center; }
+.transactionDetail__hero > strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 32px; font-weight: 500; line-height: 38px; }
+.transactionStatus { padding: 4px 9px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.transactionStatus--pending { background: color-mix(in srgb, var(--color-warning-content) 14%, transparent); color: var(--color-warning-content); }
+.transactionStatus--failed, .transactionStatus--reversed { background: color-mix(in srgb, var(--color-error-content) 14%, transparent); color: var(--color-error-content); }
+.transactionDetail__facts { display: grid; }
+.transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--color-divider-default); }
+.transactionDetail__facts dt { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.transactionDetail__facts dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 12px; line-height: 18px; text-align: right; }
+.transactionDetail__explorer { width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
 
 /* ─── Settings ─── */
 .settingsPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
@@ -12771,6 +12834,19 @@ h1, h2, h3, p { margin: 0; }
   .marketTableWrap { mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%); }
 
   .settingsPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
+  .transactionHistoryPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
+  .transactionHistoryContent { gap: 20px; }
+  .transactionHistoryHeader h1 { font-size: 32px; line-height: 38px; }
+  .transactionFilters { width: 100%; }
+  .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
+  .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .transactionMark { width: 40px; height: 40px; }
+  .transactionRow__chevron { display: none; }
+  .transactionRow__copy small { max-width: 42vw; }
+  .transactionRow__amount strong { font-size: 12px; }
+  .transactionDetailLayer { place-items: end stretch; padding: 0; }
+  .transactionDetail { width: 100%; max-height: 92dvh; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); border-radius: var(--radius-24) var(--radius-24) 0 0; }
+  .transactionDetail__facts > div { grid-template-columns: 96px minmax(0, 1fr); }
   .settingsContent { gap: 44px; }
   .settingsHeader h1 { font-size: 32px; }
   .settingsProfileCard { padding: 16px; }

@@ -1,0 +1,46 @@
+# Transaction history contract
+
+Phase 9 adds a signed-in **Transaction history** destination between Settings and the NHL launch. The Account panel exposes it between Portfolio and Settings. Logged-out users never receive the entry point or account ledger content.
+
+## Customer scope
+
+- **Deposits** and **withdrawals** use USDC amounts with two decimals and thousands separators.
+- **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark.
+- Credits activity includes additions, expirations, and reversals. Ordinary Credits use remains entry/Portfolio activity and is not duplicated in this ledger.
+- Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
+
+## Information architecture
+
+- Account panel order: Portfolio, Transaction history, Settings, Log out.
+- Page filters: All, Deposits, Withdrawals, Credits.
+- Rows are newest-first and grouped by customer-readable date.
+- Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status.
+- Failed transfers show the attempted amount without a positive or negative sign because the balance did not change.
+
+## Details
+
+Selecting a row opens a responsive dialog on desktop and bottom sheet on mobile.
+
+- Onchain transfers may show network, destination or recipient, and a shortened transaction hash. A completed transaction may offer an explorer destination.
+- Credits additions show the source and expiration date when one exists.
+- Expired and reversed Credits explain why the balance changed.
+- Row and detail status, amount, unit, and timestamp must match exactly.
+
+## States and accessibility
+
+- Loaded, loading, filtered-empty, and load-error/retry states are required.
+- Filters use tab semantics and retain a 44px mobile target.
+- Transaction rows are single keyboard and touch targets; nested controls are not permitted.
+- Details close from the labelled close action, scrim, or Escape. Focus must remain visible and return to the opening row in production.
+- USDC and Credits are never summed or presented as the same unit.
+
+## Analytics
+
+The phase documents history opened, filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, filter, auth state, and viewport. Wallet addresses and transaction hashes must never be sent.
+
+## Acceptance
+
+- Transaction history is absent before Phase 9 and appears at Phase 9 for signed-in users.
+- Phase 9 In Context lands on the complete page; Components covers rows, statuses, details, empty, loading/error recovery, and analytics.
+- NHL and every later launch remain unavailable until their renumbered phase.
+- Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, detail access, and unit clarity.

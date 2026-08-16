@@ -9,7 +9,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
 - **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch.
 - **Complete:** Phase 5 · Home Lobby.
-- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 9–17.
+- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 9–18.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -41,15 +41,16 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 6 | NFL market launch | Discovery, matchup, scoreboard, stats, markets, lines, props/L5, lineups, slip/warnings, event entries, Portfolio cards/details, and NFL additions to Home | NFL lobby and event pages plus compact NFL matchup/combo modules on the existing Home | Master Slip, My entries, Portfolio, and scoreboard scenarios | Pregame/live/final plus delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed and canceled; moneyline/spread/total/game-prop/player-prop/combo entry outcomes; expanded/collapsed and all widths |
 | 7 | Market lobby + Recent Winners | Winner card, winner modal, and analytics; Market/Contest card families with dependent review controls | One shared Recent Winners presentation on Home and Markets; market lobbies remain market-only, Home may include one contest winner, and the combined lobby reuses Phase 6 matchup discovery in context | Crypto timed-window semantics; settled My Entries/Portfolio sports-leg rows; contest-format contracts | Market Single/Combo across launched categories; Contest Roster/Survivor/Classic lineups/Crypto Twitter/Crypto Dailies; BTC/ETH/SOL/Multi-asset; Culture Yes / No and Multi-selection; top multiplier/payout; detailed scrollable Sports results; launched-league filtering and all widths |
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
-| 9 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
-| 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
-| 11 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
-| 12 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 12 coverage audit | Global search overlay and typed launched/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
-| 13 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 13 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
-| 14 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
-| 15 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
-| 16 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
-| 17 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
+| 9 | Transaction history | Filters and rows, transfer/Credits statuses, transaction details, empty state, loading/error recovery, and analytics | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits; Completed/Pending/Failed/Reversed/Expired; USDC versus Credits unit clarity; transfer and Credits details; all widths |
+| 10 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
+| 11 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
+| 12 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
+| 13 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 13 coverage audit | Global search overlay and typed launched/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
+| 14 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 14 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
+| 15 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
+| 16 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
+| 17 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
+| 18 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
 
 ## Phase ownership notes
 
@@ -110,66 +111,73 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Market lobbies contain settled market winners only; Home may include one representative contest winner using the shared presentation.
 - Keeps Winner card, Winner detail modal, and Analytics & metrics as the three component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
 - Documents the shipping full-entry modal: concise result title, top Multiplier/Payout summary, transparent 44px X target, no duplicate bottom payout, and a scrollable sports-leg list shared with settled My Entries/Portfolio. Every Sports leg retains identity, market, selected line, win mark, and recorded result; Crypto retains direction and time-window copy.
-- Before Phase 10 it is browse-only and has no follow controls or public-profile destination.
+- Before Phase 11 it is browse-only and has no follow controls or public-profile destination.
 
 ### Phase 8 — Settings
 
 - Is an existing-route refresh and may be implemented any time after foundations; Phase 8 is its cumulative-demo position.
 - X linkage lives in the Profile card, shows the linked handle and photo, and has no unlink or unsupported inline photo editor in this prototype.
 
-### Phase 9 — NHL
+### Phase 9 — Transaction history
+
+- Adds a signed-in account ledger between Settings and the NHL launch without changing the primary navigation.
+- Uses **Credits** and the stacked-coin icon; USDC and Credits remain separate units.
+- Includes transfer and Credits lifecycle states, responsive row details, filter-specific empty states, loading, and retry recovery.
+- Ordinary Credits use remains entry/Portfolio activity. See [Transaction history contract](./transaction-history.md).
+
+### Phase 10 — NHL
 
 - Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
 - NHL launch includes discovery, event, slip and Portfolio support together.
 
-### Phase 10 — Social
+### Phase 11 — Social
 
 - Launches Following profiles and Community Picks together.
 - Community Picks includes Sports, Crypto, Mentions, and Culture entries with compact one-line descriptions and recognizable team/domain marks.
 - Reactions are included on Community Pick cards, including the explicit no-reactions state. Copying a pick uses the shared slip contract and reports incompatibility there.
 - Your updates is later personalization and is not part of this phase.
 
-### Phase 11 — NBA
+### Phase 12 — NBA
 
 - Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
 - NBA launch includes discovery, event, slip and Portfolio support together.
 
-### Phase 12 — Search foundation
+### Phase 13 — Search foundation
 
 - Search is absent before this phase and indexes only launched content.
 - Foundation covers the overlay, typed destinations, semantic result kinds, useful historical results, parent-market aliases, the persisted four-item recent-search limit, keyboard behavior and recovery.
-- Component documentation uses representative league, event, market, contest and topic states. The generated Phase 12 audit accounts for every indexed or explicitly excluded candidate, including the binary Bieber and multi-outcome awards Culture destinations.
+- Component documentation uses representative league, event, market, contest and topic states. The generated Phase 13 audit accounts for every indexed or explicitly excluded candidate, including the binary Bieber and multi-outcome awards Culture destinations.
 
-### Phase 13 — Advanced search
+### Phase 14 — Advanced search
 
 - Adds predictive, profile, first-class team, player and aggregate-concept queries plus ambiguous-team handling and dynamic recent history.
 - Out/unavailable players and no-upcoming-game conditions explain the constraint and preserve useful recovery.
 - Zero-market players say **No open options** without a contradictory **Available** label; ordinary rows omit redundant trailing entity kinds while preserving meaningful lifecycle status.
-- Phase 13 Demo Controls include runnable example-query chips that populate and open Search.
-- Component documentation uses representative advanced rows and destination states. The cumulative Phase 13 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 12.
+- Phase 14 Demo Controls include runnable example-query chips that populate and open Search.
+- Component documentation uses representative advanced rows and destination states. The cumulative Phase 14 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 13.
 
-### Phase 14 — Popular players
+### Phase 15 — Popular players
 
 - Owns two distinct companion rails: **Popular players** for the six highest-action open lines and **On a hot streak** for qualifying 4-of-last-5 form.
 - Both use the same selectable player-prop renderer and destination contract as launched sports surfaces.
 - Neither rail may show closed, unavailable or unlaunched-league inventory.
 
-### Phase 15 — Trending markets
+### Phase 16 — Trending markets
 
 - Owns one ranked mixed-domain market source shared by Home, Markets, and focused Search.
 - Home and Markets retain the same order, content, assets, and destinations; Search adapts only the presentation to its compact result-row pattern.
 - The fixture includes Sports, Crypto, Mentions, and Culture and excludes stale, settled, unavailable, or duplicate destinations.
 
-### Phase 16 — Your updates
+### Phase 17 — Your updates
 
 - Owns the Home digest of the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
 - Owns the extensible `YOUR_UPDATE_SCENARIOS` fixture registry, six evidence variants, ranking/composition contract, object-level dedupe and supersession, and the generated [scenario review matrix](./your-updates-scenarios.md).
 - In context, one primary story leads at most two supporting stories. Action due ranks before live risk/material delta, then result, achievement, and reminder; no generic discovery backfills an empty slot.
 - Projected or estimated values remain qualified. Only certified settlement may be labelled won, earned, paid, profit, or realized PnL.
 - Logged-out recovery is independently demonstrated and never invents personal history. When a signed-in user has no meaningful change, the section is omitted.
-- Community Picks stays in Phase 10.
+- Community Picks stays in Phase 11.
 
-### Phase 17 — Final
+### Phase 18 — Final
 
 - Adds no new product components.
 - `section=components` renders the release-readiness audit used to organize proof across the cumulative route/state matrix, all three viewport modes, accessibility, analytics, provider failure and rollback behavior.

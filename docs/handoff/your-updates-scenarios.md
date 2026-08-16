@@ -1,6 +1,6 @@
 # Your updates scenario contract
 
-This document is the Phase 16 source of truth for the personalized **Your updates** section on Home. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations. The matrix may expand as new return-state families are discovered.
+This document is the Phase 17 source of truth for the personalized **Your updates** section on Home. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations. The matrix may expand as new return-state families are discovered.
 
 ## Purpose
 

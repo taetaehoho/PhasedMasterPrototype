@@ -8,7 +8,7 @@ This document is the canonical Phase 7 contract for Recent Winners. It records t
 - The all-Markets lobby and league market lobbies remain market-only. They may show Sports, Mentions, Crypto, and Culture winners that are valid for the selected cumulative phase; league lobbies remain league-scoped.
 - Home may use the same presentation with a mixed feed that includes one representative contest winner alongside launched market categories.
 - Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
-- Before Phase 10, winner identity is browse-only: no Follow control and no public-profile destination.
+- Before Phase 11, winner identity is browse-only: no Follow control and no public-profile destination.
 
 ## Components review structure
 
