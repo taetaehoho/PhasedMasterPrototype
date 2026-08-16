@@ -5,8 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **498**
-- Current application change anchor: `ed812f5a` (Phase 9 in-context transaction-state controls)
+- Private Sites application version: **499**
+- Current application change anchor: `ada60a11` (explicit Transaction skeleton-loader demo state)
 - Accent winnings and Credits additions anchor: `5d085c1f`
 - Winning Market and Contest settlement anchor: `daa0074f`
 - Realistic Contest entry fee anchor: `48e8295e`
