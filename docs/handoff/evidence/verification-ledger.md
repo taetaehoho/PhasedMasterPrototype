@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Market entry transaction icon | Figma library inspection; rendered UI checks; production build; complete release suite | Pass at `ba901ab3` · private Sites version 481 | Market entry rows use the exact three-layer filled Stack export from Figma node `1:2860`. The icon retains the shared neutral circular transaction-mark surface; Contest entry and transfer identities remain unchanged. |
 | Transaction direction icon simplification | Figma library inspection; rendered UI checks; production build; complete release suite | Pass at `79af7365` · private Sites version 480 | Deposits use canonical Fill=False ArrowUp and withdrawals use canonical Fill=False ArrowDown. Failed deposits retain the deposit arrow, and the neutral circular mark surface is unchanged. |
 | Transaction time-range dropdown normalization | Crypto dropdown contract review; rendered UI checks; production build; complete release suite | Pass at `57704617` · private Sites version 479 | The browser-native select is replaced with the established dark trigger and overlay listbox pattern, including a selected check, caret rotation, keyboard navigation, Escape and outside-click dismissal, and an accessible name. |
 | Transaction time-range label simplification | Rendered UI checks; production build; complete release suite | Pass at `12990fe8` · private Sites version 478 | The redundant visible Time range label is removed while the select retains its accessible name and all filtering behavior. |

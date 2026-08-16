@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **480**
-- Current application change anchor: `79af7365` (simplified Fill=False ArrowUp and ArrowDown transaction marks)
+- Private Sites application version: **481**
+- Current application change anchor: `ba901ab3` (canonical filled Stack icon for Market entry transactions)
+- Transaction direction icon anchor: `79af7365` (simplified Fill=False ArrowUp and ArrowDown transaction marks)
 - Entry-spending ledger anchor: `4932c820` (auditable Market and Contest entry spending)
 - Transaction details modal anchor: `1f6ab237` (normalized modal and copy-hash action)
 - Transaction date-header anchor: `a9206bdb` (title-case Transaction date headers)
@@ -24,6 +25,7 @@ This record reconciles the product and implementation changes published on Augus
 
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
 - The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
+- Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
