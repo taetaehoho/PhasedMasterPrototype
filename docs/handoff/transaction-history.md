@@ -29,7 +29,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 ## Details
 
-Selecting a row opens the established shared detail overlay: a centered dialog on desktop and responsive tablet widths, and a bottom sheet on mobile. Both presentations share the standard header, summary, detail rows, footer actions, close control, surface, and spacing. Transaction history must not introduce a separate receipt-card hero.
+Selecting a row opens the established shared detail overlay: a centered dialog on desktop and responsive tablet widths, and a bottom sheet on mobile. Both presentations share the standard header, summary, detail rows, footer actions, close control, surface, and spacing. Transaction history must not introduce a separate receipt-card hero. Opening and closing details preserve the page scroll position in both axes so the component-review canvas never shifts or clips. The BaseScan footer action keeps button styling without a link underline in default or hover states.
 
 - Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available ID has an adjacent 44px copy target with a compact 16px glyph that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
 - Credits additions show the source and expiration date when one exists.

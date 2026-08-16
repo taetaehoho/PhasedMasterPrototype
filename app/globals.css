@@ -12243,9 +12243,9 @@ h1, h2, h3, p { margin: 0; }
 .transactionDetail__copyInline:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
 .transactionDetail__copyInline .libraryIcon { width: 16px; height: 16px; }
 .transactionDetail__actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; cursor: pointer; }
+.transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .transactionDetail__explorer { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
-.transactionDetail__explorer:hover { background: var(--color-action-primary-bg-hover); }
+.transactionDetail__explorer:hover { background: var(--color-action-primary-bg-hover); text-decoration: none; }
 .transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
 
 /* ─── Settings ─── */
