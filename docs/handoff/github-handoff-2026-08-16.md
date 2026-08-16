@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **491**
-- Current application change anchor: `33c78495` (optically balanced Transaction history icons)
+- Private Sites application version: **492**
+- Current application change anchor: `db40094c` (Transaction history review reconciliation)
+- Transaction identity optical-balance anchor: `33c78495`
 - Account menu optical-balance anchor: `d0e24147`
 - Transaction row disclosure anchor: `ebe188cf`
 - Transaction history decision anchor: `56810280`
@@ -40,11 +41,12 @@ This record reconciles the product and implementation changes published on Augus
 - Failed transactions use the canonical exclamation mark icon in the shared neutral transaction-mark surface instead of a deposit or withdrawal direction arrow.
 - Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop and responsive tablet widths use the centered dialog; mobile uses the bottom sheet. Both contain and restore focus and lock background scrolling.
-- Onchain transaction details place a compact copy icon directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
+- Onchain transaction details place a compact 16px copy icon inside a 44px target directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.
-- Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide Reset filters, and the expanded fixtures exercise transfer reversal, fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
-- Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
+- Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide concise guidance without a reset action, and the expanded fixtures exercise transfer reversal, fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
+- Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the unlabelled-but-accessibly-named time range, visibly signals type-filter overflow, and empty states name the active range.
+- Market and Contest entries repeat explicit calendar dates. Filter changes announce concise result counts, the mobile sheet contains overscroll with a persistent handle, and the detail lifecycle preserves copy timers and focus across unrelated renders. Reversal fixtures remain presentation-only until the production accounting model is decided.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
 
