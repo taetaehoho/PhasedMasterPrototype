@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **488**
-- Current application change anchor: `56810280` (locked Transaction history product decisions)
+- Private Sites application version: **489**
+- Current application change anchor: `ebe188cf` (removed redundant Transaction row disclosure arrows)
+- Transaction history decision anchor: `56810280`
 - Prior review reconciliation anchor: `67c8f365`
 - Transaction ID copy anchor: `127d0888` (compact inline Transaction ID copy action)
 - Transaction filter motion anchor: `69ec883d` (animated Transaction type filter transitions)
