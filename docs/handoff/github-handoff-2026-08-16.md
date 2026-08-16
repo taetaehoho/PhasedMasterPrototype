@@ -5,8 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **475**
-- Current application change anchor: `64a4d5de` (whole-dollar Transaction history amounts omit trailing `.00`)
+- Private Sites application version: **476**
+- Current application change anchor: `4b2bd846` (title-only Transaction history header)
 - Entry-spending ledger anchor: `4932c820` (auditable Market and Contest entry spending)
 - Transaction details modal anchor: `1f6ab237` (normalized modal and copy-hash action)
 - Transaction date-header anchor: `a9206bdb` (title-case Transaction date headers)

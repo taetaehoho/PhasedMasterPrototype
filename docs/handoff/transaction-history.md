@@ -12,6 +12,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 ## Information architecture
 
+- The page header contains only the **Transaction history** title; do not add a descriptive subheader.
 - Account panel order: Portfolio, Transaction history, Settings, Log out.
 - Type filters: All, Deposits, Withdrawals, Credits, Markets, Contests.
 - Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. The time range combines with the selected type rather than replacing it.

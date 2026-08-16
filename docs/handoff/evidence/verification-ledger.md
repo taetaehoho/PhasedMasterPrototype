@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Transaction history header simplification | Rendered UI checks; production build; complete release suite | Pass at `4b2bd846` · private Sites version 476 | The descriptive subheader is removed so the page leads directly from the Transaction history title into its controls. |
 | Whole-dollar Transaction history formatting | Rendered UI checks; production build; complete release suite | Pass at `64a4d5de` · private Sites version 475 | Whole-dollar USDC amounts omit redundant `.00` in both ledger rows and transaction details, while fractional amounts retain two decimal places. |
 | Deposit and withdrawal icon differentiation | Rendered UI checks; production build; complete release suite | Pass at `154eac5f` · private Sites version 474 | Deposits use the canonical outline HandDeposit glyph and withdrawals use HandWithdraw from the supplied Figma icon library. Failed deposits retain HandDeposit, both share the neutral transaction-mark surface, and no glyph is reused through rotation. |
 | Market and Contest entry spending history | Rendered UI checks; production build; complete release suite | Pass at `4932c820` · private Sites version 473 | The ledger includes separately filterable Market and Contest entry records with negative USDC stakes, exact date/time, entry reference, funding source, status, and pick or lineup count. Neutral system icons and the shared details modal preserve the design-system contract. |
