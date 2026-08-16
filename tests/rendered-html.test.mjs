@@ -3483,7 +3483,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
-  assert.match(transactions, /type: "contest"[\s\S]*title: "Contest entry"[\s\S]*amount: -20[\s\S]*reference: "CON-1907"/);
+  assert.match(transactions, /type: "contest"[\s\S]*title: "NFL Sunday \$10K"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -20[\s\S]*reference: "CON-1907"/);
+  assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
   assert.match(css, /\.transactionStackIcon \{[^}]*width: 32px;[^}]*height: 32px;[^}]*position: relative;/, "Market entries must use the exact layered Stack icon geometry from Figma");
