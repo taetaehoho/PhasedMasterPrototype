@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Contest entry row simplification | Rendered UI checks; production build; complete release suite | Pass at `15bd1e6f` · private Sites version 483 | Every Contest entry owns one ledger line item. The contest title is primary, the entry date and time are secondary, and redundant generic type and lineup-count copy are removed from the row. |
 | Welcome Credits terminology | Rendered UI checks; production build; complete release suite | Pass at `5234dd4d` · private Sites version 482 | Expired introductory Credits use “Welcome offer” in both the ledger row and details. The crypto-native “airdrop” term is removed from this customer-facing transaction fixture. |
 | Market entry transaction icon | Figma library inspection; rendered UI checks; production build; complete release suite | Pass at `ba901ab3` · private Sites version 481 | Market entry rows use the exact three-layer filled Stack export from Figma node `1:2860`. The icon retains the shared neutral circular transaction-mark surface; Contest entry and transfer identities remain unchanged. |
 | Transaction direction icon simplification | Figma library inspection; rendered UI checks; production build; complete release suite | Pass at `79af7365` · private Sites version 480 | Deposits use canonical Fill=False ArrowUp and withdrawals use canonical Fill=False ArrowDown. Failed deposits retain the deposit arrow, and the neutral circular mark surface is unchanged. |

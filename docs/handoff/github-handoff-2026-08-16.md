@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **482**
-- Current application change anchor: `5234dd4d` (Welcome offer terminology for expired introductory Credits)
+- Private Sites application version: **483**
+- Current application change anchor: `15bd1e6f` (one concise ledger row per Contest entry)
+- Welcome offer terminology anchor: `5234dd4d` (expired introductory Credits)
 - Market entry icon anchor: `ba901ab3` (canonical filled Stack icon for Market entry transactions)
 - Transaction direction icon anchor: `79af7365` (simplified Fill=False ArrowUp and ArrowDown transaction marks)
 - Entry-spending ledger anchor: `4932c820` (auditable Market and Contest entry spending)
@@ -27,6 +28,7 @@ This record reconciles the product and implementation changes published on Augus
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
 - The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
 - Introductory Credits use the customer-facing source label **Welcome offer**, not “airdrop,” in both ledger rows and transaction details.
+- Each Contest entry is its own ledger item. The row leads with the contest title and shows only the entry date and time beneath it; redundant “Contest entry” and “1 lineup” copy are omitted.
 - Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
