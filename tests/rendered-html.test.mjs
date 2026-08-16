@@ -3504,7 +3504,12 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /navigator\.clipboard\.writeText\(transaction\.transactionHashFull \?\? transaction\.transactionHash/);
   assert.match(transactions, /"Copied"/);
   assert.match(transactions, /"Copy transaction hash"/);
-  assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*background:\s*var\(--color-action-secondary-bg\);[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
+  assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
+  assert.match(transactions, /transactionFilters__indicator[\s\S]*filterIndicator\.left[\s\S]*filterIndicator\.width/, "Transaction filters must render a measured sliding selection indicator");
+  assert.match(transactions, /selectedButton\.offsetLeft[\s\S]*selectedButton\.offsetWidth[\s\S]*window\.addEventListener\("resize"/, "The sliding indicator must track variable label widths and responsive resizing");
+  assert.match(css, /\.transactionFilters__indicator \{[^}]*background: var\(--color-action-secondary-bg\);[^}]*transition: left var\(--motion-tab\)[^}]*width var\(--motion-tab\)/, "The filter indicator must use the selected token and shared tab motion contract");
+  assert.match(css, /@keyframes transactionLedgerIn[\s\S]*translateY\(4px\)/, "Filtered transaction results must transition into place");
+  assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
   assert.match(transactions, /detail: "Welcome offer"[\s\S]*source: "Welcome offer"/, "Expired welcome Credits must use customer-facing offer language in both the row and details");
   assert.doesNotMatch(transactions, /airdrop/i);

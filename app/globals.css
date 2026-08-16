@@ -12160,12 +12160,13 @@ h1, h2, h3, p { margin: 0; }
 .transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
 .transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
 .transactionFilterBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.transactionFilters { width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
+.transactionFilters { position: relative; width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
 .transactionFilters::-webkit-scrollbar { display: none; }
-.transactionFilters button { min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
+.transactionFilters__indicator { position: absolute; top: var(--tab-track-inset); bottom: var(--tab-track-inset); z-index: 0; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); pointer-events: none; transition: left var(--motion-tab) var(--ease-standard), width var(--motion-tab) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard); }
+.transactionFilters button { position: relative; z-index: 1; min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: color var(--motion-tab) var(--ease-standard); }
 .transactionFilters button:hover { color: var(--color-text-primary); }
-.transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
-.transactionFilters button[aria-selected="true"]:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
+.transactionFilters button[aria-selected="true"] { color: var(--color-action-secondary-text); }
+.transactionFilters button[aria-selected="true"]:hover { color: var(--color-action-secondary-text); }
 .transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
 .transactionRange { position: relative; flex: none; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; }
 .transactionRange__trigger { min-width: 140px; min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
@@ -12179,7 +12180,9 @@ h1, h2, h3, p { margin: 0; }
 .transactionRange__menu button[aria-selected="true"] { background: rgba(255, 255, 255, .04); }
 .transactionRange__menu .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-primary); }
 @keyframes transactionRangeMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
+.transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; animation: transactionLedgerIn var(--motion-tab) var(--ease-standard) both; }
+@keyframes transactionLedgerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .transactionFilters__indicator { transition: none; } .transactionLedger { animation: none; } }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
 .transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }

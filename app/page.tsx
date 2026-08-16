@@ -7899,6 +7899,8 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
 
 function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: "loaded" | "empty" | "loading" | "error"; specimenTransactionId?: string } = {}) {
   const [filter, setFilter] = useState<TransactionFilter>(specimenFilter ?? "all");
+  const filterButtonRefs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
+  const [filterIndicator, setFilterIndicator] = useState({ left: 0, width: 0 });
   const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
   const [timeRangeOpen, setTimeRangeOpen] = useState(false);
   const [activeTimeRangeIndex, setActiveTimeRangeIndex] = useState(0);
@@ -7926,6 +7928,16 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
   const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
   const selectedTimeRange = timeRanges.find((item) => item.id === timeRange) ?? timeRanges[0];
+
+  useLayoutEffect(() => {
+    const updateFilterIndicator = () => {
+      const selectedButton = filterButtonRefs.current.get(filter);
+      if (selectedButton) setFilterIndicator({ left: selectedButton.offsetLeft, width: selectedButton.offsetWidth });
+    };
+    updateFilterIndicator();
+    window.addEventListener("resize", updateFilterIndicator);
+    return () => window.removeEventListener("resize", updateFilterIndicator);
+  }, [filter]);
 
   useEffect(() => {
     if (!timeRangeOpen) return;
@@ -7961,7 +7973,8 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
       <header className="transactionHistoryHeader"><h1>Transaction history</h1></header>
       <div className="transactionFilterBar">
         <div className="transactionFilters" role="tablist" aria-label="Transaction type">
-          {filters.map((item) => <button type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+          <span className="transactionFilters__indicator" aria-hidden="true" style={{ left: filterIndicator.left, width: filterIndicator.width, opacity: filterIndicator.width ? 1 : 0 }} />
+          {filters.map((item) => <button ref={(node) => { if (node) filterButtonRefs.current.set(item.id, node); else filterButtonRefs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
         </div>
         <div className="transactionRange" ref={timeRangeRef}>
           <button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={timeRangeOpen} onClick={() => timeRangeOpen ? setTimeRangeOpen(false) : openTimeRange()} onKeyDown={(event) => {
@@ -7980,7 +7993,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
           </div>}
         </div>
       </div>
-      <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
+      <section key={`${filter}-${timeRange}`} className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
           : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
             : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
