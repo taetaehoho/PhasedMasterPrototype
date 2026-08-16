@@ -8029,7 +8029,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
           : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
-            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p><button type="button" onClick={() => { setFilter("all"); setTimeRange("all"); }}>Reset filters</button></div>
+            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
@@ -16876,7 +16876,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Transaction filters and ledger rows", <TransactionHistoryPage />, "The shipping filters, date groups, and transaction rows.")}
     {actualCard("Transfer and Credits statuses", <TransactionHistoryPage specimenFilter="all" />, "Completed, pending, failed, reversed, and expired activity uses one row anatomy.")}
     {actualCard("Transaction details", <TransactionHistoryPage specimenTransactionId="credit-match" />, "Responsive details show Credits source and expiration or onchain transfer facts.")}
-    {actualCard("Empty state", <TransactionHistoryPage specimenFilter="credits" specimenState="empty" />, "Each filter owns specific no-activity copy.")}
+    {actualCard("Empty state • guidance", <TransactionHistoryPage specimenFilter="credits" specimenState="empty" />, "The demo exposes the filter-specific no-activity state with concise guidance text and no extra reset action.")}
     {actualCard("Loading and recovery", <TransactionHistoryPage specimenState="error" />, "The stable ledger shell provides retry after a load failure.")}
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}

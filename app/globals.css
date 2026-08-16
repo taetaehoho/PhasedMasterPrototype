@@ -12881,6 +12881,8 @@ h1, h2, h3, p { margin: 0; }
   .transactionRow__amount strong { font-size: 12px; }
   .transactionDetail__facts > div { grid-template-columns: 96px minmax(0, 1fr); }
   .transactionDetail__actions { align-items: stretch; flex-direction: column; }
+  .winnerEntryModal.transactionDetail { width: 100%; max-height: 92dvh; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); top: auto; right: 0; bottom: 0; left: 0; border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+  .winnerEntryModal.transactionDetail::before { content: ""; width: 42px; height: 4px; margin: -12px auto 12px; display: block; border-radius: var(--radius-pill); background: var(--color-icon-disabled); }
   .settingsContent { gap: 44px; }
   .settingsHeader h1 { font-size: 32px; }
   .settingsProfileCard { padding: 16px; }

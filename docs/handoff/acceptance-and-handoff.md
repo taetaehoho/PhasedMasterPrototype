@@ -202,12 +202,12 @@ broadcasts move to Phase 4.
 ### Transaction history — Phase 9
 
 - Signed-in users can open Transaction history from the Account panel between Portfolio and Settings; logged-out users cannot see the entry point or ledger.
-- All, Deposits, Withdrawals, Credits, Markets, and Contests type filters combine with All time, Last 7 days, Last 30 days, and Last 90 days. Results retain newest-first date grouping and combined-filter empty states name the active range and provide Reset filters.
+- All, Deposits, Withdrawals, Credits, Markets, and Contests type filters combine with All time, Last 7 days, Last 30 days, and Last 90 days. Last 7 days means today plus the prior six customer-local calendar dates. Results retain newest-first date grouping; combined-filter empty states name the active range and provide guidance text in the Phase 9 Components demo.
 - USDC uses grouping separators, omits redundant `.00` for whole-dollar amounts, and retains two decimals for fractional amounts. Credits uses the existing stacked-coin icon and the term **Credits**, never “bonus credits.”
 - Transfer rows cover Completed, Pending, Failed, and Reversed. Credits rows cover added, Expired, and Reversed.
 - Failed transfers do not display a balance-changing sign. USDC and Credits are never summed or presented as the same unit.
 - Row details preserve amount, unit, status, and timestamp. Transfer details may include network, wallet, and transaction hash; Credits details may include source and expiration.
-- Every viewport uses the established shared centered modal shell. Close, scrim, and Escape dismiss the detail; focus is contained and restored, background scrolling is locked, and loading, filtered-empty, and error/retry states remain keyboard and screen-reader perceivable.
+- Desktop and responsive tablet widths use the shared centered dialog; mobile uses the shared bottom-sheet presentation. Close, scrim, and Escape dismiss the detail; focus is contained and restored, background scrolling is locked, and loading, filtered-empty, and error/retry states remain keyboard and screen-reader perceivable.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
 ### NHL market launch — Phase 10

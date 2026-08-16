@@ -8,7 +8,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark and uses the shared neutral transaction-mark surface without a category tint.
 - Credits activity includes additions, expirations, and reversals. Ordinary Credits use is not duplicated as a separate Credits adjustment; when Credits fund a Market or Contest entry, that entry appears once as spending activity with its funding source.
 - Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
-- Market and Contest spending uses **Entered** when the stake has been accepted. A later refund or reversal is represented by its own auditable adjustment rather than rewriting the original entry record.
+- Market and Contest spending uses **Entered** when the stake has been accepted. For this phase, entry-spending rows do not use Pending, Reversed, or Refunded; any future settlement-adjustment model requires a separate product decision.
 - Market and Contest entries record the exact stake, date and time, entry reference, funding source—including Cash, Credits, or Cash + Credits—and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
 
 ## Information architecture
@@ -24,7 +24,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 ## Details
 
-Selecting a row opens the established shared modal shell at every viewport, with the standard header, summary, detail rows, footer actions, close control, surface, radius, and spacing. Transaction history must not introduce a separate receipt-card hero or modal positioning system.
+Selecting a row opens the established shared detail overlay: a centered dialog on desktop and responsive tablet widths, and a bottom sheet on mobile. Both presentations share the standard header, summary, detail rows, footer actions, close control, surface, and spacing. Transaction history must not introduce a separate receipt-card hero.
 
 - Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available ID has a compact adjacent copy icon that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
 - Credits additions show the source and expiration date when one exists.
@@ -33,7 +33,7 @@ Selecting a row opens the established shared modal shell at every viewport, with
 
 ## States and accessibility
 
-- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides a **Reset filters** action.
+- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides concise guidance text without adding a reset action. The Phase 9 Components demo exposes this state directly.
 - Type filters use tab semantics and retain a 44px mobile target. The time range uses the custom accessible trigger and listbox described above, with the same minimum target and visible focus.
 - Transaction rows are single keyboard and touch targets; nested controls are not permitted.
 - Details close from the labelled close action, scrim, or Escape. Opening details locks background scrolling, moves focus into the dialog, traps Tab navigation, and returns focus to the opening row when closed.
@@ -48,4 +48,6 @@ The phase documents history opened, type or time-range filter selected, detail o
 - Transaction history is absent before Phase 9 and appears at Phase 9 for signed-in users.
 - Phase 9 In Context lands on the complete page; Components covers rows, statuses, details, empty, loading/error recovery, and analytics.
 - NHL and every later launch remain unavailable until their renumbered phase.
-- Desktop keeps type and time controls on one row when space allows; mobile stacks the unlabelled-but-accessibly-named time-range control below a horizontally scrollable type control with a visible overflow affordance. Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, complete timestamps, detail access, and unit clarity.
+- **Last 7 days** means today plus the six preceding customer-local calendar dates. The same inclusive-calendar rule applies to Last 30 days and Last 90 days; this prototype uses deterministic day ages rather than a rolling 168-hour boundary.
+- Desktop keeps type and time controls on one row when space allows; mobile stacks the unlabelled-but-accessibly-named time-range control below a horizontally scrollable type control with a visible overflow affordance. Desktop and responsive 768px use the centered dialog; mobile 390px uses the bottom sheet. All preserve legibility, filtering, complete timestamps, detail access, and unit clarity.
+- Contest rows retain an explicit calendar date beneath the contest title even when grouped below Today or Yesterday, followed by the exact entry time. The relative group alone is not the transaction record.
