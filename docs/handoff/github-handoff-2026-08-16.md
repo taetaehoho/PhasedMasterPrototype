@@ -5,8 +5,10 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **502**
-- Current application change anchor: `30444464` (defined Credits-source language replaces the unsupported seasonal offer)
+- Private Sites application and documentation version: **509**
+- Current application product anchor: `3a1c4522` (transaction icon geometry and modal lifecycle hardening)
+- Granular Phase 9 component-documentation anchor: `68fe513d`
+- Defined Credits-source language anchor: `30444464`
 - Accent winnings and Credits additions anchor: `5d085c1f`
 - Winning Market and Contest settlement anchor: `daa0074f`
 - Realistic Contest entry fee anchor: `48e8295e`
@@ -30,7 +32,7 @@ This record reconciles the product and implementation changes published on Augus
 - Transaction Credits icon anchor: `ca507017` (neutral Transaction Credits icon treatment)
 - Transaction filtering anchor: `1d2d9832` (Transaction type + time-range filtering)
 - Prior Transaction selected-state correction: `c752aa89`
-- Cumulative application/source anchor: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)
+- Latest published product source anchor: `3a1c45229837b4712cab6450046752d70b4ce621` (`3a1c4522`)
 - Release branch: `codex/community-picks-validation-refresh`
 - Hosting identity: the existing private Sites project and URL were preserved.
 - GitHub status: this handoff does **not** claim that GitHub `origin/main` was updated. The exact application source was published to the private Sites source repository; a GitHub push remains a separate operation.
@@ -52,6 +54,7 @@ This record reconciles the product and implementation changes published on Augus
 - Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide concise guidance without a reset action, and the expanded fixtures exercise transfer reversal, fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the unlabelled-but-accessibly-named time range, visibly signals type-filter overflow, and empty states name the active range.
 - Market and Contest entries repeat explicit calendar dates. Filter changes announce concise result counts, the mobile sheet contains overscroll with a persistent handle, and the detail lifecycle preserves copy timers and focus across unrelated renders.
+- Account-menu fallbacks retain proportional 24px geometry, the filled Market stack is baked to its intended optical size instead of runtime-scaled, and Credits retains an explicit balanced mark size. Copy-confirmation cleanup is independent from modal focus and scroll-lock lifecycle.
 - Reversed is a status change on the original transfer or Credits addition, not a separate compensating transaction. The original facts remain intact, its reason explains the reversal, and its amount is shown without a balance-changing sign.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
@@ -74,14 +77,15 @@ This record reconciles the product and implementation changes published on Augus
 ### Documentation and protected contracts
 
 - Phase numbering, acceptance criteria, release indexes, and the verification ledger are reconciled to the same August 16 boundary.
+- Phase 9.a is a granular component inventory: type filters, the time-range control, date grouping, each ledger-row family, transfer statuses, transaction details, empty guidance, skeleton loading, and error recovery are independently reviewable. The full Transaction history page is reserved for Phase 9.b In Context.
 - The product-owner-approved protected documentation snapshot was refreshed after the documented contract changes.
 - Portfolio conservation remains additive: **92 live scenarios** are documented while the immutable original 68-state baseline remains protected. Phase 6 remains authoritative for NFL Portfolio behavior.
 
 ## Verification
 
 - Production build: **Pass**
-- Published application release suite: **351 tests passed, 0 failed**
-- Documentation reconciliation suite: **352 tests passed, 0 failed**, including the new August 16 handoff contract
+- Published application and documentation release suite: **354 tests passed, 0 failed**
+- Documentation reconciliation suite: **354 tests passed, 0 failed**, including the updated August 16 handoff contract
 - Protected documentation snapshot: **Pass**, refreshed with explicit product-owner approval
 - Formal saved browser visual matrix and assistive-technology review: **not rerun** for this boundary. Existing pending manual rows remain pending and are not promoted by source-level checks.
 

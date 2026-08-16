@@ -133,7 +133,9 @@ test("Friday published handoff records the cumulative live release without overs
 });
 
 test("Sunday published handoff records the August 16 application boundary without overstating readiness", () => {
-  assert.match(docs.githubHandoffSunday, /private Sites application version: \*\*502\*\*/i);
+  assert.match(docs.githubHandoffSunday, /private Sites application and documentation version: \*\*509\*\*/i);
+  assert.match(docs.githubHandoffSunday, /3a1c4522/);
+  assert.match(docs.githubHandoffSunday, /68fe513d/);
   assert.match(docs.githubHandoffSunday, /30444464/);
   assert.match(docs.githubHandoffSunday, /5d085c1f/);
   assert.match(docs.githubHandoffSunday, /daa0074f/);
@@ -153,9 +155,7 @@ test("Sunday published handoff records the August 16 application boundary withou
   assert.match(docs.githubHandoffSunday, /ca507017/);
   assert.match(docs.githubHandoffSunday, /1d2d9832/);
   assert.match(docs.githubHandoffSunday, /All time[\s\S]+Last 7 days[\s\S]+Last 30 days[\s\S]+Last 90 days/i);
-  assert.match(docs.githubHandoffSunday, /31dc7cd5/);
-  assert.match(docs.githubHandoffSunday, /351 tests passed, 0 failed/i);
-  assert.match(docs.githubHandoffSunday, /352 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffSunday, /354 tests passed, 0 failed/i);
   assert.match(docs.githubHandoffSunday, /Phase 6 remains[^\n]+authoritative NFL source of truth/i);
   assert.match(docs.githubHandoffSunday, /Transaction history/i);
   assert.match(docs.githubHandoffSunday, /A multi-asset window can’t be combined with a single-asset window/i);
