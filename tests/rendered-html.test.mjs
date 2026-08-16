@@ -1506,7 +1506,10 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const renderer of ["PhaseTrendingMarketsSpecimen", "PhaseTrendingSearchSpecimen"]) {
     assert.match(phaseSixteen, new RegExp(`<${renderer}\\b`), `Phase 16 must render ${renderer}`);
   }
-  assert.equal((phaseNine.match(/<TransactionHistoryPage\b/g) ?? []).length, 6, "Phase 9 must render the shipping transaction page for every documented state");
+  for (const renderer of ["PhaseTransactionTypeFiltersSpecimen", "PhaseTransactionTimeRangeSpecimen", "PhaseTransactionRowsSpecimen", "PhaseTransactionDateGroupSpecimen", "PhaseTransactionDetailSpecimen", "PhaseTransactionStateSpecimen"]) {
+    assert.match(phaseNine, new RegExp(`<${renderer}\\b`), `Phase 9 must render the granular ${renderer} documentation`);
+  }
+  assert.doesNotMatch(phaseNine, /<TransactionHistoryPage\b/, "Phase 9 Components must reserve the assembled page for In context");
   assert.match(phaseEighteen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 18 must render the cumulative release-readiness audit");
 
   const legacyReplicaClasses = [
@@ -1924,7 +1927,7 @@ test("the component index and built specimen lists stay reconciled across every 
     18: cardTitles(sliceBetween(page, ": phase === 18 ? <>", ": null;")),
   };
 
-  const groupedIndexPhases = new Set([10, 12, 13, 14]);
+  const groupedIndexPhases = new Set([9, 10, 12, 13, 14]);
   for (const [phase, cards] of Object.entries(codeCards)) {
     assert.ok(cards.length > 0, `Phase ${phase} must expose at least one component card`);
     if (groupedIndexPhases.has(Number(phase))) continue;
@@ -1933,6 +1936,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
 
   const expectedGroupedSourceCards = {
+    9: ["Type filter", "Time range", "Ledger row • transfers", "Ledger row • Credits", "Ledger row • Markets", "Ledger row • Contests", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     13: ["Search input states", "Search overlay anatomy", "Recent search history", "League result", "Game and event result", "Market and contest result states", "Topic result", "Keyboard navigation", "Search empty-state recovery", "Search entity coverage"],
     14: ["Search input • predictive completion", "Team result states", "Player result states", "Profile result states", "Market concept result", "Dynamic recent search", "Unavailable search recovery", "Player identity and injury status", "Player next-matchup summary", "Player available-props panel", "Aggregate results summary", "Aggregate matchup group", "Aggregate results empty state", "Search entity coverage"],
   };
@@ -1945,6 +1949,7 @@ test("the component index and built specimen lists stay reconciled across every 
     assert.match(leagueDelta, new RegExp(`<strong>\\{leagueName\\} ${suffix.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}<\\/strong>`), `NHL and NBA component pages must retain the ${suffix}`);
   }
   const expectedGroupedIndexRows = {
+    9: ["Transaction filters and ledger rows", "Transfer statuses", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     10: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     12: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
     13: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
@@ -3539,7 +3544,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(css, /\.transactionRow__chevron/, "Removed transaction disclosure arrows must not retain dead styling");
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*\.winnerEntryModal\.transactionDetail \{[^}]*bottom: 0;[^}]*border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[^}]*overscroll-behavior: contain;[^}]*animation: sheetIn/, "Transaction details must use the shared contained bottom-sheet presentation on mobile");
   assert.match(css, /\.winnerEntryModal\.transactionDetail::before \{[^}]*position: sticky;[^}]*top: -12px;/, "The mobile sheet handle must remain visible as the detail content scrolls");
-  assert.match(page, /Empty state • guidance[\s\S]*specimenState="empty"/, "The Phase 9 Components demo must expose the empty state directly");
+  assert.match(page, /Empty state • guidance[\s\S]*<PhaseTransactionStateSpecimen state="empty"/, "The Phase 9 Components demo must expose the empty state directly");
   assert.doesNotMatch(transactions, />Reset filters</, "The empty state should use guidance text without adding an extra reset action");
   assert.match(transactions, /groups\.length === 0 \? <div className="transactionState transactionState--empty"><h2>/, "The empty state should render text without a decorative icon");
   assert.match(css, /\.transactionState--empty \{ border: 0; border-radius: 0; background: transparent; \}/, "The empty state should sit directly on the page without a card surface");

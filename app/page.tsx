@@ -8055,6 +8055,52 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   );
 }
 
+function PhaseTransactionTypeFiltersSpecimen() {
+  const filters: Array<{ id: TransactionFilter; label: string }> = [
+    { id: "all", label: "All" }, { id: "deposit", label: "Deposits" }, { id: "withdrawal", label: "Withdrawals" },
+    { id: "credits", label: "Credits" }, { id: "market", label: "Markets" }, { id: "contest", label: "Contests" },
+  ];
+  const [filter, setFilter] = useState<TransactionFilter>("all");
+  const refs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+  useLayoutEffect(() => {
+    const update = () => { const button = refs.current.get(filter); if (button) setIndicator({ left: button.offsetLeft, width: button.offsetWidth }); };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [filter]);
+  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionFilters" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{filters.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}</div></div>;
+}
+
+function PhaseTransactionTimeRangeSpecimen() {
+  const ranges = ["All time", "Last 7 days", "Last 30 days", "Last 90 days"];
+  const [selected, setSelected] = useState(ranges[0]);
+  const [open, setOpen] = useState(false);
+  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionRange"><button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((value) => !value)}><span>{selected}</span><LibraryIcon name="CaretDown" /></button>{open && <div className="transactionRange__menu" role="listbox" aria-label="Time range">{ranges.map((range) => <button type="button" role="option" aria-selected={selected === range} key={range} onClick={() => { setSelected(range); setOpen(false); }}><span>{range}</span>{selected === range && <LibraryIcon name="Check" />}</button>)}</div>}</div></div>;
+}
+
+function PhaseTransactionRowsSpecimen({ ids }: { ids: string[] }) {
+  const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
+  return <div className="phaseActualComponent phaseActualComponent--transaction-rows"><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div>;
+}
+
+function PhaseTransactionDateGroupSpecimen() {
+  const rows = TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id));
+  return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
+}
+
+function PhaseTransactionDetailSpecimen() {
+  const transaction = TRANSACTION_HISTORY.find((item) => item.id === "dep-250")!;
+  const [open, setOpen] = useState(true);
+  return <div className="phaseActualComponent phaseActualComponent--transaction-detail"><button type="button" className="phaseFocusButton" onClick={() => setOpen(true)}>Open deposit details</button>{open && <TransactionDetail transaction={transaction} onClose={() => setOpen(false)} />}</div>;
+}
+
+function PhaseTransactionStateSpecimen({ state }: { state: "empty" | "loading" | "error" }) {
+  const [current, setCurrent] = useState(state);
+  useEffect(() => setCurrent(state), [state]);
+  return <div className="phaseActualComponent phaseActualComponent--transaction-state">{current === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div> : current === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setCurrent("empty")}>Try again</button></div> : <div className="transactionState transactionState--empty"><h2>No transactions yet</h2><p>Try another time range or transaction type.</p></div>}</div>;
+}
+
 // Account side panel — slides in from the right when the nav avatar is clicked.
 // Ported from the depositmatch prototype (segmented Notifications/Account,
 // balance + address cards, and a menu). Closes on scrim click or Escape.
@@ -16891,12 +16937,17 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 9 ? <>
-    {actualCard("Transaction filters and ledger rows", <TransactionHistoryPage />, "The shipping filters, date groups, and transaction rows.")}
-    {actualCard("Transfer statuses", <TransactionHistoryPage specimenFilter="withdrawal" />, "Completed, pending, and reversed transfers use one row anatomy.")}
-    {actualCard("Transaction details", <TransactionHistoryPage specimenTransactionId="dep-250" />, "Responsive onchain details show Transaction ID copy, network facts, and the BaseScan action.")}
-    {actualCard("Empty state • guidance", <TransactionHistoryPage specimenFilter="credits" specimenState="empty" />, "The demo exposes the filter-specific no-activity state with concise guidance text and no extra reset action.")}
-    {actualCard("Loading state", <TransactionHistoryPage specimenState="loading" />, "The stable ledger shell exposes its loading treatment without replacing the page context.")}
-    {actualCard("Error recovery", <TransactionHistoryPage specimenState="error" />, "The stable ledger shell provides retry after a load failure.")}
+    {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
+    {actualCard("Time range", <PhaseTransactionTimeRangeSpecimen />, "The custom All time, 7-day, 30-day, and 90-day listbox.")}
+    {actualCard("Ledger row • transfers", <PhaseTransactionRowsSpecimen ids={["dep-250", "wd-75", "dep-failed"]} />, "Deposit, withdrawal, and failed transfer anatomy.")}
+    {actualCard("Ledger row • Credits", <PhaseTransactionRowsSpecimen ids={["credit-match", "credit-expired", "credit-reversed"]} />, "Credits additions, expiration, and reversal treatments.")}
+    {actualCard("Ledger row • Markets", <PhaseTransactionRowsSpecimen ids={["market-entry-8421", "market-win-8421"]} />, "Entered stake and won payout rows for one market reference.")}
+    {actualCard("Ledger row • Contests", <PhaseTransactionRowsSpecimen ids={["contest-entry-1907", "contest-win-1907"]} />, "Entered fee and won payout rows for one contest reference.")}
+    {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and bordered row group used to structure the ledger.")}
+    {actualCard("Transaction details", <PhaseTransactionDetailSpecimen />, "Responsive onchain details show Transaction ID copy, network facts, and the BaseScan action.")}
+    {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
+    {actualCard("Loading state", <PhaseTransactionStateSpecimen state="loading" />, "The row skeleton without explanatory text.")}
+    {actualCard("Error recovery", <PhaseTransactionStateSpecimen state="error" />, "The error state and retry interaction.")}
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}
     {actualCard("Single-market Earnings lobby card", <PhaseMarketCardSpecimen section="mentions" variant="multi" singleMarket />, "The content-hugging, full-width card treatment used when the Earnings mentions lobby has one event.")}

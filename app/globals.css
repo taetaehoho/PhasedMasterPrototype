@@ -7144,6 +7144,16 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--settings { width: 100%; max-width: 760px; }
 .phaseActualComponent--settings-dialog { width: 100%; max-width: 440px; }
 .phaseActualComponent--settings-dialog > .settingsDialog { width: 100%; }
+.phaseActualComponent--transaction-control { width: 100%; max-width: 1040px; min-height: 132px; padding: 32px; display: flex; align-items: flex-start; overflow: visible; }
+.phaseActualComponent--transaction-control .transactionFilters { width: min(100%, 760px); }
+.phaseActualComponent--transaction-control .transactionRange { width: 180px; }
+.phaseActualComponent--transaction-rows,
+.phaseActualComponent--transaction-group { width: 100%; max-width: 1040px; }
+.phaseActualComponent--transaction-rows > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.phaseActualComponent--transaction-detail { width: 100%; min-height: 220px; display: grid; place-items: center; }
+.phaseActualComponent--transaction-detail .dialogLayer { z-index: 220; }
+.appShell:has(.phaseActualComponent--transaction-detail .dialogLayer) .phaseComponentTabs { z-index: 0; }
+.phaseActualComponent--transaction-state { width: 100%; max-width: 1040px; }
 .phaseActualComponent--market-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--single-market-card { width: 100%; }
 .phaseActualComponent--market-card-mentions { min-height: 292px; }
