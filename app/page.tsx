@@ -8079,6 +8079,18 @@ const TRANSACTION_ROW_REVIEW_OPTIONS: { key: TransactionRowReview; label: string
   { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907"] },
 ];
 
+const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
+  { key: "deposit", label: "Deposit", id: "dep-250" },
+  { key: "withdrawal", label: "Withdrawal", id: "wd-75" },
+  { key: "failed-deposit", label: "Failed deposit", id: "dep-failed" },
+  { key: "credits-added", label: "Credits added", id: "credit-match" },
+  { key: "credits-expired", label: "Credits expired", id: "credit-expired" },
+  { key: "market-entry", label: "Market entry", id: "market-entry-8421" },
+  { key: "market-winnings", label: "Market winnings", id: "market-win-8421" },
+  { key: "contest-entry", label: "Contest entry", id: "contest-entry-1907" },
+  { key: "contest-winnings", label: "Contest winnings", id: "contest-win-1907" },
+] as const;
+
 function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowReview }) {
   const ids = TRANSACTION_ROW_REVIEW_OPTIONS.find((item) => item.key === category)?.ids ?? TRANSACTION_ROW_REVIEW_OPTIONS[0].ids;
   const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
@@ -8090,10 +8102,11 @@ function PhaseTransactionDateGroupSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
 }
 
-function PhaseTransactionDetailSpecimen() {
-  const transaction = TRANSACTION_HISTORY.find((item) => item.id === "dep-250")!;
+function PhaseTransactionDetailSpecimen({ transactionId }: { transactionId: string }) {
+  const transaction = TRANSACTION_HISTORY.find((item) => item.id === transactionId) ?? TRANSACTION_HISTORY[0];
   const [open, setOpen] = useState(true);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-detail"><button type="button" className="phaseFocusButton" onClick={() => setOpen(true)}>Open deposit details</button>{open && <TransactionDetail transaction={transaction} onClose={() => setOpen(false)} />}</div>;
+  useEffect(() => setOpen(true), [transactionId]);
+  return <div className="phaseActualComponent phaseActualComponent--transaction-detail"><button type="button" className="phaseFocusButton" onClick={() => setOpen(true)}>Open {transaction.title.toLowerCase()} details</button>{open && <TransactionDetail transaction={transaction} onClose={() => setOpen(false)} />}</div>;
 }
 
 function PhaseTransactionStateSpecimen({ state }: { state: "empty" | "loading" | "error" }) {
@@ -16787,6 +16800,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
+  const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
@@ -16942,7 +16956,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
     {actualCard("Ledger row", <PhaseTransactionRowsSpecimen category={transactionRowReview.key} />, "One shared row component with Transfers, Credits, Markets, and Contests subtypes.")}
     {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and bordered row group used to structure the ledger.")}
-    {actualCard("Transaction details", <PhaseTransactionDetailSpecimen />, "Responsive onchain details show Transaction ID copy, network facts, and the BaseScan action.")}
+    {actualCard("Transaction details", <PhaseTransactionDetailSpecimen transactionId={transactionDetailReview.id} />, "One shared responsive detail shell with transfer, Credits, market, and contest variants.")}
     {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
     {actualCard("Loading state", <PhaseTransactionStateSpecimen state="loading" />, "The row skeleton without explanatory text.")}
     {actualCard("Error recovery", <PhaseTransactionStateSpecimen state="error" />, "The error state and retry interaction.")}
@@ -17058,6 +17072,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const isCommunityPickReview = phase === 11 && componentLabel === "community pick card";
   const isWinnerCardReview = phase === 7 && ["winner card", "combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   const isTransactionRowReview = phase === 9 && componentLabel === "ledger row";
+  const isTransactionDetailReview = phase === 9 && componentLabel === "transaction details";
   // A mobile overlay must be reviewable at first glance. Its product behavior
   // remains bottom-anchored, but the catalogue gives it a shorter phone stage
   // so the sheet is visible without asking a reviewer to scroll past blank
@@ -17318,6 +17333,16 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 </div>
               </div>
             </div>}
+            {isTransactionDetailReview && <div className="phaseComponentReviewContestControls">
+              <div className="phaseComponentReviewControlRow">
+                <span>Detail type</span>
+                <div className="phaseComponentReviewControlTabs" role="group" aria-label="Transaction detail type">
+                  {TRANSACTION_DETAIL_REVIEW_OPTIONS.map((item) => (
+                    <button key={item.key} type="button" aria-pressed={transactionDetailReview.key === item.key} onClick={() => setTransactionDetailReview(item)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+            </div>}
             {isFramedComponentReview(reviewViewport) && isSlipReview && <>
               <span className="phaseComponentReviewStateLabel">Picks</span>
               {(phaseThreeStateForReview === "empty" ? [SLIP_EMPTY_PICK_OPTION] : COMBO_SIZE_OPTIONS).map((item) => (
@@ -17502,7 +17527,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}-${transactionRowReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}-${transactionRowReview.key}-${transactionDetailReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
               onLoad={syncComponentFrameHeight}

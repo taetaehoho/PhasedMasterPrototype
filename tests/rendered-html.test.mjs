@@ -1516,6 +1516,12 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const label of ["Transfers", "Credits", "Markets", "Contests"]) {
     assert.match(transactionRowOptions, new RegExp(`label: "${label}"`), `The shared Ledger row tab must expose the ${label} subtype`);
   }
+  assert.match(phaseNine, /actualCard\("Transaction details", <PhaseTransactionDetailSpecimen transactionId=\{transactionDetailReview\.id\}/, "Transaction details must use the selected review variant");
+  assert.match(page, /aria-label="Transaction detail type"/, "Transaction details must expose a variant filter group");
+  const transactionDetailOptions = sliceBetween(page, "const TRANSACTION_DETAIL_REVIEW_OPTIONS", "function PhaseTransactionRowsSpecimen");
+  for (const label of ["Deposit", "Withdrawal", "Failed deposit", "Credits added", "Credits expired", "Market entry", "Market winnings", "Contest entry", "Contest winnings"]) {
+    assert.match(transactionDetailOptions, new RegExp(`label: "${label}"`), `Transaction details must expose the ${label} variant`);
+  }
   assert.doesNotMatch(phaseNine, /<TransactionHistoryPage\b/, "Phase 9 Components must reserve the assembled page for In context");
   assert.match(phaseEighteen, /<PhaseReleaseReadinessSpecimen\b/, "Phase 18 must render the cumulative release-readiness audit");
 
