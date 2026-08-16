@@ -12162,8 +12162,11 @@ h1, h2, h3, p { margin: 0; }
 .transactionHistoryHeader p { margin-top: 6px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .transactionFilters { width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
 .transactionFilters::-webkit-scrollbar { display: none; }
-.transactionFilters button { min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; }
-.transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-text-primary); }
+.transactionFilters button { min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
+.transactionFilters button:hover { color: var(--color-text-primary); }
+.transactionFilters button[aria-selected="true"] { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
+.transactionFilters button[aria-selected="true"]:hover { background: var(--color-action-secondary-bg-hover); color: var(--color-action-secondary-text); }
+.transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
 .transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: uppercase; letter-spacing: .06em; }
