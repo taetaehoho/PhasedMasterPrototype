@@ -12221,12 +12221,12 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow__copy strong, .transactionRow__amount strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .transactionRow__copy small, .transactionRow__amount small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .transactionRow__amount { align-items: flex-end; text-align: right; }
-.transactionRow__amount--failed strong, .transactionRow__amount--reversed strong, .transactionRow__amount--expired strong { color: var(--color-text-secondary); }
+.transactionRow__amount--failed strong, .transactionRow__amount--expired strong { color: var(--color-text-secondary); }
 .transactionRow__amount--entered small { color: var(--color-text-secondary); }
 .transactionRow__amount--won strong { color: var(--color-text-accent); }
 .transactionRow--accent .transactionRow__amount strong { color: var(--color-text-accent); }
 .transactionRow__amount--pending small { color: var(--color-warning-content); }
-.transactionRow__amount--failed small, .transactionRow__amount--reversed small { color: var(--color-error-content); }
+.transactionRow__amount--failed small { color: var(--color-error-content); }
 .transactionState { min-height: 320px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); text-align: center; }
 .transactionState--empty { border: 0; border-radius: 0; background: transparent; }
 .transactionState__icon { width: 44px; height: 44px; margin-bottom: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-weight: 700; }
@@ -12239,7 +12239,6 @@ h1, h2, h3, p { margin: 0; }
 .transactionDetail__summary > span:last-child strong { color: var(--color-text-primary); }
 .transactionDetail__summary .transactionDetail__status--pending { color: var(--color-warning-content); }
 .transactionDetail__summary .transactionDetail__status--failed,
-.transactionDetail__summary .transactionDetail__status--reversed { color: var(--color-error-content); }
 .transactionDetail__summary .transactionDetail__status--expired { color: var(--color-text-secondary); }
 .transactionDetail__summary .transactionDetail__status--won { color: var(--color-text-secondary); }
 .transactionDetail__summary--accent > span:first-child strong { color: var(--color-text-accent); }

@@ -112,7 +112,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - All, Deposits, Withdrawals, Credits, Markets, and Contests filters.
 - Date-grouped deposit, withdrawal, and Credits rows.
-- Completed, Pending, Failed, Reversed, and Expired status treatments.
+- Completed, Pending, Failed, and Expired status treatments.
 - Transfer detail facts: network, wallet, and transaction hash.
 - Credits detail facts: source and expiration.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.

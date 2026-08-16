@@ -242,7 +242,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions, expirations, and reversals, including transfer status and transaction details.", status: "WIP" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions and expirations, including transfer status and transaction details.", status: "WIP" },
   { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 11, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
   { id: 12, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
@@ -7776,7 +7776,7 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
 type TransactionFilter = "all" | "deposit" | "withdrawal" | "credits" | "market" | "contest";
 type TransactionTimeRange = "all" | "7d" | "30d" | "90d";
 type TransactionDemoState = "loaded" | "empty" | "loading" | "error";
-type TransactionStatus = "Completed" | "Pending" | "Failed" | "Reversed" | "Expired" | "Entered" | "Won";
+type TransactionStatus = "Completed" | "Pending" | "Failed" | "Expired" | "Entered" | "Won";
 type TransactionRecord = {
   id: string;
   type: Exclude<TransactionFilter, "all">;
@@ -7811,9 +7811,7 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "contest-win-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "8:46pm", amount: 45, unit: "USDC", status: "Won", reference: "CON-1907", selectionCount: 1 },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome offer", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome offer", reason: "Credits expired 14 days after they were added." },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
-  { id: "credit-reversed", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: 10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "This reward was later found ineligible, so the original Credits addition is now Reversed." },
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
-  { id: "wd-reversed", type: "withdrawal", title: "Withdrawal", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: -40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "This withdrawal was returned before settlement, so the original transaction is now Reversed." },
   { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
   { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
   { id: "credit-deposit-match-history", type: "credits", title: "Credits added", detail: "Deposit match", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Deposit match" },
@@ -7828,7 +7826,7 @@ const transactionMinutes = (timestamp: string) => {
 };
 
 const transactionAmount = (transaction: TransactionRecord) => {
-  const prefix = transaction.status === "Failed" || transaction.status === "Reversed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
+  const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
   const absolute = Math.abs(transaction.amount);
   return transaction.unit === "USDC"
     ? `${prefix}$${absolute.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(absolute) ? 0 : 2, maximumFractionDigits: 2 })}`
@@ -16941,7 +16939,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
     {actualCard("Time range", <PhaseTransactionTimeRangeSpecimen />, "The custom All time, 7-day, 30-day, and 90-day listbox.")}
     {actualCard("Ledger row • transfers", <PhaseTransactionRowsSpecimen ids={["dep-250", "wd-75", "dep-failed"]} />, "Deposit, withdrawal, and failed transfer anatomy.")}
-    {actualCard("Ledger row • Credits", <PhaseTransactionRowsSpecimen ids={["credit-match", "credit-expired", "credit-reversed"]} />, "Credits additions, expiration, and reversal treatments.")}
+    {actualCard("Ledger row • Credits", <PhaseTransactionRowsSpecimen ids={["credit-match", "credit-expired", "credit-referral"]} />, "Credits additions and expiration treatments.")}
     {actualCard("Ledger row • Markets", <PhaseTransactionRowsSpecimen ids={["market-entry-8421", "market-win-8421"]} />, "Entered stake and won payout rows for one market reference.")}
     {actualCard("Ledger row • Contests", <PhaseTransactionRowsSpecimen ids={["contest-entry-1907", "contest-win-1907"]} />, "Entered fee and won payout rows for one contest reference.")}
     {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and bordered row group used to structure the ledger.")}

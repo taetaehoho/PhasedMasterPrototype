@@ -3488,7 +3488,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /transaction\.ageDays < rangeDays\[timeRange\]/, "The time-range control must use the requested number of inclusive calendar dates without adding an eighth day");
   assert.match(transactions, /sort\(\(a, b\) => a\.ageDays - b\.ageDays \|\| transactionMinutes\(b\.timestamp\) - transactionMinutes\(a\.timestamp\)\)/, "Transactions must remain newest-first within every date group");
   assert.match(transactions, /minimumFractionDigits: Number\.isInteger\(absolute\) \? 0 : 2, maximumFractionDigits: 2/, "Whole-dollar USDC transaction amounts must omit trailing .00 while fractional values retain cents");
-  assert.match(transactions, /transaction\.status === "Failed" \|\| transaction\.status === "Reversed" \? ""/, "Failed and Reversed rows must not imply a signed balance delta");
+  assert.match(transactions, /transaction\.status === "Failed" \? ""/, "Failed rows must not imply a signed balance delta");
   assert.match(transactions, /aria-label="Time range"/);
   assert.doesNotMatch(transactions, /<span>Time range<\/span>/, "The time-range dropdown must keep its accessible name without rendering a redundant visible label");
   assert.doesNotMatch(transactions, /<select/, "The time-range control must not fall back to a browser-native menu");
@@ -3498,7 +3498,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
   assert.match(css, /\.transactionHistoryPage \{ max-width: var\(--page-max\);/, "Transaction history must align its desktop shell with the global navigation instead of adding oversized side gutters");
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
-  for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
+  for (const status of ["Completed", "Pending", "Failed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
+  assert.doesNotMatch(transactions, /Reversed/, "Transaction history must not expose an undefined reversal state");
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF"/, "Market spending must repeat its explicit calendar date and time context");
   assert.doesNotMatch(transactions, /detail: "[^"]* · \d+ picks"/, "Transaction-history rows should not repeat market leg counts");
@@ -3569,9 +3570,6 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger__content \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
   assert.match(transactions, /detail: "Welcome offer"[\s\S]*source: "Welcome offer"/, "Expired welcome Credits must use customer-facing offer language in both the row and details");
-  assert.match(transactions, /id: "credit-reversed"[\s\S]*title: "Credits added"[\s\S]*amount: 10[\s\S]*status: "Reversed"/, "A Credits reversal must mutate the original addition rather than create a compensating debit row");
-  assert.match(transactions, /id: "wd-reversed"[\s\S]*title: "Withdrawal"[\s\S]*amount: -40[\s\S]*status: "Reversed"/, "A transfer reversal must preserve the original withdrawal transaction and change its status");
-  assert.doesNotMatch(transactions, /title: "(?:Credits|Withdrawal) reversed"/, "Reversal fixtures must not masquerade as separate compensating transactions");
   assert.match(transactions, /id: "credit-deposit-match-history"[\s\S]*detail: "Deposit match"[\s\S]*ageDays: 140/, "All time must contain defined product activity beyond the Last 90 days fixture boundary");
   assert.doesNotMatch(transactions, /Spring offer/, "Transaction history must not invent an undefined seasonal campaign");
   assert.doesNotMatch(transactions, /airdrop/i);

@@ -185,11 +185,10 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 **Change type:** new signed-in account destination in Phase 9.
 
 - Add Transaction history between Portfolio and Settings in the Account panel.
-- List deposits, withdrawals, and Credits additions, expirations, and reversals newest-first and grouped by date.
+- List deposits, withdrawals, and Credits additions and expirations newest-first and grouped by date.
 - Filter by All, Deposits, Withdrawals, Credits, Markets, and Contests without mixing USDC and Credits units. Combine that type with All time, Last 7 days, Last 30 days, or Last 90 days.
 - Use the stacked-coin Credits icon and the term **Credits** in all customer copy.
-- Support Completed, Pending, Failed, Reversed, and Expired states as applicable, plus responsive details, loading, filtered-empty, and error/retry states.
-- Treat Reversed as a status mutation on the original transfer or Credits addition. Preserve its original facts, show the amount without a balance-changing sign, and never add a compensating reversal row.
+- Support Completed, Pending, Failed, and Expired states as applicable, plus responsive details, loading, filtered-empty, and error/retry states. Do not expose a Reversed state without a defined operational requirement.
 - Keep ordinary Credits use in entry and Portfolio activity. See [Transaction history contract](./transaction-history.md).
 
 ## Mention and Novel/Culture markets

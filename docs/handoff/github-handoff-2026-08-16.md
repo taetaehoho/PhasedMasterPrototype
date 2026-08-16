@@ -5,7 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **510**
+- Private Sites application and documentation version: **511**
+- Current reversal-scenario removal: commit containing this handoff (Reversed is excluded until an operational requirement is defined)
 - Current winning-status emphasis correction: commit containing this handoff (the amount alone is accent green; **Won** remains secondary text)
 - Prior application product anchor: `3a1c4522` (transaction icon geometry and modal lifecycle hardening)
 - Granular Phase 9 component-documentation anchor: `68fe513d`
@@ -13,7 +14,7 @@ This record reconciles the product and implementation changes published on Augus
 - Accent winnings and Credits additions anchor: `5d085c1f`
 - Winning Market and Contest settlement anchor: `daa0074f`
 - Realistic Contest entry fee anchor: `48e8295e`
-- Reversed status model anchor: `94f750f7`
+- Historical reversed-status experiment anchor: `94f750f7` (superseded; the unsupported state is no longer exposed)
 - Transaction history review reconciliation anchor: `db40094c`
 - Transaction identity optical-balance anchor: `33c78495`
 - Account menu optical-balance anchor: `d0e24147`
@@ -43,7 +44,7 @@ This record reconciles the product and implementation changes published on Augus
 ### Transaction history and phase sequence
 
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
-- The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
+- The ledger covers deposits, withdrawals, and Credits additions and expiration. It uses **Credits**—not “bonus credits”—with the stacked-coin icon. The unsupported Reversed scenario is removed until a real operational requirement is defined.
 - Introductory Credits use the customer-facing source label **Welcome offer**, not “airdrop,” in both ledger rows and transaction details.
 - Each Contest entry is its own ledger item. The row leads with the contest title and shows only the entry date and time beneath it; redundant “Contest entry” and “1 lineup” copy are omitted.
 - Failed transactions use the canonical exclamation mark icon in the shared neutral transaction-mark surface instead of a deposit or withdrawal direction arrow.
@@ -52,11 +53,11 @@ This record reconciles the product and implementation changes published on Augus
 - Onchain transaction details place a compact 16px copy icon inside a 44px target directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.
-- Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide concise guidance without a reset action, and the expanded fixtures exercise transfer reversal, fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
+- Signed-out phase switching cannot expose the ledger. Transaction rows retain context and timestamps in their accessible names; mobile timestamps wrap instead of truncating. Details lock background scrolling, contain and restore focus, and link completed transfers to their BaseScan transaction. Ledger rows sort newest-first within each date, empty results provide concise guidance without a reset action, and the expanded fixtures exercise fractional and grouped USDC amounts, mixed funding, Credits without expiration, and multiple Contest entries.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the unlabelled-but-accessibly-named time range, visibly signals type-filter overflow, and empty states name the active range.
 - Market and Contest entries repeat explicit calendar dates. Filter changes announce concise result counts, the mobile sheet contains overscroll with a persistent handle, and the detail lifecycle preserves copy timers and focus across unrelated renders.
 - Account-menu fallbacks retain proportional 24px geometry, the filled Market stack is baked to its intended optical size instead of runtime-scaled, and Credits retains an explicit balanced mark size. Copy-confirmation cleanup is independent from modal focus and scroll-lock lifecycle.
-- Reversed is a status change on the original transfer or Credits addition, not a separate compensating transaction. The original facts remain intact, its reason explains the reversal, and its amount is shown without a balance-changing sign.
+- Reversed is not part of the current Phase 9 contract or fixtures. Adding it later requires a defined operational source, balance behavior, and customer-facing explanation.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
 

@@ -82,7 +82,7 @@ Phase 0 exposes `section=portfolio` as the cross-vertical audit surface. `Shared
 | 8 | Copyable account field | `PhaseSettingsAccountFieldSpecimen` | `SettingsAccountField` | Address fixture | Address default/copied | State wrapper |
 | 8 | Change-handle dialog | `PhaseSettingsHandleDialogSpecimen` | `SettingsHandleDialog` | Controlled handle value | Default, invalid, valid | State wrapper |
 | 9 | Transaction filters and ledger rows | `TransactionHistoryPage` | `TransactionHistoryPage`, `TransactionRow` | `TRANSACTION_HISTORY` | All, Deposits, Withdrawals, Credits, Markets, Contests; newest-first date groups; USDC and Credits | Direct shipping renderer |
-| 9 | Transfer statuses | `TransactionHistoryPage` | `TransactionRow`, `TransactionMark` | Withdrawal fixtures | Completed, Pending, Reversed | State wrapper |
+| 9 | Transfer statuses | `TransactionHistoryPage` | `TransactionRow`, `TransactionMark` | Withdrawal fixtures | Completed, Pending, Failed | State wrapper |
 | 9 | Transaction details | `TransactionHistoryPage` | `TransactionDetail` | Selected transfer fixture | Network/wallet/Transaction ID; desktop dialog/mobile bottom sheet | Direct shipping renderer |
 | 9 | Empty state • guidance | `TransactionHistoryPage` | `TransactionHistoryPage` empty branch | Controlled Credits filter | Filter-specific no-activity guidance without an extra reset action | State wrapper |
 | 9 | Loading state | `TransactionHistoryPage` | `TransactionHistoryPage` loading branch | Controlled ledger state | Loading skeleton | State wrapper |

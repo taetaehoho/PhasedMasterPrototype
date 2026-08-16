@@ -241,7 +241,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 6 | NFL market launch • Sep 9 — Markets and Home | Markets/Portfolio switch; event lifecycle; slip/provider states; NFL matchup/combo modules join the existing Home |
 | 7 | Market lobby + Recent winners — Markets and Home | Three component tabs: Winner card, Winner detail modal, Analytics & metrics. Winner card switches Market/Contest families; market review covers Sports/Mentions/Crypto/Culture plus dependent Crypto/Culture formats, while contest review covers five supported contest types. Market lobbies remain market-only; Home may mix one contest winner. |
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
-| 9 | Transaction history — Account | All/Deposits/Withdrawals/Credits filters; completed, pending, failed, reversed, expired, detail, loading, filtered-empty, and error/retry states |
+| 9 | Transaction history — Account | All/Deposits/Withdrawals/Credits filters; completed, pending, failed, expired, detail, loading, filtered-empty, and error/retry states |
 | 10 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, and Portfolio states |
 | 11 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
 | 12 | NBA market launch • Oct 20 projected — Markets | Markets/Portfolio switch; NBA event, slip, and Portfolio states |
