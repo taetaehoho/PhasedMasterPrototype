@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Transaction desktop shell alignment | Rendered UI checks; production build; complete release suite | Pass at `5b7df21f` · private Sites version 497 | The Phase 9 page uses the same wide desktop cap and outer gutters as global navigation, removing the unintended oversized side insets while preserving mobile padding. The complete suite passed **352 tests with 0 failures**. |
 | Positive-value accent treatment | Rendered UI checks; production build; complete release suite | Pass at `5d085c1f` · private Sites version 496 | Won Market/Contest payouts and successful positive Credits additions use the shared positive/accent token in rows and details; deposits remain primary and expired/reversed Credits remain neutral. The complete suite passed **352 tests with 0 failures**. |
 | Winning Market and Contest settlements | Rendered UI checks; production build; complete release suite | Pass at `daa0074f` · private Sites version 495 | Phase 9 includes separate positive **Won** rows for Market and Contest payouts, tied to the same references as their original Entered fee rows. The complete suite passed **352 tests with 0 failures**. |
 | Contest entry fee correction | Rendered UI checks; production build; complete release suite | Pass at `48e8295e` · private Sites version 494 | Contest titles retain their prize-pool names, while each Phase 9 Contest transaction records a realistic **$5** fee. The complete suite passed **352 tests with 0 failures**. |
