@@ -8,11 +8,12 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark and uses the shared neutral transaction-mark surface without a category tint.
 - Credits activity includes additions, expirations, and reversals. Ordinary Credits use remains entry/Portfolio activity and is not duplicated in this ledger.
 - Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
+- Market and Contest entries record the exact stake, date and time, entry reference, funding source, and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
 
 ## Information architecture
 
 - Account panel order: Portfolio, Transaction history, Settings, Log out.
-- Type filters: All, Deposits, Withdrawals, Credits.
+- Type filters: All, Deposits, Withdrawals, Credits, Markets, Contests.
 - Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. The time range combines with the selected type rather than replacing it.
 - Rows are newest-first and grouped by customer-readable, title-case date headers such as Today, Yesterday, and Aug 12. Do not force these headers to all caps.
 - Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status.
@@ -37,7 +38,7 @@ Selecting a row opens the established shared modal shell at every viewport, with
 
 ## Analytics
 
-The phase documents history opened, filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, filter, auth state, and viewport. Wallet addresses and transaction hashes must never be sent.
+The phase documents history opened, filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, entry category, filter, auth state, and viewport. Wallet addresses, transaction hashes, and entry references must never be sent.
 
 ## Acceptance
 

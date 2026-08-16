@@ -133,7 +133,8 @@ test("Friday published handoff records the cumulative live release without overs
 });
 
 test("Sunday published handoff records the August 16 application boundary without overstating readiness", () => {
-  assert.match(docs.githubHandoffSunday, /private Sites application version: \*\*472\*\*/i);
+  assert.match(docs.githubHandoffSunday, /private Sites application version: \*\*473\*\*/i);
+  assert.match(docs.githubHandoffSunday, /4932c820/);
   assert.match(docs.githubHandoffSunday, /1f6ab237/);
   assert.match(docs.githubHandoffSunday, /a9206bdb/);
   assert.match(docs.githubHandoffSunday, /ca507017/);
