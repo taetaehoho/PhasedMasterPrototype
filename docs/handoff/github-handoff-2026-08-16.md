@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **473**
-- Current application change anchor: `4932c820` (auditable Market and Contest entry spending)
+- Private Sites application version: **474**
+- Current application change anchor: `154eac5f` (canonical Figma HandDeposit and HandWithdraw icons)
+- Entry-spending ledger anchor: `4932c820` (auditable Market and Contest entry spending)
 - Transaction details modal anchor: `1f6ab237` (normalized modal and copy-hash action)
 - Transaction date-header anchor: `a9206bdb` (title-case Transaction date headers)
 - Transaction Credits icon anchor: `ca507017` (neutral Transaction Credits icon treatment)
