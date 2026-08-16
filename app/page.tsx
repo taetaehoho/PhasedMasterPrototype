@@ -394,7 +394,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     ],
     properties: ["transaction_type", "transaction_status", "asset", "network", "credit_source", "entry_category", "filter", "time_range", "auth_state", "viewport"],
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
-    guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses or transaction hashes to analytics"],
+    guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses, Transaction IDs, or full hashes to analytics"],
   },
   10: {
     objective: "Measure NHL adoption and the league-specific differences relative to the NFL foundation.",
@@ -4018,6 +4018,9 @@ export default function Home() {
       setAccountOpen(false);
       setAccountClosing(false);
       if (activePage === "Settings") {
+        setActivePage("Home");
+      }
+      if (activePage === "Transaction history") {
         setActivePage("Home");
       }
       if (activePage === "Portfolio" && !portfolioProfile) {
@@ -7798,7 +7801,7 @@ type TransactionRecord = {
 const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
-  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "KC @ BUF · 4 picks", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash", selectionCount: 4 },
+  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF · 4 picks", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash", selectionCount: 4 },
   { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c", transactionHashFull: "0x35ae6c98b45f727a63c5e0411e483a7069c245c6d40b32899b692e314bcb482c" },
   { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
   { id: "contest-entry-1907", type: "contest", title: "NFL Sunday $10K", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -20, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash", selectionCount: 1 },
@@ -7807,8 +7810,9 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
   { id: "wd-reversed", type: "withdrawal", title: "Withdrawal reversed", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: 40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "The withdrawal was returned before settlement." },
-  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "BTC 1-hour window · 3 picks", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
+  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window · 3 picks", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
   { id: "contest-multi-entry", type: "contest", title: "NFL Sunday $50K", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -1248, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
+  { id: "credit-spring-offer", type: "credits", title: "Credits added", detail: "Spring offer", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Spring offer" },
 ];
 
 const transactionMinutes = (timestamp: string) => {
@@ -7937,6 +7941,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   const timeRangeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
+  const closeSelected = useCallback(() => setSelected(null), []);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
   const transactions = state === "empty" ? [] : TRANSACTION_HISTORY
     .filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays < rangeDays[timeRange]))
@@ -7963,7 +7968,11 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   useLayoutEffect(() => {
     const updateFilterIndicator = () => {
       const selectedButton = filterButtonRefs.current.get(filter);
-      if (selectedButton) setFilterIndicator({ left: selectedButton.offsetLeft, width: selectedButton.offsetWidth });
+      if (selectedButton) setFilterIndicator((current) => {
+        const left = selectedButton.offsetLeft;
+        const width = selectedButton.offsetWidth;
+        return current.left === left && current.width === width ? current : { left, width };
+      });
     };
     updateFilterIndicator();
     window.addEventListener("resize", updateFilterIndicator);
@@ -8024,7 +8033,8 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
           </div>}
         </div>
       </div>
-      <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
+      <span className="srOnly" role="status" aria-live="polite">{state === "loaded" ? `${transactions.length} transactions, ${selectedTimeRange.label}` : state === "loading" ? "Loading transactions" : state === "error" ? "Transactions could not load" : "No matching transactions"}</span>
+      <section className="transactionLedger" aria-busy={state === "loading"}>
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
           : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
@@ -8032,7 +8042,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
-      {selected && <TransactionDetail transaction={selected} onClose={() => setSelected(null)} />}
+      {selected && <TransactionDetail transaction={selected} onClose={closeSelected} />}
     </div>
   );
 }
@@ -16873,10 +16883,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 9 ? <>
     {actualCard("Transaction filters and ledger rows", <TransactionHistoryPage />, "The shipping filters, date groups, and transaction rows.")}
-    {actualCard("Transfer and Credits statuses", <TransactionHistoryPage specimenFilter="all" />, "Completed, pending, failed, reversed, and expired activity uses one row anatomy.")}
-    {actualCard("Transaction details", <TransactionHistoryPage specimenTransactionId="credit-match" />, "Responsive details show Credits source and expiration or onchain transfer facts.")}
+    {actualCard("Transfer statuses", <TransactionHistoryPage specimenFilter="withdrawal" />, "Completed, pending, and reversed transfers use one row anatomy.")}
+    {actualCard("Transaction details", <TransactionHistoryPage specimenTransactionId="dep-250" />, "Responsive onchain details show Transaction ID copy, network facts, and the BaseScan action.")}
     {actualCard("Empty state • guidance", <TransactionHistoryPage specimenFilter="credits" specimenState="empty" />, "The demo exposes the filter-specific no-activity state with concise guidance text and no extra reset action.")}
-    {actualCard("Loading and recovery", <TransactionHistoryPage specimenState="error" />, "The stable ledger shell provides retry after a load failure.")}
+    {actualCard("Loading state", <TransactionHistoryPage specimenState="loading" />, "The stable ledger shell exposes its loading treatment without replacing the page context.")}
+    {actualCard("Error recovery", <TransactionHistoryPage specimenState="error" />, "The stable ledger shell provides retry after a load failure.")}
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}
     {actualCard("Single-market Earnings lobby card", <PhaseMarketCardSpecimen section="mentions" variant="multi" singleMarket />, "The content-hugging, full-width card treatment used when the Earnings mentions lobby has one event.")}
