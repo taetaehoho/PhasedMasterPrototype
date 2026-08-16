@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **470**
-- Current application change anchor: `ca507017` (neutral Transaction Credits icon treatment)
+- Private Sites application version: **471**
+- Current application change anchor: `a9206bdb` (title-case Transaction date headers)
+- Transaction Credits icon anchor: `ca507017` (neutral Transaction Credits icon treatment)
 - Transaction filtering anchor: `1d2d9832` (Transaction type + time-range filtering)
 - Prior Transaction selected-state correction: `c752aa89`
 - Cumulative application/source anchor: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)

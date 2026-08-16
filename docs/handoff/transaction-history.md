@@ -14,7 +14,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - Account panel order: Portfolio, Transaction history, Settings, Log out.
 - Type filters: All, Deposits, Withdrawals, Credits.
 - Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. The time range combines with the selected type rather than replacing it.
-- Rows are newest-first and grouped by customer-readable date.
+- Rows are newest-first and grouped by customer-readable, title-case date headers such as Today, Yesterday, and Aug 12. Do not force these headers to all caps.
 - Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status.
 - Failed transfers show the attempted amount without a positive or negative sign because the balance did not change.
 
