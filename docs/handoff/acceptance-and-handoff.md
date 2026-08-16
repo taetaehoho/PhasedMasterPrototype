@@ -202,7 +202,7 @@ broadcasts move to Phase 4.
 ### Transaction history — Phase 9
 
 - Signed-in users can open Transaction history from the Account panel between Portfolio and Settings; logged-out users cannot see the entry point or ledger.
-- All, Deposits, Withdrawals, and Credits filters retain newest-first date grouping and filter-specific empty states.
+- All, Deposits, Withdrawals, and Credits type filters combine with All time, Last 7 days, Last 30 days, and Last 90 days. Results retain newest-first date grouping and combined-filter empty states name the active range.
 - USDC always uses two decimals and grouping separators. Credits uses the existing stacked-coin icon and the term **Credits**, never “bonus credits.”
 - Transfer rows cover Completed, Pending, Failed, and Reversed. Credits rows cover added, Expired, and Reversed.
 - Failed transfers do not display a balance-changing sign. USDC and Credits are never summed or presented as the same unit.

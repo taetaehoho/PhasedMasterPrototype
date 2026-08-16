@@ -12,7 +12,8 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 ## Information architecture
 
 - Account panel order: Portfolio, Transaction history, Settings, Log out.
-- Page filters: All, Deposits, Withdrawals, Credits.
+- Type filters: All, Deposits, Withdrawals, Credits.
+- Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. The time range combines with the selected type rather than replacing it.
 - Rows are newest-first and grouped by customer-readable date.
 - Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status.
 - Failed transfers show the attempted amount without a positive or negative sign because the balance did not change.
@@ -28,8 +29,8 @@ Selecting a row opens a responsive dialog on desktop and bottom sheet on mobile.
 
 ## States and accessibility
 
-- Loaded, loading, filtered-empty, and load-error/retry states are required.
-- Filters use tab semantics and retain a 44px mobile target.
+- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and offers a useful recovery.
+- Type filters use tab semantics and retain a 44px mobile target. The time range uses a labelled native select with the same minimum target and visible focus.
 - Transaction rows are single keyboard and touch targets; nested controls are not permitted.
 - Details close from the labelled close action, scrim, or Escape. Focus must remain visible and return to the opening row in production.
 - USDC and Credits are never summed or presented as the same unit.
@@ -43,4 +44,4 @@ The phase documents history opened, filter selected, detail opened, explorer ope
 - Transaction history is absent before Phase 9 and appears at Phase 9 for signed-in users.
 - Phase 9 In Context lands on the complete page; Components covers rows, statuses, details, empty, loading/error recovery, and analytics.
 - NHL and every later launch remain unavailable until their renumbered phase.
-- Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, detail access, and unit clarity.
+- Desktop keeps type and time controls on one row when space allows; mobile stacks the labelled time range below the horizontally available type control. Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, detail access, and unit clarity.

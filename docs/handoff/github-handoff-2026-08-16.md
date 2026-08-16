@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **468**
-- Current application change anchor: `c752aa89` (Transaction filter selected-state correction)
+- Private Sites application version: **469**
+- Current application change anchor: `1d2d9832` (Transaction type + time-range filtering)
+- Prior Transaction selected-state correction: `c752aa89`
 - Cumulative application/source anchor: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)
 - Release branch: `codex/community-picks-validation-refresh`
 - Hosting identity: the existing private Sites project and URL were preserved.
@@ -20,6 +21,7 @@ This record reconciles the product and implementation changes published on Augus
 - The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
+- Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
 
