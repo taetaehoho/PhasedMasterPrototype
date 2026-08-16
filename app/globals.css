@@ -12227,13 +12227,16 @@ h1, h2, h3, p { margin: 0; }
 .transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--color-divider-default); }
 .transactionDetail__facts dt { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .transactionDetail__facts dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 12px; line-height: 18px; text-align: right; }
+.transactionDetail__id { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.transactionDetail__copyInline { width: 32px; height: 32px; margin: -7px -8px -7px 0; display: grid; place-items: center; flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-icon-secondary); cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
+.transactionDetail__copyInline:hover { background: var(--color-action-tertiary-bg); color: var(--color-icon-primary); }
+.transactionDetail__copyInline:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionDetail__copyInline .libraryIcon { width: 16px; height: 16px; }
 .transactionDetail__actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.transactionDetail__copy, .transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; cursor: pointer; }
-.transactionDetail__copy { background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); }
-.transactionDetail__copy:hover { background: var(--color-action-tertiary-bg-hover); }
+.transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; cursor: pointer; }
 .transactionDetail__explorer { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .transactionDetail__explorer:hover { background: var(--color-action-primary-bg-hover); }
-.transactionDetail__copy .libraryIcon, .transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
+.transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
 
 /* ─── Settings ─── */
 .settingsPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }

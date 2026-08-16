@@ -3503,7 +3503,10 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /transactionDetail__hero/, "Transaction details must not invent a centered receipt-card hero");
   assert.match(transactions, /navigator\.clipboard\.writeText\(transaction\.transactionHashFull \?\? transaction\.transactionHash/);
   assert.match(transactions, /"Copied"/);
-  assert.match(transactions, /"Copy transaction hash"/);
+  assert.match(transactions, /<dt>Transaction ID<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy transaction ID"/, "The copy icon must sit beside the Transaction ID rather than in the modal footer");
+  assert.doesNotMatch(transactions, /className="transactionDetail__copy"/, "Transaction details must not render a large copy button");
+  assert.match(transactions, /aria-live="polite"[\s\S]*Transaction ID copied/, "The compact copy action must keep an accessible confirmation");
+  assert.match(css, /\.transactionDetail__copyInline \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/);
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
   assert.match(transactions, /transactionFilters__indicator[\s\S]*filterIndicator\.left[\s\S]*filterIndicator\.width/, "Transaction filters must render a measured sliding selection indicator");
   assert.match(transactions, /selectedButton\.offsetLeft[\s\S]*selectedButton\.offsetWidth[\s\S]*window\.addEventListener\("resize"/, "The sliding indicator must track variable label widths and responsive resizing");

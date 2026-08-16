@@ -7880,7 +7880,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? "Market entry" : transaction.type === "contest" ? "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
-          {transaction.transactionHash && <div><dt>Transaction hash</dt><dd>{transaction.transactionHash}</dd></div>}
+          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={hashCopied ? "Transaction ID copied" : "Copy transaction ID"} title={hashCopied ? "Copied" : "Copy transaction ID"} onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{hashCopied ? "Transaction ID copied" : ""}</span></dd></div>}
           {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
@@ -7888,9 +7888,8 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
           {typeof transaction.selectionCount === "number" && <div><dt>{transaction.type === "contest" ? "Lineups" : "Picks"}</dt><dd>{transaction.selectionCount}</dd></div>}
         </dl>
-        {transaction.transactionHash && <div className="transactionDetail__actions">
-          <button type="button" className="transactionDetail__copy" onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} />{hashCopied ? "Copied" : "Copy transaction hash"}</button>
-          {transaction.status === "Completed" && <button type="button" className="transactionDetail__explorer">View on BaseScan <LibraryIcon name="ArrowRight" /></button>}
+        {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
+          <button type="button" className="transactionDetail__explorer">View on BaseScan <LibraryIcon name="ArrowRight" /></button>
         </div>}
       </section>
     </div>
