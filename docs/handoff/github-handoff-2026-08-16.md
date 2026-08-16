@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **466**
-- Published application/source commit: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)
+- Private Sites application version: **468**
+- Current application change anchor: `c752aa89` (Transaction filter selected-state correction)
+- Cumulative application/source anchor: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)
 - Release branch: `codex/community-picks-validation-refresh`
 - Hosting identity: the existing private Sites project and URL were preserved.
 - GitHub status: this handoff does **not** claim that GitHub `origin/main` was updated. The exact application source was published to the private Sites source repository; a GitHub push remains a separate operation.
@@ -18,6 +19,7 @@ This record reconciles the product and implementation changes published on Augus
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
 - The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
+- The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
 
