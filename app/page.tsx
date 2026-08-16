@@ -7816,6 +7816,9 @@ const transactionAmount = (transaction: TransactionRecord) => {
 };
 
 function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
+  if (transaction.status === "Failed") {
+    return <span className="transactionMark transactionMark--error"><LibraryIcon name="WarningFill" /></span>;
+  }
   if (transaction.type === "credits") {
     return <span className="transactionMark transactionMark--credits"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>;
   }

@@ -12188,6 +12188,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow:hover { background: var(--color-surface-overlay); }
 .transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .transactionMark img { width: 24px; height: 24px; object-fit: contain; }
+.transactionMark--error .libraryIcon { width: 24px; height: 24px; }
 .transactionMark__category { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
 .transactionStackIcon { width: 32px; height: 32px; position: relative; display: block; }
 .transactionStackIcon img { position: absolute; display: block; max-width: none; object-fit: fill; }

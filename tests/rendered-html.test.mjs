@@ -3491,6 +3491,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.transactionMark--contest \.transactionMark__category[^{]*\{[^}]*TrophyFill\.svg/);
   assert.match(css, /\.transactionMark--deposit \.transactionMark__transfer[^{]*\{[^}]*ArrowUpOutline\.svg/);
   assert.match(css, /\.transactionMark--withdrawal \.transactionMark__transfer[^{]*\{[^}]*ArrowDownOutline\.svg/);
+  assert.match(transactions, /transaction\.status === "Failed"[\s\S]*transactionMark--error[\s\S]*name="WarningFill"/, "Failed transactions must use the canonical exclamation icon instead of a transfer-direction glyph");
+  assert.match(css, /\.transactionMark--error \.libraryIcon[^{]*\{[^}]*width: 24px;[^}]*height: 24px;/);
   assert.doesNotMatch(css, /\.transactionMark--withdrawal \.transactionMark__transfer \{[^}]*transform:/, "Withdrawal must use its own canonical glyph rather than rotating the deposit glyph");
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
