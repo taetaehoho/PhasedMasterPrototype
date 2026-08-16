@@ -7807,9 +7807,9 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "contest-entry-1907", type: "contest", title: "NFL Sunday $10K", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -20, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash", selectionCount: 1 },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome offer", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome offer", reason: "Credits expired 14 days after they were added." },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
-  { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
+  { id: "credit-reversed", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: 10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "This reward was later found ineligible, so the original Credits addition is now Reversed." },
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
-  { id: "wd-reversed", type: "withdrawal", title: "Withdrawal reversed", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: 40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "The withdrawal was returned before settlement." },
+  { id: "wd-reversed", type: "withdrawal", title: "Withdrawal", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: -40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "This withdrawal was returned before settlement, so the original transaction is now Reversed." },
   { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window · 3 picks", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
   { id: "contest-multi-entry", type: "contest", title: "NFL Sunday $50K", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -1248, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
   { id: "credit-spring-offer", type: "credits", title: "Credits added", detail: "Spring offer", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Spring offer" },
@@ -7824,7 +7824,7 @@ const transactionMinutes = (timestamp: string) => {
 };
 
 const transactionAmount = (transaction: TransactionRecord) => {
-  const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
+  const prefix = transaction.status === "Failed" || transaction.status === "Reversed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
   const absolute = Math.abs(transaction.amount);
   return transaction.unit === "USDC"
     ? `${prefix}$${absolute.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(absolute) ? 0 : 2, maximumFractionDigits: 2 })}`

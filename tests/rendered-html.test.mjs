@@ -3477,6 +3477,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /transaction\.ageDays < rangeDays\[timeRange\]/, "The time-range control must use the requested number of inclusive calendar dates without adding an eighth day");
   assert.match(transactions, /sort\(\(a, b\) => a\.ageDays - b\.ageDays \|\| transactionMinutes\(b\.timestamp\) - transactionMinutes\(a\.timestamp\)\)/, "Transactions must remain newest-first within every date group");
   assert.match(transactions, /minimumFractionDigits: Number\.isInteger\(absolute\) \? 0 : 2, maximumFractionDigits: 2/, "Whole-dollar USDC transaction amounts must omit trailing .00 while fractional values retain cents");
+  assert.match(transactions, /transaction\.status === "Failed" \|\| transaction\.status === "Reversed" \? ""/, "Failed and Reversed rows must not imply a signed balance delta");
   assert.match(transactions, /aria-label="Time range"/);
   assert.doesNotMatch(transactions, /<span>Time range<\/span>/, "The time-range dropdown must keep its accessible name without rendering a redundant visible label");
   assert.doesNotMatch(transactions, /<select/, "The time-range control must not fall back to a browser-native menu");
@@ -3537,6 +3538,9 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger__content \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
   assert.match(transactions, /detail: "Welcome offer"[\s\S]*source: "Welcome offer"/, "Expired welcome Credits must use customer-facing offer language in both the row and details");
+  assert.match(transactions, /id: "credit-reversed"[\s\S]*title: "Credits added"[\s\S]*amount: 10[\s\S]*status: "Reversed"/, "A Credits reversal must mutate the original addition rather than create a compensating debit row");
+  assert.match(transactions, /id: "wd-reversed"[\s\S]*title: "Withdrawal"[\s\S]*amount: -40[\s\S]*status: "Reversed"/, "A transfer reversal must preserve the original withdrawal transaction and change its status");
+  assert.doesNotMatch(transactions, /title: "(?:Credits|Withdrawal) reversed"/, "Reversal fixtures must not masquerade as separate compensating transactions");
   assert.match(transactions, /id: "credit-spring-offer"[\s\S]*ageDays: 140/, "All time must contain history beyond the Last 90 days fixture boundary");
   assert.doesNotMatch(transactions, /airdrop/i);
   assert.doesNotMatch(transactions, /bonus credits/i);

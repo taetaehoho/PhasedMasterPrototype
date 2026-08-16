@@ -8,7 +8,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - **Credits** is the only customer-facing term. Do not use “bonus credits.” Credits are whole-number units; never display fractional Credits. The stacked-coin icon is the canonical Credits mark and uses the shared neutral transaction-mark surface without a category tint.
 - Credits activity includes additions, expirations, and reversals. Ordinary Credits use is not duplicated as a separate Credits adjustment; when Credits fund a Market or Contest entry, that entry appears once as spending activity with its funding source.
 - Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
-- Reversed fixtures demonstrate the display state only. Whether a reversal is represented as a compensating ledger row or a mutation of the original transaction remains an unresolved production-accounting decision; the prototype must not imply balance reconciliation behavior.
+- **Reversed is a status change on the original transaction.** Do not create a separate compensating transaction. The original row retains its transaction type, requested or awarded amount, timestamp, destination/source, and reference; only its status and explanatory reason change. Because the signed balance effect no longer applies, Reversed rows show the original amount without a plus or minus sign.
 - Market and Contest spending uses **Entered** when the stake has been accepted. For this phase, entry-spending rows do not use Pending, Reversed, or Refunded; any future settlement-adjustment model requires a separate product decision.
 - Market and Contest entries record the exact stake, date and time, entry reference, funding source—including Cash, Credits, or Cash + Credits—and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
 
@@ -30,7 +30,7 @@ Selecting a row opens the established shared detail overlay: a centered dialog o
 
 - Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available ID has an adjacent 44px copy target with a compact 16px glyph that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
 - Credits additions show the source and expiration date when one exists.
-- Expired and reversed Credits explain why the balance changed.
+- Expired Credits explain why the balance changed. Reversed Credits explain why the original addition no longer applies while remaining the same original transaction.
 - Row and detail status, amount, unit, and timestamp must match exactly.
 
 ## States and accessibility

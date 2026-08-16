@@ -189,6 +189,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Filter by All, Deposits, Withdrawals, Credits, Markets, and Contests without mixing USDC and Credits units. Combine that type with All time, Last 7 days, Last 30 days, or Last 90 days.
 - Use the stacked-coin Credits icon and the term **Credits** in all customer copy.
 - Support Completed, Pending, Failed, Reversed, and Expired states as applicable, plus responsive details, loading, filtered-empty, and error/retry states.
+- Treat Reversed as a status mutation on the original transfer or Credits addition. Preserve its original facts, show the amount without a balance-changing sign, and never add a compensating reversal row.
 - Keep ordinary Credits use in entry and Portfolio activity. See [Transaction history contract](./transaction-history.md).
 
 ## Mention and Novel/Culture markets
