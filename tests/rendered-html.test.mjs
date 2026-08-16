@@ -3485,6 +3485,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /closeOnOutsideClick[\s\S]*?event\.key === "Escape"[\s\S]*?event\.key === "ArrowDown"[\s\S]*?event\.key === "ArrowUp"/, "The custom listbox must support dismissal and keyboard navigation");
   assert.match(css, /\.transactionRange__menu \{[^}]*background: var\(--color-surface-overlay\);[^}]*box-shadow:/, "The custom menu must use the design-system overlay surface");
   assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
+  assert.match(css, /\.transactionHistoryPage \{ max-width: var\(--page-max\);/, "Transaction history must align its desktop shell with the global navigation instead of adding oversized side gutters");
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
   for (const status of ["Completed", "Pending", "Failed", "Reversed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);

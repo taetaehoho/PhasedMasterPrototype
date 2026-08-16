@@ -12159,7 +12159,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* ─── Transaction history ─── */
-.transactionHistoryPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
+.transactionHistoryPage { max-width: var(--page-max); min-height: 100vh; padding-top: 92px; }
 .transactionHistoryContent { width: min(100%, 760px); margin-inline: auto; display: grid; gap: 24px; }
 .transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
 .transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
