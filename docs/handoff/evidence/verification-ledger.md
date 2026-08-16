@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Transaction time-range label simplification | Rendered UI checks; production build; complete release suite | Pass at `12990fe8` · private Sites version 478 | The redundant visible Time range label is removed while the select retains its accessible name and all filtering behavior. |
 | Account-menu outline icon normalization | Figma library inspection; rendered UI checks; production build; complete release suite | Pass at `448243f0` · private Sites version 477 | Portfolio, Transaction history, Settings, and Log out use the exact Fill=False variants of TrendUp, ArrowsDownUp, Gear, and SignOut from the supplied icon library. |
 | Transaction history header simplification | Rendered UI checks; production build; complete release suite | Pass at `4b2bd846` · private Sites version 476 | The descriptive subheader is removed so the page leads directly from the Transaction history title into its controls. |
 | Whole-dollar Transaction history formatting | Rendered UI checks; production build; complete release suite | Pass at `64a4d5de` · private Sites version 475 | Whole-dollar USDC amounts omit redundant `.00` in both ledger rows and transaction details, while fractional amounts retain two decimal places. |
