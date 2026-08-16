@@ -223,7 +223,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 - Phase 8 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose the current league's full supported game-state set, Entry states No entry/Placed/Multiple, and Jersey numbers Show/Hide (defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
-- Phases 3, 4, 6, 8, 9, and 11 provide a Markets/Portfolio switch.
+- Phases 3, 4, 6, 8, and 11 provide a Markets/Portfolio switch. Phase 9 does not: Transaction history is a single Account-ledger destination.
 - Social phase 10 opens Home and does not display the Markets/Portfolio switch.
 - The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
 - Demo Controls are not customer UI and are excluded from production navigation and analytics.

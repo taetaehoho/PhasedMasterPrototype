@@ -5,7 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **511**
+- Private Sites application and documentation version: **512**
+- Current Phase 9 control cleanup: commit containing this handoff (the irrelevant Markets/Portfolio Surface control is removed)
 - Current reversal-scenario removal: commit containing this handoff (Reversed is excluded until an operational requirement is defined)
 - Current winning-status emphasis correction: commit containing this handoff (the amount alone is accent green; **Won** remains secondary text)
 - Prior application product anchor: `3a1c4522` (transaction icon geometry and modal lifecycle hardening)
@@ -44,6 +45,7 @@ This record reconciles the product and implementation changes published on Augus
 ### Transaction history and phase sequence
 
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
+- Phase 9 In Context has no Surface control because Transaction history is one Account-ledger destination; its useful controls are transaction state and signed-in/signed-out experience.
 - The ledger covers deposits, withdrawals, and Credits additions and expiration. It uses **Credits**—not “bonus credits”—with the stacked-coin icon. The unsupported Reversed scenario is removed until a real operational requirement is defined.
 - Introductory Credits use the customer-facing source label **Welcome offer**, not “airdrop,” in both ledger rows and transaction details.
 - Each Contest entry is its own ledger item. The row leads with the contest title and shows only the entry date and time beneath it; redundant “Contest entry” and “1 lineup” copy are omitted.

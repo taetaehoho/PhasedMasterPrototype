@@ -253,7 +253,7 @@ from the lobby.
 - Footer destinations are capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 under that name only while open inventory exists; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 10.
 - Customer-facing phases expose logged-in/logged-out controls whenever authentication changes the experience.
 - Demo-only controls are contextual: featured Contest variants live only in Demo Controls; the current sports/league slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
-- Context phases 3, 4, 6, 8, 9, and 11 provide a Markets/Portfolio switch. Social does not use that market-surface switch.
+- Context phases 3, 4, 6, 8, and 11 provide a Markets/Portfolio switch. Transaction history and Social do not use that market-surface switch.
 - Demo fixtures follow phase and inventory gates. Do not inject routes, navigation labels, sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase, and do not retain a Mentions destination when zero Mention markets are open.
 - Mobile product surfaces use 16px left/right margins. Tap targets are at least 44×44px.
 

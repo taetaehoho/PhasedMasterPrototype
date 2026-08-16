@@ -2010,7 +2010,7 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   assert.match(portfolio, /'ulta-won':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-lost':\{ kind:'resolved'/);
   assert.match(portfolio, /'ulta-void':\{ kind:'resolved'/);
-  assert.match(page, /\[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Phase 3 must expose the Markets / Portfolio switch");
+  assert.match(page, /\[3, 4, 6, 8, 11\]\.includes\(phase\)/, "Owning market phases must expose the Markets / Portfolio switch");
 
   // The wider mention category is deferred, and the gate is honoured everywhere
   // a market can be reached - related markets was the site filtering on category alone.
@@ -2183,7 +2183,7 @@ test("logged-out product surfaces never expose account-owned entries or destinat
     assert.match(logout, new RegExp(reset.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `${reset} must run when the experience becomes logged out`);
   }
   assert.match(controls, /phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled"/, "placed Mention entry fixtures must not be offered while logged out");
-  assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only");
+  assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only and limited to owning market phases");
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
   assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
   assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
@@ -3474,6 +3474,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(page, /type TransactionDemoState = "loaded" \| "empty" \| "loading" \| "error"/);
   assert.match(page, /<TransactionHistoryPage specimenState=\{transactionDemoState\} \/>/, "The in-context page must respond to its transaction-state demo control");
   assert.match(page, /phase === 9 && authState === "logged-in"[\s\S]*?<span>Transaction state<\/span>[\s\S]*?\["loaded", "empty", "loading", "error"\]/, "Phase 9 in-context controls must expose the complete transaction page-state set");
+  assert.doesNotMatch(page, /\[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Phase 9 must not expose irrelevant Markets / Portfolio surface controls");
   assert.match(page, /state === "loading" \? "Skeleton loader"/, "The loading-state demo control must explicitly name its skeleton treatment");
   assert.match(transactions, /useEffect\(\(\) => setState\(specimenState\), \[specimenState\]\)/, "Changing the demo control must update the already-mounted Transaction history page");
   assert.match(account, />Portfolio<[\s\S]*?>Transaction history<[\s\S]*?>Settings</, "The account panel must place Transaction history between Portfolio and Settings");

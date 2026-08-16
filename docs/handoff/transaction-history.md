@@ -4,6 +4,8 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 Phase 9.a documents the feature as isolated, interactive building blocks rather than repeating the assembled route: type filter, time range, each ledger-row family, date grouping, details overlay, and empty/loading/error states. The complete page composition remains in Phase 9.b **In context**.
 
+Phase 9 has no Surface demo control. Transaction history is one Account-ledger destination, not a Markets/Portfolio variation. In-context controls are limited to transaction state and signed-in/signed-out experience.
+
 ## Customer scope
 
 - **Deposits** and **withdrawals** use thousands separators, omit redundant `.00` for whole-dollar USDC amounts, and retain two decimals for fractional amounts.
