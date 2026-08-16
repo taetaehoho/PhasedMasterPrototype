@@ -5,7 +5,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 ## Customer scope
 
 - **Deposits** and **withdrawals** use USDC amounts with two decimals and thousands separators.
-- **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark.
+- **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark and uses the shared neutral transaction-mark surface without a category tint.
 - Credits activity includes additions, expirations, and reversals. Ordinary Credits use remains entry/Portfolio activity and is not duplicated in this ledger.
 - Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
 
