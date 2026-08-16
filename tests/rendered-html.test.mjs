@@ -3485,7 +3485,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /type: "contest"[\s\S]*title: "Contest entry"[\s\S]*amount: -20[\s\S]*reference: "CON-1907"/);
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
-  assert.match(css, /\.transactionMark--market \.transactionMark__category[^{]*\{[^}]*TrendUp\.svg/);
+  for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
+  assert.match(css, /\.transactionStackIcon \{[^}]*width: 32px;[^}]*height: 32px;[^}]*position: relative;/, "Market entries must use the exact layered Stack icon geometry from Figma");
   assert.match(css, /\.transactionMark--contest \.transactionMark__category[^{]*\{[^}]*TrophyFill\.svg/);
   assert.match(css, /\.transactionMark--deposit \.transactionMark__transfer[^{]*\{[^}]*ArrowUpOutline\.svg/);
   assert.match(css, /\.transactionMark--withdrawal \.transactionMark__transfer[^{]*\{[^}]*ArrowDownOutline\.svg/);

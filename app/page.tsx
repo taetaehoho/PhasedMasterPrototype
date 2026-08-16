@@ -7819,7 +7819,10 @@ function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
   if (transaction.type === "credits") {
     return <span className="transactionMark transactionMark--credits"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>;
   }
-  if (transaction.type === "market" || transaction.type === "contest") {
+  if (transaction.type === "market") {
+    return <span className="transactionMark transactionMark--market"><span className="transactionStackIcon" aria-hidden="true"><img src="/assets/icons/StackFillBottom.svg" alt="" /><img src="/assets/icons/StackFillMiddle.svg" alt="" /><img src="/assets/icons/StackFillTop.svg" alt="" /></span></span>;
+  }
+  if (transaction.type === "contest") {
     return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__category" aria-hidden="true" /></span>;
   }
   return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__transfer" aria-hidden="true" /></span>;
