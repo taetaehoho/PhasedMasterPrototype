@@ -5,7 +5,8 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application and documentation version: **512**
+- Private Sites application and documentation version: **513**
+- Current Phase 9 state-surface cleanup: commit containing this handoff (empty, loading, and error states use the page background without tinted wrapper panels)
 - Current Phase 9 control cleanup: commit containing this handoff (the irrelevant Markets/Portfolio Surface control is removed)
 - Current reversal-scenario removal: commit containing this handoff (Reversed is excluded until an operational requirement is defined)
 - Current winning-status emphasis correction: commit containing this handoff (the amount alone is accent green; **Won** remains secondary text)
