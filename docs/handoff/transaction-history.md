@@ -20,9 +20,9 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 ## Details
 
-Selecting a row opens a responsive dialog on desktop and bottom sheet on mobile.
+Selecting a row opens the established shared modal shell at every viewport, with the standard header, summary, detail rows, footer actions, close control, surface, radius, and spacing. Transaction history must not introduce a separate receipt-card hero or modal positioning system.
 
-- Onchain transfers may show network, destination or recipient, and a shortened transaction hash. A completed transaction may offer an explorer destination.
+- Onchain transfers may show network, destination or recipient, and a shortened transaction hash. Every available transaction hash has a **Copy transaction hash** action that copies its full value and confirms **Copied**; a completed transaction may also offer an explorer destination.
 - Credits additions show the source and expiration date when one exists.
 - Expired and reversed Credits explain why the balance changed.
 - Row and detail status, amount, unit, and timestamp must match exactly.
