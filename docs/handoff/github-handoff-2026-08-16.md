@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **485**
-- Current application change anchor: `69ec883d` (animated Transaction type filter transitions)
+- Private Sites application version: **486**
+- Current application change anchor: `127d0888` (compact inline Transaction ID copy action)
+- Transaction filter motion anchor: `69ec883d` (animated Transaction type filter transitions)
 - Failed transaction icon anchor: `c54d48ab` (canonical exclamation mark)
 - Contest row simplification anchor: `15bd1e6f` (one concise ledger row per Contest entry)
 - Welcome offer terminology anchor: `5234dd4d` (expired introductory Credits)
@@ -34,6 +35,7 @@ This record reconciles the product and implementation changes published on Augus
 - Failed transactions use the canonical exclamation mark icon in the shared neutral transaction-mark surface instead of a deposit or withdrawal direction arrow.
 - Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
+- Onchain transaction details place a compact copy icon directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
