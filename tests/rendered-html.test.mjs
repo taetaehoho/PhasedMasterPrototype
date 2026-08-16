@@ -3556,7 +3556,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /id: "credit-reversed"[\s\S]*title: "Credits added"[\s\S]*amount: 10[\s\S]*status: "Reversed"/, "A Credits reversal must mutate the original addition rather than create a compensating debit row");
   assert.match(transactions, /id: "wd-reversed"[\s\S]*title: "Withdrawal"[\s\S]*amount: -40[\s\S]*status: "Reversed"/, "A transfer reversal must preserve the original withdrawal transaction and change its status");
   assert.doesNotMatch(transactions, /title: "(?:Credits|Withdrawal) reversed"/, "Reversal fixtures must not masquerade as separate compensating transactions");
-  assert.match(transactions, /id: "credit-spring-offer"[\s\S]*ageDays: 140/, "All time must contain history beyond the Last 90 days fixture boundary");
+  assert.match(transactions, /id: "credit-deposit-match-history"[\s\S]*detail: "Deposit match"[\s\S]*ageDays: 140/, "All time must contain defined product activity beyond the Last 90 days fixture boundary");
+  assert.doesNotMatch(transactions, /Spring offer/, "Transaction history must not invent an undefined seasonal campaign");
   assert.doesNotMatch(transactions, /airdrop/i);
   assert.doesNotMatch(transactions, /bonus credits/i);
   assert.doesNotMatch(css, /\.transactionDetailLayer/, "Transaction details must not maintain a separate modal-positioning system");

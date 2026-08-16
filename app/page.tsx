@@ -7816,7 +7816,7 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "wd-reversed", type: "withdrawal", title: "Withdrawal", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: -40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "This withdrawal was returned before settlement, so the original transaction is now Reversed." },
   { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window · 3 picks", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
   { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
-  { id: "credit-spring-offer", type: "credits", title: "Credits added", detail: "Spring offer", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Spring offer" },
+  { id: "credit-deposit-match-history", type: "credits", title: "Credits added", detail: "Deposit match", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Deposit match" },
 ];
 
 const transactionMinutes = (timestamp: string) => {
