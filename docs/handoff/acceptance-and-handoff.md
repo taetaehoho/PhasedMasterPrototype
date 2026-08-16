@@ -235,6 +235,8 @@ broadcasts move to Phase 4.
 - The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
 - Community Crypto entries use windows of at least 15 minutes. Five-minute windows never enter the featured feed.
 - Visible entries are revalidated against current availability and combination rules. An entry that can no longer be copied exits with a brief refresh transition, the next eligible entry replaces it, the change is announced, and reduced-motion preferences remove the movement.
+- A complete BTC + ETH + SOL window remains one grouped card but contributes three picks when copied. It cannot coexist in one submitted entry with a single-asset Crypto window for the same interval; the slip names the incompatible window types and tells the customer to remove one.
+- Activating a card's multiplier/copy control adds every missing selection from that card atomically. Distinct Mentions phrases remain distinct picks even when they share the same Yes outcome; the Line Watcher fixture therefore adds both “Cash” and “Gigawatt.”
 - The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
 - Profile search remains absent until Advanced Search in Phase 14.
 

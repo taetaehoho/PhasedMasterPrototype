@@ -1,0 +1,59 @@
+# Sunday published handoff — 2026-08-16
+
+This record reconciles the product and implementation changes published on August 16, 2026. It supersedes the August 14 handoff as the current release-facing summary without rewriting that historical evidence.
+
+## Current application release
+
+- Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
+- Private Sites application version: **466**
+- Published application/source commit: `31dc7cd5a024dad5eab978aec227b83a79e3ad59` (`31dc7cd5`)
+- Release branch: `codex/community-picks-validation-refresh`
+- Hosting identity: the existing private Sites project and URL were preserved.
+- GitHub status: this handoff does **not** claim that GitHub `origin/main` was updated. The exact application source was published to the private Sites source repository; a GitHub push remains a separate operation.
+
+## Product boundary reconciled today
+
+### Transaction history and phase sequence
+
+- Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
+- The ledger covers deposits, withdrawals, and Credits additions, expiration, and reversal. It uses **Credits**—not “bonus credits”—with the stacked-coin icon.
+- Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
+- NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
+- Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
+
+### Recent Winners and mobile presentation
+
+- Winner cards and their detail modal use one currency formatter with two decimal places and thousands separators.
+- Recent-winner fixtures remain in the August 4–14, 2026 window; future-dated Culture fixtures are excluded. The Survivor fixture uses the display name **Pho Guy**, not its registry handle.
+- Non-overlay mobile review frames grow with content so all four market and five contest examples remain reachable. Matchup, Recent Winners, and Community cards no longer inherit the broken narrow stacking seen in the Phase 10 mobile review.
+- The supplied multi-asset chart artwork is shared by Recent Winners and Community Picks where that fixture appears.
+
+### Community Picks and slip validation
+
+- Featured Crypto entries use windows of at least 15 minutes. An unavailable card fades/replaces with the next eligible entry, announces the refresh, and honors reduced-motion preferences.
+- A grouped BTC + ETH + SOL window remains one visible Community card but copies as **three picks** using the Crypto product's per-asset math.
+- A multi-asset Crypto window cannot be combined with a single-asset window for the same interval. The slip uses **Choose one Crypto window type** and **A multi-asset window can’t be combined with a single-asset window. Remove one to continue.**
+- A Community card's multiplier/copy control adds all of its missing picks atomically. The Line Watcher Mentions combo adds both **“Cash” mentioned** and **“Gigawatt” mentioned** as distinct picks even though both outcomes are Yes.
+- Cross-product conflicts use product-specific language rather than the Sports-only “one game per combo” message. Non-Sports rows preserve outcome-first copy and consistent mobile alignment.
+
+### Documentation and protected contracts
+
+- Phase numbering, acceptance criteria, release indexes, and the verification ledger are reconciled to the same August 16 boundary.
+- The product-owner-approved protected documentation snapshot was refreshed after the documented contract changes.
+- Portfolio conservation remains additive: **92 live scenarios** are documented while the immutable original 68-state baseline remains protected. Phase 6 remains authoritative for NFL Portfolio behavior.
+
+## Verification
+
+- Production build: **Pass**
+- Published application release suite: **351 tests passed, 0 failed**
+- Documentation reconciliation suite: **352 tests passed, 0 failed**, including the new August 16 handoff contract
+- Protected documentation snapshot: **Pass**, refreshed with explicit product-owner approval
+- Formal saved browser visual matrix and assistive-technology review: **not rerun** for this boundary. Existing pending manual rows remain pending and are not promoted by source-level checks.
+
+## Readiness
+
+- **Complete:** Phases 1, 2, 5, and 8
+- **Ready for handoff:** Phases 3, 4, and 6
+- **WIP:** Phase 0, Phase 7, and Phases 9–18
+
+Publishing this cumulative prototype does not silently promote a WIP phase.

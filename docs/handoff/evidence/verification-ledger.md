@@ -1,11 +1,13 @@
 # Verification ledger
 
-Last updated: 2026-08-14
+Last updated: 2026-08-16
 
 ## Automated evidence
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Sunday handoff documentation reconciliation | Production build; complete seven-file release suite | Pass · current documentation tree | Vinext production build completed and **352 tests passed with 0 failures** after adding the dated August 16 handoff contract, updating the release indexes and Social acceptance requirements, reconciling all 32 Portfolio-related Markdown sources, and refreshing the approved protected-documentation digest. This source-level result does not replace pending manual visual or assistive-technology evidence. |
+| Sunday cumulative published application release | Production build; complete seven-file release suite | Pass at `31dc7cd5` · private Sites version 466 | Vinext production build completed. The release suite passed **351 tests with 0 failures**, covering Transaction history, NFL/Portfolio conservation, Recent Winners, Community Picks and Crypto validation, Search/Advanced Search, shared slips, My Entries, and documentation contracts. The protected documentation snapshot was refreshed with explicit product-owner approval. No new formal saved browser visual matrix or assistive-technology review was performed, so pending manual rows remain pending. |
 | Friday cumulative published release | Production build; complete seven-file release suite | Pass at `c97ec317` · private Sites version 462 | Vinext production build completed. The release suite passed **347 tests with 0 failures**, covering NFL/Portfolio conservation, Recent Winners, Community Picks, Search/Advanced Search, shared slips, My Entries, and documentation contracts. The existing Sites project identity was preserved. No new browser visual or assistive-technology review was performed, so pending manual rows remain pending. |
 | Production artifact | `pnpm run build` | Historical pass | Vinext production build completed on a prior audited working tree, but the row did not record an exact revision and therefore does not certify the current tree. The existing large-chunk advisory was non-blocking in that run. |
 | Rendered contracts and handoff docs · protected baseline | Complete seven-file repository regression command plus expanded all-test discovery | Historical pass | The official seven-file command passed 273 tests; the expanded `tests/*.test.mjs` run passed 275. Both reported 0 failures for the original protected 68-state mapping + semantic baseline, independent shipping and local-audit observation, contest switcher enforcement, exact 26-source inventory, and protected Normative-content snapshot. This result does not certify the seven later additions. |

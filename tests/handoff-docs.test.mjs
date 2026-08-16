@@ -32,6 +32,7 @@ const docs = {
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
   githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
+  githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
@@ -131,6 +132,20 @@ test("Friday published handoff records the cumulative live release without overs
   assert.match(docs.readme, /github-handoff-2026-08-14\.md/);
 });
 
+test("Sunday published handoff records the August 16 application boundary without overstating readiness", () => {
+  assert.match(docs.githubHandoffSunday, /private Sites application version: \*\*466\*\*/i);
+  assert.match(docs.githubHandoffSunday, /31dc7cd5/);
+  assert.match(docs.githubHandoffSunday, /351 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffSunday, /352 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffSunday, /Phase 6 remains[^\n]+authoritative NFL source of truth/i);
+  assert.match(docs.githubHandoffSunday, /Transaction history/i);
+  assert.match(docs.githubHandoffSunday, /A multi-asset window can’t be combined with a single-asset window/i);
+  assert.match(docs.githubHandoffSunday, /Line Watcher[\s\S]+“Cash” mentioned[\s\S]+“Gigawatt” mentioned/i);
+  assert.match(docs.githubHandoffSunday, /does \*\*not\*\* claim that GitHub `origin\/main` was updated/i);
+  assert.match(docs.rootReadme, /github-handoff-2026-08-16\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-16\.md/);
+});
+
 test("all handoff links resolve to files that exist", () => {
   const markdownFiles = [
     join(repoRoot, "DESIGN_SYSTEM_NOTES.md"),
@@ -159,7 +174,7 @@ test("canonical documents explicitly cover every phase", () => {
   const coverageTable = docs.coverage.split("## Detailed phase notes")[0];
   const routeManifest = docs.routes.split("## Cumulative demo manifest")[1] ?? "";
 
-  for (let phase = 0; phase <= 17; phase += 1) {
+  for (let phase = 0; phase <= 18; phase += 1) {
     assert.match(docs.scope, new RegExp(`^### Phase ${phase}(?!\\d)`, "m"));
     assert.match(docs.manifest, new RegExp(`^### ${phase} •`, "m"));
     assert.match(docs.acceptance, new RegExp(`^### .*Phase ${phase}(?!\\d)`, "m"));
