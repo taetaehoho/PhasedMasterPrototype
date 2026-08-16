@@ -110,7 +110,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 9 • Transaction history
 
-- All, Deposits, Withdrawals, and Credits filters.
+- All, Deposits, Withdrawals, Credits, Markets, and Contests filters.
 - Date-grouped deposit, withdrawal, and Credits rows.
 - Completed, Pending, Failed, Reversed, and Expired status treatments.
 - Transfer detail facts: network, wallet, and transaction hash.

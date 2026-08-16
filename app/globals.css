@@ -12168,21 +12168,22 @@ h1, h2, h3, p { margin: 0; }
 .transactionFilters button[aria-selected="true"] { color: var(--color-action-secondary-text); }
 .transactionFilters button[aria-selected="true"]:hover { color: var(--color-action-secondary-text); }
 .transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
-.transactionRange { position: relative; flex: none; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.transactionRange { position: relative; flex: none; color: var(--color-text-primary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); }
 .transactionRange__trigger { min-width: 140px; min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
 .transactionRange__trigger:hover, .transactionRange__trigger[aria-expanded="true"] { background: var(--color-surface-subtle); }
 .transactionRange__trigger:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
 .transactionRange__trigger .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-secondary); transition: transform var(--motion-menu) var(--ease-standard); }
 .transactionRange__trigger[aria-expanded="true"] .libraryIcon { transform: rotate(180deg); }
-.transactionRange__menu { min-width: 100%; padding: 6px; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: grid; gap: 4px; border-radius: 14px; background: var(--color-surface-overlay); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); animation: transactionRangeMenuIn var(--motion-menu) var(--ease-standard); transform-origin: top right; }
+.transactionRange__menu { min-width: 100%; padding: 6px; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: grid; gap: 4px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-overlay); box-shadow: var(--shadow-overlay, 0 16px 40px rgba(0, 0, 0, .55)); animation: transactionRangeMenuIn var(--motion-menu) var(--ease-standard); transform-origin: top right; }
 .transactionRange__menu button { width: 100%; min-height: 40px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
-.transactionRange__menu button:hover, .transactionRange__menu button:focus-visible { outline: none; background: rgba(255, 255, 255, .06); }
-.transactionRange__menu button[aria-selected="true"] { background: rgba(255, 255, 255, .04); }
+.transactionRange__menu button:hover, .transactionRange__menu button:focus-visible { outline: none; background: var(--color-action-tertiary-bg); }
+.transactionRange__menu button[aria-selected="true"] { background: var(--color-surface-strong); }
 .transactionRange__menu .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-primary); }
 @keyframes transactionRangeMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.transactionLedger { min-height: 320px; display: grid; align-content: start; gap: 28px; animation: transactionLedgerIn var(--motion-tab) var(--ease-standard) both; }
+.transactionLedger { min-height: 320px; }
+.transactionLedger__content { display: grid; align-content: start; gap: 28px; animation: transactionLedgerIn var(--motion-tab) var(--ease-standard) both; }
 @keyframes transactionLedgerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .transactionFilters__indicator { transition: none; } .transactionLedger { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .transactionFilters__indicator { transition: none; } .transactionLedger__content { animation: none; } }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
 .transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
@@ -12207,6 +12208,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow__copy small, .transactionRow__amount small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .transactionRow__amount { align-items: flex-end; text-align: right; }
 .transactionRow__amount--failed strong, .transactionRow__amount--reversed strong, .transactionRow__amount--expired strong { color: var(--color-text-secondary); }
+.transactionRow__amount--entered small { color: var(--color-text-secondary); }
 .transactionRow__amount--pending small { color: var(--color-warning-content); }
 .transactionRow__amount--failed small, .transactionRow__amount--reversed small { color: var(--color-error-content); }
 .transactionRow__chevron { width: 18px; height: 18px; color: var(--color-text-tertiary); }
@@ -12866,6 +12868,8 @@ h1, h2, h3, p { margin: 0; }
   .transactionHistoryHeader h1 { font-size: 32px; line-height: 38px; }
   .transactionFilterBar { align-items: stretch; flex-direction: column; gap: 12px; }
   .transactionFilters { width: 100%; }
+  .transactionFilters { padding-right: calc(var(--tab-track-inset) + 24px); scrollbar-width: thin; }
+  .transactionFilters::-webkit-scrollbar { display: block; height: 3px; }
   .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
   .transactionRange { width: 100%; }
   .transactionRange__trigger { width: 100%; }
@@ -12873,7 +12877,7 @@ h1, h2, h3, p { margin: 0; }
   .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
   .transactionMark { width: 40px; height: 40px; }
   .transactionRow__chevron { display: none; }
-  .transactionRow__copy small { max-width: 42vw; }
+  .transactionRow__copy small { max-width: none; overflow: visible; text-overflow: clip; white-space: normal; }
   .transactionRow__amount strong { font-size: 12px; }
   .transactionDetail__facts > div { grid-template-columns: 96px minmax(0, 1fr); }
   .transactionDetail__actions { align-items: stretch; flex-direction: column; }

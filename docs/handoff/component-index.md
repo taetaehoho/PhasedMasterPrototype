@@ -81,7 +81,7 @@ Phase 0 exposes `section=portfolio` as the cross-vertical audit surface. `Shared
 | 8 | Read-only account field | `PhaseSettingsAccountFieldSpecimen` | `SettingsAccountField` | Email fixture | Locked email | State wrapper |
 | 8 | Copyable account field | `PhaseSettingsAccountFieldSpecimen` | `SettingsAccountField` | Address fixture | Address default/copied | State wrapper |
 | 8 | Change-handle dialog | `PhaseSettingsHandleDialogSpecimen` | `SettingsHandleDialog` | Controlled handle value | Default, invalid, valid | State wrapper |
-| 9 | Transaction filters and ledger rows | `TransactionHistoryPage` | `TransactionHistoryPage`, `TransactionRow` | `TRANSACTION_HISTORY` | All, Deposits, Withdrawals, Credits; newest-first date groups; USDC and Credits | Direct shipping renderer |
+| 9 | Transaction filters and ledger rows | `TransactionHistoryPage` | `TransactionHistoryPage`, `TransactionRow` | `TRANSACTION_HISTORY` | All, Deposits, Withdrawals, Credits, Markets, Contests; newest-first date groups; USDC and Credits | Direct shipping renderer |
 | 9 | Transfer and Credits statuses | `TransactionHistoryPage` | `TransactionRow`, `TransactionMark` | Deposit, withdrawal, and Credits fixtures | Completed, Pending, Failed, Reversed, Expired | State wrapper |
 | 9 | Transaction details | `TransactionHistoryPage` | `TransactionDetail` | Selected transfer or Credits fixture | Network/wallet/hash or source/expiration; desktop dialog/mobile bottom sheet | Direct shipping renderer |
 | 9 | Empty state | `TransactionHistoryPage` | `TransactionHistoryPage` empty branch | Controlled Credits filter | Filter-specific no-activity copy | State wrapper |

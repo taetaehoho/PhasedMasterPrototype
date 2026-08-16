@@ -387,12 +387,12 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     objective: "Measure whether people can understand and verify wallet and Credits activity without support.",
     events: [
       { name: "transaction_history_opened", trigger: "Transaction history opens from the Account panel." },
-      { name: "transaction_filter_selected", trigger: "All, Deposits, Withdrawals, or Credits is selected." },
+      { name: "transaction_filter_selected", trigger: "A transaction type or time range is selected." },
       { name: "transaction_detail_opened", trigger: "A transaction row opens its detail view." },
       { name: "transaction_explorer_opened", trigger: "A completed onchain transfer opens its explorer destination." },
       { name: "transaction_history_retry_selected", trigger: "Retry is selected after the ledger fails to load." },
     ],
-    properties: ["transaction_type", "transaction_status", "asset", "network", "credit_source", "filter", "auth_state", "viewport"],
+    properties: ["transaction_type", "transaction_status", "asset", "network", "credit_source", "entry_category", "filter", "time_range", "auth_state", "viewport"],
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
     guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses or transaction hashes to analytics"],
   },
@@ -4381,7 +4381,7 @@ export default function Home() {
     } else if (nextPhase === 8) {
       setActivePage("Settings");
     } else if (nextPhase === 9) {
-      setActivePage("Transaction history");
+      setActivePage(isLoggedOut ? "Home" : "Transaction history");
     } else if (nextPhase === 11) {
       setActivePage("Home");
     } else if (nextPhase === 13) {
@@ -4670,7 +4670,7 @@ export default function Home() {
           <iframe className="leaderboardFrame" src="/leaderboard/leaderboard.html?embed&criteria=both#weekly" title="Leaderboard" />
         ) : activePage === "Settings" ? (
           <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
-        ) : activePage === "Transaction history" ? (
+        ) : activePage === "Transaction history" && !isLoggedOut ? (
           <TransactionHistoryPage />
         ) : <>
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
@@ -7805,7 +7805,19 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome offer", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome offer", reason: "Credits expired 14 days after they were added." },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
   { id: "credit-reversed", type: "credits", title: "Credits reversed", detail: "Referral reward correction", group: "Aug 6", ageDays: 10, timestamp: "10:15am", amount: -10, unit: "credits", status: "Reversed", source: "Referral reward", reason: "The qualifying referral was reversed." },
+  { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
+  { id: "wd-reversed", type: "withdrawal", title: "Withdrawal reversed", detail: "To 0x98C2…31A7", group: "Aug 4", ageDays: 12, timestamp: "9:18am", amount: 40, unit: "USDC", status: "Reversed", network: "Base", wallet: "0x98C2…31A7", reason: "The withdrawal was returned before settlement." },
+  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "BTC 1-hour window · 3 picks", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
+  { id: "contest-multi-entry", type: "contest", title: "NFL Sunday $50K", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -1248, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
 ];
+
+const transactionMinutes = (timestamp: string) => {
+  const match = timestamp.match(/^(\d{1,2})(?::(\d{2}))?(am|pm)$/i);
+  if (!match) return 0;
+  const [, hourText, minuteText = "0", meridiem] = match;
+  const hour = (Number(hourText) % 12) + (meridiem.toLowerCase() === "pm" ? 12 : 0);
+  return hour * 60 + Number(minuteText);
+};
 
 const transactionAmount = (transaction: TransactionRecord) => {
   const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
@@ -7833,7 +7845,7 @@ function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
 
 function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecord; onOpen: (transaction: TransactionRecord) => void }) {
   return (
-    <button type="button" className="transactionRow" onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transactionAmount(transaction)}, ${transaction.status}`}>
+    <button type="button" className="transactionRow" onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transaction.detail}, ${transaction.timestamp}, ${transactionAmount(transaction)}, ${transaction.status}`}>
       <TransactionMark transaction={transaction} />
       <span className="transactionRow__copy"><strong>{transaction.title}</strong><small>{transaction.detail} · {transaction.timestamp}</small></span>
       <span className={`transactionRow__amount transactionRow__amount--${transaction.status.toLowerCase()}`}><strong>{transactionAmount(transaction)}</strong><small>{transaction.status}</small></span>
@@ -7845,11 +7857,30 @@ function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecor
 function TransactionDetail({ transaction, onClose }: { transaction: TransactionRecord; onClose: () => void }) {
   const [hashCopied, setHashCopied] = useState(false);
   const hashCopyTimer = useRef<number | undefined>(undefined);
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (focusable.length === 0) { event.preventDefault(); dialogRef.current.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener("keydown", onKeyDown);
-    return () => { document.removeEventListener("keydown", onKeyDown); window.clearTimeout(hashCopyTimer.current); };
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      window.clearTimeout(hashCopyTimer.current);
+      previouslyFocused?.focus();
+    };
   }, [onClose]);
 
   const copyTransactionHash = async () => {
@@ -7866,7 +7897,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
   return (
     <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim" aria-label="Close transaction details" onClick={onClose} />
-      <section className="winnerEntryModal transactionDetail" role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title">
+      <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal transactionDetail" role="dialog" aria-modal="true" aria-labelledby="transaction-detail-title">
         <div className="winnerEntryModal__head">
           <h2 id="transaction-detail-title">{transaction.title}</h2>
           <button type="button" className="winnerEntryModal__close" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -7889,7 +7920,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           {typeof transaction.selectionCount === "number" && <div><dt>{transaction.type === "contest" ? "Lineups" : "Picks"}</dt><dd>{transaction.selectionCount}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
-          <button type="button" className="transactionDetail__explorer">View on BaseScan <LibraryIcon name="ArrowRight" /></button>
+          <a className="transactionDetail__explorer" href={`https://basescan.org/tx/${transaction.transactionHashFull ?? transaction.transactionHash}`} target="_blank" rel="noreferrer">View on BaseScan <LibraryIcon name="ArrowRight" /></a>
         </div>}
       </section>
     </div>
@@ -7908,7 +7939,9 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
-  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY.filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays <= rangeDays[timeRange]));
+  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY
+    .filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays < rangeDays[timeRange]))
+    .sort((a, b) => a.ageDays - b.ageDays || transactionMinutes(b.timestamp) - transactionMinutes(a.timestamp));
   const groups = [...new Set(transactions.map((transaction) => transaction.group))];
   const filters: Array<{ id: TransactionFilter; label: string }> = [
     { id: "all", label: "All" },
@@ -7992,11 +8025,13 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
           </div>}
         </div>
       </div>
-      <section key={`${filter}-${timeRange}`} className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
+      <section className="transactionLedger" aria-live="polite" aria-busy={state === "loading"}>
+        <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p>Loading transactions…</p></div>
           : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
-            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
+            : groups.length === 0 ? <div className="transactionState"><span className="transactionState__icon"><LibraryIcon name="ArrowsDownUp" /></span><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p><button type="button" onClick={() => { setFilter("all"); setTimeRange("all"); }}>Reset filters</button></div>
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
+        </div>
       </section>
       {selected && <TransactionDetail transaction={selected} onClose={() => setSelected(null)} />}
     </div>

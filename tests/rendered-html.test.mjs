@@ -3471,7 +3471,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(account, /longshot-icon-ArrowsDownUp\.svg/, "The account menu must not use the older solid transfer glyph");
   for (const filter of ["All", "Deposits", "Withdrawals", "Credits", "Markets", "Contests"]) assert.match(transactions, new RegExp(`label: "${filter}"`));
   for (const range of ["All time", "Last 7 days", "Last 30 days", "Last 90 days"]) assert.match(transactions, new RegExp(`label: "${range}"`));
-  assert.match(transactions, /transaction\.ageDays <= rangeDays\[timeRange\]/, "The time-range control must filter the ledger using deterministic transaction ages");
+  assert.match(transactions, /transaction\.ageDays < rangeDays\[timeRange\]/, "The time-range control must use the requested number of inclusive calendar dates without adding an eighth day");
+  assert.match(transactions, /sort\(\(a, b\) => a\.ageDays - b\.ageDays \|\| transactionMinutes\(b\.timestamp\) - transactionMinutes\(a\.timestamp\)\)/, "Transactions must remain newest-first within every date group");
   assert.match(transactions, /minimumFractionDigits: Number\.isInteger\(absolute\) \? 0 : 2, maximumFractionDigits: 2/, "Whole-dollar USDC transaction amounts must omit trailing .00 while fractional values retain cents");
   assert.match(transactions, /aria-label="Time range"/);
   assert.doesNotMatch(transactions, /<span>Time range<\/span>/, "The time-range dropdown must keep its accessible name without rendering a redundant visible label");
@@ -3506,13 +3507,16 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /<dt>Transaction ID<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy transaction ID"/, "The copy icon must sit beside the Transaction ID rather than in the modal footer");
   assert.doesNotMatch(transactions, /className="transactionDetail__copy"/, "Transaction details must not render a large copy button");
   assert.match(transactions, /aria-live="polite"[\s\S]*Transaction ID copied/, "The compact copy action must keep an accessible confirmation");
+  assert.match(transactions, /href=\{`https:\/\/basescan\.org\/tx\/\$\{transaction\.transactionHashFull/, "The explorer action must open the selected transaction instead of rendering an inert control");
+  assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\)/, "Transaction details must lock background scroll, contain focus, and restore it to the opening row");
+  assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");
   assert.match(css, /\.transactionDetail__copyInline \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/);
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
   assert.match(transactions, /transactionFilters__indicator[\s\S]*filterIndicator\.left[\s\S]*filterIndicator\.width/, "Transaction filters must render a measured sliding selection indicator");
   assert.match(transactions, /selectedButton\.offsetLeft[\s\S]*selectedButton\.offsetWidth[\s\S]*window\.addEventListener\("resize"/, "The sliding indicator must track variable label widths and responsive resizing");
   assert.match(css, /\.transactionFilters__indicator \{[^}]*background: var\(--color-action-secondary-bg\);[^}]*transition: left var\(--motion-tab\)[^}]*width var\(--motion-tab\)/, "The filter indicator must use the selected token and shared tab motion contract");
   assert.match(css, /@keyframes transactionLedgerIn[\s\S]*translateY\(4px\)/, "Filtered transaction results must transition into place");
-  assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
+  assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger__content \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
   assert.match(transactions, /transaction\.source[\s\S]*transaction\.expires/);
   assert.match(transactions, /detail: "Welcome offer"[\s\S]*source: "Welcome offer"/, "Expired welcome Credits must use customer-facing offer language in both the row and details");
   assert.doesNotMatch(transactions, /airdrop/i);

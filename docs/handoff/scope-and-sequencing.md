@@ -147,7 +147,7 @@ from the lobby.
 - Group newest-first USDC deposits and withdrawals with Credits additions, expirations, and reversals.
 - Use the customer term **Credits** and the existing stacked-coin icon. Do not use “bonus credits.”
 - Keep ordinary Credits use in entry/Portfolio activity rather than duplicating it in the wallet ledger.
-- Provide All, Deposits, Withdrawals, and Credits type filters plus All time, Last 7 days, Last 30 days, and Last 90 days; responsive transaction details; and loaded, loading, combined-filter-empty, and error/retry states.
+- Provide All, Deposits, Withdrawals, Credits, Markets, and Contests type filters plus All time, Last 7 days, Last 30 days, and Last 90 days; responsive transaction details; and loaded, loading, combined-filter-empty, and error/retry states.
 - `9.a Components`: filters and rows, status variants, transaction details, empty state, loading/error recovery, and analytics.
 - `9.b In context`: complete Transaction history page reached from the Account panel.
 - See [Transaction history contract](./transaction-history.md).

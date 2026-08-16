@@ -6,9 +6,10 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 - **Deposits** and **withdrawals** use thousands separators, omit redundant `.00` for whole-dollar USDC amounts, and retain two decimals for fractional amounts.
 - **Credits** is the only customer-facing term. Do not use “bonus credits.” The stacked-coin icon is the canonical Credits mark and uses the shared neutral transaction-mark surface without a category tint.
-- Credits activity includes additions, expirations, and reversals. Ordinary Credits use remains entry/Portfolio activity and is not duplicated in this ledger.
+- Credits activity includes additions, expirations, and reversals. Ordinary Credits use is not duplicated as a separate Credits adjustment; when Credits fund a Market or Contest entry, that entry appears once as spending activity with its funding source.
 - Transfers include Completed, Pending, Failed, and Reversed states. Credits include Completed, Expired, and Reversed states.
-- Market and Contest entries record the exact stake, date and time, entry reference, funding source, and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
+- Market and Contest spending uses **Entered** when the stake has been accepted. A later refund or reversal is represented by its own auditable adjustment rather than rewriting the original entry record.
+- Market and Contest entries record the exact stake, date and time, entry reference, funding source—including Cash, Credits, or Cash + Credits—and submitted pick or lineup count. These spending records remain in Transaction history even when Portfolio later presents their outcome.
 
 ## Information architecture
 
@@ -18,33 +19,33 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 - Type filters: All, Deposits, Withdrawals, Credits, Markets, Contests.
 - Time-range filter: All time, Last 7 days, Last 30 days, Last 90 days. Use the shared dark pill trigger and overlay listbox pattern rather than a browser-native select. The dropdown has no visible label but retains the accessible name “Time range,” shows a check beside the selected option, supports Arrow Up/Down, Home, End, Escape, and outside-click dismissal, and combines with the selected type rather than replacing it.
 - Rows are newest-first and grouped by customer-readable, title-case date headers such as Today, Yesterday, and Aug 12. Do not force these headers to all caps.
-- Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, and status. Deposits use the canonical Fill=False **ArrowUp** icon and withdrawals use Fill=False **ArrowDown** from the shared Figma icon library; failed deposit attempts retain ArrowUp. Keep the shared neutral circular mark surface, and do not rotate one glyph to create the other direction.
+- Each row contains a type mark, title, origin or destination context, timestamp, formatted amount, status, and a desktop disclosure chevron. Deposits use the canonical Fill=False **ArrowUp** icon and withdrawals use Fill=False **ArrowDown** from the shared Figma icon library. Failed transfers use the canonical warning mark instead of a directional arrow. Keep the shared neutral circular mark surface, and do not rotate one glyph to create the other direction. Mobile may omit the redundant disclosure chevron while preserving the full-row target.
 - Failed transfers show the attempted amount without a positive or negative sign because the balance did not change.
 
 ## Details
 
 Selecting a row opens the established shared modal shell at every viewport, with the standard header, summary, detail rows, footer actions, close control, surface, radius, and spacing. Transaction history must not introduce a separate receipt-card hero or modal positioning system.
 
-- Onchain transfers may show network, destination or recipient, and a shortened transaction hash. Every available transaction hash has a **Copy transaction hash** action that copies its full value and confirms **Copied**; a completed transaction may also offer an explorer destination.
+- Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available ID has a compact adjacent copy icon that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
 - Credits additions show the source and expiration date when one exists.
 - Expired and reversed Credits explain why the balance changed.
 - Row and detail status, amount, unit, and timestamp must match exactly.
 
 ## States and accessibility
 
-- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and offers a useful recovery.
-- Type filters use tab semantics and retain a 44px mobile target. The time range uses a labelled native select with the same minimum target and visible focus.
+- Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides a **Reset filters** action.
+- Type filters use tab semantics and retain a 44px mobile target. The time range uses the custom accessible trigger and listbox described above, with the same minimum target and visible focus.
 - Transaction rows are single keyboard and touch targets; nested controls are not permitted.
-- Details close from the labelled close action, scrim, or Escape. Focus must remain visible and return to the opening row in production.
+- Details close from the labelled close action, scrim, or Escape. Opening details locks background scrolling, moves focus into the dialog, traps Tab navigation, and returns focus to the opening row when closed.
 - USDC and Credits are never summed or presented as the same unit.
 
 ## Analytics
 
-The phase documents history opened, filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, entry category, filter, auth state, and viewport. Wallet addresses, transaction hashes, and entry references must never be sent.
+The phase documents history opened, type or time-range filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, entry category, filter, time range, auth state, and viewport. Wallet addresses, transaction IDs, and entry references must never be sent.
 
 ## Acceptance
 
 - Transaction history is absent before Phase 9 and appears at Phase 9 for signed-in users.
 - Phase 9 In Context lands on the complete page; Components covers rows, statuses, details, empty, loading/error recovery, and analytics.
 - NHL and every later launch remain unavailable until their renumbered phase.
-- Desktop keeps type and time controls on one row when space allows; mobile stacks the labelled time range below the horizontally available type control. Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, detail access, and unit clarity.
+- Desktop keeps type and time controls on one row when space allows; mobile stacks the unlabelled-but-accessibly-named time-range control below a horizontally scrollable type control with a visible overflow affordance. Desktop, responsive 768px, and mobile 390px preserve legibility, filtering, complete timestamps, detail access, and unit clarity.
