@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **494**
-- Current application change anchor: `48e8295e` (realistic Contest entry fees)
+- Private Sites application version: **495**
+- Current application change anchor: `daa0074f` (winning Market and Contest settlements)
+- Realistic Contest entry fee anchor: `48e8295e`
 - Reversed status model anchor: `94f750f7`
 - Transaction history review reconciliation anchor: `db40094c`
 - Transaction identity optical-balance anchor: `33c78495`
