@@ -6,6 +6,7 @@ Last updated: 2026-08-16
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Transaction filter transition motion | Rendered UI checks; production build; complete release suite | Pass at `69ec883d` · private Sites version 485 | The selected pill measures and slides between all six variable-width Transaction type labels with the shared tab motion contract. Filtered ledger content uses a restrained fade and 4px settle; both animations honor reduced-motion preferences. |
 | Failed transaction error identity | Rendered UI checks; production build; complete release suite | Pass at `c54d48ab` · private Sites version 484 | Failed transactions use the canonical WarningFill exclamation icon in rows and details. The shared neutral circular mark surface remains unchanged, and transfer arrows are reserved for actual deposit and withdrawal direction. |
 | Contest entry row simplification | Rendered UI checks; production build; complete release suite | Pass at `15bd1e6f` · private Sites version 483 | Every Contest entry owns one ledger line item. The contest title is primary, the entry date and time are secondary, and redundant generic type and lineup-count copy are removed from the row. |
 | Welcome Credits terminology | Rendered UI checks; production build; complete release suite | Pass at `5234dd4d` · private Sites version 482 | Expired introductory Credits use “Welcome offer” in both the ledger row and details. The crypto-native “airdrop” term is removed from this customer-facing transaction fixture. |

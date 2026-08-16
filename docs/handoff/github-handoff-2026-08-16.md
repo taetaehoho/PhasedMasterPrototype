@@ -5,8 +5,9 @@ This record reconciles the product and implementation changes published on Augus
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version: **484**
-- Current application change anchor: `c54d48ab` (canonical exclamation mark for failed transactions)
+- Private Sites application version: **485**
+- Current application change anchor: `69ec883d` (animated Transaction type filter transitions)
+- Failed transaction icon anchor: `c54d48ab` (canonical exclamation mark)
 - Contest row simplification anchor: `15bd1e6f` (one concise ledger row per Contest entry)
 - Welcome offer terminology anchor: `5234dd4d` (expired introductory Credits)
 - Market entry icon anchor: `ba901ab3` (canonical filled Stack icon for Market entry transactions)
@@ -34,6 +35,7 @@ This record reconciles the product and implementation changes published on Augus
 - Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop uses a dialog and mobile uses a bottom sheet.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
+- The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.
 - Transaction type combines with **All time**, **Last 7 days**, **Last 30 days**, or **Last 90 days**. Desktop keeps the controls together; mobile stacks the labelled time range, and empty states name the active range.
 - NHL moves to Phase 10, Social to Phase 11, NBA to Phase 12, Search to Phase 13, Advanced Search to Phase 14, Popular players to Phase 15, Trending markets to Phase 16, Your updates to Phase 17, and Final to Phase 18.
 - Phase 6 remains the authoritative NFL source of truth and **Ready for handoff**. The insertion does not change that ownership.
