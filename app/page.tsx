@@ -7869,6 +7869,8 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
   const hashCopyTimer = useRef<number | undefined>(undefined);
   const dialogRef = useRef<HTMLElement>(null);
 
+  useEffect(() => () => window.clearTimeout(hashCopyTimer.current), []);
+
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
@@ -7888,7 +7890,6 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      window.clearTimeout(hashCopyTimer.current);
       previouslyFocused?.focus({ preventScroll: true });
     };
   }, [onClose]);

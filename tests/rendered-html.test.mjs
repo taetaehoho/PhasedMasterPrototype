@@ -3480,7 +3480,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const icon of ["TrendUpOutline", "ArrowsDownUpOutline", "GearOutline", "SignOutOutline"]) assert.match(account, new RegExp(`/assets/icons/${icon}\\.svg`));
   for (const modifier of ["portfolio", "transactions", "settings", "logout"]) assert.match(account, new RegExp(`accountMenu__icon--${modifier}`), "Each Account destination needs an explicit optical-size hook");
   assert.match(css, /\.accountMenu__icon \{[^}]*width: 24px;[^}]*height: 24px;/, "Account destination icons must share one fixed layout slot");
-  assert.match(css, /\.accountMenu__icon--portfolio \{[^}]*24px 15\.5px;[\s\S]*\.accountMenu__icon--transactions \{[^}]*20px 20px;[\s\S]*\.accountMenu__icon--settings \{[^}]*19px 19px;[\s\S]*\.accountMenu__icon--logout \{[^}]*19px 19px;/, "Account destination glyphs must be optically balanced inside the shared slot");
+  assert.match(css, /\.accountMenu__icon \{[^}]*mask-size: contain;/, "Account destinations need a proportional fallback when a new icon lacks an optical modifier");
+  assert.match(css, /\.accountMenu__icon--portfolio \{[^}]*24px auto;[\s\S]*\.accountMenu__icon--transactions \{[^}]*20px 20px;[\s\S]*\.accountMenu__icon--settings \{[^}]*19px 19px;[\s\S]*\.accountMenu__icon--logout \{[^}]*19px 19px;/, "Account destination glyphs must be optically balanced without distorting the wide Portfolio icon");
   assert.doesNotMatch(account, /longshot-icon-ArrowsDownUp\.svg/, "The account menu must not use the older solid transfer glyph");
   for (const filter of ["All", "Deposits", "Withdrawals", "Credits", "Markets", "Contests"]) assert.match(transactions, new RegExp(`label: "${filter}"`));
   for (const range of ["All time", "Last 7 days", "Last 30 days", "Last 90 days"]) assert.match(transactions, new RegExp(`label: "${range}"`));
@@ -3514,7 +3515,9 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
-  assert.match(css, /\.transactionStackIcon \{[^}]*width: 32px;[^}]*height: 32px;[^}]*position: relative;[^}]*transform: scale\(\.84\);/, "Market entries must retain the exact layered Stack geometry while correcting its optical mass");
+  assert.match(css, /\.transactionStackIcon \{[^}]*width: 27px;[^}]*height: 27px;[^}]*position: relative;/, "Market entries must bake their optical correction into the layered Stack geometry");
+  assert.doesNotMatch(css, /\.transactionStackIcon \{[^}]*transform:/, "The layered Market mark must not rely on a fractional runtime transform");
+  assert.match(css, /\.transactionMark--credits > img \{[^}]*width: 24px;[^}]*height: 24px;/, "Credits must own an explicit identity-size rule rather than inherit a generic image selector");
   assert.match(css, /\.transactionMark--contest \.transactionMark__category[^{]*\{[^}]*TrophyFill\.svg/);
   assert.match(css, /\.transactionMark--deposit \.transactionMark__transfer[^{]*\{[^}]*ArrowUpOutline\.svg/);
   assert.match(css, /\.transactionMark--withdrawal \.transactionMark__transfer[^{]*\{[^}]*ArrowDownOutline\.svg/);
@@ -3537,6 +3540,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /aria-live="polite"[\s\S]*Transaction ID copied/, "The compact copy action must keep an accessible confirmation");
   assert.match(transactions, /href=\{`https:\/\/basescan\.org\/tx\/\$\{transaction\.transactionHashFull/, "The explorer action must open the selected transaction instead of rendering an inert control");
   assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Transaction details must lock background scroll, contain focus without shifting the review canvas, and restore it to the opening row");
+  assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(hashCopyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
   assert.match(css, /\.transactionDetail__explorer \{[^}]*text-decoration: none;/, "The BaseScan action must retain button styling without link underlining");
   assert.match(transactions, /const closeSelected = useCallback\(\(\) => setSelected\(null\), \[\]\);[\s\S]*onClose=\{closeSelected\}/, "The detail lifecycle must receive a stable close callback so timers and focus state survive unrelated renders");
   assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");

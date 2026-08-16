@@ -12106,8 +12106,8 @@ h1, h2, h3, p { margin: 0; }
 
 .accountMenu { display: flex; flex-direction: column; }
 .accountMenu__item { min-height: 44px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: 14px; text-align: left; cursor: pointer; border-radius: var(--radius-8); transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
-.accountMenu__icon { width: 24px; height: 24px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
-.accountMenu__icon--portfolio { -webkit-mask-size: 24px 15.5px; mask-size: 24px 15.5px; }
+.accountMenu__icon { width: 24px; height: 24px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.accountMenu__icon--portfolio { -webkit-mask-size: 24px auto; mask-size: 24px auto; }
 .accountMenu__icon--transactions { -webkit-mask-size: 20px 20px; mask-size: 20px 20px; }
 .accountMenu__icon--settings { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
 .accountMenu__icon--logout { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
@@ -12205,14 +12205,14 @@ h1, h2, h3, p { margin: 0; }
 .transactionRow + .transactionRow { border-top: 1px solid var(--color-divider-default); }
 .transactionRow:hover { background: var(--color-surface-overlay); }
 .transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
-.transactionMark img { width: 24px; height: 24px; object-fit: contain; }
+.transactionMark--credits > img { width: 24px; height: 24px; object-fit: contain; }
 .transactionMark--error .libraryIcon { width: 22px; height: 22px; }
 .transactionMark__category { width: 24px; height: 24px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
-.transactionStackIcon { width: 32px; height: 32px; position: relative; display: block; transform: scale(.84); }
+.transactionStackIcon { width: 27px; height: 27px; position: relative; display: block; }
 .transactionStackIcon img { position: absolute; display: block; max-width: none; object-fit: fill; }
-.transactionStackIcon img:nth-child(1) { width: 25.96px; height: 9.01px; left: 3.05px; top: 21px; }
-.transactionStackIcon img:nth-child(2) { width: 25.96px; height: 9.01px; left: 3.05px; top: 15px; }
-.transactionStackIcon img:nth-child(3) { width: 26px; height: 16px; left: 3px; top: 2px; }
+.transactionStackIcon img:nth-child(1) { width: 21.81px; height: 7.57px; left: 2.56px; top: 17.64px; }
+.transactionStackIcon img:nth-child(2) { width: 21.81px; height: 7.57px; left: 2.56px; top: 12.6px; }
+.transactionStackIcon img:nth-child(3) { width: 21.84px; height: 13.44px; left: 2.52px; top: 1.68px; }
 .transactionMark--contest .transactionMark__category { -webkit-mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); }
 .transactionMark__transfer { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
 .transactionMark--deposit .transactionMark__transfer { -webkit-mask-image: url("/assets/icons/ArrowUpOutline.svg"); mask-image: url("/assets/icons/ArrowUpOutline.svg"); }
