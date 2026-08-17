@@ -5,8 +5,8 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version before this documentation reconciliation: **555**
-- Product source anchor: `c25dcbc2317e3f7a9fb7c59c7d129c8642a9ee76` (`c25dcbc2`)
+- Private Sites application version before the final Phase 7 publish: **558**
+- Validated product source anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
 - GitHub status: this record prepares the branch for GitHub but does not claim that `origin/main` was updated.
@@ -23,9 +23,13 @@ This record captures the cumulative prototype and documentation boundary publish
 - Recent Winners uses 12px compact selection chips, shared title spacing, normalized market-card interaction, and source-correct Crypto artwork.
 - The default customer feed prioritizes Combo evidence. The Crypto example is a three-window BTC/ETH/SOL combo rendered window-first in both its card and detail modal.
 - Every customer-facing Recent Winners section renders at most three cards. The complete four-market/five-contest inventory remains available only in the Phase 7 Section preview.
+- Home and all-Markets prove representative three-card feeds; Sports, Mentions, Crypto, and Culture coverage is cumulative across those customer fixtures and the complete Phase 7 catalogue, never a four-card customer requirement.
+- The shared **View leaderboard** action now opens the Leaderboard from Home, all-Markets, and league-scoped Recent Winners sections.
 - Recent Winners currency formatting removes redundant `.00` from whole-dollar stakes and payouts while preserving two decimals when cents are meaningful.
 - The nine-leg winner detail remains fully reachable at 768px and 390px, uses contained product-modal scrolling, locks the page behind it, traps focus, and restores focus on dismissal.
 - Culture winner coverage remains in the Phase 7 component catalogue even when it falls outside the customer feed's three-card limit.
+- Culture Yes/No winner chips lead with the settled outcome, for example **Yes · Next child is a boy**.
+- The NBA Survivor catalogue includes a winner eliminated on Day 6 who still outlasted the field, alongside the separate all-seven-days Daily Survivor fixture.
 - Multi-selection Culture discovery previews named outcomes plus a `+N more` disclosure rather than implying a binary market.
 - Multi-asset Crypto uses the supplied grainy three-line chart artwork and groups BTC/ETH/SOL directions by source time window.
 
@@ -38,7 +42,8 @@ This record captures the cumulative prototype and documentation boundary publish
 
 ## Verification
 
-- Rendered product regression suite: **291 passed, 0 failed** at product source `c25dcbc2`.
-- Production build: **Pass** at product source `c25dcbc2`.
+- Rendered product regression suite: **291 passed, 0 failed** at product source `bfa83a97`.
+- Production build: **Pass** at product source `bfa83a97`.
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
+- Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
 - Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
