@@ -1691,6 +1691,10 @@ test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", asyn
   assert.match(foundation, /className="dialogActions"><button type="button" className="primaryButton"/, "the modal action must use the shared desktop dialog-button geometry");
   assert.match(foundation, /phaseOverlayFoundation__sheetBody[\s\S]*?className="primaryButton"/, "the sheet action must use the shared full-width mobile button geometry");
   assert.doesNotMatch(foundation, /phaseSystemButton phaseSystemButton--primary[\s\S]*?>Done</, "overlay actions must not reuse the incomplete Phase 0 state-only swatch class");
+  const universalButtonStyles = css.match(/\.primaryButton, \.secondaryButton \{[^}]+\}/)?.[0] ?? "";
+  assert.match(universalButtonStyles, /font-family: var\(--font-ui\)/);
+  assert.match(universalButtonStyles, /font-size: 14px/);
+  assert.match(universalButtonStyles, /line-height: 20px/, "universal button labels must not inherit oversized modal typography");
   const sheetStyles = css.match(/\.phaseOverlayFoundation__sheet \{[^}]+\}/)?.[0] ?? "";
   assert.match(sheetStyles, /position: absolute/);
   assert.match(sheetStyles, /inset: auto 0 0/, "the catalogue specimen must stage the bottom sheet at the viewport bottom even when reviewed from desktop");

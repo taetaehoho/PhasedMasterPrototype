@@ -1983,7 +1983,7 @@ h1, h2, h3, p { margin: 0; }
 .slipSwitch--on { background: var(--color-action-primary-bg); }
 .slipSwitch__knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform var(--motion-menu) var(--ease-standard); }
 .slipSwitch--on .slipSwitch__knob { transform: translateX(16px); }
-.primaryButton, .secondaryButton { min-height: 44px; border-radius: var(--radius-pill); font-weight: 600; cursor: pointer; }
+.primaryButton, .secondaryButton { min-height: 44px; border-radius: var(--radius-pill); font-family: var(--font-ui); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
 .primaryButton { width: 100%; margin-top: 14px; background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .primaryButton:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .primaryButton:active:not(:disabled) { background: var(--color-action-primary-bg-pressed); }
