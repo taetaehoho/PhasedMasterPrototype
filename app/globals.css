@@ -11625,6 +11625,8 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .slipGameMark .libraryIcon { width: 16px; height: 16px; }
 .winnerEntryModal__settledPicks .detailIdentity { width: 28px; height: 28px; border-radius: var(--radius-8); font-size: 9px; }
 .winnerEntryModal__marketMark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 9px; font-weight: 700; }
+.winnerEntryModal__marketMark--artwork { overflow: hidden; border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.winnerEntryModal__marketMark--artwork img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 
 @media (max-width: 520px) {

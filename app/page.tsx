@@ -17696,14 +17696,25 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   return null;
 }
 
+const CRYPTO_SETTLED_ARTWORK: Record<string, string> = {
+  BTC: "/assets/markets/crypto-price-bitcoin.png",
+  ETH: "/assets/markets/crypto-price-ethereum.png",
+  SOL: "/assets/markets/crypto-price-solana.png",
+};
+
 function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
   const detail = crypto && second ? second : first;
   const label = crypto && second ? first : second;
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
+  const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
   return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
-    {market ? <DetailIdentity market={market} /> : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
+    {market
+      ? <DetailIdentity market={market} />
+      : cryptoArtwork
+        ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={cryptoArtwork} alt="" /></span>
+        : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
     <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
     <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
   </div>;
