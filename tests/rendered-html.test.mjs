@@ -1692,11 +1692,12 @@ test("winner card context titles use Steradian", async () => {
   assert.match(contextTitleStyles, /font-family: var\(--font-brand\)/);
 });
 
-test("Recent Winners chips use the readable design-system small body style", async () => {
+test("Recent Winners chips retain the compact 12px label style", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const chips = css.match(/\.winnerCard__picks em \{[^}]+\}/)?.[0] ?? "";
-  for (const property of ["font-family", "font-size", "font-style", "font-weight", "line-height", "letter-spacing"]) assert.match(chips, new RegExp(`${property}: var\\(--type-desktop-default-sm-${property}\\)`));
-  assert.doesNotMatch(chips, /font-size: 12px/, "winner chips must not regress to the extra-small 12px label");
+  assert.match(chips, /font-size: 12px/);
+  assert.match(chips, /line-height: 16px/);
+  assert.doesNotMatch(chips, /--type-desktop-default-sm-font-size/, "winner chips must not inherit the rejected 14px trial");
 });
 
 test("mobile matchup, winner, and Community cards keep compact horizontal structure", async () => {
