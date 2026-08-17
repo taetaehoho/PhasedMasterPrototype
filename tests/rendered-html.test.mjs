@@ -1542,6 +1542,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
 
 test("shared ownership prevents the Phase 2 and Home matchup regressions", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeOverview");
   const referralSpecimen = sliceBetween(page, "function PhaseReferralSpecimen", "function PhaseContestDirectoryRowSpecimen");
   assert.match(accountPanel, /<AccountReferralRow inviteCount=\{inviteCount\}/);
@@ -1612,6 +1613,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
   assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
+  assert.match(css, /\.recentWins__head \{ align-items: center; \}/, "Recent Winners titles and actions must remain optically centered at every width");
   assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");

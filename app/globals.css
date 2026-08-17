@@ -7932,6 +7932,10 @@ h1, h2, h3, p { margin: 0; }
   gap: 24px;
 }
 
+/* Bare Recent Winners title/action rows follow the universal optical-center
+   contract instead of the legacy bottom-aligned lobby header baseline. */
+.recentWins__head { align-items: center; }
+
 .sectionHeader { width: 100%; min-width: 0; margin-bottom: var(--section-header-to-content-gap); display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
 .sectionHeader__copy { min-width: 0; }
 .sectionHeader h2 { font-family: var(--font-brand); font-size: var(--lobby-title-font-size); font-weight: 500; line-height: var(--lobby-title-line-height); letter-spacing: var(--lobby-title-letter-spacing); }
@@ -8803,8 +8807,7 @@ h1, h2, h3, p { margin: 0; }
   .upcomingRail { width: 100%; }
 
   .lobbySectionHeader,
-  .marketListHead,
-  .recentWins__head {
+  .marketListHead {
     align-items: flex-start;
   }
 
