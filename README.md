@@ -30,7 +30,8 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 
 The implementation handoff is the source of truth:
 
-- [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — current cumulative handoff, private Sites version 571
+- Current published prototype — private Sites version 592, commit `3773f40b`, with Trending markets at Phase 12 and the following phases resequenced through Popular players at Phase 16
+- [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — historical private Sites version 571 boundary
 - [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — historical private Sites version 517
 - [Friday published handoff — 2026-08-14](./docs/handoff/github-handoff-2026-08-14.md) — historical private Sites version 462
 - [Thursday GitHub handoff — 2026-08-13](./docs/handoff/github-handoff-2026-08-13.md)

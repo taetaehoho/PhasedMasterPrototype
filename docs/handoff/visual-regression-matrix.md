@@ -42,7 +42,7 @@ At minimum, every phase includes:
 - Phase 1 proves Home, Mentions, and Culture are absent. Phase 3 captures both Mention inventory states: at one or more open markets, Mentions is enabled while Home and Culture remain absent; at zero, Mentions is removed from desktop and mobile navigation and the closing hairline moves to Crypto. Phase 4 captures Culture at one or more markets and at zero: the zero state removes Culture from the early desktop row, responsive inline categories, mobile drawer, and footer, then routes an active Culture lobby to Mentions when available or Crypto otherwise. Phase 5 proves Home appears first and active by default in both desktop navigation and the mobile drawer, and no NFL content leaks into the product.
 - At Phase 6 and every later cumulative Home capture, compare the Home NFL matchup rail with the Phase 6 **Compact matchup card** specimen. Both surfaces must use `CompactMatchupCard` and retain the same horizontal mobile team/time/team header, quick-pick controls, spacing, selection state, and card width; a Home-only stacked or taller renderer is drift.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
-- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and leading/trailing hairlines enclose that group through Phase 13. Phase 11 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
+- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and leading/trailing hairlines enclose that group through Phase 14. Phase 11 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
 
 ### Slip scenarios
 
@@ -106,10 +106,10 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Search
 
-- Capture Phase 13 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
+- Capture Phase 11 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
 - Confirm ordinary rows have no trailing entity-kind labels. Capture Basketball Daily Roster with the basketball glyph and concise `Open • Tonight’s five-player slate` metadata.
-- Capture the Phase 13 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
-- Capture Phase 14 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
+- Capture the Phase 11 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
+- Capture Phase 15 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
 - Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
 
 ### Scoreboards and live surfaces
@@ -129,7 +129,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture Mention inventory at exact 0, 1, 2, and 3-card stops. The two-card standalone collection fills two equal columns with no empty third track; the three-card state returns to three columns. In the combined Markets layout, zero expands the crypto chart, one/two fill the adjacent rail, and only the third card moves to More mention markets.
 - Capture Phase 12 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
 
-### Trending markets — Phase 16
+### Trending markets — Phase 12
 
 - Capture Home, Markets, and focused empty-query Search at 1440px, 768px, and 390px.
 - Verify identical rank, domain mix, assets, copy, and destination identity across all three surfaces; only the Search row layout may adapt.

@@ -265,9 +265,9 @@ test("canonical Phase 9–16 sequence stays aligned across current contracts", (
 
   assert.match(docs.routes, /^\| League \| 11 \|/m);
   assert.match(docs.routes, /^\| Game\/event \| 11 \|/m);
-  assert.match(docs.routes, /^\| Player \| 14 \|/m);
-  assert.match(docs.routes, /^\| Team \| 14 \|/m);
-  assert.match(docs.readme, /August 17 handoff is the only current cumulative publication/i);
+  assert.match(docs.routes, /^\| Player \| 15 \|/m);
+  assert.match(docs.routes, /^\| Team \| 15 \|/m);
+  assert.match(docs.readme, /Current published prototype:[\s\S]*Sites version \*\*592\*\*[\s\S]*Trending markets resequenced to Phase 12/i);
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
@@ -351,7 +351,7 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
-  assert.match(docs.routes, /inline market categories, which remain through Phase 13/);
+  assert.match(docs.routes, /inline market categories, which remain through Phase 14/);
   assert.match(docs.routes, /Search field[\s\S]*shrinks before navigation wraps/i);
 });
 

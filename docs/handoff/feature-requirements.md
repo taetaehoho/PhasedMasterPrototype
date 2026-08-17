@@ -259,7 +259,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - If a player is out, explain the status, show no unavailable props as playable, and retain the team’s next matchup or alternatives.
 - If a team has no game, suggest relevant alternatives rather than ending in a dead end.
 - Support aggregated stat/outcome queries such as Winner, Moneyline, and Passing yards.
-- Component review uses representative team, player, profile, concept, and dynamic-recent specimens. `PhaseSearchCoverageSpecimen phase={14}` remains the cumulative exhaustive inventory.
+- Component review uses representative team, player, profile, concept, and dynamic-recent specimens. `PhaseSearchCoverageSpecimen phase={15}` remains the cumulative exhaustive inventory.
 - Exact historical matches remain findable; open/live results outrank historical results only when text relevance is otherwise equal.
 - Recent history restores canonical IDs for dynamic teams, players, profiles, and concepts and migrates supported legacy IDs.
 - Remove redundant labels such as “Profile” when the result presentation already conveys the type.

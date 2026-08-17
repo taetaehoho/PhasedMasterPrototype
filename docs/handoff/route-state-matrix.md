@@ -38,7 +38,7 @@ The viewport query is part of every copied Components review link and preserves 
 
 ## Shared shell gating
 
-| Element | Phase 0 | Phase 1 | Phase 5 | Phase 13 |
+| Element | Phase 0 | Phase 1 | Phase 5 | Phase 11 |
 | --- | --- | --- | --- | --- |
 | Top navigation | Private foundation specimen; product header hidden | Flat early shell; Home, Culture, and pre-launch/zero-inventory Mentions absent | Phase 5 prepends Home; available destinations enabled | Search affordance added |
 | Footer | Private specimen | Existing placement and launched links | Home-aware links as required | No special change |
@@ -51,7 +51,7 @@ The viewport query is part of every copied Components review link and preserves 
 - In signed-in product context for Phases 1–5, use one flat desktop row. With open Mention and Culture inventory, Phase 3 uses `Contests, Crypto, Mentions, Portfolio, Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home, Contests, Crypto, Mentions, Culture, Portfolio, Leaderboard`. With zero open Mention or Culture markets, remove the affected destination from that sequence rather than reserving an inert label. Do not show a Markets parent, NFL/Sports link, category separator, or second navigation tier in this interval.
 - Home is absent before Phase 5, then appears first in both desktop navigation and the mobile drawer. Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4 and whenever zero Culture markets are open. These inventory gates also remove the mobile-drawer, inline-category, and footer destinations; if an active category becomes unavailable, route to the next available market destination while preserving the zero-inventory review control. Contests remains the default through Phase 4; Home appears and becomes the default in Phase 5.
 - Logged-out navigation preserves the same early order but omits Portfolio. Phase 0 is a private component catalogue and does not render the product header.
-- Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 13. A leading hairline precedes Markets and a trailing hairline closes the category group.
+- Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 14. A leading hairline precedes Markets and a trailing hairline closes the category group.
 - Search appears only from Phase 11. At constrained desktop widths the Search field shrinks before navigation wraps, keeping Markets, its categories, Search, Deposit Match, and the avatar on one row. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 
@@ -62,7 +62,7 @@ The viewport query is part of every copied Components review link and preserves 
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
 | Culture (novel, weather, awards, and other culture markets) | 4 |
-| NFL (labelled Sports from Phase 10) | 6 |
+| NFL (labelled Sports from Phase 13) | 6 |
 | Docs | Baseline/current availability |
 
 No footer label may appear before its corresponding route or filtered destination exists.
@@ -201,10 +201,10 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | Settled contest | 11 | Specific results row with explicit Settled treatment and no entry action |
 | Topic | 11 | Filtered market list, such as Crypto |
 | Contract/outcome/asset/subject alias | 11 | Canonical neutral parent market; no side is preselected |
-| Player | 14 | Player page with open props, thresholds, next matchup, and injury/availability status |
-| Team | 14 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
-| Market concept, e.g. Passing yards | 14 | Matching options across all available games |
-| Profile | 14 | Public profile from the Phase 10 Social inventory |
+| Player | 15 | Player page with open props, thresholds, next matchup, and injury/availability status |
+| Team | 15 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
+| Market concept, e.g. Passing yards | 15 | Matching options across all available games |
+| Profile | 15 | Public profile from the Phase 10 Social inventory |
 
 The complete eligibility, lifecycle, alias, ranking, recent-history, and drift rules live in [Search coverage and drift contract](./search-coverage.md).
 

@@ -4,7 +4,8 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
-- [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): current cumulative Sites application version 571 boundary covering the Phase 10 Social, Phase 11 Search, Phase 12 NHL, and Phase 13 NBA sequence; the reviewed Phase 7 Recent Winners refinements; and the Phase 11 Search acceptance fixes.
+- **Current published prototype:** Sites version **592**, commit `3773f40b`, with Trending markets resequenced to Phase 12 after Search foundation; NHL, NBA, Advanced search, and Popular players now occupy Phases 13–16.
+- [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.
 - [Thursday GitHub handoff — 2026-08-13](./github-handoff-2026-08-13.md): historical version 371 candidate, finalized Mentions/Culture Portfolio and My Entries rules, verification record, and authenticated GitHub preflight.

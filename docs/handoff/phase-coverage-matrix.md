@@ -45,11 +45,11 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 9 | Transaction history | Seven cards: Type filter; Ledger row with Transfers/Credits/Markets/Contests subtypes; Date group; Transaction details; Empty state • guidance; Loading state; Error recovery | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits/Markets/Contests; Completed/Pending/Failed/Expired/Entered/Won; separate entry and payout rows; USDC versus Credits unit clarity; all detail variants and states at all widths |
 | 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
 | 11 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 11 coverage audit | Global search overlay and launched NFL/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query; shipping open/live/settled plus explicitly labelled illustrative resolved/unavailable treatments; alias match; visible full-row keyboard active descendant with multi-result traversal; no results; all widths |
-| 12 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
-| 13 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
-| 14 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 14 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
-| 15 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
-| 16 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
+| 12 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
+| 13 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
+| 14 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
+| 15 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 15 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
+| 16 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
 | 17 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
 | 18 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
 
@@ -139,37 +139,37 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Search is absent before this phase and indexes only launched content.
 - Foundation covers the overlay, typed destinations, semantic result kinds, useful historical results, parent-market aliases, the persisted four-item recent-search limit, keyboard behavior and recovery.
-- The generated Phase 11 audit accounts for every indexed or explicitly excluded candidate. NHL and NBA queries remain absent until Phases 12 and 13.
+- The generated Phase 11 audit accounts for every indexed or explicitly excluded candidate. Trending joins in Phase 12; NHL and NBA queries remain absent until Phases 13 and 14.
 
-### Phase 12 — NHL
-
-- Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
-- NHL launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
-
-### Phase 13 — NBA
-
-- Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
-- NBA launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
-
-### Phase 14 — Advanced search
-
-- Adds predictive, profile, first-class team, player and aggregate-concept queries plus ambiguous-team handling and dynamic recent history.
-- Out/unavailable players and no-upcoming-game conditions explain the constraint and preserve useful recovery.
-- Zero-market players say **No open options** without a contradictory **Available** label; ordinary rows omit redundant trailing entity kinds while preserving meaningful lifecycle status.
-- Phase 14 Demo Controls include runnable example-query chips that populate and open Search.
-- Component documentation uses representative advanced rows and destination states. The cumulative Phase 14 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 13.
-
-### Phase 15 — Popular players
-
-- Owns two distinct companion rails: **Popular players** for the six highest-action open lines and **On a hot streak** for qualifying 4-of-last-5 form.
-- Both use the same selectable player-prop renderer and destination contract as launched sports surfaces. Hot streak cards keep one neutral 4-of-5 performance summary and omit duplicate badges, charts, and average rows.
-- Neither rail may show closed, unavailable or unlaunched-league inventory.
-
-### Phase 16 — Trending markets
+### Phase 12 — Trending markets
 
 - Owns one ranked mixed-domain market source shared by Home, Markets, and focused Search.
 - Home and Markets retain the same order, content, assets, and destinations; Search adapts only the presentation to its compact result-row pattern.
 - The fixture includes Sports, Crypto, Mentions, and Culture and excludes stale, settled, unavailable, or duplicate destinations.
+
+### Phase 13 — NHL
+
+- Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
+- NHL launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
+
+### Phase 14 — NBA
+
+- Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
+- NBA launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
+
+### Phase 15 — Advanced search
+
+- Adds predictive, profile, first-class team, player and aggregate-concept queries plus ambiguous-team handling and dynamic recent history.
+- Out/unavailable players and no-upcoming-game conditions explain the constraint and preserve useful recovery.
+- Zero-market players say **No open options** without a contradictory **Available** label; ordinary rows omit redundant trailing entity kinds while preserving meaningful lifecycle status.
+- Phase 15 Demo Controls include runnable example-query chips that populate and open Search.
+- Component documentation uses representative advanced rows and destination states. The cumulative Phase 15 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 14.
+
+### Phase 16 — Popular players
+
+- Owns two distinct companion rails: **Popular players** for the six highest-action open lines and **On a hot streak** for qualifying 4-of-last-5 form.
+- Both use the same selectable player-prop renderer and destination contract as launched sports surfaces. Hot streak cards keep one neutral 4-of-5 performance summary and omit duplicate badges, charts, and average rows.
+- Neither rail may show closed, unavailable or unlaunched-league inventory.
 
 ### Phase 17 — Your updates
 
