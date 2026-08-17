@@ -3984,8 +3984,7 @@ h1, h2, h3, p { margin: 0; }
 .sectionArrowLink > span:last-child,
 .breadthFeature__head button > span:last-child,
 .cryptoMarketOpen > span:last-child,
-.relatedMarkets button > span:last-child,
-.recentWins__head button > span:last-child {
+.relatedMarkets button > span:last-child {
   display: inline-block;
   transition: transform var(--motion-micro) var(--ease-standard);
 }
@@ -3997,9 +3996,7 @@ h1, h2, h3, p { margin: 0; }
 .cryptoMarketOpen:hover > span:last-child,
 .cryptoMarketOpen:focus-visible > span:last-child,
 .relatedMarkets button:hover > span:last-child,
-.relatedMarkets button:focus-visible > span:last-child,
-.recentWins__head button:hover > span:last-child,
-.recentWins__head button:focus-visible > span:last-child {
+.relatedMarkets button:focus-visible > span:last-child {
   transform: translateX(3px);
 }
 
@@ -4027,8 +4024,7 @@ h1, h2, h3, p { margin: 0; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
-.matchupDetail .marketListHead,
-.matchupDetail .recentWins__head { margin-bottom: var(--section-header-to-content-gap); }
+.matchupDetail .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 
 .backButton {
   align-self: flex-start;
@@ -7923,8 +7919,7 @@ h1, h2, h3, p { margin: 0; }
 .upcomingRail .compactGame { flex: 1; }
 
 .lobbySectionHeader,
-.marketListHead,
-.recentWins__head {
+.marketListHead {
   margin-bottom: var(--section-header-to-content-gap);
   display: flex;
   align-items: flex-end;
@@ -7932,12 +7927,9 @@ h1, h2, h3, p { margin: 0; }
   gap: 24px;
 }
 
-/* Bare Recent Winners title/action rows follow the universal optical-center
-   contract instead of the legacy bottom-aligned lobby header baseline. */
-.recentWins__head { align-items: center; }
-
 .sectionHeader { width: 100%; min-width: 0; margin-bottom: var(--section-header-to-content-gap); display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
 .sectionHeader__copy { min-width: 0; }
+.sectionHeader__trailing { min-width: 0; flex: none; align-self: center; }
 .sectionHeader h2 { font-family: var(--font-brand); font-size: var(--lobby-title-font-size); font-weight: 500; line-height: var(--lobby-title-line-height); letter-spacing: var(--lobby-title-letter-spacing); }
 .sectionHeader p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: var(--lobby-section-support-font-size); line-height: var(--lobby-section-support-line-height); }
 .sectionHeader__action { flex: none; white-space: nowrap; }
@@ -7947,8 +7939,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .lobbySectionHeader h2,
-.marketListHead h2,
-.recentWins__head h2 {
+.marketListHead h2 {
   font-family: var(--font-brand);
   font-size: var(--lobby-title-font-size);
   font-weight: 500;
@@ -8209,14 +8200,13 @@ h1, h2, h3, p { margin: 0; }
 .winAmount strong { color: var(--color-text-accent); }
 .winAmount strong span { color: var(--color-text-primary); }
 
-/* No column gap: .recentWins__head owns the 16px under the header, and adding
+/* No column gap: SectionHeader owns the 16px under the header, and adding
    a gap here doubled it against sections like Community picks. */
 .hotStreaks { min-width: 0; }
 
 /* Popular players: six lines, so a wrapping grid rather than the hot-streak
    rail's horizontal scroll. Three up on desktop, two on tablet, one on phone. */
 .popularPlayers { min-width: 0; }
-.popularPlayers .recentWins__head p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .popularPlayersGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .popularPlayerCard { min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .popularPlayerCard__head { display: flex; align-items: center; gap: 10px; }
@@ -8230,7 +8220,6 @@ h1, h2, h3, p { margin: 0; }
    Markets lobby; Search consumes the same ranked source through its compact
    destination rows. */
 .trendingMarkets { min-width: 0; }
-.trendingMarkets .recentWins__head p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .trendingMarkets__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .trendingMarketCard { min-width: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; border: 0; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; cursor: pointer; }
 .trendingMarketCard__visual { height: 116px; overflow: hidden; background: var(--color-surface-raised); }
@@ -8260,12 +8249,6 @@ h1, h2, h3, p { margin: 0; }
   .trendingMarketCard__visual { height: 104px; }
 }
 
-.hotStreaks .recentWins__head p {
-  margin-top: var(--section-header-title-to-support-gap);
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
 
 .hotStreaksRail {
   display: grid;
@@ -10019,15 +10002,12 @@ h1, h2, h3, p { margin: 0; }
    the header rows that hold a standalone .sectionArrowLink. */
 /* Rows flagged --link make the entire header row a click target (the arrow
    button stays for keyboard/AT). */
-.pickBackUp__head--link,
-.recentWins__head--link { cursor: pointer; }
+.pickBackUp__head--link { cursor: pointer; }
 
 .pickBackUp__head:hover .sectionArrowLink,
-.recentWins__head:hover .sectionArrowLink,
 .lobbySectionHeader:hover .sectionArrowLink,
 .marketListHead:hover .sectionArrowLink { opacity: .8; }
 .pickBackUp__head:hover .sectionArrowLink > span:last-child,
-.recentWins__head:hover .sectionArrowLink > span:last-child,
 .lobbySectionHeader:hover .sectionArrowLink > span:last-child,
 .marketListHead:hover .sectionArrowLink > span:last-child { transform: translateX(3px); }
 .homeSection__head--link:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 6px; }
@@ -11515,27 +11495,6 @@ h1, h2, h3, p { margin: 0; }
   .followButton:active { transform: none; }
 }
 
-/* Section headers reuse the recentWins__head flex row; these sections use a
-   span[role=heading] + subtitle stack rather than a bare h2. */
-.winnersSection .recentWins__head,
-.tailFadeSection .recentWins__head { align-items: flex-end; margin-bottom: var(--section-header-to-content-gap); }
-.winnersSection .recentWins__head [role="heading"],
-.tailFadeSection .recentWins__head [role="heading"] {
-  display: block;
-  font-family: var(--font-brand);
-  font-size: var(--lobby-title-font-size);
-  font-weight: 500;
-  line-height: var(--lobby-title-line-height);
-  letter-spacing: var(--lobby-title-letter-spacing);
-  color: var(--color-text-primary);
-}
-.winnersSection .recentWins__head p,
-.tailFadeSection .recentWins__head p {
-  margin-top: var(--section-header-title-to-support-gap);
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
 
 .winnersGrid {
   display: grid;

@@ -22,11 +22,16 @@ Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 
 
 ```ts
 type SectionHeaderProps = {
-  id: string;
+  headingId?: string;
   title: string;
-  action?: { label: string; onActivate: () => void };
+  description?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  trailing?: ReactNode;
 };
 ```
+
+`SectionHeader` is mandatory for every standard customer section title row. Pages and product verticals may control the space around the component, but must not fork its internal title/support spacing, vertical alignment, action placement, or responsive behavior. The title block and its single destination action or live-status trailing item stay vertically centered on one row at desktop, responsive, and mobile widths. A genuinely different header model, such as an event scoreboard or filtering toolbar, must be added to the Phase 0 inventory before a page ships it; a page-local title/action shell is not an allowed exception.
 
 - Lobby and collection section headings use the shared 20/28 Steradian role. Supporting copy sits 2px below the title; content begins after 16px on desktop and 12px on mobile. The header owns that spacing, so its first grid or list must not add a second top margin.
 - Directional actions move the arrow slightly on hover/focus without elevation.

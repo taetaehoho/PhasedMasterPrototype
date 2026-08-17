@@ -7390,12 +7390,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
   }).slice(0, 3);
   return (
     <section className="homeSection winnersSection" aria-labelledby="home-winners-title">
-      <div className="recentWins__head recentWins__head--link" onClick={onViewLeaderboard}>
-        <div>
-          <span id="home-winners-title" role="heading" aria-level={2}>Recent winners</span>
-        </div>
-        <button type="button" className="sectionArrowLink" onClick={onViewLeaderboard}>View leaderboard <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Recent winners" headingId="home-winners-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
       <div className="winnersGrid">
         {winners.map((winner) => {
           const person = personFor(winner.handle);
@@ -7578,13 +7573,12 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
   if (entries.length === 0) return null;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
-      <div className="recentWins__head">
-        <div>
-          <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
-          <p>Who's on what, right now</p>
-        </div>
-        <span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>
-      </div>
+      <SectionHeader
+        title="Community picks"
+        description="Who's on what, right now"
+        headingId="home-tailfade-title"
+        trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
+      />
       <div className="tailFadeList">
         {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
       </div>
@@ -8518,13 +8512,7 @@ function TrendingMarkets({
   });
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
-    <div className="recentWins__head">
-      <div>
-        <h2 id={`trending-markets-${surface}-title`}>Trending markets</h2>
-        <p>Popular across sports, crypto, mentions, and culture right now</p>
-      </div>
-      <button type="button" className="sectionArrowLink" onClick={onViewAll}>View all markets <LibraryIcon name="ArrowRight" /></button>
-    </div>
+    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} actionLabel="View all markets" onAction={onViewAll} />
     <div className="trendingMarkets__grid">
       {rankedMarkets.map(({ entry, market, rank }) => <button
         type="button"
@@ -12596,8 +12584,8 @@ function LobbyIntro({ title, description, id, className = "" }: { title: string;
   );
 }
 
-function SectionHeader({ title, description, headingId, actionLabel, onAction }: { title: string; description?: string; headingId?: string; actionLabel?: string; onAction?: () => void }) {
-  return <div className="sectionHeader"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : null}</div>;
+function SectionHeader({ title, description, headingId, actionLabel, onAction, trailing }: { title: string; description?: string; headingId?: string; actionLabel?: string; onAction?: () => void; trailing?: ReactNode }) {
+  return <div className="sectionHeader"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : trailing ? <div className="sectionHeader__trailing">{trailing}</div> : null}</div>;
 }
 
 function PhaseLobbyHeaderFoundation() {
@@ -17875,10 +17863,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   if (winners.length === 0) return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
-      <div className="recentWins__head">
-        <h2 id="recent-wins-title">Recent winners</h2>
-        <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={() => {}} />
       <div className="winnersGrid">
         {winners.map((winner) => winner.kind === "contest"
           ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
@@ -17933,13 +17918,7 @@ function PopularPlayers({
 
   return (
     <section className={`popularPlayers popularPlayers--${surface}`} aria-labelledby="popular-players-title">
-      <div className="recentWins__head">
-        <div>
-          <h2 id="popular-players-title">Popular players</h2>
-          <p>The player lines with the most action right now</p>
-        </div>
-        <button className="sectionArrowLink" onClick={onViewAll}>All player props <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Popular players" description="The player lines with the most action right now" headingId="popular-players-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="popularPlayersGrid">
         {lines.map(({ selection, metric, backers }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
@@ -18011,13 +17990,7 @@ function PlayerHotStreaks({
 
   return (
     <section className="hotStreaks" aria-labelledby="hot-streaks-title">
-      <div className="recentWins__head">
-        <div>
-          <h2 id="hot-streaks-title">On a hot streak</h2>
-          <p>Players clearing their line in 4 of their last 5 games</p>
-        </div>
-        <button className="sectionArrowLink" onClick={onViewAll}>All player props <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="On a hot streak" description="Players clearing their line in 4 of their last 5 games" headingId="hot-streaks-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="hotStreaksRail">
         {streaks.map(({ selection, metric, hits, avg }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;

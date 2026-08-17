@@ -1613,7 +1613,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
   assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
-  assert.match(css, /\.recentWins__head \{ align-items: center; \}/, "Recent Winners titles and actions must remain optically centered at every width");
+  assert.doesNotMatch(css, /\.recentWins__head/, "the retired Recent Winners header shell must not retain a CSS fork");
   assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
@@ -1675,6 +1675,12 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/);
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View all"/);
   assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
+  assert.match(page, /<SectionHeader title="Recent winners" headingId="home-winners-title"/);
+  assert.match(page, /<SectionHeader[\s\S]*?title="Community picks"[\s\S]*?trailing=/);
+  assert.match(page, /<SectionHeader title="Trending markets" description=/);
+  assert.match(page, /<SectionHeader title="Popular players" description=/);
+  assert.match(page, /<SectionHeader title="On a hot streak" description=/);
+  assert.doesNotMatch(page, /className="recentWins__head/, "customer sections must not fork the Phase 0 header renderer");
   assert.match(css, /\.sectionHeader \{[^}]*display: flex;[^}]*align-items: center;[^}]*justify-content: space-between;/, "title copy and destination action must be vertically centered in the shared row");
   assert.match(css, /\.sectionHeader__action \{[^}]*flex: none;[^}]*white-space: nowrap;/);
   assert.doesNotMatch(css, /\.sectionHeader__action \{[^}]*align-self: flex-end;/, "the action must not override the row's centered alignment");
