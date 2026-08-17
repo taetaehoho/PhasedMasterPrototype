@@ -1794,11 +1794,13 @@ h1, h2, h3, p { margin: 0; }
   to { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
 }
 .slipLeg { min-height: 64px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 20px; align-items: center; gap: 9px; border-bottom: 1px solid var(--divider); }
+.slipLeg--market { grid-template-columns: minmax(0, 1fr) auto 20px; }
 @media (max-width: 720px) and (pointer: coarse) {
   /* Swipe replaces the inline remove control, so the column it would occupy is
      dropped. Left in, it held each leg's price 20px short of the payout row.
      Query mirrors the one Slip uses to turn swipe on. */
   .slipLeg { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .slipLeg--market { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLegs { padding-right: 0; }
 }
 
@@ -6687,6 +6689,8 @@ h1, h2, h3, p { margin: 0; }
    large blank viewport. This modifier follows the width modifier and therefore
    owns height when both apply. */
 .phaseComponentMobileFrame--bottomSheet { height: 520px; }
+.phaseComponentMobileFrame--content { overflow: visible; transition: height 180ms ease; }
+@media (prefers-reduced-motion: reduce) { .phaseComponentMobileFrame--content { transition: none; } }
 .phaseComponentMobileFrame iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--color-surface-canvas); }
 .phaseComponentMobileComparison {
   width: 100%;
@@ -7140,6 +7144,16 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--settings { width: 100%; max-width: 760px; }
 .phaseActualComponent--settings-dialog { width: 100%; max-width: 440px; }
 .phaseActualComponent--settings-dialog > .settingsDialog { width: 100%; }
+.phaseActualComponent--transaction-control { width: 100%; max-width: 1040px; min-height: 132px; padding: 32px; display: flex; align-items: flex-start; overflow: visible; }
+.phaseActualComponent--transaction-control .transactionFilters { width: min(100%, 760px); }
+.phaseActualComponent--transaction-control .transactionRange { width: 180px; }
+.phaseActualComponent--transaction-rows,
+.phaseActualComponent--transaction-group { width: 100%; max-width: 1040px; }
+.phaseActualComponent--transaction-rows > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.phaseActualComponent--transaction-detail { width: 100%; min-height: 220px; display: grid; place-items: center; }
+.phaseActualComponent--transaction-detail .dialogLayer { z-index: 220; }
+.appShell:has(.phaseActualComponent--transaction-detail .dialogLayer) .phaseComponentTabs { z-index: 0; }
+.phaseActualComponent--transaction-state { width: 100%; max-width: 1040px; }
 .phaseActualComponent--market-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--single-market-card { width: 100%; }
 .phaseActualComponent--market-card-mentions { min-height: 292px; }
@@ -8307,6 +8321,7 @@ h1, h2, h3, p { margin: 0; }
    remove behavior: odds stay flush right until hover/focus reveals the X. */
 @media (hover: hover) and (pointer: fine) {
   .slipLeg { position: relative; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; }
+  .slipLeg--market { grid-template-columns: minmax(0, 1fr) auto; }
   .tradeTicket__leg--mention,
   .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
   .slipLeg > strong { transition: transform var(--motion-micro) var(--ease-standard); }
@@ -11266,7 +11281,7 @@ h1, h2, h3, p { margin: 0; }
   .homeMatchupRail::-webkit-scrollbar { display: none; }
   .homeParlayCard { width: 100%; min-height: 0; }
   .homeMatchupCard { min-height: 0; padding: 20px; justify-content: flex-start; scroll-snap-align: start; }
-  .homeMatchupCard__teams { grid-template-columns: 1fr; gap: 18px; }
+  .homeMatchupCard__teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   .homeMatchupCard__teams > div,
   .homeMatchupCard__teams > div:last-child { justify-content: flex-start; text-align: left; }
   /* The away-side markup is text-first on desktop. Reversing it restores the
@@ -11274,7 +11289,7 @@ h1, h2, h3, p { margin: 0; }
      main axis so the row stays aligned with the home team instead of drifting
      to the card's right edge. */
   .homeMatchupCard__teams > div:last-child { flex-direction: row-reverse; justify-content: flex-end; }
-  .homeMatchupCard__time { align-items: flex-start !important; order: 3; }
+  .homeMatchupCard__time { grid-column: 1 / -1; grid-row: 2; align-items: flex-start !important; order: 3; }
   .homeMatchupCard__actions { margin-top: var(--space-16); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* Keep crypto aligned to the same 16px mobile page gutter as every other
@@ -11616,6 +11631,8 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
+  .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
+  .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); }
 }
 .tailFadeEmpty {
@@ -11638,16 +11655,28 @@ h1, h2, h3, p { margin: 0; }
   gap: 14px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
-  transition: opacity var(--motion-micro) var(--ease-standard);
+  transition: opacity var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard);
 }
 .feedCard--faded { opacity: .55; }
+.feedCard--replacing { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.feedCard--refreshed { animation: communityCardRefreshIn 360ms var(--ease-standard); }
+.communityRefreshStatus { min-height: 20px; color: var(--color-text-tertiary); font-size: 12px; line-height: 20px; }
+@keyframes communityCardRefreshIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedCard--replacing { transform: none; }
+  .feedCard--refreshed { animation: none; }
+}
 .feedCard__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .feedCard__headActions { flex: none; display: flex; align-items: center; gap: 8px; }
 .feedCard__headActions .sharePageMenu { margin-left: 0; }
 @media (max-width: 520px) {
-  .feedCard__head { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-  .feedCard__who { flex-basis: 100%; }
-  .feedCard__headActions { width: 100%; justify-content: flex-end; }
+  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 8px; }
+  .feedCard__who { flex-basis: auto; }
+  .feedCard__headActions { width: auto; justify-content: flex-end; }
+  .feedCard__headActions .followButton { padding-inline: 12px; }
 }
 .feedCard__who {
   min-width: 0; flex: 1;
@@ -11706,6 +11735,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .feedEntry__asset img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .feedEntry__asset--crypto img { width: 100%; height: 100%; object-fit: cover; }
+.feedEntry__asset--multi { border-radius: 8px; }
+.feedEntry__asset--multi img { object-position: 74% 68%; }
 .feedEntry__asset--eth img { filter: none; }
 .feedEntry__assetStack {
   width: 48px;
@@ -12075,7 +12106,11 @@ h1, h2, h3, p { margin: 0; }
 
 .accountMenu { display: flex; flex-direction: column; }
 .accountMenu__item { min-height: 44px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-ui); font-size: 14px; text-align: left; cursor: pointer; border-radius: var(--radius-8); transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
-.accountMenu__icon { width: 20px; height: 20px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.accountMenu__icon { width: 24px; height: 24px; flex: none; display: inline-block; background: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.accountMenu__icon--portfolio { -webkit-mask-size: 24px auto; mask-size: 24px auto; }
+.accountMenu__icon--transactions { -webkit-mask-size: 20px 20px; mask-size: 20px 20px; }
+.accountMenu__icon--settings { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
+.accountMenu__icon--logout { -webkit-mask-size: 19px 19px; mask-size: 19px 19px; }
 .accountMenu__item:hover { background: var(--color-surface-overlay); color: var(--color-text-primary); }
 .accountMenu__item--danger { color: var(--color-error-content); }
 
@@ -12132,6 +12167,94 @@ h1, h2, h3, p { margin: 0; }
   .playerSearchIdentity h1 { font-size: 26px; line-height: 32px; }
   .playerAvailability { min-width: 0; }
 }
+
+/* ─── Transaction history ─── */
+.transactionHistoryPage { max-width: var(--page-max); min-height: 100vh; padding-top: 92px; }
+.transactionHistoryContent { width: min(100%, 760px); margin-inline: auto; display: grid; gap: 24px; }
+.transactionHistoryHeader { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.transactionHistoryHeader h1 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 40px; font-weight: 500; line-height: 44px; letter-spacing: -1px; }
+.transactionFilterBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.transactionFilters { position: relative; width: fit-content; max-width: 100%; padding: var(--tab-track-inset); display: flex; gap: var(--tab-track-gap); overflow-x: auto; border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-base); scrollbar-width: none; }
+.transactionFilters::-webkit-scrollbar { display: none; }
+.transactionFilters__indicator { position: absolute; top: var(--tab-track-inset); bottom: var(--tab-track-inset); z-index: 0; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); pointer-events: none; transition: left var(--motion-tab) var(--ease-standard), width var(--motion-tab) var(--ease-standard), opacity var(--motion-micro) var(--ease-standard); }
+.transactionFilters button { position: relative; z-index: 1; min-height: var(--tab-segmented-height); padding: 0 var(--tab-segmented-padding-inline); flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: color var(--motion-tab) var(--ease-standard); }
+.transactionFilters button:hover { color: var(--color-text-primary); }
+.transactionFilters button[aria-selected="true"] { color: var(--color-action-secondary-text); }
+.transactionFilters button[aria-selected="true"]:hover { color: var(--color-action-secondary-text); }
+.transactionFilters button:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionRange { position: relative; flex: none; color: var(--color-text-primary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); }
+.transactionRange__trigger { min-width: 140px; min-height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
+.transactionRange__trigger:hover, .transactionRange__trigger[aria-expanded="true"] { background: var(--color-surface-subtle); }
+.transactionRange__trigger:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionRange__trigger .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-secondary); transition: transform var(--motion-menu) var(--ease-standard); }
+.transactionRange__trigger[aria-expanded="true"] .libraryIcon { transform: rotate(180deg); }
+.transactionRange__menu { min-width: 100%; padding: 6px; position: absolute; top: calc(100% + 8px); right: 0; z-index: 50; display: grid; gap: 4px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-overlay); box-shadow: var(--shadow-overlay, 0 16px 40px rgba(0, 0, 0, .55)); animation: transactionRangeMenuIn var(--motion-menu) var(--ease-standard); transform-origin: top right; }
+.transactionRange__menu button { width: 100%; min-height: 40px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-primary); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard); }
+.transactionRange__menu button:hover, .transactionRange__menu button:focus-visible { outline: none; background: var(--color-action-tertiary-bg); }
+.transactionRange__menu button[aria-selected="true"] { background: var(--color-surface-strong); }
+.transactionRange__menu .libraryIcon { width: 16px; height: 16px; color: var(--color-icon-primary); }
+@keyframes transactionRangeMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.transactionLedger { min-height: 320px; }
+.transactionLedger__content { display: grid; align-content: start; gap: 28px; animation: transactionLedgerIn var(--motion-tab) var(--ease-standard) both; }
+@keyframes transactionLedgerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .transactionFilters__indicator { transition: none; } .transactionLedger__content { animation: none; } }
+.transactionGroup { display: grid; gap: 10px; }
+.transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
+.transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.transactionRow { width: 100%; min-height: 76px; padding: 14px 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 0; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.transactionRow + .transactionRow { border-top: 1px solid var(--color-divider-default); }
+.transactionRow:hover { background: var(--color-surface-overlay); }
+.transactionMark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-subtle); color: var(--color-text-primary); }
+.transactionMark--credits > img { width: 24px; height: 24px; object-fit: contain; }
+.transactionMark--error .libraryIcon { width: 22px; height: 22px; }
+.transactionMark__category { width: 24px; height: 24px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.transactionStackIcon { width: 27px; height: 27px; position: relative; display: block; }
+.transactionStackIcon img { position: absolute; display: block; max-width: none; object-fit: fill; }
+.transactionStackIcon img:nth-child(1) { width: 21.81px; height: 7.57px; left: 2.56px; top: 17.64px; }
+.transactionStackIcon img:nth-child(2) { width: 21.81px; height: 7.57px; left: 2.56px; top: 12.6px; }
+.transactionStackIcon img:nth-child(3) { width: 21.84px; height: 13.44px; left: 2.52px; top: 1.68px; }
+.transactionMark--contest .transactionMark__category { -webkit-mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); mask-image: url("/assets/icons/longshot-icon-TrophyFill.svg"); }
+.transactionMark__transfer { width: 22px; height: 22px; display: block; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; }
+.transactionMark--deposit .transactionMark__transfer { -webkit-mask-image: url("/assets/icons/ArrowUpOutline.svg"); mask-image: url("/assets/icons/ArrowUpOutline.svg"); }
+.transactionMark--withdrawal .transactionMark__transfer { -webkit-mask-image: url("/assets/icons/ArrowDownOutline.svg"); mask-image: url("/assets/icons/ArrowDownOutline.svg"); }
+.transactionRow__copy, .transactionRow__amount { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.transactionRow__copy strong, .transactionRow__amount strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.transactionRow__copy small, .transactionRow__amount small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.transactionRow__amount { align-items: flex-end; text-align: right; }
+.transactionRow__amount--failed strong, .transactionRow__amount--expired strong { color: var(--color-text-secondary); }
+.transactionRow__amount--entered small { color: var(--color-text-secondary); }
+.transactionRow__amount--won strong { color: var(--color-text-accent); }
+.transactionRow--accent .transactionRow__amount strong { color: var(--color-text-accent); }
+.transactionRow__amount--pending small { color: var(--color-warning-content); }
+.transactionRow__amount--failed small { color: var(--color-error-content); }
+.transactionState { min-height: 320px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 0; background: transparent; text-align: center; }
+.transactionState__icon { width: 44px; height: 44px; margin-bottom: 4px; display: grid; place-items: center; color: var(--color-text-secondary); font-weight: 700; }
+.transactionState__icon .libraryIcon { width: 20px; height: 20px; }
+.transactionState h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 26px; }
+.transactionState p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.transactionState button { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: var(--radius-control-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.transactionState--loading > span { width: min(100%, 420px); height: 56px; border-radius: var(--radius-12); background: linear-gradient(100deg, var(--color-surface-subtle) 20%, var(--color-surface-overlay) 38%, var(--color-surface-subtle) 56%); background-size: 200% 100%; animation: transactionShimmer 1.2s linear infinite; }
+@keyframes transactionShimmer { to { background-position-x: -200%; } }
+.transactionDetail__summary > span:last-child strong { color: var(--color-text-primary); }
+.transactionDetail__summary .transactionDetail__status--pending { color: var(--color-warning-content); }
+.transactionDetail__summary .transactionDetail__status--failed,
+.transactionDetail__summary .transactionDetail__status--expired { color: var(--color-text-secondary); }
+.transactionDetail__summary .transactionDetail__status--won { color: var(--color-text-secondary); }
+.transactionDetail__summary--accent > span:first-child strong { color: var(--color-text-accent); }
+.transactionDetail__facts { margin-top: 24px; display: grid; }
+.transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--color-divider-default); }
+.transactionDetail__facts dt { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.transactionDetail__facts dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 12px; line-height: 18px; text-align: right; }
+.transactionDetail__id { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.transactionDetail__copyInline { width: 44px; height: 44px; margin: -13px -14px -13px 0; display: grid; place-items: center; flex: none; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-icon-secondary); cursor: pointer; transition: background-color var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
+.transactionDetail__copyInline:hover { background: var(--color-action-tertiary-bg); color: var(--color-icon-primary); }
+.transactionDetail__copyInline:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 1px; }
+.transactionDetail__copyInline .libraryIcon { width: 16px; height: 16px; }
+.transactionDetail__actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.transactionDetail__explorer { min-height: 44px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--radius-control-pill); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.transactionDetail__explorer { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+.transactionDetail__explorer:hover { background: var(--color-action-primary-bg-hover); text-decoration: none; }
+.transactionDetail__explorer .libraryIcon { width: 16px; height: 16px; }
 
 /* ─── Settings ─── */
 .settingsPage { max-width: 1120px; min-height: 100vh; padding-top: 92px; }
@@ -12756,6 +12879,25 @@ h1, h2, h3, p { margin: 0; }
   .marketTableWrap { mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%); }
 
   .settingsPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
+  .transactionHistoryPage { padding-top: calc(var(--nav-height-mobile) + 16px); }
+  .transactionHistoryContent { gap: 20px; }
+  .transactionHistoryHeader h1 { font-size: 32px; line-height: 38px; }
+  .transactionFilterBar { align-items: stretch; flex-direction: column; gap: 12px; }
+  .transactionFilters { width: 100%; }
+  .transactionFilters { padding-right: calc(var(--tab-track-inset) + 24px); scrollbar-width: thin; -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%); }
+  .transactionFilters::-webkit-scrollbar { display: block; height: 3px; }
+  .transactionFilters button { min-height: var(--tab-segmented-mobile-height); flex: 1 0 auto; }
+  .transactionRange { width: 100%; }
+  .transactionRange__trigger { width: 100%; }
+  .transactionRange__menu { width: 100%; }
+  .transactionRow { min-height: 72px; padding: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .transactionMark { width: 40px; height: 40px; }
+  .transactionRow__copy small { max-width: none; overflow: visible; text-overflow: clip; white-space: normal; }
+  .transactionRow__amount strong { font-size: 12px; }
+  .transactionDetail__facts > div { grid-template-columns: 96px minmax(0, 1fr); }
+  .transactionDetail__actions { align-items: stretch; flex-direction: column; }
+  .winnerEntryModal.transactionDetail { width: 100%; max-height: 92dvh; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); top: auto; right: 0; bottom: 0; left: 0; border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; overscroll-behavior: contain; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+  .winnerEntryModal.transactionDetail::before { content: ""; width: 42px; height: 4px; margin: -12px auto 12px; position: sticky; top: -12px; z-index: 2; display: block; border-radius: var(--radius-pill); background: var(--color-icon-disabled); }
   .settingsContent { gap: 44px; }
   .settingsHeader h1 { font-size: 32px; }
   .settingsProfileCard { padding: 16px; }

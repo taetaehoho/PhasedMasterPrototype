@@ -8,7 +8,7 @@ This document is the canonical Phase 7 contract for Recent Winners. It records t
 - The all-Markets lobby and league market lobbies remain market-only. They may show Sports, Mentions, Crypto, and Culture winners that are valid for the selected cumulative phase; league lobbies remain league-scoped.
 - Home may use the same presentation with a mixed feed that includes one representative contest winner alongside launched market categories.
 - Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
-- Before Phase 10, winner identity is browse-only: no Follow control and no public-profile destination.
+- Before Phase 11, winner identity is browse-only: no Follow control and no public-profile destination.
 
 ## Components review structure
 
@@ -20,6 +20,8 @@ Phase 7 Components has four top-level tabs:
 4. Analytics & metrics
 
 Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview; customer-facing sections still render at most three cards.
+
+At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
 
 Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market cards use `winnerEntryType=single|combo` and `winnerCategory=sports|mentions|crypto|culture`. Contest cards use `winnerContest=roster|survivor|classic-lineups|crypto-twitter|crypto-dailies`. Outcast is intentionally unsupported in Recent Winners.
 
@@ -35,7 +37,9 @@ Copied review links must preserve every visible dependent control.
 ## Shared card anatomy
 
 - Winner avatar, display name, and factual win date lead the card.
+- Identity resolves the display name from the people registry; a profile handle never substitutes for the display name. Winner evidence dates cannot be later than the review snapshot, and the August 14, 2026 fixtures stay within August 4–14.
 - Payout is the only accent-green value; stake-to-payout copy is secondary.
+- Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators and exactly two decimal places, including whole dollars (`$10.00`) and large values (`$1,248.00`).
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
@@ -71,6 +75,7 @@ Copied review links must preserve every visible dependent control.
 - Put Multiplier and Payout directly below the title and do not repeat a payout footer.
 - The close action is a transparent 44×44px X target labelled `Close full entry`; X, scrim, and Escape dismiss it.
 - Sports legs reuse the settled My Entries/Portfolio row and retain identity, market, selected line, win mark, and recorded result. Dense lists scroll inside the modal without dropping legs.
+- The 390px Components review frame expands enough to expose all nine Sports rows; none may be hidden behind the fixed 844px specimen window.
 
 ## Market-lobby composition
 

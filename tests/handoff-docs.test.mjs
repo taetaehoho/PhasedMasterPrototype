@@ -32,6 +32,7 @@ const docs = {
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
   githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
+  githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
@@ -131,6 +132,42 @@ test("Friday published handoff records the cumulative live release without overs
   assert.match(docs.readme, /github-handoff-2026-08-14\.md/);
 });
 
+test("Sunday published handoff records the August 16 application boundary without overstating readiness", () => {
+  assert.match(docs.githubHandoffSunday, /private Sites application and documentation version: \*\*517\*\*/i);
+  assert.match(docs.githubHandoffSunday, /no Surface control/i);
+  assert.match(docs.githubHandoffSunday, /unsupported Reversed scenario is removed/i);
+  assert.match(docs.githubHandoffSunday, /amount alone is accent green/i);
+  assert.match(docs.githubHandoffSunday, /3a1c4522/);
+  assert.match(docs.githubHandoffSunday, /68fe513d/);
+  assert.match(docs.githubHandoffSunday, /30444464/);
+  assert.match(docs.githubHandoffSunday, /5d085c1f/);
+  assert.match(docs.githubHandoffSunday, /daa0074f/);
+  assert.match(docs.githubHandoffSunday, /48e8295e/);
+  assert.match(docs.githubHandoffSunday, /94f750f7/);
+  assert.match(docs.githubHandoffSunday, /db40094c/);
+  assert.match(docs.githubHandoffSunday, /33c78495/);
+  assert.match(docs.githubHandoffSunday, /d0e24147/);
+  assert.match(docs.githubHandoffSunday, /ebe188cf/);
+  assert.match(docs.githubHandoffSunday, /56810280/);
+  assert.match(docs.githubHandoffSunday, /67c8f365/);
+  assert.match(docs.githubHandoffSunday, /127d0888/);
+  assert.match(docs.githubHandoffSunday, /79af7365/);
+  assert.match(docs.githubHandoffSunday, /4932c820/);
+  assert.match(docs.githubHandoffSunday, /1f6ab237/);
+  assert.match(docs.githubHandoffSunday, /a9206bdb/);
+  assert.match(docs.githubHandoffSunday, /ca507017/);
+  assert.match(docs.githubHandoffSunday, /1d2d9832/);
+  assert.match(docs.githubHandoffSunday, /All time[\s\S]+Last 7 days[\s\S]+Last 30 days[\s\S]+Last 90 days/i);
+  assert.match(docs.githubHandoffSunday, /354 tests passed, 0 failed/i);
+  assert.match(docs.githubHandoffSunday, /Phase 6 remains[^\n]+authoritative NFL source of truth/i);
+  assert.match(docs.githubHandoffSunday, /Transaction history/i);
+  assert.match(docs.githubHandoffSunday, /A multi-asset window can’t be combined with a single-asset window/i);
+  assert.match(docs.githubHandoffSunday, /Line Watcher[\s\S]+“Cash” mentioned[\s\S]+“Gigawatt” mentioned/i);
+  assert.match(docs.githubHandoffSunday, /does \*\*not\*\* claim that GitHub `origin\/main` was updated/i);
+  assert.match(docs.rootReadme, /github-handoff-2026-08-16\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-16\.md/);
+});
+
 test("all handoff links resolve to files that exist", () => {
   const markdownFiles = [
     join(repoRoot, "DESIGN_SYSTEM_NOTES.md"),
@@ -159,7 +196,7 @@ test("canonical documents explicitly cover every phase", () => {
   const coverageTable = docs.coverage.split("## Detailed phase notes")[0];
   const routeManifest = docs.routes.split("## Cumulative demo manifest")[1] ?? "";
 
-  for (let phase = 0; phase <= 16; phase += 1) {
+  for (let phase = 0; phase <= 18; phase += 1) {
     assert.match(docs.scope, new RegExp(`^### Phase ${phase}(?!\\d)`, "m"));
     assert.match(docs.manifest, new RegExp(`^### ${phase} •`, "m"));
     assert.match(docs.acceptance, new RegExp(`^### .*Phase ${phase}(?!\\d)`, "m"));
@@ -182,9 +219,11 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
   assert.match(docs.componentIndex, /^\| 7 \| Section preview \|.*four market examples and five supported contest examples/m);
   assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Market entries only/m);
-  assert.match(docs.componentIndex, /^\| 14 \| Popular player card \|/m);
-  assert.match(docs.componentIndex, /^\| 14 \| Hot streak card \|/m);
-  assert.match(docs.componentIndex, /^\| 16 \| Logged-out alternative \|/m);
+  assert.match(docs.componentIndex, /^\| 9 \| Transaction filters and ledger rows \|/m);
+  assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
+  assert.match(docs.componentIndex, /^\| 15 \| Popular player card \|/m);
+  assert.match(docs.componentIndex, /^\| 15 \| Hot streak card \|/m);
+  assert.match(docs.componentIndex, /^\| 17 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
   assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
@@ -194,8 +233,9 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
   assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch\./);
+  assert.match(docs.coverage, /\*\*Ready for review:\*\* Phase 9 · Transaction history\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 7 · Market lobby \+ Recent winners section; Phases 9–17\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 7 · Market lobby \+ Recent winners section; Phases 10–18\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
@@ -211,7 +251,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /exact historical title or alias match remains findable/i);
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
-  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{12\|13\}/);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{13\|14\}/);
   assert.match(docs.search, /do not append their entity kind/);
   assert.match(docs.search, /No open options/);
   assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
@@ -230,8 +270,8 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
     assert.match(source, /search (?:coverage|audit)|coverage audit|generated (?:coverage|audit)/i, `${name} must point to generated completeness evidence`);
   }
 
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{12\}/);
   assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{13\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{14\}/);
   assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
   assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);
 });
@@ -272,7 +312,7 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
-  assert.match(docs.routes, /inline market categories, which remain through Phase 12/);
+  assert.match(docs.routes, /inline market categories, which remain through Phase 13/);
   assert.match(docs.routes, /Search field[\s\S]*shrinks before navigation wraps/i);
 });
 
@@ -282,6 +322,9 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
   assert.match(docs.coverage, /Mixed Sports\/Crypto\/Mentions\/Culture community feed/);
   assert.match(docs.acceptance, /supported Sports, Crypto, Mentions, and Culture entries/);
   assert.match(docs.componentIndex, /CommunityPickCard`, `communityPickCopy`/);
+  assert.match(docs.features, /Crypto windows of 15 minutes or longer/);
+  assert.match(docs.acceptance, /Five-minute windows never enter the featured feed/);
+  assert.match(docs.acceptance, /next eligible entry replaces it/);
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
@@ -294,9 +337,15 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.features, /44×44px/);
   assert.match(docs.features, /selectionIds[\s\S]*settled My Entries\/Portfolio pick row/i);
   assert.match(docs.features, /asset, direction, and time range/i);
+  assert.match(docs.features, /one Recent Winners currency formatter[\s\S]*exactly two decimal places/i);
+  assert.match(docs.features, /evidence dates cannot be later than the prototype snapshot/i);
+  assert.match(docs.features, /all four market and five contest examples[\s\S]*all nine Sports result rows/i);
   assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
+  assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
+  assert.match(docs.acceptance, /\$34\.80[\s\S]*\$66\.66[\s\S]*\$1,248\.00/);
+  assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });
 

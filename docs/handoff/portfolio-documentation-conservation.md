@@ -10,7 +10,7 @@ Run this case-insensitive repository-root inventory whenever Portfolio documenta
 rg -l -i '\bportfolio\b' --glob '*.md' --glob '!node_modules/**' . | sort
 ```
 
-Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 30 files enumerated below; no returned source is intentionally omitted.
+Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 32 files enumerated below; no returned source is intentionally omitted.
 
 ## Canonical ownership
 
@@ -49,7 +49,8 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/github-handoff-2026-08-11.md` | Historical | Dated release snapshot for shell and breakpoint work; current requirements remain in the canonical handoff documents. | Conserved; not a living scenario inventory |
 | `docs/handoff/github-handoff-2026-08-12.md` | Historical | Earlier cumulative release boundary at Sites version 306; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; superseded by the August 13 handoff |
 | `docs/handoff/github-handoff-2026-08-13.md` | Historical | Earlier Portfolio candidate, finalized Mentions presentation rules, verification record, and GitHub preflight; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; superseded by the August 14 published handoff |
-| `docs/handoff/github-handoff-2026-08-14.md` | Evidence | Current private Sites version 462 application/source anchor, cumulative release boundary, verification record, and GitHub status; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current published handoff; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-14.md` | Historical | Private Sites version 462 application/source anchor and its release record; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Superseded by the August 16 handoff; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-16.md` | Evidence | Current private Sites version 469 application/source anchor, cumulative release boundary, verification record, and GitHub status; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current published application handoff; not a second product contract |
 | `docs/handoff/my-entries-release-candidate-2026-08-12.md` | Historical | Superseded drafting chronology and preserved earlier candidate evidence; current release status routes to `github-handoff-2026-08-12.md`. | Conserved; not the current push boundary or a second product contract |
 | `docs/handoff/phase-coverage-matrix.md` | Normative | Six-family Portfolio evidence and cumulative phase ownership. | Conserved |
 | `docs/handoff/recent-winners-market-lobby.md` | Supporting | Phase 7 Recent Winners contract references settled My Entries/Portfolio sports-leg reuse; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; no Portfolio family inventory owned here |
@@ -62,6 +63,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/scoreboard-scenarios.md` | Normative | NHL/NBA event-state consequences for Portfolio; registered Sports operations scenarios carry the proof into the master inventory. | Conserved |
 | `docs/handoff/shared-components.md` | Normative | Shared structural ownership, category-specific evidence, and independently authored shipping card/detail parity boundary. | Conserved |
 | `docs/handoff/slip-scenarios.md` | Supporting | Shared review-tab primitive and the boundary between slip and Portfolio; no Portfolio scenario inventory is owned here. | Conserved |
+| `docs/handoff/transaction-history.md` | Supporting | Phase 9 ledger boundary keeps ordinary Credits use in entry and Portfolio activity rather than duplicating it as a wallet transaction. | Conserved; no Portfolio family inventory owned here |
 | `docs/handoff/visual-regression-matrix.md` | Normative | Required six-family focused, default Desktop + mobile, additive-state, financial-visibility, and card/detail visual-verification scope. It defines what must be captured; it is not evidence that capture occurred. | Canonical verification plan; protected by the documentation baseline |
 | `docs/handoff/your-updates-scenarios.md` | Supporting | Boundary between the personalized digest and Portfolio plus Streaks destinations; no Portfolio scenario inventory is owned here. | Conserved |
 | `public/portfolio/assets/figma/MANIFEST.md` | Asset provenance | Portfolio/Streaks asset origins and reuse rules; behavioral ownership remains in the master contract. | Conserved |
@@ -74,7 +76,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 4. A source conflict is not normalized silently. Record it in `portfolio-state-conservation.md` and preserve existing behavior until the product owner decides.
 5. **PORT-D003** (Culture Void) is approved and implemented. **PORT-D001** (compact controls), **PORT-D002** (shipping renderer normalization), **PORT-D004** (Contest Void), **PORT-D005** (Crypto review-key taxonomy), and **PORT-D006** (Contest-mechanic Portfolio coverage) remain unresolved.
 6. The normative-content snapshot fails on an accidental deletion or edit inside protected Portfolio prose. Updating its hashes without reviewing the requirement and affected prototype is a policy violation even if tests pass.
-7. Every canonical owner must distinguish the 82-record live inventory from the original protected 68; a count update may not be phrased as replacing the protected baseline.
+7. Every canonical owner must distinguish the 92-record live inventory from the original protected 68; a count update may not be phrased as replacing the protected baseline.
 8. Generic source-market or source-contest `Resolved` language may remain factual context, but it may not stand in for Portfolio's user-facing Won/Lost entry controls.
 9. An additive state is complete only when its canonical ID is documented, its in-context card and detail are updated together, and the required registry, baseline, tests, and visual evidence are reconciled. Documentation alone cannot create or prove the behavior.
 10. A derived reviewer control may narrow or label a valid presentation without changing a protected semantic record only when the canonical contract identifies the unchanged registry identity, the derivation and normalization rules, and the same input delivered to the in-context card and detail. It may not silently rewrite the protected baseline.
