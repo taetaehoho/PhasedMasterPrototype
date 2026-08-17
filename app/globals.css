@@ -2187,11 +2187,11 @@ h1, h2, h3, p { margin: 0; }
     background: transparent;
     color: var(--color-text-primary);
     font-family: var(--type-mobile-heading-lg-font-family);
-    font-size: 28px;
+    font-size: 24px;
     /* Drawer destinations use the lighter display weight at their dedicated
-       28px navigation size; page-heading tokens remain unchanged. */
+       24px navigation size; page-heading tokens remain unchanged. */
     font-weight: var(--type-desktop-display-lg-font-weight);
-    line-height: var(--type-mobile-heading-lg-line-height);
+    line-height: 32px;
     letter-spacing: var(--type-mobile-heading-lg-letter-spacing);
     text-align: left;
     cursor: pointer;

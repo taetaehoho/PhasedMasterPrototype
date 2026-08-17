@@ -3638,7 +3638,7 @@ export default function Home() {
      `in` check discriminates, which is what the render below already assumes. */
   const mobileDrawerItems: MobileDrawerRow[] = [
     ...(demoPhase >= 5
-      ? [{ label: "Home", active: activePage === "Home", onSelect: () => navigatePrimary("Home") }]
+      ? [{ label: "Home", active: activePage === "Home", divider: true, onSelect: () => navigatePrimary("Home") }]
       : []),
     { label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") },
     // Markets categories are children of one destination. The drawer used to say
