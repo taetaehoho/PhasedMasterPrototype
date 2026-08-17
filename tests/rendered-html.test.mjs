@@ -1721,6 +1721,19 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
 });
 
+test("Hot streak cards use the shared concise player-card hierarchy", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  const streaks = sliceTopLevelFunction(page, "PlayerHotStreaks");
+  assert.match(streaks, /<p className="hotStreakCard__summary">\{hits\} of 5 cleared/);
+  assert.match(streaks, /<MarketButton\b/);
+  assert.doesNotMatch(streaks, /L5 cleared|<PlayerLastFive|hotStreakCard__streak|Averaging/);
+  assert.doesNotMatch(css, /\.hotStreakCard__streak|\.hotStreakCard__stat/);
+  assert.match(css, /\.hotStreakCard__summary \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;/);
+});
+
 test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

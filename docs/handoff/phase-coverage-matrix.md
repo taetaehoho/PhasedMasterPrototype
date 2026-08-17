@@ -162,7 +162,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 15 — Popular players
 
 - Owns two distinct companion rails: **Popular players** for the six highest-action open lines and **On a hot streak** for qualifying 4-of-last-5 form.
-- Both use the same selectable player-prop renderer and destination contract as launched sports surfaces.
+- Both use the same selectable player-prop renderer and destination contract as launched sports surfaces. Hot streak cards keep one neutral 4-of-5 performance summary and omit duplicate badges, charts, and average rows.
 - Neither rail may show closed, unavailable or unlaunched-league inventory.
 
 ### Phase 16 — Trending markets

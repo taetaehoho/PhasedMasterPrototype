@@ -8295,7 +8295,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
 }
@@ -8313,13 +8313,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .hotStreakCard__who span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 
-.hotStreakCard__streak { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-.hotStreakCard__streak strong { color: var(--color-text-accent); font-size: 18px; line-height: 22px; }
-.hotStreakCard__streak strong small { color: var(--color-text-accent); font-size: 12px; opacity: .7; }
-.hotStreakCard__streak small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-transform: uppercase; letter-spacing: .4px; }
-
-.hotStreakCard__stat { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.hotStreakCard__stat strong { color: var(--color-text-primary); font-weight: 600; }
+.hotStreakCard__summary { margin: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 
 .hotStreakCard .marketButton { width: 100%; }
 

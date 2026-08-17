@@ -357,7 +357,7 @@ broadcasts move to Phase 4.
 
 - Components documentation includes both **Popular players** and **On a hot streak**; neither rail is represented only by Analytics & metrics.
 - Popular players contains the six highest-action player lines across the currently open launched-league slate.
-- On a hot streak contains only players whose fixture supports the stated 4-of-last-5 form. It does not masquerade as the same ranking as Popular players.
+- On a hot streak contains only players whose fixture supports the stated 4-of-last-5 form. Each card uses one neutral performance line plus the shared player identity and selection control; it does not repeat that form as a badge, chart, and second average row or consume the winning accent. It does not masquerade as the same ranking as Popular players.
 - Both rails reuse the launched player-prop renderer, preserve the same selection and slip behavior, and expose default and selected specimens.
 - Closed, suspended, unavailable, stale, or unlaunched-league lines do not appear as playable inventory. Empty data collapses the affected rail without leaving an empty card shell.
 - Home and Markets show the same ordered inventory and selection state. Desktop, 768px and 390px prove density, overflow, touch targets and the downstream slip update.

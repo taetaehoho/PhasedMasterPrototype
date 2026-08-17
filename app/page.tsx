@@ -18052,15 +18052,8 @@ function PlayerHotStreaks({
                   <strong title={player}>{player}</strong>
                   <span>{metric.label}</span>
                 </div>
-                <span className="hotStreakCard__streak" aria-label={`Cleared ${hits} of last 5`}>
-                  <strong>{hits}<small>/5</small></strong>
-                  <small>L5 cleared</small>
-                </span>
               </div>
-              {!metric.binary && (
-                <p className="hotStreakCard__stat">Averaging <strong>{avg}{metric.unit ? ` ${metric.unit}` : ""}</strong> • line {metric.threshold}</p>
-              )}
-              <PlayerLastFive selection={selection} />
+              <p className="hotStreakCard__summary">{hits} of 5 cleared{!metric.binary ? ` · ${avg}${metric.unit ? ` ${metric.unit}` : ""} avg` : ""}</p>
               <MarketButton
                 selection={selection}
                 selected={slip.some((item) => item.id === selection.id)}
