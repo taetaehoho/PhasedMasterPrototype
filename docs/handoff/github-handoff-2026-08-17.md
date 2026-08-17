@@ -5,8 +5,8 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Current private Sites application version: **560**
-- Current published source anchor: `571a3d2b` (`Refine mobile drawer typography`)
+- Current private Sites application version: **561**
+- Current published product anchor: `f22042d4` (`Refine mobile drawer hierarchy`)
 - Validated Phase 7 product anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
@@ -15,7 +15,7 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Product and component boundary reconciled today
 
 - Phase 5 and later mobile navigation includes an explicit **Home** destination while the wordmark remains a direct Home shortcut.
-- The Phase 0 mobile drawer now standardizes destination labels at 28px with the shared 38px line height and 70px minimum row; the separate 30px mobile page-heading token is unchanged.
+- The Phase 0 mobile drawer now standardizes destination labels at 24px with a 32px line height and 70px minimum row. From Phase 5 onward, a hairline after Home separates the top-level destination from the remaining navigation; the separate 30px mobile page-heading token is unchanged.
 - Home NFL matchup rails reuse the Phase 6 shared matchup card and render three cards without a Home-specific fork.
 - `SectionHeader` is the Phase 0 universal title/action component. Desktop, responsive, and mobile keep the action right-aligned and vertically centered on the same row.
 - Standard mobile page shells keep 32px between the final content item and the footer. Larger clearance is reserved for a real persistent slip or action bar.
@@ -44,8 +44,8 @@ This record captures the cumulative prototype and documentation boundary publish
 
 ## Verification
 
-- Rendered product regression suite: **291 passed, 0 failed** after the 28px drawer update at source `571a3d2b`.
-- Production build: **Pass** at source `571a3d2b`.
+- Focused product, handoff, and conservation suites: **332 passed, 0 failed** after the 24px drawer and Home-divider update at source `f22042d4`.
+- Production build: **Pass** at source `f22042d4`.
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
 - Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
 - Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
