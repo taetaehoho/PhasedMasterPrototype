@@ -7863,11 +7863,11 @@ function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecor
 }
 
 function TransactionDetail({ transaction, onClose }: { transaction: TransactionRecord; onClose: () => void }) {
-  const [hashCopied, setHashCopied] = useState(false);
-  const hashCopyTimer = useRef<number | undefined>(undefined);
+  const [copiedField, setCopiedField] = useState<"transaction" | "reference" | null>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
   const dialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => () => window.clearTimeout(hashCopyTimer.current), []);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -7892,15 +7892,15 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
     };
   }, [onClose]);
 
-  const copyTransactionHash = async () => {
+  const copyDetailValue = async (field: "transaction" | "reference", value: string) => {
     try {
-      await navigator.clipboard.writeText(transaction.transactionHashFull ?? transaction.transactionHash ?? "");
+      await navigator.clipboard.writeText(value);
     } catch {
       // Preview environments may block clipboard access; keep the confirmation behavior testable.
     }
-    setHashCopied(true);
-    window.clearTimeout(hashCopyTimer.current);
-    hashCopyTimer.current = window.setTimeout(() => setHashCopied(false), 2600);
+    setCopiedField(field);
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedField(null), 2600);
   };
 
   return (
@@ -7920,11 +7920,11 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? transaction.status === "Won" ? "Market winnings" : "Market entry" : transaction.type === "contest" ? transaction.status === "Won" ? "Contest winnings" : "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
-          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={hashCopied ? "Transaction ID copied" : "Copy transaction ID"} title={hashCopied ? "Copied" : "Copy transaction ID"} onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{hashCopied ? "Transaction ID copied" : ""}</span></dd></div>}
+          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "transaction" ? "Transaction ID copied" : "Copy transaction ID"} title={copiedField === "transaction" ? "Copied" : "Copy transaction ID"} onClick={() => void copyDetailValue("transaction", transaction.transactionHashFull ?? transaction.transactionHash ?? "")}><LibraryIcon name={copiedField === "transaction" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "transaction" ? "Transaction ID copied" : ""}</span></dd></div>}
           {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
-          {transaction.reference && <div><dt>Entry reference</dt><dd>{transaction.reference}</dd></div>}
+          {transaction.reference && <div><dt>Entry reference</dt><dd className="transactionDetail__id"><span>{transaction.reference}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "reference" ? "Entry reference copied" : "Copy entry reference"} title={copiedField === "reference" ? "Copied" : "Copy entry reference"} onClick={() => void copyDetailValue("reference", transaction.reference ?? "")}><LibraryIcon name={copiedField === "reference" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "reference" ? "Entry reference copied" : ""}</span></dd></div>}
           {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">

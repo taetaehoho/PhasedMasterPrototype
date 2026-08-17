@@ -39,7 +39,7 @@ Selecting a row opens the established shared detail overlay: a centered dialog o
 
 Phase 9.a keeps Transaction details as one documentation tab with URL-backed review variants for Deposit, Withdrawal, failed Deposit, Credits added and expired, Market entry and winnings, and Contest entry and winnings. The review control changes the actual transaction rendered in the shared modal or mobile sheet so every materially different fact set can be inspected without duplicating the component documentation.
 
-- Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available ID has an adjacent 44px copy target with a compact 16px glyph that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
+- Onchain transfers may show network, destination or recipient, and a shortened **Transaction ID**. Every available transaction ID or market/contest entry reference has an adjacent 44px copy target with a compact 16px glyph that copies its full value and announces confirmation; a completed transaction may also offer a working explorer destination as the only footer action.
 - Credits additions show the source and expiration date when one exists.
 - Expired Credits explain why the balance changed.
 - Row and detail status, amount, unit, and timestamp must match exactly.

@@ -3552,14 +3552,15 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /winnerEntryModal transactionDetail/, "Transaction details must reuse the established modal shell");
   assert.match(transactions, /winnerEntryModal__head[\s\S]*winnerEntryModal__summary/, "Transaction details must reuse the established modal header and summary anatomy");
   assert.doesNotMatch(transactions, /transactionDetail__hero/, "Transaction details must not invent a centered receipt-card hero");
-  assert.match(transactions, /navigator\.clipboard\.writeText\(transaction\.transactionHashFull \?\? transaction\.transactionHash/);
+  assert.match(transactions, /navigator\.clipboard\.writeText\(value\)/);
   assert.match(transactions, /"Copied"/);
   assert.match(transactions, /<dt>Transaction ID<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy transaction ID"/, "The copy icon must sit beside the Transaction ID rather than in the modal footer");
+  assert.match(transactions, /<dt>Entry reference<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy entry reference"/, "Market and contest entry references must expose the same compact copy affordance");
   assert.doesNotMatch(transactions, /className="transactionDetail__copy"/, "Transaction details must not render a large copy button");
   assert.match(transactions, /aria-live="polite"[\s\S]*Transaction ID copied/, "The compact copy action must keep an accessible confirmation");
   assert.match(transactions, /href=\{`https:\/\/basescan\.org\/tx\/\$\{transaction\.transactionHashFull/, "The explorer action must open the selected transaction instead of rendering an inert control");
   assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Transaction details must lock background scroll, contain focus without shifting the review canvas, and restore it to the opening row");
-  assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(hashCopyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
+  assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(copyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
   assert.match(css, /\.transactionDetail__explorer \{[^}]*text-decoration: none;/, "The BaseScan action must retain button styling without link underlining");
   assert.match(css, /\.transactionDetail__facts > div:last-child \{ border-bottom: 0; \}/, "The final transaction-detail fact must not render a trailing divider");
   assert.match(transactions, /const closeSelected = useCallback\(\(\) => setSelected\(null\), \[\]\);[\s\S]*onClose=\{closeSelected\}/, "The detail lifecycle must receive a stable close callback so timers and focus state survive unrelated renders");
