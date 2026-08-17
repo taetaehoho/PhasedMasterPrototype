@@ -1,5 +1,9 @@
 # Component state manifest
 
+## Phase 0 ownership rule
+
+All standard customer section title rows are owned by the Phase 0 `SectionHeader` renderer. Its title/support rhythm, centered title-to-action alignment, right-side destination action or live-status slot, and responsive one-row behavior are universal. Product pages may compose content below it, but must not introduce a parallel title/action shell or page-specific alignment override. Distinct header models must first be documented and demonstrated as named Phase 0 components.
+
 This manifest is the parity contract for the prototype’s component pages. The in-context product screen is the source of truth. A component specimen must call the same renderer, use the same data shape, and display at the same width as its in-context instance.
 
 ## Rules

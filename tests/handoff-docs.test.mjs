@@ -235,9 +235,9 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 9 · Transaction history\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phase 9 · Transaction history\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 7 · Market lobby \+ Recent winners section; Phases 10–18\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phases 10–18\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
@@ -349,14 +349,15 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.features, /44×44px/);
   assert.match(docs.features, /selectionIds[\s\S]*settled My Entries\/Portfolio pick row/i);
   assert.match(docs.features, /asset, direction, and time range/i);
-  assert.match(docs.features, /one Recent Winners currency formatter[\s\S]*exactly two decimal places/i);
+  assert.match(docs.features, /one Recent Winners currency formatter[\s\S]*no redundant `?\.00`?[\s\S]*two decimal places when cents are meaningful/i);
+  assert.match(docs.features, /customer-facing Recent Winners section renders at most three cards/i);
   assert.match(docs.features, /evidence dates cannot be later than the prototype snapshot/i);
   assert.match(docs.features, /all four market and five contest examples[\s\S]*all nine Sports result rows/i);
   assert.match(docs.features, /Predict what companies will say on upcoming earnings calls\./);
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
-  assert.match(docs.acceptance, /\$34\.80[\s\S]*\$66\.66[\s\S]*\$1,248\.00/);
+  assert.match(docs.acceptance, /\$1,248[\s\S]*\$34\.80[\s\S]*\$66\.66/);
   assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
 });

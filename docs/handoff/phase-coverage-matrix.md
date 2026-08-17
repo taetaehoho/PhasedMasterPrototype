@@ -4,12 +4,12 @@ This is the completeness ledger for the phased prototype. It connects each cumul
 
 Use this matrix with the [component specimen index](./component-index.md) for renderer-level ownership and the [route and state matrix](./route-state-matrix.md) for route gating. A phase is documentation-complete only when all three agree.
 
-## Engineering status · Aug 16, 2026
+## Engineering status · Aug 17, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh.
-- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 9 · Transaction history.
+- **Ready for handoff:** Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 7 · Market lobby + Recent winners section; Phase 9 · Transaction history.
 - **Complete:** Phase 5 · Home Lobby.
-- **WIP:** Phase 0 · Universal foundations; Phase 7 · Market lobby + Recent winners section; Phases 10–18.
+- **WIP:** Phase 0 · Universal foundations; Phases 10–18.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -32,7 +32,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 | Phase | Product outcome | Components evidence | In Context evidence | Shared scenario evidence | Required state and viewport proof |
 |---|---|---|---|---|---|
-| 0 | Universal foundations | Tokens, typography, controls, tabs, cards, accordions, navigation, focus and disabled primitives | No customer product route; foundations only | Master Slip, My entries, and Portfolio scenarios, each using the same URL-backed domain-tab primitive and one visible panel with Coverage last | Focus, hover, selected, disabled, open/closed; Arrow/Home/End domain-tab behavior; state preservation across domains; cross-market conflict resolution; desktop rail/mobile tab-or-activity distinction; all three review widths |
+| 0 | Universal foundations | Tokens, typography, universal `SectionHeader`, controls, tabs, cards, accordions, navigation, focus and disabled primitives | No customer product route; foundations only | Master Slip, My entries, and Portfolio scenarios, each using the same URL-backed domain-tab primitive and one visible panel with Coverage last | Section header title/support/action at desktop, 768px, and 390px with the action pinned right; focus, hover, selected, disabled, open/closed; Arrow/Home/End domain-tab behavior; state preservation across domains; cross-market conflict resolution; desktop rail/mobile tab-or-activity distinction; all three review widths |
 | 1 | Denser Contest lobby | Streaks banner, featured contest card, contest directory row | Contest lobby and contest-detail destinations | Contest Portfolio behavior where applicable | Contest lifecycles, logged in/out, entered/not entered, completed/empty streak slots; all widths |
 | 2 | Referral invite count in the account panel | Invite row and address-copy row | Existing account sidepanel | None | Positive count, zero/unavailable omission, default/copied address; desktop panel and responsive/mobile account treatment |
 | 3 | Earnings-call Mentions vertical slice | Market card, detail header, scheduled odds chart, live audio, outcome row, rules, related market, slip, Portfolio card and detail | Mentions discovery and earnings-call detail | Phase 0 Slip, My entries, and Portfolio contracts apply | Product lifecycle Scheduled → Live → Closed → Resolved; header specimen Pre-call/Live/Post-call; phrase facts separate from Won/Lost; probability history appears only while scheduled, live swaps to audio, and closed/resolved omit prediction charts; mirrored URL-backed controls expose the same states at 768px and 390px |
@@ -58,6 +58,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns reusable visual and interaction primitives plus the cross-vertical Slip, My entries, and Portfolio audit contracts, not customer-facing product routes.
 - Establishes section-header rhythm, tabs, buttons, fields, cards, focus, keyboard, reduced-motion and responsive rules used by every later phase.
+- Establishes a universal 32px mobile content-to-footer gap for every standard customer page shell; route-specific 24px or 120px endings are drift.
 - Keeps later product fixtures inside the dedicated Slip, My entries, and Portfolio contract sections rather than the foundation-primitives inventory.
 
 ### Phase 1 — Contest lobby
@@ -107,9 +108,10 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 7 — Recent Winners
 
 - Owns one shared winner implementation used on both Home and Markets.
-- Home and the all-Markets view demonstrate that implementation with Sports, Mentions, Crypto, and the launched Culture winner rather than a single-league row.
+- Home and the all-Markets view demonstrate the shared implementation with representative three-card feeds assembled from Sports, Mentions, Crypto, and launched Culture fixtures. The categories are covered across customer fixtures and the complete Phase 7 catalogue; no customer row must show all four simultaneously.
 - Market lobbies contain settled market winners only; Home may include one representative contest winner using the shared presentation.
-- Keeps Winner card, Winner detail modal, and Analytics & metrics as the three component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
+- Keeps Winner card, Section preview, Winner detail modal, and Analytics & metrics as the four component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
+- Customer-facing Home and Markets sections render at most three winners; Section preview alone carries the complete review-only category inventory.
 - Documents the shipping full-entry modal: concise result title, top Multiplier/Payout summary, transparent 44px X target, no duplicate bottom payout, and a scrollable sports-leg list shared with settled My Entries/Portfolio. Every Sports leg retains identity, market, selected line, win mark, and recorded result; Crypto retains direction and time-window copy.
 - Before Phase 11 it is browse-only and has no follow controls or public-profile destination.
 

@@ -22,15 +22,28 @@ Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 
 
 ```ts
 type SectionHeaderProps = {
-  id: string;
+  headingId?: string;
   title: string;
-  action?: { label: string; onActivate: () => void };
+  description?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  trailing?: ReactNode;
 };
 ```
+
+`SectionHeader` is mandatory for every standard customer section title row. Pages and product verticals may control the space around the component, but must not fork its internal title/support spacing, vertical alignment, action placement, or responsive behavior. The title block and its single destination action or live-status trailing item stay vertically centered on one row at desktop, responsive, and mobile widths. A genuinely different header model, such as an event scoreboard or filtering toolbar, must be added to the Phase 0 inventory before a page ships it; a page-local title/action shell is not an allowed exception.
 
 - Lobby and collection section headings use the shared 20/28 Steradian role. Supporting copy sits 2px below the title; content begins after 16px on desktop and 12px on mobile. The header owns that spacing, so its first grid or list must not add a second top margin.
 - Directional actions move the arrow slightly on hover/focus without elevation.
 - The full row may be clickable only when it has one unambiguous destination.
+
+## Mobile navigation drawer
+
+The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 24px type size with the established lighter display weight, 32px line height, and 70px minimum row height. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
+
+- Phase 5 and later place **Home** first as its own top-level group, with a hairline immediately after its row; the wordmark remains a second direct Home affordance.
+- Destination labels remain left aligned and vertically centered within their shared row.
+- Inventory and authentication gates remove the complete destination row rather than leaving disabled or empty navigation.
 
 ## Topic icon
 
@@ -146,6 +159,26 @@ type MarketSelectionProps = {
 - Do not use accent green as a generic probability/price color.
 - Entire selector is clickable when available.
 - Hover, focus, pressed, and selected treatment covers the full selector surface, not only its text or icon.
+
+## Universal overlays
+
+Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the information and actions placed inside them; they do not fork positioning, chrome, keyboard behavior, dismissal, or overflow. The Phase 0 **Overlays** specimen is the canonical visual and interaction reference.
+
+### Modal
+
+- Use a centered modal at desktop and responsive widths for a focused task that temporarily interrupts the page. The modal owns one labelled `role="dialog"` with `aria-modal="true"`; the scrim is presentation and dismissal, never a second dialog.
+- Opening moves focus into the dialog. Tab and Shift+Tab stay inside it, Escape and scrim click dismiss it, background page scrolling is locked while it is open, and dismissal restores focus to the opener.
+- A visible top-right X is allowed for the centered modal and keeps a 44px target. The title and close action share one header row. Primary completion actions remain in the content flow.
+- The shell caps to the available viewport. Long content scrolls inside the modal and never clips source rows or grows the surrounding component-review frame to a false content height.
+- A product phase may document content anatomy or a specialized width, but must reuse the shared overlay layer, scrim, focus lifecycle, and modal surface.
+
+### Bottom sheet
+
+- At mobile widths (`≤720px` unless a component contract explicitly names a narrower breakpoint), disclosure that replaces a desktop modal, popover, or sidepanel uses the shared bottom-anchored sheet.
+- The sheet has a scrim, top-only radius, shared grab handle, safe-area bottom padding, and content-height sizing capped to the viewport. Short content hugs its contents; long content scrolls inside the sheet without clipping rows or leaving dead space below a truncated list.
+- Bottom sheets never add a redundant top-right X. Dismissal belongs to the scrim, downward handle gesture, Escape/back behavior, and an explicit completion or cancel action when the task needs one.
+- The same focus contract applies: focus enters and remains contained, the page behind is inert to keyboard and scroll, and focus returns to the launcher on close.
+- Adjacent controls on one mobile toolbar use one disclosure model. If one filter opens a bottom sheet, peer filters use the same sheet family rather than mixing a portaled sheet with an inline absolute listbox.
 
 ## Live Mention audio
 

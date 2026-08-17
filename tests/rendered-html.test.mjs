@@ -87,7 +87,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [4, "Ready for handoff"],
       [5, "Complete"],
       [6, "Ready for handoff"],
-      [7, "WIP"],
+      [7, "Ready for handoff"],
       [8, "Complete"],
       [9, "Ready for handoff"],
       [10, "WIP"],
@@ -425,7 +425,7 @@ test("Recent winners includes a phase-gated Culture result", async () => {
   const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
   const renderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
 
-  assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Next child is a boy • Yes"/);
+  assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Yes • Next child is a boy"[^\n]+picks: \["Yes • Next child is a boy"\]/);
   assert.match(fixtures, /when: "Aug 13, 2026"[^\n]+marketId: "more-bieber-baby"/);
   assert.doesNotMatch(fixtures, /when: "(?:Dec 14, 2026|Mar 8, 2027)"/);
   assert.match(renderer, /market && !marketAvailable\(market, demoPhase\)/);
@@ -440,7 +440,8 @@ test("Recent winners share precise currency, factual dates, and display-name ide
   const winnerCards = sliceBetween(page, "function SportsWinnerCard", "function WinnerSettledMarketPickRow");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
 
-  assert.match(formatter, /minimumFractionDigits: 2, maximumFractionDigits: 2/);
+  assert.match(formatter, /minimumFractionDigits: Number\.isInteger\(value\) \? 0 : 2/);
+  assert.match(formatter, /maximumFractionDigits: 2/);
   assert.match(homeRenderer, /formatWinnerCurrency\(winner\.payout\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.stake\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.payout\)/);
@@ -1088,7 +1089,7 @@ test("mobile overlay reviews stage sheets by default", async () => {
   assert.match(browser, /isBottomSheetReview \? " phaseComponentMobileFrame--bottomSheet"/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
   assert.match(browser, /const isContentHeightReview = phase === 7 && \["section preview", "winner detail modal"\]\.includes\(componentLabel\)/);
-  assert.match(browser, /componentLabel === "winner detail modal" \? 1400 : 844/);
+  assert.match(browser, /const componentFrameHeightFloor = 844/);
   assert.match(browser, /Math\.max\(documentElement\.scrollHeight, body\?\.scrollHeight \?\? 0, componentFrameHeightFloor\)/);
   assert.match(browser, /isContentHeightReview \? " phaseComponentMobileFrame--content"/);
   assert.match(browser, /onLoad=\{syncComponentFrameHeight\}/);
@@ -1541,6 +1542,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
 
 test("shared ownership prevents the Phase 2 and Home matchup regressions", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeOverview");
   const referralSpecimen = sliceBetween(page, "function PhaseReferralSpecimen", "function PhaseContestDirectoryRowSpecimen");
   assert.match(accountPanel, /<AccountReferralRow inviteCount=\{inviteCount\}/);
@@ -1548,10 +1550,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
 
   const homeOverview = sliceBetween(page, "function HomeOverview", "function AssetChip");
   const allMarketsLobby = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
-  const leaguePreview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
+  const leaguePreview = sliceBetween(page, "function SportsLeaguePreview", "function MixedMarketCard");
   assert.match(homeOverview, /<SportsLeaguePreview\b/);
   assert.doesNotMatch(homeOverview, /<article className="homeMatchupCard"/, "Home must not maintain a second matchup-card implementation");
-  assert.match(leaguePreview, /<HomeMatchupCard\b/);
+  assert.match(leaguePreview, /<CompactMatchupCard\b/, "Home must assemble the canonical compact matchup renderer used by the NFL component specimen");
+  assert.doesNotMatch(page, /function HomeMatchupCard\b/, "Home must not retain a parallel matchup-card renderer");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "Home must show a cross-category Recent winners row");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,220}includeContestWinners/, "Home must include contest winners in Recent winners");
   assert.match(allMarketsLobby, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "All Markets must show a cross-category Recent winners row");
@@ -1607,15 +1610,25 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
-  assert.match(recentSportsWins, /onOpen=\{winnerHasHiddenPicks\(winner\) \? \(\) => setOpenWinner\(winner\) : undefined\}/, "Only winner cards with hidden picks should open the detail modal");
-  assert.match(page, /function winnerHasHiddenPicks[\s\S]*?pickCount > WINNER_CARD_VISIBLE_PICKS/, "Winner-card interactivity must follow the shared visible-pick limit");
-  assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "The in-context row must include Sports, Mentions, Crypto, and Culture fixtures");
-  assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner\]/, "Home must intentionally place a contest winner in its visible three-card mix");
+  assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
+  assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
+  assert.match(recentSportsWins, /onViewLeaderboard: \(\) => void/, "The shared customer renderer must require a real Leaderboard destination");
+  assert.match(recentSportsWins, /actionLabel="View leaderboard" onAction=\{onViewLeaderboard\}/, "The Recent winners header must invoke its Leaderboard destination");
+  assert.doesNotMatch(recentSportsWins, /actionLabel="View leaderboard" onAction=\{\(\) => \{\}\}/, "The customer-facing Leaderboard action must never be inert");
+  assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
+  assert.doesNotMatch(css, /\.recentWins__head/, "the retired Recent Winners header shell must not retain a CSS fork");
+  assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
+  assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
+  assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
+  assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner\]/, "Home must visibly prioritize Sports, Contest, and Crypto combo winners");
   assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");
   assert.match(page, /function ContestWinnerCard[\s\S]*?contestWinnerBadge\(winner\)[\s\S]*?winnerCard__contestBadge/, "Contest winner cards must retain the canonical contest badge");
   for (const contestType of ["Roster", "Survivor", "Classic lineup", "Tweet count", "Crypto Daily"]) {
     assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
   }
+  assert.match(page, /survivorFormat: "nba", survivorExitDay: 6/);
+  assert.match(page, /function survivorWinnerSummary[\s\S]*?Eliminated Day \$\{winner\.survivorExitDay\} · Outlasted the field[\s\S]*?Survived all 7 days/);
+  assert.match(page, /winner\.contestType === "Survivor" && <small>\{survivorWinnerSummary\(winner\)\}<\/small>/);
   assert.doesNotMatch(winnerSpecimens, /contestType: "Outcast"/, "Outcast must remain excluded from Recent Winners review");
   assert.match(recentSportsWins, /\.slice\(0, 3\)/, "Every Recent winners section must cap the visible row at three cards");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");
@@ -1631,9 +1644,18 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /winnerMarketContext\(winner, game, market\)/, "Winner details must retain the descriptive market context");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
+  assert.match(winnerModal, /isMultiAssetCrypto[\s\S]*?cryptoWindows\.map\(\(window\) => <WinnerCryptoWindowResultRow/, "Multi-asset Crypto details must render one grouped row per time window");
+  const cryptoWindowRow = sliceBetween(page, "function WinnerCryptoWindowResultRow", "function WinnerEntryModal");
+  assert.match(cryptoWindowRow, /window\.label/);
+  assert.match(cryptoWindowRow, /Object\.entries\(window\.picks\)/);
+  assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
+  assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
+  for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
   assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
+  assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, contain focus, and restore it to the opening card");
+  assert.match(winnerModal, /ref=\{dialogRef\} tabIndex=\{-1\}/, "The winner dialog must provide a programmatic initial-focus target");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
@@ -1649,6 +1671,62 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(settledPickRow, /selection\.label/, "Detailed winner legs must show the selection");
   assert.match(settledPickRow, /settledPickValue/, "Detailed winner legs must show the result");
   assert.match(page, /"kc-spread": "Covered spread · 27–24"/, "Settled spread results must retain the final score alongside the coverage result");
+});
+
+test("the Phase 0 universal section header keeps actions on the right at every viewport", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const foundation = sliceBetween(page, "function PhaseLobbyHeaderFoundation", "function PhaseTabFoundation");
+  assert.match(page, /function SectionHeader\(/);
+  assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/);
+  assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View all"/);
+  assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
+  assert.match(page, /<SectionHeader title="Recent winners" headingId="home-winners-title"/);
+  assert.match(page, /<SectionHeader[\s\S]*?title="Community picks"[\s\S]*?trailing=/);
+  assert.match(page, /<SectionHeader title="Trending markets" description=/);
+  assert.match(page, /<SectionHeader title="Popular players" description=/);
+  assert.match(page, /<SectionHeader title="On a hot streak" description=/);
+  assert.doesNotMatch(page, /className="recentWins__head/, "customer sections must not fork the Phase 0 header renderer");
+  assert.match(css, /\.sectionHeader \{[^}]*display: flex;[^}]*align-items: center;[^}]*justify-content: space-between;/, "title copy and destination action must be vertically centered in the shared row");
+  assert.match(css, /\.sectionHeader__action \{[^}]*flex: none;[^}]*white-space: nowrap;/);
+  assert.doesNotMatch(css, /\.sectionHeader__action \{[^}]*align-self: flex-end;/, "the action must not override the row's centered alignment");
+  assert.doesNotMatch(css, /@media \(max-width: 720px\)[\s\S]*?\.sectionHeader \{[^}]*display: block;/);
+  assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
+});
+
+test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const handoff = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+  const scope = await readFile(new URL("../docs/handoff/scope-and-sequencing.md", import.meta.url), "utf8");
+  const foundation = sliceBetween(page, "function PhaseOverlayFoundation", "function LobbyIntro");
+  assert.match(page, /<PhaseOverlayFoundation \/>/, "the Phase 0 foundation inventory must render the shared overlay family");
+  assert.match(foundation, /Universal modal[\s\S]*?role="dialog" aria-modal="true"/, "the modal specimen must use the shipping dialog semantics");
+  assert.match(foundation, /className="mobileSheet phaseOverlayFoundation__sheet"[\s\S]*?Universal bottom sheet/, "the mobile specimen must use the shared bottom-sheet shell");
+  assert.match(foundation, /<MobileSheetHandle onDismiss=/, "the bottom sheet must use the universal grab handle");
+  assert.match(foundation, /className="dialogActions"><button type="button" className="primaryButton"/, "the modal action must use the shared desktop dialog-button geometry");
+  assert.match(foundation, /phaseOverlayFoundation__sheetBody[\s\S]*?className="primaryButton"/, "the sheet action must use the shared full-width mobile button geometry");
+  assert.doesNotMatch(foundation, /phaseSystemButton phaseSystemButton--primary[\s\S]*?>Done</, "overlay actions must not reuse the incomplete Phase 0 state-only swatch class");
+  const universalButtonStyles = css.match(/\.primaryButton, \.secondaryButton \{[^}]+\}/)?.[0] ?? "";
+  assert.match(universalButtonStyles, /font-family: var\(--font-ui\)/);
+  assert.match(universalButtonStyles, /font-size: 14px/);
+  assert.match(universalButtonStyles, /line-height: 20px/, "universal button labels must not inherit oversized modal typography");
+  const sheetStyles = css.match(/\.phaseOverlayFoundation__sheet \{[^}]+\}/)?.[0] ?? "";
+  assert.match(sheetStyles, /position: absolute/);
+  assert.match(sheetStyles, /inset: auto 0 0/, "the catalogue specimen must stage the bottom sheet at the viewport bottom even when reviewed from desktop");
+  assert.match(css, /\.phaseOverlayFoundation__sheet > \.sheetHandle::after/, "the staged sheet must preserve the universal visible grab handle outside the mobile media query");
+  const sheet = sliceBetween(foundation, "{sheetOpen &&", "</section>\n      </div>}");
+  assert.doesNotMatch(sheet, /LibraryIcon name="X"/, "bottom sheets must not add a redundant close X");
+  assert.match(handoff, /## Universal overlays[\s\S]*?### Modal[\s\S]*?### Bottom sheet/);
+  assert.match(handoff, /focus enters and remains contained[\s\S]*?focus returns to the launcher/);
+  assert.match(scope, /Own modal and bottom-sheet shells as universal Phase 0 overlay components/);
+});
+
+test("mobile customer pages keep one universal 32px content-to-footer gap", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.page,[\s\S]*?\.homePage,[\s\S]*?\.contestsPage,[\s\S]*?\.lobbyPage \{[^}]*padding-bottom: var\(--space-32\);/, "all standard mobile page shells must end 32px before the footer");
+  const finalMobilePass = css.slice(css.lastIndexOf("@media (max-width: 900px)"));
+  assert.doesNotMatch(finalMobilePass, /(?:\.page|\.homePage|\.contestsPage|\.lobbyPage)[^{]*\{[^}]*padding-bottom:\s*(?:24px|120px)/, "later mobile overrides must not restore route-specific footer gaps");
 });
 
 test("winner modal close icon has no circular fill", async () => {
@@ -1669,10 +1747,25 @@ test("winner card context titles use Steradian", async () => {
   assert.match(contextTitleStyles, /font-family: var\(--font-brand\)/);
 });
 
+test("Recent Winners chips retain the compact 12px label style", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const chips = css.match(/\.winnerCard__picks em \{[^}]+\}/)?.[0] ?? "";
+  assert.match(chips, /font-size: 12px/);
+  assert.match(chips, /line-height: 16px/);
+  assert.doesNotMatch(chips, /--type-desktop-default-sm-font-size/, "winner chips must not inherit the rejected 14px trial");
+});
+
+test("Recent Winners market titles have balanced vertical breathing room", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const market = css.match(/^\.winnerCard__what--market \{[^}]+\}/m)?.[0] ?? "";
+  const topic = css.match(/^\.winnerCard__topicRow \{[^}]+\}/m)?.[0] ?? "";
+  assert.match(market, /gap: 12px/);
+  assert.match(topic, /gap: 12px/);
+});
+
 test("mobile matchup, winner, and Community cards keep compact horizontal structure", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.homeMatchupCard__teams \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 16px 12px; \}/, "Mobile matchup teams must share one row instead of stacking into a tall card");
-  assert.match(css, /\.homeMatchupCard__time \{ grid-column: 1 \/ -1; grid-row: 2;/, "Mobile matchup timing must span beneath both teams");
+  assert.match(css, /\.compactMatchupHeader__h2h \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/, "The shared matchup header must retain its compact horizontal team/time/team anatomy");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,140}\.winnerCard__what \{[^}]*flex-direction: column;[^}]*\}[\s\S]{0,100}\.winnerCard__picks \{[^}]*width: 100%;/, "Winner context and picks must each own the full mobile card width");
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;/, "Community identity and actions must stay in one compact header row");
 });
@@ -1802,7 +1895,7 @@ test("component specimen hosts preserve their in-context widths", async () => {
 
 test("Recent-winners component tabs isolate the winner molecules introduced in that phase", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const preview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
+  const preview = sliceBetween(page, "function SportsLeaguePreview", "function MixedMarketCard");
   const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>");
 
   assert.match(preview, /featuredPrebuilt === undefined \? PREBUILTS\[league\]\?\.\[0\] : featuredPrebuilt/);
@@ -2102,8 +2195,7 @@ test("the combined Markets lobby keeps Mention discovery concise and leaves over
   assert.doesNotMatch(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
   assert.doesNotMatch(allMarkets, /overflowMentionMarkets/);
   assert.match(allMarkets, /const featuredMixedMarkets = MIXED_MARKETS\.filter[\s\S]*?\.slice\(0, 3\);/);
-  assert.match(allMarkets, /<h2 id="featured-topics-title">Featured topics<\/h2>/);
-  assert.match(allMarkets, /className="sectionArrowLink" onClick=\{onOpenCulture\}>More Culture <LibraryIcon name="ArrowRight"/);
+  assert.match(allMarkets, /<SectionHeader title="Featured topics" headingId="featured-topics-title" actionLabel="More Culture" onAction=\{onOpenCulture\}/);
   assert.match(page, /onOpenCulture=\{\(\) => selectMarketSection\("more"\)\}/, "The Featured topics link must open the Culture collection");
   assert.doesNotMatch(allMarkets, />Browse markets<\/h2>/);
   assert.match(controls, /demo-phase-five-mentions/);
@@ -2163,6 +2255,8 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(desktopNav, /className=\{usesEarlyFlatNav \? "desktopNav desktopNav--earlyFlat" : "desktopNav"\}/);
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
+  assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
+  assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2428,7 +2522,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(sportsInventory, /<SportsSlipWarningsSpecimen/);
   assert.doesNotMatch(sportsInventory, /phaseMatchupCard|phaseComboCard|phaseScoreboard|phaseGameMatrix|phasePropRow|phaseLineupCard/, "Sports specimens must not use parallel mock renderers");
 
-  for (const sharedRenderer of ["HomeMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
+  for (const sharedRenderer of ["CompactMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
     assert.match(leagueDeltas, new RegExp(`<${sharedRenderer}\\b`), `${sharedRenderer} must render the NHL and NBA difference`);
   }
   assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
@@ -3916,6 +4010,22 @@ test("the featured matchup rail starts with the featured combo event", async () 
   assert.match(hero, /game\.id === featuredPrebuilt\.gameId/);
   assert.match(hero, /featuredGames\.slice\(0, 3\)/);
   assert.doesNotMatch(hero, /games\.slice\(0, 3\)/);
+});
+
+test("Home sports previews fill the desktop matchup rail with three cards", async () => {
+  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const preview = source.slice(source.indexOf("function SportsLeaguePreview"), source.indexOf("function MixedMarketCard"));
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rail = css.match(/^\.homeMatchupRail \{[^}]+\}/m)?.[0] ?? "";
+  assert.match(preview, /slice\(0, 3\)/);
+  assert.match(rail, /grid-template-rows: repeat\(3, minmax\(0, 1fr\)\)/);
+});
+
+test("the eight-film Culture card uses the multi-selection preview treatment", async () => {
+  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const fixture = source.match(/\{ id: "more-awards-winners"[^\n]+/)?.[0] ?? "";
+  assert.match(fixture, /selectionChips: \["North Star", "Afterlight", "Second City"\]/);
+  assert.match(fixture, /remainingSelections: 5/);
 });
 
 test("mobile prop category chips use the shared 14px type scale", async () => {

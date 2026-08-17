@@ -1,11 +1,12 @@
 # Verification ledger
 
-Last updated: 2026-08-16
+Last updated: 2026-08-17
 
 ## Automated evidence
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Phase 7 Recent Winners handoff promotion | Production build; complete seven-file release suite; browser review at desktop, 768px, and 390px | Ready for handoff · product anchor `594efb1c` · private Sites version 562 | The production build passed and the complete suite passed **360 tests with 0 failures**. Browser review confirmed the complete catalogue, reachable nine-leg detail, focus entry/containment/return, background scroll lock, three-card customer limit, Culture outcome-first fixture, and NBA Survivor Day-6 variant. Phase 7 has no open handoff blocker. |
 | Phase 9 transfer-icon optical balance | Screenshot review; rendered UI checks; production build; complete seven-file suite | Pass · private Sites version 533 | Deposit and Withdrawal keep their canonical directional glyphs but reduce from 22px to 20px inside the unchanged 44px mark surface. The filled warning remains 22px. The production build and all 353 tests pass. |
 | Phase 9 filter-sheet close simplification | Screenshot review; rendered UI checks; production build; complete seven-file suite | Pass · private Sites version 532 | Transaction type and Time range bottom sheets remove the redundant X while retaining handle/swipe, scrim, and Escape dismissal with focus restoration. The production build and all 353 tests pass. |
 | Phase 9 production data contract | Handoff-contract checks; production build; complete seven-file suite | Pass · private Sites version 531 | The handoff defines server-side 50-row cursor pagination and Load more recovery, UTC occurrence instants with account-IANA-timezone grouping and rollover/DST/year-boundary rules, and visible-state polling plus refresh-on-focus and delayed-update recovery for non-terminal statuses. The production build and all 353 tests pass. |

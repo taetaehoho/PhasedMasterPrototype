@@ -240,7 +240,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
@@ -1253,7 +1253,7 @@ const MIXED_MARKETS: MixedMarket[] = [
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
-  { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience" },
+  { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience", selectionChips: ["North Star", "Afterlight", "Second City"], remainingSelections: 5 },
 ];
 
 type TrendingMarket = {
@@ -3637,6 +3637,9 @@ export default function Home() {
      nothing and `item.items` read as possibly undefined. Written as a union the
      `in` check discriminates, which is what the render below already assumes. */
   const mobileDrawerItems: MobileDrawerRow[] = [
+    ...(demoPhase >= 5
+      ? [{ label: "Home", active: activePage === "Home", divider: true, onSelect: () => navigatePrimary("Home") }]
+      : []),
     { label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") },
     // Markets categories are children of one destination. The drawer used to say
     // so with an eyebrow; it fences them with hairlines now, so each row names
@@ -4453,8 +4456,8 @@ export default function Home() {
             <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
               <LibraryIcon name={drawerOpen ? "X" : "List"} />
             </button>
-            {/* Mobile has no Home row and no drawer entry for it, so the
-                wordmark is the way back once Home exists in Phase 5. */}
+            {/* The wordmark remains a direct Home shortcut once Home launches;
+                Phase 5+ also exposes Home explicitly in the mobile drawer. */}
             {demoPhase >= 5
               ? <button type="button" className="mobileBrandLogo mobileBrandLogo--home" aria-label="Longshot home" onClick={() => navigatePrimary("Home")}>longshot</button>
               : <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>}
@@ -4777,7 +4780,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -4787,7 +4790,7 @@ export default function Home() {
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
 
-        {demoPhase >= 7 && <RecentSportsWins games={games} />}
+        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} />}
 
         {demoPhase >= 15 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
         {demoPhase >= 15 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
@@ -5622,12 +5625,15 @@ function useBottomSheetFocus(open: boolean, onDismiss: () => void) {
   useEffect(() => {
     if (!open) return;
     previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
       const first = ref.current?.querySelector<HTMLElement>(BOTTOM_SHEET_FOCUSABLE);
       (first ?? ref.current)?.focus();
     });
     return () => {
       window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
       const launcher = previouslyFocused.current;
       if (launcher?.isConnected) window.requestAnimationFrame(() => launcher.focus());
     };
@@ -7292,25 +7298,28 @@ type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" |
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
-  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Classic lineup" | "Tweet count" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; place: string; picks?: string[]; stake: number; payout: number };
+  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Classic lineup" | "Tweet count" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; survivorExitDay?: number; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
 type ContestWinner = Extract<Winner, { kind: "contest" }>;
 
-const formatWinnerCurrency = (value: number) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const formatWinnerCurrency = (value: number) => `$${value.toLocaleString("en-US", {
+  minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  maximumFractionDigits: 2,
+})}`;
 
 const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "fourthandlong", when: "Aug 6, 2026", gameId: "kc-buf", result: "9 pick combo", picks: ["Chiefs to win", "Game total over 47.5", "P. Mahomes 275+ pass yds", "T. Kelce 6+ receptions", "J. Allen 265+ pass yds", "J. Allen 50+ rush yds", "K. Shakir 50+ receiving yds", "Chiefs -3.5", "J. Cook 65+ rush yds"], selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec", "allen-265pass", "allen-50rush", "shakir-50rec", "kc-spread", "cook-65rush"], stake: 10, payout: 1248 },
   { kind: "market", handle: "bobcombos", when: "Aug 6, 2026", gameId: "dal-den", result: "Broncos to win", selectionIds: ["den-ml-dal-den"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "linewatcher", when: "Aug 12, 2026", marketId: "mention-earnings-words", result: "2 winning mention markets", picks: ["Cash • Yes", "Gigawatt • Yes"], stake: 20, payout: 128 },
-  { kind: "market", handle: "kai_btc", when: "Aug 13, 2026", marketId: "more-bieber-baby", result: "Next child is a boy • Yes", picks: ["Next child is a boy • Yes"], stake: 20, payout: 34.8 },
+  { kind: "market", handle: "kai_btc", when: "Aug 13, 2026", marketId: "more-bieber-baby", result: "Yes • Next child is a boy", picks: ["Yes • Next child is a boy"], stake: 20, payout: 34.8 },
   { kind: "market", handle: "bobcombos", when: "Aug 11, 2026", marketId: "earnings-datadog-terms", result: "3 winning mention markets", picks: ["AI • Yes", "Observability • Yes", "Bits AI • Yes"], stake: 15, payout: 102 },
   { kind: "market", handle: "combopapi", when: "Aug 10, 2026", marketId: "earnings-constellation-terms", result: "2 winning mention markets", picks: ["Nuclear • Yes", "PJM • Yes"], stake: 25, payout: 82 },
   { kind: "contest", handle: "combopapi", when: "Aug 6, 2026", contest: "Basketball Daily Roster", contestType: "Roster", place: "Winner", picks: ["Gilgeous-Alexander", "Jokić", "Tatum", "Booker", "Brunson"], stake: 5, payout: 250 },
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", place: "3-way winner", stake: 2, payout: 66.66 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", survivorExitDay: 6, place: "3-way winner", stake: 2, payout: 66.66 },
   { kind: "contest", handle: "northstar", when: "Aug 14, 2026", contest: "Trump remarks · New York", contestType: "Classic lineup", place: "Winner", picks: ["Barack Obama · No", "Zohran Mamdani · Yes", "National Guard · Yes", "Healthcare · No"], stake: 2, payout: 15 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
@@ -7340,12 +7349,6 @@ function winnerPickLabels(winner: MarketWinner) {
     .map(parlayLegCopy);
 }
 
-function winnerHasHiddenPicks(winner: MarketWinner) {
-  const cryptoPickCount = (winner.cryptoWindows ?? []).reduce((count, window) => count + Object.keys(window.picks).length, 0);
-  const pickCount = cryptoPickCount || winnerPickLabels(winner).length;
-  return pickCount > WINNER_CARD_VISIBLE_PICKS;
-}
-
 function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.category === "Mention" && market.identity?.logo) return market.identity.logo;
   if (market?.image) return market.image.src;
@@ -7365,6 +7368,12 @@ function contestWinnerBadge(winner: ContestWinner) {
   if (winner.contestType === "Classic lineup") return "/assets/home/contest-badge-mentions.png";
   if (winner.contestType === "Tweet count") return "/assets/contests/badge-x.png";
   return "/assets/contests/badge-btc-daily.png";
+}
+
+function survivorWinnerSummary(winner: ContestWinner) {
+  return winner.survivorExitDay
+    ? `Eliminated Day ${winner.survivorExitDay} · Outlasted the field`
+    : "Survived all 7 days";
 }
 
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
@@ -7387,12 +7396,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
   }).slice(0, 3);
   return (
     <section className="homeSection winnersSection" aria-labelledby="home-winners-title">
-      <div className="recentWins__head recentWins__head--link" onClick={onViewLeaderboard}>
-        <div>
-          <span id="home-winners-title" role="heading" aria-level={2}>Recent winners</span>
-        </div>
-        <button type="button" className="sectionArrowLink" onClick={onViewLeaderboard}>View leaderboard <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Recent winners" headingId="home-winners-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
       <div className="winnersGrid">
         {winners.map((winner) => {
           const person = personFor(winner.handle);
@@ -7403,7 +7407,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
           const detail = isMarket
             ? winner.result
             : winner.contestType === "Survivor"
-              ? "Survived all 7 days"
+              ? survivorWinnerSummary(winner)
               : winner.contestType === "Crypto Daily"
                 ? "Predicted $116,240"
                 : winner.contestType === "Tweet count"
@@ -7575,13 +7579,12 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
   if (entries.length === 0) return null;
   return (
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
-      <div className="recentWins__head">
-        <div>
-          <span id="home-tailfade-title" role="heading" aria-level={2}>Community picks</span>
-          <p>Who's on what, right now</p>
-        </div>
-        <span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>
-      </div>
+      <SectionHeader
+        title="Community picks"
+        description="Who's on what, right now"
+        headingId="home-tailfade-title"
+        trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
+      />
       <div className="tailFadeList">
         {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
       </div>
@@ -8273,10 +8276,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
 function HomeFeaturedContests({ onOpenContests }: { onOpenContests: () => void }) {
   return (
     <section className="homeSection" aria-labelledby="home-contests-title">
-      <button type="button" className="homeSection__head homeSection__head--link" onClick={onOpenContests}>
-        <span id="home-contests-title" role="heading" aria-level={2}>Featured contests</span>
-        <span className="sectionArrowLink">More contests <LibraryIcon name="ArrowRight" /></span>
-      </button>
+      <SectionHeader title="Featured contests" headingId="home-contests-title" actionLabel="More contests" onAction={onOpenContests} />
       <ContestFeaturedCards featuredSet="core" showActions={false} />
     </section>
   );
@@ -8441,7 +8441,7 @@ function HomeOverview({
       {demoPhase >= 11 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
       ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners />
+        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} />
       ) : null}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
@@ -8466,7 +8466,7 @@ function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[numbe
 }
 
 function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featuredPrebuilt, onOpenLeague, onOpenGame, onAddPrebuilt, onSelect, selected = [] }: { league: LeagueId; surface?: "home" | "markets"; games?: Game[]; featuredPrebuilt?: Prebuilt | null; onOpenLeague: (league: LeagueId) => void; onOpenGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; onSelect?: (selection: Selection) => void; selected?: Selection[] }) {
-  const featuredGames = gamesByStart(games.filter((game) => game.league === league)).slice(0, 2);
+  const featuredGames = gamesByStart(games.filter((game) => game.league === league)).slice(0, 3);
   const parlay = featuredPrebuilt === undefined ? PREBUILTS[league]?.[0] : featuredPrebuilt;
   const gridClassName = [
     "homeSportsGrid",
@@ -8476,33 +8476,14 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
   const matchupRailClassName = featuredGames.length === 1 ? "homeMatchupRail homeMatchupRail--single" : "homeMatchupRail";
   return (
     <section className={surface === "home" ? "homeSection homeSports" : "sportsBreadthSection homeSports"} aria-labelledby={`featured-${league.toLowerCase()}-title`}>
-      <button type="button" className="homeSection__head homeSection__head--link" onClick={() => onOpenLeague(league)}>
-        <span id={`featured-${league.toLowerCase()}-title`} role="heading" aria-level={2}>{league}</span>
-        <span className="sectionArrowLink">More {league} <LibraryIcon name="ArrowRight" /></span>
-      </button>
+      <SectionHeader title={league} headingId={`featured-${league.toLowerCase()}-title`} actionLabel={`More ${league}`} onAction={() => onOpenLeague(league)} />
       <div className={gridClassName}>
         {parlay && <HomeComboCard prebuilt={parlay} selected={selected} onAdd={onAddPrebuilt} showTopMultiplier={featuredGames.length === 1} />}
         <div className={matchupRailClassName} aria-label={`${league} matchups`}>
-          {featuredGames.map((game) => <HomeMatchupCard key={game.id} game={game} onOpenGame={onOpenGame} onSelect={onSelect} selected={selected} />)}
+          {featuredGames.map((game) => <CompactMatchupCard key={game.id} game={game} selected={selected} reasonFor={() => ""} onSelect={(selection) => onSelect ? onSelect(selection) : onOpenGame(game.id)} onOpen={() => onOpenGame(game.id)} />)}
         </div>
       </div>
     </section>
-  );
-}
-
-function HomeMatchupCard({ game, onOpenGame, onSelect, selected = [] }: { game: Game; onOpenGame: (id: string) => void; onSelect?: (selection: Selection) => void; selected?: Selection[] }) {
-  const winners = homeFirstMoneylines(game);
-  return (
-    <article className="homeMatchupCard" role="link" tabIndex={0} onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onOpenGame(game.id); }} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onOpenGame(game.id); } }}>
-      <div className="homeMatchupCard__teams">
-        <div><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record}</small></span></div>
-        <div className="homeMatchupCard__time"><strong>{shortTime(game.time)}</strong><small>{shortDay(game.day)}</small><em><CoverageMeta coverage={game.coverage} /></em></div>
-        <div><span><strong>{game.away.city}</strong><small>{game.away.record}</small></span><TeamChip team={game.away} size="md" /></div>
-      </div>
-      <div className="homeMatchupCard__actions">
-        {winners.map((selection) => <button key={selection.id} type="button" aria-pressed={selected.some((item) => item.id === selection.id)} onClick={(event) => { event.stopPropagation(); if (onSelect) onSelect(selection); else onOpenGame(game.id); }}><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></button>)}
-      </div>
-    </article>
   );
 }
 
@@ -8537,13 +8518,7 @@ function TrendingMarkets({
   });
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
-    <div className="recentWins__head">
-      <div>
-        <h2 id={`trending-markets-${surface}-title`}>Trending markets</h2>
-        <p>Popular across sports, crypto, mentions, and culture right now</p>
-      </div>
-      <button type="button" className="sectionArrowLink" onClick={onViewAll}>View all markets <LibraryIcon name="ArrowRight" /></button>
-    </div>
+    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} actionLabel="View all markets" onAction={onViewAll} />
     <div className="trendingMarkets__grid">
       {rankedMarkets.map(({ entry, market, rank }) => <button
         type="button"
@@ -8566,7 +8541,7 @@ function TrendingMarkets({
   </section>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 10 : demoPhase >= 12);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -8595,13 +8570,13 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
       </section>
 
       {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
-        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
+        <SectionHeader title="Featured topics" headingId="featured-topics-title" actionLabel="More Culture" onAction={onOpenCulture} />
         <div className="mixedMarketRows">
           {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
         </div>
       </section>}
 
-      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories />}
+      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} />}
 
       {demoPhase >= 15 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
@@ -12540,11 +12515,68 @@ function DemoPhaseSpecimen() {
       </div>
       <PhaseLobbyHeaderFoundation />
       <PhaseTabFoundation />
+      <PhaseOverlayFoundation />
       <div className="phaseSpecimen__stack">
         <div className="phasePrimitiveRow"><span>Buttons</span><button type="button" className="phaseSystemButton phaseSystemButton--primary">Primary</button><button type="button" className="phaseSystemButton phaseSystemButton--secondary">Secondary</button><button type="button" className="phaseSystemButton phaseSystemButton--disabled" disabled>Disabled</button></div>
         <div className="phasePrimitiveRow"><span>Directional action</span><button className="sectionArrowLink">View destination <LibraryIcon name="ArrowRight" /></button></div>
         <div className="phaseAccordion"><button aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}><span>Accordion motion</span><img src="/assets/icons/CaretDown.svg" alt="" /></button><div className={expanded ? "phaseAccordion__body phaseAccordion__body--open" : "phaseAccordion__body"}><div><p>Content expands with controlled height, opacity, and caret rotation.</p></div></div></div>
       </div>
+    </section>
+  );
+}
+
+function PhaseOverlayFoundation() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const modalFocus = useBottomSheetFocus(modalOpen, () => setModalOpen(false));
+  const sheetFocus = useBottomSheetFocus(sheetOpen, () => setSheetOpen(false));
+
+  return (
+    <section className="phaseOverlayFoundation" aria-labelledby="foundation-overlays-title">
+      <header className="phaseOverlayFoundation__head">
+        <div>
+          <strong id="foundation-overlays-title">Overlays</strong>
+          <p>Modal and bottom-sheet shells are universal Phase 0 components. Later phases supply content, but reuse this anatomy, dismissal model, focus containment, scroll lock, and responsive ownership.</p>
+        </div>
+        <span>Foundation</span>
+      </header>
+      <div className="phaseOverlayFoundation__previews">
+        <article className="phaseOverlayFoundation__preview">
+          <span className="phaseOverlayFoundation__label">Modal • Desktop and responsive</span>
+          <button type="button" className="secondaryButton" aria-haspopup="dialog" onClick={() => setModalOpen(true)}>Open modal</button>
+          <dl className="phaseOverlayFoundation__spec">
+            <div><dt>Position</dt><dd>Centered overlay</dd></div>
+            <div><dt>Dismiss</dt><dd>X · scrim · Escape</dd></div>
+            <div><dt>Keyboard</dt><dd>Enter · trap · return</dd></div>
+            <div><dt>Overflow</dt><dd>Contained scroll</dd></div>
+          </dl>
+        </article>
+        <article className="phaseOverlayFoundation__preview phaseOverlayFoundation__preview--mobile">
+          <span className="phaseOverlayFoundation__label">Bottom sheet • Mobile ≤720px</span>
+          <button type="button" className="secondaryButton" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>Open bottom sheet</button>
+          <dl className="phaseOverlayFoundation__spec">
+            <div><dt>Position</dt><dd>Bottom anchored</dd></div>
+            <div><dt>Dismiss</dt><dd>Handle · scrim · Escape</dd></div>
+            <div><dt>Chrome</dt><dd>Grab handle · no X</dd></div>
+            <div><dt>Insets</dt><dd>Safe-area aware</dd></div>
+          </dl>
+        </article>
+      </div>
+      {modalOpen && <div className="dialogLayer phaseOverlayFoundation__layer" role="presentation">
+        <button type="button" className="dialogScrim" aria-label="Close foundation modal" onClick={() => setModalOpen(false)} />
+        <section ref={modalFocus.ref} tabIndex={-1} className="winnerEntryModal phaseOverlayFoundation__modal" role="dialog" aria-modal="true" aria-labelledby="foundation-modal-title" onKeyDown={modalFocus.onKeyDown}>
+          <div className="winnerEntryModal__head"><h2 id="foundation-modal-title">Universal modal</h2><button type="button" className="winnerEntryModal__close" aria-label="Close foundation modal" onClick={() => setModalOpen(false)}><LibraryIcon name="X" /></button></div>
+          <p>Use for focused tasks that remain centered at desktop and responsive widths. Product content may vary; shell behavior may not.</p>
+          <div className="dialogActions"><button type="button" className="primaryButton" onClick={() => setModalOpen(false)}>Done</button></div>
+        </section>
+      </div>}
+      {sheetOpen && <div className="phaseOverlayFoundation__layer dialogLayer" role="presentation">
+        <button type="button" className="dialogScrim" aria-label="Close foundation bottom sheet" onClick={() => setSheetOpen(false)} />
+        <section ref={sheetFocus.ref} tabIndex={-1} className="mobileSheet phaseOverlayFoundation__sheet" role="dialog" aria-modal="true" aria-labelledby="foundation-sheet-title" onKeyDown={sheetFocus.onKeyDown}>
+          <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
+          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="primaryButton" onClick={() => setSheetOpen(false)}>Done</button></div>
+        </section>
+      </div>}
     </section>
   );
 }
@@ -12556,6 +12588,10 @@ function LobbyIntro({ title, description, id, className = "" }: { title: string;
       <p>{description}</p>
     </section>
   );
+}
+
+function SectionHeader({ title, description, headingId, actionLabel, onAction, trailing }: { title: string; description?: string; headingId?: string; actionLabel?: string; onAction?: () => void; trailing?: ReactNode }) {
+  return <div className="sectionHeader"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : trailing ? <div className="sectionHeader__trailing">{trailing}</div> : null}</div>;
 }
 
 function PhaseLobbyHeaderFoundation() {
@@ -12593,10 +12629,7 @@ function PhaseLobbyHeaderFoundation() {
         </article>
         <article className="phaseLobbyHeaderFoundation__preview">
           <span className="phaseLobbyHeaderFoundation__label">Action header • Desktop</span>
-          <div className="phaseLobbyHeaderFoundation__action">
-            <h2>Recent winners</h2>
-            <button type="button" className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
-          </div>
+          <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
           <dl className="phaseLobbyHeaderFoundation__spec">
             <div><dt>Title</dt><dd>20 / 28</dd></div>
             <div><dt>Action</dt><dd>14 / 20</dd></div>
@@ -12605,10 +12638,7 @@ function PhaseLobbyHeaderFoundation() {
         </article>
         <article className="phaseLobbyHeaderFoundation__preview phaseLobbyHeaderFoundation__preview--mobile">
           <span className="phaseLobbyHeaderFoundation__label">Action header • Mobile • 390px</span>
-          <div className="phaseLobbyHeaderFoundation__action">
-            <h2>Recent winners</h2>
-            <button type="button" className="sectionArrowLink">View all <LibraryIcon name="ArrowRight" /></button>
-          </div>
+          <SectionHeader title="Recent winners" actionLabel="View all" onAction={() => {}} />
           <dl className="phaseLobbyHeaderFoundation__spec">
             <div><dt>Page gutter</dt><dd>16px</dd></div>
             <div><dt>Title</dt><dd>20 / 28</dd></div>
@@ -14474,7 +14504,7 @@ function PhaseHomeMatchupSpecimen() {
         <button type="button" role="tab" aria-selected={selected.length === 0} onClick={() => setSelected([])}>Unselected</button>
         <button type="button" role="tab" aria-selected={selected.length > 0} onClick={() => setSelected(game ? homeFirstMoneylines(game).slice(0, 1) : [])}>Selected</button>
       </div>
-      {game ? <HomeMatchupCard game={game} onOpenGame={() => {}} onSelect={toggle} selected={selected} /> : null}
+      {game ? <CompactMatchupCard game={game} selected={selected} reasonFor={() => ""} onSelect={toggle} onOpen={() => {}} /> : null}
     </div>
   );
 }
@@ -16923,7 +16953,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     <>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} matchup card</strong>
-        <div className="phaseActualComponent"><HomeMatchupCard game={specimenGame} onOpenGame={() => {}} /></div>
+        <div className="phaseActualComponent"><CompactMatchupCard game={specimenGame} selected={[]} reasonFor={() => ""} onSelect={() => {}} onOpen={() => {}} /></div>
         <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Three-part hockey records, NHL coverage metadata, and hockey team labels." : "Basketball records, NBA coverage metadata, and basketball team labels."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -17122,7 +17152,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
   const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
   const isContentHeightReview = phase === 7 && ["section preview", "winner detail modal"].includes(componentLabel);
-  const componentFrameHeightFloor = componentLabel === "winner detail modal" ? 1400 : 844;
+  const componentFrameHeightFloor = 844;
   const syncComponentFrameHeight = (event: SyntheticEvent<HTMLIFrameElement>) => {
     if (!isContentHeightReview) return;
     componentFrameObserver.current?.disconnect();
@@ -17682,7 +17712,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       <span className="winnerCard__context">
         <strong>{winner.contest}</strong>
         {winner.contestType === "Roster" && <small>132.4 total points</small>}
-        {winner.contestType === "Survivor" && <small>Survived all 7 days</small>}
+        {winner.contestType === "Survivor" && <small>{survivorWinnerSummary(winner)}</small>}
         {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
         {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
         {winner.contestType === "Crypto Daily" && <small>0.05% off</small>}
@@ -17723,39 +17753,80 @@ function ContestWinnerDetails({ winner }: { winner: ContestWinner }) {
   return null;
 }
 
+const CRYPTO_SETTLED_ARTWORK: Record<string, string> = {
+  BTC: "/assets/markets/crypto-price-bitcoin.png",
+  ETH: "/assets/markets/crypto-price-ethereum.png",
+  SOL: "/assets/markets/crypto-price-solana.png",
+};
+
 function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
   const detail = crypto && second ? second : first;
   const label = crypto && second ? first : second;
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
+  const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
   return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
-    {market ? <DetailIdentity market={market} /> : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
+    {market
+      ? <DetailIdentity market={market} />
+      : cryptoArtwork
+        ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={cryptoArtwork} alt="" /></span>
+        : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
     <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
     <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
   </div>;
 }
 
+function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow }) {
+  return <div className="winnerEntryModal__cryptoWindow">
+    <span className="winnerEntryModal__cryptoWindowLabel">{window.label}</span>
+    <span className="winnerEntryModal__cryptoWindowPicks">
+      {Object.entries(window.picks).map(([asset, direction]) => <span key={asset} className={`winnerEntryModal__cryptoPick winnerEntryModal__cryptoPick--${direction}`}>
+        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}
+      </span>)}
+    </span>
+    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
+  </div>;
+}
+
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
-  const cryptoPicks = (winner.cryptoWindows ?? []).flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
+  const cryptoWindows = winner.cryptoWindows ?? [];
+  const cryptoPicks = cryptoWindows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
+  const isMultiAssetCrypto = cryptoWindows.some((window) => Object.keys(window.picks).length > 1);
   const picks = cryptoPicks.length ? cryptoPicks : winner.picks?.length ? winner.picks : [winner.result];
   const sportsSelections = game ? (winner.selectionIds ?? []).map((id) => BY_ID.get(id)).filter((selection): selection is Selection => Boolean(selection)) : [];
   const multiplier = winner.stake > 0 ? winner.payout / winner.stake : 0;
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (focusable.length === 0) { event.preventDefault(); dialogRef.current.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus({ preventScroll: true });
+    };
   }, [onClose]);
 
   return <div className="dialogLayer" role="presentation">
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
-    <section className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
+    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <div className="winnerEntryModal__head">
         <h2 id="winner-entry-title">{winner.result}</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -17766,7 +17837,9 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
-        {game && sportsSelections.length > 0
+        {isMultiAssetCrypto
+          ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
+          : game && sportsSelections.length > 0
           ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
           : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
       </div>
@@ -17774,7 +17847,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   </div>;
 }
 
-function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean }) {
+function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
@@ -17789,16 +17862,14 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
     }));
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
-  const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
-  const homeWinners = [sportsWinners[0], contestWinners[0], mentionWinner, PHASE_CRYPTO_SINGLE_WINNER, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
-  const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, 3);
+  const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
+  const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
+  const visibleLimit = 3;
+  const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, visibleLimit);
   if (winners.length === 0) return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
-      <div className="recentWins__head">
-        <h2 id="recent-wins-title">Recent winners</h2>
-        <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
       <div className="winnersGrid">
         {winners.map((winner) => winner.kind === "contest"
           ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
@@ -17806,7 +17877,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
             key={`${winner.handle}-${winner.when}`}
             winner={winner}
             games={games}
-            onOpen={winnerHasHiddenPicks(winner) ? () => setOpenWinner(winner) : undefined}
+            onOpen={() => setOpenWinner(winner)}
           />)}
       </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
@@ -17853,13 +17924,7 @@ function PopularPlayers({
 
   return (
     <section className={`popularPlayers popularPlayers--${surface}`} aria-labelledby="popular-players-title">
-      <div className="recentWins__head">
-        <div>
-          <h2 id="popular-players-title">Popular players</h2>
-          <p>The player lines with the most action right now</p>
-        </div>
-        <button className="sectionArrowLink" onClick={onViewAll}>All player props <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="Popular players" description="The player lines with the most action right now" headingId="popular-players-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="popularPlayersGrid">
         {lines.map(({ selection, metric, backers }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
@@ -17931,13 +17996,7 @@ function PlayerHotStreaks({
 
   return (
     <section className="hotStreaks" aria-labelledby="hot-streaks-title">
-      <div className="recentWins__head">
-        <div>
-          <h2 id="hot-streaks-title">On a hot streak</h2>
-          <p>Players clearing their line in 4 of their last 5 games</p>
-        </div>
-        <button className="sectionArrowLink" onClick={onViewAll}>All player props <LibraryIcon name="ArrowRight" /></button>
-      </div>
+      <SectionHeader title="On a hot streak" description="Players clearing their line in 4 of their last 5 games" headingId="hot-streaks-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="hotStreaksRail">
         {streaks.map(({ selection, metric, hits, avg }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
