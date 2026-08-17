@@ -11682,6 +11682,7 @@ h1, h2, h3, p { margin: 0; }
   .winnerEntryModal--marketDetail > .sheetHandle { display: block; }
   .winnerEntryModal--marketDetail .winnerEntryModal__close { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
+  .winnerEntryModal__context { margin-top: 16px; padding-top: 12px; }
   .winnerEntryModal__context span { display: none; }
   .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); align-items: start; padding: 12px 0; }
   .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
