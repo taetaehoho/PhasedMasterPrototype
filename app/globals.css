@@ -6550,8 +6550,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseOverlayFoundation__layer { z-index: 240; }
 .phaseOverlayFoundation__modal { padding: 28px; }
 .phaseOverlayFoundation__modal > p { margin: 20px 0 24px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.phaseOverlayFoundation__sheet { right: 0; left: 0; width: min(100%, 520px); margin: 0 auto; }
-.phaseOverlayFoundation__sheetBody { padding: 12px 24px max(24px, env(safe-area-inset-bottom)); }
+.phaseOverlayFoundation__sheet { position: absolute; inset: auto 0 0; width: min(100%, 520px); max-height: 92dvh; margin: 0 auto; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+.phaseOverlayFoundation__sheet > .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
+.phaseOverlayFoundation__sheet > .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
+.phaseOverlayFoundation__sheetBody { max-height: calc(92dvh - 12px); padding: 12px 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; }
 .phaseOverlayFoundation__sheetBody h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; }
 .phaseOverlayFoundation__sheetBody p { margin: 12px 0 24px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .phaseLobbyHeaderFoundation__preview,

@@ -1680,6 +1680,7 @@ test("the Phase 0 universal section header keeps actions on the right at every v
 
 test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const handoff = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
   const scope = await readFile(new URL("../docs/handoff/scope-and-sequencing.md", import.meta.url), "utf8");
   const foundation = sliceBetween(page, "function PhaseOverlayFoundation", "function LobbyIntro");
@@ -1690,6 +1691,10 @@ test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", asyn
   assert.match(foundation, /className="dialogActions"><button type="button" className="primaryButton"/, "the modal action must use the shared desktop dialog-button geometry");
   assert.match(foundation, /phaseOverlayFoundation__sheetBody[\s\S]*?className="primaryButton"/, "the sheet action must use the shared full-width mobile button geometry");
   assert.doesNotMatch(foundation, /phaseSystemButton phaseSystemButton--primary[\s\S]*?>Done</, "overlay actions must not reuse the incomplete Phase 0 state-only swatch class");
+  const sheetStyles = css.match(/\.phaseOverlayFoundation__sheet \{[^}]+\}/)?.[0] ?? "";
+  assert.match(sheetStyles, /position: absolute/);
+  assert.match(sheetStyles, /inset: auto 0 0/, "the catalogue specimen must stage the bottom sheet at the viewport bottom even when reviewed from desktop");
+  assert.match(css, /\.phaseOverlayFoundation__sheet > \.sheetHandle::after/, "the staged sheet must preserve the universal visible grab handle outside the mobile media query");
   const sheet = sliceBetween(foundation, "{sheetOpen &&", "</section>\n      </div>}");
   assert.doesNotMatch(sheet, /LibraryIcon name="X"/, "bottom sheets must not add a redundant close X");
   assert.match(handoff, /## Universal overlays[\s\S]*?### Modal[\s\S]*?### Bottom sheet/);
