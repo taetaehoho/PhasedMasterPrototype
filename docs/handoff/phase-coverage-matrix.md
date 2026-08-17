@@ -108,7 +108,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ### Phase 7 — Recent Winners
 
 - Owns one shared winner implementation used on both Home and Markets.
-- Home and the all-Markets view demonstrate that implementation with Sports, Mentions, Crypto, and the launched Culture winner rather than a single-league row.
+- Home and the all-Markets view demonstrate the shared implementation with representative three-card feeds assembled from Sports, Mentions, Crypto, and launched Culture fixtures. The categories are covered across customer fixtures and the complete Phase 7 catalogue; no customer row must show all four simultaneously.
 - Market lobbies contain settled market winners only; Home may include one representative contest winner using the shared presentation.
 - Keeps Winner card, Section preview, Winner detail modal, and Analytics & metrics as the four component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
 - Customer-facing Home and Markets sections render at most three winners; Section preview alone carries the complete review-only category inventory.

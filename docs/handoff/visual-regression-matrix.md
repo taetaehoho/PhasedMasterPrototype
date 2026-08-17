@@ -100,7 +100,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture payout formatting on both card and modal: grouped thousands, omitted `.00` for whole dollars, and retained meaningful cents (`$34.80`, `$66.66`, `$1,248`). Confirm every winner date is on or before August 14, 2026 and the Survivor identity reads `Pho Guy`, not `pho_guy`.
 - Capture Home, all-Markets, and league-lobby Recent Winners sections with no more than three customer cards. The expanded Phase 7 Section preview remains the only place where the complete review inventory appears together.
 - Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
-- All-Markets and Home in-context captures contain a representative Sports, Mentions, Crypto, and Culture mix, while a league-specific lobby remains scoped to its launched league.
+- All-Markets and Home in-context captures each contain no more than three representative cards. Across those customer fixtures and the complete Phase 7 catalogue, the evidence covers Sports, Mentions, Crypto, and Culture without requiring all four categories in one customer row. A league-specific lobby remains scoped to its launched league.
 
 ### Search
 

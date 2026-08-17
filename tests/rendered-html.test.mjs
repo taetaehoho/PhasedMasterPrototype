@@ -1612,6 +1612,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
   assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
   assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
+  assert.match(recentSportsWins, /onViewLeaderboard: \(\) => void/, "The shared customer renderer must require a real Leaderboard destination");
+  assert.match(recentSportsWins, /actionLabel="View leaderboard" onAction=\{onViewLeaderboard\}/, "The Recent winners header must invoke its Leaderboard destination");
+  assert.doesNotMatch(recentSportsWins, /actionLabel="View leaderboard" onAction=\{\(\) => \{\}\}/, "The customer-facing Leaderboard action must never be inert");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
   assert.doesNotMatch(css, /\.recentWins__head/, "the retired Recent Winners header shell must not retain a CSS fork");
   assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
