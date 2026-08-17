@@ -1608,8 +1608,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
-  assert.match(recentSportsWins, /onOpen=\{winnerHasHiddenPicks\(winner\) \? \(\) => setOpenWinner\(winner\) : undefined\}/, "Only winner cards with hidden picks should open the detail modal");
-  assert.match(page, /function winnerHasHiddenPicks[\s\S]*?pickCount > WINNER_CARD_VISIBLE_PICKS/, "Winner-card interactivity must follow the shared visible-pick limit");
+  assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
+  assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
   assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner\]/, "Home must visibly prioritize Sports, Contest, and Crypto combo winners");
   assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");

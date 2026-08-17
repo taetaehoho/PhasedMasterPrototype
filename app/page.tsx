@@ -7343,12 +7343,6 @@ function winnerPickLabels(winner: MarketWinner) {
     .map(parlayLegCopy);
 }
 
-function winnerHasHiddenPicks(winner: MarketWinner) {
-  const cryptoPickCount = (winner.cryptoWindows ?? []).reduce((count, window) => count + Object.keys(window.picks).length, 0);
-  const pickCount = cryptoPickCount || winnerPickLabels(winner).length;
-  return pickCount > WINNER_CARD_VISIBLE_PICKS;
-}
-
 function winnerTopicArtwork(winner: MarketWinner, market?: DetailMarket) {
   if (market?.category === "Mention" && market.identity?.logo) return market.identity.logo;
   if (market?.image) return market.image.src;
@@ -17785,7 +17779,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
             key={`${winner.handle}-${winner.when}`}
             winner={winner}
             games={games}
-            onOpen={winnerHasHiddenPicks(winner) ? () => setOpenWinner(winner) : undefined}
+            onOpen={() => setOpenWinner(winner)}
           />)}
       </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}

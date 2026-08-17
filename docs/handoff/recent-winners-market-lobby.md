@@ -45,6 +45,7 @@ Copied review links must preserve every visible dependent control.
 - Identity resolves the display name from the people registry; a profile handle never substitutes for the display name. Winner evidence dates cannot be later than the review snapshot, and the August 14, 2026 fixtures stay within August 4–14.
 - Payout is the only accent-green value; stake-to-payout copy is secondary.
 - Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators and exactly two decimal places, including whole dollars (`$10.00`) and large values (`$1,248.00`).
+- Every market winner card opens its settled-entry detail modal, regardless of whether all selections fit in the card preview. The six-chip preview limit controls only visible summary density; it never controls interactivity. Market cards share the same pointer, hover, focus, Enter, and Space behavior. Contest cards remain summaries because their compact result anatomy is already complete and no contest-detail modal belongs to this phase.
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
