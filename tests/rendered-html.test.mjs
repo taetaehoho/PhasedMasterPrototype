@@ -3546,6 +3546,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
   assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
+  assert.match(css, /\.transactionRow \+ \.transactionRow \{ border-top: 1px solid var\(--divider\); \}/, "Ledger row separators must use the darker design-system divider token");
   assert.match(transactions, /transaction\.network[\s\S]*transaction\.wallet[\s\S]*transaction\.transactionHash/);
   assert.match(transactions, /winnerEntryModal transactionDetail/, "Transaction details must reuse the established modal shell");
   assert.match(transactions, /winnerEntryModal__head[\s\S]*winnerEntryModal__summary/, "Transaction details must reuse the established modal header and summary anatomy");
