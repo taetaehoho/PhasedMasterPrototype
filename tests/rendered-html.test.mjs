@@ -3513,6 +3513,8 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
     assert.match(page, new RegExp(`marketId: "${marketId}"`), `Trending source must include ${marketId}`);
   }
   assert.match(home, /\{demoPhase >= 16 && <TrendingMarkets surface="home"/);
+  assert.ok(home.indexOf('<TrendingMarkets surface="home"') < home.indexOf("<HomeFeaturedContests"), "Trending markets must lead the Home feed before Featured contests");
+  assert.ok(home.indexOf('<TrendingMarkets surface="home"') < home.indexOf("<YourUpdatesSection"), "Trending markets must remain the first Home feed section when later phases add personalized updates");
   assert.match(markets, /\{demoPhase >= 16 && <TrendingMarkets surface="markets"/);
   assert.match(page, /const trendingSearchResults = demoPhase >= 16 \? TRENDING_SEARCH_RESULTS : \[\]/);
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
