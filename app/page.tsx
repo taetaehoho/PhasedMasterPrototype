@@ -8492,10 +8492,13 @@ function TrendingMarkets({
           <strong>{market.title}</strong>
           <small>{market.context ?? market.meta}</small>
         </span>
-        <span className="trendingMarketCard__options">
+        {market.selectionChips ? <span className="trendingMarketCard__chips">
+          {market.selectionChips.map((selection) => <span key={selection}>{selection}</span>)}
+          {market.remainingSelections ? <small>+{market.remainingSelections} more</small> : null}
+        </span> : <span className="trendingMarketCard__options">
           <span><b>{market.left.label}</b><small>{market.left.odds}</small></span>
           <span><b>{market.right.label}</b><small>{market.right.odds}</small></span>
-        </span>
+        </span>}
       </button>)}
     </div>
   </section>;

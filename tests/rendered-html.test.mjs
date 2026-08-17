@@ -3527,6 +3527,10 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.doesNotMatch(trending, /#\{rank\} trending|rank: index \+ 1/, "Trending cards must not repeat their section context with numbered rank labels");
   assert.match(trending, /<small className="trendingMarketCard__socialProof">\{entry\.activity\}<\/small>/, "Trending cards must lead their copy with left-aligned social proof");
   assert.match(css, /\.trendingMarketCard__socialProof \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;[^}]*text-align: left;/, "Trending social proof must use the standard readable left-aligned metadata role");
+  assert.match(trending, /market\.selectionChips \? <span className="trendingMarketCard__chips">/, "Multi-selection Trending cards must reuse the established selection-chip anatomy");
+  assert.match(trending, /\{market\.selectionChips\.map\(\(selection\) => <span key=\{selection\}>\{selection\}<\/span>\)\}/, "Trending Mention chips must expose their authored selections");
+  assert.match(trending, /\+\{market\.remainingSelections\} more/, "Trending Mention chips must disclose additional selections");
+  assert.match(css, /\.trendingMarketCard__chips > span \{[^}]*min-height: 34px;[^}]*border-radius: var\(--radius-control-pill\);[^}]*background: var\(--color-action-tertiary-bg\);/, "Trending selection chips must share the featured-market chip treatment");
   assert.match(phaseSixteen, /<PhaseTrendingMarketsSpecimen\b/);
   assert.match(phaseSixteen, /<PhaseTrendingSearchSpecimen\b/);
 });

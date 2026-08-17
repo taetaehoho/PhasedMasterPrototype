@@ -8258,6 +8258,9 @@ h1, h2, h3, p { margin: 0; }
 .trendingMarketCard__socialProof { overflow: hidden; min-width: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .trendingMarketCard__copy > strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; line-height: 20px; }
 .trendingMarketCard__copy > small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.trendingMarketCard__chips { margin-top: auto; padding: 0 14px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.trendingMarketCard__chips > span { min-height: 34px; padding: 7px 12px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); font-size: 12px; line-height: 18px; }
+.trendingMarketCard__chips > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .trendingMarketCard__options { margin-top: auto; padding: 0 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .trendingMarketCard__options > span { min-width: 0; padding: 8px; display: flex; flex-direction: column; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); text-align: center; }
 .trendingMarketCard__options b,
