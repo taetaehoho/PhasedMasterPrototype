@@ -3948,6 +3948,15 @@ test("the featured matchup rail starts with the featured combo event", async () 
   assert.doesNotMatch(hero, /games\.slice\(0, 3\)/);
 });
 
+test("Home sports previews fill the desktop matchup rail with three cards", async () => {
+  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const preview = source.slice(source.indexOf("function SportsLeaguePreview"), source.indexOf("function MixedMarketCard"));
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rail = css.match(/^\.homeMatchupRail \{[^}]+\}/m)?.[0] ?? "";
+  assert.match(preview, /slice\(0, 3\)/);
+  assert.match(rail, /grid-template-rows: repeat\(3, minmax\(0, 1fr\)\)/);
+});
+
 test("mobile prop category chips use the shared 14px type scale", async () => {
   const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const mobilePass = sliceBetween(styles, "/* Mobile pass. Each of these overrides", "@media (max-width: 520px)");

@@ -8466,7 +8466,7 @@ function AssetChip({ asset, size = "md" }: { asset: (typeof CRYPTO_ASSETS)[numbe
 }
 
 function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featuredPrebuilt, onOpenLeague, onOpenGame, onAddPrebuilt, onSelect, selected = [] }: { league: LeagueId; surface?: "home" | "markets"; games?: Game[]; featuredPrebuilt?: Prebuilt | null; onOpenLeague: (league: LeagueId) => void; onOpenGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; onSelect?: (selection: Selection) => void; selected?: Selection[] }) {
-  const featuredGames = gamesByStart(games.filter((game) => game.league === league)).slice(0, 2);
+  const featuredGames = gamesByStart(games.filter((game) => game.league === league)).slice(0, 3);
   const parlay = featuredPrebuilt === undefined ? PREBUILTS[league]?.[0] : featuredPrebuilt;
   const gridClassName = [
     "homeSportsGrid",
