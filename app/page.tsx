@@ -17867,7 +17867,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
   const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
-  const visibleLimit = mixedCategories && !includeContestWinners ? 4 : 3;
+  const visibleLimit = 3;
   const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, visibleLimit);
   if (winners.length === 0) return null;
   return (
@@ -17876,7 +17876,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
         <h2 id="recent-wins-title">Recent winners</h2>
         <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
       </div>
-      <div className={visibleLimit === 4 ? "winnersGrid winnersGrid--four" : "winnersGrid"}>
+      <div className="winnersGrid">
         {winners.map((winner) => winner.kind === "contest"
           ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
           : <SportsWinnerCard
