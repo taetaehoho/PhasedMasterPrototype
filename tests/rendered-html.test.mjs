@@ -3529,12 +3529,12 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /isTransactionAccent[\s\S]*transaction\.status === "Won"[\s\S]*transaction\.type === "credits"[\s\S]*transaction\.status === "Completed"[\s\S]*transaction\.amount > 0/, "Won payouts and positive completed Credits additions must share the accent treatment");
   assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-text-accent\); \}/, "Accent transaction amounts must use the design-system accent-green token");
   assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
+  assert.match(transactions, /const hasMeaningfulStatus = \["Pending", "Failed", "Expired", "Won"\]\.includes\(transaction\.status\);/, "Transaction details must omit redundant Completed and Entered statuses while preserving outcome-changing states");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.match(transactions, /Entry reference[\s\S]*Paid with/);
   assert.doesNotMatch(transactions, /Funding source/);
   assert.doesNotMatch(transactions, /<dt>\{transaction\.type === "contest" \? "Lineups" : "Picks"\}<\/dt>/, "Transaction details must not repeat pick or lineup counts");
-  assert.match(transactions, /const hasMeaningfulStatus = transaction\.status !== "Entered"/, "Entered entry details must recognize their redundant status");
-  assert.match(transactions, /\{hasMeaningfulStatus && <span><small>Status<\/small>/, "Transaction details must omit only redundant Entered status summaries");
+  assert.match(transactions, /\{hasMeaningfulStatus && <span><small>Status<\/small>/, "Transaction details must conditionally render outcome-changing status summaries");
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
   assert.match(css, /\.transactionStackIcon \{[^}]*width: 27px;[^}]*height: 27px;[^}]*position: relative;/, "Market entries must bake their optical correction into the layered Stack geometry");
   assert.doesNotMatch(css, /\.transactionStackIcon \{[^}]*transform:/, "The layered Market mark must not rely on a fractional runtime transform");

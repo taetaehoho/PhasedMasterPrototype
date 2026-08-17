@@ -7903,7 +7903,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
     copyTimer.current = window.setTimeout(() => setCopiedField(null), 2600);
   };
 
-  const hasMeaningfulStatus = transaction.status !== "Entered";
+  const hasMeaningfulStatus = ["Pending", "Failed", "Expired", "Won"].includes(transaction.status);
 
   return (
     <div className="dialogLayer" role="presentation">
