@@ -425,7 +425,7 @@ test("Recent winners includes a phase-gated Culture result", async () => {
   const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
   const renderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
 
-  assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Next child is a boy • Yes"/);
+  assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Yes • Next child is a boy"[^\n]+picks: \["Yes • Next child is a boy"\]/);
   assert.match(fixtures, /when: "Aug 13, 2026"[^\n]+marketId: "more-bieber-baby"/);
   assert.doesNotMatch(fixtures, /when: "(?:Dec 14, 2026|Mar 8, 2027)"/);
   assert.match(renderer, /market && !marketAvailable\(market, demoPhase\)/);
