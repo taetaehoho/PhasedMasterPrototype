@@ -11569,8 +11569,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__who:hover .winnerCard__id strong { color: var(--color-text-secondary); }
-.winnerCard__who--static { cursor: default; }
-.winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
 .winnerCard__what--market { flex-direction: column; gap: 12px; }

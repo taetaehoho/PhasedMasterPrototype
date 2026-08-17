@@ -3326,8 +3326,11 @@ function SlipCountTicker({ count }: { count: number }) {
 }
 
 export default function Home() {
-  const [activePage, setActivePage] = useState<AppPage>("Home");
-  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(undefined);
+  const requestedPortfolioProfile = typeof window === "undefined"
+    ? undefined
+    : PEOPLE.find((person) => person.handle === new URLSearchParams(window.location.search).get("profile"));
+  const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
+  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
@@ -4780,7 +4783,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -4790,7 +4793,7 @@ export default function Home() {
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
 
-        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} />}
+        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} />}
 
         {demoPhase >= 15 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
         {demoPhase >= 15 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
@@ -8441,7 +8444,7 @@ function HomeOverview({
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
       ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} />
+        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />
       ) : null}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
@@ -8541,7 +8544,7 @@ function TrendingMarkets({
   </section>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 12 : demoPhase >= 13);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -8576,7 +8579,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
         </div>
       </section>}
 
-      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} />}
+      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />}
 
       {demoPhase >= 15 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
@@ -17677,7 +17680,14 @@ function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailM
   return market?.topic ?? winner.result;
 }
 
-function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; games: Game[]; onOpen?: () => void }) {
+function publicPortfolioHref(handle: string) {
+  const params = new URLSearchParams();
+  params.set("page", "portfolio");
+  params.set("profile", handle);
+  return `/?${params.toString()}`;
+}
+
+function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: MarketWinner; games: Game[]; onOpen?: () => void; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
@@ -17699,10 +17709,10 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       }}
     >
       <div className="winnerCard__top">
-        <div className="winnerCard__who winnerCard__who--static">
+        <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
           <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
           <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-        </div>
+        </a>
         <div className="winnerCard__foot winnerCard__foot--corner">
           <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
         </div>
@@ -17722,15 +17732,15 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   );
 }
 
-function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
+function ContestWinnerCard({ winner, onOpenProfile }: { winner: ContestWinner; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
-      <div className="winnerCard__who winnerCard__who--static">
+      <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
         <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
         <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-      </div>
+      </a>
       <div className="winnerCard__foot winnerCard__foot--corner">
         <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
       </div>
@@ -17889,19 +17899,19 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
 
 type RecentWinnersFeedState = "loaded" | "loading" | "error";
 
-function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void }) {
+function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOpenProfile }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void; onOpenProfile?: (profile: Person) => void }) {
   if (state === "loading") return <div className="winnersGrid winnersGrid--loading" role="status" aria-label="Loading recent winners">
     {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
   </div>;
   if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
   return <div className="winnersGrid">
     {winners.map((winner) => winner.kind === "contest"
-      ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
-      : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} />)}
+      ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
+      : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}
   </div>;
 }
 
-function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void }) {
+function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard, onOpenProfile }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void; onOpenProfile?: (profile: Person) => void }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
@@ -17927,7 +17937,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <RecentWinnersFeedContent state="loaded" winners={winners} games={games} onRetry={() => {}} onOpen={setOpenWinner} />
+      <RecentWinnersFeedContent state="loaded" winners={winners} games={games} onRetry={() => {}} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>
   );

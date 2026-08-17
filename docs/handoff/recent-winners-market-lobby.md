@@ -57,6 +57,7 @@ Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market 
 Additional URL-backed card controls:
 
 - Crypto single cards and the Winner detail modal: `winnerCryptoAsset=btc|eth|sol|multi`. In the modal, BTC, ETH, and SOL provide true single-asset examples; Multi-asset retains the grouped three-window combo.
+- Every winner identity is one accessible link target spanning the avatar, display name, and result date. It opens that person’s public Portfolio page; framed component reviews use a top-level URL-backed profile route so the interaction is testable outside the specimen iframe.
 - Culture single cards: `winnerCultureFormat=yes-no|multi-selection`.
 - Survivor cards: `winnerSurvivorFormat=nba|daily`.
 - Viewport: Desktop, Responsive · 768px, and Mobile · 390px.

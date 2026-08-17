@@ -1592,6 +1592,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
   assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
   assert.match(winnerCard, /winnerTopicArtwork\(winner, market\)/, "Winner cards must retain their source topic artwork while sports uses the shared matchup visual");
+  assert.match(page, /function publicPortfolioHref\(handle: string\)[\s\S]*?params\.set\("page", "portfolio"\)[\s\S]*?params\.set\("profile", handle\)/, "Winner identities must have a URL-backed public Portfolio destination");
+  assert.match(winnerCard, /<a className="winnerCard__who" href=\{publicPortfolioHref\(person\.handle\)\} target="_top"/, "Winner avatar, name, and date must form one accessible public-Portfolio link, including inside framed reviews");
+  assert.match(winnerCard, /event\.stopPropagation\(\); if \(onOpenProfile\) \{ event\.preventDefault\(\); onOpenProfile\(person\); \}/, "Opening a winner profile must not also open the winner detail modal");
   assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
