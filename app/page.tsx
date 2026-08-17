@@ -498,7 +498,6 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
       { name: "trending_markets_impression", trigger: "The Trending markets module is visible." },
       { name: "trending_market_impression", trigger: "A ranked trending market is visible." },
       { name: "trending_market_selected", trigger: "A trending market is opened." },
-      { name: "trending_markets_view_all", trigger: "The module's View all markets link is used." },
     ],
     properties: ["surface", "market_id", "market_domain", "trend_rank", "activity_bucket", "auth_state", "viewport"],
     successMetrics: ["Module impression → market open rate", "Trending-assisted market selection rate", "Cross-domain discovery rate", "Search empty-state engagement rate"],
@@ -8445,7 +8444,7 @@ function HomeOverview({
 
       {demoPhase >= 15 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
-      {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={onOpenMarkets} />}
+      {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />}
 
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
@@ -8514,12 +8513,10 @@ function TrendingMarkets({
   surface,
   onOpenMarket,
   onOpenSportsGame,
-  onViewAll,
 }: {
   surface: "home" | "markets";
   onOpenMarket: (id: string) => void;
   onOpenSportsGame: (id: string) => void;
-  onViewAll: () => void;
 }) {
   const rankedMarkets = TRENDING_MARKETS.flatMap((entry, index) => {
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
@@ -8527,7 +8524,7 @@ function TrendingMarkets({
   });
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
-    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} actionLabel="View all markets" onAction={onViewAll} />
+    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} />
     <div className="trendingMarkets__grid">
       {rankedMarkets.map(({ entry, market, rank }) => <button
         type="button"
@@ -8591,7 +8588,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
 
       {demoPhase >= 15 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
-      {demoPhase >= 16 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={() => {}} />}
+      {demoPhase >= 16 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />}
 
     </>
   );
@@ -16242,7 +16239,7 @@ function PhaseSearchInputStatesSpecimen() {
 
 function PhaseTrendingMarketsSpecimen({ surface = "home" }: { surface?: "home" | "markets" }) {
   return <div className="phaseActualComponent phaseActualComponent--page">
-    <TrendingMarkets surface={surface} onOpenMarket={() => {}} onOpenSportsGame={() => {}} onViewAll={() => {}} />
+    <TrendingMarkets surface={surface} onOpenMarket={() => {}} onOpenSportsGame={() => {}} />
   </div>;
 }
 

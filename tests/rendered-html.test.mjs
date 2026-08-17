@@ -3502,7 +3502,10 @@ test("Your updates registry covers every feed, variant, and golden scenario", as
 });
 
 test("Trending markets shares one ranked source across Home, Markets, and focused Search", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
   const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
   const markets = sliceTopLevelFunction(page, "AllMarketsLobby");
   const trending = sliceTopLevelFunction(page, "TrendingMarkets");
@@ -3517,6 +3520,11 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.match(page, /const trendingSearchResults = demoPhase >= 16 \? TRENDING_SEARCH_RESULTS : \[\]/);
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
   assert.match(trending, /TRENDING_MARKETS\.flatMap/);
+  assert.doesNotMatch(trending, /View all markets|actionLabel=|onViewAll/, "Trending markets must not add redundant navigation to its section header");
+  assert.match(trending, /<b>#\{rank\} trending<\/b>/, "Trending ranks must use authored sentence case");
+  assert.match(css, /\.trendingMarketCard__eyebrow \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;/, "Trending rank and pick count must use the standard readable metadata role");
+  assert.match(css, /\.trendingMarketCard__eyebrow b \{ color: var\(--color-text-secondary\); font-weight: 600; \}/, "Trending rank must remain neutral instead of consuming the winning\/free accent");
+  assert.doesNotMatch(css, /\.trendingMarketCard__eyebrow b \{[^}]*text-transform: uppercase|\.trendingMarketCard__eyebrow b \{[^}]*color: var\(--color-text-accent\)/, "Trending rank must not force uppercase or accent green");
   assert.match(phaseSixteen, /<PhaseTrendingMarketsSpecimen\b/);
   assert.match(phaseSixteen, /<PhaseTrendingSearchSpecimen\b/);
 });
