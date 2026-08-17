@@ -37,6 +37,14 @@ type SectionHeaderProps = {
 - Directional actions move the arrow slightly on hover/focus without elevation.
 - The full row may be clickable only when it has one unambiguous destination.
 
+## Mobile navigation drawer
+
+The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 28px type size with the established lighter display weight, 38px line height, and 70px minimum row height. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
+
+- Phase 5 and later place **Home** first; the wordmark remains a second direct Home affordance.
+- Destination labels remain left aligned and vertically centered within their shared row.
+- Inventory and authentication gates remove the complete destination row rather than leaving disabled or empty navigation.
+
 ## Topic icon
 
 ```ts

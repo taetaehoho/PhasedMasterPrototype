@@ -5,8 +5,9 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Private Sites application version before the final Phase 7 publish: **558**
-- Validated product source anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
+- Current private Sites application version: **560**
+- Current published source anchor: `571a3d2b` (`Refine mobile drawer typography`)
+- Validated Phase 7 product anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
 - GitHub status: this record prepares the branch for GitHub but does not claim that `origin/main` was updated.
@@ -14,6 +15,7 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Product and component boundary reconciled today
 
 - Phase 5 and later mobile navigation includes an explicit **Home** destination while the wordmark remains a direct Home shortcut.
+- The Phase 0 mobile drawer now standardizes destination labels at 28px with the shared 38px line height and 70px minimum row; the separate 30px mobile page-heading token is unchanged.
 - Home NFL matchup rails reuse the Phase 6 shared matchup card and render three cards without a Home-specific fork.
 - `SectionHeader` is the Phase 0 universal title/action component. Desktop, responsive, and mobile keep the action right-aligned and vertically centered on the same row.
 - Standard mobile page shells keep 32px between the final content item and the footer. Larger clearance is reserved for a real persistent slip or action bar.
@@ -35,15 +37,15 @@ This record captures the cumulative prototype and documentation boundary publish
 
 ## Documentation boundary
 
-- Phase 0 owns universal section headers, modal shells, bottom-sheet shells, button label typography, and the 32px mobile content-to-footer gap.
+- Phase 0 owns universal section headers, mobile-drawer typography and row geometry, modal shells, bottom-sheet shells, button label typography, and the 32px mobile content-to-footer gap.
 - Phase 7 owns winner-card content, Section preview coverage, detail anatomy, category fixtures, and customer-feed composition while reusing Phase 0 overlay behavior.
 - Phase 7 remains **WIP**. Publishing and reconciling these contracts does not promote it to Ready for handoff.
 - Phase 9 Transaction history remains **Ready for handoff**.
 
 ## Verification
 
-- Rendered product regression suite: **291 passed, 0 failed** at product source `bfa83a97`.
-- Production build: **Pass** at product source `bfa83a97`.
+- Rendered product regression suite: **291 passed, 0 failed** after the 28px drawer update at source `571a3d2b`.
+- Production build: **Pass** at source `571a3d2b`.
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
 - Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
 - Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
