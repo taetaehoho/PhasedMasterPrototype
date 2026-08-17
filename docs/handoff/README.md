@@ -80,10 +80,10 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
 - Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live audio, and Portfolio lifecycle support.
-- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice. Social moves to Phase 10 and Search foundation to Phase 11. The parent Sports filter appears with NHL in Phase 12, when the hierarchy has more than one supported league; NBA follows in Phase 13 using the same complete-slice contract.
+- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice. Social moves to Phase 10, Search foundation to Phase 11, and Trending markets to Phase 12. The parent Sports filter appears with NHL in Phase 13, when the hierarchy has more than one supported league; NBA follows in Phase 14 using the same complete-slice contract.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Phase 15 introduces two companion player-prop sections on Home and the Markets lobby. Phase 16 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Your updates is the personalized Home section that follows in Phase 17.
+- Phase 12 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Phase 16 introduces two companion player-prop sections on Home and the Markets lobby. Your updates is the personalized Home section that follows in Phase 17.
 
 ## Required feature-spec format
 

@@ -225,8 +225,8 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 9 \| Ledger row \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Date group \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Popular player card \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Hot streak card \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Popular player card \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 17 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
@@ -245,14 +245,16 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });
 
-test("canonical Phase 9–14 sequence stays aligned across current contracts", () => {
+test("canonical Phase 9–16 sequence stays aligned across current contracts", () => {
   const sequence = [
     [9, "Transaction history"],
     [10, "Following profiles and community picks"],
     [11, "Search foundation"],
-    [12, "NHL market launch"],
-    [13, "NBA market launch"],
-    [14, "Advanced search"],
+    [12, "Trending markets"],
+    [13, "NHL market launch"],
+    [14, "NBA market launch"],
+    [15, "Advanced search"],
+    [16, "Popular players"],
   ];
 
   for (const [phase, label] of sequence) {
@@ -288,7 +290,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /exact historical title or alias match remains findable/i);
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
-  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{11\|14\}/);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{11\|15\}/);
   assert.match(docs.search, /do not append their entity kind/);
   assert.match(docs.search, /No open options/);
   assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
@@ -308,7 +310,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   }
 
   assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{11\}/);
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{14\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{15\}/);
   assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
   assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);
 });

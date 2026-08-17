@@ -124,7 +124,7 @@ broadcasts move to Phase 4.
 
 ### NFL market launch — Phase 6
 
-- NFL discovery and dense NFL matchup/market cards launch with the event routes as Phase 6 replaces the Phase 1–5 flat header with the Markets parent and inline market hierarchy. NFL is available in that hierarchy, but a parent Sports label remains absent until NHL creates a true multi-league group in Phase 12.
+- NFL discovery and dense NFL matchup/market cards launch with the event routes as Phase 6 replaces the Phase 1–5 flat header with the Markets parent and inline market hierarchy. NFL is available in that hierarchy, but a parent Sports label remains absent until NHL creates a true multi-league group in Phase 13.
 - Every NFL card destination is available and working; the phase contains no orphan event route that cannot be discovered from Markets.
 - The NFL phase demonstrates compatible NFL selection context on NFL lobby or event surfaces; it never demonstrates an NFL pick beside the Crypto chart.
 - Existing Crypto submissions remain unchanged while NFL singles and combos can add, remove, replace, reprice, and submit through the shared slip.
@@ -179,7 +179,7 @@ broadcasts move to Phase 4.
 - Later cumulative phases continue to render that shared presentation; Social and discovery additions must not introduce a second Recent Winners card fork.
 - Every Recent winners section shows no more than three cards; the full category fixture inventory remains available through Components review controls.
 - The Markets and Home fixture pool includes Sports, Mentions, Crypto, and Culture winners instead of filling every position from one league; each section displays the first three relevant cards, while sports-only destinations remain league-scoped.
-- Before Phase 10, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 13.
+- Before Phase 10, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 14.
 - Cards cover single, combo, numerical-prop, Crypto, and other launched market outcomes without exposing a later-phase taxonomy.
 - Components exposes four top-level tabs only—Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers. Winner card owns Market/Contest family selection. Market exposes Single/Combo plus Sports, Mentions, Crypto, and Culture; Contest exposes Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies. Dependent Crypto asset, Culture format, and Survivor format controls survive copied review links.
 - Crypto single-card acceptance covers BTC, ETH, SOL, and Multi-asset; Culture single-card acceptance covers Yes / No and Multi-selection. Contest acceptance rejects Outcast, repeated rank, tiers-hit, split-winnings, and tiebreaker callouts.
@@ -221,7 +221,7 @@ broadcasts move to Phase 4.
 - Pending records poll every 30 seconds while visible and online and refresh on focus after 30 seconds. Polling stops for terminal-only results, backs off on errors, and exposes Updates delayed after two minutes without discarding loaded data.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
-### NHL market launch — Phase 12
+### NHL market launch — Phase 13
 
 - NHL adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NHL reuses the NFL event and shared-slip contract with sport-appropriate data and language.
@@ -249,9 +249,9 @@ broadcasts move to Phase 4.
 - A complete BTC + ETH + SOL window remains one grouped card but contributes three picks when copied. It cannot coexist in one submitted entry with a single-asset Crypto window for the same interval; the slip names the incompatible window types and tells the customer to remove one.
 - Activating a card's multiplier/copy control adds every missing selection from that card atomically. Distinct Mentions phrases remain distinct picks even when they share the same Yes outcome; the Line Watcher fixture therefore adds both “Cash” and “Gigawatt.”
 - The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
-- Profile search remains absent until Advanced Search in Phase 14.
+- Profile search remains absent until Advanced Search in Phase 15.
 
-### NBA market launch — Phase 13
+### NBA market launch — Phase 14
 
 - NBA adds its league control, lobby content, event routes, shared-slip support, and Portfolio lifecycle coverage together.
 - NBA reuses the shared sports event and slip contracts with sport-appropriate data and language.
@@ -289,17 +289,17 @@ broadcasts move to Phase 4.
 - Contract/outcome/asset/subject aliases resolve to one canonical parent and do not preselect a side.
 - The generated Phase 11 coverage audit includes the binary Bieber Culture result and the multi-outcome awards result, reports every exclusion reason, and has zero unexplained missing entities.
 
-### Advanced search — Phase 14
+### Advanced search — Phase 15
 
 - Advanced predictive text works while typing and Enter opens the expected destination or aggregated result view.
 - Winner, Moneyline, Passing yards, player, team, and profile queries return phase-eligible content; exact resolved or settled title/alias queries remain findable.
-- Representative aggregate, profile, player, team, and dynamic-recent rows are independently reviewable while the cumulative Phase 14 audit proves exhaustive coverage.
+- Representative aggregate, profile, player, team, and dynamic-recent rows are independently reviewable while the cumulative Phase 15 audit proves exhaustive coverage.
 - Player results open a player page with all open props and thresholds, the next matchup, team/position context, and current injury or availability status.
 - Out players and teams without games explain the condition and recommend a relevant alternative rather than ending the flow.
 - Predictive completion, profile follow/following, team scheduled/ambiguous/no-game, player-row available/questionable/out, unavailable-player/team recovery, selected-prop, aggregate-query/group and aggregate-empty states are independently reviewable at all three widths.
 - Ambiguous terms such as Dallas return every canonical team match; no first-match shortcut is allowed.
 - Versioned recent history restores dynamic teams, players, profiles, and concepts and safely migrates supported legacy IDs.
-- The cumulative audit proves Phase 13 conservation, Phase 14 ownership, valid destinations, unique IDs, explicit exclusions, and zero unexplained missing entities.
+- The cumulative audit proves Phase 14 conservation, Phase 15 ownership, valid destinations, unique IDs, explicit exclusions, and zero unexplained missing entities.
 
 ### Portfolio inclusion — Phases 3, 4, 6, 9, and 11
 
@@ -353,7 +353,7 @@ broadcasts move to Phase 4.
 - The master Slip scenarios behavior matrix is contained in an intentional local scroller at 768px and does not create page-level horizontal overflow.
 - The dated verification ledger records automated results separately from manual assistive-technology checks; an unchecked manual row is never treated as a product exception.
 
-### Popular players — Phase 15
+### Popular players — Phase 16
 
 - Components documentation includes both **Popular players** and **On a hot streak**; neither rail is represented only by Analytics & metrics.
 - Popular players contains the six highest-action player lines across the currently open launched-league slate.
@@ -362,7 +362,7 @@ broadcasts move to Phase 4.
 - Closed, suspended, unavailable, stale, or unlaunched-league lines do not appear as playable inventory. Empty data collapses the affected rail without leaving an empty card shell.
 - Home and Markets show the same ordered inventory and selection state. Desktop, 768px and 390px prove density, overflow, touch targets and the downstream slip update.
 
-### Trending markets — Phase 16
+### Trending markets — Phase 12
 
 - Home and the Markets lobby render the same ordered mixed-domain Trending markets source.
 - The section header has no `View all markets` link. Card rank labels are sentence case and neutral, and activity counts use the standard readable metadata size; neither rank nor activity consumes accent green.

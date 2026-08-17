@@ -16,11 +16,11 @@ This repository contains the cumulative Longshot product prototype for the Conte
 9. Transaction history
 10. Following profiles and community picks (social)
 11. Search foundation
-12. NHL market launch • Sep 29
-13. NBA market launch • Oct 20 projected
-14. Advanced search
-15. Popular players
-16. Trending markets
+12. Trending markets
+13. NHL market launch • Sep 29
+14. NBA market launch • Oct 20 projected
+15. Advanced search
+16. Popular players
 17. Your updates (Personalized home section)
 18. Final
 

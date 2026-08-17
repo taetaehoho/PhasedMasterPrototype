@@ -174,24 +174,31 @@ from the lobby.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
 - Include useful historical content with explicit Resolved/Settled non-actionable treatment and valid detail/results destinations.
 - Treat contracts, outcomes, thresholds, assets, organizations, and subjects as aliases that open their canonical parent without preselecting a side.
-- Gate sports queries by launch phase: NFL is searchable in Phase 11, NHL joins in Phase 12, and NBA joins in Phase 13.
+- Gate sports queries by launch phase: NFL is searchable in Phase 11, NHL joins in Phase 13, and NBA joins in Phase 14.
 - Include both launched Culture market shapes in the source-derived candidate inventory without fabricating unknown timing.
 - Do not index profiles, teams, players, or aggregate concepts yet; those arrive in Advanced Search.
 - Before Phase 11, Search is absent rather than disabled or faded.
 - `11.a Components`: representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard, and recovery specimens, followed by the complete generated Phase 11 coverage audit.
 - `11.b In context`: overlay, keyboard flow, and destination opening.
 
-### Phase 12 — NHL market launch • September 29, 2026
+### Phase 12 — Trending markets
+
+- Add one shared mixed-domain Trending markets module to Home and the Markets lobby immediately after Search foundation.
+- Add the same ranked destinations to the focused, empty-query Search results.
+- `12.a Components`: shared Trending markets rail and focused Search treatment.
+- `12.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
+
+### Phase 13 — NHL market launch • September 29, 2026
 
 - Introduce the parent Sports filter with NFL and NHL league controls only when NHL destinations work.
 - Extend the shared sports event foundation for NHL terminology, markets, props, lifecycle, L5, slip, and Portfolio states without inheriting football-only possession, down-and-distance, field position, or timeout bars.
 - Demonstrate period/clock, manpower and independent penalty clocks, empty net, intermission, regular-season versus playoff overtime, shootout, Final/Final OT/Final SO, expanded/collapsed scoreboards, and every downstream market/slip/Portfolio consequence defined in `scoreboard-scenarios.md`.
 - Add NHL leagues, events, teams-as-event-aliases, and markets to the foundational Search inventory only from this phase onward.
 - Omit obvious indoor-weather copy.
-- `12.a Components`: NHL matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
-- `12.b In context`: NHL Markets, event, slip, and Portfolio slice.
+- `13.a Components`: NHL matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
+- `13.b In context`: NHL Markets, event, slip, and Portfolio slice.
 
-### Phase 13 — NBA market launch • October 20, 2026 projected
+### Phase 14 — NBA market launch • October 20, 2026 projected
 
 - Add NBA to the Sports filter and Markets lobby only when its destinations work.
 - Add NBA leagues, events, teams-as-event-aliases, and markets to the foundational Search inventory only from this phase onward.
@@ -199,10 +206,10 @@ from the lobby.
 - Demonstrate quarter/clock, basketball possession, numeric timeouts, shot-clock urgency, bonus and team fouls, quarter breaks, halftime, OT/2OT, Final/Final OT/Final 2OT, expanded/collapsed scoreboards, and every downstream market/slip/Portfolio consequence defined in `scoreboard-scenarios.md`.
 - Omit obvious indoor-weather copy.
 - October 20 is a planning projection until the NBA confirms 2026–27 Opening Night.
-- `13.a Components`: NBA matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
-- `13.b In context`: NBA Markets, event, slip, and Portfolio slice.
+- `14.a Components`: NBA matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
+- `14.b In context`: NBA Markets, event, slip, and Portfolio slice.
 
-### Phase 14 — Advanced search
+### Phase 15 — Advanced search
 
 - Suggest complete queries as the user types.
 - Player searches open a player-specific page with every open prop, all available thresholds, the next matchup, team/position context, and current injury or availability status.
@@ -214,22 +221,15 @@ from the lobby.
 - Ordinary result rows omit redundant trailing kind labels. Preserve meaningful historical lifecycle states, concise contest metadata, and the basketball glyph for Basketball Daily Roster.
 - A healthy player with zero playable markets reads **No open options**; do not pair **Available** with a zero-option count.
 - Demo Controls expose clickable example queries that populate/open Search and collapse the controls for immediate review.
-- `14.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 14 coverage audit.
-- `14.b In context`: player, team, aggregate-market, and people-search flows.
+- `15.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 15 coverage audit.
+- `15.b In context`: player, team, aggregate-market, and people-search flows.
 
-### Phase 15 — Popular players
+### Phase 16 — Popular players
 
 - Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.
 - The league lobby's `On a hot streak` rail — players clearing their line in four of their last five games — launches in the same phase. Both are prop-discovery rails driven by aggregate play, so neither ships before the other.
-- `15.a Components`: the popular-player line card and the hot-streak card.
-- `15.b In context`: both sections on Home and on the Markets lobby.
-
-### Phase 16 — Trending markets
-
-- Add one shared mixed-domain Trending markets module to Home and the Markets lobby.
-- Add the same ranked destinations to the focused, empty-query Search results.
-- `16.a Components`: shared Trending markets rail and focused Search treatment.
-- `16.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
+- `16.a Components`: the popular-player line card and the hot-streak card.
+- `16.b In context`: both sections on Home and on the Markets lobby.
 
 ### Phase 17 — Your updates (Personalized home section)
 
@@ -271,4 +271,4 @@ from the lobby.
 | Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/terminal presentation ships with that market launch; terminal entries retain explicit Won/Lost/Void result language where applicable |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
-| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Popular players in Phase 15, Trending markets in Phase 16, and personalized Your updates in Phase 17 |
+| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Trending markets in Phase 12, Popular players in Phase 16, and personalized Your updates in Phase 17 |
