@@ -17720,11 +17720,25 @@ function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: st
   </div>;
 }
 
+function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow }) {
+  return <div className="winnerEntryModal__cryptoWindow">
+    <span className="winnerEntryModal__cryptoWindowLabel">{window.label}</span>
+    <span className="winnerEntryModal__cryptoWindowPicks">
+      {Object.entries(window.picks).map(([asset, direction]) => <span key={asset} className={`winnerEntryModal__cryptoPick winnerEntryModal__cryptoPick--${direction}`}>
+        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}
+      </span>)}
+    </span>
+    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
+  </div>;
+}
+
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
-  const cryptoPicks = (winner.cryptoWindows ?? []).flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
+  const cryptoWindows = winner.cryptoWindows ?? [];
+  const cryptoPicks = cryptoWindows.flatMap((window) => Object.entries(window.picks).map(([asset, direction]) => `${window.label} • ${asset.toUpperCase()} price ${direction}`));
+  const isMultiAssetCrypto = cryptoWindows.some((window) => Object.keys(window.picks).length > 1);
   const picks = cryptoPicks.length ? cryptoPicks : winner.picks?.length ? winner.picks : [winner.result];
   const sportsSelections = game ? (winner.selectionIds ?? []).map((id) => BY_ID.get(id)).filter((selection): selection is Selection => Boolean(selection)) : [];
   const multiplier = winner.stake > 0 ? winner.payout / winner.stake : 0;
@@ -17750,7 +17764,9 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
-        {game && sportsSelections.length > 0
+        {isMultiAssetCrypto
+          ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
+          : game && sportsSelections.length > 0
           ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
           : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
       </div>

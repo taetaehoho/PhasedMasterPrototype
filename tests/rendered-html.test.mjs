@@ -1632,6 +1632,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /winnerMarketContext\(winner, game, market\)/, "Winner details must retain the descriptive market context");
   assert.doesNotMatch(winnerModal, /<p>Recent winner<\/p>/, "The modal must not repeat an all-caps Recent winner eyebrow");
   assert.match(winnerModal, /winner\.cryptoWindows[\s\S]*?Object\.entries\(window\.picks\)/, "Crypto winner modals must enumerate their timed-window picks");
+  assert.match(winnerModal, /isMultiAssetCrypto[\s\S]*?cryptoWindows\.map\(\(window\) => <WinnerCryptoWindowResultRow/, "Multi-asset Crypto details must render one grouped row per time window");
+  const cryptoWindowRow = sliceBetween(page, "function WinnerCryptoWindowResultRow", "function WinnerEntryModal");
+  assert.match(cryptoWindowRow, /window\.label/);
+  assert.match(cryptoWindowRow, /Object\.entries\(window\.picks\)/);
+  assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
