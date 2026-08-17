@@ -38,6 +38,7 @@ const docs = {
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   readme: read("docs/handoff/README.md"),
+  recentWinners: read("docs/handoff/recent-winners-market-lobby.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
   rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
@@ -235,12 +236,36 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phase 9 · Transaction history\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 9 · Transaction history\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 7 · Market lobby \+ Recent winners section/);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
   assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phases 10–18\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
+});
+
+test("canonical Phase 9–14 sequence stays aligned across current contracts", () => {
+  const sequence = [
+    [9, "Transaction history"],
+    [10, "Following profiles and community picks"],
+    [11, "Search foundation"],
+    [12, "NHL market launch"],
+    [13, "NBA market launch"],
+    [14, "Advanced search"],
+  ];
+
+  for (const [phase, label] of sequence) {
+    const pattern = new RegExp(`${phase}[\\s\\S]{0,80}${label}`, "i");
+    assert.match(docs.rootReadme, pattern);
+    assert.match(docs.scope, pattern);
+  }
+
+  assert.match(docs.routes, /^\| League \| 11 \|/m);
+  assert.match(docs.routes, /^\| Game\/event \| 11 \|/m);
+  assert.match(docs.routes, /^\| Player \| 14 \|/m);
+  assert.match(docs.routes, /^\| Team \| 14 \|/m);
+  assert.match(docs.readme, /August 17 handoff is the only current cumulative publication/i);
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
@@ -342,6 +367,8 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Market lobby \+ Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.manifest, /exactly four top-level tabs:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.manifest, /Section preview owns the loaded one-, two-, and three-card compositions plus Loading, Empty, and Error\/retry states/i);
   assert.match(docs.features, /family, entry type, market type, contest type, and dependent variant controls/i);
   assert.match(docs.features, /9 pick combo/);
   assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
@@ -357,9 +384,14 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
+  assert.match(docs.visualRegression, /loaded one-, two-, and three-card composition plus Loading, Empty, and Error\/retry/i);
   assert.match(docs.acceptance, /\$1,248[\s\S]*\$34\.80[\s\S]*\$66\.66/);
   assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
+  assert.match(docs.recentWinners, /Production feed contract[\s\S]*trailing seven complete 24-hour periods[\s\S]*explicitly opted in to public win sharing/i);
+  assert.match(docs.recentWinners, /sort by settlement instant descending[\s\S]*Combo before Single[\s\S]*higher payout[\s\S]*stable entry ID/i);
+  assert.match(docs.recentWinners, /refresh on window focus[\s\S]*poll every five minutes[\s\S]*15s, 30s, 60s/i);
+  assert.match(docs.recentWinners, /Loaded:[\s\S]*one-, two-, and three-card[\s\S]*Loading:[\s\S]*Empty:[\s\S]*Error:/i);
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {

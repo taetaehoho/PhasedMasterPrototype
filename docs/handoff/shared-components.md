@@ -10,7 +10,10 @@ type InteractionState = "default" | "hover" | "focus" | "pressed" | "selected" |
 type GameState = "pregame" | "live" | "final";
 type AuthState = "logged-in" | "logged-out";
 type EntryState = "none" | "placed";
+type EntryShape = "single" | "multiple";
 ```
+
+`EntryState` records whether the customer has placed an entry; it does not encode composition. Surfaces that expose a Multiple fixture pair `entryState="placed"` with `entryShape="multiple"` and the applicable `entryCount`. A no-entry state has no entry shape or count. This keeps placement, composition, and quantity as separate axes.
 
 Every selectable component must expose a visible focus state, a programmatic selected/pressed state, disabled reasoning when relevant, and reduced-motion behavior.
 

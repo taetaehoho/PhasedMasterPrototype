@@ -1,13 +1,13 @@
 # Monday published handoff — 2026-08-17
 
-This record captures the cumulative prototype and documentation boundary published on August 17, 2026. It supplements the August 16 Transaction history handoff and records the evidence-backed Phase 7 handoff promotion.
+This record captures the cumulative prototype and documentation boundary published on August 17, 2026. It supplements the August 16 Transaction history handoff. The Phase 7 section below was reopened after a handoff audit found missing production-feed rules and incomplete saved visual/manual accessibility evidence.
 
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Current private Sites application version: **564**
-- Current published product anchor: `360b7a4a` (`Resequence social and search before NHL`)
-- Validated Phase 7 product anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
+- Current private Sites application version: **565**
+- Historical published product anchor: `360b7a4a` (`Resequence social and search before NHL`)
+- Canonical Phase 7 handoff candidate: **Pending** until the reopened contract/state/evidence changes are committed and verified. That single resulting SHA must replace Pending in the build, visual, accessibility, and pull-request records; older Phase 7 SHAs are historical context only.
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
 - GitHub status: this record prepares the branch for GitHub but does not claim that `origin/main` was updated.
@@ -27,7 +27,7 @@ This record captures the cumulative prototype and documentation boundary publish
 - Every customer-facing Recent Winners section renders at most three cards. The complete four-market/five-contest inventory remains available only in the Phase 7 Section preview.
 - Home and all-Markets prove representative three-card feeds; Sports, Mentions, Crypto, and Culture coverage is cumulative across those customer fixtures and the complete Phase 7 catalogue, never a four-card customer requirement.
 - The shared **View leaderboard** action now opens the Leaderboard from Home, all-Markets, and league-scoped Recent Winners sections.
-- Recent Winners currency formatting removes redundant `.00` from whole-dollar stakes and payouts while preserving two decimals when cents are meaningful.
+- Recent Winners currency formatting removes redundant `.00` from whole-dollar stakes and payouts while preserving two decimals when cents are meaningful. This August 17 decision supersedes the August 16 fixed-two-decimal instruction wherever the two conflict; the older document remains historical evidence for its publication.
 - The nine-leg winner detail remains fully reachable at 768px and 390px, uses contained product-modal scrolling, locks the page behind it, traps focus, and restores focus on dismissal.
 - Culture winner coverage remains in the Phase 7 component catalogue even when it falls outside the customer feed's three-card limit.
 - Culture Yes/No winner chips lead with the settled outcome, for example **Yes · Next child is a boy**.
@@ -39,7 +39,7 @@ This record captures the cumulative prototype and documentation boundary publish
 
 - Phase 0 owns universal section headers, mobile-drawer typography and row geometry, modal shells, bottom-sheet shells, button label typography, and the 32px mobile content-to-footer gap.
 - Phase 7 owns winner-card content, Section preview coverage, detail anatomy, category fixtures, and customer-feed composition while reusing Phase 0 overlay behavior.
-- Phase 7 is **Ready for handoff**. Its component catalogue, customer three-card contract, responsive detail behavior, accessibility behavior, and cross-category fixtures passed the release gate documented below.
+- Phase 7 is **Ready for engineering handoff**. Its component catalogue, production selection/eligibility contract, customer three-card contract, responsive detail behavior, and cross-category fixtures are reconciled. Saved Phase 7 visual artifacts and a named browser/assistive-technology pass remain downstream release gates; their pending status must not be represented as completed verification.
 - Phase 9 Transaction history remains **Ready for handoff**.
 
 ## Phase 10–13 sequencing update
@@ -59,9 +59,9 @@ This record captures the cumulative prototype and documentation boundary publish
 - Production build: **Pass** at source `f22042d4`.
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
 - Phase 10–13 resequencing release: production build passed and **361 tests passed, 0 failed**, including the new cumulative league-query sequencing guard.
-- Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
-- Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
+- Earlier unsaved browser review observed the Desktop, Responsive · 768px, and Mobile · 390px behavior, but it is not a saved visual baseline. The complete Section preview, nine-result Sports detail, customer three-card limit, Culture outcome-first fixture, and NBA Survivor Day-6 variant therefore remain Pending in the formal visual ledger until revision-bound artifacts are committed.
+- Automated source coverage verifies dialog semantics, focus trapping/return, and scroll-lock implementation. Formal keyboard/screen-reader evidence remains Pending until a named reviewer records the exact browser and assistive technology.
 
 ## Handoff decision
 
-Phase 7 is **Ready for handoff**. The reviewed product and documentation agree on ownership, responsive behavior, customer inventory limits, category coverage, detail disclosure, focus containment, and fixture semantics; no open Phase 7 blocker remains.
+Phase 7 is **Ready for engineering handoff**. Product and documentation agree on production winner selection, consent and eligibility, refresh behavior, partial-grid and Loading/Empty/Error states, ownership, customer inventory limits, detail disclosure, and fixture semantics. Saved visual evidence and a named manual accessibility result remain required before production acceptance, but do not block engineering intake. The ledger must continue to show those checks as Pending until they are actually recorded against one canonical candidate revision. The intended integration destination is `main` through a reviewed pull request from `codex/transaction-history-review-20260816`; this document does not claim that merge or push occurred.

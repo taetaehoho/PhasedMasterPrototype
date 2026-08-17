@@ -15,6 +15,21 @@ Market winner titles use a 12px vertical buffer from both the context artwork ab
 - Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
 - Before Phase 11, winner identity is browse-only: no Follow control and no public-profile destination.
 
+## Production feed contract
+
+The hardcoded prototype fixtures demonstrate presentation only. Production must request an already-authorized, ranked feed from the Recent Winners service; clients must not reproduce the prototype array order or rank a full ledger locally.
+
+- **Recency:** eligible entries settled during the trailing seven complete 24-hour periods plus the current customer-local calendar day. The service accepts the account timezone when available and otherwise uses the device timezone supplied with the request. A settlement remains eligible until the next refresh after it leaves that window.
+- **Eligibility and consent:** include only final, non-void wins from public profiles whose owner has explicitly opted in to public win sharing. Exclude suspended/deleted accounts, private profiles, self-excluded customers, disputed/recalculated entries, test accounts, and any entry blocked by jurisdictional or responsible-gaming policy. Display name, avatar, stake, and payout must come only from the approved public-winner projection; never infer permission from general profile visibility.
+- **Minimum evidence:** payout must exceed stake and be at least `$10`; an eligible entry must retain a resolvable public result and the card/detail facts required by its domain. The threshold is a configurable service policy, not client logic.
+- **Ranking:** sort by settlement instant descending. Within the same settlement minute, rank Combo before Single, then higher payout, then stable entry ID. For mixed feeds, take the highest-ranked eligible entry per launched category before filling remaining slots from the global ranking. Home may reserve one slot for the highest-ranked eligible Contest win; market lobbies remain market-only and league lobbies additionally require league affinity.
+- **Limit:** the service returns a cursor-capable ranked collection; the section displays the first three eligible results. The Leaderboard owns deeper browsing. Customer clients never fetch four cards merely to hide the fourth.
+- **Freshness:** request on initial view, refresh on window focus when the prior success is older than five minutes, and poll every five minutes while visible. Pause polling while hidden or offline. Keep the last successful cards during background refresh; use exponential retry at 15s, 30s, 60s, then five minutes after failures.
+- **Stable presentation:** do not reshuffle an already-visible set solely because a background response changes a tie. Replace cards only when an entry becomes ineligible, falls outside the recency window, or a newly settled result ranks above it under the rules above.
+- **Analytics/privacy:** impression and open events use opaque winner/entry IDs and placement metadata. They must not emit display names, avatars, wallet addresses, or raw payout values.
+
+The prototype's deterministic array remains acceptable as fixture data only when it is labelled as such and mirrors these priorities.
+
 ## Components review structure
 
 Phase 7 Components has four top-level tabs:
@@ -26,6 +41,13 @@ Phase 7 Components has four top-level tabs:
 
 Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Every customer-facing Recent Winners section, including Home, all-Markets, and league lobbies, renders at most three cards. Four-category coverage belongs only to the Phase 7 review catalogue.
 
+Section preview also owns the feed-state catalogue without adding top-level tabs:
+
+- **Loaded:** explicit one-, two-, and three-card examples. One card occupies one normal card track; two cards use two equal columns; three cards use the standard three-column grid. Mobile presents the available cards in the shared horizontal rail without reserving empty tracks.
+- **Loading:** preserve the section header and the footprint of three cards with non-interactive skeletons. Announce `Loading recent winners` once at section level; skeleton decoration stays outside the accessibility tree.
+- **Empty:** remove the entire Recent Winners section, including its Leaderboard action. Do not leave an empty rail, heading, or unexplained gap in the customer feed. The Phase 7 catalogue labels this behavior explicitly rather than rendering fabricated cards.
+- **Error:** keep the section header, replace the rail with a concise `Recent winners are unavailable` message and one shared secondary `Try again` button, and announce the failure once. A retry keeps the error footprint until loading begins; a background-refresh failure keeps the last successful cards and does not replace them with the error state.
+
 At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
 
 The review-only winner modal removes its product max-height and internal scrolling, participates in normal document flow, and lets the enclosing frame measure its full content. It uses the standard 844px viewport only as a minimum—not a hardcoded long-frame floor—so no blank tail remains after the final result row.
@@ -34,7 +56,7 @@ Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market 
 
 Additional URL-backed card controls:
 
-- Crypto single cards: `winnerCryptoAsset=btc|eth|sol|multi`.
+- Crypto single cards and the Winner detail modal: `winnerCryptoAsset=btc|eth|sol|multi`. In the modal, BTC, ETH, and SOL provide true single-asset examples; Multi-asset retains the grouped three-window combo.
 - Culture single cards: `winnerCultureFormat=yes-no|multi-selection`.
 - Survivor cards: `winnerSurvivorFormat=nba|daily`.
 - Viewport: Desktop, Responsive · 768px, and Mobile · 390px.
