@@ -1,6 +1,6 @@
 # Search coverage and drift contract
 
-This document is the canonical coverage contract for Phase 13 Search foundation and Phase 14 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory.
+This document is the canonical coverage contract for Phase 11 Search foundation and Phase 14 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory available in the selected cumulative phase.
 
 ## Eligibility
 
@@ -16,8 +16,10 @@ The audit is not calculated from the final index alone. Candidates are derived i
 
 | Phase | First-class result entities | Alias-only entities |
 | --- | --- | --- |
-| 13 | League, game/event, market, specific contest, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within events |
-| 14 | Phase 13 plus team, player, profile, market concept | Concept synonyms and all Phase 13 aliases |
+| 11 | NFL league and games/events, launched markets, specific contests, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within launched events |
+| 12 | Phase 11 plus NHL league and games/events | Phase 11 aliases plus NHL team names within events |
+| 13 | Phase 12 plus NBA league and games/events | Phase 12 aliases plus NBA team names within events |
+| 14 | Phase 13 plus team, player, profile, market concept | Concept synonyms and all foundational aliases |
 
 Aliases never create a standalone Contract, Outcome, Asset, Organization, or Subject result. They return the canonical parent and may add supporting copy such as `Matched outcome: Above $70,000`.
 
@@ -57,11 +59,11 @@ Recent history stores stable canonical result IDs, keeps at most four items, mov
 
 ## Component documentation
 
-Phase 13 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 13 coverage audit.
+Phase 11 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 11 coverage audit. The same registry expands at Phase 12 for NHL and Phase 13 for NBA; unsupported future-league queries return no result rather than leaking inventory.
 
 Phase 14 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 14 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
 
-The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={13|14}` renders the complete candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason.
+The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={11|14}` renders the complete foundation or advanced candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason. Phase 12 and 13 in-context Search uses the same cumulative registry gates.
 
 ## Acceptance gates
 
@@ -69,7 +71,8 @@ The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen 
 - Every eligible candidate is indexed or explicitly excluded.
 - Every exclusion has a reason.
 - Every indexed result has a valid destination.
-- Phase 13 contains no Team, Player, Profile, or Concept results.
+- Phases 11–13 contain no first-class Team, Player, Profile, or Concept results.
+- Phase 11 contains NFL but not NHL or NBA league/event inventory; Phase 12 adds NHL; Phase 13 adds NBA.
 - Phase 14 is cumulative.
 - Historical results are visibly non-actionable.
 - Every alias resolves to one canonical parent.

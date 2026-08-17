@@ -24,7 +24,7 @@ const candidate = (overrides = {}) => ({
     { value: "BTC", role: "symbol" },
     { value: "BTC 70k", role: "contract", display: "Matched outcome: Above $70,000" },
   ],
-  introducedInPhase: 13,
+  introducedInPhase: 11,
   lifecycle: "open",
   actionable: true,
   destination,
@@ -42,7 +42,7 @@ test("canonical search registry validates IDs, destinations, exclusions, and his
     candidate({ id: "player-unmapped", kind: "Player", category: "Sports", title: "Unmapped Player", aliases: [], introducedInPhase: 14, lifecycle: undefined, actionable: false, destination: undefined, source: "PLAYER_PROFILES", sourceId: "Unmapped Player", coverageStatus: "excluded", exclusionReason: "Missing team mapping and a valid player destination" }),
   ];
   assert.deepEqual(registry.validateSearchRegistry(candidates), { valid: true, errors: [] });
-  assert.equal(registry.summarizeSearchCoverage(candidates, 13).historical, 1);
+  assert.equal(registry.summarizeSearchCoverage(candidates, 11).historical, 1);
   assert.equal(registry.summarizeSearchCoverage(candidates, 14).excluded, 1);
 });
 
@@ -50,13 +50,13 @@ test("aliases resolve to one parent and exact historical matches remain findable
   const registry = await loadRegistry();
   const historical = candidate({ id: "market-btc-resolved", title: "Bitcoin June final", meta: "Resolved · Final result available", lifecycle: "resolved", actionable: false });
   const rows = [candidate(), historical];
-  const aliasResults = registry.findSearchResults(rows, "BTC 70k", 13);
+  const aliasResults = registry.findSearchResults(rows, "BTC 70k", 11);
   assert.equal(aliasResults.length, 2);
   assert.equal(aliasResults[0].id, "market-btc-june");
   assert.equal(aliasResults[0].matchedAlias.display, "Matched outcome: Above $70,000");
   assert.equal(new Set(aliasResults.map((result) => result.id)).size, aliasResults.length, "aliases must not create standalone rows");
 
-  const exactHistorical = registry.findSearchResults(rows, "Bitcoin June final", 13);
+  const exactHistorical = registry.findSearchResults(rows, "Bitcoin June final", 11);
   assert.equal(exactHistorical[0].id, "market-btc-resolved");
   assert.equal(exactHistorical[0].actionable, false);
 });
@@ -68,8 +68,8 @@ test("open and live results win lifecycle tie-breaks while advanced kinds stay i
     candidate({ id: "settled", title: "Bitcoin", aliases: [], lifecycle: "resolved", actionable: false }),
     candidate({ id: "team-dallas", kind: "Team", category: "Sports", title: "Dallas Cowboys", aliases: [{ value: "Dallas", role: "team" }], introducedInPhase: 14, destination: { type: "team", teamKey: "DALF", league: "NFL" }, source: "TEAM", sourceId: "DALF" }),
   ];
-  assert.equal(registry.findSearchResults(rows, "Bitcoin", 13)[0].id, "open");
-  assert.equal(registry.indexedSearchEntities(rows, 13).some((row) => row.kind === "Team"), false);
+  assert.equal(registry.findSearchResults(rows, "Bitcoin", 11)[0].id, "open");
+  assert.equal(registry.indexedSearchEntities(rows, 11).some((row) => row.kind === "Team"), false);
   assert.equal(registry.indexedSearchEntities(rows, 14).some((row) => row.kind === "Team"), true);
 });
 
@@ -116,10 +116,18 @@ test("product candidate adapters cover every platform source and preserve typed 
   assert.doesNotMatch(page, /Object\.values\(TEAM\)\.find\(/, "ambiguous teams must not collapse to the first match");
 });
 
+test("foundational search expands supported league queries in the new cumulative sequence", async () => {
+  const page = await read("app/page.tsx");
+  assert.match(page, /introducedInPhase: league === "NFL" \? 11 : league === "NHL" \? 12 : 13/);
+  assert.match(page, /introducedInPhase: game\.league === "NFL" \? 11 : game\.league === "NHL" \? 12 : 13/);
+  assert.match(page, /indexedSearchEntities\(SEARCH_ENTITY_CANDIDATES, 11\)/);
+  assert.match(page, /demoPhase >= 11 && <div[\s\S]*?GlobalSearchField/);
+});
+
 test("product search and component documentation expose real keyboard and coverage contracts", async () => {
   const [page, docs] = await Promise.all([read("app/page.tsx"), read("docs/handoff/search-coverage.md")]);
   for (const semantic of ["role=\"combobox\"", "aria-activedescendant", "aria-controls", "ArrowDown", "ArrowUp"]) assert.match(page, new RegExp(semantic));
-  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{13\}/);
+  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{11\}/);
   assert.match(page, /PhaseSearchCoverageSpecimen phase=\{14\}/);
   assert.match(page, /PhaseSearchLifecycleSpecimen/);
   assert.match(page, /PhaseSearchKeyboardSpecimen/);

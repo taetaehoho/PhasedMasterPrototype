@@ -263,7 +263,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /exact historical title or alias match remains findable/i);
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
-  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{13\|14\}/);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{11\|14\}/);
   assert.match(docs.search, /do not append their entity kind/);
   assert.match(docs.search, /No open options/);
   assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
@@ -282,7 +282,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
     assert.match(source, /search (?:coverage|audit)|coverage audit|generated (?:coverage|audit)/i, `${name} must point to generated completeness evidence`);
   }
 
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{13\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{11\}/);
   assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{14\}/);
   assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
   assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);

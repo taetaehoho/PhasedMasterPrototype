@@ -42,10 +42,10 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 7 | Market lobby + Recent Winners | Winner card, winner modal, and analytics; Market/Contest card families with dependent review controls | One shared Recent Winners presentation on Home and Markets; market lobbies remain market-only, Home may include one contest winner, and the combined lobby reuses Phase 6 matchup discovery in context | Crypto timed-window semantics; settled My Entries/Portfolio sports-leg rows; contest-format contracts | Market Single/Combo across launched categories; Contest Roster/Survivor/Classic lineups/Crypto Twitter/Crypto Dailies; BTC/ETH/SOL/Multi-asset; Culture Yes / No and Multi-selection; top multiplier/payout; detailed scrollable Sports results; launched-league filtering and all widths |
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
 | 9 | Transaction history | Seven cards: Type filter; Ledger row with Transfers/Credits/Markets/Contests subtypes; Date group; Transaction details; Empty state • guidance; Loading state; Error recovery | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits/Markets/Contests; Completed/Pending/Failed/Expired/Entered/Won; separate entry and payout rows; USDC versus Credits unit clarity; all detail variants and states at all widths |
-| 10 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
-| 11 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
-| 12 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery and event pages | Master Slip, Portfolio, and scoreboard scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
-| 13 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 13 coverage audit | Global search overlay and typed launched/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
+| 10 | Following profiles and Community Picks | Follow control, Community Pick card and empty state | Mixed Sports/Crypto/Mentions/Culture community feed, public profile and Home social modules | Shared profile, compact domain-aware pick-copy behavior, 15-minute Crypto minimum, and eligibility-aware replacement transition | Follow/following, collapsed/expanded/copied, no reactions, unavailable replacement, empty recovery; logged in/out, reduced motion, and all widths |
+| 11 | Search foundation | Representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard and recovery specimens plus the complete generated Phase 11 coverage audit | Global search overlay and launched NFL/historical destinations, including specific contest states and Culture parent-market aliases | Search destination matrix and search coverage contract | Default/focused/query, open/live/resolved/settled/unavailable, alias match, keyboard active descendant, no results; all widths |
+| 12 | NHL launch | NHL scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NHL discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Even strength, power play, penalties, empty net, intermission, regular/playoff OT, shootout, final and exceptional event states; all widths |
+| 13 | NBA launch | NBA scoreboard, market, prop/L5, lineups, slip integration and event-entry states | NBA discovery, event pages, and cumulative Search inventory | Master Slip, Portfolio, scoreboard, and Search scenarios | Possession, shot clock, bonus, period breaks, halftime, OT/2OT, final and exceptional event states; all widths |
 | 14 | Advanced search | Representative predictive, team/player/profile/concept, dynamic recent, recovery, player destination and aggregate destination specimens plus the cumulative generated Phase 14 coverage audit | Predictive search, ambiguity handling, player page and aggregate results | Search destination matrix and search coverage contract | Completion, scheduled/ambiguous/no-game teams, follow/following, available/questionable/out, selected props, aggregate/empty; all widths |
 | 15 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
 | 16 | Trending markets | Shared ranked mixed-domain market rail and focused-search result section | Home, Markets lobby, and empty-query focused Search | `TRENDING_MARKETS`, shared market-card destinations, and canonical Search results | Sports, Crypto, Mentions, Culture; stable rank, valid destinations, no duplicates or unavailable inventory; all widths |
@@ -127,28 +127,28 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Includes transfer and Credits lifecycle states, responsive row details, filter-specific empty states, loading, and retry recovery.
 - Ordinary Credits use remains entry/Portfolio activity. See [Transaction history contract](./transaction-history.md).
 
-### Phase 10 — NHL
-
-- Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
-- NHL launch includes discovery, event, slip and Portfolio support together.
-
-### Phase 11 — Social
+### Phase 10 — Social
 
 - Launches Following profiles and Community Picks together.
 - Community Picks includes Sports, Crypto, Mentions, and Culture entries with compact one-line descriptions and recognizable team/domain marks.
 - Reactions are included on Community Pick cards, including the explicit no-reactions state. Copying a pick uses the shared slip contract and reports incompatibility there.
 - Your updates is later personalization and is not part of this phase.
 
-### Phase 12 — NBA
-
-- Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
-- NBA launch includes discovery, event, slip and Portfolio support together.
-
-### Phase 13 — Search foundation
+### Phase 11 — Search foundation
 
 - Search is absent before this phase and indexes only launched content.
 - Foundation covers the overlay, typed destinations, semantic result kinds, useful historical results, parent-market aliases, the persisted four-item recent-search limit, keyboard behavior and recovery.
-- Component documentation uses representative league, event, market, contest and topic states. The generated Phase 13 audit accounts for every indexed or explicitly excluded candidate, including the binary Bieber and multi-outcome awards Culture destinations.
+- The generated Phase 11 audit accounts for every indexed or explicitly excluded candidate. NHL and NBA queries remain absent until Phases 12 and 13.
+
+### Phase 12 — NHL
+
+- Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
+- NHL launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
+
+### Phase 13 — NBA
+
+- Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
+- NBA launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
 
 ### Phase 14 — Advanced search
 

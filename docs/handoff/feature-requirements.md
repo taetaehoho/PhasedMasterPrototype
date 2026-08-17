@@ -11,8 +11,8 @@
 - Space that early flat desktop row with `clamp(20px, 1.8vw, 32px)`. Position the market-group hairlines at half of the same fluid gap so they remain centred from the 1100px compact-navigation boundary through wide desktop.
 - Keep Home absent before Phase 5. Keep Mentions absent before Phase 3 and whenever zero Mention markets are open; keep Culture absent before Phase 4 and whenever zero Culture markets are open. The same open-inventory gate applies to desktop navigation, the mobile drawer, inline market categories, footer links, and direct opening attempts. If inventory reaches zero while its lobby is active, return to the next valid market destination. At Phase 5, introduce Home and make it the default route.
 - From Phase 5, Home is the first mobile-drawer destination and the mobile wordmark also returns to Home. Before Phase 5, the drawer omits Home and the wordmark stays a plain label because Home does not exist.
-- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 13. Enclose Markets and its categories with leading/trailing hairlines. When Search arrives in Phase 13, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Crypto, Mentions, and Culture category links continue to route directly before then.
-- Hide Search completely until Phase 13.
+- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy used through Phase 13. Enclose Markets and its categories with leading/trailing hairlines. When Search arrives in Phase 11, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Crypto, Mentions, and Culture category links continue to route directly before then.
+- Hide Search completely until Phase 11.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
@@ -134,7 +134,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 ## Sports event pages
 
-**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 10) → NBA (Phase 12).
+**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 12) → NBA (Phase 13).
 
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
@@ -240,19 +240,19 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Search-result subtitles use the shared readable 14px text role at every viewport.
 - Keep at most four recent searches, newest first. Reopening a result moves it to the front, history persists locally, and recent items do not repeat in suggestions.
 - Component review shows representative launched entities and lifecycle states through the shipping renderer. Exhaustive completeness belongs to the generated source-derived coverage audit, not duplicate carousel fixtures.
-- `PhaseSearchCoverageSpecimen phase={13}` accounts for every eligible Phase 13 candidate, alias, destination, exclusion, and unexplained gap.
+- `PhaseSearchCoverageSpecimen phase={11}` accounts for every eligible Phase 11 candidate, alias, destination, exclusion, and unexplained gap.
 - No-result recovery pairs the plain-language message with real suggested destinations.
 - Selecting a result opens the relevant league markets, a specific game or market detail, the specific contest and lifecycle tab, or a filtered market list for a topic such as Crypto.
 - Include public open/live content and useful resolved markets or settled contests. Historical results carry an explicit Resolved/Settled label, factual result copy, no actionable price/fee/countdown language, and a valid history destination.
 - Contracts, outcomes, thresholds, assets, organizations, and subjects are aliases of their canonical parent market. Alias matches may explain the matched outcome but do not become standalone result rows or preselect a side.
-- The Phase 13 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the multi-outcome awards market opens `more-awards-winners`. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
-- Do not show the bar before Phase 13.
+- The Phase 11 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the multi-outcome awards market opens `more-awards-winners`. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
+- Do not show the bar before Phase 11.
 - Index only currently launched routes and content types.
 
 ### Advanced
 
 - Suggest complete queries while typing.
-- Keep predictive completion, player/team/profile results and aggregate queries in Phase 14; none appear in the Phase 13 component inventory.
+- Keep predictive completion, player/team/profile results and aggregate queries in Phase 14; none appear in the Phase 11 component inventory.
 - Pressing Enter on a recognized stat/outcome query opens an aggregated results view across all currently available events.
 - Support player and first-class team queries. Ambiguous city or abbreviation queries return every canonical team match rather than silently choosing the first.
 - Player results open a player-specific page showing all open props and thresholds, next matchup, team/position information, and current injury or availability status.
@@ -317,10 +317,10 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Home is absent from the Phase 1–4 flat desktop shell. Phase 5 introduces it as the first label together with its route, modules, and default-route behavior.
 - Core launch modules include Contests, Crypto, Mentions, Culture, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions. NFL and all sports-dependent modules remain absent at launch.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
-- Before Phase 11, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 12.
+- Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 13.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
-- Following profiles and Community Picks launch together in Phase 11. Trending markets launches in Phase 16 after Popular players, and Your updates remains a separate personalized section in Phase 17.
+- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 16 after Popular players, and Your updates remains a separate personalized section in Phase 17.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -341,8 +341,8 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - The winner modal title is the concise result label; the nine-leg Sports fixture is **9 pick combo**, not `9-pick same-game combo`. Put **Multiplier** and **Payout** immediately below the title, before the winner identity, and do not repeat a stake/payout footer below the picks.
 - The close action is a bare X on a transparent background in default and hover states. Keep its invisible target at least 44×44px and its accessible name **Close full entry**.
 - Sports winner fixtures retain canonical `selectionIds`. The modal resolves those IDs and reuses the settled My Entries/Portfolio pick row so every leg shows team or matchup identity, full market, selected line, win mark, and recorded result. Dense combos scroll inside the modal without dropping legs. Mention and Crypto details preserve their phrase or timed-window selection copy.
-- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 12.
-- Before Social launches in Phase 11, the module is browse-only and has no Follow control or public-profile destination.
+- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 13.
+- Before Social launches in Phase 10, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.
 - Desktop, 768px and 390px preserve card order, horizontal browsing, touch targets, truncation and destination semantics. In Components review, long non-overlay specimens expand the frame to their measured content height: all four market and five contest examples in Section preview and all nine Sports result rows in Winner detail remain reachable. Fixed-height staging remains reserved for true sheets and overlays.
 
@@ -387,7 +387,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Following profiles and Community Picks
 
-**Change type:** consolidated Social phase at Phase 11.
+**Change type:** consolidated Social phase at Phase 10.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
 - Remove Following chips from cards.

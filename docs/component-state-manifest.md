@@ -124,7 +124,21 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - At 720px and below, the selected transaction type and time range remain visibly labelled in two equal-width triggers; both disclose through the same focus-managed bottom-sheet model.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.
 
-### 10 • NHL differences
+### 10 • Social
+
+- Portfolio profile Follow/Following control.
+- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
+- Community feed empty state.
+
+### 11 • Search foundation
+
+- Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
+- Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
+- Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
+- Functional keyboard navigation and empty-result recovery.
+- `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. NHL and NBA queries join cumulatively in Phases 12 and 13.
+
+### 12 • NHL differences
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, and hockey lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, even-strength live play, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime/2OT+, shootout, Final, Final OT, Final SO, and the shared exceptional-event states.
@@ -132,15 +146,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 10.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 12.a exposes them with NHL data and terminology for acceptance.
 
-### 11 • Social
-
-- Portfolio profile Follow/Following control.
-- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
-- Community feed empty state.
-
-### 12 • NBA differences
+### 13 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
@@ -148,15 +156,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 12.a exposes them with NBA data and terminology for acceptance.
-
-### 13 • Search foundation
-
-- Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
-- Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
-- Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
-- Functional keyboard navigation and empty-result recovery.
-- `PhaseSearchCoverageSpecimen phase={13}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative.
+- Reuses the Phase 6 sports renderers, but Phase 13.a exposes them with NBA data and terminology for acceptance.
 
 ### 14 • Advanced search
 
@@ -167,7 +167,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- `PhaseSearchCoverageSpecimen phase={14}` is the cumulative generated Search coverage audit and proves that Phase 14 additions do not leak into Phase 13.
+- `PhaseSearchCoverageSpecimen phase={14}` is the cumulative generated Search coverage audit and proves that Phase 14 additions do not leak into the Phase 11 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
 ### 15 • Popular players

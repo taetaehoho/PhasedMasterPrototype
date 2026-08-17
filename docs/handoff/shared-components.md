@@ -508,7 +508,7 @@ type RecentWinnerCardProps = {
 - Contest cards never repeat rank. Roster puts total points in the subheader; Survivor uses the concise completion summary; Classic lineups and Crypto Twitter use normalized chips plus written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant `Closest prediction` heading.
 - Phase 4 adds the settled Bieber binary Culture fixture and the multi-selection awards fixture to the shared data set. Both become customer-visible when Recent Winners launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 11 and Search in Phase 13.
+- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 11.
 
 ## Player search destination
 
