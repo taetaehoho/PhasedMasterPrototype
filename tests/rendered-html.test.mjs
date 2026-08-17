@@ -3518,6 +3518,7 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
   assert.match(trending, /TRENDING_MARKETS\.flatMap/);
   assert.match(page, /marketId: "mention-earnings-words"[^\n]+image: "\/assets\/markets\/nebius-trending\.png"[^\n]+imageAlt: "Nebius wordmark on a bright lime background"/, "The Nebius Trending card must use the supplied brand artwork without changing the market's artwork elsewhere");
+  assert.match(page, /marketId: "crypto-btc-targets"[^\n]+image: "\/assets\/markets\/bitcoin-trending\.png"[^\n]+imageAlt: "Glowing blurred Bitcoin symbol on black"/, "The Bitcoin Trending card must use the supplied artwork without changing the market's artwork elsewhere");
   assert.match(trending, /src=\{entry\.image \?\? market\.image\} alt=\{entry\.imageAlt \?\? market\.imageAlt\}/, "Trending-specific artwork must override only its ranked card");
   assert.doesNotMatch(trending, /View all markets|actionLabel=|onViewAll/, "Trending markets must not add redundant navigation to its section header");
   assert.match(trending, /<b>#\{rank\} trending<\/b>/, "Trending ranks must use authored sentence case");

@@ -1267,7 +1267,7 @@ type TrendingMarket = {
 // product, not another sports-only rail or a duplicate of Popular players.
 const TRENDING_MARKETS: TrendingMarket[] = [
   { marketId: "sports-kc-buf", searchResultId: "search-event-kc-buf", activity: "12.8K picks today" },
-  { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today" },
+  { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today", image: "/assets/markets/bitcoin-trending.png", imageAlt: "Glowing blurred Bitcoin symbol on black" },
   { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today", image: "/assets/markets/nebius-trending.png", imageAlt: "Nebius wordmark on a bright lime background" },
   { marketId: "more-bieber-baby", searchResultId: "search-market-more-bieber-baby", activity: "3.7K picks today" },
 ];
