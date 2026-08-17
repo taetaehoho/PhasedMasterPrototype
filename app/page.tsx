@@ -7926,7 +7926,6 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
           {transaction.reference && <div><dt>Entry reference</dt><dd>{transaction.reference}</dd></div>}
           {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
-          {typeof transaction.selectionCount === "number" && <div><dt>{transaction.type === "contest" ? "Lineups" : "Picks"}</dt><dd>{transaction.selectionCount}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
           <a className="transactionDetail__explorer" href={`https://basescan.org/tx/${transaction.transactionHashFull ?? transaction.transactionHash}`} target="_blank" rel="noreferrer">View on BaseScan <LibraryIcon name="ArrowRight" /></a>

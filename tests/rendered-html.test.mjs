@@ -3530,7 +3530,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-text-accent\); \}/, "Accent transaction amounts must use the design-system accent-green token");
   assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
-  assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
+  assert.match(transactions, /Entry reference[\s\S]*Funding source/);
+  assert.doesNotMatch(transactions, /<dt>\{transaction\.type === "contest" \? "Lineups" : "Picks"\}<\/dt>/, "Transaction details must not repeat pick or lineup counts");
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
   assert.match(css, /\.transactionStackIcon \{[^}]*width: 27px;[^}]*height: 27px;[^}]*position: relative;/, "Market entries must bake their optical correction into the layered Stack geometry");
   assert.doesNotMatch(css, /\.transactionStackIcon \{[^}]*transform:/, "The layered Market mark must not rely on a fractional runtime transform");
@@ -3560,6 +3561,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Transaction details must lock background scroll, contain focus without shifting the review canvas, and restore it to the opening row");
   assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(hashCopyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
   assert.match(css, /\.transactionDetail__explorer \{[^}]*text-decoration: none;/, "The BaseScan action must retain button styling without link underlining");
+  assert.match(css, /\.transactionDetail__facts > div:last-child \{ border-bottom: 0; \}/, "The final transaction-detail fact must not render a trailing divider");
   assert.match(transactions, /const closeSelected = useCallback\(\(\) => setSelected\(null\), \[\]\);[\s\S]*onClose=\{closeSelected\}/, "The detail lifecycle must receive a stable close callback so timers and focus state survive unrelated renders");
   assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");
   assert.doesNotMatch(transactions, /className="transactionRow__chevron"/, "Transaction rows must not repeat a disclosure arrow when the whole row is already the detail target");
