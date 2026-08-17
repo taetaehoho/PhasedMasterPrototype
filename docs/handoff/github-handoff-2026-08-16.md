@@ -54,6 +54,7 @@ This record reconciles the product and implementation changes published on Augus
 - Failed transactions use the canonical exclamation mark icon in the shared neutral transaction-mark surface instead of a deposit or withdrawal direction arrow.
 - Market entry rows use the canonical filled **Stack** icon from the shared Figma icon library; the neutral transaction-mark surface remains unchanged.
 - Filters, status treatments, and transaction details share the same factual amount, timestamp, network/reference, and state. Desktop and responsive tablet widths use the centered dialog; mobile uses the bottom sheet. Both contain and restore focus and lock background scrolling.
+- Entry detail views omit the redundant **Entered** status summary because **Market entry** or the contest title already communicates it. Meaningful transfer, credit, and outcome states remain explicit.
 - Onchain transaction details place a compact 16px copy icon inside a 44px target directly beside the **Transaction ID**, with accessible copied-state confirmation. The large copy button is removed; **View on BaseScan** remains the only footer action.
 - The selected Transaction type segment uses dark inverse text on its light pill, so **All** remains visible; hover and keyboard focus use the shared control-state treatment.
 - The selected Transaction type pill slides between variable-width labels with the shared tab timing, and filtered ledger content fades into place. Both transitions are disabled when reduced motion is requested.

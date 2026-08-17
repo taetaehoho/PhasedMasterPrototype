@@ -7903,6 +7903,8 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
     copyTimer.current = window.setTimeout(() => setCopiedField(null), 2600);
   };
 
+  const hasMeaningfulStatus = transaction.status !== "Entered";
+
   return (
     <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim" aria-label="Close transaction details" onClick={onClose} />
@@ -7911,9 +7913,9 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <h2 id="transaction-detail-title">{transaction.title}</h2>
           <button type="button" className="winnerEntryModal__close" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button>
         </div>
-        <div className={`winnerEntryModal__summary transactionDetail__summary${isTransactionAccent(transaction) ? " transactionDetail__summary--accent" : ""}`}>
+        <div className={`winnerEntryModal__summary transactionDetail__summary${isTransactionAccent(transaction) ? " transactionDetail__summary--accent" : ""}${hasMeaningfulStatus ? "" : " transactionDetail__summary--amountOnly"}`}>
           <span><small>Amount</small><strong>{transactionAmount(transaction)}</strong></span>
-          <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>
+          {hasMeaningfulStatus && <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>}
         </div>
         <dl className="transactionDetail__facts">
           <div><dt>Date</dt><dd>{transaction.group}, {transaction.timestamp}</dd></div>
