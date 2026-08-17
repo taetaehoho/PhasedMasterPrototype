@@ -1784,6 +1784,8 @@ test("winner details use the shared bottom-sheet presentation on mobile", async 
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\); align-items: start; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack Result beneath the selection while desktop retains its dedicated right-aligned column");
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick > \.slipGameMark \{ margin-top: 4px; \}/, "Mobile team marks must align with the visible top of the selection text");
   assert.match(css, /\.winnerEntryModal__settledPicks \.winnerEntryModal__marketPick \{ grid-template-columns: 28px minmax\(0, 1fr\) auto; align-items: center; \}[\s\S]*?\.winnerEntryModal__marketPick \.sportsSettledPick__result \{ grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; \}/, "Compact Culture, Mention, and single-asset Crypto results must stay in the right column on mobile while long Sports results stack");
+  assert.match(page, /const isMention = market\?\.category === "Mention"[\s\S]*?\{isMention\s*\? null\s*: selectionArtwork/, "Mention winner rows must not repeat the company identity already established by the market heading");
+  assert.match(css, /\.winnerEntryModal__marketPick--mention \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/, "Mention winner rows must reclaim the logo column while retaining a right-aligned factual result");
 });
 
 test("winner card context titles use Steradian", async () => {

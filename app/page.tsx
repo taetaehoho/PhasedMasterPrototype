@@ -17826,15 +17826,18 @@ function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange
   const selectionArtwork = market?.id === "more-awards-winners" ? FILM_POSTER_ARTWORK[detail] : undefined;
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
   const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
-  return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
-    {selectionArtwork
+  const isMention = market?.category === "Mention";
+  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}`}>
+    {isMention
+      ? null
+      : selectionArtwork
       ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={selectionArtwork} alt={`${detail} poster`} /></span>
       : market
       ? <DetailIdentity market={market} />
       : cryptoArtwork
         ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={cryptoArtwork} alt="" /></span>
         : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
-    <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
+    <span className="winnerEntryModal__marketCopy"><strong>{detail}</strong>{label && <small>{label}</small>}</span>
     <span className="sportsLivePick__progress sportsSettledPick__result">{result}</span>
   </div>;
 }
