@@ -38,7 +38,7 @@ This record captures the cumulative prototype and documentation boundary publish
 - Crypto winner details include true BTC, ETH, SOL, and multi-asset examples. Single-asset result rows report the signed two-decimal percentage move; grouped multi-asset chips retain each asset's signed move.
 - Culture award details use selection-specific placeholder posters rather than repeating the broad topic artwork.
 - Winner identity is one accessible link across avatar, display name, and date and opens the person's public Portfolio route.
-- Mobile winner details are true bottom sheets with a lighter 22px `Winning entry` heading and tighter summary-to-selection spacing. Long Sports results stack to avoid truncation, while compact Culture, Mention, and single-asset Crypto results remain right-aligned. Sports team marks align with the visible top of selection copy, and Mention rows rely on the section-level company context instead of repeating its logo on every phrase.
+- Mobile winner details are true bottom sheets and omit the redundant visible `Winning entry` header while retaining the dialog's accessible name. Long Sports results stack to avoid truncation, while compact Culture, Mention, and single-asset Crypto results remain right-aligned. Sports team marks align with the visible top of selection copy, and Mention rows rely on the section-level company context instead of repeating its logo on every phrase.
 
 ## Documentation boundary
 
