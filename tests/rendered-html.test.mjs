@@ -1721,6 +1721,12 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
 });
 
+test("desktop top-nav wordmark uses the reviewed optical alignment", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.brandLogo \{[^}]*transform: translateY\(1px\);/);
+  assert.match(css, /\.mobileBrandLogo \{[^}]*transform: translateY\(1px\);/);
+});
+
 test("Hot streak cards use the shared concise player-card hierarchy", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
