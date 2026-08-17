@@ -4244,7 +4244,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /function CrossVerticalConflictSlip[\s\S]*?<Slip[\s\S]*?demoState=\{selections\.length > 1 \? "cannot-combine" : "normal"\}/);
   assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
   assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);
-  assert.match(page, /crossesProductVerticals && \{ id: "cross-vertical", title: `\$\{verticalList\} can’t be combined`, body: `Create separate entries for \$\{verticalList\} picks\.` \}/);
+  assert.match(page, /crossesProductVerticals && \{ id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type\." \}/);
   assert.match(page, /crossVerticalSpecimen__slip/);
   assert.match(page, /demoState === "cannot-combine"[\s\S]{0,100}"Remove picks to continue"/);
   assert.match(css, /\.crossVerticalSpecimen \{ width: min\(100%, 800px\); \}/);

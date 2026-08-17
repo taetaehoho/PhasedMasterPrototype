@@ -6035,9 +6035,6 @@ function Slip({
       : selection.feed.domain.charAt(0).toUpperCase() + selection.feed.domain.slice(1);
   }))];
   const crossesProductVerticals = slipVerticals.length > 1;
-  const verticalList = slipVerticals.length > 2
-    ? `${slipVerticals.slice(0, -1).join(", ")}, and ${slipVerticals.at(-1)}`
-    : slipVerticals.join(" and ");
   const affectedSelection = selections.at(-1);
   // One message covers both triggers — a real blockedWith clash and the demo's
   // forced cannot-combine state — since they describe the same condition. It
@@ -6055,7 +6052,7 @@ function Slip({
      more. See the notice site below for why the order runs composition, then
      leg, then price. */
   const topSlipWarning = [
-    crossesProductVerticals && { id: "cross-vertical", title: `${verticalList} can’t be combined`, body: `Create separate entries for ${verticalList} picks.` },
+    crossesProductVerticals && { id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type." },
     cryptoWindowShapeConflict && { id: "crypto-window-shape", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue." },
     spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
