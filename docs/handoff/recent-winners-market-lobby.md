@@ -9,6 +9,7 @@ Winner selection chips use the shared 14px small-body design-system role across 
 - `RecentSportsWins` is the shared section renderer. Cards are not forked by destination.
 - The all-Markets lobby and league market lobbies remain market-only. They may show Sports, Mentions, Crypto, and Culture winners that are valid for the selected cumulative phase; league lobbies remain league-scoped.
 - Home may use the same presentation with a mixed feed that includes one representative contest winner alongside launched market categories.
+- Default mixed customer feeds prioritize Combo evidence over Single selections. The visible Crypto example is the multi-window `PHASE_CRYPTO_COMBO_WINNER`; Crypto Singles remain available in the Winner card component controls for focused coverage.
 - Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
 - Before Phase 11, winner identity is browse-only: no Follow control and no public-profile destination.
 
