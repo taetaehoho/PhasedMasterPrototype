@@ -12999,6 +12999,7 @@ h1, h2, h3, p { margin: 0; }
   .lobbyPage {
     padding-left: 16px;
     padding-right: 16px;
+    padding-bottom: var(--space-32);
   }
 
   .topNav__inner,

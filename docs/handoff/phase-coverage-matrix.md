@@ -58,6 +58,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns reusable visual and interaction primitives plus the cross-vertical Slip, My entries, and Portfolio audit contracts, not customer-facing product routes.
 - Establishes section-header rhythm, tabs, buttons, fields, cards, focus, keyboard, reduced-motion and responsive rules used by every later phase.
+- Establishes a universal 32px mobile content-to-footer gap for every standard customer page shell; route-specific 24px or 120px endings are drift.
 - Keeps later product fixtures inside the dedicated Slip, My entries, and Portfolio contract sections rather than the foundation-primitives inventory.
 
 ### Phase 1 — Contest lobby

@@ -9,7 +9,7 @@
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "5fcd104d55c6b1f1863670028bf0fe2f442fff1ad6d3d973a3b616ada654d5a5"
+      "sha256": "de1697b63784ce3ab44d28267771b1c10bb54d6d48f6de3e9696f24d745dd0ca"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -25,7 +25,7 @@
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "f5a5093d865271d1fa84ad534c644ab74b852296e595881522923cd8f4fe17df"
+      "sha256": "8586edba26a91b1436fc0046f99e72643eca60a45968e0a18728314164ed9023"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",

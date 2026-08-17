@@ -1667,6 +1667,13 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
 });
 
+test("mobile customer pages keep one universal 32px content-to-footer gap", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.page,[\s\S]*?\.homePage,[\s\S]*?\.contestsPage,[\s\S]*?\.lobbyPage \{[^}]*padding-bottom: var\(--space-32\);/, "all standard mobile page shells must end 32px before the footer");
+  const finalMobilePass = css.slice(css.lastIndexOf("@media (max-width: 900px)"));
+  assert.doesNotMatch(finalMobilePass, /(?:\.page|\.homePage|\.contestsPage|\.lobbyPage)[^{]*\{[^}]*padding-bottom:\s*(?:24px|120px)/, "later mobile overrides must not restore route-specific footer gaps");
+});
+
 test("winner modal close icon has no circular fill", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const headStyles = sliceBetween(css, ".winnerEntryModal__head {", ".winnerEntryModal__head h2");
