@@ -17892,7 +17892,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
     <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal winnerEntryModal--marketDetail" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <MobileSheetHandle onDismiss={onClose} />
       <div className="winnerEntryModal__head">
-        <h2 id="winner-entry-title">{winner.result}</h2>
+        <h2 id="winner-entry-title">Winning entry</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
       </div>
       <div className="winnerEntryModal__summary">
