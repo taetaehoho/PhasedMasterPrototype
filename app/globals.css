@@ -11678,8 +11678,10 @@ h1, h2, h3, p { margin: 0; }
   }
   .winnerEntryModal--marketDetail .winnerEntryModal__close { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
-  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr) auto; padding: 12px 0; }
-  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 3; justify-self: end; }
+  .winnerEntryModal__context span { display: none; }
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); align-items: start; padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; }
   .winnerEntryModal__cryptoWindow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; }
   .winnerEntryModal__cryptoWindowLabel { grid-column: 1; }
   .winnerEntryModal__cryptoWindowPicks { grid-column: 1; grid-row: 2; }

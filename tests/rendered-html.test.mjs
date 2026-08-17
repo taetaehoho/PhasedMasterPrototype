@@ -1663,6 +1663,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
   assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal__context span \{ display: none; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack settled results beneath selection copy instead of squeezing a third column");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick > span:nth-child\(2\) strong \{ overflow: visible; text-overflow: clip; white-space: normal; \}/, "Mobile winner labels must wrap rather than truncate beside settled results");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
   assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, contain focus, and restore it to the opening card");
   assert.match(winnerModal, /ref=\{dialogRef\} tabIndex=\{-1\}/, "The winner dialog must provide a programmatic initial-focus target");
@@ -1765,7 +1767,7 @@ test("winner details use the shared bottom-sheet presentation on mobile", async 
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal--marketDetail,[\s\S]*?bottom: 0;[\s\S]*?width: 100%;[\s\S]*?border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[\s\S]*?animation: sheetIn/);
   assert.match(css, /\.winnerEntryModal--marketDetail::before \{[\s\S]*?position: sticky;[\s\S]*?background: var\(--color-icon-disabled\)/, "The mobile winner sheet must expose a persistent grab handle");
   assert.match(css, /\.winnerEntryModal--marketDetail \.winnerEntryModal__close \{ display: none; \}/, "The mobile bottom sheet must not retain a redundant X");
-  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\) auto; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 3; justify-self: end; \}/, "Mobile winner rows must retain a dedicated right-aligned Result column");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\); align-items: start; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack Result beneath the selection while desktop retains its dedicated right-aligned column");
 });
 
 test("winner card context titles use Steradian", async () => {
