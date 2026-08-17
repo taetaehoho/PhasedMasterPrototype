@@ -3637,6 +3637,9 @@ export default function Home() {
      nothing and `item.items` read as possibly undefined. Written as a union the
      `in` check discriminates, which is what the render below already assumes. */
   const mobileDrawerItems: MobileDrawerRow[] = [
+    ...(demoPhase >= 5
+      ? [{ label: "Home", active: activePage === "Home", onSelect: () => navigatePrimary("Home") }]
+      : []),
     { label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") },
     // Markets categories are children of one destination. The drawer used to say
     // so with an eyebrow; it fences them with hairlines now, so each row names
