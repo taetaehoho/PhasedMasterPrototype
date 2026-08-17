@@ -1652,6 +1652,20 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /"kc-spread": "Covered spread · 27–24"/, "Settled spread results must retain the final score alongside the coverage result");
 });
 
+test("the Phase 0 universal section header keeps actions on the right at every viewport", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const foundation = sliceBetween(page, "function PhaseLobbyHeaderFoundation", "function PhaseTabFoundation");
+  assert.match(page, /function SectionHeader\(/);
+  assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/);
+  assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View all"/);
+  assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
+  assert.match(css, /\.sectionHeader \{[^}]*display: flex;[^}]*justify-content: space-between;/);
+  assert.match(css, /\.sectionHeader__action \{[^}]*flex: none;[^}]*white-space: nowrap;/);
+  assert.doesNotMatch(css, /@media \(max-width: 720px\)[\s\S]*?\.sectionHeader \{[^}]*display: block;/);
+  assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
+});
+
 test("winner modal close icon has no circular fill", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const headStyles = sliceBetween(css, ".winnerEntryModal__head {", ".winnerEntryModal__head h2");
@@ -2102,8 +2116,7 @@ test("the combined Markets lobby keeps Mention discovery concise and leaves over
   assert.doesNotMatch(allMarkets, /Predict what companies will say on upcoming earnings calls\./);
   assert.doesNotMatch(allMarkets, /overflowMentionMarkets/);
   assert.match(allMarkets, /const featuredMixedMarkets = MIXED_MARKETS\.filter[\s\S]*?\.slice\(0, 3\);/);
-  assert.match(allMarkets, /<h2 id="featured-topics-title">Featured topics<\/h2>/);
-  assert.match(allMarkets, /className="sectionArrowLink" onClick=\{onOpenCulture\}>More Culture <LibraryIcon name="ArrowRight"/);
+  assert.match(allMarkets, /<SectionHeader title="Featured topics" headingId="featured-topics-title" actionLabel="More Culture" onAction=\{onOpenCulture\}/);
   assert.match(page, /onOpenCulture=\{\(\) => selectMarketSection\("more"\)\}/, "The Featured topics link must open the Culture collection");
   assert.doesNotMatch(allMarkets, />Browse markets<\/h2>/);
   assert.match(controls, /demo-phase-five-mentions/);

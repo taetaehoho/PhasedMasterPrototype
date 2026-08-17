@@ -8276,10 +8276,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
 function HomeFeaturedContests({ onOpenContests }: { onOpenContests: () => void }) {
   return (
     <section className="homeSection" aria-labelledby="home-contests-title">
-      <button type="button" className="homeSection__head homeSection__head--link" onClick={onOpenContests}>
-        <span id="home-contests-title" role="heading" aria-level={2}>Featured contests</span>
-        <span className="sectionArrowLink">More contests <LibraryIcon name="ArrowRight" /></span>
-      </button>
+      <SectionHeader title="Featured contests" headingId="home-contests-title" actionLabel="More contests" onAction={onOpenContests} />
       <ContestFeaturedCards featuredSet="core" showActions={false} />
     </section>
   );
@@ -8479,10 +8476,7 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
   const matchupRailClassName = featuredGames.length === 1 ? "homeMatchupRail homeMatchupRail--single" : "homeMatchupRail";
   return (
     <section className={surface === "home" ? "homeSection homeSports" : "sportsBreadthSection homeSports"} aria-labelledby={`featured-${league.toLowerCase()}-title`}>
-      <button type="button" className="homeSection__head homeSection__head--link" onClick={() => onOpenLeague(league)}>
-        <span id={`featured-${league.toLowerCase()}-title`} role="heading" aria-level={2}>{league}</span>
-        <span className="sectionArrowLink">More {league} <LibraryIcon name="ArrowRight" /></span>
-      </button>
+      <SectionHeader title={league} headingId={`featured-${league.toLowerCase()}-title`} actionLabel={`More ${league}`} onAction={() => onOpenLeague(league)} />
       <div className={gridClassName}>
         {parlay && <HomeComboCard prebuilt={parlay} selected={selected} onAdd={onAddPrebuilt} showTopMultiplier={featuredGames.length === 1} />}
         <div className={matchupRailClassName} aria-label={`${league} matchups`}>
@@ -8582,7 +8576,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
       </section>
 
       {featuredMixedMarkets.length > 0 && <section className="mixedMarketSection" aria-labelledby="featured-topics-title">
-        <div className="marketListHead"><div><h2 id="featured-topics-title">Featured topics</h2></div><button type="button" className="sectionArrowLink" onClick={onOpenCulture}>More Culture <LibraryIcon name="ArrowRight" /></button></div>
+        <SectionHeader title="Featured topics" headingId="featured-topics-title" actionLabel="More Culture" onAction={onOpenCulture} />
         <div className="mixedMarketRows">
           {featuredMixedMarkets.map((market) => <MixedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />)}
         </div>
@@ -12545,6 +12539,10 @@ function LobbyIntro({ title, description, id, className = "" }: { title: string;
   );
 }
 
+function SectionHeader({ title, description, headingId, actionLabel, onAction }: { title: string; description?: string; headingId?: string; actionLabel?: string; onAction?: () => void }) {
+  return <div className="sectionHeader"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : null}</div>;
+}
+
 function PhaseLobbyHeaderFoundation() {
   const title = "Mentions";
   const description = "Predict the words and phrases that get said.";
@@ -12580,10 +12578,7 @@ function PhaseLobbyHeaderFoundation() {
         </article>
         <article className="phaseLobbyHeaderFoundation__preview">
           <span className="phaseLobbyHeaderFoundation__label">Action header • Desktop</span>
-          <div className="phaseLobbyHeaderFoundation__action">
-            <h2>Recent winners</h2>
-            <button type="button" className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
-          </div>
+          <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
           <dl className="phaseLobbyHeaderFoundation__spec">
             <div><dt>Title</dt><dd>20 / 28</dd></div>
             <div><dt>Action</dt><dd>14 / 20</dd></div>
@@ -12592,10 +12587,7 @@ function PhaseLobbyHeaderFoundation() {
         </article>
         <article className="phaseLobbyHeaderFoundation__preview phaseLobbyHeaderFoundation__preview--mobile">
           <span className="phaseLobbyHeaderFoundation__label">Action header • Mobile • 390px</span>
-          <div className="phaseLobbyHeaderFoundation__action">
-            <h2>Recent winners</h2>
-            <button type="button" className="sectionArrowLink">View all <LibraryIcon name="ArrowRight" /></button>
-          </div>
+          <SectionHeader title="Recent winners" actionLabel="View all" onAction={() => {}} />
           <dl className="phaseLobbyHeaderFoundation__spec">
             <div><dt>Page gutter</dt><dd>16px</dd></div>
             <div><dt>Title</dt><dd>20 / 28</dd></div>

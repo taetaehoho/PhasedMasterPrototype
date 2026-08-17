@@ -7903,6 +7903,12 @@ h1, h2, h3, p { margin: 0; }
   gap: 24px;
 }
 
+.sectionHeader { width: 100%; min-width: 0; margin-bottom: var(--section-header-to-content-gap); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); }
+.sectionHeader__copy { min-width: 0; }
+.sectionHeader h2 { font-family: var(--font-brand); font-size: var(--lobby-title-font-size); font-weight: 500; line-height: var(--lobby-title-line-height); letter-spacing: var(--lobby-title-letter-spacing); }
+.sectionHeader p { margin-top: var(--section-header-title-to-support-gap); color: var(--color-text-secondary); font-size: var(--lobby-section-support-font-size); line-height: var(--lobby-section-support-line-height); }
+.sectionHeader__action { flex: none; align-self: flex-end; white-space: nowrap; }
+
 .lobbySectionHeader {
   min-height: 52px;
 }
@@ -8827,7 +8833,7 @@ h1, h2, h3, p { margin: 0; }
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .marketListHead { display: block; }
+  .marketListHead { display: flex; }
   .marketListControls { margin-top: 16px; }
   .sportsMarketList .gameCard,
   .sportsMarketList .propSpotlight { border-radius: var(--radius-16); }
