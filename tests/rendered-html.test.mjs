@@ -1678,6 +1678,22 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
 });
 
+test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const handoff = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+  const scope = await readFile(new URL("../docs/handoff/scope-and-sequencing.md", import.meta.url), "utf8");
+  const foundation = sliceBetween(page, "function PhaseOverlayFoundation", "function LobbyIntro");
+  assert.match(page, /<PhaseOverlayFoundation \/>/, "the Phase 0 foundation inventory must render the shared overlay family");
+  assert.match(foundation, /Universal modal[\s\S]*?role="dialog" aria-modal="true"/, "the modal specimen must use the shipping dialog semantics");
+  assert.match(foundation, /className="mobileSheet phaseOverlayFoundation__sheet"[\s\S]*?Universal bottom sheet/, "the mobile specimen must use the shared bottom-sheet shell");
+  assert.match(foundation, /<MobileSheetHandle onDismiss=/, "the bottom sheet must use the universal grab handle");
+  const sheet = sliceBetween(foundation, "{sheetOpen &&", "</section>\n      </div>}");
+  assert.doesNotMatch(sheet, /LibraryIcon name="X"/, "bottom sheets must not add a redundant close X");
+  assert.match(handoff, /## Universal overlays[\s\S]*?### Modal[\s\S]*?### Bottom sheet/);
+  assert.match(handoff, /focus enters and remains contained[\s\S]*?focus returns to the launcher/);
+  assert.match(scope, /Own modal and bottom-sheet shells as universal Phase 0 overlay components/);
+});
+
 test("mobile customer pages keep one universal 32px content-to-footer gap", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.page,[\s\S]*?\.homePage,[\s\S]*?\.contestsPage,[\s\S]*?\.lobbyPage \{[^}]*padding-bottom: var\(--space-32\);/, "all standard mobile page shells must end 32px before the footer");

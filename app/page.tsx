@@ -5625,12 +5625,15 @@ function useBottomSheetFocus(open: boolean, onDismiss: () => void) {
   useEffect(() => {
     if (!open) return;
     previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
       const first = ref.current?.querySelector<HTMLElement>(BOTTOM_SHEET_FOCUSABLE);
       (first ?? ref.current)?.focus();
     });
     return () => {
       window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
       const launcher = previouslyFocused.current;
       if (launcher?.isConnected) window.requestAnimationFrame(() => launcher.focus());
     };
@@ -12515,11 +12518,68 @@ function DemoPhaseSpecimen() {
       </div>
       <PhaseLobbyHeaderFoundation />
       <PhaseTabFoundation />
+      <PhaseOverlayFoundation />
       <div className="phaseSpecimen__stack">
         <div className="phasePrimitiveRow"><span>Buttons</span><button type="button" className="phaseSystemButton phaseSystemButton--primary">Primary</button><button type="button" className="phaseSystemButton phaseSystemButton--secondary">Secondary</button><button type="button" className="phaseSystemButton phaseSystemButton--disabled" disabled>Disabled</button></div>
         <div className="phasePrimitiveRow"><span>Directional action</span><button className="sectionArrowLink">View destination <LibraryIcon name="ArrowRight" /></button></div>
         <div className="phaseAccordion"><button aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}><span>Accordion motion</span><img src="/assets/icons/CaretDown.svg" alt="" /></button><div className={expanded ? "phaseAccordion__body phaseAccordion__body--open" : "phaseAccordion__body"}><div><p>Content expands with controlled height, opacity, and caret rotation.</p></div></div></div>
       </div>
+    </section>
+  );
+}
+
+function PhaseOverlayFoundation() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const modalFocus = useBottomSheetFocus(modalOpen, () => setModalOpen(false));
+  const sheetFocus = useBottomSheetFocus(sheetOpen, () => setSheetOpen(false));
+
+  return (
+    <section className="phaseOverlayFoundation" aria-labelledby="foundation-overlays-title">
+      <header className="phaseOverlayFoundation__head">
+        <div>
+          <strong id="foundation-overlays-title">Overlays</strong>
+          <p>Modal and bottom-sheet shells are universal Phase 0 components. Later phases supply content, but reuse this anatomy, dismissal model, focus containment, scroll lock, and responsive ownership.</p>
+        </div>
+        <span>Foundation</span>
+      </header>
+      <div className="phaseOverlayFoundation__previews">
+        <article className="phaseOverlayFoundation__preview">
+          <span className="phaseOverlayFoundation__label">Modal • Desktop and responsive</span>
+          <button type="button" className="secondaryButton" aria-haspopup="dialog" onClick={() => setModalOpen(true)}>Open modal</button>
+          <dl className="phaseOverlayFoundation__spec">
+            <div><dt>Position</dt><dd>Centered overlay</dd></div>
+            <div><dt>Dismiss</dt><dd>X · scrim · Escape</dd></div>
+            <div><dt>Keyboard</dt><dd>Enter · trap · return</dd></div>
+            <div><dt>Overflow</dt><dd>Contained scroll</dd></div>
+          </dl>
+        </article>
+        <article className="phaseOverlayFoundation__preview phaseOverlayFoundation__preview--mobile">
+          <span className="phaseOverlayFoundation__label">Bottom sheet • Mobile ≤720px</span>
+          <button type="button" className="secondaryButton" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>Open bottom sheet</button>
+          <dl className="phaseOverlayFoundation__spec">
+            <div><dt>Position</dt><dd>Bottom anchored</dd></div>
+            <div><dt>Dismiss</dt><dd>Handle · scrim · Escape</dd></div>
+            <div><dt>Chrome</dt><dd>Grab handle · no X</dd></div>
+            <div><dt>Insets</dt><dd>Safe-area aware</dd></div>
+          </dl>
+        </article>
+      </div>
+      {modalOpen && <div className="dialogLayer phaseOverlayFoundation__layer" role="presentation">
+        <button type="button" className="dialogScrim" aria-label="Close foundation modal" onClick={() => setModalOpen(false)} />
+        <section ref={modalFocus.ref} tabIndex={-1} className="winnerEntryModal phaseOverlayFoundation__modal" role="dialog" aria-modal="true" aria-labelledby="foundation-modal-title" onKeyDown={modalFocus.onKeyDown}>
+          <div className="winnerEntryModal__head"><h2 id="foundation-modal-title">Universal modal</h2><button type="button" className="winnerEntryModal__close" aria-label="Close foundation modal" onClick={() => setModalOpen(false)}><LibraryIcon name="X" /></button></div>
+          <p>Use for focused tasks that remain centered at desktop and responsive widths. Product content may vary; shell behavior may not.</p>
+          <button type="button" className="phaseSystemButton phaseSystemButton--primary" onClick={() => setModalOpen(false)}>Done</button>
+        </section>
+      </div>}
+      {sheetOpen && <div className="phaseOverlayFoundation__layer dialogLayer" role="presentation">
+        <button type="button" className="dialogScrim" aria-label="Close foundation bottom sheet" onClick={() => setSheetOpen(false)} />
+        <section ref={sheetFocus.ref} tabIndex={-1} className="mobileSheet phaseOverlayFoundation__sheet" role="dialog" aria-modal="true" aria-labelledby="foundation-sheet-title" onKeyDown={sheetFocus.onKeyDown}>
+          <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
+          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="phaseSystemButton phaseSystemButton--primary" onClick={() => setSheetOpen(false)}>Done</button></div>
+        </section>
+      </div>}
     </section>
   );
 }

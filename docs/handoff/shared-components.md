@@ -147,6 +147,26 @@ type MarketSelectionProps = {
 - Entire selector is clickable when available.
 - Hover, focus, pressed, and selected treatment covers the full selector surface, not only its text or icon.
 
+## Universal overlays
+
+Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the information and actions placed inside them; they do not fork positioning, chrome, keyboard behavior, dismissal, or overflow. The Phase 0 **Overlays** specimen is the canonical visual and interaction reference.
+
+### Modal
+
+- Use a centered modal at desktop and responsive widths for a focused task that temporarily interrupts the page. The modal owns one labelled `role="dialog"` with `aria-modal="true"`; the scrim is presentation and dismissal, never a second dialog.
+- Opening moves focus into the dialog. Tab and Shift+Tab stay inside it, Escape and scrim click dismiss it, background page scrolling is locked while it is open, and dismissal restores focus to the opener.
+- A visible top-right X is allowed for the centered modal and keeps a 44px target. The title and close action share one header row. Primary completion actions remain in the content flow.
+- The shell caps to the available viewport. Long content scrolls inside the modal and never clips source rows or grows the surrounding component-review frame to a false content height.
+- A product phase may document content anatomy or a specialized width, but must reuse the shared overlay layer, scrim, focus lifecycle, and modal surface.
+
+### Bottom sheet
+
+- At mobile widths (`≤720px` unless a component contract explicitly names a narrower breakpoint), disclosure that replaces a desktop modal, popover, or sidepanel uses the shared bottom-anchored sheet.
+- The sheet has a scrim, top-only radius, shared grab handle, safe-area bottom padding, and content-height sizing capped to the viewport. Short content hugs its contents; long content scrolls inside the sheet without clipping rows or leaving dead space below a truncated list.
+- Bottom sheets never add a redundant top-right X. Dismissal belongs to the scrim, downward handle gesture, Escape/back behavior, and an explicit completion or cancel action when the task needs one.
+- The same focus contract applies: focus enters and remains contained, the page behind is inert to keyboard and scroll, and focus returns to the launcher on close.
+- Adjacent controls on one mobile toolbar use one disclosure model. If one filter opens a bottom sheet, peer filters use the same sheet family rather than mixing a portaled sheet with an inline absolute listbox.
+
 ## Live Mention audio
 
 - A live earnings call replaces scheduled probability history with the shared audio panel. The visible status is **Live**, followed by an elapsed timer in the same optically centered 20px metadata row and one Mute/Unmute action.
