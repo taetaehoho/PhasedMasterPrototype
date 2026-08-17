@@ -1,6 +1,6 @@
 # Recent Winners and market-lobby contract
 
-This document is the canonical Phase 7 contract for Recent Winners. It records the current prototype after the August 14 review and supersedes earlier descriptions of separate Combo and Single card tabs.
+This document is the canonical Phase 7 contract for Recent Winners. It records the current prototype through the August 17 review and supersedes earlier descriptions of separate Combo and Single card tabs.
 
 Winner selection chips use the compact 12px/16px label style across Sports, Mentions, Crypto, Culture, and Contest cards. Their pill padding and nowrap behavior remain shared; overflow stays represented by the existing `+N` disclosure rather than shrinking chip text.
 
@@ -24,7 +24,7 @@ Phase 7 Components has four top-level tabs:
 3. Winner detail modal
 4. Analytics & metrics
 
-Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Customer-facing Home sections render at most three cards; the Phase 7 combined Markets lobby is the explicit exception and renders four cards so Sports, Mentions, Crypto, and Culture all launch visibly together.
+Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Every customer-facing Recent Winners section, including Home, all-Markets, and league lobbies, renders at most three cards. Four-category coverage belongs only to the Phase 7 review catalogue.
 
 At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
 
@@ -46,7 +46,7 @@ Copied review links must preserve every visible dependent control.
 - Winner avatar, display name, and factual win date lead the card.
 - Identity resolves the display name from the people registry; a profile handle never substitutes for the display name. Winner evidence dates cannot be later than the review snapshot, and the August 14, 2026 fixtures stay within August 4–14.
 - Payout is the only accent-green value; stake-to-payout copy is secondary.
-- Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators and exactly two decimal places, including whole dollars (`$10.00`) and large values (`$1,248.00`).
+- Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators. Whole-dollar values omit redundant cents (`$10`, `$1,248`); values with meaningful cents retain two decimal places (`$34.80`).
 - Every market winner card opens its settled-entry detail modal, regardless of whether all selections fit in the card preview. The six-chip preview limit controls only visible summary density; it never controls interactivity. Market cards share the same pointer, hover, focus, Enter, and Space behavior. Contest cards remain summaries because their compact result anatomy is already complete and no contest-detail modal belongs to this phase.
 - Opening a winner modal records the invoker, locks background scrolling, moves focus into the dialog without scrolling the canvas, contains forward and reverse Tab navigation, closes on Escape or scrim activation, and restores focus to the invoker on close.
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.

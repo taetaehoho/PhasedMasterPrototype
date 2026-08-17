@@ -110,7 +110,8 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Owns one shared winner implementation used on both Home and Markets.
 - Home and the all-Markets view demonstrate that implementation with Sports, Mentions, Crypto, and the launched Culture winner rather than a single-league row.
 - Market lobbies contain settled market winners only; Home may include one representative contest winner using the shared presentation.
-- Keeps Winner card, Winner detail modal, and Analytics & metrics as the three component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
+- Keeps Winner card, Section preview, Winner detail modal, and Analytics & metrics as the four component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
+- Customer-facing Home and Markets sections render at most three winners; Section preview alone carries the complete review-only category inventory.
 - Documents the shipping full-entry modal: concise result title, top Multiplier/Payout summary, transparent 44px X target, no duplicate bottom payout, and a scrollable sports-leg list shared with settled My Entries/Portfolio. Every Sports leg retains identity, market, selected line, win mark, and recorded result; Crypto retains direction and time-window copy.
 - Before Phase 11 it is browse-only and has no follow controls or public-profile destination.
 

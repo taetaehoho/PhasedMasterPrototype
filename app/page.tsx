@@ -4456,8 +4456,8 @@ export default function Home() {
             <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
               <LibraryIcon name={drawerOpen ? "X" : "List"} />
             </button>
-            {/* Mobile has no Home row and no drawer entry for it, so the
-                wordmark is the way back once Home exists in Phase 5. */}
+            {/* The wordmark remains a direct Home shortcut once Home launches;
+                Phase 5+ also exposes Home explicitly in the mobile drawer. */}
             {demoPhase >= 5
               ? <button type="button" className="mobileBrandLogo mobileBrandLogo--home" aria-label="Longshot home" onClick={() => navigatePrimary("Home")}>longshot</button>
               : <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>}

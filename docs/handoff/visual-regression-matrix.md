@@ -97,7 +97,8 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - The Sports modal capture uses the exact **9 pick combo** title, top Multiplier/Payout summary, transparent bare X, and no bottom payout duplication.
 - Desktop 1440px, responsive 768px, and mobile 390px captures show the Sports identity/market/selected-line/result anatomy. The nine-leg list scrolls inside the modal, every leg is reachable, and the page behind the scrim does not scroll.
 - At responsive 768px and mobile 390px, verify the non-overlay review frame grows to measured content height: Section preview exposes all four market and five contest examples, and Winner detail exposes all nine result rows. Fixed-height frame behavior remains limited to real sheets and overlays.
-- Capture payout formatting on both card and modal: exactly two decimals and grouped thousands (`$34.80`, `$66.66`, `$1,248.00`). Confirm every winner date is on or before August 14, 2026 and the Survivor identity reads `Pho Guy`, not `pho_guy`.
+- Capture payout formatting on both card and modal: grouped thousands, omitted `.00` for whole dollars, and retained meaningful cents (`$34.80`, `$66.66`, `$1,248`). Confirm every winner date is on or before August 14, 2026 and the Survivor identity reads `Pho Guy`, not `pho_guy`.
+- Capture Home, all-Markets, and league-lobby Recent Winners sections with no more than three customer cards. The expanded Phase 7 Section preview remains the only place where the complete review inventory appears together.
 - Pointer, keyboard, and touch checks cover whole-card opening plus X, scrim, and Escape dismissal. The close target remains 44×44px without a visible circular fill; focus-visible remains discernible.
 - All-Markets and Home in-context captures contain a representative Sports, Mentions, Crypto, and Culture mix, while a league-specific lobby remains scoped to its launched league.
 

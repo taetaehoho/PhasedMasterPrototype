@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "protectedOn": "2026-08-16",
+  "protectedOn": "2026-08-17",
   "changePolicy": "This snapshot is an accidental-loss tripwire for every Normative Portfolio source. Review the exact requirement diff, update affected registry/prototype/tests, and record any required PORT-D### decision before refreshing a source digest and the independently anchored map digest.",
   "sources": {
     "docs/component-state-manifest.md": {
@@ -9,7 +9,7 @@
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "8a1250f21153d0ccf81893ea5858b74acd6e34880a386879809e07c899b872b3"
+      "sha256": "8e152f4fd5c04aaaeebd6a6bf13ef4c3d512ccc66b53e9a85148d415c718fd26"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -21,11 +21,11 @@
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "de5a2aa7b1ce349aeba8797d674c321c0dad0d885d768f3276b5af15b8d551a0"
+      "sha256": "e8eedbf6b61195cdaea5b4c48844feb740d36383caa3bd4f75f08e71a5e3d6f5"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "8586edba26a91b1436fc0046f99e72643eca60a45968e0a18728314164ed9023"
+      "sha256": "f312027267cc5f22b21963dfb33524e23a8ef3f181c3cbe364ced966d2282ef3"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
@@ -41,7 +41,7 @@
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "15974d65360ea205d5a3390d298e5e45f53b84492a790160518495d943850ee4"
+      "sha256": "738d0a1ffec726921f10f19cbdd29dff53132991d7a9d6924d83ad96dd75a81f"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",

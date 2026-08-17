@@ -187,7 +187,8 @@ broadcasts move to Phase 4.
 - The modal close control has a transparent background at rest and hover, keeps a 44×44px target and **Close full entry** label, and closes from the X, scrim, or Escape.
 - Sports modal fixtures resolve canonical `selectionIds` and render all legs through the settled My Entries/Portfolio row. Each visible leg includes identity, full market, selected line, win mark, and recorded result; all nine legs remain available through contained modal scrolling. Mention and Crypto variants preserve their phrase and timed-window details.
 - Cards have no internal hairline dividers, use normalized surface tokens, and preserve readable payout hierarchy at mobile widths.
-- Every Recent Winners card and winner modal uses one shared US-dollar formatter with grouping separators and exactly two decimals for stakes and payouts (`$34.80`, `$66.66`, `$1,248.00`).
+- Every Recent Winners card and winner modal uses one shared US-dollar formatter with grouping separators. Whole-dollar stakes and payouts omit `.00` (`$1,248`); fractional values retain two decimals (`$34.80`, `$66.66`).
+- Every customer-facing Recent Winners section caps its rendered inventory at three cards. Four-market and five-contest coverage remains review-only in Section preview.
 - Winner evidence dates are on or before the August 14, 2026 prototype snapshot and current fixtures remain within August 4–14. Identity resolves a display name from the people registry; `Pho Guy` appears in the name slot while `pho_guy` remains the handle.
 - At Mobile · 390px and Responsive · 768px, the non-overlay Section preview and Winner detail review frames grow to measured content height. All four market plus five contest examples and all nine Sports result rows are reachable; actual sheet and overlay specimens retain fixed-height staging.
 - Any copy action uses the filled copy icon, exposes an accessible label, and confirms success without shifting the card layout.
