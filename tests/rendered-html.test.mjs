@@ -1779,6 +1779,7 @@ test("winner details use the shared bottom-sheet presentation on mobile", async 
   assert.match(page, /className="winnerEntryModal winnerEntryModal--marketDetail"[\s\S]*?<MobileSheetHandle onDismiss=\{onClose\}/, "The mobile winner sheet must use the shared interactive drag handle");
   assert.match(css, /\.winnerEntryModal--marketDetail \.winnerEntryModal__close \{ display: none; \}/, "The mobile bottom sheet must not retain a redundant X");
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\); align-items: start; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack Result beneath the selection while desktop retains its dedicated right-aligned column");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.winnerEntryModal__marketPick \{ grid-template-columns: 28px minmax\(0, 1fr\) auto; align-items: center; \}[\s\S]*?\.winnerEntryModal__marketPick \.sportsSettledPick__result \{ grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; \}/, "Compact Culture and Mention results must stay in the right column on mobile while long Sports results stack");
 });
 
 test("winner card context titles use Steradian", async () => {
