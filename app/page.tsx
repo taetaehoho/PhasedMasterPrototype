@@ -1258,6 +1258,8 @@ type TrendingMarket = {
   marketId: MixedMarket["id"];
   searchResultId: string;
   activity: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 // One ranked source powers Home, Markets, and the focused Search state. The
@@ -1266,7 +1268,7 @@ type TrendingMarket = {
 const TRENDING_MARKETS: TrendingMarket[] = [
   { marketId: "sports-kc-buf", searchResultId: "search-event-kc-buf", activity: "12.8K picks today" },
   { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today" },
-  { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today" },
+  { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today", image: "/assets/markets/nebius-trending.png", imageAlt: "Nebius wordmark on a bright lime background" },
   { marketId: "more-bieber-baby", searchResultId: "search-market-more-bieber-baby", activity: "3.7K picks today" },
 ];
 
@@ -8484,7 +8486,7 @@ function TrendingMarkets({
         key={market.id}
         onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}
       >
-        <span className="trendingMarketCard__visual"><img src={market.image} alt={market.imageAlt} loading="lazy" /></span>
+        <span className="trendingMarketCard__visual"><img src={entry.image ?? market.image} alt={entry.imageAlt ?? market.imageAlt} loading="lazy" /></span>
         <span className="trendingMarketCard__copy">
           <span className="trendingMarketCard__eyebrow"><b>#{rank} trending</b><small>{entry.activity}</small></span>
           <strong>{market.title}</strong>
