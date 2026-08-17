@@ -5,7 +5,7 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Current private Sites application version: **564**
+- Current private Sites application version: **565**
 - Current published product anchor: `360b7a4a` (`Resequence social and search before NHL`)
 - Validated Phase 7 product anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
 - Release branch: `codex/transaction-history-review-20260816`
