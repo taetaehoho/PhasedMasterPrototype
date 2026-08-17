@@ -6,7 +6,7 @@ Phase 9 adds a signed-in **Transaction history** destination between Settings an
 
 Phase 9.a documents the feature-specific building blocks rather than repeating the assembled route: type filter, one Ledger row component with Transfers, Credits, Markets, and Contests subtype filters, date grouping, details overlay, and empty/loading/error states. The shared dropdown pattern belongs to Phase 0 documentation; the working time-range dropdown remains visible in Phase 9.b **In context** as part of the complete page composition.
 
-Phase 9 has no Surface demo control. Transaction history is one Account-ledger destination, not a Markets/Portfolio variation. In-context controls are limited to transaction state and signed-in/signed-out experience. Empty, loading, and error states sit directly on the page background without a separate tinted panel; empty and error guidance use no standalone icon, and only the skeleton placeholders retain their loading fill.
+Phase 9 has no Surface demo control. Transaction history is one Account-ledger destination, not a Markets/Portfolio variation. In-context controls are limited to transaction state and signed-in/signed-out experience. Empty, loading, and error states sit directly on the page background without a separate tinted panel; empty and error guidance use no standalone icon, and only the skeleton placeholders retain their loading fill. Skeleton placeholders span the ledger width and use the expected desktop and mobile row heights so loading preserves the final content footprint.
 
 ## Customer scope
 

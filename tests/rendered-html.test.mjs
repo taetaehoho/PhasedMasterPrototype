@@ -3570,6 +3570,8 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /groups\.length === 0 \? <div className="transactionState transactionState--empty"><h2>/, "The empty state should render text without a decorative icon");
   assert.match(css, /\.transactionState \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent;/, "All transaction states should sit directly on the page without a card surface");
   assert.match(transactions, /transactionState transactionState--loading[\s\S]*<p className="srOnly" role="status">Loading transactions…<\/p>/, "The skeleton loader should announce loading without visible helper copy");
+  assert.match(css, /\.transactionState--loading \{ width: 100%; align-items: stretch; \}/, "Transaction skeletons should span the ledger width instead of reading as centered cards");
+  assert.match(css, /\.transactionState--loading > span \{ width: 100%; height: 76px;/, "Desktop transaction skeletons should match the expected ledger-row footprint");
   assert.match(css, /\.transactionState \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent;/, "Transaction empty, loading, and error states must not add a tinted wrapper panel");
   assert.doesNotMatch(transactions, /transactionState__icon/, "Transaction error recovery must not add a standalone icon");
   assert.match(css, /\.transactionDetail__copyInline \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
