@@ -1599,6 +1599,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerCard, /event\.stopPropagation\(\); if \(onOpenProfile\) \{ event\.preventDefault\(\); onOpenProfile\(person\); \}/, "Opening a winner profile must not also open the winner detail modal");
   assert.doesNotMatch(winnerCard, /role=\{onOpen \? "button"/, "The card container must not become a button around the public-Portfolio link");
   assert.match(winnerCard, /className="winnerCard__openSurface" aria-label=\{`Open \$\{winner\.result\}`\}/, "Market cards must expose a separate semantic detail action instead of nesting the profile link inside role=button");
+  assert.match(css, /\.winnerCard__who \{[^}]*text-decoration: none;/, "Winner profile links must use the prototype identity treatment instead of browser-default underlines");
+  assert.match(css, /\.winnerCard__who:focus-visible \{[^}]*outline: 2px solid/, "Removing link underlines must retain a visible keyboard focus treatment");
   assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
