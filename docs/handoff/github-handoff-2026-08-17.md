@@ -5,8 +5,8 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Current private Sites application version: **571**
-- Current published source anchor: `219eb784ca82f3bd524edc581004547623388a2d` (`Strengthen search acceptance evidence` in the Sites source repository)
+- Current private Sites application version: **578**
+- Current published source anchor: `8e1d990145238376133f9bfb4750ff1144c49b9c` (`Remove repeated Mention row logos` in the Sites source repository)
 - GitHub candidate: the reconciled local branch head produced from this boundary. The final local SHA is the pull-request anchor; this document does not claim an upstream push.
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
@@ -38,7 +38,7 @@ This record captures the cumulative prototype and documentation boundary publish
 - Crypto winner details include true BTC, ETH, SOL, and multi-asset examples. Single-asset result rows report the signed two-decimal percentage move; grouped multi-asset chips retain each asset's signed move.
 - Culture award details use selection-specific placeholder posters rather than repeating the broad topic artwork.
 - Winner identity is one accessible link across avatar, display name, and date and opens the person's public Portfolio route.
-- Mobile winner details are true bottom sheets. Settled selection results stack beneath the selection copy at 390px so long Sports markets and results wrap without truncation; desktop and 768px retain the right-aligned Result column.
+- Mobile winner details are true bottom sheets with a lighter 22px `Winning entry` heading and tighter summary-to-selection spacing. Long Sports results stack to avoid truncation, while compact Culture, Mention, and single-asset Crypto results remain right-aligned. Sports team marks align with the visible top of selection copy, and Mention rows rely on the section-level company context instead of repeating its logo on every phrase.
 
 ## Documentation boundary
 
@@ -68,6 +68,7 @@ This record captures the cumulative prototype and documentation boundary publish
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
 - Phase 10–13 resequencing release: production build passed and **361 tests passed, 0 failed**, including the new cumulative league-query sequencing guard.
 - Version 571 release verification: production build passed and the complete nine-file release suite passed **366 tests with 0 failures** at published source `219eb784ca82f3bd524edc581004547623388a2d`. The protected Portfolio baseline was refreshed only for the three reviewed normative documents, with explicit product-owner approval.
+- Version 578 GitHub-candidate verification: production build passed and the complete nine-file release suite passed **366 tests with 0 failures** at published source `8e1d990145238376133f9bfb4750ff1144c49b9c`. This cumulative candidate includes the final mobile winner-detail typography, spacing, result-column, team-mark, and Mention-logo refinements through private Sites version 578.
 - Earlier unsaved browser review observed the Desktop, Responsive · 768px, and Mobile · 390px behavior, but it is not a saved visual baseline. The complete Section preview, nine-result Sports detail, customer three-card limit, Culture outcome-first fixture, and NBA Survivor Day-6 variant therefore remain Pending in the formal visual ledger until revision-bound artifacts are committed.
 - Automated source coverage verifies dialog semantics, focus trapping/return, and scroll-lock implementation. Formal keyboard/screen-reader evidence remains Pending until a named reviewer records the exact browser and assistive technology.
 
