@@ -1700,6 +1700,14 @@ test("Recent Winners chips retain the compact 12px label style", async () => {
   assert.doesNotMatch(chips, /--type-desktop-default-sm-font-size/, "winner chips must not inherit the rejected 14px trial");
 });
 
+test("Recent Winners market titles have balanced vertical breathing room", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const market = css.match(/^\.winnerCard__what--market \{[^}]+\}/m)?.[0] ?? "";
+  const topic = css.match(/^\.winnerCard__topicRow \{[^}]+\}/m)?.[0] ?? "";
+  assert.match(market, /gap: 12px/);
+  assert.match(topic, /gap: 12px/);
+});
+
 test("mobile matchup, winner, and Community cards keep compact horizontal structure", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.compactMatchupHeader__h2h \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/, "The shared matchup header must retain its compact horizontal team/time/team anatomy");

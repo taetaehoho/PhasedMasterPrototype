@@ -4,6 +4,8 @@ This document is the canonical Phase 7 contract for Recent Winners. It records t
 
 Winner selection chips use the compact 12px/16px label style across Sports, Mentions, Crypto, Culture, and Contest cards. Their pill padding and nowrap behavior remain shared; overflow stays represented by the existing `+N` disclosure rather than shrinking chip text.
 
+Market winner titles use a 12px vertical buffer from both the context artwork above and the selection chips below. This spacing is shared across Sports, Mentions, Crypto, and Culture cards.
+
 ## Placement and inventory
 
 - `RecentSportsWins` is the shared section renderer. Cards are not forked by destination.
