@@ -1088,7 +1088,7 @@ test("mobile overlay reviews stage sheets by default", async () => {
   assert.match(browser, /isBottomSheetReview \? " phaseComponentMobileFrame--bottomSheet"/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
   assert.match(browser, /const isContentHeightReview = phase === 7 && \["section preview", "winner detail modal"\]\.includes\(componentLabel\)/);
-  assert.match(browser, /componentLabel === "winner detail modal" \? 1400 : 844/);
+  assert.match(browser, /const componentFrameHeightFloor = 844/);
   assert.match(browser, /Math\.max\(documentElement\.scrollHeight, body\?\.scrollHeight \?\? 0, componentFrameHeightFloor\)/);
   assert.match(browser, /isContentHeightReview \? " phaseComponentMobileFrame--content"/);
   assert.match(browser, /onLoad=\{syncComponentFrameHeight\}/);
@@ -1608,6 +1608,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
+  assert.match(recentSportsWins, /const visibleLimit = mixedCategories && !includeContestWinners \? 4 : 3/);
+  assert.match(recentSportsWins, /winnersGrid winnersGrid--four/, "The combined Markets lobby must expose all four launched market categories");
   assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
@@ -1642,6 +1644,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
   assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
+  assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, contain focus, and restore it to the opening card");
+  assert.match(winnerModal, /ref=\{dialogRef\} tabIndex=\{-1\}/, "The winner dialog must provide a programmatic initial-focus target");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");

@@ -7132,6 +7132,10 @@ h1, h2, h3, p { margin: 0; }
    it covers product navigation in context. */
 .phaseActualComponent--winner-modal .dialogLayer { z-index: 220; }
 .appShell:has(.phaseActualComponent--winner-modal .dialogLayer) .phaseComponentTabs { z-index: 0; }
+.appShell--componentReviewEmbed .phaseActualComponent--winner-modal { min-height: 0; display: block; }
+.appShell--componentReviewEmbed .phaseActualComponent--winner-modal .dialogLayer { position: relative; inset: auto; }
+.appShell--componentReviewEmbed .phaseActualComponent--winner-modal .dialogScrim { display: none; }
+.appShell--componentReviewEmbed .phaseActualComponent--winner-modal .winnerEntryModal { position: relative; top: auto; left: auto; width: min(520px, 100%); max-height: none; margin: 0 auto; overflow: visible; transform: none; }
 .phaseActualComponent--pickup-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--pickup-card > .pickupCard { width: 100%; }
 .pickupCard--loggedOut { justify-content: center; cursor: default; }

@@ -24,9 +24,11 @@ Phase 7 Components has four top-level tabs:
 3. Winner detail modal
 4. Analytics & metrics
 
-Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview; customer-facing sections still render at most three cards.
+Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Customer-facing Home sections render at most three cards; the Phase 7 combined Markets lobby is the explicit exception and renders four cards so Sports, Mentions, Crypto, and Culture all launch visibly together.
 
 At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
+
+The review-only winner modal removes its product max-height and internal scrolling, participates in normal document flow, and lets the enclosing frame measure its full content. It uses the standard 844px viewport only as a minimum—not a hardcoded long-frame floor—so no blank tail remains after the final result row.
 
 Winner card owns a URL-backed `winnerCardFamily=market|contest` control. Market cards use `winnerEntryType=single|combo` and `winnerCategory=sports|mentions|crypto|culture`. Contest cards use `winnerContest=roster|survivor|classic-lineups|crypto-twitter|crypto-dailies`. Outcast is intentionally unsupported in Recent Winners.
 
@@ -46,6 +48,7 @@ Copied review links must preserve every visible dependent control.
 - Payout is the only accent-green value; stake-to-payout copy is secondary.
 - Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators and exactly two decimal places, including whole dollars (`$10.00`) and large values (`$1,248.00`).
 - Every market winner card opens its settled-entry detail modal, regardless of whether all selections fit in the card preview. The six-chip preview limit controls only visible summary density; it never controls interactivity. Market cards share the same pointer, hover, focus, Enter, and Space behavior. Contest cards remain summaries because their compact result anatomy is already complete and no contest-detail modal belongs to this phase.
+- Opening a winner modal records the invoker, locks background scrolling, moves focus into the dialog without scrolling the canvas, contains forward and reverse Tab navigation, closes on Escape or scrim activation, and restores focus to the invoker on close.
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.

@@ -17095,7 +17095,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
   const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
   const isContentHeightReview = phase === 7 && ["section preview", "winner detail modal"].includes(componentLabel);
-  const componentFrameHeightFloor = componentLabel === "winner detail modal" ? 1400 : 844;
+  const componentFrameHeightFloor = 844;
   const syncComponentFrameHeight = (event: SyntheticEvent<HTMLIFrameElement>) => {
     if (!isContentHeightReview) return;
     componentFrameObserver.current?.disconnect();
@@ -17733,6 +17733,7 @@ function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow })
 }
 
 function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; games: Game[]; onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement>(null);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
   const context = winnerMarketContext(winner, game, market);
@@ -17744,16 +17745,31 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   const multiplier = winner.stake > 0 ? winner.payout / winner.stake : 0;
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (focusable.length === 0) { event.preventDefault(); dialogRef.current.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus({ preventScroll: true });
+    };
   }, [onClose]);
 
   return <div className="dialogLayer" role="presentation">
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
-    <section className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
+    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <div className="winnerEntryModal__head">
         <h2 id="winner-entry-title">{winner.result}</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -17791,7 +17807,8 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
   const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
-  const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, 3);
+  const visibleLimit = mixedCategories && !includeContestWinners ? 4 : 3;
+  const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, visibleLimit);
   if (winners.length === 0) return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
@@ -17799,7 +17816,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
         <h2 id="recent-wins-title">Recent winners</h2>
         <button className="sectionArrowLink">View leaderboard <LibraryIcon name="ArrowRight" /></button>
       </div>
-      <div className="winnersGrid">
+      <div className={visibleLimit === 4 ? "winnersGrid winnersGrid--four" : "winnersGrid"}>
         {winners.map((winner) => winner.kind === "contest"
           ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
           : <SportsWinnerCard
