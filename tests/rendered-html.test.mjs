@@ -1656,6 +1656,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(cryptoWindowRow, /window\.label/);
   assert.match(cryptoWindowRow, /Object\.entries\(window\.picks\)/);
   assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
+  assert.match(cryptoWindowRow, /formatCryptoChange\(window\.changePct\[asset as CryptoAssetId\]!\)/, "Multi-asset Crypto result chips must state each asset's signed settled percentage move");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
@@ -1668,6 +1669,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
   assert.match(winnerModal, /<WinnerSettledMarketPickRow[^>]+market=\{market\}/, "Non-Sports winner modals must use the current in-context settled-row treatment");
   const settledMarketPickRow = sliceBetween(page, "function WinnerSettledMarketPickRow", "function WinnerCryptoWindowResultRow");
+  assert.match(settledMarketPickRow, /crypto && cryptoChange !== undefined[\s\S]*?formatCryptoChange\(cryptoChange\)/, "Single-asset Crypto Result columns must replace generic Won with the signed settled percentage move");
   assert.match(settledMarketPickRow, /market\?\.category === "Mention"[\s\S]*?"Not mentioned"[\s\S]*?"Mentioned"/, "Mention winner modal rows must report the factual Mentioned or Not mentioned result instead of generic Won");
   assert.match(page, /const FILM_POSTER_ARTWORK[\s\S]*?"North Star": "\/assets\/markets\/film-poster-north-star\.jpg"[\s\S]*?Afterlight: "\/assets\/markets\/film-poster-afterlight\.jpg"[\s\S]*?"Second City": "\/assets\/markets\/film-poster-second-city\.jpg"/, "Culture award winners must map each documented film to its own placeholder poster");
   assert.match(settledMarketPickRow, /market\?\.id === "more-awards-winners" \? FILM_POSTER_ARTWORK\[detail\][\s\S]*?src=\{selectionArtwork\}/, "Award winner modal rows must render selection-specific poster thumbnails instead of repeating the broad topic image");

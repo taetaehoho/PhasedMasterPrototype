@@ -7297,7 +7297,14 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
   );
 }
 
-type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" | "sol", "up" | "down">> };
+type CryptoAssetId = "btc" | "eth" | "sol";
+type CryptoWinnerWindow = {
+  label: string;
+  picks: Partial<Record<CryptoAssetId, "up" | "down">>;
+  changePct?: Partial<Record<CryptoAssetId, number>>;
+};
+
+const formatCryptoChange = (change: number) => `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}%`;
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
@@ -17803,12 +17810,14 @@ const FILM_POSTER_ARTWORK: Record<string, string> = {
   "Second City": "/assets/markets/film-poster-second-city.jpg",
 };
 
-function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
+function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange }: { pick: string; market?: DetailMarket; crypto?: boolean; cryptoChange?: number }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
   const detail = crypto && second ? second : first;
   const label = crypto && second ? first : second;
-  const result = market?.category === "Mention"
+  const result = crypto && cryptoChange !== undefined
+    ? formatCryptoChange(cryptoChange)
+    : market?.category === "Mention"
     ? label.trim().toLowerCase() === "no" ? "Not mentioned" : "Mentioned"
     : "Won";
   const selectionArtwork = market?.id === "more-awards-winners" ? FILM_POSTER_ARTWORK[detail] : undefined;
@@ -17832,7 +17841,7 @@ function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow })
     <span className="winnerEntryModal__cryptoWindowLabel">{window.label}</span>
     <span className="winnerEntryModal__cryptoWindowPicks">
       {Object.entries(window.picks).map(([asset, direction]) => <span key={asset} className={`winnerEntryModal__cryptoPick winnerEntryModal__cryptoPick--${direction}`}>
-        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}
+        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}{window.changePct?.[asset as CryptoAssetId] !== undefined ? ` ${formatCryptoChange(window.changePct[asset as CryptoAssetId]!)}` : ""}
       </span>)}
     </span>
     <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
@@ -17891,7 +17900,11 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
           ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
           : game && sportsSelections.length > 0
           ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
-          : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
+          : picks.map((pick, index) => {
+            const cryptoWindow = cryptoWindows[index];
+            const cryptoAsset = cryptoWindow ? Object.keys(cryptoWindow.picks)[0] as CryptoAssetId | undefined : undefined;
+            return <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} cryptoChange={cryptoAsset ? cryptoWindow.changePct?.[cryptoAsset] : undefined} />;
+          })}
       </div>
     </section>
   </div>;
