@@ -77,9 +77,24 @@ export function findSearchResults(candidates: SearchEntityCandidate[], query: st
     });
 }
 
-export function groupSearchResults(results: SearchResult[], perKind = 4) {
-  return SEARCH_KIND_ORDER
-    .map((kind) => ({ kind, results: results.filter((result) => result.kind === kind).slice(0, perKind) }))
+export function groupSearchResults(results: SearchResult[], perKind = 4, query = "") {
+  const normalizedQuery = normalizeSearchText(query);
+  const lifecycleIntent = /\b(open|live|settled|resolved|results?)\b/.test(normalizedQuery);
+  const exactTitleKinds = new Set(results
+    .filter((result) => normalizeSearchText(result.title) === normalizedQuery)
+    .map((result) => result.kind));
+  const kindOrder = [
+    ...SEARCH_KIND_ORDER.filter((kind) => exactTitleKinds.has(kind)),
+    ...SEARCH_KIND_ORDER.filter((kind) => !exactTitleKinds.has(kind)),
+  ];
+  return kindOrder
+    .map((kind) => {
+      const kindResults = results.filter((result) => result.kind === kind);
+      const deduped = kind === "Contest" && !lifecycleIntent
+        ? kindResults.filter((result, index, rows) => rows.findIndex((candidate) => normalizeSearchText(candidate.title) === normalizeSearchText(result.title)) === index)
+        : kindResults;
+      return { kind, results: deduped.slice(0, perKind) };
+    })
     .filter((group) => group.results.length > 0);
 }
 

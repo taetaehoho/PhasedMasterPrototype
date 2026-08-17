@@ -3563,7 +3563,7 @@ export default function Home() {
   const recoveryLeague = matchedTeamDestination?.league ?? matchedPlayerData?.nextGame?.league;
   const alternateGame = searchedEntityHasNoGame ? GAMES.find((game) => !recoveryLeague || game.league === recoveryLeague) ?? GAMES[0] : undefined;
   const recoveryResults: SearchResult[] = alternateGame ? [teamSearchResultForGame(alternateGame, "recommended")] : [];
-  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults]);
+  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults], 4, normalizedSearchQuery);
   const searchResults = searchResultGroups.flatMap((group) => group.results);
   const searchNotice = matchedPlayerData?.status === "Out" && matchedPlayerResult
     ? { title: `${matchedPlayerResult.title} is out`, body: matchedPlayerData.nextGame ? `${matchedPlayerData.availabilityDetail} You can still explore ${matchedPlayerData.nextGame.away.city} at ${matchedPlayerData.nextGame.home.city}.` : `${matchedPlayerData.availabilityDetail} Here’s another upcoming game you can explore instead.` }
@@ -6987,7 +6987,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
   }
 
   const topics: Array<{ id: string; title: string; category: SearchCategory; aliases: string; destination: SearchEntityCandidate["destination"] }> = [
-    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football basketball hockey", destination: { type: "market-section", section: "sports" } },
+    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football", destination: { type: "market-section", section: "sports" } },
     { id: "crypto", title: "Crypto", category: "Crypto", aliases: "bitcoin ethereum solana btc eth sol coins", destination: { type: "market-section", section: "crypto" } },
     { id: "mentions", title: "Mentions", category: "Mentions", aliases: "earnings calls speeches phrases words companies", destination: { type: "market-section", section: "mentions" } },
     { id: "culture", title: "Culture", category: "Culture", aliases: "film technology weather entertainment culture", destination: { type: "market-section", section: "more" } },
@@ -16264,14 +16264,15 @@ function PhaseSearchLifecycleSpecimen() {
   const liveContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-live")!;
   const settledContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-settled")!;
   const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 11).find((result) => result.kind === "Market") ?? openMarket;
-  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved Mar 8, 2027 • Final result available" };
-  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable" };
+  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved • Illustrative, non-shipping state" };
+  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable • Illustrative, non-shipping state" };
   const result = state === "live" ? liveContest : state === "settled" ? settledContest : state === "resolved" ? resolvedMarket : state === "alias" ? aliasResult : state === "unavailable" ? unavailableMarket : openMarket;
-  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">{state === "alias" ? "Alias matched to its parent market" : "Result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
+  const illustrative = state === "resolved" || state === "unavailable";
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}{item === "resolved" || item === "unavailable" ? " · illustrative" : ""}</button>)}</div><p className="globalSearchMenu__label">{illustrative ? "Illustrative, non-shipping lifecycle treatment" : state === "alias" ? "Alias matched to its parent market" : "Shipping result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
 function PhaseSearchKeyboardSpecimen() {
-  const [value, setValue] = useState("Buffalo");
+  const [value, setValue] = useState("NFL");
   const [open, setOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const results = findSearchResults(SEARCH_ENTITY_CANDIDATES, value, 12).filter((result) => result.kind !== "Concept").slice(0, 3);

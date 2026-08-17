@@ -27,6 +27,8 @@ Aliases never create a standalone Contract, Outcome, Asset, Organization, or Sub
 
 Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavailable`.
 
+The generated source audit is authoritative for shipping lifecycle coverage. A component specimen may demonstrate a lifecycle absent from current inventory only when both its control and supporting label say **Illustrative, non-shipping**; it does not satisfy a shipping acceptance gate. Illustrative rows omit invented factual dates.
+
 - Open and live results may carry current, actionable context.
 - Closed, resolved, and settled results are non-actionable and show an explicit lifecycle label.
 - Historical subtitles use factual language such as `Final result available`; they never show current odds, entry fees, or countdowns.
@@ -49,7 +51,7 @@ Aggregate market destinations lead directly with the searched concept title and 
 
 ## Ranking and ambiguity
 
-Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Result groups prioritize Players, then Events, then Teams. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
+Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. A group containing an exact title match is promoted ahead of the standard group order; therefore an exact `NFL` League result precedes broader NFL Event matches. Otherwise, result groups follow Players, Events, Teams, Leagues, Markets, Contests, Profiles, Topics, then Concepts. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay. Broad contest queries collapse same-title lifecycle instances to the highest-ranked current row; lifecycle-intent queries such as `live` or `results` may expose the separate instance.
 
 Ambiguous team terms return every canonical match. `Dallas`, for example, may return the Cowboys and Stars; Search must not silently choose the first registry entry.
 
