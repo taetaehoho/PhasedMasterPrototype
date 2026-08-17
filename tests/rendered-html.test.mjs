@@ -1660,8 +1660,9 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/);
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View all"/);
   assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
-  assert.match(css, /\.sectionHeader \{[^}]*display: flex;[^}]*justify-content: space-between;/);
+  assert.match(css, /\.sectionHeader \{[^}]*display: flex;[^}]*align-items: center;[^}]*justify-content: space-between;/, "title copy and destination action must be vertically centered in the shared row");
   assert.match(css, /\.sectionHeader__action \{[^}]*flex: none;[^}]*white-space: nowrap;/);
+  assert.doesNotMatch(css, /\.sectionHeader__action \{[^}]*align-self: flex-end;/, "the action must not override the row's centered alignment");
   assert.doesNotMatch(css, /@media \(max-width: 720px\)[\s\S]*?\.sectionHeader \{[^}]*display: block;/);
   assert.doesNotMatch(css, /\.marketListHead \{ display: block; \}/, "legacy market headers must not stack their More action on mobile");
 });
