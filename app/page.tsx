@@ -8044,7 +8044,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
       <section className="transactionLedger" aria-busy={state === "loading"}>
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
         {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div>
-          : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
+          : state === "error" ? <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
             : groups.length === 0 ? <div className="transactionState transactionState--empty"><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
@@ -8112,7 +8112,7 @@ function PhaseTransactionDetailSpecimen({ transactionId }: { transactionId: stri
 function PhaseTransactionStateSpecimen({ state }: { state: "empty" | "loading" | "error" }) {
   const [current, setCurrent] = useState(state);
   useEffect(() => setCurrent(state), [state]);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-state">{current === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div> : current === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setCurrent("empty")}>Try again</button></div> : <div className="transactionState transactionState--empty"><h2>No transactions yet</h2><p>Try another time range or transaction type.</p></div>}</div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-state">{current === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div> : current === "error" ? <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setCurrent("empty")}>Try again</button></div> : <div className="transactionState transactionState--empty"><h2>No transactions yet</h2><p>Try another time range or transaction type.</p></div>}</div>;
 }
 
 // Account side panel — slides in from the right when the nav avatar is clicked.
