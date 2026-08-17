@@ -11681,6 +11681,7 @@ h1, h2, h3, p { margin: 0; }
   }
   .winnerEntryModal--marketDetail > .sheetHandle { display: block; }
   .winnerEntryModal--marketDetail .winnerEntryModal__close { display: none; }
+  .winnerEntryModal__head h2 { font-size: 22px; font-weight: 400; line-height: 28px; letter-spacing: -.32px; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
   .winnerEntryModal__context { margin-top: 16px; padding-top: 12px; }
   .winnerEntryModal__context span { display: none; }
