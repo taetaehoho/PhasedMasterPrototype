@@ -1687,6 +1687,9 @@ test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", asyn
   assert.match(foundation, /Universal modal[\s\S]*?role="dialog" aria-modal="true"/, "the modal specimen must use the shipping dialog semantics");
   assert.match(foundation, /className="mobileSheet phaseOverlayFoundation__sheet"[\s\S]*?Universal bottom sheet/, "the mobile specimen must use the shared bottom-sheet shell");
   assert.match(foundation, /<MobileSheetHandle onDismiss=/, "the bottom sheet must use the universal grab handle");
+  assert.match(foundation, /className="dialogActions"><button type="button" className="primaryButton"/, "the modal action must use the shared desktop dialog-button geometry");
+  assert.match(foundation, /phaseOverlayFoundation__sheetBody[\s\S]*?className="primaryButton"/, "the sheet action must use the shared full-width mobile button geometry");
+  assert.doesNotMatch(foundation, /phaseSystemButton phaseSystemButton--primary[\s\S]*?>Done</, "overlay actions must not reuse the incomplete Phase 0 state-only swatch class");
   const sheet = sliceBetween(foundation, "{sheetOpen &&", "</section>\n      </div>}");
   assert.doesNotMatch(sheet, /LibraryIcon name="X"/, "bottom sheets must not add a redundant close X");
   assert.match(handoff, /## Universal overlays[\s\S]*?### Modal[\s\S]*?### Bottom sheet/);

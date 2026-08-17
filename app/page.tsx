@@ -12570,14 +12570,14 @@ function PhaseOverlayFoundation() {
         <section ref={modalFocus.ref} tabIndex={-1} className="winnerEntryModal phaseOverlayFoundation__modal" role="dialog" aria-modal="true" aria-labelledby="foundation-modal-title" onKeyDown={modalFocus.onKeyDown}>
           <div className="winnerEntryModal__head"><h2 id="foundation-modal-title">Universal modal</h2><button type="button" className="winnerEntryModal__close" aria-label="Close foundation modal" onClick={() => setModalOpen(false)}><LibraryIcon name="X" /></button></div>
           <p>Use for focused tasks that remain centered at desktop and responsive widths. Product content may vary; shell behavior may not.</p>
-          <button type="button" className="phaseSystemButton phaseSystemButton--primary" onClick={() => setModalOpen(false)}>Done</button>
+          <div className="dialogActions"><button type="button" className="primaryButton" onClick={() => setModalOpen(false)}>Done</button></div>
         </section>
       </div>}
       {sheetOpen && <div className="phaseOverlayFoundation__layer dialogLayer" role="presentation">
         <button type="button" className="dialogScrim" aria-label="Close foundation bottom sheet" onClick={() => setSheetOpen(false)} />
         <section ref={sheetFocus.ref} tabIndex={-1} className="mobileSheet phaseOverlayFoundation__sheet" role="dialog" aria-modal="true" aria-labelledby="foundation-sheet-title" onKeyDown={sheetFocus.onKeyDown}>
           <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
-          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="phaseSystemButton phaseSystemButton--primary" onClick={() => setSheetOpen(false)}>Done</button></div>
+          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="primaryButton" onClick={() => setSheetOpen(false)}>Done</button></div>
         </section>
       </div>}
     </section>
