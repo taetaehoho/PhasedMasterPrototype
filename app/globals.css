@@ -11680,8 +11680,8 @@ h1, h2, h3, p { margin: 0; }
   }
   .winnerEntryModal--marketDetail .winnerEntryModal__close { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
-  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
-  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr) auto; padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 3; justify-self: end; }
   .winnerEntryModal__cryptoWindow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; }
   .winnerEntryModal__cryptoWindowLabel { grid-column: 1; }
   .winnerEntryModal__cryptoWindowPicks { grid-column: 1; grid-row: 2; }

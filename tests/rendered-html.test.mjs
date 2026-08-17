@@ -1758,6 +1758,7 @@ test("winner details use the shared bottom-sheet presentation on mobile", async 
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal--marketDetail,[\s\S]*?bottom: 0;[\s\S]*?width: 100%;[\s\S]*?border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[\s\S]*?animation: sheetIn/);
   assert.match(css, /\.winnerEntryModal--marketDetail::before \{[\s\S]*?position: sticky;[\s\S]*?background: var\(--color-icon-disabled\)/, "The mobile winner sheet must expose a persistent grab handle");
   assert.match(css, /\.winnerEntryModal--marketDetail \.winnerEntryModal__close \{ display: none; \}/, "The mobile bottom sheet must not retain a redundant X");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\) auto; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 3; justify-self: end; \}/, "Mobile winner rows must retain a dedicated right-aligned Result column");
 });
 
 test("winner card context titles use Steradian", async () => {
