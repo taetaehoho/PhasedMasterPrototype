@@ -8472,15 +8472,15 @@ function TrendingMarkets({
   onOpenMarket: (id: string) => void;
   onOpenSportsGame: (id: string) => void;
 }) {
-  const rankedMarkets = TRENDING_MARKETS.flatMap((entry, index) => {
+  const trendingMarkets = TRENDING_MARKETS.flatMap((entry) => {
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
-    return market ? [{ entry, market, rank: index + 1 }] : [];
+    return market ? [{ entry, market }] : [];
   });
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
     <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} />
     <div className="trendingMarkets__grid">
-      {rankedMarkets.map(({ entry, market, rank }) => <button
+      {trendingMarkets.map(({ entry, market }) => <button
         type="button"
         className="trendingMarketCard"
         key={market.id}
@@ -8488,7 +8488,7 @@ function TrendingMarkets({
       >
         <span className="trendingMarketCard__visual"><img src={entry.image ?? market.image} alt={entry.imageAlt ?? market.imageAlt} loading="lazy" /></span>
         <span className="trendingMarketCard__copy">
-          <span className="trendingMarketCard__eyebrow"><b>#{rank} trending</b><small>{entry.activity}</small></span>
+          <small className="trendingMarketCard__socialProof">{entry.activity}</small>
           <strong>{market.title}</strong>
           <small>{market.context ?? market.meta}</small>
         </span>

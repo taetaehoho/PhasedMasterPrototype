@@ -3524,10 +3524,9 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.match(page, /marketId: "sports-kc-buf"[^\n]+image: "\/assets\/markets\/kansas-city-trending\.png"[^\n]+imageAlt: "Kansas City football player running with the ball"/, "The Kansas City Trending card must use the supplied artwork without changing football imagery elsewhere");
   assert.match(trending, /src=\{entry\.image \?\? market\.image\} alt=\{entry\.imageAlt \?\? market\.imageAlt\}/, "Trending-specific artwork must override only its ranked card");
   assert.doesNotMatch(trending, /View all markets|actionLabel=|onViewAll/, "Trending markets must not add redundant navigation to its section header");
-  assert.match(trending, /<b>#\{rank\} trending<\/b>/, "Trending ranks must use authored sentence case");
-  assert.match(css, /\.trendingMarketCard__eyebrow \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;/, "Trending rank and pick count must use the standard readable metadata role");
-  assert.match(css, /\.trendingMarketCard__eyebrow b \{ color: var\(--color-text-secondary\); font-weight: 600; \}/, "Trending rank must remain neutral instead of consuming the winning\/free accent");
-  assert.doesNotMatch(css, /\.trendingMarketCard__eyebrow b \{[^}]*text-transform: uppercase|\.trendingMarketCard__eyebrow b \{[^}]*color: var\(--color-text-accent\)/, "Trending rank must not force uppercase or accent green");
+  assert.doesNotMatch(trending, /#\{rank\} trending|rank: index \+ 1/, "Trending cards must not repeat their section context with numbered rank labels");
+  assert.match(trending, /<small className="trendingMarketCard__socialProof">\{entry\.activity\}<\/small>/, "Trending cards must lead their copy with left-aligned social proof");
+  assert.match(css, /\.trendingMarketCard__socialProof \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;[^}]*text-align: left;/, "Trending social proof must use the standard readable left-aligned metadata role");
   assert.match(phaseSixteen, /<PhaseTrendingMarketsSpecimen\b/);
   assert.match(phaseSixteen, /<PhaseTrendingSearchSpecimen\b/);
 });
