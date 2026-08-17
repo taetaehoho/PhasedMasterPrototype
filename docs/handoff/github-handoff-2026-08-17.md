@@ -5,8 +5,8 @@ This record captures the cumulative prototype and documentation boundary publish
 ## Current application release
 
 - Prototype: <https://longshot-sports-markets.kia1400.chatgpt.site/>
-- Current private Sites application version: **562**
-- Current published product anchor: `594efb1c` (`Mark Phase 7 ready for handoff`)
+- Current private Sites application version: **564**
+- Current published product anchor: `360b7a4a` (`Resequence social and search before NHL`)
 - Validated Phase 7 product anchor: `bfa83a97` (`Finalize Phase 7 customer navigation and coverage`)
 - Release branch: `codex/transaction-history-review-20260816`
 - Hosting identity: the existing private Sites project and URL are preserved.
@@ -42,11 +42,23 @@ This record captures the cumulative prototype and documentation boundary publish
 - Phase 7 is **Ready for handoff**. Its component catalogue, customer three-card contract, responsive detail behavior, accessibility behavior, and cross-category fixtures passed the release gate documented below.
 - Phase 9 Transaction history remains **Ready for handoff**.
 
+## Phase 10–13 sequencing update
+
+- Phase 10 is now **Following profiles and community picks (social)**.
+- Phase 11 is now **Search foundation**.
+- Phase 12 is now **NHL market launch • Sep 29**.
+- Phase 13 is now **NBA market launch • Oct 20 projected**.
+- Phase 14 Advanced Search and every later phase retain their existing numbers.
+- The selected phase now opens the matching product surface: Social opens Home, foundational Search opens its overlay, and the NHL/NBA phases open their respective league slices.
+- Foundational Search follows cumulative availability rather than indexing future inventory: Phase 11 supports launched NFL, market, contest, topic, and alias queries; Phase 12 adds NHL league and event queries; Phase 13 adds NBA league and event queries. Profiles, teams, players, and aggregate concepts remain Phase 14 Advanced Search scope.
+- Canonical phase, route, component, acceptance, search-coverage, visual-regression, and conservation documents were reconciled to the new sequence. Dated earlier handoffs remain historical and were not rewritten.
+
 ## Verification
 
 - Focused product, handoff, and conservation suites: **332 passed, 0 failed** after the 24px drawer and Home-divider update at source `f22042d4`.
 - Production build: **Pass** at source `f22042d4`.
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
+- Phase 10–13 resequencing release: production build passed and **361 tests passed, 0 failed**, including the new cumulative league-query sequencing guard.
 - Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
 - Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
 
