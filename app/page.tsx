@@ -7951,12 +7951,15 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
   const [timeRangeOpen, setTimeRangeOpen] = useState(false);
   const [activeTimeRangeIndex, setActiveTimeRangeIndex] = useState(0);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const timeRangeRef = useRef<HTMLDivElement>(null);
   const timeRangeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
   useEffect(() => setState(specimenState), [specimenState]);
   const closeSelected = useCallback(() => setSelected(null), []);
+  const closeMobileFilter = useCallback(() => setMobileFilterOpen(false), []);
+  const mobileFilterSheet = useBottomSheetFocus(mobileFilterOpen, closeMobileFilter);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
   const transactions = state === "empty" ? [] : TRANSACTION_HISTORY
     .filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays < rangeDays[timeRange]))
@@ -7979,6 +7982,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
   const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
   const selectedTimeRange = timeRanges.find((item) => item.id === timeRange) ?? timeRanges[0];
+  const selectedFilter = filters.find((item) => item.id === filter) ?? filters[0];
 
   useLayoutEffect(() => {
     const updateFilterIndicator = () => {
@@ -8027,10 +8031,11 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
     <div className="transactionHistoryContent">
       <header className="transactionHistoryHeader"><h1>Transaction history</h1></header>
       <div className="transactionFilterBar">
-        <div className="transactionFilters" role="tablist" aria-label="Transaction type">
+        <div className="transactionFilters transactionFilters--desktop" role="tablist" aria-label="Transaction type">
           <span className="transactionFilters__indicator" aria-hidden="true" style={{ left: filterIndicator.left, width: filterIndicator.width, opacity: filterIndicator.width ? 1 : 0 }} />
           {filters.map((item) => <button ref={(node) => { if (node) filterButtonRefs.current.set(item.id, node); else filterButtonRefs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
         </div>
+        <button type="button" className="transactionMobileFilter" aria-label={`Filter transactions: ${selectedFilter.label}`} aria-haspopup="dialog" aria-expanded={mobileFilterOpen} aria-controls="transaction-mobile-filter-sheet" onClick={() => setMobileFilterOpen(true)}><LibraryIcon name="FadersHorizontal" /></button>
         <div className="transactionRange" ref={timeRangeRef}>
           <button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={timeRangeOpen} onClick={() => timeRangeOpen ? setTimeRangeOpen(false) : openTimeRange()} onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -8057,6 +8062,19 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
+      {mobileFilterOpen && typeof document !== "undefined" && createPortal(<div className="sheetLayer transactionFilterSheetLayer" role="presentation">
+        <button type="button" className="sheetScrim" aria-label="Close transaction filters" onClick={closeMobileFilter} />
+        <section id="transaction-mobile-filter-sheet" ref={mobileFilterSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-filter-title" tabIndex={-1} onKeyDown={mobileFilterSheet.onKeyDown}>
+          <MobileSheetHandle onDismiss={closeMobileFilter} />
+          <button type="button" className="mobileSheetClose" aria-label="Close transaction filters" onClick={closeMobileFilter}><LibraryIcon name="X" /></button>
+          <div className="transactionFilterSheet__content">
+            <h2 id="transaction-mobile-filter-title">Filter transactions</h2>
+            <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Transaction type">
+              {filters.map((item) => <button type="button" key={item.id} role="radio" aria-checked={filter === item.id} onClick={() => { setFilter(item.id); closeMobileFilter(); }}><span>{item.label}</span>{filter === item.id && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
+        </section>
+      </div>, document.body)}
       {selected && <TransactionDetail transaction={selected} onClose={closeSelected} />}
     </div>
   );

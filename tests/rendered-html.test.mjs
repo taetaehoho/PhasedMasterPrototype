@@ -3615,7 +3615,16 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /current\.left === left && current\.width === width \? current : \{ left, width \}/, "Indicator measurement must avoid redundant resize-state writes");
   assert.match(transactions, /role="status" aria-live="polite"[\s\S]*transactions\.length\} transactions, \$\{selectedTimeRange\.label\}/, "Filter changes must announce a concise result summary rather than replaying the ledger");
   assert.doesNotMatch(transactions, /className="transactionLedger" aria-live=/, "The entire transaction ledger must not be a live region");
-  assert.match(css, /-webkit-mask-image: linear-gradient\(to right,[^;]+transparent 100%\)/, "Mobile type filters must expose a visible horizontal-overflow affordance");
+  assert.match(transactions, /className="transactionMobileFilter"[\s\S]*?name="FadersHorizontal"/, "Mobile transaction filtering must use the approved faders icon");
+  assert.match(transactions, /aria-label=\{`Filter transactions: \$\{selectedFilter\.label\}`\}/, "The mobile filter button must name the selected transaction type");
+  assert.match(transactions, /id="transaction-mobile-filter-sheet"/, "Mobile transaction filters must open in a bottom sheet");
+  assert.match(transactions, /role="radiogroup" aria-label="Transaction type"/, "The mobile filter sheet must expose its options as a radio group");
+  assert.match(transactions, /aria-checked=\{filter === item\.id\}/, "The mobile filter sheet must expose the selected transaction type");
+  assert.match(transactions, /useBottomSheetFocus\(mobileFilterOpen, closeMobileFilter\)/, "The mobile transaction filter sheet must manage and restore focus");
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.transactionHistoryPage \{[^}]*padding: calc\(var\(--nav-height-mobile\) \+ 16px\) 16px 48px/, "Mobile Transaction history must retain 16px side gutters");
+  assert.match(css, /\.transactionFilters--desktop \{ display: none; \}[\s\S]*?\.transactionMobileFilter \{ width: 44px; height: 44px; display: grid/, "Mobile must replace desktop transaction tabs with a 44px filter control");
+  assert.match(css, /\.transactionFilterBar \{ align-items: center; flex-direction: row; gap: 8px; \}/, "The mobile filter and time-range controls must share one compact row");
+  assert.match(css, /\.transactionRange \{ width: auto; min-width: 0; flex: 1; \}/, "The mobile time-range control must fill the remaining row width without overflow");
   assert.match(css, /\.transactionFilters__indicator \{[^}]*background: var\(--color-action-secondary-bg\);[^}]*transition: left var\(--motion-tab\)[^}]*width var\(--motion-tab\)/, "The filter indicator must use the selected token and shared tab motion contract");
   assert.match(css, /@keyframes transactionLedgerIn[\s\S]*translateY\(4px\)/, "Filtered transaction results must transition into place");
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger__content \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
