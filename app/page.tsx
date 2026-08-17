@@ -7298,7 +7298,7 @@ type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" |
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
-  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Classic lineup" | "Tweet count" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; place: string; picks?: string[]; stake: number; payout: number };
+  | { kind: "contest"; handle: string; when: string; contest: string; contestType: "Roster" | "Survivor" | "Classic lineup" | "Tweet count" | "Crypto Daily"; survivorFormat?: "nba" | "daily"; survivorExitDay?: number; place: string; picks?: string[]; stake: number; payout: number };
 
 type MarketWinner = Extract<Winner, { kind: "market" }>;
 type ContestWinner = Extract<Winner, { kind: "contest" }>;
@@ -7319,7 +7319,7 @@ const RECENT_WINNERS: Winner[] = [
   { kind: "market", handle: "linewatcher", when: "Aug 5, 2026", gameId: "okc-bos", result: "Thunder to win", selectionIds: ["okc-ml"], stake: 25, payout: 61 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "lal-nyk", result: "J. Brunson 25+ points", selectionIds: ["brunson-25"], stake: 10, payout: 16.2 },
   { kind: "market", handle: "combopapi", when: "Aug 5, 2026", gameId: "den-mil", result: "2 pick combo", selectionIds: ["giannis-30", "jokic-10ast"], stake: 10, payout: 32.4 },
-  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", place: "3-way winner", stake: 2, payout: 66.66 },
+  { kind: "contest", handle: "pho_guy", when: "Aug 5, 2026", contest: "NBA 7-Day Survivor", contestType: "Survivor", survivorFormat: "nba", survivorExitDay: 6, place: "3-way winner", stake: 2, payout: 66.66 },
   { kind: "contest", handle: "northstar", when: "Aug 14, 2026", contest: "Trump remarks · New York", contestType: "Classic lineup", place: "Winner", picks: ["Barack Obama · No", "Zohran Mamdani · Yes", "National Guard · Yes", "Healthcare · No"], stake: 2, payout: 15 },
   { kind: "market", handle: "northstar", when: "Aug 5, 2026", gameId: "sf-phi", result: "49ers to win", selectionIds: ["sf-ml"], stake: 15, payout: 42 },
   { kind: "market", handle: "linewatcher", when: "Aug 4, 2026", gameId: "nyr-tor", result: "A. Matthews 4+ shots", selectionIds: ["matthews-4shot"], stake: 15, payout: 25.05 },
@@ -7370,6 +7370,12 @@ function contestWinnerBadge(winner: ContestWinner) {
   return "/assets/contests/badge-btc-daily.png";
 }
 
+function survivorWinnerSummary(winner: ContestWinner) {
+  return winner.survivorExitDay
+    ? `Eliminated Day ${winner.survivorExitDay} · Outlasted the field`
+    : "Survived all 7 days";
+}
+
 function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   const picks = windows.map((window) => {
     const outcomes = Object.entries(window.picks).map(([asset, direction]) =>
@@ -7401,7 +7407,7 @@ function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderb
           const detail = isMarket
             ? winner.result
             : winner.contestType === "Survivor"
-              ? "Survived all 7 days"
+              ? survivorWinnerSummary(winner)
               : winner.contestType === "Crypto Daily"
                 ? "Predicted $116,240"
                 : winner.contestType === "Tweet count"
@@ -17706,7 +17712,7 @@ function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
       <span className="winnerCard__context">
         <strong>{winner.contest}</strong>
         {winner.contestType === "Roster" && <small>132.4 total points</small>}
-        {winner.contestType === "Survivor" && <small>Survived all 7 days</small>}
+        {winner.contestType === "Survivor" && <small>{survivorWinnerSummary(winner)}</small>}
         {winner.contestType === "Classic lineup" && <small>10 of 12 correct</small>}
         {winner.contestType === "Tweet count" && <small>8 of 8 correct</small>}
         {winner.contestType === "Crypto Daily" && <small>0.05% off</small>}

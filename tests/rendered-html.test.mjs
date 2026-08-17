@@ -1623,6 +1623,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   for (const contestType of ["Roster", "Survivor", "Classic lineup", "Tweet count", "Crypto Daily"]) {
     assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
   }
+  assert.match(page, /survivorFormat: "nba", survivorExitDay: 6/);
+  assert.match(page, /function survivorWinnerSummary[\s\S]*?Eliminated Day \$\{winner\.survivorExitDay\} · Outlasted the field[\s\S]*?Survived all 7 days/);
+  assert.match(page, /winner\.contestType === "Survivor" && <small>\{survivorWinnerSummary\(winner\)\}<\/small>/);
   assert.doesNotMatch(winnerSpecimens, /contestType: "Outcast"/, "Outcast must remain excluded from Recent Winners review");
   assert.match(recentSportsWins, /\.slice\(0, 3\)/, "Every Recent winners section must cap the visible row at three cards");
   assert.doesNotMatch(recentSportsWins, /fallbackWinners/, "League-scoped winner rows must not backfill from unlaunched leagues");

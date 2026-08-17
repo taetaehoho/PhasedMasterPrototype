@@ -73,7 +73,7 @@ Copied review links must preserve every visible dependent control.
 ## Contest winner variants
 
 - Roster: show the contest title, total points in the subheader, and the five roster selections with their points in a full-width two-column grid. Number and read the roster top-to-bottom in the left column, then top-to-bottom in the right column. Do not show final rank or tiers hit.
-- Survivor: show the contest title and concise `Survived all 7 days` subheader. Do not show daily pick boxes or split-winnings callouts in the compact card. NBA and Daily formats share this summary contract.
+- Survivor: show the contest title and a concise finish summary. A winner who completes the schedule uses `Survived all 7 days`. A winner who is also eliminated but outlasts every other entrant uses `Eliminated Day 6 · Outlasted the field`; winning never implies schedule completion. Do not show daily pick boxes or split-winnings callouts in the compact card. NBA demonstrates the outlasted-field result and Daily demonstrates full completion.
 - Classic lineups: show normalized selection chips and `10 of 12 correct` using the written `of` form.
 - Crypto Twitter: show four selected X personalities as chips, collapse the remaining four into `+4`, and use `8 of 8 correct`. Do not foreground tiebreakers or matchup comparison rows.
 - Crypto Dailies: use a concise, asset-first title such as `BTC Daily Close`, then show only the winner's percentage distance from the final price as a concise subheader, for example `0.05% off`. Do not show the full prediction/final-price breakdown, viewer-relative `Your prediction` copy, `Closest prediction`, or rank copy.
