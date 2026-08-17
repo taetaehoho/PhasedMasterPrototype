@@ -3515,7 +3515,31 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const status of ["Completed", "Pending", "Failed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.doesNotMatch(transactions, /Reversed/, "Transaction history must not expose an undefined reversal state");
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
-  assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF"/, "Market spending must repeat its explicit calendar date and time context");
+  assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · Combo"/, "Market spending must repeat its explicit calendar date and time context");
+  for (const marketExample of [
+    "market-sports-single",
+    "market-entry-8421",
+    "market-mentions-single",
+    "market-mentions-combo",
+    "market-mixed-funding",
+    "market-crypto-eth",
+    "market-crypto-sol",
+    "market-crypto-multi",
+    "market-culture-binary",
+    "market-culture-multi",
+  ]) assert.ok(transactions.includes(`id: "${marketExample}"`), `Markets must include ${marketExample}`);
+  for (const marketCopy of [
+    "Patrick Mahomes over 275.5 passing yards",
+    "KC @ BUF · Combo",
+    "Nebius Q2 earnings call · “Cash” mentioned",
+    "Nebius Q2 earnings call · Cash + Gigawatt",
+    "BTC 1-hour window",
+    "ETH 15-minute window",
+    "SOL 15-minute window",
+    "BTC up · ETH up · SOL down",
+    "Will Justin Bieber’s next child be a boy?",
+    "Which films will win an award?",
+  ]) assert.ok(transactions.includes(marketCopy), `Markets must render ${marketCopy}`);
   assert.doesNotMatch(transactions, /detail: "[^"]* · \d+ picks"/, "Transaction-history rows should not repeat market leg counts");
   assert.match(transactions, /type: "contest"[\s\S]*title: "UFC 330: Makhachev vs Garry"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
   assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "Bitcoin Daily · Jun 7, 2026"[\s\S]*amount: -5/, "Contest rows must use the actual customer-facing event title rather than a prize-pool label");
