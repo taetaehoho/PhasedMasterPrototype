@@ -207,9 +207,11 @@ broadcasts move to Phase 4.
 - Transfer rows cover Completed, Pending, and Failed. Credits rows cover added and Expired. Reversed is excluded until an operational requirement is defined.
 - Failed transactions do not display a balance-changing sign. USDC and Credits are never summed or presented as the same unit.
 - Row details preserve amount, unit, status, and timestamp. Transfer details may include network, wallet, and a shortened Transaction ID backed by the full hash; Credits details may include source and expiration. The adjacent copy action retains a 44px target with a compact glyph.
-- The detail switches from the shared centered dialog to the shared bottom sheet at 720px and below; 768px and 390px are the required QA checkpoints. Close, scrim, and Escape dismiss the detail; focus is contained and restored, background scrolling is locked, sheet overscroll is contained, and loading, filtered-empty, and error/retry states remain keyboard and screen-reader perceivable through concise status announcements.
+- At 720px and below, both filter controls visibly name their current selection and open matching focus-managed bottom sheets; the desktop inline time-range listbox is not mixed into the mobile bar. Transaction detail also switches from the shared centered dialog to the shared bottom sheet. The 768px and 390px views are required QA checkpoints. Close, scrim, and Escape dismiss sheets; focus is contained and restored, background scrolling is locked, detail overscroll is contained, and loading, filtered-empty, and error/retry states remain keyboard and screen-reader perceivable through concise status announcements.
 - Market and Contest spending rows repeat an explicit calendar date and exact entry time even beneath Today or Yesterday.
 - Contest prize-pool amounts in titles are not entry fees; Phase 9 Contest history fixtures debit a realistic $5 per entry.
+- Entry fees and Won payouts are separate rows tied by the same entry reference. At least one four-figure payout fixture protects grouping-separator formatting.
+- Phase 9 Components contains exactly seven cards matching the component index. Row/date specimens sort newest-first, shared state/filter renderers prevent specimen drift, detail specimens begin closed, loading has one live announcement, and retry keeps the page and demo control synchronized.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
 ### NHL market launch — Phase 10

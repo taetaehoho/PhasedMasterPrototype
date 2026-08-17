@@ -242,7 +242,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions and expirations, including transfer status and transaction details.", status: "Ready for review" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 11, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
   { id: 12, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
@@ -4675,7 +4675,10 @@ export default function Home() {
         ) : activePage === "Settings" ? (
           <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
         ) : activePage === "Transaction history" && !isLoggedOut ? (
-          <TransactionHistoryPage specimenState={transactionDemoState} />
+        <TransactionHistoryPage
+          specimenState={transactionDemoState}
+          onSpecimenStateChange={setTransactionDemoState}
+        />
         ) : <>
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
@@ -7799,6 +7802,22 @@ type TransactionRecord = {
   funding?: "Cash" | "Credits" | "Cash + Credits";
 };
 
+const TRANSACTION_FILTER_OPTIONS: Array<{ id: TransactionFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "deposit", label: "Deposits" },
+  { id: "withdrawal", label: "Withdrawals" },
+  { id: "credits", label: "Credits" },
+  { id: "market", label: "Markets" },
+  { id: "contest", label: "Contests" },
+];
+
+const TRANSACTION_TIME_RANGE_OPTIONS: Array<{ id: TransactionTimeRange; label: string }> = [
+  { id: "all", label: "All time" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+  { id: "90d", label: "Last 90 days" },
+];
+
 const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
@@ -7821,6 +7840,7 @@ const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
   { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits" },
   { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash" },
+  { id: "contest-win-bitcoin-daily", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "6:20pm", amount: 1248, unit: "USDC", status: "Won", reference: "CON-1432" },
   { id: "credit-deposit-match-history", type: "credits", title: "Credits added", detail: "Deposit match", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Deposit match" },
 ];
 
@@ -7831,6 +7851,9 @@ const transactionMinutes = (timestamp: string) => {
   const hour = (Number(hourText) % 12) + (meridiem.toLowerCase() === "pm" ? 12 : 0);
   return hour * 60 + Number(minuteText);
 };
+
+const sortTransactionsNewestFirst = (transactions: readonly TransactionRecord[]) =>
+  [...transactions].sort((a, b) => a.ageDays - b.ageDays || transactionMinutes(b.timestamp) - transactionMinutes(a.timestamp));
 
 const transactionAmount = (transaction: TransactionRecord) => {
   const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
@@ -7944,14 +7967,37 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
   );
 }
 
-function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: TransactionDemoState; specimenTransactionId?: string } = {}) {
+function TransactionTypeFilterControl({ filter, onChange, className = "" }: { filter: TransactionFilter; onChange: (filter: TransactionFilter) => void; className?: string }) {
+  const refs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+  useLayoutEffect(() => {
+    const update = () => {
+      const button = refs.current.get(filter);
+      if (!button) return;
+      setIndicator((current) => current.left === button.offsetLeft && current.width === button.offsetWidth ? current : { left: button.offsetLeft, width: button.offsetWidth });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [filter]);
+  return <div className={`transactionFilters${className ? ` ${className}` : ""}`} role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{TRANSACTION_FILTER_OPTIONS.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
+}
+
+function TransactionStateContent({ state, filter = "all", timeRange = "all", onRetry }: { state: Exclude<TransactionDemoState, "loaded">; filter?: TransactionFilter; timeRange?: TransactionTimeRange; onRetry?: () => void }) {
+  if (state === "loading") return <div className="transactionState transactionState--loading"><span /><span /><span /></div>;
+  if (state === "error") return <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={onRetry}>Try again</button></div>;
+  const subject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
+  const range = TRANSACTION_TIME_RANGE_OPTIONS.find((item) => item.id === timeRange)?.label.toLowerCase();
+  return <div className="transactionState transactionState--empty"><h2>No {subject}{timeRange === "all" ? " yet" : ` in ${range}`}</h2><p>Try another time range or transaction type.</p></div>;
+}
+
+function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId, onSpecimenStateChange }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: TransactionDemoState; specimenTransactionId?: string; onSpecimenStateChange?: (state: TransactionDemoState) => void } = {}) {
   const [filter, setFilter] = useState<TransactionFilter>(specimenFilter ?? "all");
-  const filterButtonRefs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
-  const [filterIndicator, setFilterIndicator] = useState({ left: 0, width: 0 });
   const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
   const [timeRangeOpen, setTimeRangeOpen] = useState(false);
   const [activeTimeRangeIndex, setActiveTimeRangeIndex] = useState(0);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileTimeRangeOpen, setMobileTimeRangeOpen] = useState(false);
   const timeRangeRef = useRef<HTMLDivElement>(null);
   const timeRangeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
@@ -7959,44 +8005,16 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   useEffect(() => setState(specimenState), [specimenState]);
   const closeSelected = useCallback(() => setSelected(null), []);
   const closeMobileFilter = useCallback(() => setMobileFilterOpen(false), []);
+  const closeMobileTimeRange = useCallback(() => setMobileTimeRangeOpen(false), []);
   const mobileFilterSheet = useBottomSheetFocus(mobileFilterOpen, closeMobileFilter);
+  const mobileTimeRangeSheet = useBottomSheetFocus(mobileTimeRangeOpen, closeMobileTimeRange);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
-  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY
+  const transactions = state === "empty" ? [] : sortTransactionsNewestFirst(TRANSACTION_HISTORY
     .filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays < rangeDays[timeRange]))
-    .sort((a, b) => a.ageDays - b.ageDays || transactionMinutes(b.timestamp) - transactionMinutes(a.timestamp));
+  );
   const groups = [...new Set(transactions.map((transaction) => transaction.group))];
-  const filters: Array<{ id: TransactionFilter; label: string }> = [
-    { id: "all", label: "All" },
-    { id: "deposit", label: "Deposits" },
-    { id: "withdrawal", label: "Withdrawals" },
-    { id: "credits", label: "Credits" },
-    { id: "market", label: "Markets" },
-    { id: "contest", label: "Contests" },
-  ];
-  const timeRanges: Array<{ id: TransactionTimeRange; label: string }> = [
-    { id: "all", label: "All time" },
-    { id: "7d", label: "Last 7 days" },
-    { id: "30d", label: "Last 30 days" },
-    { id: "90d", label: "Last 90 days" },
-  ];
-  const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
-  const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
-  const selectedTimeRange = timeRanges.find((item) => item.id === timeRange) ?? timeRanges[0];
-  const selectedFilter = filters.find((item) => item.id === filter) ?? filters[0];
-
-  useLayoutEffect(() => {
-    const updateFilterIndicator = () => {
-      const selectedButton = filterButtonRefs.current.get(filter);
-      if (selectedButton) setFilterIndicator((current) => {
-        const left = selectedButton.offsetLeft;
-        const width = selectedButton.offsetWidth;
-        return current.left === left && current.width === width ? current : { left, width };
-      });
-    };
-    updateFilterIndicator();
-    window.addEventListener("resize", updateFilterIndicator);
-    return () => window.removeEventListener("resize", updateFilterIndicator);
-  }, [filter]);
+  const selectedTimeRange = TRANSACTION_TIME_RANGE_OPTIONS.find((item) => item.id === timeRange) ?? TRANSACTION_TIME_RANGE_OPTIONS[0];
+  const selectedFilter = TRANSACTION_FILTER_OPTIONS.find((item) => item.id === filter) ?? TRANSACTION_FILTER_OPTIONS[0];
 
   useEffect(() => {
     if (!timeRangeOpen) return;
@@ -8015,14 +8033,14 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   }, [timeRangeOpen]);
 
   const openTimeRange = () => {
-    const selectedIndex = timeRanges.findIndex((item) => item.id === timeRange);
+    const selectedIndex = TRANSACTION_TIME_RANGE_OPTIONS.findIndex((item) => item.id === timeRange);
     setActiveTimeRangeIndex(selectedIndex);
     setTimeRangeOpen(true);
     requestAnimationFrame(() => timeRangeOptionRefs.current[selectedIndex]?.focus());
   };
 
   const moveTimeRangeFocus = (index: number) => {
-    const nextIndex = (index + timeRanges.length) % timeRanges.length;
+    const nextIndex = (index + TRANSACTION_TIME_RANGE_OPTIONS.length) % TRANSACTION_TIME_RANGE_OPTIONS.length;
     setActiveTimeRangeIndex(nextIndex);
     timeRangeOptionRefs.current[nextIndex]?.focus();
   };
@@ -8031,12 +8049,10 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
     <div className="transactionHistoryContent">
       <header className="transactionHistoryHeader"><h1>Transaction history</h1></header>
       <div className="transactionFilterBar">
-        <div className="transactionFilters transactionFilters--desktop" role="tablist" aria-label="Transaction type">
-          <span className="transactionFilters__indicator" aria-hidden="true" style={{ left: filterIndicator.left, width: filterIndicator.width, opacity: filterIndicator.width ? 1 : 0 }} />
-          {filters.map((item) => <button ref={(node) => { if (node) filterButtonRefs.current.set(item.id, node); else filterButtonRefs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
-        </div>
-        <button type="button" className="transactionMobileFilter" aria-label={`Filter transactions: ${selectedFilter.label}`} aria-haspopup="dialog" aria-expanded={mobileFilterOpen} aria-controls="transaction-mobile-filter-sheet" onClick={() => setMobileFilterOpen(true)}><LibraryIcon name="FadersHorizontal" /></button>
-        <div className="transactionRange" ref={timeRangeRef}>
+        <TransactionTypeFilterControl filter={filter} onChange={setFilter} className="transactionFilters--desktop" />
+        <button type="button" className="transactionMobileControl transactionMobileFilter" aria-label={`Filter transactions: ${selectedFilter.label}`} aria-haspopup="dialog" aria-expanded={mobileFilterOpen} aria-controls="transaction-mobile-filter-sheet" onClick={() => { closeMobileTimeRange(); setMobileFilterOpen(true); }}><LibraryIcon name="FadersHorizontal" /><span>{selectedFilter.label}</span></button>
+        <button type="button" className="transactionMobileControl transactionMobileTimeRange" aria-label={`Time range: ${selectedTimeRange.label}`} aria-haspopup="dialog" aria-expanded={mobileTimeRangeOpen} aria-controls="transaction-mobile-time-range-sheet" onClick={() => { closeMobileFilter(); setMobileTimeRangeOpen(true); }}><span>{selectedTimeRange.label}</span><LibraryIcon name="CaretDown" /></button>
+        <div className="transactionRange transactionRange--desktop" ref={timeRangeRef}>
           <button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={timeRangeOpen} onClick={() => timeRangeOpen ? setTimeRangeOpen(false) : openTimeRange()} onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
@@ -8044,11 +8060,11 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
             }
           }}><span>{selectedTimeRange.label}</span><LibraryIcon name="CaretDown" /></button>
           {timeRangeOpen && <div className="transactionRange__menu" role="listbox" aria-label="Time range">
-            {timeRanges.map((item, index) => <button ref={(node) => { timeRangeOptionRefs.current[index] = node; }} type="button" role="option" aria-selected={timeRange === item.id} tabIndex={activeTimeRangeIndex === index ? 0 : -1} key={item.id} onClick={() => { setTimeRange(item.id); setTimeRangeOpen(false); }} onKeyDown={(event) => {
+            {TRANSACTION_TIME_RANGE_OPTIONS.map((item, index) => <button ref={(node) => { timeRangeOptionRefs.current[index] = node; }} type="button" role="option" aria-selected={timeRange === item.id} tabIndex={activeTimeRangeIndex === index ? 0 : -1} key={item.id} onClick={() => { setTimeRange(item.id); setTimeRangeOpen(false); }} onKeyDown={(event) => {
               if (event.key === "ArrowDown") { event.preventDefault(); moveTimeRangeFocus(index + 1); }
               if (event.key === "ArrowUp") { event.preventDefault(); moveTimeRangeFocus(index - 1); }
               if (event.key === "Home") { event.preventDefault(); moveTimeRangeFocus(0); }
-              if (event.key === "End") { event.preventDefault(); moveTimeRangeFocus(timeRanges.length - 1); }
+              if (event.key === "End") { event.preventDefault(); moveTimeRangeFocus(TRANSACTION_TIME_RANGE_OPTIONS.length - 1); }
             }}><span>{item.label}</span>{timeRange === item.id && <LibraryIcon name="Check" />}</button>)}
           </div>}
         </div>
@@ -8056,9 +8072,8 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
       <span className="srOnly" role="status" aria-live="polite">{state === "loaded" ? `${transactions.length} transactions, ${selectedTimeRange.label}` : state === "loading" ? "Loading transactions" : state === "error" ? "Transactions could not load" : "No matching transactions"}</span>
       <section className="transactionLedger" aria-busy={state === "loading"}>
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
-        {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div>
-          : state === "error" ? <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
-            : groups.length === 0 ? <div className="transactionState transactionState--empty"><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
+        {state !== "loaded" ? <TransactionStateContent state={state} filter={filter} timeRange={timeRange} onRetry={() => { setState("loaded"); onSpecimenStateChange?.("loaded"); }} />
+            : groups.length === 0 ? <TransactionStateContent state="empty" filter={filter} timeRange={timeRange} />
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
@@ -8070,7 +8085,20 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
           <div className="transactionFilterSheet__content">
             <h2 id="transaction-mobile-filter-title">Filter transactions</h2>
             <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Transaction type">
-              {filters.map((item) => <button type="button" key={item.id} role="radio" aria-checked={filter === item.id} onClick={() => { setFilter(item.id); closeMobileFilter(); }}><span>{item.label}</span>{filter === item.id && <LibraryIcon name="Check" />}</button>)}
+              {TRANSACTION_FILTER_OPTIONS.map((item) => <button type="button" key={item.id} role="radio" aria-checked={filter === item.id} onClick={() => { setFilter(item.id); closeMobileFilter(); }}><span>{item.label}</span>{filter === item.id && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
+        </section>
+      </div>, document.body)}
+      {mobileTimeRangeOpen && typeof document !== "undefined" && createPortal(<div className="sheetLayer transactionFilterSheetLayer" role="presentation">
+        <button type="button" className="sheetScrim" aria-label="Close time range" onClick={closeMobileTimeRange} />
+        <section id="transaction-mobile-time-range-sheet" ref={mobileTimeRangeSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-time-range-title" tabIndex={-1} onKeyDown={mobileTimeRangeSheet.onKeyDown}>
+          <MobileSheetHandle onDismiss={closeMobileTimeRange} />
+          <button type="button" className="mobileSheetClose" aria-label="Close time range" onClick={closeMobileTimeRange}><LibraryIcon name="X" /></button>
+          <div className="transactionFilterSheet__content">
+            <h2 id="transaction-mobile-time-range-title">Time range</h2>
+            <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Time range">
+              {TRANSACTION_TIME_RANGE_OPTIONS.map((item) => <button type="button" key={item.id} role="radio" aria-checked={timeRange === item.id} onClick={() => { setTimeRange(item.id); closeMobileTimeRange(); }}><span>{item.label}</span>{timeRange === item.id && <LibraryIcon name="Check" />}</button>)}
             </div>
           </div>
         </section>
@@ -8081,20 +8109,8 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
 }
 
 function PhaseTransactionTypeFiltersSpecimen() {
-  const filters: Array<{ id: TransactionFilter; label: string }> = [
-    { id: "all", label: "All" }, { id: "deposit", label: "Deposits" }, { id: "withdrawal", label: "Withdrawals" },
-    { id: "credits", label: "Credits" }, { id: "market", label: "Markets" }, { id: "contest", label: "Contests" },
-  ];
   const [filter, setFilter] = useState<TransactionFilter>("all");
-  const refs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-  useLayoutEffect(() => {
-    const update = () => { const button = refs.current.get(filter); if (button) setIndicator({ left: button.offsetLeft, width: button.offsetWidth }); };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [filter]);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionFilters" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{filters.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}</div></div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><TransactionTypeFilterControl filter={filter} onChange={setFilter} /></div>;
 }
 
 type TransactionRowReview = "transfers" | "credits" | "markets" | "contests";
@@ -8102,7 +8118,7 @@ const TRANSACTION_ROW_REVIEW_OPTIONS: { key: TransactionRowReview; label: string
   { key: "transfers", label: "Transfers", ids: ["dep-250", "wd-75", "dep-failed"] },
   { key: "credits", label: "Credits", ids: ["credit-match", "credit-expired", "credit-referral"] },
   { key: "markets", label: "Markets", ids: ["market-entry-8421", "market-win-8421"] },
-  { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907"] },
+  { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907", "contest-win-bitcoin-daily"] },
 ];
 
 const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
@@ -8119,26 +8135,26 @@ const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
 
 function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowReview }) {
   const ids = TRANSACTION_ROW_REVIEW_OPTIONS.find((item) => item.key === category)?.ids ?? TRANSACTION_ROW_REVIEW_OPTIONS[0].ids;
-  const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
+  const rows = sortTransactionsNewestFirst(ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction)));
   return <div className="phaseActualComponent phaseActualComponent--transaction-rows"><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div>;
 }
 
 function PhaseTransactionDateGroupSpecimen() {
-  const rows = TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id));
+  const rows = sortTransactionsNewestFirst(TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id)));
   return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
 }
 
 function PhaseTransactionDetailSpecimen({ transactionId }: { transactionId: string }) {
   const transaction = TRANSACTION_HISTORY.find((item) => item.id === transactionId) ?? TRANSACTION_HISTORY[0];
-  const [open, setOpen] = useState(true);
-  useEffect(() => setOpen(true), [transactionId]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [transactionId]);
   return <div className="phaseActualComponent phaseActualComponent--transaction-detail"><button type="button" className="phaseFocusButton" onClick={() => setOpen(true)}>Open {transaction.title.toLowerCase()} details</button>{open && <TransactionDetail transaction={transaction} onClose={() => setOpen(false)} />}</div>;
 }
 
 function PhaseTransactionStateSpecimen({ state }: { state: "empty" | "loading" | "error" }) {
   const [current, setCurrent] = useState(state);
   useEffect(() => setCurrent(state), [state]);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-state">{current === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div> : current === "error" ? <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setCurrent("empty")}>Try again</button></div> : <div className="transactionState transactionState--empty"><h2>No transactions yet</h2><p>Try another time range or transaction type.</p></div>}</div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-state"><TransactionStateContent state={current} onRetry={() => setCurrent("empty")} /></div>;
 }
 
 // Account side panel — slides in from the right when the nav avatar is clicked.

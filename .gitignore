@@ -44,3 +44,9 @@ tsconfig.tsbuildinfo
 /.wrangler/
 /outputs/
 /work/
+
+# generated client bundles copied into public during local builds
+/public/assets/index-*.js
+/public/assets/index-*.css
+/public/assets/layout-segment-context-*.js
+/public/assets/page-*.js

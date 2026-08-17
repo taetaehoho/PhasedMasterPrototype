@@ -144,12 +144,12 @@ from the lobby.
 ### Phase 9 — Transaction history
 
 - Add a signed-in account destination between Portfolio and Settings.
-- Group newest-first USDC deposits and withdrawals with Credits additions and expirations.
+- Group newest-first USDC deposits and withdrawals, Credits additions and expirations, and separate Market/Contest entry and Won payout records.
 - Exclude Reversed until a real operational requirement and customer-facing explanation are defined.
 - Use the customer term **Credits** and the existing stacked-coin icon. Do not use “bonus credits.”
 - Keep ordinary Credits use in entry/Portfolio activity rather than duplicating it in the wallet ledger.
-- Provide All, Deposits, Withdrawals, Credits, Markets, and Contests type filters plus All time, Last 7 days, Last 30 days, and Last 90 days; responsive transaction details; and loaded, loading, combined-filter-empty, and error/retry states.
-- `9.a Components`: filters and rows, status variants, transaction details, empty state, loading/error recovery, and analytics.
+- Provide All, Deposits, Withdrawals, Credits, Markets, and Contests type filters plus All time, Last 7 days, Last 30 days, and Last 90 days; responsive transaction details; and loaded, loading, combined-filter-empty, and synchronized error/retry states. Loading has one concise live announcement.
+- `9.a Components`: exactly seven shared-renderer cards—Type filter, Ledger row, Date group, Transaction details, Empty state • guidance, Loading state, and Error recovery. Analytics remains a behavioral contract rather than a card.
 - `9.b In context`: complete Transaction history page reached from the Account panel.
 - See [Transaction history contract](./transaction-history.md).
 
