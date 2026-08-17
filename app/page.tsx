@@ -8,7 +8,6 @@ import CryptoEntriesList from "./crypto/full/components/EntriesList.jsx";
 import CryptoBetSlip from "./crypto/full/components/BetSlip.jsx";
 import CryptoMobileSlipBar from "./crypto/full/components/MobileSlipBar.jsx";
 import CryptoParlaySheet from "./crypto/full/components/ParlaySheet.jsx";
-import { ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED } from "./crypto/full/data/chat.js";
 import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeCryptoSlip } from "./crypto/full/data/slipMath.js";
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
@@ -240,7 +239,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "Ready for handoff" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
@@ -3326,8 +3325,11 @@ function SlipCountTicker({ count }: { count: number }) {
 }
 
 export default function Home() {
-  const [activePage, setActivePage] = useState<AppPage>("Home");
-  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(undefined);
+  const requestedPortfolioProfile = typeof window === "undefined"
+    ? undefined
+    : PEOPLE.get(new URLSearchParams(window.location.search).get("profile") ?? "");
+  const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
+  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
@@ -3561,7 +3563,7 @@ export default function Home() {
   const recoveryLeague = matchedTeamDestination?.league ?? matchedPlayerData?.nextGame?.league;
   const alternateGame = searchedEntityHasNoGame ? GAMES.find((game) => !recoveryLeague || game.league === recoveryLeague) ?? GAMES[0] : undefined;
   const recoveryResults: SearchResult[] = alternateGame ? [teamSearchResultForGame(alternateGame, "recommended")] : [];
-  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults]);
+  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults], 4, normalizedSearchQuery);
   const searchResults = searchResultGroups.flatMap((group) => group.results);
   const searchNotice = matchedPlayerData?.status === "Out" && matchedPlayerResult
     ? { title: `${matchedPlayerResult.title} is out`, body: matchedPlayerData.nextGame ? `${matchedPlayerData.availabilityDetail} You can still explore ${matchedPlayerData.nextGame.away.city} at ${matchedPlayerData.nextGame.home.city}.` : `${matchedPlayerData.availabilityDetail} Here’s another upcoming game you can explore instead.` }
@@ -4780,7 +4782,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -4790,7 +4792,7 @@ export default function Home() {
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
 
-        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} />}
+        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} />}
 
         {demoPhase >= 15 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
         {demoPhase >= 15 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
@@ -6985,7 +6987,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
   }
 
   const topics: Array<{ id: string; title: string; category: SearchCategory; aliases: string; destination: SearchEntityCandidate["destination"] }> = [
-    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football basketball hockey", destination: { type: "market-section", section: "sports" } },
+    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football", destination: { type: "market-section", section: "sports" } },
     { id: "crypto", title: "Crypto", category: "Crypto", aliases: "bitcoin ethereum solana btc eth sol coins", destination: { type: "market-section", section: "crypto" } },
     { id: "mentions", title: "Mentions", category: "Mentions", aliases: "earnings calls speeches phrases words companies", destination: { type: "market-section", section: "mentions" } },
     { id: "culture", title: "Culture", category: "Culture", aliases: "film technology weather entertainment culture", destination: { type: "market-section", section: "more" } },
@@ -7294,7 +7296,14 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
   );
 }
 
-type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" | "sol", "up" | "down">> };
+type CryptoAssetId = "btc" | "eth" | "sol";
+type CryptoWinnerWindow = {
+  label: string;
+  picks: Partial<Record<CryptoAssetId, "up" | "down">>;
+  changePct?: Partial<Record<CryptoAssetId, number>>;
+};
+
+const formatCryptoChange = (change: number) => `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}%`;
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
@@ -8441,7 +8450,7 @@ function HomeOverview({
       {demoPhase >= 10 ? (
         <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
       ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} />
+        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />
       ) : null}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
@@ -8541,7 +8550,7 @@ function TrendingMarkets({
   </section>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 12 : demoPhase >= 13);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -8576,7 +8585,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
         </div>
       </section>}
 
-      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} />}
+      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />}
 
       {demoPhase >= 15 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
@@ -16255,14 +16264,15 @@ function PhaseSearchLifecycleSpecimen() {
   const liveContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-live")!;
   const settledContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-settled")!;
   const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 11).find((result) => result.kind === "Market") ?? openMarket;
-  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved Mar 8, 2027 • Final result available" };
-  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable" };
+  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved • Illustrative, non-shipping state" };
+  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable • Illustrative, non-shipping state" };
   const result = state === "live" ? liveContest : state === "settled" ? settledContest : state === "resolved" ? resolvedMarket : state === "alias" ? aliasResult : state === "unavailable" ? unavailableMarket : openMarket;
-  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">{state === "alias" ? "Alias matched to its parent market" : "Result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
+  const illustrative = state === "resolved" || state === "unavailable";
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}{item === "resolved" || item === "unavailable" ? " · illustrative" : ""}</button>)}</div><p className="globalSearchMenu__label">{illustrative ? "Illustrative, non-shipping lifecycle treatment" : state === "alias" ? "Alias matched to its parent market" : "Shipping result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
 function PhaseSearchKeyboardSpecimen() {
-  const [value, setValue] = useState("Buffalo");
+  const [value, setValue] = useState("NFL");
   const [open, setOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const results = findSearchResults(SEARCH_ENTITY_CANDIDATES, value, 12).filter((result) => result.kind !== "Concept").slice(0, 3);
@@ -16607,10 +16617,25 @@ const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   payout: 27,
 };
 
-function cryptoActivityWindows(id: string): CryptoWinnerWindow[] {
-  const activity = CRYPTO_ACTIVITY_SEED.find((item) => item.id === id);
-  return (activity?.parlay?.windows ?? []) as CryptoWinnerWindow[];
-}
+const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow[]> = {
+  a1: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+  ],
+  a2: [{ label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } }],
+  a3: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+    { label: "10:15–10:20am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.19, eth: -0.24, sol: 0.28 } },
+  ],
+  a4: [{ label: "10:05–10:10am", picks: { sol: "down" }, changePct: { sol: -0.31 } }],
+  a5: [
+    { label: "10:10–10:15am", picks: { eth: "up" }, changePct: { eth: 0.36 } },
+    { label: "10:15–10:20am", picks: { eth: "down" }, changePct: { eth: -0.24 } },
+  ],
+};
+
+const cryptoActivityWindows = (id: string) => WINNER_CRYPTO_WINDOWS[id] ?? [];
 
 const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
   kind: "market",
@@ -16762,12 +16787,40 @@ function PhaseRecentWinnersSectionSpecimen() {
         <ContestWinnerCard winner={winner} />
       </div>)}
     </div>
+    <PhaseRecentWinnersStateCatalogue winners={marketExamples.slice(0, 3).map((item) => item.winner)} />
   </section>;
 }
 
-function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
+function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[] }) {
+  const states = [
+    { label: "Loaded · 1 card", state: "loaded" as const, winners: winners.slice(0, 1) },
+    { label: "Loaded · 2 cards", state: "loaded" as const, winners: winners.slice(0, 2) },
+    { label: "Loaded · 3 cards", state: "loaded" as const, winners: winners.slice(0, 3) },
+    { label: "Loading", state: "loading" as const, winners: [] },
+    { label: "Empty · section removed", state: "empty" as const, winners: [] },
+    { label: "Error · retry", state: "error" as const, winners: [] },
+  ];
+  return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
+    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>One shared section owns partial grids, loading footprint, clean removal, and retry.</p></div>
+    <div className="phaseWinnerStates__grid">
+      {states.map((example) => <article className="phaseWinnerStates__example" key={example.label}>
+        <small>{example.label}</small>
+        {example.state === "empty"
+          ? <div className="recentWinnersEmptyContract"><strong>No section rendered</strong><span>The following customer content closes the gap.</span></div>
+          : <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
+            <div className="phaseWinnerSectionPreview__header"><h2>Recent winners</h2><span>View leaderboard <LibraryIcon name="ArrowRight" /></span></div>
+            <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
+          </section>}
+      </article>)}
+    </div>
+  </section>;
+}
+
+function PhaseWinnerModalSpecimen({ category, cryptoAsset }: { category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview }) {
   const [open, setOpen] = useState(true);
-  const winner = phaseWinnerForReview(category, "combo");
+  const winner = category === "crypto"
+    ? phaseWinnerForReview(category, cryptoAsset === "multi" ? "combo" : "single", cryptoAsset)
+    : phaseWinnerForReview(category, "combo");
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-modal">
     <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
@@ -17009,7 +17062,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [12, 13].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results alongside the multi-asset combo.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -17150,8 +17203,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   // so the sheet is visible without asking a reviewer to scroll past blank
   // viewport space.
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
-  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
-  const isContentHeightReview = phase === 7 && ["section preview", "winner detail modal"].includes(componentLabel);
+  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview || (componentLabel === "winner detail modal" && reviewViewport === "mobile");
+  const isContentHeightReview = phase === 7 && componentLabel === "section preview";
   const componentFrameHeightFloor = 844;
   const syncComponentFrameHeight = (event: SyntheticEvent<HTMLIFrameElement>) => {
     if (!isContentHeightReview) return;
@@ -17464,7 +17517,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     ))}
                   </div>
                 </div>
-                {componentLabel === "winner card" && winnerCategoryReview.key === "crypto" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                {winnerCategoryReview.key === "crypto" && ((componentLabel === "winner card" && winnerEntryTypeReview.key === "single") || componentLabel === "winner detail modal") && <div className="phaseComponentReviewControlRow">
                   <span>Crypto asset</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner crypto asset">
                     {WINNER_CRYPTO_ASSET_OPTIONS.map((item) => (
@@ -17649,7 +17702,14 @@ function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailM
   return market?.topic ?? winner.result;
 }
 
-function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; games: Game[]; onOpen?: () => void }) {
+function publicPortfolioHref(handle: string) {
+  const params = new URLSearchParams();
+  params.set("page", "portfolio");
+  params.set("profile", handle);
+  return `/?${params.toString()}`;
+}
+
+function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: MarketWinner; games: Game[]; onOpen?: () => void; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
@@ -17671,10 +17731,10 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
       }}
     >
       <div className="winnerCard__top">
-        <div className="winnerCard__who winnerCard__who--static">
+        <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
           <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
           <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-        </div>
+        </a>
         <div className="winnerCard__foot winnerCard__foot--corner">
           <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
         </div>
@@ -17694,15 +17754,15 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   );
 }
 
-function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
+function ContestWinnerCard({ winner, onOpenProfile }: { winner: ContestWinner; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
-      <div className="winnerCard__who winnerCard__who--static">
+      <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
         <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
         <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-      </div>
+      </a>
       <div className="winnerCard__foot winnerCard__foot--corner">
         <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
       </div>
@@ -17759,21 +17819,35 @@ const CRYPTO_SETTLED_ARTWORK: Record<string, string> = {
   SOL: "/assets/markets/crypto-price-solana.png",
 };
 
-function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
+const FILM_POSTER_ARTWORK: Record<string, string> = {
+  "North Star": "/assets/markets/film-poster-north-star.jpg",
+  Afterlight: "/assets/markets/film-poster-afterlight.jpg",
+  "Second City": "/assets/markets/film-poster-second-city.jpg",
+};
+
+function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange }: { pick: string; market?: DetailMarket; crypto?: boolean; cryptoChange?: number }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
   const detail = crypto && second ? second : first;
   const label = crypto && second ? first : second;
+  const result = crypto && cryptoChange !== undefined
+    ? formatCryptoChange(cryptoChange)
+    : market?.category === "Mention"
+    ? label.trim().toLowerCase() === "no" ? "Not mentioned" : "Mentioned"
+    : "Won";
+  const selectionArtwork = market?.id === "more-awards-winners" ? FILM_POSTER_ARTWORK[detail] : undefined;
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
   const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
   return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
-    {market
+    {selectionArtwork
+      ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={selectionArtwork} alt={`${detail} poster`} /></span>
+      : market
       ? <DetailIdentity market={market} />
       : cryptoArtwork
         ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={cryptoArtwork} alt="" /></span>
         : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
     <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
-    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
+    <span className="sportsLivePick__progress sportsSettledPick__result">{result}</span>
   </div>;
 }
 
@@ -17782,7 +17856,7 @@ function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow })
     <span className="winnerEntryModal__cryptoWindowLabel">{window.label}</span>
     <span className="winnerEntryModal__cryptoWindowPicks">
       {Object.entries(window.picks).map(([asset, direction]) => <span key={asset} className={`winnerEntryModal__cryptoPick winnerEntryModal__cryptoPick--${direction}`}>
-        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}
+        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}{window.changePct?.[asset as CryptoAssetId] !== undefined ? ` ${formatCryptoChange(window.changePct[asset as CryptoAssetId]!)}` : ""}
       </span>)}
     </span>
     <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
@@ -17826,7 +17900,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
 
   return <div className="dialogLayer" role="presentation">
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
-    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
+    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal winnerEntryModal--marketDetail" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <div className="winnerEntryModal__head">
         <h2 id="winner-entry-title">{winner.result}</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -17841,13 +17915,31 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
           ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
           : game && sportsSelections.length > 0
           ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
-          : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
+          : picks.map((pick, index) => {
+            const cryptoWindow = cryptoWindows[index];
+            const cryptoAsset = cryptoWindow ? Object.keys(cryptoWindow.picks)[0] as CryptoAssetId | undefined : undefined;
+            return <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} cryptoChange={cryptoAsset ? cryptoWindow.changePct?.[cryptoAsset] : undefined} />;
+          })}
       </div>
     </section>
   </div>;
 }
 
-function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void }) {
+type RecentWinnersFeedState = "loaded" | "loading" | "error";
+
+function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOpenProfile }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void; onOpenProfile?: (profile: Person) => void }) {
+  if (state === "loading") return <div className="winnersGrid winnersGrid--loading" role="status" aria-label="Loading recent winners">
+    {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
+  </div>;
+  if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
+  return <div className="winnersGrid">
+    {winners.map((winner) => winner.kind === "contest"
+      ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
+      : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}
+  </div>;
+}
+
+function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard, onOpenProfile }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void; onOpenProfile?: (profile: Person) => void }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
@@ -17862,6 +17954,9 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
     }));
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
+  // Prototype-only deterministic fixtures. Production receives an authorized,
+  // ranked maximum-three projection from the service contract documented in
+  // recent-winners-market-lobby.md; clients do not rank a full ledger locally.
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
   const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
   const visibleLimit = 3;
@@ -17870,16 +17965,7 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <div className="winnersGrid">
-        {winners.map((winner) => winner.kind === "contest"
-          ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
-          : <SportsWinnerCard
-            key={`${winner.handle}-${winner.when}`}
-            winner={winner}
-            games={games}
-            onOpen={() => setOpenWinner(winner)}
-          />)}
-      </div>
+      <RecentWinnersFeedContent state="loaded" winners={winners} games={games} onRetry={() => {}} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>
   );

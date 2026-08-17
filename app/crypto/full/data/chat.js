@@ -79,8 +79,8 @@ export const ACTIVITY_SEED = [
     user: "moonboy",
     time: "now",
     windows: [
-      { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" } },
-      { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" } },
+      { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+      { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
     ],
   }),
   // single-asset BTC, 1 window
@@ -88,7 +88,7 @@ export const ACTIVITY_SEED = [
     id: "a2",
     user: "alice.eth",
     time: "12s",
-    windows: [{ label: "10:05–10:10am", picks: { btc: "up" } }],
+    windows: [{ label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } }],
   }),
   // won: multi combo, 3 windows → 9 legs
   activityEntry({
@@ -97,9 +97,9 @@ export const ACTIVITY_SEED = [
     time: "8m",
     won: "$2,910.00",
     windows: [
-      { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" } },
-      { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" } },
-      { label: "10:15–10:20am", picks: { btc: "up", eth: "down", sol: "up" } },
+      { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+      { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+      { label: "10:15–10:20am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.19, eth: -0.24, sol: 0.28 } },
     ],
   }),
   // single-asset SOL, 1 window
@@ -107,7 +107,7 @@ export const ACTIVITY_SEED = [
     id: "a4",
     user: "vibesonly",
     time: "12m",
-    windows: [{ label: "10:05–10:10am", picks: { sol: "down" } }],
+    windows: [{ label: "10:05–10:10am", picks: { sol: "down" }, changePct: { sol: -0.31 } }],
   }),
   // single-asset ETH held across 2 windows → 2 legs
   activityEntry({
@@ -115,8 +115,8 @@ export const ACTIVITY_SEED = [
     user: "CryptoKing",
     time: "15m",
     windows: [
-      { label: "10:10–10:15am", picks: { eth: "up" } },
-      { label: "10:15–10:20am", picks: { eth: "down" } },
+      { label: "10:10–10:15am", picks: { eth: "up" }, changePct: { eth: 0.36 } },
+      { label: "10:15–10:20am", picks: { eth: "down" }, changePct: { eth: -0.24 } },
     ],
   }),
 ];

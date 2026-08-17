@@ -397,6 +397,12 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
   transition: background-color var(--motion-micro) var(--ease-standard);
 }
+.globalSearchOption--active {
+  background: var(--color-surface-strong);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+.globalSearchOption--active .searchResultGlyph { background: var(--color-icon-primary); }
+.globalSearchOption--active .globalSearchOption__copy strong { color: var(--color-text-primary); }
 .globalSearchOption__copy {
   min-width: 0;
   display: flex;
@@ -476,7 +482,8 @@ h1, h2, h3, p { margin: 0; }
   object-fit: cover;
 }
 .globalSearchOption:hover .searchResultGlyph,
-.globalSearchOption:focus-visible .searchResultGlyph { background: var(--color-icon-primary); }
+.globalSearchOption:focus-visible .searchResultGlyph,
+.globalSearchOption--active .searchResultGlyph { background: var(--color-icon-primary); }
 .globalSearchOption:hover .globalSearchOption__arrow,
 .globalSearchOption:focus-visible .globalSearchOption__arrow,
 .globalSearchOption--active .globalSearchOption__arrow {
@@ -7137,11 +7144,34 @@ h1, h2, h3, p { margin: 0; }
 .phaseWinnerSectionPreview__item { min-width: 0; display: grid; gap: 8px; }
 .phaseWinnerSectionPreview__item > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
 .phaseWinnerSectionPreview__item > .winnerCard { width: 100%; }
+.phaseWinnerStates { display: grid; gap: 16px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle); }
+.phaseWinnerStates__intro { display: grid; gap: 4px; }
+.phaseWinnerStates__intro h3 { margin: 0; font-size: 18px; line-height: 24px; }
+.phaseWinnerStates__intro p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseWinnerStates__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.phaseWinnerStates__example { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); }
+.phaseWinnerStates__example > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
+.recentWins--stateSpecimen { gap: 12px; }
+.recentWinnersEmptyContract { min-height: 116px; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1px dashed var(--color-border-subtle); border-radius: var(--radius-16); color: var(--color-text-secondary); text-align: center; }
+.recentWinnersEmptyContract strong { color: var(--color-text-primary); font-size: 14px; }
+.recentWinnersEmptyContract span { font-size: 12px; }
+.winnersGrid--loading { pointer-events: none; }
+.winnerCardSkeleton { min-height: 180px; padding: 20px; display: flex; align-items: flex-start; gap: 12px; border-radius: var(--radius-20); background: var(--color-surface-base); }
+.winnerCardSkeleton > span { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--color-surface-raised); }
+.winnerCardSkeleton > div { flex: 1; display: grid; gap: 10px; padding-top: 4px; }
+.winnerCardSkeleton i { width: 70%; height: 12px; border-radius: 999px; background: var(--color-surface-raised); }
+.winnerCardSkeleton i:nth-child(2) { width: 48%; }
+.winnerCardSkeleton i:nth-child(3) { width: 84%; margin-top: 44px; }
+.recentWinnersError { min-height: 180px; padding: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius-20); background: var(--color-surface-base); }
+.recentWinnersError > span { display: grid; gap: 4px; }
+.recentWinnersError small { color: var(--color-text-secondary); }
 @media (max-width: 1000px) {
   .phaseWinnerSectionPreview__grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+  .phaseWinnerStates__grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .phaseWinnerSectionPreview__grid { grid-template-columns: minmax(0, 1fr); }
+  .recentWinnersError { align-items: flex-start; flex-direction: column; }
 }
 .phaseActualComponent--winner-modal { width: 100%; min-height: 220px; display: grid; place-items: center; }
 /* The component catalogue's sticky tab rail sits above ordinary page content.
@@ -11546,8 +11576,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__who:hover .winnerCard__id strong { color: var(--color-text-secondary); }
-.winnerCard__who--static { cursor: default; }
-.winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
 .winnerCard__what--market { flex-direction: column; gap: 12px; }
@@ -11626,9 +11654,41 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 
 @media (max-width: 520px) {
+  .winnerEntryModal--marketDetail,
+  .appShell--componentReviewEmbed .phaseActualComponent--winner-modal .winnerEntryModal--marketDetail {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+    overflow: auto;
+    border-radius: var(--radius-24) var(--radius-24) 0 0;
+    transform: none;
+    overscroll-behavior: contain;
+    animation: sheetIn var(--motion-sheet) var(--ease-sheet);
+  }
+  .winnerEntryModal--marketDetail::before {
+    content: "";
+    width: 42px;
+    height: 4px;
+    margin: -12px auto 12px;
+    position: sticky;
+    top: -12px;
+    z-index: 2;
+    display: block;
+    border-radius: var(--radius-pill);
+    background: var(--color-icon-disabled);
+  }
+  .winnerEntryModal--marketDetail .winnerEntryModal__close { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
-  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
-  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
+  .winnerEntryModal__context span { display: none; }
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); align-items: start; padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; }
   .winnerEntryModal__cryptoWindow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; }
   .winnerEntryModal__cryptoWindowLabel { grid-column: 1; }
   .winnerEntryModal__cryptoWindowPicks { grid-column: 1; grid-row: 2; }

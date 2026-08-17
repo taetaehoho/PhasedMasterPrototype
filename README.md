@@ -14,10 +14,10 @@ This repository contains the cumulative Longshot product prototype for the Conte
 7. Market lobby + Recent winners section
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
-10. NHL market launch • Sep 29
-11. Following profiles and community picks (social)
-12. NBA market launch • Oct 20 projected
-13. Search foundation
+10. Following profiles and community picks (social)
+11. Search foundation
+12. NHL market launch • Sep 29
+13. NBA market launch • Oct 20 projected
 14. Advanced search
 15. Popular players
 16. Trending markets
@@ -30,7 +30,8 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 
 The implementation handoff is the source of truth:
 
-- [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — current application and documentation release, private Sites version 517
+- [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — current cumulative handoff, private Sites version 571
+- [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — historical private Sites version 517
 - [Friday published handoff — 2026-08-14](./docs/handoff/github-handoff-2026-08-14.md) — historical private Sites version 462
 - [Thursday GitHub handoff — 2026-08-13](./docs/handoff/github-handoff-2026-08-13.md)
 - [Wednesday GitHub handoff — 2026-08-12](./docs/handoff/github-handoff-2026-08-12.md) — historical version 306 candidate

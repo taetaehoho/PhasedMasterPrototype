@@ -1084,11 +1084,11 @@ test("mobile overlay reviews stage sheets by default", async () => {
 
   assert.match(statsSpecimen, /useState<"closed" \| "open">\("open"\)/);
   assert.match(browser, /4: \[\{ key: "open", label: "Open" \}, \{ key: "closed", label: "Closed" \}\]/);
-  assert.match(browser, /const isBottomSheetReview = componentLabel === "matchup stats overlay" \|\| isSlipReview;/);
+  assert.match(browser, /const isBottomSheetReview = componentLabel === "matchup stats overlay" \|\| isSlipReview \|\| \(componentLabel === "winner detail modal" && reviewViewport === "mobile"\);/);
   assert.match(browser, /reviewViewport === "responsive" \? " phaseComponentMobileFrame--responsive"/);
   assert.match(browser, /isBottomSheetReview \? " phaseComponentMobileFrame--bottomSheet"/);
   assert.match(css, /\.phaseComponentMobileFrame--bottomSheet \{ height: 520px; \}/);
-  assert.match(browser, /const isContentHeightReview = phase === 7 && \["section preview", "winner detail modal"\]\.includes\(componentLabel\)/);
+  assert.match(browser, /const isContentHeightReview = phase === 7 && componentLabel === "section preview"/);
   assert.match(browser, /const componentFrameHeightFloor = 844/);
   assert.match(browser, /Math\.max\(documentElement\.scrollHeight, body\?\.scrollHeight \?\? 0, componentFrameHeightFloor\)/);
   assert.match(browser, /isContentHeightReview \? " phaseComponentMobileFrame--content"/);
@@ -1567,17 +1567,20 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
 
   const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>");
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
+  const recentWinnersFeedContent = sliceBetween(page, "function RecentWinnersFeedContent", "function RecentSportsWins");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
   const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
   const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen family=\{winnerCardFamilyReview\.key\} variant=\{winnerEntryTypeReview\.key\} category=\{winnerCategoryReview\.key\}/);
   assert.match(phaseSeven, /actualCard\("Section preview", <PhaseRecentWinnersSectionSpecimen/);
-  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\}/);
+  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\} cryptoAsset=\{winnerCryptoAssetReview\.key\}/);
   assert.doesNotMatch(phaseSeven, /<PhaseWinnerModalSpecimen[^>]+variant=/, "Winner detail review must not expose an unsupported single-entry modal");
   assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
-  assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
+  assert.match(page, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner fixtures must preserve the source timed-window anatomy without a fragile runtime data-module import");
   assert.match(winnerSpecimens, /result: "BTC price up"/);
+  assert.match(winnerSpecimens, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner review fixtures must not depend on runtime interop with the Crypto activity module");
+  assert.match(page, /PEOPLE\.get\(new URLSearchParams\(window\.location\.search\)\.get\("profile"\) \?\? ""\)/, "The URL-backed public profile route must read the people registry with its Map API");
   assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
   assert.match(page, /result: "9 pick combo"/);
   assert.doesNotMatch(page, /9-pick same-game combo/);
@@ -1591,6 +1594,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
   assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
   assert.match(winnerCard, /winnerTopicArtwork\(winner, market\)/, "Winner cards must retain their source topic artwork while sports uses the shared matchup visual");
+  assert.match(page, /function publicPortfolioHref\(handle: string\)[\s\S]*?params\.set\("page", "portfolio"\)[\s\S]*?params\.set\("profile", handle\)/, "Winner identities must have a URL-backed public Portfolio destination");
+  assert.match(winnerCard, /<a className="winnerCard__who" href=\{publicPortfolioHref\(person\.handle\)\} target="_top"/, "Winner avatar, name, and date must form one accessible public-Portfolio link, including inside framed reviews");
+  assert.match(winnerCard, /event\.stopPropagation\(\); if \(onOpenProfile\) \{ event\.preventDefault\(\); onOpenProfile\(person\); \}/, "Opening a winner profile must not also open the winner detail modal");
   assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
@@ -1604,11 +1610,13 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
   assert.match(componentBrowser, /WINNER_ENTRY_TYPE_OPTIONS\.map/);
   assert.match(componentBrowser, /onClick=\{\(\) => setWinnerEntryTypeReview\(item\)\}/, "Single and Combo controls must update the shared winner-card specimen");
-  assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?phaseWinnerForReview\(category, "combo"\)/, "Winner detail review must use combo fixtures only");
+  assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?category === "crypto"[\s\S]*?cryptoAsset === "multi" \? "combo" : "single"[\s\S]*?phaseWinnerForReview\(category, "combo"\)/, "Winner detail review must add true single-asset Crypto fixtures while retaining combo fixtures for other categories");
   assert.match(componentBrowser, /\["winner card", "combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
-  assert.match(componentBrowser, /componentLabel === "winner card"[\s\S]*?aria-label="Winner entry type"/, "The detail modal must hide Single and Combo controls because only combo winners open it");
+  assert.match(componentBrowser, /componentLabel === "winner card"[\s\S]*?aria-label="Winner entry type"/, "The detail modal must hide the generic Single and Combo control; Crypto uses its explicit asset-shape control");
+  assert.match(componentBrowser, /winnerCategoryReview\.key === "crypto"[\s\S]*?componentLabel === "winner detail modal"[\s\S]*?aria-label="Winner crypto asset"/, "Crypto winner-detail documentation must expose URL-backed single-asset and multi-asset examples");
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
-  assert.match(recentSportsWins, /<SportsWinnerCard\b/, "The in-context section must assemble the shared winner card");
+  assert.match(recentSportsWins, /<RecentWinnersFeedContent\b/, "The in-context section must assemble the shared winner feed");
+  assert.match(recentWinnersFeedContent, /<SportsWinnerCard\b/, "The shared winner feed must assemble the canonical winner card");
   assert.match(recentSportsWins, /<WinnerEntryModal\b/, "Recent-winner cards must keep their full-entry modal");
   assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
   assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
@@ -1617,11 +1625,12 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(recentSportsWins, /actionLabel="View leaderboard" onAction=\{\(\) => \{\}\}/, "The customer-facing Leaderboard action must never be inert");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
   assert.doesNotMatch(css, /\.recentWins__head/, "the retired Recent Winners header shell must not retain a CSS fork");
-  assert.match(recentSportsWins, /onOpen=\{\(\) => setOpenWinner\(winner\)\}/, "Every market winner card should open the settled-entry detail modal");
+  assert.match(recentSportsWins, /onOpen=\{setOpenWinner\}/, "The customer section must pass its modal opener into the shared feed");
+  assert.match(recentWinnersFeedContent, /onOpen=\{onOpen \? \(\) => onOpen\(winner\) : undefined\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
   assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner\]/, "Home must visibly prioritize Sports, Contest, and Crypto combo winners");
-  assert.match(recentSportsWins, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "Recent winners must render contest winners through their shared card");
+  assert.match(recentWinnersFeedContent, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "The shared winner feed must render contest winners through their canonical card");
   assert.match(page, /function ContestWinnerCard[\s\S]*?contestWinnerBadge\(winner\)[\s\S]*?winnerCard__contestBadge/, "Contest winner cards must retain the canonical contest badge");
   for (const contestType of ["Roster", "Survivor", "Classic lineup", "Tweet count", "Crypto Daily"]) {
     assert.match(page, new RegExp(`contestType: "${contestType}"`), `${contestType} winners must have a supported fixture`);
@@ -1649,10 +1658,13 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(cryptoWindowRow, /window\.label/);
   assert.match(cryptoWindowRow, /Object\.entries\(window\.picks\)/);
   assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
+  assert.match(cryptoWindowRow, /formatCryptoChange\(window\.changePct\[asset as CryptoAssetId\]!\)/, "Multi-asset Crypto result chips must state each asset's signed settled percentage move");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.doesNotMatch(winnerModal, /pickCount === 1 \? "pick" : "picks"/, "Winner modals must not repeat the pick count already stated in the title");
   assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal__context span \{ display: none; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack settled results beneath selection copy instead of squeezing a third column");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick > span:nth-child\(2\) strong \{ overflow: visible; text-overflow: clip; white-space: normal; \}/, "Mobile winner labels must wrap rather than truncate beside settled results");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
   assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, contain focus, and restore it to the opening card");
   assert.match(winnerModal, /ref=\{dialogRef\} tabIndex=\{-1\}/, "The winner dialog must provide a programmatic initial-focus target");
@@ -1660,6 +1672,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
   assert.match(winnerModal, /winner\.selectionIds[\s\S]*?<SportsSettledPickRow/, "Sports winner modals must reuse the settled My Entries leg treatment");
   assert.match(winnerModal, /<WinnerSettledMarketPickRow[^>]+market=\{market\}/, "Non-Sports winner modals must use the current in-context settled-row treatment");
+  const settledMarketPickRow = sliceBetween(page, "function WinnerSettledMarketPickRow", "function WinnerCryptoWindowResultRow");
+  assert.match(settledMarketPickRow, /crypto && cryptoChange !== undefined[\s\S]*?formatCryptoChange\(cryptoChange\)/, "Single-asset Crypto Result columns must replace generic Won with the signed settled percentage move");
+  assert.match(settledMarketPickRow, /market\?\.category === "Mention"[\s\S]*?"Not mentioned"[\s\S]*?"Mentioned"/, "Mention winner modal rows must report the factual Mentioned or Not mentioned result instead of generic Won");
+  assert.match(page, /const FILM_POSTER_ARTWORK[\s\S]*?"North Star": "\/assets\/markets\/film-poster-north-star\.jpg"[\s\S]*?Afterlight: "\/assets\/markets\/film-poster-afterlight\.jpg"[\s\S]*?"Second City": "\/assets\/markets\/film-poster-second-city\.jpg"/, "Culture award winners must map each documented film to its own placeholder poster");
+  assert.match(settledMarketPickRow, /market\?\.id === "more-awards-winners" \? FILM_POSTER_ARTWORK\[detail\][\s\S]*?src=\{selectionArtwork\}/, "Award winner modal rows must render selection-specific poster thumbnails instead of repeating the broad topic image");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__picks/, "Documented winner modals must not retain the retired numbered-list treatment");
   assert.match(winnerModal, /<SportsSettledPickRow[^>]*showResultIcon=\{false\}/, "Recent winner results must not repeat success checkmarks on every leg");
   assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Recent-winner modals must align the market context and result label on one header row");
@@ -1739,6 +1756,18 @@ test("winner modal close icon has no circular fill", async () => {
   assert.match(closeStyles, /height: 44px/);
   assert.match(closeStyles, /place-items: center end/, "The visible X must align with the modal's right-hand result column without shrinking its touch target");
   assert.doesNotMatch(closeStyles, /border-radius/);
+});
+
+test("winner details use the shared bottom-sheet presentation on mobile", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  assert.match(page, /className="winnerEntryModal winnerEntryModal--marketDetail"/);
+  assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal--marketDetail,[\s\S]*?bottom: 0;[\s\S]*?width: 100%;[\s\S]*?border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[\s\S]*?animation: sheetIn/);
+  assert.match(css, /\.winnerEntryModal--marketDetail::before \{[\s\S]*?position: sticky;[\s\S]*?background: var\(--color-icon-disabled\)/, "The mobile winner sheet must expose a persistent grab handle");
+  assert.match(css, /\.winnerEntryModal--marketDetail \.winnerEntryModal__close \{ display: none; \}/, "The mobile bottom sheet must not retain a redundant X");
+  assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\); align-items: start; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack Result beneath the selection while desktop retains its dedicated right-aligned column");
 });
 
 test("winner card context titles use Steradian", async () => {
@@ -3312,12 +3341,16 @@ test("Search foundation documents representative states plus generated coverage 
   assert.match(lifecycleSpecimen, /\["open", "live", "resolved", "settled", "alias", "unavailable"\] as const/);
   assert.match(lifecycleSpecimen, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, "North Star", 11\)/, "Alias evidence must come from the real matcher");
   assert.match(lifecycleSpecimen, /lifecycle: "resolved", actionable: false/);
+  assert.match(lifecycleSpecimen, /Illustrative, non-shipping lifecycle treatment/);
+  assert.doesNotMatch(lifecycleSpecimen, /Mar 8, 2027/, "Illustrative lifecycle evidence must not invent a future factual date");
   assert.match(optionRenderer, /globalSearchOption__kind--\$\{result\.lifecycle\}/, "Historical status must be visible on the shipping result row");
   assert.doesNotMatch(optionRenderer, /:\s*result\.kind/, "Search result rows must not show their result type as a trailing label");
   assert.match(optionRenderer, /Matched outcome:/, "Alias matches must explain the matched child while preserving the parent row");
   for (const semantic of [/onNavigate=\{navigate\}/, /activeDescendant=\{activeId\}/, /role="listbox"/, /selected=\{activeIndex === index\}/]) {
     assert.match(keyboardSpecimen, semantic, "The keyboard specimen must exercise the real combobox/listbox contract");
   }
+  assert.match(keyboardSpecimen, /useState\("NFL"\)/, "The keyboard specimen must start with a deterministic multi-result query");
+  assert.match(css, /\.globalSearchOption--active \{[\s\S]*?background: var\(--color-surface-strong\);[\s\S]*?box-shadow: inset 0 0 0 1px var\(--color-border-strong\);/, "The keyboard active descendant must have a visible full-row treatment");
   assert.match(phaseThirteen, /<PhaseSearchCoverageSpecimen phase=\{11\}/);
   assert.match(coverageSpecimen, /SEARCH_ENTITY_CANDIDATES\.filter\(\(candidate\) => candidate\.introducedInPhase <= phase\)/);
   assert.match(coverageSpecimen, /summarizeSearchCoverage\(SEARCH_ENTITY_CANDIDATES, phase\)/);

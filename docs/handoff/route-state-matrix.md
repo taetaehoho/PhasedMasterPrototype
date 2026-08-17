@@ -192,18 +192,18 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 
 | Search result | Introduced | Opens |
 | --- | ---: | --- |
-| League | 12 | Filtered league markets |
-| Game/event | 12 | Specific matchup detail |
-| Market | 12 | Specific parent-market detail |
-| Culture market | 12 | Binary Bieber or multi-outcome awards detail; unknown timing is omitted |
-| Resolved market | 12 | Historical detail with explicit Resolved treatment and no actionable offer copy |
-| Contest | 12 | Specific contest instance in its Open, Live, or Settled directory state |
-| Settled contest | 12 | Specific results row with explicit Settled treatment and no entry action |
-| Topic | 12 | Filtered market list, such as Crypto |
-| Contract/outcome/asset/subject alias | 12 | Canonical neutral parent market; no side is preselected |
-| Player | 13 | Player page with open props, thresholds, next matchup, and injury/availability status |
-| Team | 13 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
-| Market concept, e.g. Passing yards | 13 | Matching options across all available games |
+| League | 11 | Filtered league markets; only launched leagues are eligible |
+| Game/event | 11 | Specific matchup detail |
+| Market | 11 | Specific parent-market detail |
+| Culture market | 11 | Binary Bieber or multi-outcome awards detail; unknown timing is omitted |
+| Resolved market | 11 | Historical detail with explicit Resolved treatment and no actionable offer copy |
+| Contest | 11 | Specific contest instance in its Open, Live, or Settled directory state |
+| Settled contest | 11 | Specific results row with explicit Settled treatment and no entry action |
+| Topic | 11 | Filtered market list, such as Crypto |
+| Contract/outcome/asset/subject alias | 11 | Canonical neutral parent market; no side is preselected |
+| Player | 14 | Player page with open props, thresholds, next matchup, and injury/availability status |
+| Team | 14 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
+| Market concept, e.g. Passing yards | 14 | Matching options across all available games |
 | Profile | 14 | Public profile from the Phase 10 Social inventory |
 
 The complete eligibility, lifecycle, alias, ranking, recent-history, and drift rules live in [Search coverage and drift contract](./search-coverage.md).

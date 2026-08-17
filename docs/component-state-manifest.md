@@ -98,7 +98,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 7 • Market lobby + Recent winners
 
-- One shared Winner card specimen covers `winnerCardFamily=market|contest`; Winner detail modal and Analytics & metrics complete the three top-level tabs. Market cards use URL-backed Sports, Mentions, Crypto, and Culture subfilters plus Single/Combo entry type. Contest cards cover Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded. Crypto single-card review includes BTC, ETH, SOL, and Multi-asset, while Culture single-card review includes Yes / No and Multi-selection.
+- Phase 7 has exactly four top-level tabs: Winner card, Section preview, Winner detail modal, and Analytics & metrics. One shared Winner card specimen covers `winnerCardFamily=market|contest`; Section preview owns the loaded one-, two-, and three-card compositions plus Loading, Empty, and Error/retry states. Market cards use URL-backed Sports, Mentions, Crypto, and Culture subfilters plus Single/Combo entry type. Contest cards cover Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded. Crypto single-card review includes BTC, ETH, SOL, and Multi-asset, while Culture single-card review includes Yes / No and Multi-selection.
 - The all-Markets and league-lobby feeds remain market-only. Home may mix one representative contest winner into the shared presentation.
 - The combined Markets lobby reuses the Phase 6 matchup discovery card in context; it is not re-cataloged here.
 - The shared in-context feed can now surface the settled Culture winner whose data launched in Phase 4.

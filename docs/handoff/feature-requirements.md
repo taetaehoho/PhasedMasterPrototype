@@ -18,14 +18,14 @@
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 10, when a second league arrives). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 12, when NHL creates the second supported league). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata generally uses ` • ` (`Mar 8 • 7pm`), while Portfolio cards and details use a comma between the date and time (`Mar 8, 7pm`) and reserve bullets for state or other metadata. A required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 
 ## Contest lobby
 
 **Change type:** visual/UI refresh of an existing route.
 
-- Use the denser Streaks banner and 24px section headings.
+- Use the denser Streaks banner and the universal `SectionHeader` role: 20px type on a 28px line height. Page-local 24px section-heading forks are not permitted.
 - Use compact featured contest cards with 24px card padding and 12px chip text. Keep the medallion and title/subtitle as one compact identity group with the standard 12px gap. On desktop, keep the metadata chips beneath and left-aligned with that title/subtitle block; do not center the title inside the remaining card width or send chips to the far-right edge as cards widen.
 - Show no more than two featured cards in the customer-facing section.
 - Provide a Demo Controls selector to review Roster/Survivor, Crypto, and other Featured contest card variants without rendering the selector in customer UI or all variants at once.

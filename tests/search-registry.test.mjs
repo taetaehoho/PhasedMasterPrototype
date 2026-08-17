@@ -102,6 +102,23 @@ test("result groups prioritize events over teams", async () => {
   assert.deepEqual(registry.groupSearchResults(rows).map((group) => group.kind), ["Event", "Team"]);
 });
 
+test("grouping promotes exact-title entities and deduplicates broad contest families", async () => {
+  const registry = await loadRegistry();
+  const rows = registry.findSearchResults([
+    candidate({ id: "league-nfl", kind: "League", category: "Sports", title: "NFL", aliases: [], destination: { type: "league", league: "NFL" } }),
+    candidate({ id: "event-nfl", kind: "Event", category: "Sports", title: "Buffalo at Kansas City", aliases: [{ value: "NFL", role: "synonym" }], destination: { type: "sports-game", gameId: "kc-buf" } }),
+    candidate({ id: "nba-live", kind: "Contest", category: "Contests", title: "NBA 7-Day Survivor", aliases: [{ value: "NBA", role: "subject" }], lifecycle: "live", destination: { type: "contest", contestId: "nba-live", state: "live" } }),
+    candidate({ id: "nba-settled", kind: "Contest", category: "Contests", title: "NBA 7-Day Survivor", aliases: [{ value: "NBA", role: "subject" }], lifecycle: "settled", actionable: false, destination: { type: "contest", contestId: "nba-settled", state: "settled" } }),
+  ], "NFL", 14);
+  assert.equal(registry.groupSearchResults(rows, 4, "NFL")[0].kind, "League");
+
+  const nbaRows = registry.findSearchResults([
+    candidate({ id: "nba-live", kind: "Contest", category: "Contests", title: "NBA 7-Day Survivor", aliases: [{ value: "NBA", role: "subject" }], lifecycle: "live", destination: { type: "contest", contestId: "nba-live", state: "live" } }),
+    candidate({ id: "nba-settled", kind: "Contest", category: "Contests", title: "NBA 7-Day Survivor", aliases: [{ value: "NBA", role: "subject" }], lifecycle: "settled", actionable: false, destination: { type: "contest", contestId: "nba-settled", state: "settled" } }),
+  ], "NBA", 14);
+  assert.equal(registry.groupSearchResults(nbaRows, 4, "NBA")[0].results.length, 1);
+});
+
 test("product candidate adapters cover every platform source and preserve typed routes", async () => {
   const page = await read("app/page.tsx");
   for (const source of ["LEAGUES", "GAMES", "DETAIL_MARKETS", "CONTEST_LOBBY_ITEMS", "TEAM", "TEAM_AVAILABILITY", "PLAYER_PROFILES", "SOCIAL_USERS", "AGGREGATE_SEARCH_DEFINITIONS"]) {
