@@ -45,6 +45,36 @@ Phase 9.a keeps Transaction details as one documentation tab with URL-backed rev
 - Expired Credits explain why the balance changed.
 - Row and detail status, amount, unit, and timestamp must match exactly.
 
+## Production data, volume, and pagination
+
+The in-repository `TRANSACTION_HISTORY` array is deterministic review data only. Its client-side `.filter()` and `ageDays` fields must not become the production data path.
+
+- Production queries are server-side and cursor-based. A request supplies transaction type, an inclusive customer-local date range converted to UTC boundaries, `limit: 50`, and an optional opaque cursor. The response returns the ordered records and `nextCursor`; clients never derive a cursor from an amount, timestamp, array index, or customer-visible reference.
+- Changing type or time range cancels or ignores the prior request, clears its cursor and loaded pages, and fetches page one for the new query. A zero-row first page produces the documented filtered-empty state. A later-page failure preserves already loaded rows and renders an inline **Try again** beside the pagination control; it must not replace the ledger with the full-page load-error state.
+- The ledger uses an explicit **Load more** action rather than automatic infinite scroll. It appends the next 50 rows without moving focus, repeats or omissions, and announces the number newly loaded plus the total currently rendered. The action disappears when `nextCursor` is absent and disables with a concise loading label while its request is active.
+- The first-page announcement reports the number currently loaded and the active filters; it must not claim the complete result count unless the service returns an authoritative total. Later pages do not replay the ledger through a live region.
+- Implementations must remain responsive with thousands of records. After 200 mounted rows, production may window older rows, but it must retain date-heading semantics, keyboard reachability, focus restoration, and the loaded-count announcement. Windowing is an implementation optimization, not permission to change ordering or cursor behavior.
+
+The Phase 9 prototype intentionally keeps its small fixture set in memory so every review variant is deterministic. It demonstrates filtering, first-page loading/empty/error behavior, and row anatomy; it does not certify a client-side production query layer or an unbounded DOM.
+
+## Time and calendar model
+
+- Every production record carries one server-authored `occurredAt` ISO 8601 UTC instant. Status updates may add `statusUpdatedAt`, but they never rewrite the occurrence instant or reorder the original record. Customer-visible `group`, `ageDays`, and `timestamp` strings are derived presentation values, not API fields.
+- Calendar grouping uses the account's saved IANA timezone. When no account timezone exists, the client captures the browser's IANA timezone when the signed-in session starts and uses it consistently for that session. A device timezone change takes effect on the next session or explicit account-setting change, avoiding silent regrouping mid-task.
+- **Today** and **Yesterday** are evaluated in that display timezone. At local midnight, an open page recomputes headings and refetches the active date-range query using new UTC boundaries; it preserves the selected filters and scroll anchor. DST boundaries are calculated with an IANA-zone-aware date library or platform API, never by adding fixed 24-hour durations or fixed UTC offsets.
+- In the English prototype, current-year group headings use `Aug 12`; headings outside the current calendar year use `Dec 31, 2025`. Details always show the explicit year. The compact lowercase-meridiem time format remains unchanged. Localization may replace these patterns later, but grouping and filtering must use the same timezone and calendar boundaries.
+- Last 7/30/90 days are inclusive calendar-date queries in the display timezone. The server receives the corresponding UTC start and exclusive end instants; it does not interpret them as rolling 168/720/2160-hour windows.
+
+The prototype's hardcoded `group`, `ageDays`, and `timestamp` fields are deterministic snapshots of this display model for August 16, 2026. They are fixtures, not the production schema.
+
+## Status freshness
+
+- The ledger fetches on open. While any visible record is non-terminal, it polls every 30 seconds only when the document is visible and the client is online. Polling stops when all loaded records are terminal, the page is hidden, or the user leaves Transaction history. Repeated failures back off to a maximum two-minute interval.
+- Returning focus to a visible Transaction history page triggers a refresh when the last successful refresh is more than 30 seconds old. A server push event may invalidate and refresh the affected query sooner, but push is an enhancement rather than the only freshness mechanism.
+- Refreshes preserve filters, loaded pages, scroll position, and an open detail. A status change updates the row and detail together without changing the record's occurrence ordering. A newly created payout is inserted according to its own occurrence instant. One concise live message announces meaningful status changes or newly inserted activity; unchanged polls are silent.
+- If loaded data cannot be refreshed for two minutes, keep it visible and show **Updates delayed** with a retry action and the last successful refresh time. This recoverable stale-data state is distinct from the first-page load error. Never silently present a Pending record as current indefinitely.
+- **Status-staleness rate** measures the elapsed time between `statusUpdatedAt` on the service and the successful client render of that status. Analytics receives only the duration bucket and status category, never transaction IDs, hashes, wallet addresses, or entry references.
+
 ## States and accessibility
 
 - Loaded, loading, filtered-empty, and load-error/retry states are required. A combined-filter empty state names the active range and provides concise guidance text without adding a reset action. The Phase 9 Components demo exposes each specimen directly, and the In Context demo control switches the live page among Loaded, Empty, Skeleton loader, and Error.
@@ -56,7 +86,7 @@ Phase 9.a keeps Transaction details as one documentation tab with URL-backed rev
 
 ## Analytics
 
-The phase documents history opened, type or time-range filter selected, detail opened, explorer opened, and retry selected. Analytics may include type, status, asset, network, source category, entry category, filter, time range, auth state, and viewport. Wallet addresses, Transaction IDs, full hashes, and entry references must never be sent.
+The phase documents history opened, type or time-range filter selected, next page requested, detail opened, explorer opened, refresh delayed/recovered, and retry selected. Analytics may include type, status, asset, network, source category, entry category, filter, time range, loaded-count bucket, status-staleness duration bucket, auth state, and viewport. Wallet addresses, Transaction IDs, full hashes, and entry references must never be sent.
 
 ## Acceptance
 
@@ -66,6 +96,9 @@ The phase documents history opened, type or time-range filter selected, detail o
 - Skeleton loading states render only the animated row placeholders. One concise page-level live-region message announces loading to assistive technology; the skeleton does not announce a duplicate status.
 - NHL and every later launch remain unavailable until their renumbered phase.
 - **Last 7 days** means today plus the six preceding customer-local calendar dates. The same inclusive-calendar rule applies to Last 30 days and Last 90 days; this prototype uses deterministic day ages rather than a rolling 168-hour boundary.
+- Production uses server-side filters and opaque 50-row cursors with an explicit Load more action. Filter changes restart at page one; later-page failures preserve loaded rows; status refreshes never masquerade as initial loading or empty states.
+- Production timestamps are UTC instants rendered and grouped in the account IANA timezone, falling back to a session-stable browser timezone. Local-midnight rollover, DST, and year-boundary labels follow the Time and calendar model above.
+- Pending records refresh every 30 seconds while visible and online, refresh on focus when stale, back off on failure, and expose Updates delayed after two minutes. Terminal-only pages do not poll.
 - Desktop keeps type tabs and the inline time-range listbox on one row when space allows. At 720px and below, the page uses 16px horizontal gutters and places two equal-width 44px labelled triggers in one row. The transaction-type and time-range controls both open matching bottom sheets; detail presentation also switches to a bottom sheet. The 768px and 390px views remain the required centered-dialog and bottom-sheet QA checkpoints. All preserve visible filter context, legibility, complete timestamps, detail access, and unit clarity.
 - The desktop page shell uses the same `--page-max` cap and outer gutters as the global navigation. Do not add a narrower page-level max width that creates visibly larger side insets than the header; individual ledger content may remain intentionally readable within that shared shell.
 - Market and Contest rows retain an explicit calendar date beneath the entry title even when grouped below Today or Yesterday, followed by the exact entry time. The relative group alone is not the transaction record.

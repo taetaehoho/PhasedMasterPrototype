@@ -212,6 +212,9 @@ broadcasts move to Phase 4.
 - Contest prize-pool amounts in titles are not entry fees; Phase 9 Contest history fixtures debit a realistic $5 per entry.
 - Entry fees and Won payouts are separate rows tied by the same entry reference. At least one four-figure payout fixture protects grouping-separator formatting.
 - Phase 9 Components contains exactly seven cards matching the component index. Row/date specimens sort newest-first, shared state/filter renderers prevent specimen drift, detail specimens begin closed, loading has one live announcement, and retry keeps the page and demo control synchronized.
+- Production filtering is server-side and cursor-based with 50-row pages and an explicit Load more action. Type/range changes restart at page one; later-page failures preserve loaded rows; announcements distinguish first-page results, appended rows, and authoritative versus unknown totals.
+- Production records use server-authored UTC occurrence instants and an account IANA timezone, with a session-stable browser-zone fallback. Today/Yesterday roll at local midnight, range boundaries refetch, DST never assumes 24-hour days, and prior-year headings include the year.
+- Pending records poll every 30 seconds while visible and online and refresh on focus after 30 seconds. Polling stops for terminal-only results, backs off on errors, and exposes Updates delayed after two minutes without discarding loaded data.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
 ### NHL market launch — Phase 10

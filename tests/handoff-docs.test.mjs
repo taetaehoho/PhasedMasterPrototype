@@ -28,6 +28,7 @@ const docs = {
   designTokens: read("app/design-tokens.css"),
   entries: read("docs/handoff/entries-scenarios.md"),
   features: read("docs/handoff/feature-requirements.md"),
+  transactionHistory: read("docs/handoff/transaction-history.md"),
   githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
@@ -240,6 +241,16 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
+});
+
+test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
+  assert.match(docs.transactionHistory, /server-side and cursor-based[\s\S]*limit: 50[\s\S]*opaque cursor/i);
+  assert.match(docs.transactionHistory, /explicit \*\*Load more\*\*/i);
+  assert.match(docs.transactionHistory, /later-page failure preserves already loaded rows/i);
+  assert.match(docs.transactionHistory, /server-authored `occurredAt` ISO 8601 UTC instant[\s\S]*account's saved IANA timezone/i);
+  assert.match(docs.transactionHistory, /local midnight[\s\S]*DST boundaries[\s\S]*Dec 31, 2025/i);
+  assert.match(docs.transactionHistory, /polls every 30 seconds[\s\S]*Returning focus[\s\S]*\*\*Updates delayed\*\*/i);
+  assert.match(docs.transactionHistory, /Status-staleness rate[\s\S]*`statusUpdatedAt`/i);
 });
 
 test("Search handoff keeps representative specimens and exhaustive generated coverage aligned", () => {

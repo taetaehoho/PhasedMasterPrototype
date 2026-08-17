@@ -189,6 +189,9 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Filter by All, Deposits, Withdrawals, Credits, Markets, and Contests without mixing USDC and Credits units. Combine that type with All time, Last 7 days, Last 30 days, or Last 90 days.
 - Use the stacked-coin Credits icon and the term **Credits** in all customer copy.
 - Support Completed, Pending, Failed, Expired, Entered, and Won states as applicable, plus responsive details, loading, filtered-empty, and synchronized error/retry states. Announce loading once. Do not expose a Reversed state without a defined operational requirement.
+- Treat the prototype array as fixtures only. Production filters execute server-side over opaque 50-row cursors, expose Load more, preserve loaded rows when a later page fails, and may window after 200 mounted rows without losing headings, focus, or announcements.
+- Store server-authored occurrence instants in UTC and derive labels in the account IANA timezone, falling back to a browser timezone captured for the signed-in session. Recompute at local midnight, use zone-aware DST boundaries, and include the year outside the current calendar year.
+- Refresh non-terminal records every 30 seconds while visible and online, refresh on focus when the last success is older than 30 seconds, stop for terminal-only pages, and show Updates delayed after two minutes of refresh failure while retaining loaded data.
 - Keep ordinary Credits use in entry and Portfolio activity. See [Transaction history contract](./transaction-history.md).
 
 ## Mention and Novel/Culture markets
