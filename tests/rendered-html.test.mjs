@@ -440,7 +440,8 @@ test("Recent winners share precise currency, factual dates, and display-name ide
   const winnerCards = sliceBetween(page, "function SportsWinnerCard", "function WinnerSettledMarketPickRow");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
 
-  assert.match(formatter, /minimumFractionDigits: 2, maximumFractionDigits: 2/);
+  assert.match(formatter, /minimumFractionDigits: Number\.isInteger\(value\) \? 0 : 2/);
+  assert.match(formatter, /maximumFractionDigits: 2/);
   assert.match(homeRenderer, /formatWinnerCurrency\(winner\.payout\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.stake\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.payout\)/);
