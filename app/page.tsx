@@ -8083,7 +8083,6 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <button type="button" className="sheetScrim" aria-label="Close transaction filters" onClick={closeMobileFilter} />
         <section id="transaction-mobile-filter-sheet" ref={mobileFilterSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-filter-title" tabIndex={-1} onKeyDown={mobileFilterSheet.onKeyDown}>
           <MobileSheetHandle onDismiss={closeMobileFilter} />
-          <button type="button" className="mobileSheetClose" aria-label="Close transaction filters" onClick={closeMobileFilter}><LibraryIcon name="X" /></button>
           <div className="transactionFilterSheet__content">
             <h2 id="transaction-mobile-filter-title">Filter transactions</h2>
             <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Transaction type">
@@ -8096,7 +8095,6 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <button type="button" className="sheetScrim" aria-label="Close time range" onClick={closeMobileTimeRange} />
         <section id="transaction-mobile-time-range-sheet" ref={mobileTimeRangeSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-time-range-title" tabIndex={-1} onKeyDown={mobileTimeRangeSheet.onKeyDown}>
           <MobileSheetHandle onDismiss={closeMobileTimeRange} />
-          <button type="button" className="mobileSheetClose" aria-label="Close time range" onClick={closeMobileTimeRange}><LibraryIcon name="X" /></button>
           <div className="transactionFilterSheet__content">
             <h2 id="transaction-mobile-time-range-title">Time range</h2>
             <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Time range">

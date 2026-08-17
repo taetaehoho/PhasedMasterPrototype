@@ -3621,6 +3621,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /transactionMobileFilter[\s\S]*?<span>\{selectedFilter\.label\}<\/span>/, "The mobile filter control must visibly name the selected transaction type");
   assert.match(transactions, /id="transaction-mobile-filter-sheet"/, "Mobile transaction filters must open in a bottom sheet");
   assert.match(transactions, /id="transaction-mobile-time-range-sheet"/, "Mobile time ranges must use the same bottom-sheet disclosure model as transaction types");
+  assert.doesNotMatch(transactions, /transaction-mobile-(?:filter|time-range)-sheet[\s\S]{0,700}mobileSheetClose/, "Transaction filter sheets must not add a redundant X close button");
   assert.match(transactions, /role="radiogroup" aria-label="Transaction type"/, "The mobile filter sheet must expose its options as a radio group");
   assert.match(transactions, /role="radiogroup" aria-label="Time range"/, "The mobile time-range sheet must expose its options as a radio group");
   assert.match(transactions, /aria-checked=\{filter === item\.id\}/, "The mobile filter sheet must expose the selected transaction type");
