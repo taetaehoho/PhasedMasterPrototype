@@ -242,7 +242,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "WIP" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups USDC deposits and withdrawals with Credits additions and expirations, including transfer status and transaction details.", status: "Ready for review" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
   { id: 11, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
   { id: 12, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
@@ -388,11 +388,13 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     events: [
       { name: "transaction_history_opened", trigger: "Transaction history opens from the Account panel." },
       { name: "transaction_filter_selected", trigger: "A transaction type or time range is selected." },
+      { name: "transaction_page_requested", trigger: "Load more requests the next cursor page." },
       { name: "transaction_detail_opened", trigger: "A transaction row opens its detail view." },
       { name: "transaction_explorer_opened", trigger: "A completed onchain transfer opens its explorer destination." },
+      { name: "transaction_refresh_delayed", trigger: "Loaded transaction statuses have not refreshed successfully for two minutes." },
       { name: "transaction_history_retry_selected", trigger: "Retry is selected after the ledger fails to load." },
     ],
-    properties: ["transaction_type", "transaction_status", "asset", "network", "credit_source", "entry_category", "filter", "time_range", "auth_state", "viewport"],
+    properties: ["transaction_type", "transaction_status", "asset", "network", "credit_source", "entry_category", "filter", "time_range", "loaded_count_bucket", "status_staleness_bucket", "auth_state", "viewport"],
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
     guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses, Transaction IDs, or full hashes to analytics"],
   },
@@ -4675,7 +4677,10 @@ export default function Home() {
         ) : activePage === "Settings" ? (
           <SettingsPage xAccount={linkedXAccount} onConnectX={() => setXLinkState("linked")} pushState={pushDemoState} onPushState={setPushDemoState} />
         ) : activePage === "Transaction history" && !isLoggedOut ? (
-          <TransactionHistoryPage specimenState={transactionDemoState} />
+        <TransactionHistoryPage
+          specimenState={transactionDemoState}
+          onSpecimenStateChange={setTransactionDemoState}
+        />
         ) : <>
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
@@ -7797,23 +7802,47 @@ type TransactionRecord = {
   reason?: string;
   reference?: string;
   funding?: "Cash" | "Credits" | "Cash + Credits";
-  selectionCount?: number;
 };
+
+const TRANSACTION_FILTER_OPTIONS: Array<{ id: TransactionFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "deposit", label: "Deposits" },
+  { id: "withdrawal", label: "Withdrawals" },
+  { id: "credits", label: "Credits" },
+  { id: "market", label: "Markets" },
+  { id: "contest", label: "Contests" },
+];
+
+const TRANSACTION_TIME_RANGE_OPTIONS: Array<{ id: TransactionTimeRange; label: string }> = [
+  { id: "all", label: "All time" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+  { id: "90d", label: "Last 90 days" },
+];
 
 const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
-  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash", selectionCount: 4 },
-  { id: "market-win-8421", type: "market", title: "Market winnings", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "1:05pm", amount: 68.5, unit: "USDC", status: "Won", reference: "MKT-8421", selectionCount: 4 },
+  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF · Combo", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash" },
+  { id: "market-win-8421", type: "market", title: "Market winnings", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "1:05pm", amount: 68.5, unit: "USDC", status: "Won", reference: "MKT-8421" },
+  { id: "market-sports-single", type: "market", title: "Market entry", detail: "Aug 16, 2026 · Patrick Mahomes over 275.5 passing yards", group: "Today", ageDays: 0, timestamp: "12:04pm", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-8417", funding: "Cash" },
+  { id: "market-culture-binary", type: "market", title: "Market entry", detail: "Aug 15, 2026 · Will Justin Bieber’s next child be a boy?", group: "Yesterday", ageDays: 1, timestamp: "6:22pm", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-8394", funding: "Credits" },
   { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c", transactionHashFull: "0x35ae6c98b45f727a63c5e0411e483a7069c245c6d40b32899b692e314bcb482c" },
   { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
-  { id: "contest-entry-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash", selectionCount: 1 },
-  { id: "contest-win-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "8:46pm", amount: 45, unit: "USDC", status: "Won", reference: "CON-1907", selectionCount: 1 },
+  { id: "contest-entry-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash" },
+  { id: "contest-win-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "8:46pm", amount: 45, unit: "USDC", status: "Won", reference: "CON-1907" },
+  { id: "market-mentions-combo", type: "market", title: "Market entry", detail: "Aug 14, 2026 · Nebius Q2 earnings call · Cash + Gigawatt", group: "Aug 14", ageDays: 2, timestamp: "8:12am", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8246", funding: "Cash" },
+  { id: "market-mentions-single", type: "market", title: "Market entry", detail: "Aug 14, 2026 · Nebius Q2 earnings call · “Cash” mentioned", group: "Aug 14", ageDays: 2, timestamp: "8:06am", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-8241", funding: "Cash" },
+  { id: "market-crypto-multi", type: "market", title: "Market entry", detail: "Aug 13, 2026 · BTC up · ETH up · SOL down", group: "Aug 13", ageDays: 3, timestamp: "10:02am", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-8168", funding: "Cash" },
+  { id: "market-culture-multi", type: "market", title: "Market entry", detail: "Aug 12, 2026 · Which films will win an award?", group: "Aug 12", ageDays: 4, timestamp: "7:48pm", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-8087", funding: "Cash + Credits" },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome offer", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome offer", reason: "Credits expired 14 days after they were added." },
+  { id: "market-crypto-eth", type: "market", title: "Market entry", detail: "Aug 11, 2026 · ETH 15-minute window", group: "Aug 11", ageDays: 5, timestamp: "3:35pm", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-7991", funding: "Cash" },
+  { id: "market-crypto-sol", type: "market", title: "Market entry", detail: "Aug 10, 2026 · SOL 15-minute window", group: "Aug 10", ageDays: 6, timestamp: "11:20am", amount: -5, unit: "USDC", status: "Entered", reference: "MKT-7863", funding: "Credits" },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
-  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
-  { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
+  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits" },
+  { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash" },
+  { id: "contest-win-bitcoin-daily", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "6:20pm", amount: 1248, unit: "USDC", status: "Won", reference: "CON-1432" },
   { id: "credit-deposit-match-history", type: "credits", title: "Credits added", detail: "Deposit match", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Deposit match" },
 ];
 
@@ -7824,6 +7853,9 @@ const transactionMinutes = (timestamp: string) => {
   const hour = (Number(hourText) % 12) + (meridiem.toLowerCase() === "pm" ? 12 : 0);
   return hour * 60 + Number(minuteText);
 };
+
+const sortTransactionsNewestFirst = (transactions: readonly TransactionRecord[]) =>
+  [...transactions].sort((a, b) => a.ageDays - b.ageDays || transactionMinutes(b.timestamp) - transactionMinutes(a.timestamp));
 
 const transactionAmount = (transaction: TransactionRecord) => {
   const prefix = transaction.status === "Failed" ? "" : transaction.amount > 0 ? "+" : transaction.amount < 0 ? "−" : "";
@@ -7863,11 +7895,11 @@ function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecor
 }
 
 function TransactionDetail({ transaction, onClose }: { transaction: TransactionRecord; onClose: () => void }) {
-  const [hashCopied, setHashCopied] = useState(false);
-  const hashCopyTimer = useRef<number | undefined>(undefined);
+  const [copiedField, setCopiedField] = useState<"transaction" | "reference" | null>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
   const dialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => () => window.clearTimeout(hashCopyTimer.current), []);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -7892,16 +7924,18 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
     };
   }, [onClose]);
 
-  const copyTransactionHash = async () => {
+  const copyDetailValue = async (field: "transaction" | "reference", value: string) => {
     try {
-      await navigator.clipboard.writeText(transaction.transactionHashFull ?? transaction.transactionHash ?? "");
+      await navigator.clipboard.writeText(value);
     } catch {
       // Preview environments may block clipboard access; keep the confirmation behavior testable.
     }
-    setHashCopied(true);
-    window.clearTimeout(hashCopyTimer.current);
-    hashCopyTimer.current = window.setTimeout(() => setHashCopied(false), 2600);
+    setCopiedField(field);
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedField(null), 2600);
   };
+
+  const hasMeaningfulStatus = ["Pending", "Failed", "Expired", "Won"].includes(transaction.status);
 
   return (
     <div className="dialogLayer" role="presentation">
@@ -7911,22 +7945,21 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <h2 id="transaction-detail-title">{transaction.title}</h2>
           <button type="button" className="winnerEntryModal__close" aria-label="Close transaction details" onClick={onClose}><LibraryIcon name="X" /></button>
         </div>
-        <div className={`winnerEntryModal__summary transactionDetail__summary${isTransactionAccent(transaction) ? " transactionDetail__summary--accent" : ""}`}>
+        <div className={`winnerEntryModal__summary transactionDetail__summary${isTransactionAccent(transaction) ? " transactionDetail__summary--accent" : ""}${hasMeaningfulStatus ? "" : " transactionDetail__summary--amountOnly"}`}>
           <span><small>Amount</small><strong>{transactionAmount(transaction)}</strong></span>
-          <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>
+          {hasMeaningfulStatus && <span><small>Status</small><strong className={`transactionDetail__status transactionDetail__status--${transaction.status.toLowerCase()}`}>{transaction.status}</strong></span>}
         </div>
         <dl className="transactionDetail__facts">
           <div><dt>Date</dt><dd>{transaction.group}, {transaction.timestamp}</dd></div>
           <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? transaction.status === "Won" ? "Market winnings" : "Market entry" : transaction.type === "contest" ? transaction.status === "Won" ? "Contest winnings" : "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
-          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={hashCopied ? "Transaction ID copied" : "Copy transaction ID"} title={hashCopied ? "Copied" : "Copy transaction ID"} onClick={copyTransactionHash}><LibraryIcon name={hashCopied ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{hashCopied ? "Transaction ID copied" : ""}</span></dd></div>}
+          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "transaction" ? "Transaction ID copied" : "Copy transaction ID"} title={copiedField === "transaction" ? "Copied" : "Copy transaction ID"} onClick={() => void copyDetailValue("transaction", transaction.transactionHashFull ?? transaction.transactionHash ?? "")}><LibraryIcon name={copiedField === "transaction" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "transaction" ? "Transaction ID copied" : ""}</span></dd></div>}
           {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
-          {transaction.reference && <div><dt>Entry reference</dt><dd>{transaction.reference}</dd></div>}
-          {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
-          {typeof transaction.selectionCount === "number" && <div><dt>{transaction.type === "contest" ? "Lineups" : "Picks"}</dt><dd>{transaction.selectionCount}</dd></div>}
+          {transaction.reference && <div><dt>Entry reference</dt><dd className="transactionDetail__id"><span>{transaction.reference}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "reference" ? "Entry reference copied" : "Copy entry reference"} title={copiedField === "reference" ? "Copied" : "Copy entry reference"} onClick={() => void copyDetailValue("reference", transaction.reference ?? "")}><LibraryIcon name={copiedField === "reference" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "reference" ? "Entry reference copied" : ""}</span></dd></div>}
+          {transaction.funding && <div><dt>Paid with</dt><dd>{transaction.funding}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
           <a className="transactionDetail__explorer" href={`https://basescan.org/tx/${transaction.transactionHashFull ?? transaction.transactionHash}`} target="_blank" rel="noreferrer">View on BaseScan <LibraryIcon name="ArrowRight" /></a>
@@ -7936,55 +7969,54 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
   );
 }
 
-function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: TransactionDemoState; specimenTransactionId?: string } = {}) {
+function TransactionTypeFilterControl({ filter, onChange, className = "" }: { filter: TransactionFilter; onChange: (filter: TransactionFilter) => void; className?: string }) {
+  const refs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
+  useLayoutEffect(() => {
+    const update = () => {
+      const button = refs.current.get(filter);
+      if (!button) return;
+      setIndicator((current) => current.left === button.offsetLeft && current.width === button.offsetWidth ? current : { left: button.offsetLeft, width: button.offsetWidth });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [filter]);
+  return <div className={`transactionFilters${className ? ` ${className}` : ""}`} role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{TRANSACTION_FILTER_OPTIONS.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
+}
+
+function TransactionStateContent({ state, filter = "all", timeRange = "all", onRetry }: { state: Exclude<TransactionDemoState, "loaded">; filter?: TransactionFilter; timeRange?: TransactionTimeRange; onRetry?: () => void }) {
+  if (state === "loading") return <div className="transactionState transactionState--loading"><span /><span /><span /></div>;
+  if (state === "error") return <div className="transactionState"><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={onRetry}>Try again</button></div>;
+  const subject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
+  const range = TRANSACTION_TIME_RANGE_OPTIONS.find((item) => item.id === timeRange)?.label.toLowerCase();
+  return <div className="transactionState transactionState--empty"><h2>No {subject}{timeRange === "all" ? " yet" : ` in ${range}`}</h2><p>Try another time range or transaction type.</p></div>;
+}
+
+function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", specimenState = "loaded", specimenTransactionId, onSpecimenStateChange }: { specimenFilter?: TransactionFilter; specimenTimeRange?: TransactionTimeRange; specimenState?: TransactionDemoState; specimenTransactionId?: string; onSpecimenStateChange?: (state: TransactionDemoState) => void } = {}) {
   const [filter, setFilter] = useState<TransactionFilter>(specimenFilter ?? "all");
-  const filterButtonRefs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
-  const [filterIndicator, setFilterIndicator] = useState({ left: 0, width: 0 });
   const [timeRange, setTimeRange] = useState<TransactionTimeRange>(specimenTimeRange);
   const [timeRangeOpen, setTimeRangeOpen] = useState(false);
   const [activeTimeRangeIndex, setActiveTimeRangeIndex] = useState(0);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileTimeRangeOpen, setMobileTimeRangeOpen] = useState(false);
   const timeRangeRef = useRef<HTMLDivElement>(null);
   const timeRangeOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [selected, setSelected] = useState<TransactionRecord | null>(() => TRANSACTION_HISTORY.find((transaction) => transaction.id === specimenTransactionId) ?? null);
   const [state, setState] = useState(specimenState);
   useEffect(() => setState(specimenState), [specimenState]);
   const closeSelected = useCallback(() => setSelected(null), []);
+  const closeMobileFilter = useCallback(() => setMobileFilterOpen(false), []);
+  const closeMobileTimeRange = useCallback(() => setMobileTimeRangeOpen(false), []);
+  const mobileFilterSheet = useBottomSheetFocus(mobileFilterOpen, closeMobileFilter);
+  const mobileTimeRangeSheet = useBottomSheetFocus(mobileTimeRangeOpen, closeMobileTimeRange);
   const rangeDays: Record<Exclude<TransactionTimeRange, "all">, number> = { "7d": 7, "30d": 30, "90d": 90 };
-  const transactions = state === "empty" ? [] : TRANSACTION_HISTORY
+  const transactions = state === "empty" ? [] : sortTransactionsNewestFirst(TRANSACTION_HISTORY
     .filter((transaction) => (filter === "all" || transaction.type === filter) && (timeRange === "all" || transaction.ageDays < rangeDays[timeRange]))
-    .sort((a, b) => a.ageDays - b.ageDays || transactionMinutes(b.timestamp) - transactionMinutes(a.timestamp));
+  );
   const groups = [...new Set(transactions.map((transaction) => transaction.group))];
-  const filters: Array<{ id: TransactionFilter; label: string }> = [
-    { id: "all", label: "All" },
-    { id: "deposit", label: "Deposits" },
-    { id: "withdrawal", label: "Withdrawals" },
-    { id: "credits", label: "Credits" },
-    { id: "market", label: "Markets" },
-    { id: "contest", label: "Contests" },
-  ];
-  const timeRanges: Array<{ id: TransactionTimeRange; label: string }> = [
-    { id: "all", label: "All time" },
-    { id: "7d", label: "Last 7 days" },
-    { id: "30d", label: "Last 30 days" },
-    { id: "90d", label: "Last 90 days" },
-  ];
-  const emptySubject = filter === "all" ? "transactions" : filter === "credits" ? "Credits activity" : filter === "market" ? "Market entries" : filter === "contest" ? "Contest entries" : `${filter}s`;
-  const selectedRangeLabel = timeRanges.find((item) => item.id === timeRange)?.label.toLowerCase();
-  const selectedTimeRange = timeRanges.find((item) => item.id === timeRange) ?? timeRanges[0];
-
-  useLayoutEffect(() => {
-    const updateFilterIndicator = () => {
-      const selectedButton = filterButtonRefs.current.get(filter);
-      if (selectedButton) setFilterIndicator((current) => {
-        const left = selectedButton.offsetLeft;
-        const width = selectedButton.offsetWidth;
-        return current.left === left && current.width === width ? current : { left, width };
-      });
-    };
-    updateFilterIndicator();
-    window.addEventListener("resize", updateFilterIndicator);
-    return () => window.removeEventListener("resize", updateFilterIndicator);
-  }, [filter]);
+  const selectedTimeRange = TRANSACTION_TIME_RANGE_OPTIONS.find((item) => item.id === timeRange) ?? TRANSACTION_TIME_RANGE_OPTIONS[0];
+  const selectedFilter = TRANSACTION_FILTER_OPTIONS.find((item) => item.id === filter) ?? TRANSACTION_FILTER_OPTIONS[0];
 
   useEffect(() => {
     if (!timeRangeOpen) return;
@@ -8003,14 +8035,14 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
   }, [timeRangeOpen]);
 
   const openTimeRange = () => {
-    const selectedIndex = timeRanges.findIndex((item) => item.id === timeRange);
+    const selectedIndex = TRANSACTION_TIME_RANGE_OPTIONS.findIndex((item) => item.id === timeRange);
     setActiveTimeRangeIndex(selectedIndex);
     setTimeRangeOpen(true);
     requestAnimationFrame(() => timeRangeOptionRefs.current[selectedIndex]?.focus());
   };
 
   const moveTimeRangeFocus = (index: number) => {
-    const nextIndex = (index + timeRanges.length) % timeRanges.length;
+    const nextIndex = (index + TRANSACTION_TIME_RANGE_OPTIONS.length) % TRANSACTION_TIME_RANGE_OPTIONS.length;
     setActiveTimeRangeIndex(nextIndex);
     timeRangeOptionRefs.current[nextIndex]?.focus();
   };
@@ -8019,11 +8051,10 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
     <div className="transactionHistoryContent">
       <header className="transactionHistoryHeader"><h1>Transaction history</h1></header>
       <div className="transactionFilterBar">
-        <div className="transactionFilters" role="tablist" aria-label="Transaction type">
-          <span className="transactionFilters__indicator" aria-hidden="true" style={{ left: filterIndicator.left, width: filterIndicator.width, opacity: filterIndicator.width ? 1 : 0 }} />
-          {filters.map((item) => <button ref={(node) => { if (node) filterButtonRefs.current.set(item.id, node); else filterButtonRefs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
-        </div>
-        <div className="transactionRange" ref={timeRangeRef}>
+        <TransactionTypeFilterControl filter={filter} onChange={setFilter} className="transactionFilters--desktop" />
+        <button type="button" className="transactionMobileControl transactionMobileFilter" aria-label={`Filter transactions: ${selectedFilter.label}`} aria-haspopup="dialog" aria-expanded={mobileFilterOpen} aria-controls="transaction-mobile-filter-sheet" onClick={() => { closeMobileTimeRange(); setMobileFilterOpen(true); }}><LibraryIcon name="FadersHorizontal" /><span>{selectedFilter.label}</span></button>
+        <button type="button" className="transactionMobileControl transactionMobileTimeRange" aria-label={`Time range: ${selectedTimeRange.label}`} aria-haspopup="dialog" aria-expanded={mobileTimeRangeOpen} aria-controls="transaction-mobile-time-range-sheet" onClick={() => { closeMobileFilter(); setMobileTimeRangeOpen(true); }}><span>{selectedTimeRange.label}</span><LibraryIcon name="CaretDown" /></button>
+        <div className="transactionRange transactionRange--desktop" ref={timeRangeRef}>
           <button type="button" className="transactionRange__trigger" aria-label="Time range" aria-haspopup="listbox" aria-expanded={timeRangeOpen} onClick={() => timeRangeOpen ? setTimeRangeOpen(false) : openTimeRange()} onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
@@ -8031,11 +8062,11 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
             }
           }}><span>{selectedTimeRange.label}</span><LibraryIcon name="CaretDown" /></button>
           {timeRangeOpen && <div className="transactionRange__menu" role="listbox" aria-label="Time range">
-            {timeRanges.map((item, index) => <button ref={(node) => { timeRangeOptionRefs.current[index] = node; }} type="button" role="option" aria-selected={timeRange === item.id} tabIndex={activeTimeRangeIndex === index ? 0 : -1} key={item.id} onClick={() => { setTimeRange(item.id); setTimeRangeOpen(false); }} onKeyDown={(event) => {
+            {TRANSACTION_TIME_RANGE_OPTIONS.map((item, index) => <button ref={(node) => { timeRangeOptionRefs.current[index] = node; }} type="button" role="option" aria-selected={timeRange === item.id} tabIndex={activeTimeRangeIndex === index ? 0 : -1} key={item.id} onClick={() => { setTimeRange(item.id); setTimeRangeOpen(false); }} onKeyDown={(event) => {
               if (event.key === "ArrowDown") { event.preventDefault(); moveTimeRangeFocus(index + 1); }
               if (event.key === "ArrowUp") { event.preventDefault(); moveTimeRangeFocus(index - 1); }
               if (event.key === "Home") { event.preventDefault(); moveTimeRangeFocus(0); }
-              if (event.key === "End") { event.preventDefault(); moveTimeRangeFocus(timeRanges.length - 1); }
+              if (event.key === "End") { event.preventDefault(); moveTimeRangeFocus(TRANSACTION_TIME_RANGE_OPTIONS.length - 1); }
             }}><span>{item.label}</span>{timeRange === item.id && <LibraryIcon name="Check" />}</button>)}
           </div>}
         </div>
@@ -8043,32 +8074,43 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
       <span className="srOnly" role="status" aria-live="polite">{state === "loaded" ? `${transactions.length} transactions, ${selectedTimeRange.label}` : state === "loading" ? "Loading transactions" : state === "error" ? "Transactions could not load" : "No matching transactions"}</span>
       <section className="transactionLedger" aria-busy={state === "loading"}>
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
-        {state === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div>
-          : state === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setState("loaded")}>Try again</button></div>
-            : groups.length === 0 ? <div className="transactionState transactionState--empty"><h2>No {emptySubject}{timeRange === "all" ? " yet" : ` in ${selectedRangeLabel}`}</h2><p>Try another time range or transaction type.</p></div>
+        {state !== "loaded" ? <TransactionStateContent state={state} filter={filter} timeRange={timeRange} onRetry={() => { setState("loaded"); onSpecimenStateChange?.("loaded"); }} />
+            : groups.length === 0 ? <TransactionStateContent state="empty" filter={filter} timeRange={timeRange} />
               : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
+      {mobileFilterOpen && typeof document !== "undefined" && createPortal(<div className="sheetLayer transactionFilterSheetLayer" role="presentation">
+        <button type="button" className="sheetScrim" aria-label="Close transaction filters" onClick={closeMobileFilter} />
+        <section id="transaction-mobile-filter-sheet" ref={mobileFilterSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-filter-title" tabIndex={-1} onKeyDown={mobileFilterSheet.onKeyDown}>
+          <MobileSheetHandle onDismiss={closeMobileFilter} />
+          <div className="transactionFilterSheet__content">
+            <h2 id="transaction-mobile-filter-title">Filter transactions</h2>
+            <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Transaction type">
+              {TRANSACTION_FILTER_OPTIONS.map((item) => <button type="button" key={item.id} role="radio" aria-checked={filter === item.id} onClick={() => { setFilter(item.id); closeMobileFilter(); }}><span>{item.label}</span>{filter === item.id && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
+        </section>
+      </div>, document.body)}
+      {mobileTimeRangeOpen && typeof document !== "undefined" && createPortal(<div className="sheetLayer transactionFilterSheetLayer" role="presentation">
+        <button type="button" className="sheetScrim" aria-label="Close time range" onClick={closeMobileTimeRange} />
+        <section id="transaction-mobile-time-range-sheet" ref={mobileTimeRangeSheet.ref} className="mobileSheet transactionFilterSheet" role="dialog" aria-modal="true" aria-labelledby="transaction-mobile-time-range-title" tabIndex={-1} onKeyDown={mobileTimeRangeSheet.onKeyDown}>
+          <MobileSheetHandle onDismiss={closeMobileTimeRange} />
+          <div className="transactionFilterSheet__content">
+            <h2 id="transaction-mobile-time-range-title">Time range</h2>
+            <div className="transactionFilterSheet__options" role="radiogroup" aria-label="Time range">
+              {TRANSACTION_TIME_RANGE_OPTIONS.map((item) => <button type="button" key={item.id} role="radio" aria-checked={timeRange === item.id} onClick={() => { setTimeRange(item.id); closeMobileTimeRange(); }}><span>{item.label}</span>{timeRange === item.id && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
+        </section>
+      </div>, document.body)}
       {selected && <TransactionDetail transaction={selected} onClose={closeSelected} />}
     </div>
   );
 }
 
 function PhaseTransactionTypeFiltersSpecimen() {
-  const filters: Array<{ id: TransactionFilter; label: string }> = [
-    { id: "all", label: "All" }, { id: "deposit", label: "Deposits" }, { id: "withdrawal", label: "Withdrawals" },
-    { id: "credits", label: "Credits" }, { id: "market", label: "Markets" }, { id: "contest", label: "Contests" },
-  ];
   const [filter, setFilter] = useState<TransactionFilter>("all");
-  const refs = useRef(new Map<TransactionFilter, HTMLButtonElement>());
-  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
-  useLayoutEffect(() => {
-    const update = () => { const button = refs.current.get(filter); if (button) setIndicator({ left: button.offsetLeft, width: button.offsetWidth }); };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [filter]);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><div className="transactionFilters" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{filters.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}</div></div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-control"><TransactionTypeFilterControl filter={filter} onChange={setFilter} /></div>;
 }
 
 type TransactionRowReview = "transfers" | "credits" | "markets" | "contests";
@@ -8076,7 +8118,7 @@ const TRANSACTION_ROW_REVIEW_OPTIONS: { key: TransactionRowReview; label: string
   { key: "transfers", label: "Transfers", ids: ["dep-250", "wd-75", "dep-failed"] },
   { key: "credits", label: "Credits", ids: ["credit-match", "credit-expired", "credit-referral"] },
   { key: "markets", label: "Markets", ids: ["market-entry-8421", "market-win-8421"] },
-  { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907"] },
+  { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907", "contest-win-bitcoin-daily"] },
 ];
 
 const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
@@ -8093,26 +8135,26 @@ const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
 
 function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowReview }) {
   const ids = TRANSACTION_ROW_REVIEW_OPTIONS.find((item) => item.key === category)?.ids ?? TRANSACTION_ROW_REVIEW_OPTIONS[0].ids;
-  const rows = ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
+  const rows = sortTransactionsNewestFirst(ids.map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction)));
   return <div className="phaseActualComponent phaseActualComponent--transaction-rows"><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div>;
 }
 
 function PhaseTransactionDateGroupSpecimen() {
-  const rows = TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id));
+  const rows = sortTransactionsNewestFirst(TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id)));
   return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
 }
 
 function PhaseTransactionDetailSpecimen({ transactionId }: { transactionId: string }) {
   const transaction = TRANSACTION_HISTORY.find((item) => item.id === transactionId) ?? TRANSACTION_HISTORY[0];
-  const [open, setOpen] = useState(true);
-  useEffect(() => setOpen(true), [transactionId]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [transactionId]);
   return <div className="phaseActualComponent phaseActualComponent--transaction-detail"><button type="button" className="phaseFocusButton" onClick={() => setOpen(true)}>Open {transaction.title.toLowerCase()} details</button>{open && <TransactionDetail transaction={transaction} onClose={() => setOpen(false)} />}</div>;
 }
 
 function PhaseTransactionStateSpecimen({ state }: { state: "empty" | "loading" | "error" }) {
   const [current, setCurrent] = useState(state);
   useEffect(() => setCurrent(state), [state]);
-  return <div className="phaseActualComponent phaseActualComponent--transaction-state">{current === "loading" ? <div className="transactionState transactionState--loading"><span /><span /><span /><p className="srOnly" role="status">Loading transactions…</p></div> : current === "error" ? <div className="transactionState"><span className="transactionState__icon">!</span><h2>Transactions couldn&rsquo;t load</h2><p>Check your connection and try again.</p><button type="button" onClick={() => setCurrent("empty")}>Try again</button></div> : <div className="transactionState transactionState--empty"><h2>No transactions yet</h2><p>Try another time range or transaction type.</p></div>}</div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-state"><TransactionStateContent state={current} onRetry={() => setCurrent("empty")} /></div>;
 }
 
 // Account side panel — slides in from the right when the nav avatar is clicked.

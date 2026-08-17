@@ -28,6 +28,7 @@ const docs = {
   designTokens: read("app/design-tokens.css"),
   entries: read("docs/handoff/entries-scenarios.md"),
   features: read("docs/handoff/feature-requirements.md"),
+  transactionHistory: read("docs/handoff/transaction-history.md"),
   githubHandoff: read("docs/handoff/github-handoff-2026-08-11.md"),
   githubHandoffWednesday: read("docs/handoff/github-handoff-2026-08-12.md"),
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
@@ -219,7 +220,9 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
   assert.match(docs.componentIndex, /^\| 7 \| Section preview \|.*four market examples and five supported contest examples/m);
   assert.match(docs.componentIndex, /^\| 7 \| Winner detail modal \|.*Market entries only/m);
-  assert.match(docs.componentIndex, /^\| 9 \| Transaction filters and ledger rows \|/m);
+  assert.match(docs.componentIndex, /^\| 9 \| Type filter \|/m);
+  assert.match(docs.componentIndex, /^\| 9 \| Ledger row \|/m);
+  assert.match(docs.componentIndex, /^\| 9 \| Date group \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 15 \| Hot streak card \|/m);
@@ -232,13 +235,22 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch\./);
-  assert.match(docs.coverage, /\*\*Ready for review:\*\* Phase 9 · Transaction history\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 9 · Transaction history\./);
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
   assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phase 7 · Market lobby \+ Recent winners section; Phases 10–18\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
+});
+
+test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
+  assert.match(docs.transactionHistory, /server-side and cursor-based[\s\S]*limit: 50[\s\S]*opaque cursor/i);
+  assert.match(docs.transactionHistory, /explicit \*\*Load more\*\*/i);
+  assert.match(docs.transactionHistory, /later-page failure preserves already loaded rows/i);
+  assert.match(docs.transactionHistory, /server-authored `occurredAt` ISO 8601 UTC instant[\s\S]*account's saved IANA timezone/i);
+  assert.match(docs.transactionHistory, /local midnight[\s\S]*DST boundaries[\s\S]*Dec 31, 2025/i);
+  assert.match(docs.transactionHistory, /polls every 30 seconds[\s\S]*Returning focus[\s\S]*\*\*Updates delayed\*\*/i);
+  assert.match(docs.transactionHistory, /Status-staleness rate[\s\S]*`statusUpdatedAt`/i);
 });
 
 test("Search handoff keeps representative specimens and exhaustive generated coverage aligned", () => {

@@ -89,7 +89,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [6, "Ready for handoff"],
       [7, "WIP"],
       [8, "Complete"],
-      [9, "Ready for review"],
+      [9, "Ready for handoff"],
       [10, "WIP"],
       [11, "WIP"],
       [12, "WIP"],
@@ -1940,7 +1940,7 @@ test("the component index and built specimen lists stay reconciled across every 
     18: cardTitles(sliceBetween(page, ": phase === 18 ? <>", ": null;")),
   };
 
-  const groupedIndexPhases = new Set([9, 10, 12, 13, 14]);
+  const groupedIndexPhases = new Set([10, 12, 13, 14]);
   for (const [phase, cards] of Object.entries(codeCards)) {
     assert.ok(cards.length > 0, `Phase ${phase} must expose at least one component card`);
     if (groupedIndexPhases.has(Number(phase))) continue;
@@ -1962,7 +1962,7 @@ test("the component index and built specimen lists stay reconciled across every 
     assert.match(leagueDelta, new RegExp(`<strong>\\{leagueName\\} ${suffix.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}<\\/strong>`), `NHL and NBA component pages must retain the ${suffix}`);
   }
   const expectedGroupedIndexRows = {
-    9: ["Transaction filters and ledger rows", "Transfer statuses", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
+    9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     10: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     12: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
     13: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
@@ -3485,7 +3485,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
 
   assert.match(page, /showTransactionHistory=\{demoPhase >= 9\}/);
   assert.match(page, /type TransactionDemoState = "loaded" \| "empty" \| "loading" \| "error"/);
-  assert.match(page, /<TransactionHistoryPage specimenState=\{transactionDemoState\} \/>/, "The in-context page must respond to its transaction-state demo control");
+  assert.match(page, /<TransactionHistoryPage[\s\S]*?specimenState=\{transactionDemoState\}[\s\S]*?onSpecimenStateChange=\{setTransactionDemoState\}/, "The in-context page must respond to and synchronize its transaction-state demo control");
   assert.match(page, /phase === 9 && authState === "logged-in"[\s\S]*?<span>Transaction state<\/span>[\s\S]*?\["loaded", "empty", "loading", "error"\]/, "Phase 9 in-context controls must expose the complete transaction page-state set");
   assert.doesNotMatch(page, /\[3, 4, 6, 8, 9, 11\]\.includes\(phase\)/, "Phase 9 must not expose irrelevant Markets / Portfolio surface controls");
   assert.match(page, /state === "loading" \? "Skeleton loader"/, "The loading-state demo control must explicitly name its skeleton treatment");
@@ -3515,7 +3515,31 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const status of ["Completed", "Pending", "Failed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.doesNotMatch(transactions, /Reversed/, "Transaction history must not expose an undefined reversal state");
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
-  assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF"/, "Market spending must repeat its explicit calendar date and time context");
+  assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · Combo"/, "Market spending must repeat its explicit calendar date and time context");
+  for (const marketExample of [
+    "market-sports-single",
+    "market-entry-8421",
+    "market-mentions-single",
+    "market-mentions-combo",
+    "market-mixed-funding",
+    "market-crypto-eth",
+    "market-crypto-sol",
+    "market-crypto-multi",
+    "market-culture-binary",
+    "market-culture-multi",
+  ]) assert.ok(transactions.includes(`id: "${marketExample}"`), `Markets must include ${marketExample}`);
+  for (const marketCopy of [
+    "Patrick Mahomes over 275.5 passing yards",
+    "KC @ BUF · Combo",
+    "Nebius Q2 earnings call · “Cash” mentioned",
+    "Nebius Q2 earnings call · Cash + Gigawatt",
+    "BTC 1-hour window",
+    "ETH 15-minute window",
+    "SOL 15-minute window",
+    "BTC up · ETH up · SOL down",
+    "Will Justin Bieber’s next child be a boy?",
+    "Which films will win an award?",
+  ]) assert.ok(transactions.includes(marketCopy), `Markets must render ${marketCopy}`);
   assert.doesNotMatch(transactions, /detail: "[^"]* · \d+ picks"/, "Transaction-history rows should not repeat market leg counts");
   assert.match(transactions, /type: "contest"[\s\S]*title: "UFC 330: Makhachev vs Garry"[\s\S]*detail: "Aug 15, 2026"[\s\S]*amount: -5[\s\S]*reference: "CON-1907"/);
   assert.match(transactions, /id: "contest-multi-entry"[\s\S]*title: "Bitcoin Daily · Jun 7, 2026"[\s\S]*amount: -5/, "Contest rows must use the actual customer-facing event title rather than a prize-pool label");
@@ -3529,8 +3553,13 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /isTransactionAccent[\s\S]*transaction\.status === "Won"[\s\S]*transaction\.type === "credits"[\s\S]*transaction\.status === "Completed"[\s\S]*transaction\.amount > 0/, "Won payouts and positive completed Credits additions must share the accent treatment");
   assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-text-accent\); \}/, "Accent transaction amounts must use the design-system accent-green token");
   assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
+  assert.match(transactions, /const hasMeaningfulStatus = \["Pending", "Failed", "Expired", "Won"\]\.includes\(transaction\.status\);/, "Transaction details must omit redundant Completed and Entered statuses while preserving outcome-changing states");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
-  assert.match(transactions, /Entry reference[\s\S]*Funding source[\s\S]*transaction\.selectionCount/);
+  assert.doesNotMatch(transactions, /selectionCount/, "Entry count metadata must not leak into transaction history or its detail modals");
+  assert.match(transactions, /Entry reference[\s\S]*Paid with/);
+  assert.doesNotMatch(transactions, /Funding source/);
+  assert.doesNotMatch(transactions, /<dt>\{transaction\.type === "contest" \? "Lineups" : "Picks"\}<\/dt>/, "Transaction details must not repeat pick or lineup counts");
+  assert.match(transactions, /\{hasMeaningfulStatus && <span><small>Status<\/small>/, "Transaction details must conditionally render outcome-changing status summaries");
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
   assert.match(css, /\.transactionStackIcon \{[^}]*width: 27px;[^}]*height: 27px;[^}]*position: relative;/, "Market entries must bake their optical correction into the layered Stack geometry");
   assert.doesNotMatch(css, /\.transactionStackIcon \{[^}]*transform:/, "The layered Market mark must not rely on a fractional runtime transform");
@@ -3541,24 +3570,28 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /transaction\.status === "Failed"[\s\S]*transactionMark--error[\s\S]*name="WarningFill"/, "Failed transactions must use the canonical exclamation icon instead of a transfer-direction glyph");
   assert.match(css, /\.transactionMark--error \.libraryIcon[^{]*\{[^}]*width: 22px;[^}]*height: 22px;/);
   assert.match(css, /\.transactionMark__category \{[^}]*width: 24px;[^}]*height: 24px;/, "The lighter Contest trophy needs the larger optical box");
-  assert.match(css, /\.transactionMark__transfer \{[^}]*width: 22px;[^}]*height: 22px;/, "Directional arrows need the same optical box as the filled warning mark");
+  assert.match(css, /\.transactionMark__transfer \{[^}]*width: 20px;[^}]*height: 20px;/, "Long-stemmed directional arrows need a smaller optical box than the filled warning mark");
   assert.doesNotMatch(css, /\.transactionMark--withdrawal \.transactionMark__transfer \{[^}]*transform:/, "Withdrawal must use its own canonical glyph rather than rotating the deposit glyph");
   assert.match(transactions, /portfolio\/assets\/figma\/coins\.svg/, "Credits activity must use the stacked coin identity");
   assert.doesNotMatch(css, /\.transactionMark--credits\s*\{/, "Credits activity must use the shared neutral transaction mark without an off-system category tint");
   assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
+  assert.match(css, /\.transactionRow \+ \.transactionRow \{ border-top: 1px solid var\(--divider\); \}/, "Ledger row separators must use the darker design-system divider token");
   assert.match(transactions, /transaction\.network[\s\S]*transaction\.wallet[\s\S]*transaction\.transactionHash/);
   assert.match(transactions, /winnerEntryModal transactionDetail/, "Transaction details must reuse the established modal shell");
   assert.match(transactions, /winnerEntryModal__head[\s\S]*winnerEntryModal__summary/, "Transaction details must reuse the established modal header and summary anatomy");
   assert.doesNotMatch(transactions, /transactionDetail__hero/, "Transaction details must not invent a centered receipt-card hero");
-  assert.match(transactions, /navigator\.clipboard\.writeText\(transaction\.transactionHashFull \?\? transaction\.transactionHash/);
+  assert.match(transactions, /navigator\.clipboard\.writeText\(value\)/);
   assert.match(transactions, /"Copied"/);
   assert.match(transactions, /<dt>Transaction ID<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy transaction ID"/, "The copy icon must sit beside the Transaction ID rather than in the modal footer");
+  assert.match(transactions, /<dt>Entry reference<\/dt>[\s\S]*transactionDetail__copyInline[\s\S]*"Copy entry reference"/, "Market and contest entry references must expose the same compact copy affordance");
   assert.doesNotMatch(transactions, /className="transactionDetail__copy"/, "Transaction details must not render a large copy button");
   assert.match(transactions, /aria-live="polite"[\s\S]*Transaction ID copied/, "The compact copy action must keep an accessible confirmation");
   assert.match(transactions, /href=\{`https:\/\/basescan\.org\/tx\/\$\{transaction\.transactionHashFull/, "The explorer action must open the selected transaction instead of rendering an inert control");
   assert.match(transactions, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Transaction details must lock background scroll, contain focus without shifting the review canvas, and restore it to the opening row");
-  assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(hashCopyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
+  assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(copyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
   assert.match(css, /\.transactionDetail__explorer \{[^}]*text-decoration: none;/, "The BaseScan action must retain button styling without link underlining");
+  assert.match(css, /\.transactionDetail__facts > div:last-child \{ border-bottom: 0; \}/, "The final transaction-detail fact must not render a trailing divider");
+  assert.match(css, /\.transactionDetail__facts > div \{[^}]*border-bottom: 1px solid var\(--divider\);/, "Transaction-detail facts must use the darker shared divider token");
   assert.match(transactions, /const closeSelected = useCallback\(\(\) => setSelected\(null\), \[\]\);[\s\S]*onClose=\{closeSelected\}/, "The detail lifecycle must receive a stable close callback so timers and focus state survive unrelated renders");
   assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");
   assert.doesNotMatch(transactions, /className="transactionRow__chevron"/, "Transaction rows must not repeat a disclosure arrow when the whole row is already the detail target");
@@ -3567,20 +3600,38 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.winnerEntryModal\.transactionDetail::before \{[^}]*position: sticky;[^}]*top: -12px;/, "The mobile sheet handle must remain visible as the detail content scrolls");
   assert.match(page, /Empty state • guidance[\s\S]*<PhaseTransactionStateSpecimen state="empty"/, "The Phase 9 Components demo must expose the empty state directly");
   assert.doesNotMatch(transactions, />Reset filters</, "The empty state should use guidance text without adding an extra reset action");
-  assert.match(transactions, /groups\.length === 0 \? <div className="transactionState transactionState--empty"><h2>/, "The empty state should render text without a decorative icon");
+  assert.match(transactions, /groups\.length === 0 \? <TransactionStateContent state="empty"/, "The empty state should use the shared text-only state component");
   assert.match(css, /\.transactionState \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent;/, "All transaction states should sit directly on the page without a card surface");
-  assert.match(transactions, /transactionState transactionState--loading[\s\S]*<p className="srOnly" role="status">Loading transactions…<\/p>/, "The skeleton loader should announce loading without visible helper copy");
+  assert.match(transactions, /state === "loading"\) return <div className="transactionState transactionState--loading"><span \/><span \/><span \/><\/div>/, "The shared skeleton loader should render without visible helper copy");
+  assert.doesNotMatch(transactions, /transactionState--loading[\s\S]{0,180}role="status"/, "Loading must have one page-level live announcement rather than duplicate screen-reader messages");
+  assert.match(css, /\.transactionState--loading \{ width: 100%; align-items: stretch; \}/, "Transaction skeletons should span the ledger width instead of reading as centered cards");
+  assert.match(css, /\.transactionState--loading > span \{ width: 100%; height: 76px;/, "Desktop transaction skeletons should match the expected ledger-row footprint");
   assert.match(css, /\.transactionState \{[^}]*border: 0;[^}]*border-radius: 0;[^}]*background: transparent;/, "Transaction empty, loading, and error states must not add a tinted wrapper panel");
-  assert.doesNotMatch(css, /\.transactionState__icon \{[^}]*background:/, "The transaction error icon must not add its own background fill");
+  assert.doesNotMatch(transactions, /transactionState__icon/, "Transaction error recovery must not add a standalone icon");
   assert.match(css, /\.transactionDetail__copyInline \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/);
   assert.match(css, /\.transactionDetail__copyInline \.libraryIcon \{ width: 16px; height: 16px; \}/, "The copy glyph must remain compact inside its accessible touch target");
   assert.match(css, /\.transactionFilters button\[aria-selected="true"\][^{]*\{[^}]*color:\s*var\(--color-action-secondary-text\);/, "The light selected segment must use inverse dark text instead of disappearing into its background");
-  assert.match(transactions, /transactionFilters__indicator[\s\S]*filterIndicator\.left[\s\S]*filterIndicator\.width/, "Transaction filters must render a measured sliding selection indicator");
-  assert.match(transactions, /selectedButton\.offsetLeft[\s\S]*selectedButton\.offsetWidth[\s\S]*window\.addEventListener\("resize"/, "The sliding indicator must track variable label widths and responsive resizing");
-  assert.match(transactions, /current\.left === left && current\.width === width \? current : \{ left, width \}/, "Indicator measurement must avoid redundant resize-state writes");
+  assert.match(transactions, /transactionFilters__indicator[\s\S]*indicator\.left[\s\S]*indicator\.width/, "Transaction filters must render a measured sliding selection indicator");
+  assert.match(transactions, /button\.offsetLeft[\s\S]*button\.offsetWidth[\s\S]*window\.addEventListener\("resize"/, "The sliding indicator must track variable label widths and responsive resizing");
+  assert.match(transactions, /current\.left === button\.offsetLeft && current\.width === button\.offsetWidth[\s\S]*?\? current[\s\S]*?: \{ left: button\.offsetLeft, width: button\.offsetWidth \}/, "Indicator measurement must avoid redundant resize-state writes");
   assert.match(transactions, /role="status" aria-live="polite"[\s\S]*transactions\.length\} transactions, \$\{selectedTimeRange\.label\}/, "Filter changes must announce a concise result summary rather than replaying the ledger");
   assert.doesNotMatch(transactions, /className="transactionLedger" aria-live=/, "The entire transaction ledger must not be a live region");
-  assert.match(css, /-webkit-mask-image: linear-gradient\(to right,[^;]+transparent 100%\)/, "Mobile type filters must expose a visible horizontal-overflow affordance");
+  assert.match(transactions, /className="transactionMobileControl transactionMobileFilter"[\s\S]*?name="FadersHorizontal"/, "Mobile transaction filtering must use the approved faders icon");
+  assert.match(transactions, /aria-label=\{`Filter transactions: \$\{selectedFilter\.label\}`\}/, "The mobile filter button must name the selected transaction type");
+  assert.match(transactions, /transactionMobileFilter[\s\S]*?<span>\{selectedFilter\.label\}<\/span>/, "The mobile filter control must visibly name the selected transaction type");
+  assert.match(transactions, /id="transaction-mobile-filter-sheet"/, "Mobile transaction filters must open in a bottom sheet");
+  assert.match(transactions, /id="transaction-mobile-time-range-sheet"/, "Mobile time ranges must use the same bottom-sheet disclosure model as transaction types");
+  assert.doesNotMatch(transactions, /transaction-mobile-(?:filter|time-range)-sheet[\s\S]{0,700}mobileSheetClose/, "Transaction filter sheets must not add a redundant X close button");
+  assert.match(transactions, /role="radiogroup" aria-label="Transaction type"/, "The mobile filter sheet must expose its options as a radio group");
+  assert.match(transactions, /role="radiogroup" aria-label="Time range"/, "The mobile time-range sheet must expose its options as a radio group");
+  assert.match(transactions, /aria-checked=\{filter === item\.id\}/, "The mobile filter sheet must expose the selected transaction type");
+  assert.match(transactions, /useBottomSheetFocus\(mobileFilterOpen, closeMobileFilter\)/, "The mobile transaction filter sheet must manage and restore focus");
+  assert.match(transactions, /useBottomSheetFocus\(mobileTimeRangeOpen, closeMobileTimeRange\)/, "The mobile time-range sheet must manage and restore focus");
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.transactionHistoryPage \{[^}]*padding: calc\(var\(--nav-height-mobile\) \+ 16px\) 16px 48px/, "Mobile Transaction history must retain 16px side gutters");
+  assert.match(css, /\.transactionFilters--desktop \{ display: none; \}[\s\S]*?\.transactionMobileControl \{[^}]*height: 44px;[^}]*display: flex/, "Mobile must replace desktop controls with labelled 44px triggers");
+  assert.match(css, /\.transactionFilterBar \{ align-items: center; flex-direction: row; gap: 8px; \}/, "The mobile filter and time-range controls must share one compact row");
+  assert.match(css, /\.transactionMobileControl \{[^}]*flex: 1 1 0;/, "The two mobile disclosure controls must share the row without overflow");
+  assert.match(css, /\.transactionRange--desktop \{ display: none; \}/, "The inline time-range listbox must remain desktop-only");
   assert.match(css, /\.transactionFilters__indicator \{[^}]*background: var\(--color-action-secondary-bg\);[^}]*transition: left var\(--motion-tab\)[^}]*width var\(--motion-tab\)/, "The filter indicator must use the selected token and shared tab motion contract");
   assert.match(css, /@keyframes transactionLedgerIn[\s\S]*translateY\(4px\)/, "Filtered transaction results must transition into place");
   assert.match(css, /prefers-reduced-motion: reduce[^}]*\.transactionFilters__indicator \{ transition: none; \}[^}]*\.transactionLedger__content \{ animation: none; \}/, "Transaction filter motion must respect reduced-motion preferences");
@@ -3591,6 +3642,12 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.doesNotMatch(transactions, /airdrop/i);
   assert.doesNotMatch(transactions, /bonus credits/i);
   assert.doesNotMatch(css, /\.transactionDetailLayer/, "Transaction details must not maintain a separate modal-positioning system");
+  assert.match(transactions, /function PhaseTransactionTypeFiltersSpecimen[\s\S]*<TransactionTypeFilterControl/, "Phase documentation must exercise the same type-filter control as the shipped page");
+  assert.match(transactions, /function PhaseTransactionStateSpecimen[\s\S]*<TransactionStateContent/, "Phase documentation must exercise the same empty, loading, and error states as the shipped page");
+  assert.match(transactions, /function PhaseTransactionRowsSpecimen[\s\S]*sortTransactionsNewestFirst/, "Phase row specimens must preserve newest-first ledger ordering");
+  assert.match(transactions, /function PhaseTransactionDetailSpecimen[\s\S]*useState\(false\)[\s\S]*useEffect\(\(\) => setOpen\(false\), \[transactionId\]\)/, "Detail documentation must begin closed and close when its subtype changes");
+  assert.match(transactions, /id: "contest-win-bitcoin-daily"[\s\S]*amount: 1248/, "The fixtures must cover four-digit transaction formatting");
+  assert.match(transactions, /onRetry=\{\(\) => \{ setState\("loaded"\); onSpecimenStateChange\?\.\("loaded"\); \}\}/, "Retry must synchronize the page and demo-control state");
 });
 
 test("BTC prediction demo retains its shared range control", async () => {

@@ -9,7 +9,7 @@
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "d169c375797d00074ea8fca597ccfbc4cb7ca935bc561a78023bbf825bca09be"
+      "sha256": "fa0a107b7fd43677b7d94f6ac243063e60f78bb99365ffa4be80f3a0ddb3ee86"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -17,15 +17,15 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "fd53d5b009544299d96bdb950c9d3f176885bb993cbffc035c4f6a3bf3424919"
+      "sha256": "6dd036eae8e77afc5ccbc43abcfb3297b366fe82d094a37a5dab26dbb9e6dee6"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "c93746912c96abf824fb59dea814292840505b5eefbee507c02734e95ae9b73a"
+      "sha256": "e589c65d6d3885868a81a4629ded552911f2255eb2e7fd594402aeaa004bae4a"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "998ea777915be8e149416fdecd16c4803fbbee35eb4702b44de316c11a38158b"
+      "sha256": "4c6e4623d0dcda4c5ff89a319810bdce2b38c362e130b2699d74860f7ecb3d9a"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
@@ -41,11 +41,11 @@
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "74df568b2f08f2d54b97d8a43ff1bee76c3554a0a2f8eb6ad6e7deb432c2d840"
+      "sha256": "41125a28e26cda7d7f97db2ebca7f0640bb441bcdce8454bcaf2413af363c618"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
-      "sha256": "ff4d9c627c6e195a555b27af16fc658156cf8f9db72663276badd45199e87d1f"
+      "sha256": "1e8aae3bbe9903b13f9df905266cf2db94c180661aa667171766d3232288bcc7"
     },
     "docs/handoff/scoreboard-scenarios.md": {
       "selection": "portfolio-blocks",

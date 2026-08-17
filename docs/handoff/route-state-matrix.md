@@ -22,7 +22,7 @@ The viewport query is part of every copied Components review link and preserves 
 | NFL Markets slice | Net new/extension | 6 | NFL filter/cards, event routes, slip, Portfolio, and cumulative Home modules launch together; no parent Sports filter yet | No change |
 | Recent winners section | Net new | 7 | Shared market-winner section on Markets and Home; first visible Culture winner; appears before Social and Search | No change |
 | Settings | Existing | 8 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
-| Transaction history | Net new signed-in account page | 9 | Account-panel destination between Portfolio and Settings; deposits, withdrawals, and Credits activity | No change |
+| Transaction history | Net new signed-in account page | 9 | Account-panel destination between Portfolio and Settings; deposits, withdrawals, Credits activity, and separate Market/Contest entry and Won payout records | No change |
 | NHL Markets slice | Net new/extension | 10 | Introduces parent Sports filter; NHL discovery, event routes, slip, and Portfolio launch together | No change |
 | Public profiles/following | Net new | 11 | Linked from Social feed/cards and public activity | No change |
 | Community Picks | Net new | 11 | Launches with profiles and following as one Social phase | No change |

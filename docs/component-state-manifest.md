@@ -111,10 +111,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 9 • Transaction history
 
 - All, Deposits, Withdrawals, Credits, Markets, and Contests filters.
-- Date-grouped deposit, withdrawal, and Credits rows.
-- Completed, Pending, Failed, and Expired status treatments.
+- Newest-first date groups covering transfer, Credits, Market entry/winnings, and Contest entry/winnings rows.
+- Completed, Pending, Failed, Expired, Entered, and Won status treatments; Reversed is intentionally excluded.
 - Transfer detail facts: network, wallet, and transaction hash.
 - Credits detail facts: source and expiration.
+- Market and Contest detail facts: exact date/time, entry reference, and Paid with where applicable; entry and payout remain separate auditable rows.
+- Seven Components cards—Type filter, Ledger row, Date group, Transaction details, Empty state • guidance, Loading state, and Error recovery—delegate to shared shipping renderers.
+- At 720px and below, the selected transaction type and time range remain visibly labelled in two equal-width triggers; both disclose through the same focus-managed bottom-sheet model.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.
 
 ### 10 • NHL differences
