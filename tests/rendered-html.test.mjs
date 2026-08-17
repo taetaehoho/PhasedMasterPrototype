@@ -1597,6 +1597,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /function publicPortfolioHref\(handle: string\)[\s\S]*?params\.set\("page", "portfolio"\)[\s\S]*?params\.set\("profile", handle\)/, "Winner identities must have a URL-backed public Portfolio destination");
   assert.match(winnerCard, /<a className="winnerCard__who" href=\{publicPortfolioHref\(person\.handle\)\} target="_top"/, "Winner avatar, name, and date must form one accessible public-Portfolio link, including inside framed reviews");
   assert.match(winnerCard, /event\.stopPropagation\(\); if \(onOpenProfile\) \{ event\.preventDefault\(\); onOpenProfile\(person\); \}/, "Opening a winner profile must not also open the winner detail modal");
+  assert.doesNotMatch(winnerCard, /role=\{onOpen \? "button"/, "The card container must not become a button around the public-Portfolio link");
+  assert.match(winnerCard, /className="winnerCard__openSurface" aria-label=\{`Open \$\{winner\.result\}`\}/, "Market cards must expose a separate semantic detail action instead of nesting the profile link inside role=button");
   assert.match(winnerCard, /winnerCard__topicImage[^>]*><img src=\{artwork\}/);
   assert.match(winnerCard, /<WinnerCryptoChips\b/, "Crypto winner cards must use the compact winner-chip treatment");
   assert.doesNotMatch(winnerCard, /@\{person\.handle\}/, "Winner cards must not repeat the handle beneath the display name");
@@ -1621,6 +1623,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /const visibleLimit = 3/, "Every customer-facing Recent winners section must cap the row at three cards");
   assert.match(recentSportsWins, /\.slice\(0, visibleLimit\)/, "The shared customer renderer must enforce the three-card cap");
   assert.match(recentSportsWins, /onViewLeaderboard: \(\) => void/, "The shared customer renderer must require a real Leaderboard destination");
+  assert.match(recentSportsWins, /get\("recentWinnersState"\)/, "Home and Markets must expose URL-reviewable loading, empty, and error states on the real section");
+  assert.match(recentSportsWins, /requested === "loading" \|\| requested === "empty" \|\| requested === "error"/, "Only supported Recent Winners feed states may enter the shipping section");
+  assert.match(recentSportsWins, /feedState === "empty"[\s\S]*?return null/, "The real customer surface must remove the complete section in its empty state");
   assert.match(recentSportsWins, /actionLabel="View leaderboard" onAction=\{onViewLeaderboard\}/, "The Recent winners header must invoke its Leaderboard destination");
   assert.doesNotMatch(recentSportsWins, /actionLabel="View leaderboard" onAction=\{\(\) => \{\}\}/, "The customer-facing Leaderboard action must never be inert");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
@@ -1628,6 +1633,10 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentSportsWins, /onOpen=\{setOpenWinner\}/, "The customer section must pass its modal opener into the shared feed");
   assert.match(recentWinnersFeedContent, /onOpen=\{onOpen \? \(\) => onOpen\(winner\) : undefined\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
+  assert.match(winnerSpecimens, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/, "The state catalogue must reuse the shipping section header instead of a static facsimile");
+  assert.match(css, /\.phaseWinnerStates__grid \{[^}]*grid-template-columns: minmax\(0, 1fr\)/, "State specimens must retain enough width to demonstrate the production three-card grid");
+  assert.match(css, /@media \(max-width: 1000px\) \{\s*\.winnersGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, "The required 768px viewport must use a two-column Recent Winners grid");
+  assert.match(css, /@media \(max-width: 720px\) \{\s*\.winnersGrid \{ grid-template-columns: minmax\(0, 1fr\); \}/, "Mobile Recent Winners must stack without a dead horizontal-rail contract");
   assert.match(recentSportsWins, /const mixedCategoryWinners = \[sportsWinners\[0\], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner\]/, "The mixed in-context row must prioritize the Crypto combo while retaining later Culture coverage");
   assert.match(recentSportsWins, /const homeWinners = \[sportsWinners\[0\], contestWinners\[0\], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner\]/, "Home must visibly prioritize Sports, Contest, and Crypto combo winners");
   assert.match(recentWinnersFeedContent, /winner\.kind === "contest"[\s\S]*?<ContestWinnerCard/, "The shared winner feed must render contest winners through their canonical card");
@@ -1666,7 +1675,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal__context span \{ display: none; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack settled results beneath selection copy instead of squeezing a third column");
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick > span:nth-child\(2\) strong \{ overflow: visible; text-overflow: clip; white-space: normal; \}/, "Mobile winner labels must wrap rather than truncate beside settled results");
   assert.match(winnerModal, /winnerEntryModal__summary[\s\S]*?Multiplier[\s\S]*?Payout/, "The modal must lead with multiplier and payout");
-  assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, contain focus, and restore it to the opening card");
+  assert.match(winnerModal, /document\.body\.style\.overflow = "hidden"[\s\S]*dialogRef\.current\?\.focus\(\{ preventScroll: true \}\)[\s\S]*event\.key !== "Tab"[\s\S]*getClientRects\(\)\.length > 0[\s\S]*previouslyFocused\?\.focus\(\{ preventScroll: true \}\)/, "Winner details must lock background scroll, exclude hidden controls from the focus loop, contain focus, and restore it to the opening card");
   assert.match(winnerModal, /ref=\{dialogRef\} tabIndex=\{-1\}/, "The winner dialog must provide a programmatic initial-focus target");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__person/, "Winner modals must not repeat the winner profile shown on the card");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__payout/, "The modal must not bury a duplicate payout block below the picks");
@@ -1765,7 +1774,7 @@ test("winner details use the shared bottom-sheet presentation on mobile", async 
   ]);
   assert.match(page, /className="winnerEntryModal winnerEntryModal--marketDetail"/);
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal--marketDetail,[\s\S]*?bottom: 0;[\s\S]*?width: 100%;[\s\S]*?border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;[\s\S]*?animation: sheetIn/);
-  assert.match(css, /\.winnerEntryModal--marketDetail::before \{[\s\S]*?position: sticky;[\s\S]*?background: var\(--color-icon-disabled\)/, "The mobile winner sheet must expose a persistent grab handle");
+  assert.match(page, /className="winnerEntryModal winnerEntryModal--marketDetail"[\s\S]*?<MobileSheetHandle onDismiss=\{onClose\}/, "The mobile winner sheet must use the shared interactive drag handle");
   assert.match(css, /\.winnerEntryModal--marketDetail \.winnerEntryModal__close \{ display: none; \}/, "The mobile bottom sheet must not retain a redundant X");
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsLivePick \{ grid-template-columns: 28px minmax\(0, 1fr\); align-items: start; padding: 12px 0; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack Result beneath the selection while desktop retains its dedicated right-aligned column");
 });

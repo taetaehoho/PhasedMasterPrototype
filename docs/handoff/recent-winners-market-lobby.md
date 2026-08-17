@@ -13,7 +13,7 @@ Market winner titles use a 12px vertical buffer from both the context artwork ab
 - Home may use the same presentation with a mixed feed that includes one representative contest winner alongside launched market categories.
 - Default mixed customer feeds prioritize Combo evidence over Single selections. The visible Crypto example is the multi-window `PHASE_CRYPTO_COMBO_WINNER`; Crypto Singles remain available in the Winner card component controls for focused coverage.
 - Every customer-facing Recent Winners section renders at most three cards and links to the Leaderboard.
-- Before Phase 11, winner identity is browse-only: no Follow control and no public-profile destination.
+- Before Phase 10, winner identity is browse-only: no Follow control and no public-profile destination. Phase 10 makes the full avatar/name/date identity target a public-Portfolio link; Follow remains owned by the public profile surface.
 
 ## Production feed contract
 
@@ -43,7 +43,7 @@ Section preview renders a complete review-only Recent winners section with all f
 
 Section preview also owns the feed-state catalogue without adding top-level tabs:
 
-- **Loaded:** explicit one-, two-, and three-card examples. One card occupies one normal card track; two cards use two equal columns; three cards use the standard three-column grid. Mobile presents the available cards in the shared horizontal rail without reserving empty tracks.
+- **Loaded:** explicit one-, two-, and three-card examples. One card occupies one normal card track; two cards use two equal columns; three cards use the standard three-column grid. The shared grid uses two columns at the required 768px review width and stacks cards at mobile widths without reserving empty tracks.
 - **Loading:** preserve the section header and the footprint of three cards with non-interactive skeletons. Announce `Loading recent winners` once at section level; skeleton decoration stays outside the accessibility tree.
 - **Empty:** remove the entire Recent Winners section, including its Leaderboard action. Do not leave an empty rail, heading, or unexplained gap in the customer feed. The Phase 7 catalogue labels this behavior explicitly rather than rendering fabricated cards.
 - **Error:** keep the section header, replace the rail with a concise `Recent winners are unavailable` message and one shared secondary `Try again` button, and announce the failure once. A retry keeps the error footprint until loading begins; a background-refresh failure keeps the last successful cards and does not replace them with the error state.
@@ -73,7 +73,7 @@ Copied review links must preserve every visible dependent control.
 - Payout is the only accent-green value; stake-to-payout copy is secondary.
 - Cards and the winner modal share one currency formatter. Every stake and payout uses US-dollar thousands separators. Whole-dollar values omit redundant cents (`$10`, `$1,248`); values with meaningful cents retain two decimal places (`$34.80`).
 - Every market winner card opens its settled-entry detail modal, regardless of whether all selections fit in the card preview. The six-chip preview limit controls only visible summary density; it never controls interactivity. Market cards share the same pointer, hover, focus, Enter, and Space behavior. Contest cards remain summaries because their compact result anatomy is already complete and no contest-detail modal belongs to this phase.
-- Opening a winner modal records the invoker, locks background scrolling, moves focus into the dialog without scrolling the canvas, contains forward and reverse Tab navigation, closes on Escape or scrim activation, and restores focus to the invoker on close.
+- Opening a winner modal records the invoker, locks background scrolling, moves focus into the dialog without scrolling the canvas, contains forward and reverse Tab navigation, closes on Escape or scrim activation, and restores focus to the invoker on close. Desktop retains the 44×44 Close full entry X. The mobile bottom sheet intentionally omits the X and adds drag-down dismissal through the visible shared handle.
 - Titles use the shared medium-weight winner-card hierarchy, not heavy display bold.
 - Detail chips use the same neutral pill treatment across market and contest families. Do not introduce category-specific chip geometry or green text inside chips.
 - Cards have normalized dark surfaces and no internal hairline dividers.
@@ -109,7 +109,7 @@ Copied review links must preserve every visible dependent control.
 - The modal is for market entries with hidden selections. Contest cards remain compact and do not open this market-entry modal.
 - Use the concise result title. The nine-leg Sports fixture is `9 pick combo`.
 - Put Multiplier and Payout directly below the title and do not repeat a payout footer.
-- The close action is a transparent 44×44px X target labelled `Close full entry`; X, scrim, and Escape dismiss it.
+- Desktop uses a transparent 44×44px X target labelled `Close full entry`; X, scrim, and Escape dismiss it. The 390px bottom sheet omits the X and dismisses through its shared drag handle, scrim, or Escape.
 - Sports legs reuse the settled My Entries/Portfolio row and retain identity, market, selected line, win mark, and recorded result. Dense lists scroll inside the modal without dropping legs.
 - The 390px Components review frame expands enough to expose all nine Sports rows; none may be hidden behind the fixed 844px specimen window.
 

@@ -114,7 +114,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Keeps Winner card, Section preview, Winner detail modal, and Analytics & metrics as the four component tabs. Winner card owns Market/Contest family controls; dependent rows cover market entry/type formats and the five supported contest types.
 - Customer-facing Home and Markets sections render at most three winners; Section preview alone carries the complete review-only category inventory.
 - Documents the shipping full-entry modal: concise result title, top Multiplier/Payout summary, transparent 44px X target, no duplicate bottom payout, and a scrollable sports-leg list shared with settled My Entries/Portfolio. Every Sports leg retains identity, market, selected line, win mark, and recorded result; Crypto retains direction and time-window copy.
-- Before Phase 11 it is browse-only and has no follow controls or public-profile destination.
+- Before Phase 10 it is browse-only and has no follow controls or public-profile destination. Phase 10 enables the winner-identity link to the public Portfolio surface.
 
 ### Phase 8 — Settings
 
@@ -178,7 +178,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - In context, one primary story leads at most two supporting stories. Action due ranks before live risk/material delta, then result, achievement, and reminder; no generic discovery backfills an empty slot.
 - Projected or estimated values remain qualified. Only certified settlement may be labelled won, earned, paid, profit, or realized PnL.
 - Logged-out recovery is independently demonstrated and never invents personal history. When a signed-in user has no meaningful change, the section is omitted.
-- Community Picks stays in Phase 11.
+- Community Picks launches in Phase 10 with public profiles and follow state.
 
 ### Phase 18 — Final
 

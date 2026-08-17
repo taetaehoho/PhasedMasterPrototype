@@ -16773,10 +16773,7 @@ function PhaseRecentWinnersSectionSpecimen() {
   ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
 
   return <section className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
-    <header className="phaseWinnerSectionPreview__header">
-      <h2>Recent winners</h2>
-      <span>View leaderboard <LibraryIcon name="ArrowRight" /></span>
-    </header>
+    <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
     <div className="phaseWinnerSectionPreview__grid">
       {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
         <small>{label}</small>
@@ -16808,7 +16805,7 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
         {example.state === "empty"
           ? <div className="recentWinnersEmptyContract"><strong>No section rendered</strong><span>The following customer content closes the gap.</span></div>
           : <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
-            <div className="phaseWinnerSectionPreview__header"><h2>Recent winners</h2><span>View leaderboard <LibraryIcon name="ArrowRight" /></span></div>
+            <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
             <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
           </section>}
       </article>)}
@@ -17719,16 +17716,6 @@ function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: Ma
   return (
     <article
       className={onOpen ? "winnerCard winnerCard--interactive" : "winnerCard"}
-      role={onOpen ? "button" : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-      aria-label={onOpen ? `Open ${winner.result}` : undefined}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (onOpen && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
     >
       <div className="winnerCard__top">
         <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
@@ -17750,6 +17737,7 @@ function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: Ma
           ? <WinnerCryptoChips windows={cryptoWindows} />
           : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
       </div>
+      {onOpen && <button type="button" className="winnerCard__openSurface" aria-label={`Open ${winner.result}`} onClick={onOpen} />}
     </article>
   );
 }
@@ -17883,7 +17871,8 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden");
       if (focusable.length === 0) { event.preventDefault(); dialogRef.current.focus(); return; }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -17901,6 +17890,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   return <div className="dialogLayer" role="presentation">
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
     <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal winnerEntryModal--marketDetail" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
+      <MobileSheetHandle onDismiss={onClose} />
       <div className="winnerEntryModal__head">
         <h2 id="winner-entry-title">{winner.result}</h2>
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -17925,9 +17915,10 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
   </div>;
 }
 
-type RecentWinnersFeedState = "loaded" | "loading" | "error";
+type RecentWinnersFeedState = "loaded" | "loading" | "empty" | "error";
 
 function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOpenProfile }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void; onOpenProfile?: (profile: Person) => void }) {
+  if (state === "empty") return null;
   if (state === "loading") return <div className="winnersGrid winnersGrid--loading" role="status" aria-label="Loading recent winners">
     {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
   </div>;
@@ -17941,6 +17932,11 @@ function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOp
 
 function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard, onOpenProfile }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void; onOpenProfile?: (profile: Person) => void }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
+  const [feedState, setFeedState] = useState<RecentWinnersFeedState>(() => {
+    if (typeof window === "undefined") return "loaded";
+    const requested = new URLSearchParams(window.location.search).get("recentWinnersState");
+    return requested === "loading" || requested === "empty" || requested === "error" ? requested : "loaded";
+  });
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
   const isMentionWinner = (winner: MarketWinner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "Mention"));
@@ -17961,11 +17957,11 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
   const visibleLimit = 3;
   const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, visibleLimit);
-  if (winners.length === 0) return null;
+  if (winners.length === 0 || feedState === "empty") return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <RecentWinnersFeedContent state="loaded" winners={winners} games={games} onRetry={() => {}} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
+      <RecentWinnersFeedContent state={feedState} winners={winners} games={games} onRetry={() => setFeedState("loaded")} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>
   );
