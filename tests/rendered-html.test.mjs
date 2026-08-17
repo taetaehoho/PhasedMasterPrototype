@@ -1548,10 +1548,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
 
   const homeOverview = sliceBetween(page, "function HomeOverview", "function AssetChip");
   const allMarketsLobby = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
-  const leaguePreview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
+  const leaguePreview = sliceBetween(page, "function SportsLeaguePreview", "function MixedMarketCard");
   assert.match(homeOverview, /<SportsLeaguePreview\b/);
   assert.doesNotMatch(homeOverview, /<article className="homeMatchupCard"/, "Home must not maintain a second matchup-card implementation");
-  assert.match(leaguePreview, /<HomeMatchupCard\b/);
+  assert.match(leaguePreview, /<CompactMatchupCard\b/, "Home must assemble the canonical compact matchup renderer used by the NFL component specimen");
+  assert.doesNotMatch(page, /function HomeMatchupCard\b/, "Home must not retain a parallel matchup-card renderer");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "Home must show a cross-category Recent winners row");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,220}includeContestWinners/, "Home must include contest winners in Recent winners");
   assert.match(allMarketsLobby, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "All Markets must show a cross-category Recent winners row");
@@ -1671,8 +1672,7 @@ test("winner card context titles use Steradian", async () => {
 
 test("mobile matchup, winner, and Community cards keep compact horizontal structure", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.homeMatchupCard__teams \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 16px 12px; \}/, "Mobile matchup teams must share one row instead of stacking into a tall card");
-  assert.match(css, /\.homeMatchupCard__time \{ grid-column: 1 \/ -1; grid-row: 2;/, "Mobile matchup timing must span beneath both teams");
+  assert.match(css, /\.compactMatchupHeader__h2h \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/, "The shared matchup header must retain its compact horizontal team/time/team anatomy");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,140}\.winnerCard__what \{[^}]*flex-direction: column;[^}]*\}[\s\S]{0,100}\.winnerCard__picks \{[^}]*width: 100%;/, "Winner context and picks must each own the full mobile card width");
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;/, "Community identity and actions must stay in one compact header row");
 });
@@ -1802,7 +1802,7 @@ test("component specimen hosts preserve their in-context widths", async () => {
 
 test("Recent-winners component tabs isolate the winner molecules introduced in that phase", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  const preview = sliceBetween(page, "function SportsLeaguePreview", "function HomeMatchupCard");
+  const preview = sliceBetween(page, "function SportsLeaguePreview", "function MixedMarketCard");
   const phaseSeven = sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>");
 
   assert.match(preview, /featuredPrebuilt === undefined \? PREBUILTS\[league\]\?\.\[0\] : featuredPrebuilt/);
@@ -2429,7 +2429,7 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   assert.match(sportsInventory, /<SportsSlipWarningsSpecimen/);
   assert.doesNotMatch(sportsInventory, /phaseMatchupCard|phaseComboCard|phaseScoreboard|phaseGameMatrix|phasePropRow|phaseLineupCard/, "Sports specimens must not use parallel mock renderers");
 
-  for (const sharedRenderer of ["HomeMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
+  for (const sharedRenderer of ["CompactMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
     assert.match(leagueDeltas, new RegExp(`<${sharedRenderer}\\b`), `${sharedRenderer} must render the NHL and NBA difference`);
   }
   assert.match(leagueDeltas, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);

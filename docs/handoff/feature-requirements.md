@@ -318,7 +318,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
 - Before Phase 11, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 12.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
-- NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth.
+- NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
 - Following profiles and Community Picks launch together in Phase 11. Trending markets launches in Phase 16 after Popular players, and Your updates remains a separate personalized section in Phase 17.
 - Logged-out Home must not fabricate personal activity.
 

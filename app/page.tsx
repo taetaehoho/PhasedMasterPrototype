@@ -8486,26 +8486,10 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
       <div className={gridClassName}>
         {parlay && <HomeComboCard prebuilt={parlay} selected={selected} onAdd={onAddPrebuilt} showTopMultiplier={featuredGames.length === 1} />}
         <div className={matchupRailClassName} aria-label={`${league} matchups`}>
-          {featuredGames.map((game) => <HomeMatchupCard key={game.id} game={game} onOpenGame={onOpenGame} onSelect={onSelect} selected={selected} />)}
+          {featuredGames.map((game) => <CompactMatchupCard key={game.id} game={game} selected={selected} reasonFor={() => ""} onSelect={(selection) => onSelect ? onSelect(selection) : onOpenGame(game.id)} onOpen={() => onOpenGame(game.id)} />)}
         </div>
       </div>
     </section>
-  );
-}
-
-function HomeMatchupCard({ game, onOpenGame, onSelect, selected = [] }: { game: Game; onOpenGame: (id: string) => void; onSelect?: (selection: Selection) => void; selected?: Selection[] }) {
-  const winners = homeFirstMoneylines(game);
-  return (
-    <article className="homeMatchupCard" role="link" tabIndex={0} onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onOpenGame(game.id); }} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onOpenGame(game.id); } }}>
-      <div className="homeMatchupCard__teams">
-        <div><TeamChip team={game.home} size="md" /><span><strong>{game.home.city}</strong><small>{game.home.record}</small></span></div>
-        <div className="homeMatchupCard__time"><strong>{shortTime(game.time)}</strong><small>{shortDay(game.day)}</small><em><CoverageMeta coverage={game.coverage} /></em></div>
-        <div><span><strong>{game.away.city}</strong><small>{game.away.record}</small></span><TeamChip team={game.away} size="md" /></div>
-      </div>
-      <div className="homeMatchupCard__actions">
-        {winners.map((selection) => <button key={selection.id} type="button" aria-pressed={selected.some((item) => item.id === selection.id)} onClick={(event) => { event.stopPropagation(); if (onSelect) onSelect(selection); else onOpenGame(game.id); }}><span>{selection.label}</span><strong>{formatMultiplier(selection.multiplier)}</strong></button>)}
-      </div>
-    </article>
   );
 }
 
@@ -14477,7 +14461,7 @@ function PhaseHomeMatchupSpecimen() {
         <button type="button" role="tab" aria-selected={selected.length === 0} onClick={() => setSelected([])}>Unselected</button>
         <button type="button" role="tab" aria-selected={selected.length > 0} onClick={() => setSelected(game ? homeFirstMoneylines(game).slice(0, 1) : [])}>Selected</button>
       </div>
-      {game ? <HomeMatchupCard game={game} onOpenGame={() => {}} onSelect={toggle} selected={selected} /> : null}
+      {game ? <CompactMatchupCard game={game} selected={selected} reasonFor={() => ""} onSelect={toggle} onOpen={() => {}} /> : null}
     </div>
   );
 }
@@ -16926,7 +16910,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     <>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{leagueName} matchup card</strong>
-        <div className="phaseActualComponent"><HomeMatchupCard game={specimenGame} onOpenGame={() => {}} /></div>
+        <div className="phaseActualComponent"><CompactMatchupCard game={specimenGame} selected={[]} reasonFor={() => ""} onSelect={() => {}} onOpen={() => {}} /></div>
         <small className="phaseComponentDeltaNote"><span>Different from NFL/NBA</span>{isNhlPhase ? "Three-part hockey records, NHL coverage metadata, and hockey team labels." : "Basketball records, NBA coverage metadata, and basketball team labels."}</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">

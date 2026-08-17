@@ -9,7 +9,7 @@
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "79417424282a553c8e9323149d0f366dcf6a94956c150b7717b2660632df7aa3"
+      "sha256": "5542b10673d2522d3f49a476549e2bcd1e84ec29988a126427f65535b0e0ea64"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -17,7 +17,7 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "6dd036eae8e77afc5ccbc43abcfb3297b366fe82d094a37a5dab26dbb9e6dee6"
+      "sha256": "fc1333381b503d6957d97335f065a140227d318b68134fdd731811dd55a575c2"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
@@ -57,7 +57,7 @@
     },
     "docs/handoff/visual-regression-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "322402625db3d11d22d82463ea34b11ad5d1e6a6494e3be29bf61478d7b0f6f4"
+      "sha256": "5f628ebb7618db63aed12ade719926f23594ec11a4d02e0461148c22b0b6bb42"
     }
   }
 }
