@@ -2187,9 +2187,9 @@ h1, h2, h3, p { margin: 0; }
     background: transparent;
     color: var(--color-text-primary);
     font-family: var(--type-mobile-heading-lg-font-family);
-    font-size: var(--type-mobile-heading-lg-font-size);
-    /* Every mobile heading token is 600, which reads heavy at this 30px size.
-       The display scale is the tokenised lighter step. */
+    font-size: 28px;
+    /* Drawer destinations use the lighter display weight at their dedicated
+       28px navigation size; page-heading tokens remain unchanged. */
     font-weight: var(--type-desktop-display-lg-font-weight);
     line-height: var(--type-mobile-heading-lg-line-height);
     letter-spacing: var(--type-mobile-heading-lg-letter-spacing);
