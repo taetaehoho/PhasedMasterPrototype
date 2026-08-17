@@ -1,6 +1,6 @@
 # Monday published handoff — 2026-08-17
 
-This record captures the cumulative prototype and documentation boundary published on August 17, 2026. It supplements the August 16 Transaction history handoff without changing the readiness of any WIP phase.
+This record captures the cumulative prototype and documentation boundary published on August 17, 2026. It supplements the August 16 Transaction history handoff and records the evidence-backed Phase 7 handoff promotion.
 
 ## Current application release
 
@@ -39,7 +39,7 @@ This record captures the cumulative prototype and documentation boundary publish
 
 - Phase 0 owns universal section headers, mobile-drawer typography and row geometry, modal shells, bottom-sheet shells, button label typography, and the 32px mobile content-to-footer gap.
 - Phase 7 owns winner-card content, Section preview coverage, detail anatomy, category fixtures, and customer-feed composition while reusing Phase 0 overlay behavior.
-- Phase 7 remains **WIP**. Publishing and reconciling these contracts does not promote it to Ready for handoff.
+- Phase 7 is **Ready for handoff**. Its component catalogue, customer three-card contract, responsive detail behavior, accessibility behavior, and cross-category fixtures passed the release gate documented below.
 - Phase 9 Transaction history remains **Ready for handoff**.
 
 ## Verification
@@ -49,3 +49,7 @@ This record captures the cumulative prototype and documentation boundary publish
 - Complete release suite after reconciliation: **360 passed, 0 failed**, including documentation and protected conservation checks.
 - Fresh browser review passed at Desktop, Responsive · 768px, and Mobile · 390px. The complete Section preview remains reachable; the Sports detail contains all nine results; the shipping modal enters contained focus, locks background scrolling, and retains automated focus-trap/return coverage; customer Recent Winners renders exactly three cards; Culture outcome-first and NBA Survivor Day-6 variants render correctly.
 - Formal assistive-technology and saved visual-matrix rows remain governed by the evidence ledger and are not silently promoted by source checks.
+
+## Handoff decision
+
+Phase 7 is **Ready for handoff**. The reviewed product and documentation agree on ownership, responsive behavior, customer inventory limits, category coverage, detail disclosure, focus containment, and fixture semantics; no open Phase 7 blocker remains.
