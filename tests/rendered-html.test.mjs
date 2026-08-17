@@ -3531,6 +3531,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
   assert.match(transactions, /const hasMeaningfulStatus = \["Pending", "Failed", "Expired", "Won"\]\.includes\(transaction\.status\);/, "Transaction details must omit redundant Completed and Entered statuses while preserving outcome-changing states");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
+  assert.doesNotMatch(transactions, /selectionCount/, "Entry count metadata must not leak into transaction history or its detail modals");
   assert.match(transactions, /Entry reference[\s\S]*Paid with/);
   assert.doesNotMatch(transactions, /Funding source/);
   assert.doesNotMatch(transactions, /<dt>\{transaction\.type === "contest" \? "Lineups" : "Picks"\}<\/dt>/, "Transaction details must not repeat pick or lineup counts");

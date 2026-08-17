@@ -7797,23 +7797,22 @@ type TransactionRecord = {
   reason?: string;
   reference?: string;
   funding?: "Cash" | "Credits" | "Cash + Credits";
-  selectionCount?: number;
 };
 
 const TRANSACTION_HISTORY: TransactionRecord[] = [
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
-  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash", selectionCount: 4 },
-  { id: "market-win-8421", type: "market", title: "Market winnings", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "1:05pm", amount: 68.5, unit: "USDC", status: "Won", reference: "MKT-8421", selectionCount: 4 },
+  { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash" },
+  { id: "market-win-8421", type: "market", title: "Market winnings", detail: "Aug 16, 2026 · KC @ BUF", group: "Today", ageDays: 0, timestamp: "1:05pm", amount: 68.5, unit: "USDC", status: "Won", reference: "MKT-8421" },
   { id: "wd-75", type: "withdrawal", title: "Withdrawal", detail: "To 0x3A70…8C04", group: "Yesterday", ageDays: 1, timestamp: "4:18pm", amount: -75, unit: "USDC", status: "Pending", network: "Base", wallet: "0x3A70…8C04", transactionHash: "0x35ae…482c", transactionHashFull: "0x35ae6c98b45f727a63c5e0411e483a7069c245c6d40b32899b692e314bcb482c" },
   { id: "dep-failed", type: "deposit", title: "Deposit failed", detail: "No funds were added", group: "Yesterday", ageDays: 1, timestamp: "9:06am", amount: 100, unit: "USDC", status: "Failed", network: "Base", wallet: "0x14F2…A0b8", reason: "The transfer was not confirmed by the network." },
-  { id: "contest-entry-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash", selectionCount: 1 },
-  { id: "contest-win-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "8:46pm", amount: 45, unit: "USDC", status: "Won", reference: "CON-1907", selectionCount: 1 },
+  { id: "contest-entry-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "1:02pm", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1907", funding: "Cash" },
+  { id: "contest-win-1907", type: "contest", title: "UFC 330: Makhachev vs Garry", detail: "Aug 15, 2026", group: "Yesterday", ageDays: 1, timestamp: "8:46pm", amount: 45, unit: "USDC", status: "Won", reference: "CON-1907" },
   { id: "credit-expired", type: "credits", title: "Credits expired", detail: "Welcome offer", group: "Aug 12", ageDays: 4, timestamp: "12am", amount: -5, unit: "credits", status: "Expired", source: "Welcome offer", reason: "Credits expired 14 days after they were added." },
   { id: "wd-40", type: "withdrawal", title: "Withdrawal", detail: "To 0x77B1…0D62", group: "Aug 8", ageDays: 8, timestamp: "2:27pm", amount: -40, unit: "USDC", status: "Completed", network: "Base", wallet: "0x77B1…0D62", transactionHash: "0xf143…aa09", transactionHashFull: "0xf143ea22d901b9407077b1c554360d629837a0bf833dd6a0f8f2005cfab3aa09" },
   { id: "credit-referral", type: "credits", title: "Credits added", detail: "Referral reward", group: "Aug 5", ageDays: 11, timestamp: "3:40pm", amount: 8, unit: "credits", status: "Completed", source: "Referral reward" },
-  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits", selectionCount: 3 },
-  { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash", selectionCount: 3 },
+  { id: "market-mixed-funding", type: "market", title: "Market entry", detail: "Jul 12, 2026 · BTC 1-hour window", group: "Jul 12", ageDays: 35, timestamp: "2:14pm", amount: -34.8, unit: "USDC", status: "Entered", reference: "MKT-7318", funding: "Cash + Credits" },
+  { id: "contest-multi-entry", type: "contest", title: "Bitcoin Daily · Jun 7, 2026", detail: "Jun 7, 2026", group: "Jun 7", ageDays: 70, timestamp: "11:08am", amount: -5, unit: "USDC", status: "Entered", reference: "CON-1432", funding: "Cash" },
   { id: "credit-deposit-match-history", type: "credits", title: "Credits added", detail: "Deposit match", group: "Mar 29", ageDays: 140, timestamp: "9:30am", amount: 20, unit: "credits", status: "Completed", source: "Deposit match" },
 ];
 
