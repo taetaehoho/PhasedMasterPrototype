@@ -1577,8 +1577,10 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\} cryptoAsset=\{winnerCryptoAssetReview\.key\}/);
   assert.doesNotMatch(phaseSeven, /<PhaseWinnerModalSpecimen[^>]+variant=/, "Winner detail review must not expose an unsupported single-entry modal");
   assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
-  assert.match(page, /ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED/);
+  assert.match(page, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner fixtures must preserve the source timed-window anatomy without a fragile runtime data-module import");
   assert.match(winnerSpecimens, /result: "BTC price up"/);
+  assert.match(winnerSpecimens, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner review fixtures must not depend on runtime interop with the Crypto activity module");
+  assert.match(page, /PEOPLE\.get\(new URLSearchParams\(window\.location\.search\)\.get\("profile"\) \?\? ""\)/, "The URL-backed public profile route must read the people registry with its Map API");
   assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
   assert.match(page, /result: "9 pick combo"/);
   assert.doesNotMatch(page, /9-pick same-game combo/);

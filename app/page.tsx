@@ -8,7 +8,6 @@ import CryptoEntriesList from "./crypto/full/components/EntriesList.jsx";
 import CryptoBetSlip from "./crypto/full/components/BetSlip.jsx";
 import CryptoMobileSlipBar from "./crypto/full/components/MobileSlipBar.jsx";
 import CryptoParlaySheet from "./crypto/full/components/ParlaySheet.jsx";
-import { ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED } from "./crypto/full/data/chat.js";
 import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeCryptoSlip } from "./crypto/full/data/slipMath.js";
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
@@ -3328,7 +3327,7 @@ function SlipCountTicker({ count }: { count: number }) {
 export default function Home() {
   const requestedPortfolioProfile = typeof window === "undefined"
     ? undefined
-    : PEOPLE.find((person) => person.handle === new URLSearchParams(window.location.search).get("profile"));
+    : PEOPLE.get(new URLSearchParams(window.location.search).get("profile") ?? "");
   const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
   const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
@@ -16617,10 +16616,25 @@ const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   payout: 27,
 };
 
-function cryptoActivityWindows(id: string): CryptoWinnerWindow[] {
-  const activity = CRYPTO_ACTIVITY_SEED.find((item) => item.id === id);
-  return (activity?.parlay?.windows ?? []) as CryptoWinnerWindow[];
-}
+const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow[]> = {
+  a1: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+  ],
+  a2: [{ label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } }],
+  a3: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+    { label: "10:15–10:20am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.19, eth: -0.24, sol: 0.28 } },
+  ],
+  a4: [{ label: "10:05–10:10am", picks: { sol: "down" }, changePct: { sol: -0.31 } }],
+  a5: [
+    { label: "10:10–10:15am", picks: { eth: "up" }, changePct: { eth: 0.36 } },
+    { label: "10:15–10:20am", picks: { eth: "down" }, changePct: { eth: -0.24 } },
+  ],
+};
+
+const cryptoActivityWindows = (id: string) => WINNER_CRYPTO_WINDOWS[id] ?? [];
 
 const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
   kind: "market",
