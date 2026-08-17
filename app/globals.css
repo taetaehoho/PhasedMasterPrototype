@@ -11575,7 +11575,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__what small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerCard__picks { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
 .winnerCard__what--market > .winnerCard__picks { width: 100%; margin-top: 0; }
-.winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-style: normal; line-height: 16px; white-space: nowrap; }
+.winnerCard__picks em { padding: 4px 10px; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-family: var(--type-desktop-default-sm-font-family); font-size: var(--type-desktop-default-sm-font-size); font-style: var(--type-desktop-default-sm-font-style); font-weight: var(--type-desktop-default-sm-font-weight); line-height: var(--type-desktop-default-sm-line-height); letter-spacing: var(--type-desktop-default-sm-letter-spacing); white-space: nowrap; }
 .winnerCard__pickOverflow { align-self: center; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerContestResult { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
 .winnerCard--contest .winnerContestResult { width: 100%; min-width: 0; margin-top: 0; }

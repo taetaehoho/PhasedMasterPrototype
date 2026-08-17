@@ -2,6 +2,8 @@
 
 This document is the canonical Phase 7 contract for Recent Winners. It records the current prototype after the August 14 review and supersedes earlier descriptions of separate Combo and Single card tabs.
 
+Winner selection chips use the shared 14px small-body design-system role across Sports, Mentions, Crypto, Culture, and Contest cards. Their pill padding and nowrap behavior remain shared; overflow stays represented by the existing `+N` disclosure rather than shrinking chip text.
+
 ## Placement and inventory
 
 - `RecentSportsWins` is the shared section renderer. Cards are not forked by destination.
