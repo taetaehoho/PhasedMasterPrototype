@@ -423,30 +423,28 @@ test("Culture submissions persist as More entries with generic official-result s
 test("Recent winners includes a phase-gated Culture result", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
-  const renderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
+  const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
 
   assert.match(fixtures, /marketId: "more-bieber-baby"[^\n]+result: "Yes • Next child is a boy"[^\n]+picks: \["Yes • Next child is a boy"\]/);
   assert.match(fixtures, /when: "Aug 13, 2026"[^\n]+marketId: "more-bieber-baby"/);
   assert.doesNotMatch(fixtures, /when: "(?:Dec 14, 2026|Mar 8, 2027)"/);
-  assert.match(renderer, /market && !marketAvailable\(market, demoPhase\)/);
-  assert.match(renderer, /\}\)\.slice\(0, 3\)/);
+  assert.match(home, /demoPhase >= 7 && <RecentSportsWins/);
+  assert.match(home, /includeContestWinners/);
 });
 
 test("Recent winners share precise currency, factual dates, and display-name identity", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const formatter = sliceBetween(page, "const formatWinnerCurrency", "const RECENT_WINNERS");
-  const homeRenderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
   const phaseFixtures = sliceBetween(page, "const PHASE_CULTURE_COMBO_WINNER", "function phaseWinnerForReview");
   const winnerCards = sliceBetween(page, "function SportsWinnerCard", "function WinnerSettledMarketPickRow");
   const winnerModal = sliceBetween(page, "function WinnerEntryModal", "function RecentSportsWins");
 
   assert.match(formatter, /minimumFractionDigits: Number\.isInteger\(value\) \? 0 : 2/);
   assert.match(formatter, /maximumFractionDigits: 2/);
-  assert.match(homeRenderer, /formatWinnerCurrency\(winner\.payout\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.stake\)/);
   assert.match(winnerCards, /formatWinnerCurrency\(winner\.payout\)/);
   assert.match(winnerModal, /formatWinnerCurrency\(winner\.payout\)/);
-  assert.doesNotMatch(`${homeRenderer}\n${winnerCards}`, /\$\{winner\.(?:stake|payout)\}/);
+  assert.doesNotMatch(winnerCards, /\$\{winner\.(?:stake|payout)\}/);
   assert.doesNotMatch(phaseFixtures, /when: "Mar 8, 2027"/);
   assert.match(page, /\{ name: "Pho Guy", handle: "pho_guy"/);
 });
@@ -455,14 +453,12 @@ test("Recent sports combo winners expose the picks that produced the win", async
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const fixtures = sliceBetween(page, "const RECENT_WINNERS", "const WINNER_CARD_VISIBLE_PICKS");
   const labels = sliceBetween(page, "function winnerPickLabels", "function WinnerCryptoChips");
-  const homeRenderer = sliceBetween(page, "function RecentWinners", "type FeedEntry");
   const sportsRenderer = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
 
   assert.match(fixtures, /gameId: "den-mil", result: "2 pick combo", selectionIds: \["giannis-30", "jokic-10ast"\]/);
   assert.match(labels, /winner\.selectionIds \?\? \[\]/);
   assert.match(labels, /\.map\(\(id\) => BY_ID\.get\(id\)\)/);
   assert.match(labels, /\.map\(parlayLegCopy\)/);
-  assert.match(homeRenderer, /picks=\{winnerPickLabels\(winner\)\}/);
   assert.match(sportsRenderer, /picks=\{winnerPickLabels\(winner\)\}/);
 });
 
@@ -1557,6 +1553,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(page, /function HomeMatchupCard\b/, "Home must not retain a parallel matchup-card renderer");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "Home must show a cross-category Recent winners row");
   assert.match(homeOverview, /<RecentSportsWins[\s\S]{0,220}includeContestWinners/, "Home must include contest winners in Recent winners");
+  assert.doesNotMatch(page, /function RecentWinners\(/, "Later cumulative phases must not replace the canonical Recent Winners renderer with a social-card fork");
   assert.match(allMarketsLobby, /<RecentSportsWins[\s\S]{0,180}mixedCategories/, "All Markets must show a cross-category Recent winners row");
   assert.doesNotMatch(allMarketsLobby, /includeContestWinners/, "The Markets lobby must retain its market-only Recent winners mix");
 
@@ -1569,7 +1566,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const recentSportsWins = sliceBetween(page, "function RecentSportsWins", "function PlayerHotStreaks");
   const recentWinnersFeedContent = sliceBetween(page, "function RecentWinnersFeedContent", "function RecentSportsWins");
   const winnerSpecimens = sliceBetween(page, "type WinnerCategoryReview", "function flattenPhaseComponentNodes");
-  const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "function RecentWinners");
+  const winnerCryptoChips = sliceBetween(page, "function WinnerCryptoChips", "type FeedEntry");
   const winnerCard = sliceBetween(page, "function SportsWinnerCard", "function WinnerEntryModal");
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen family=\{winnerCardFamilyReview\.key\} variant=\{winnerEntryTypeReview\.key\} category=\{winnerCategoryReview\.key\}/);
@@ -1711,7 +1708,7 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/);
   assert.match(foundation, /<SectionHeader title="Recent winners" actionLabel="View all"/);
   assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
-  assert.match(page, /<SectionHeader title="Recent winners" headingId="home-winners-title"/);
+  assert.match(page, /<SectionHeader title="Recent winners" headingId="recent-wins-title"/);
   assert.match(page, /<SectionHeader[\s\S]*?title="Community picks"[\s\S]*?trailing=/);
   assert.match(page, /<SectionHeader title="Trending markets" description=/);
   assert.match(page, /<SectionHeader title="Popular players" description=/);

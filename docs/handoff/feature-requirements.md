@@ -328,6 +328,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** net-new shared module at Phase 7.
 
 - Render one shared implementation on Home and Markets; do not fork the cards by destination.
+- Preserve that canonical renderer in every later cumulative phase. Social and discovery features must not replace Recent Winners with a second card implementation or move payout, identity, and selection content into a conflicting layout.
 - Market-lobby feeds show settled market wins with a concrete market, outcome, and stake-to-payout context. Home may include one representative contest win using the same card presentation.
 - Support one Winner card specimen with `winnerCardFamily=market|contest`. Market covers Single/Combo across Sports, Mentions, Crypto, and Culture. Contest covers Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded.
 - Components keeps four top-level tabs only: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers; family, entry type, market type, contest type, and dependent variant controls are URL-backed rows inside Winner card review.

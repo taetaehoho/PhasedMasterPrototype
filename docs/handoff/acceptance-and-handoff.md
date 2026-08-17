@@ -176,6 +176,7 @@ broadcasts move to Phase 4.
 - The crypto chart uses the full Markets width when no live Mention cards exist. One or two cards occupy the adjacent rail; only additional cards continue below as overflow.
 - The Mention inventory control has distinct 0, 1, 2, and 3 stops so both density boundaries are directly reviewable. Any standalone market collection containing exactly two cards expands to two equal full-width columns; an empty third column fails acceptance.
 - Markets and Home reuse one shared winner-card presentation. The all-Markets and league-lobby feeds remain market-only; Home may include one representative contest winner.
+- Later cumulative phases continue to render that shared presentation; Social and discovery additions must not introduce a second Recent Winners card fork.
 - Every Recent winners section shows no more than three cards; the full category fixture inventory remains available through Components review controls.
 - The Markets and Home fixture pool includes Sports, Mentions, Crypto, and Culture winners instead of filling every position from one league; each section displays the first three relevant cards, while sports-only destinations remain league-scoped.
 - Before Phase 10, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 13.

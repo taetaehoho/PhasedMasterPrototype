@@ -7394,56 +7394,6 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
 
-function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderboard, demoPhase }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onViewLeaderboard: () => void; demoPhase: number }) {
-  const winners = RECENT_WINNERS.filter((winner) => {
-    if (winner.kind !== "market") return true;
-    const game = GAMES.find((item) => item.id === winner.gameId);
-    const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-    if (market && !marketAvailable(market, demoPhase)) return false;
-    return !game || (game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 12 : demoPhase >= 13);
-  }).slice(0, 3);
-  return (
-    <section className="homeSection winnersSection" aria-labelledby="home-winners-title">
-      <SectionHeader title="Recent winners" headingId="home-winners-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <div className="winnersGrid">
-        {winners.map((winner) => {
-          const person = personFor(winner.handle);
-          const isMarket = winner.kind === "market";
-          const game = isMarket ? GAMES.find((item) => item.id === winner.gameId) : undefined;
-          const market = isMarket && winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-          const context = isMarket ? (game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result) : `${winner.contest} • Contest`;
-          const detail = isMarket
-            ? winner.result
-            : winner.contestType === "Survivor"
-              ? survivorWinnerSummary(winner)
-              : winner.contestType === "Crypto Daily"
-                ? "Predicted $116,240"
-                : winner.contestType === "Tweet count"
-                  ? "8 of 8 correct"
-                  : winner.contestType === "Roster"
-                    ? "132.4 total points"
-                    : "10 of 12 correct";
-          return (
-            <article className="winnerCard" key={`${winner.handle}-${winner.when}`}>
-              <div className="winnerCard__top">
-                <button type="button" className="winnerCard__who" onClick={() => onOpenProfile(person)}>
-                  <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
-                  <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-                </button>
-                <FollowButton handle={winner.handle} following={following.includes(winner.handle)} onToggle={onToggleFollow} size="sm" />
-              </div>
-              <div className="winnerCard__what"><strong>{context}</strong>{isMarket ? <WinnerPickChips picks={winnerPickLabels(winner)} fallback={detail} /> : winner.picks ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : <small>{detail}</small>}</div>
-              <div className="winnerCard__foot">
-                <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[]; expiresAfterMs?: number };
 
 const FOLLOW_FEED: FeedEntry[] = [
@@ -8446,11 +8396,13 @@ function HomeOverview({
 
       {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />}
 
-      {demoPhase >= 10 ? (
-        <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
-      ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />
-      ) : null}
+      {demoPhase >= 7 && <RecentSportsWins
+        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 12 : demoPhase >= 13)}
+        mixedCategories
+        includeContestWinners
+        onViewLeaderboard={onOpenLeaderboard}
+        onOpenProfile={onOpenProfile}
+      />}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
 
