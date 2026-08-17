@@ -1,6 +1,6 @@
 # Transaction history contract
 
-**Phase status:** Ready for handoff as of August 16, 2026. The product owner promoted the phase after reconciling the product slice, shared component specimens, responsive variants, handoff contract, production build, and automated checks. This status does not rewrite the earlier published Ready-for-review evidence; the next release must record its own publication evidence.
+**Phase status:** Ready for handoff and published privately as Sites version 533 on August 16, 2026. The product owner promoted the phase after reconciling the product slice, shared component specimens, responsive variants, handoff contract, production build, and all 353 automated checks. This does not rewrite the earlier version 517 Ready-for-review evidence.
 
 Phase 9 adds a signed-in **Transaction history** destination between Settings and the NHL launch. The Account panel exposes it between Portfolio and Settings. Logged-out users never receive the entry point or account ledger content.
 
