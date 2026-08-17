@@ -12242,7 +12242,7 @@ h1, h2, h3, p { margin: 0; }
 .transactionDetail__summary--accent > span:first-child strong { color: var(--color-text-accent); }
 .transactionDetail__summary--amountOnly { grid-template-columns: 1fr; }
 .transactionDetail__facts { margin-top: 24px; display: grid; }
-.transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--color-divider-default); }
+.transactionDetail__facts > div { min-height: 48px; padding: 12px 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; border-bottom: 1px solid var(--divider); }
 .transactionDetail__facts > div:last-child { border-bottom: 0; }
 .transactionDetail__facts dt { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .transactionDetail__facts dd { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 12px; line-height: 18px; text-align: right; }

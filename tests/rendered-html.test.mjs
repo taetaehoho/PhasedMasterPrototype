@@ -3566,6 +3566,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /useEffect\(\(\) => \(\) => window\.clearTimeout\(copyTimer\.current\), \[\]\)/, "Copy-confirmation cleanup must remain independent from dialog focus management");
   assert.match(css, /\.transactionDetail__explorer \{[^}]*text-decoration: none;/, "The BaseScan action must retain button styling without link underlining");
   assert.match(css, /\.transactionDetail__facts > div:last-child \{ border-bottom: 0; \}/, "The final transaction-detail fact must not render a trailing divider");
+  assert.match(css, /\.transactionDetail__facts > div \{[^}]*border-bottom: 1px solid var\(--divider\);/, "Transaction-detail facts must use the darker shared divider token");
   assert.match(transactions, /const closeSelected = useCallback\(\(\) => setSelected\(null\), \[\]\);[\s\S]*onClose=\{closeSelected\}/, "The detail lifecycle must receive a stable close callback so timers and focus state survive unrelated renders");
   assert.match(transactions, /aria-label=\{`Open \$\{transaction\.title\}, \$\{transaction\.detail\}, \$\{transaction\.timestamp\}/, "A transaction row's accessible name must retain its context and timestamp");
   assert.doesNotMatch(transactions, /className="transactionRow__chevron"/, "Transaction rows must not repeat a disclosure arrow when the whole row is already the detail target");
