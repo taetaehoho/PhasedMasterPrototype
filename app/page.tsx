@@ -7927,7 +7927,7 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
           {transaction.reference && <div><dt>Entry reference</dt><dd className="transactionDetail__id"><span>{transaction.reference}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "reference" ? "Entry reference copied" : "Copy entry reference"} title={copiedField === "reference" ? "Copied" : "Copy entry reference"} onClick={() => void copyDetailValue("reference", transaction.reference ?? "")}><LibraryIcon name={copiedField === "reference" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "reference" ? "Entry reference copied" : ""}</span></dd></div>}
-          {transaction.funding && <div><dt>Funding source</dt><dd>{transaction.funding}</dd></div>}
+          {transaction.funding && <div><dt>Paid with</dt><dd>{transaction.funding}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
           <a className="transactionDetail__explorer" href={`https://basescan.org/tx/${transaction.transactionHashFull ?? transaction.transactionHash}`} target="_blank" rel="noreferrer">View on BaseScan <LibraryIcon name="ArrowRight" /></a>

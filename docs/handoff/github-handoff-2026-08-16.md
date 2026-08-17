@@ -47,6 +47,7 @@ This record reconciles the product and implementation changes published on Augus
 ### Transaction history and phase sequence
 
 - Phase 9 adds **Transaction history** between Settings and NHL, reachable from Account between Portfolio and Settings.
+- Market and Contest entry details label the payment method **Paid with** (Cash, Credits, or Cash + Credits) so the language is clear to customers.
 - Phase 9 In Context has no Surface control because Transaction history is one Account-ledger destination; its useful controls are transaction state and signed-in/signed-out experience.
 - The ledger covers deposits, withdrawals, and Credits additions and expiration. It uses **Credits**—not “bonus credits”—with the stacked-coin icon. The unsupported Reversed scenario is removed until a real operational requirement is defined.
 - Introductory Credits use the customer-facing source label **Welcome offer**, not “airdrop,” in both ledger rows and transaction details.
