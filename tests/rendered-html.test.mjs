@@ -3957,6 +3957,13 @@ test("Home sports previews fill the desktop matchup rail with three cards", asyn
   assert.match(rail, /grid-template-rows: repeat\(3, minmax\(0, 1fr\)\)/);
 });
 
+test("the eight-film Culture card uses the multi-selection preview treatment", async () => {
+  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const fixture = source.match(/\{ id: "more-awards-winners"[^\n]+/)?.[0] ?? "";
+  assert.match(fixture, /selectionChips: \["North Star", "Afterlight", "Second City"\]/);
+  assert.match(fixture, /remainingSelections: 5/);
+});
+
 test("mobile prop category chips use the shared 14px type scale", async () => {
   const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const mobilePass = sliceBetween(styles, "/* Mobile pass. Each of these overrides", "@media (max-width: 520px)");
