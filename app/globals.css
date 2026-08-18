@@ -11815,12 +11815,11 @@ h1, h2, h3, p { margin: 0; }
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--color-surface-strong);
 }
 .feedEntry__asset img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .feedEntry__asset--crypto img { width: 100%; height: 100%; object-fit: cover; }
-.feedEntry__asset--multi { border-radius: 8px; }
 .feedEntry__asset--multi img { object-position: 74% 68%; }
 .feedEntry__asset--eth img { filter: none; }
 .feedEntry__assetStack {

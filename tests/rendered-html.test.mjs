@@ -2600,7 +2600,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
   assert.match(css, /\.feedEntry__asset \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Community artwork should align to the shared identity footprint");
-  assert.match(css, /\.feedEntry__asset \{[\s\S]*?border-radius: 8px;/, "Community market artwork should use one square thumbnail treatment");
+  assert.match(css, /\.feedEntry__asset \{[^}]*?border-radius: 8px;/, "Every Community market thumbnail should use the shared square treatment");
+  assert.match(css, /\.feedAvatar \{[^}]*?border-radius: 50%;/, "Community member avatars should remain circular");
   assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
