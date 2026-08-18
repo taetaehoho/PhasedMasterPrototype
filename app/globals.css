@@ -11630,6 +11630,8 @@ h1, h2, h3, p { margin: 0; }
   animation: dialogIn var(--motion-sheet) var(--ease-sheet);
 }
 .winnerEntryModal > .sheetHandle { display: none; }
+.winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader { position: sticky; top: calc(-1 * var(--space-24)); z-index: 2; margin: calc(-1 * var(--space-24)); margin-bottom: 0; padding: var(--space-24); padding-bottom: 0; background: var(--color-surface-base); }
+.winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader::after { content: ""; position: absolute; right: 0; bottom: -16px; left: 0; z-index: -1; height: 16px; background: var(--color-surface-base); }
 .winnerEntryModal__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .winnerEntryModal__head h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
 .winnerEntryModal__close { width: 44px; height: 44px; flex: none; display: grid; place-items: center end; background: transparent; color: var(--color-text-primary); cursor: pointer; }
@@ -11687,6 +11689,7 @@ h1, h2, h3, p { margin: 0; }
     animation: sheetIn var(--motion-sheet) var(--ease-sheet);
   }
   .winnerEntryModal--marketDetail > .sheetHandle { display: block; }
+  .winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader { top: -24px; margin: -24px -20px 0; padding: 24px 20px 0; }
   .winnerEntryModal--marketDetail .winnerEntryModal__head { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
   .winnerEntryModal__context { margin-top: 16px; padding-top: 12px; }

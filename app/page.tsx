@@ -17882,13 +17882,15 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
     <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal winnerEntryModal--marketDetail" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
       <MobileSheetHandle onDismiss={onClose} />
-      <div className="winnerEntryModal__head">
-        <h2 id="winner-entry-title">Winning entry</h2>
-        <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
-      </div>
-      <div className="winnerEntryModal__summary">
-        <span><strong>{formatMultiplier(multiplier, 1)}</strong><small>Multiplier</small></span>
-        <span><strong>{formatWinnerCurrency(winner.payout)}</strong><small>Payout</small></span>
+      <div className="winnerEntryModal__stickyHeader">
+        <div className="winnerEntryModal__head">
+          <h2 id="winner-entry-title">Winning entry</h2>
+          <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
+        </div>
+        <div className="winnerEntryModal__summary">
+          <span><strong>{formatMultiplier(multiplier, 1)}</strong><small>Multiplier</small></span>
+          <span><strong>{formatWinnerCurrency(winner.payout)}</strong><small>Payout</small></span>
+        </div>
       </div>
       {cryptoPicks.length === 0 && <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>}
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">

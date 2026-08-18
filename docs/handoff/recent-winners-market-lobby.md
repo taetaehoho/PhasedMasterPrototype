@@ -109,6 +109,7 @@ Copied review links must preserve every visible dependent control.
 - The modal is for market entries with hidden selections. Contest cards remain compact and do not open this market-entry modal.
 - Use the concise result title. The nine-leg Sports fixture is `9 pick combo`.
 - Put Multiplier and Payout directly below the title and do not repeat a payout footer.
+- Keep the title and summary as one sticky header while detail rows scroll underneath. On the 390px sheet, the shared handle and summary remain pinned; the title and X remain intentionally absent.
 - Desktop uses a transparent 44×44px X target labelled `Close full entry`; X, scrim, and Escape dismiss it. The 390px bottom sheet omits the X and dismisses through its shared drag handle, scrim, or Escape.
 - Sports legs reuse the settled My Entries/Portfolio row and retain identity, market, selected line, win mark, and recorded result. Dense lists scroll inside the modal without dropping legs.
 - The 390px Components review frame expands enough to expose all nine Sports rows; none may be hidden behind the fixed 844px specimen window.
