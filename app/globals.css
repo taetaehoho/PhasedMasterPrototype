@@ -1928,10 +1928,10 @@ h1, h2, h3, p { margin: 0; }
    whole message takes warning/content. A status keeps the neutral surface and
    neutral text: the two tones have to stay tellable apart at a glance, and
    colouring both would spend the signal on things that need no action. */
-/* Warning callouts need a full content-rhythm step after the pick list. The
-   neutral status family keeps its tighter cadence, while actionable warnings
-   sit far enough below ringed or suspended legs to read as a separate block. */
-.slipProviderState--warning { margin-top: 20px; background: var(--color-warning-bg); }
+/* The warning belongs to the pick list it explains. It keeps the shared
+   callout rhythm rather than adding a second, floating gap beneath the last
+   pick. */
+.slipProviderState--warning { margin-top: 8px; background: var(--color-warning-bg); }
 .slipProviderState--warning > .libraryIcon,
 .slipProviderState--warning .slipProviderState__copy > strong,
 .slipProviderState--warning p { color: var(--color-warning-content); }
