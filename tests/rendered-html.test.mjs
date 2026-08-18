@@ -2498,6 +2498,10 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
+  assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
+  assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
+  assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__counts \{ grid-area: 1 \/ 1; justify-self: end; \}/, "Desktop social counts should terminate at the feed-filter edge");
+  assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:-16px\}\}/, "Desktop Portfolio should nudge the P&L rail above the feed controls");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");

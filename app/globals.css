@@ -12002,6 +12002,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__social .followButton { margin-left: 8px; }
 .portfolioViewer__stat { min-width: 76px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: right; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: transparent; }
@@ -12010,6 +12011,17 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__stat span { color: var(--color-text-tertiary); font-size: 13px; line-height: 18px; transition: color var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover span { color: var(--color-text-primary); }
 .portfolioFrame--withBar { height: auto; flex: 1; }
+
+/* Above the compact shell boundary, the social header shares the Portfolio
+   content grid: connection counts terminate with the entry filters, while a
+   visitor's Follow control occupies the analytics-rail column. */
+@media (min-width: 1100px) {
+  .portfolioViewer__barInner { display: grid; grid-template-columns: minmax(0, 1fr) 332px; column-gap: 24px; }
+  .portfolioViewer__who { grid-area: 1 / 1; }
+  .portfolioViewer__social { display: contents; }
+  .portfolioViewer__counts { grid-area: 1 / 1; justify-self: end; }
+  .portfolioViewer__follow { grid-area: 1 / 2; justify-self: end; align-self: center; }
+}
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
 .socialConnections__scrim { padding: 0; border: 0; cursor: pointer; }
@@ -12050,6 +12062,7 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
   .portfolioViewer__who { width: 100%; }
   .portfolioViewer__social { width: 100%; margin-left: 0; }
+  .portfolioViewer__counts { flex: 1; }
   .portfolioViewer__stat { flex: 1; align-items: center; }
   .portfolioViewer__social .followButton { min-width: 108px; }
   .socialConnections { padding: 0; place-items: end center; }
