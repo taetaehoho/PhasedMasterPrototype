@@ -17869,8 +17869,8 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
       </div>
       <div className="winnerEntryModal__summary">
-        <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
-        <span><small>Payout</small><strong>{formatWinnerCurrency(winner.payout)}</strong></span>
+        <span><strong>{formatMultiplier(multiplier, 1)}</strong><small>Multiplier</small></span>
+        <span><strong>{formatWinnerCurrency(winner.payout)}</strong><small>Payout</small></span>
       </div>
       <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
