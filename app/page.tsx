@@ -12293,13 +12293,14 @@ function settledPickValue(selection: Selection, game: Game) {
 
 type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 
-function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean }) {
+function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true, stackResult = false }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean; stackResult?: boolean }) {
   const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
+  const stackedResult = stackResult ? resultCopy.match(/^(\d+(?:\.\d+)?)\s+(.+)$/) : null;
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
       <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-      <span className="sportsLivePick__progress sportsSettledPick__result">{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{resultCopy}</span>
+      <span className={`sportsLivePick__progress sportsSettledPick__result${stackedResult ? " sportsSettledPick__result--stacked" : ""}`}>{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{stackedResult ? <><strong>{stackedResult[1]}</strong><small>{stackedResult[2]}</small></> : resultCopy}</span>
     </div>
   );
 }
@@ -17872,7 +17873,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         {isMultiAssetCrypto
           ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
           : game && sportsSelections.length > 0
-          ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
+          ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} stackResult />)
           : picks.map((pick, index) => {
             const cryptoWindow = cryptoWindows[index];
             const cryptoAsset = cryptoWindow ? Object.keys(cryptoWindow.picks)[0] as CryptoAssetId | undefined : undefined;

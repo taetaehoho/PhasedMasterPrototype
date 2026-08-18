@@ -11643,6 +11643,9 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__context { margin-top: 24px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
 .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 1px; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked { display: flex; flex-direction: column; align-items: flex-end; gap: 0; line-height: 18px; text-align: right; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked strong { font-size: 14px; font-weight: 500; line-height: 18px; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
 .winnerEntryModal__marketCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .winnerEntryModal__marketPick--mention { grid-template-columns: minmax(0, 1fr) auto; }
 .winnerEntryModal__settledPicks .slipGameMark { width: 28px; height: 28px; }
