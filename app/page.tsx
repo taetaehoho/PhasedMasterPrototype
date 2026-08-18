@@ -17795,11 +17795,11 @@ function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
   const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
   const isMention = market?.category === "Mention";
-  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}`}>
+  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}${selectionArtwork ? " winnerEntryModal__marketPick--poster" : ""}`}>
     {isMention
       ? null
       : selectionArtwork
-      ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={selectionArtwork} alt={`${detail} poster`} /></span>
+      ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork winnerEntryModal__marketMark--poster"><img src={selectionArtwork} alt={`${detail} poster`} /></span>
       : market
       ? <DetailIdentity market={market} />
       : cryptoArtwork

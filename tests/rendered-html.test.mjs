@@ -1670,6 +1670,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(cryptoWindowRow, />Won</, "Multi-asset Crypto rows must not repeat the entry-level winning state in a dedicated result column");
   assert.match(css, /\.winnerEntryModal__cryptoWindow \{[^}]*grid-template-columns: 120px minmax\(0, 1fr\);/, "Multi-asset Crypto windows must give the chip column all remaining desktop width");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
+  assert.match(page, /selectionArtwork \? " winnerEntryModal__marketPick--poster"/, "Culture poster rows must opt into the larger thumbnail column");
+  assert.match(css, /\.winnerEntryModal__marketMark--poster \{ width: 36px; height: 36px; \}/, "Culture winner thumbnails must use the larger 36px poster treatment");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.match(winnerModal, /<h2 id="winner-entry-title">Winning entry<\/h2>/, "Winner details must use one concise, domain-neutral sheet title");
   assert.doesNotMatch(winnerModal, /<h2 id="winner-entry-title">\{winner\.result\}<\/h2>/, "Winner details must not repeat the card result as the sheet title");

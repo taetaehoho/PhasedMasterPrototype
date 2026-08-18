@@ -11653,6 +11653,8 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__settledPicks .detailIdentity { width: 28px; height: 28px; border-radius: var(--radius-8); font-size: 9px; }
 .winnerEntryModal__marketMark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 9px; font-weight: 700; }
 .winnerEntryModal__marketMark--artwork { overflow: hidden; border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.winnerEntryModal__marketMark--poster { width: 36px; height: 36px; }
+.winnerEntryModal__marketPick--poster { grid-template-columns: 36px minmax(0, 1fr) auto; }
 .winnerEntryModal__marketMark--artwork img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .winnerEntryModal__cryptoWindow { min-height: 72px; display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid var(--color-border-subtle); }
 .winnerEntryModal__cryptoWindow:last-child { border-bottom: 0; }
@@ -11691,6 +11693,7 @@ h1, h2, h3, p { margin: 0; }
   .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
   .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--poster { grid-template-columns: 36px minmax(0, 1fr) auto; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick .sportsSettledPick__result { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--mention { grid-template-columns: minmax(0, 1fr) auto; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--mention .sportsSettledPick__result { grid-column: 2; }
