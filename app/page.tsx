@@ -17818,7 +17818,6 @@ function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow })
         {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}{window.changePct?.[asset as CryptoAssetId] !== undefined ? ` ${formatCryptoChange(window.changePct[asset as CryptoAssetId]!)}` : ""}
       </span>)}
     </span>
-    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
   </div>;
 }
 

@@ -1667,6 +1667,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(cryptoWindowRow, /Object\.entries\(window\.picks\)/);
   assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
   assert.match(cryptoWindowRow, /formatCryptoChange\(window\.changePct\[asset as CryptoAssetId\]!\)/, "Multi-asset Crypto result chips must state each asset's signed settled percentage move");
+  assert.doesNotMatch(cryptoWindowRow, />Won</, "Multi-asset Crypto rows must not repeat the entry-level winning state in a dedicated result column");
+  assert.match(css, /\.winnerEntryModal__cryptoWindow \{[^}]*grid-template-columns: 120px minmax\(0, 1fr\);/, "Multi-asset Crypto windows must give the chip column all remaining desktop width");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.match(winnerModal, /<h2 id="winner-entry-title">Winning entry<\/h2>/, "Winner details must use one concise, domain-neutral sheet title");
