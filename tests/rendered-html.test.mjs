@@ -2563,6 +2563,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(page, /artwork: "\/assets\/social\/bitcoin-community\.png"/, "Bitcoin picks should use the supplied Bitcoin artwork");
   assert.match(page, /artwork: "\/assets\/social\/ethereum-community\.png"/, "Ethereum picks should use the supplied Ethereum artwork");
   assert.match(page, /artwork: "\/assets\/social\/solana-community\.png"/, "Solana picks should use the supplied Solana artwork");
+  assert.match(page, /artwork: "\/assets\/markets\/nebius-mark\.svg"/, "Nebius picks should use the Nebius identity mark rather than a generic topic image");
   assert.match(page, /mark: "MULTI"[\s\S]*?artwork: "\/assets\/markets\/crypto-price-multiasset\.png"/, "Multi-asset Community picks should use the shared multi-asset chart artwork");
   assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
   assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
@@ -2585,6 +2586,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");
   assert.match(css, /\.feedEntry__asset \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Community artwork should align to the shared identity footprint");
+  assert.match(css, /\.feedEntry__asset \{[\s\S]*?border-radius: 8px;/, "Community market artwork should use one square thumbnail treatment");
   assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
