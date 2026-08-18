@@ -2179,8 +2179,13 @@ test("Phase 3 launches multi-term earnings calls and their Portfolio lifecycle o
   for (const ticker of ["NBIS", "DDOG", "CEG", "COP", "PH"]) {
     assert.match(page, new RegExp(`identity: \\{ symbol: "${ticker}"`), `${ticker} earnings market missing`);
   }
-  assert.match(page, /What will Nebius say during its Q2 2026 earnings call\?/);
-  assert.match(page, /closes: "Aug 12 • 8am"/);
+  assert.match(page, /const EARNINGS_CALL_EVENTS = \{[\s\S]*?nebius: \{ company: "Nebius", period: "Q2 2026", scheduled: "Aug 12 • 8am" \}/);
+  assert.match(page, /const earningsCallTitle = \(event: EarningsCallEvent, trackedTerm\?: string\)/);
+  assert.match(page, /title: earningsCallTitle\(EARNINGS_CALL_EVENTS\.nebius\)/);
+  assert.match(page, /meta: earningsCallSubhead\(EARNINGS_CALL_EVENTS\.nebius\)/);
+  assert.match(page, /closes: earningsCallSubhead\(EARNINGS_CALL_EVENTS\.nebius\)/);
+  assert.doesNotMatch(page, /say during its Q2(?: 2026)? earnings call/);
+  assert.doesNotMatch(page, /meta: "Nebius Q2 2026 • Aug 12 • 8am"/);
 
   // Launch is one coherent shape: a company call with several word/phrase
   // outcomes. Standalone cards wait for Phase 4; count thresholds are unsupported.

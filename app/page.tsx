@@ -1245,11 +1245,36 @@ const CRYPTO_ASSETS = [
   { id: "sol", symbol: "SOL", name: "Solana", color: "#c248ff", price: "$184.20", change: "−0.6%", up: 2.04, down: 1.78 },
 ];
 
+type EarningsCallEvent = {
+  company: string;
+  period: string;
+  scheduled: string;
+};
+
+// Earnings-call cards, detail views, and Search share this identity instead of
+// authoring parallel display strings. The title stays concise; the period and
+// scheduled time belong in the subhead.
+const EARNINGS_CALL_EVENTS = {
+  nebius: { company: "Nebius", period: "Q2 2026", scheduled: "Aug 12 • 8am" },
+  datadog: { company: "Datadog", period: "Q2 2026", scheduled: "Aug 11 • 8am" },
+  constellation: { company: "Constellation Energy", period: "Q2 2026", scheduled: "Aug 11 • 7:30am" },
+  conoco: { company: "ConocoPhillips", period: "Q2 2026", scheduled: "Aug 11 • 7am" },
+  parker: { company: "Parker-Hannifin", period: "Q2 2026", scheduled: "Aug 11 • 8:30am" },
+} as const satisfies Record<string, EarningsCallEvent>;
+
+const earningsCallTitle = (event: EarningsCallEvent, trackedTerm?: string) => (
+  trackedTerm
+    ? `Will ${event.company} say “${trackedTerm}” during its earnings call?`
+    : `What will ${event.company} say during its earnings call?`
+);
+
+const earningsCallSubhead = (event: EarningsCallEvent) => `${event.period} • ${event.scheduled}`;
+
 const MIXED_MARKETS: MixedMarket[] = [
   { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
   { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
-  { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
+  { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: earningsCallTitle(EARNINGS_CALL_EVENTS.nebius), meta: earningsCallSubhead(EARNINGS_CALL_EVENTS.nebius), left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
   { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience", selectionChips: ["North Star", "Afterlight", "Second City"], remainingSelections: 5 },
 ];
@@ -1328,11 +1353,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "mention-earnings-words",
     category: "Mention",
-    topic: "Nebius Q2 2026 earnings call",
+    topic: "Nebius earnings call",
     tag: "Technology",
-    title: "What will Nebius say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.nebius),
     description: "Investors expect updates on AI cloud capacity and major partners as Nebius continues its buildout. The call will test whether demand and funding appear to be keeping pace.",
-    closes: "Aug 12 • 8am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.nebius),
     callDate: "Aug 12, 2026",
     callDuration: "61 min",
     closesAt: "2026-08-12T08:00:00-04:00",
@@ -1355,11 +1380,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "earnings-datadog-terms",
     category: "Mention",
-    topic: "Datadog Q2 2026 earnings call",
+    topic: "Datadog earnings call",
     tag: "Technology",
-    title: "What will Datadog say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.datadog),
     description: "Expect discussion of AI products, enterprise demand, and usage growth. Datadog is viewed as resilient, with attention on whether consumption and margins can stay strong.",
-    closes: "Aug 11 • 8am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.datadog),
     callDate: "Aug 11, 2026",
     callDuration: "58 min",
     closesAt: "2026-08-11T08:00:00-04:00",
@@ -1380,11 +1405,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "earnings-constellation-terms",
     category: "Mention",
-    topic: "Constellation Energy Q2 2026 earnings call",
+    topic: "Constellation Energy earnings call",
     tag: "Energy",
-    title: "What will Constellation Energy say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.constellation),
     description: "Investors expect updates on data-center power demand, nuclear operations, and capacity contracts. Constellation is seen as well positioned if that demand converts into long-term wins.",
-    closes: "Aug 11 • 7:30am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.constellation),
     callDate: "Aug 11, 2026",
     callDuration: "55 min",
     closesAt: "2026-08-11T07:30:00-04:00",
@@ -1405,11 +1430,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "earnings-conoco-buyback",
     minPhase: 4,
     category: "Mention",
-    topic: "ConocoPhillips Q2 2026 earnings call",
+    topic: "ConocoPhillips earnings call",
     tag: "Energy",
-    title: "Will ConocoPhillips say “buyback” during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.conoco, "buyback"),
     description: "Investors expect a capital-return update alongside production and cash-flow commentary. ConocoPhillips is viewed as disciplined; the call will show whether management reinforces that stance.",
-    closes: "Aug 11 • 7am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.conoco),
     callDate: "Aug 11, 2026",
     callDuration: "52 min",
     closesAt: "2026-08-11T07:00:00-04:00",
@@ -1424,11 +1449,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "earnings-parker-tariff",
     minPhase: 4,
     category: "Mention",
-    topic: "Parker-Hannifin Q2 2026 earnings call",
+    topic: "Parker-Hannifin earnings call",
     tag: "Industrials",
-    title: "Will Parker-Hannifin say “tariff” during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.parker, "tariff"),
     description: "Investors will listen for tariff exposure, pricing, and industrial-demand commentary. Sentiment is steady, but the call may clarify how trade friction affects margins and guidance.",
-    closes: "Aug 11 • 8:30am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.parker),
     callDate: "Aug 11, 2026",
     callDuration: "49 min",
     closesAt: "2026-08-11T08:30:00-04:00",
