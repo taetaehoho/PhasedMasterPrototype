@@ -2522,6 +2522,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
+  assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 24px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
