@@ -1704,6 +1704,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(page, /"kc-ml": "Chiefs won 27–24"/, "Settled moneyline results must use the same short team name as the selection column");
   assert.doesNotMatch(page, /"kc-ml": "Kansas City won/, "Recent Winners must not switch from Chiefs to the city name in the result column");
   assert.match(page, /"kc-spread": "Covered spread · 27–24"/, "Settled spread results must retain the final score alongside the coverage result");
+  assert.match(page, /"mahomes-275": "286 passing yds"[\s\S]*"allen-50rush": "61 rushing yds"[\s\S]*"shakir-50rec": "72 receiving yds"/, "Recent Winners must use compact yds labels for settled yardage results");
 });
 
 test("the Phase 0 universal section header keeps actions on the right at every viewport", async () => {
