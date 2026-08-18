@@ -11638,7 +11638,7 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__summary { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .winnerEntryModal__summary > span { display: flex; flex-direction: column; gap: 2px; }
 .winnerEntryModal__summary small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.winnerEntryModal__summary strong { font-size: 18px; line-height: 24px; }
+.winnerEntryModal__summary strong { font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 24px; }
 .winnerEntryModal__summary > span:last-child strong { color: var(--color-text-accent); }
 .winnerEntryModal__context { margin-top: 16px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .winnerEntryModal__context strong { font-weight: 500; }
