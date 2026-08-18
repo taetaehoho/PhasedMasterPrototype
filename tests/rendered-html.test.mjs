@@ -1640,6 +1640,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(recentWinnersFeedContent, /onOpen=\{onOpen \? \(\) => onOpen\(winner\) : undefined\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");
   assert.match(winnerSpecimens, /<SectionHeader title="Recent winners" actionLabel="View leaderboard"/, "The state catalogue must reuse the shipping section header instead of a static facsimile");
+  const winnerStateCatalogue = sliceBetween(page, "function PhaseRecentWinnersStateCatalogue", "function PhaseWinnerModalSpecimen");
+  assert.match(winnerStateCatalogue, /label: "Loaded · 3 cards", state: "loaded" as const, winners/, "Recent Winners documentation should only represent a complete loaded three-card feed");
+  assert.doesNotMatch(winnerStateCatalogue, /Loaded · [12] cards|winners\.slice\(0, [12]\)/, "Recent Winners documentation must not invent one- or two-card loaded states");
   assert.match(css, /\.phaseWinnerStates__grid \{[^}]*grid-template-columns: minmax\(0, 1fr\)/, "State specimens must retain enough width to demonstrate the production three-card grid");
   assert.match(css, /@media \(max-width: 1000px\) \{\s*\.winnersGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, "The required 768px viewport must use a two-column Recent Winners grid");
   assert.match(css, /@media \(max-width: 720px\) \{\s*\.winnersGrid \{ grid-template-columns: minmax\(0, 1fr\); \}/, "Mobile Recent Winners must stack without a dead horizontal-rail contract");

@@ -43,7 +43,7 @@ Section preview renders a complete review-only Recent winners section with all f
 
 Section preview also owns the feed-state catalogue without adding top-level tabs:
 
-- **Loaded:** explicit one-, two-, and three-card examples. One card occupies one normal card track; two cards use two equal columns; three cards use the standard three-column grid. The shared grid uses two columns at the required 768px review width and stacks cards at mobile widths without reserving empty tracks.
+- **Loaded:** one complete three-card example only. Recent Winners does not expose one- or two-card loaded states; it is either a complete three-card row, loading, removed when empty, or recoverable from an error. The shared grid uses two columns at the required 768px review width and stacks cards at mobile widths without reserving empty tracks.
 - **Loading:** preserve the section header and the footprint of three cards with non-interactive skeletons. Announce `Loading recent winners` once at section level; skeleton decoration stays outside the accessibility tree.
 - **Empty:** remove the entire Recent Winners section, including its Leaderboard action. Do not leave an empty rail, heading, or unexplained gap in the customer feed. The Phase 7 catalogue labels this behavior explicitly rather than rendering fabricated cards.
 - **Error:** keep the section header, replace the rail with a concise `Recent winners are unavailable` message and one shared secondary `Try again` button, and announce the failure once. A retry keeps the error footprint until loading begins; a background-refresh failure keeps the last successful cards and does not replace them with the error state.

@@ -16823,15 +16823,13 @@ function PhaseRecentWinnersSectionSpecimen() {
 
 function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[] }) {
   const states = [
-    { label: "Loaded · 1 card", state: "loaded" as const, winners: winners.slice(0, 1) },
-    { label: "Loaded · 2 cards", state: "loaded" as const, winners: winners.slice(0, 2) },
-    { label: "Loaded · 3 cards", state: "loaded" as const, winners: winners.slice(0, 3) },
+    { label: "Loaded · 3 cards", state: "loaded" as const, winners },
     { label: "Loading", state: "loading" as const, winners: [] },
     { label: "Empty · section removed", state: "empty" as const, winners: [] },
     { label: "Error · retry", state: "error" as const, winners: [] },
   ];
   return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
-    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>One shared section owns partial grids, loading footprint, clean removal, and retry.</p></div>
+    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside loading, clean removal, and retry.</p></div>
     <div className="phaseWinnerStates__grid">
       {states.map((example) => <article className="phaseWinnerStates__example" key={example.label}>
         <small>{example.label}</small>
