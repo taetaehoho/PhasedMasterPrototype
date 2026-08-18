@@ -9,6 +9,7 @@ const embeddedPortfolioParams=new URLSearchParams(location.search);
 const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'17');
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.has('socialHeader'))document.documentElement.classList.add('social-header-external');
+if(embeddedPortfolioParams.has('externalSummary'))document.documentElement.classList.add('summary-external');
 if(embeddedPortfolioParams.get('viewport')==='mobile')document.documentElement.classList.add('mobile-preview');
 if(embeddedPortfolioParams.get('viewport')==='responsive')document.documentElement.classList.add('responsive-preview','sidepanel-preview');
 if(embeddedPortfolioParams.get('viewport')==='desktop')document.documentElement.classList.add('desktop-preview','sidepanel-preview');
@@ -285,6 +286,7 @@ body.nav-collapsed .hamburger{display:flex}
 .profile .pic img{width:100%;height:100%;display:block;object-fit:cover}
 .profile .sub{color:var(--text-tertiary);margin-top:2px}
 html.social-header-external .profile{display:none}
+@media (min-width:1100px){html.summary-external .summary{display:none}}
 
 /* ---------- pnl + stats ---------- */
 /* activity-first 2-column layout */

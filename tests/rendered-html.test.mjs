@@ -2519,9 +2519,11 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
-  assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__counts \{ grid-area: 1 \/ 1; justify-self: end; \}/, "Desktop social counts should terminate at the feed-filter edge");
+  assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
+  assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
+  assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
-  assert.match(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2; justify-self: start; align-self: center; \}/, "Desktop follow control should begin beside the count group, not at the far edge of the analytics rail");
+  assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");
