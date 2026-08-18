@@ -8513,7 +8513,7 @@ function TrendingMarkets({
   });
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
-    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} />
+    <SectionHeader title="Trending markets" headingId={`trending-markets-${surface}-title`} />
     <div className="trendingMarkets__grid">
       {trendingMarkets.map(({ entry, market }) => <button
         type="button"

@@ -1748,7 +1748,8 @@ test("the Phase 0 universal section header keeps actions on the right at every v
   assert.match(page, /<SectionHeader title="Featured topics"[^>]*actionLabel="More Culture"/);
   assert.match(page, /<SectionHeader title="Recent winners" headingId="recent-wins-title"/);
   assert.match(page, /<SectionHeader[\s\S]*?title="Community picks"[\s\S]*?trailing=/);
-  assert.match(page, /<SectionHeader title="Trending markets" description=/);
+  assert.match(page, /<SectionHeader title="Trending markets" headingId=/);
+  assert.doesNotMatch(page, /<SectionHeader title="Trending markets" description=/, "Trending markets needs no explanatory subheader");
   assert.match(page, /<SectionHeader title="Popular players" description=/);
   assert.match(page, /<SectionHeader title="On a hot streak" description=/);
   assert.doesNotMatch(page, /className="recentWins__head/, "customer sections must not fork the Phase 0 header renderer");
