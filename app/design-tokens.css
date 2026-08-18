@@ -15,6 +15,8 @@
   --divider: #1a1b20;
   --color-divider-default: #2a2d32;
   --color-border-default: #3a3d41;
+  /* Bright neutral keeps keyboard focus distinct from success and winning states. */
+  --color-border-focus: #f5f7fa;
   --color-text-primary: #f5f7fa;
   --color-text-secondary: #a8b0bc;
   --color-text-tertiary: #8f98a4;

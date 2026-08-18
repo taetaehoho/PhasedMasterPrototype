@@ -1,6 +1,6 @@
 # Search coverage and drift contract
 
-This document is the canonical coverage contract for Phase 13 Search foundation and Phase 14 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory.
+This document is the canonical coverage contract for Phase 11 Search foundation and Phase 15 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory available in the selected cumulative phase.
 
 ## Eligibility
 
@@ -16,8 +16,11 @@ The audit is not calculated from the final index alone. Candidates are derived i
 
 | Phase | First-class result entities | Alias-only entities |
 | --- | --- | --- |
-| 13 | League, game/event, market, specific contest, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within events |
-| 14 | Phase 13 plus team, player, profile, market concept | Concept synonyms and all Phase 13 aliases |
+| 11 | NFL league and games/events, launched markets, specific contests, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within launched events |
+| 12 | Phase 11 plus shared Trending market destinations | Phase 11 aliases plus the ranked mixed-domain source |
+| 13 | Phase 12 plus NHL league and games/events | Phase 12 aliases plus NHL team names within events |
+| 14 | Phase 13 plus NBA league and games/events | Phase 13 aliases plus NBA team names within events |
+| 15 | Phase 14 plus team, player, profile, market concept | Concept synonyms and all foundational aliases |
 
 Aliases never create a standalone Contract, Outcome, Asset, Organization, or Subject result. They return the canonical parent and may add supporting copy such as `Matched outcome: Above $70,000`.
 
@@ -25,10 +28,13 @@ Aliases never create a standalone Contract, Outcome, Asset, Organization, or Sub
 
 Search recognizes `open`, `live`, `closed`, `resolved`, `settled`, and `unavailable`.
 
+The generated source audit is authoritative for shipping lifecycle coverage. A component specimen may demonstrate a lifecycle absent from current inventory only when both its control and supporting label say **Illustrative, non-shipping**; it does not satisfy a shipping acceptance gate. Illustrative rows omit invented factual dates.
+
 - Open and live results may carry current, actionable context.
 - Closed, resolved, and settled results are non-actionable and show an explicit lifecycle label.
 - Historical subtitles use factual language such as `Final result available`; they never show current odds, entry fees, or countdowns.
 - Unavailable results explain that state and never imply that a selection can be placed.
+- The resolved multi-outcome awards market and settled contests are shipping historical examples: each opens its own result or contest page from Search rather than a review-only facsimile.
 - An exact historical title or alias match remains findable. For otherwise equivalent broad matches, live and open results rank above historical results.
 
 Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows use the shared navigation arrow with an accessible **View all** label.
@@ -47,7 +53,7 @@ Aggregate market destinations lead directly with the searched concept title and 
 
 ## Ranking and ambiguity
 
-Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Result groups prioritize Players, then Events, then Teams. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay.
+Text tiers are exact title, exact alias, title prefix, alias prefix, title contains, alias contains, then all-query-token coverage. A group containing an exact title match is promoted ahead of the standard group order; therefore an exact `NFL` League result precedes broader NFL Event matches. Otherwise, result groups follow Players, Events, Teams, Leagues, Markets, Contests, Profiles, Topics, then Concepts. An exact player-title match remains first; otherwise, players with open markets rank above unavailable player matches so broad searches lead with actionable destinations. Lifecycle is a tie-breaker inside the same text tier. Results are capped per entity group after ranking so one family cannot consume the entire overlay. Broad contest queries collapse same-title lifecycle instances to the highest-ranked current row; lifecycle-intent queries such as `live` or `results` may expose the separate instance.
 
 Ambiguous team terms return every canonical match. `Dallas`, for example, may return the Cowboys and Stars; Search must not silently choose the first registry entry.
 
@@ -57,11 +63,21 @@ Recent history stores stable canonical result IDs, keeps at most four items, mov
 
 ## Component documentation
 
-Phase 13 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 13 coverage audit.
+Phase 11 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 11 coverage audit. Phase 12 adds the shared Trending source, and the same registry expands at Phase 13 for NHL and Phase 14 for NBA; unsupported future-league queries return no result rather than leaking inventory.
 
-Phase 14 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 14 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
+Phase 15 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 15 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
 
-The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={13|14}` renders the complete candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason.
+The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={11|15}` renders the complete foundation or advanced candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason. Phases 12–14 in-context Search use the same cumulative registry gates.
+
+## Overlay interaction and review
+
+Search remains visible in the shared desktop header at the 1440px review width and compresses its optional navigation before the product moves to its compact shell. At responsive and mobile widths, the Search trigger is at least 44×44px.
+
+Opening Search moves focus to the field, locks background scrolling, and contains Tab/Shift+Tab within the overlay. Escape and the visible close action clear the query, close the overlay, and return focus to the invoking Search control. Result rows retain combobox/listbox active-descendant navigation: Arrow Up/Down changes the active row, Enter selects it, Arrow Right alone accepts a predictive completion, and Tab keeps its normal exit behavior.
+
+The listbox contains only grouped option rows. Notices and empty recovery are announced beside the listbox rather than masquerading as options. Visual clipping is deliberate: a result title or subtitle may truncate to one line at narrow widths, while the result's full text remains available to assistive technology through its accessible name.
+
+Phase 11 review captures are required at 1440px, 768px, and 390px: an empty/focused field, a populated query, keyboard active-row contrast, normal Tab exit, lifecycle and alias rows, and no-result recovery. The shared `docs/handoff/evidence/visual/` directory is the handoff location for those captures; no phase is marked visually verified without all three viewport records.
 
 ## Acceptance gates
 
@@ -69,10 +85,12 @@ The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen 
 - Every eligible candidate is indexed or explicitly excluded.
 - Every exclusion has a reason.
 - Every indexed result has a valid destination.
-- Phase 13 contains no Team, Player, Profile, or Concept results.
-- Phase 14 is cumulative.
+- Phases 11–14 contain no first-class Team, Player, Profile, or Concept results.
+- Phase 11 contains NFL but not NHL or NBA league/event inventory; Phase 12 adds Trending destinations, Phase 13 adds NHL, and Phase 14 adds NBA.
+- Phase 15 is cumulative.
 - Historical results are visibly non-actionable.
 - Every alias resolves to one canonical parent.
 - Specific contest results preserve the selected contest and lifecycle.
 - The generated audit has zero unexplained missing entities.
 - Keyboard review verifies combobox/listbox semantics, active descendant, Arrow Up/Down, Enter, Escape, and normal Tab exit.
+- The Phase 11 Search review records 1440px, 768px, and 390px evidence before engineering handoff.

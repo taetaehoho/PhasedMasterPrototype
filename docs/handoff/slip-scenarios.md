@@ -122,7 +122,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 
 - Group selections under matchup headers. Every matchup represented in the slip receives its own header.
 - Mutually exclusive outcomes from the same market are not combinable.
-- Composition warnings sit 12px below the final conflicting selection so the callout reads as the consequence of the highlighted picks rather than a third pick row.
+- Shared warning callouts sit 8px below the final selection across embedded panels, floating drawers, and mobile sheets, so the corrective message remains connected to the pick list without becoming a third pick row.
 - A spread does not use a live progress bar because an in-game swing can imply premature settlement.
 - Player names use first initial plus last name when horizontal space is constrained.
 - Mobile expanded slips are bottom sheets and support swipe-to-delete.
@@ -173,8 +173,8 @@ The documentation renders one canonical **Sports + Mentions** conflict. Because 
 
 - Insert the attempted selection into the shipping slip beside the existing selection so the customer can see the exact conflict.
 - Highlight both affected legs and keep their own remove controls available.
-- Separate the warning callout from the final affected leg with 20px of vertical space in embedded panels, floating drawers, and mobile sheets. The warning must read as a distinct corrective block rather than visually attaching to the leg outline.
-- Name a cross-vertical conflict directly—for example, **Sports and Crypto can’t be combined** with **Create separate entries for Sports and Crypto picks.** Use **One game per combo** only when Sports picks span fixtures. Keep **These picks can’t be combined** with **Keep one and remove the rest.** for conflicting picks inside one vertical.
+- Keep the shared warning callout 8px below the final affected leg in embedded panels, floating drawers, and mobile sheets. The warning is a compact corrective continuation of the pick list, not a detached content block.
+- Keep cross-vertical conflict copy concise: **Picks can’t be combined** with **Create separate entries by market type.** Use **One game per combo** only when Sports picks span fixtures. Keep **These picks can’t be combined** with **Keep one and remove the rest.** for conflicting picks inside one vertical.
 - Do not show a **Start [market] slip** action. The slip footer remains the only primary action and reads **Remove picks to continue** while the conflict remains. This is instructional blocked-state copy; removal still happens on the affected pick rows.
 - Block submission until the customer removes either incompatible pick. Removing one returns the remaining selection, multiplier, payout, wager controls, bonus control, and submit action to the normal state.
 - Render this state through the real shipping slip shell, never as an attempted-selection card or a documentation facsimile.

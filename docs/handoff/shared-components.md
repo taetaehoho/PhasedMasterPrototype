@@ -10,7 +10,10 @@ type InteractionState = "default" | "hover" | "focus" | "pressed" | "selected" |
 type GameState = "pregame" | "live" | "final";
 type AuthState = "logged-in" | "logged-out";
 type EntryState = "none" | "placed";
+type EntryShape = "single" | "multiple";
 ```
+
+`EntryState` records whether the customer has placed an entry; it does not encode composition. Surfaces that expose a Multiple fixture pair `entryState="placed"` with `entryShape="multiple"` and the applicable `entryCount`. A no-entry state has no entry shape or count. This keeps placement, composition, and quantity as separate axes.
 
 Every selectable component must expose a visible focus state, a programmatic selected/pressed state, disabled reasoning when relevant, and reduced-motion behavior.
 
@@ -309,7 +312,7 @@ type SlipProps = {
 - Provider exceptions preserve selections and explain recovery.
 - A message must not point at a pick with a demonstrative — the pick may be scrolled out of the capped list. Say `There's a pick in this slip…`, not `This pick…`.
 - Price changes require explicit acknowledgment before submission.
-- A leg carrying a state ring — conflicting or suspended — takes clearance from the leg above it. Flat legs are separated by their own hairline and need no gap, but two rings meeting read as one double-struck box rather than as the two picks in conflict.
+- A leg carrying a state ring — conflicting or suspended — takes clearance from the leg above it. Flat legs are separated by their own hairline and need no gap, but two rings meeting read as one double-struck box rather than as the two picks in conflict. A cross-vertical composition warning is slip-level only: leave every individual leg neutral rather than singling out one market type.
 - A game-level pick belongs to the fixture, not to either club, so it carries the sport's mark rather than team identity: the ball, not the equipment, and matching the other leagues' marks. Two overlapping team discs read as a third club.
 - **Submitted state is one component across every market type** (normalized 2026-08-07). Sports and Mention entries settle the same way, so they confirm the same way: the `CheckFat` mark, the heading `Submitted`, the three figures Wager / Multiplier / To win, the share row (Copy link · Download · Post on X) with its off-screen 1200×675 capture target, and a `Done` CTA. Callers vary only the shell class. Mention previously had its own `Entry placed` card with a single payout row, no mark, and no share — do not reintroduce a per-category variant.
 - Money is grouped to thousands wherever it renders. A long-odds combo payout runs to seven figures and is unreadable ungrouped.
@@ -501,14 +504,14 @@ type RecentWinnerCardProps = {
 - Components owns four top-level specimens: Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers. Winner card switches between Market and Contest families; Single/Combo is a dependent Market control rather than a top-level tab.
 - Market review exposes Sports, Mentions, Crypto, and Culture. Crypto single cards add BTC/ETH/SOL/Multi-asset and Culture single cards add Yes / No or Multi-selection. Contest review exposes Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is unsupported.
 - `SportsWinnerCard` is the shared card renderer. `WinnerCryptoChips` converts shipping Crypto activity windows into compact `BTC ▲ • {range}` / `ETH ▼ • {range}` selections and never invents price-target markets.
-- `WinnerEntryModal` derives the multiplier from payout/stake, places Multiplier and Payout immediately under the title, and omits the old bottom stake/payout block. Its close control is a transparent 44×44px X target labelled **Close full entry**.
+- `WinnerEntryModal` derives the multiplier from payout/stake, places Multiplier and Payout immediately under the title, and omits the old bottom stake/payout block. Desktop uses a transparent 44×44px X target labelled **Close full entry**; the mobile bottom sheet omits the X and uses the shared drag-to-dismiss handle.
 - Sports fixtures carry `selectionIds`. Recent-winner cards resolve those IDs through the shared selection map and show the exact winning picks as chips, so a combo never stops at a generic `2 pick combo` label. The modal uses the same IDs to render `SportsSettledPickRow`, the detailed identity/market/line/result row shared with settled My Entries and Portfolio. Long combos scroll inside the modal without truncating the source list. Generic Mention/Crypto fallbacks retain their phrase or window/asset/direction copy.
 - The nine-leg Sports fixture uses the customer title **9 pick combo**.
 - Sports uses one compact league glyph while the header supplies the full matchup. Mentions uses company identity, Crypto uses asset or Multi-asset artwork, Culture uses market artwork, and Contest uses its medallion without a backing circle.
 - Contest cards never repeat rank. Roster puts total points in the subheader; Survivor uses the concise completion summary; Classic lineups and Crypto Twitter use normalized chips plus written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant `Closest prediction` heading.
 - Phase 4 adds the settled Bieber binary Culture fixture and the multi-selection awards fixture to the shared data set. Both become customer-visible when Recent Winners launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 11 and Search in Phase 13.
+- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 11.
 
 ## Player search destination
 
@@ -530,7 +533,7 @@ type PlayerSearchDestinationProps = {
 };
 ```
 
-- Phase 14 player results open this destination instead of a generic market row.
+- Phase 15 player results open this destination instead of a generic market row.
 - Show every currently open prop and all available thresholds for the player.
 - Keep the next matchup and injury or availability status visible even when no prop is playable.
 - Out, unavailable, or game-less states explain why and offer relevant alternatives instead of ending the flow.

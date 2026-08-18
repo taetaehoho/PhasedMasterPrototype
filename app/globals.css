@@ -203,7 +203,7 @@ h1, h2, h3, p { margin: 0; }
   pointer-events: none;
 }
 
-.brandLogo { height: 22px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 22px; font-weight: 700; line-height: 22px; letter-spacing: -1.2px; transform: translateY(2px); }
+.brandLogo { height: 22px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 22px; font-weight: 700; line-height: 22px; letter-spacing: -1.2px; transform: translateY(1px); }
 .mobileNavLeft { display: none; }
 
 .globalSearch {
@@ -397,6 +397,12 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
   transition: background-color var(--motion-micro) var(--ease-standard);
 }
+.globalSearchOption--active {
+  background: var(--color-surface-strong);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+.globalSearchOption--active .searchResultGlyph { background: var(--color-icon-primary); }
+.globalSearchOption--active .globalSearchOption__copy strong { color: var(--color-text-primary); }
 .globalSearchOption__copy {
   min-width: 0;
   display: flex;
@@ -476,7 +482,8 @@ h1, h2, h3, p { margin: 0; }
   object-fit: cover;
 }
 .globalSearchOption:hover .searchResultGlyph,
-.globalSearchOption:focus-visible .searchResultGlyph { background: var(--color-icon-primary); }
+.globalSearchOption:focus-visible .searchResultGlyph,
+.globalSearchOption--active .searchResultGlyph { background: var(--color-icon-primary); }
 .globalSearchOption:hover .globalSearchOption__arrow,
 .globalSearchOption:focus-visible .globalSearchOption__arrow,
 .globalSearchOption--active .globalSearchOption__arrow {
@@ -591,15 +598,9 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 1500px) {
-  .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
-}
-
-/* Preserve one clean desktop row while all inline market categories are
-   visible. Search returns in the mobile header below this range; the deposit
-   offer remains available in-page. */
-@media (min-width: 1100px) and (max-width: 1500px) {
-  .globalSearch,
-  .depositMatchNav { display: none; }
+  /* Keep Search available at every desktop review width. Only the optional
+     market sub-navigation compresses before the mobile shell takes over. */
+  .desktopNav .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
 }
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
@@ -1921,10 +1922,10 @@ h1, h2, h3, p { margin: 0; }
    whole message takes warning/content. A status keeps the neutral surface and
    neutral text: the two tones have to stay tellable apart at a glance, and
    colouring both would spend the signal on things that need no action. */
-/* Warning callouts need a full content-rhythm step after the pick list. The
-   neutral status family keeps its tighter cadence, while actionable warnings
-   sit far enough below ringed or suspended legs to read as a separate block. */
-.slipProviderState--warning { margin-top: 20px; background: var(--color-warning-bg); }
+/* The warning belongs to the pick list it explains. It keeps the shared
+   callout rhythm rather than adding a second, floating gap beneath the last
+   pick. */
+.slipProviderState--warning { margin-top: 8px; background: var(--color-warning-bg); }
 .slipProviderState--warning > .libraryIcon,
 .slipProviderState--warning .slipProviderState__copy > strong,
 .slipProviderState--warning p { color: var(--color-warning-content); }
@@ -2008,7 +2009,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--color-brand-active);
   animation: slipSuccessPop 380ms var(--ease-standard) both;
 }
@@ -2134,11 +2135,11 @@ h1, h2, h3, p { margin: 0; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
-  .globalSearch { width: 36px; flex: none; margin-left: 0; margin-right: auto; }
+  .globalSearch { width: 44px; flex: none; margin-left: 0; margin-right: auto; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4143,8 +4144,7 @@ h1, h2, h3, p { margin: 0; }
 .mentionLiveAudio__elapsed { height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
-/* Fallback because --color-border-focus is referenced across this prototype but
-   never defined; without it the outline is invalid and focus is invisible. */
+/* Compatibility fallback for embedded or legacy token bundles. */
 .mentionLiveAudio__toggle:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-border-default)); outline-offset: 2px; }
 /* Source frame is 32x32; rendered at 20x20 with flex: none so the mark keeps
    its aspect ratio and inset rather than stretching to the wrapper. */
@@ -7137,11 +7137,30 @@ h1, h2, h3, p { margin: 0; }
 .phaseWinnerSectionPreview__item { min-width: 0; display: grid; gap: 8px; }
 .phaseWinnerSectionPreview__item > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
 .phaseWinnerSectionPreview__item > .winnerCard { width: 100%; }
+.phaseWinnerStates { display: grid; gap: 16px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle); }
+.phaseWinnerStates__intro { display: grid; gap: 4px; }
+.phaseWinnerStates__intro h3 { margin: 0; font-size: 18px; line-height: 24px; }
+.phaseWinnerStates__intro p { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseWinnerStates__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.phaseWinnerStates__example { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); }
+.phaseWinnerStates__example > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
+.recentWins--stateSpecimen { gap: 12px; }
+.winnersGrid--loading { pointer-events: none; }
+.winnerCardSkeleton { min-height: 244px; padding: 20px; display: flex; align-items: flex-start; gap: 12px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
+.winnerCardSkeleton > span { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--color-surface-raised); }
+.winnerCardSkeleton > div { flex: 1; display: grid; gap: 10px; padding-top: 4px; }
+.winnerCardSkeleton i { width: 70%; height: 12px; border-radius: 999px; background: var(--color-surface-raised); }
+.winnerCardSkeleton i:nth-child(2) { width: 48%; }
+.winnerCardSkeleton i:nth-child(3) { width: 84%; margin-top: 44px; }
+.recentWinnersError { min-height: 180px; padding: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius-20); background: var(--color-surface-base); }
+.recentWinnersError > span { display: grid; gap: 4px; }
+.recentWinnersError small { color: var(--color-text-secondary); }
 @media (max-width: 1000px) {
   .phaseWinnerSectionPreview__grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
 }
 @media (max-width: 620px) {
   .phaseWinnerSectionPreview__grid { grid-template-columns: minmax(0, 1fr); }
+  .recentWinnersError { align-items: flex-start; flex-direction: column; }
 }
 .phaseActualComponent--winner-modal { width: 100%; min-height: 220px; display: grid; place-items: center; }
 /* The component catalogue's sticky tab rail sits above ordinary page content.
@@ -8209,28 +8228,30 @@ h1, h2, h3, p { margin: 0; }
 .popularPlayers { min-width: 0; }
 .popularPlayersGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .popularPlayerCard { min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.popularPlayerCard__head { display: flex; align-items: center; gap: 10px; }
+.popularPlayerCard__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.popularPlayerCard__identity { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .popularPlayerCard__who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .popularPlayerCard__who strong { overflow: hidden; color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .popularPlayerCard__who span { overflow: hidden; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.popularPlayerCard__backers { padding-left: 8px; }
+.popularPlayerCard__proof { flex: none; padding-top: 1px; }
 .popularPlayerCard .marketButton { margin-top: auto; }
 
 /* Phase 15 • Trending markets. One visual system is shared by Home and the
    Markets lobby; Search consumes the same ranked source through its compact
    destination rows. */
 .trendingMarkets { min-width: 0; }
-.trendingMarkets__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.trendingMarkets__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .trendingMarketCard { min-width: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; align-items: stretch; border: 0; border-radius: var(--radius-16); background: var(--color-surface-base); color: var(--color-text-primary); text-align: left; cursor: pointer; }
 .trendingMarketCard__visual { height: 116px; overflow: hidden; background: var(--color-surface-raised); }
 .trendingMarketCard__visual img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform var(--motion-tab) var(--ease-standard); }
 .trendingMarketCard:hover .trendingMarketCard__visual img { transform: scale(1.025); }
 .trendingMarketCard__copy { min-width: 0; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 5px; }
-.trendingMarketCard__eyebrow { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
-.trendingMarketCard__eyebrow b { color: var(--color-text-accent); font-weight: 600; text-transform: uppercase; letter-spacing: .35px; }
-.trendingMarketCard__eyebrow small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trendingMarketCard__socialProof { overflow: hidden; min-width: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .trendingMarketCard__copy > strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; line-height: 20px; }
-.trendingMarketCard__copy > small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.trendingMarketCard__copy > small:not(.trendingMarketCard__socialProof) { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.trendingMarketCard__chips { margin-top: auto; padding: 0 14px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.trendingMarketCard__chips > span { min-height: 34px; padding: 7px 12px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); font-size: 12px; line-height: 18px; }
+.trendingMarketCard__chips > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .trendingMarketCard__options { margin-top: auto; padding: 0 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .trendingMarketCard__options > span { min-width: 0; padding: 8px; display: flex; flex-direction: column; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); text-align: center; }
 .trendingMarketCard__options b,
@@ -8265,12 +8286,12 @@ h1, h2, h3, p { margin: 0; }
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   border-radius: var(--radius-16);
   background: var(--color-surface-base);
 }
 
-.hotStreakCard__head { display: flex; align-items: center; gap: 10px; }
+.hotStreakCard__head { display: flex; align-items: flex-start; gap: 10px; }
 
 .hotStreakCard__who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .hotStreakCard__who strong {
@@ -8282,14 +8303,9 @@ h1, h2, h3, p { margin: 0; }
   line-height: 20px;
 }
 .hotStreakCard__who span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.hotStreakCard__head > .playerLastFive { flex: none; margin-left: auto; padding-top: 1px; }
 
-.hotStreakCard__streak { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-.hotStreakCard__streak strong { color: var(--color-text-accent); font-size: 18px; line-height: 22px; }
-.hotStreakCard__streak strong small { color: var(--color-text-accent); font-size: 12px; opacity: .7; }
-.hotStreakCard__streak small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-transform: uppercase; letter-spacing: .4px; }
-
-.hotStreakCard__stat { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.hotStreakCard__stat strong { color: var(--color-text-primary); font-weight: 600; }
+.hotStreakCard__summary { margin: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 
 .hotStreakCard .marketButton { width: 100%; }
 
@@ -8358,6 +8374,14 @@ h1, h2, h3, p { margin: 0; }
   .slipLeg > button .libraryIcon { width: 12px; height: 12px; }
   .slipLeg:hover > strong,
   .slipLeg:focus-within > strong { transform: translateX(-29px); }
+  /* A state ring needs a clearer inset so the remove affordance never appears
+     to touch its warning edge. Keep the odds clear of that extra inset, too. */
+  .slipLeg--conflict > button,
+  .slipLeg--suspended > button { right: 8px; }
+  .slipLeg--conflict:hover > strong,
+  .slipLeg--conflict:focus-within > strong,
+  .slipLeg--suspended:hover > strong,
+  .slipLeg--suspended:focus-within > strong { transform: translateX(-37px); }
   .slipLeg:hover > button,
   .slipLeg > button:focus-visible { opacity: 1; }
 
@@ -9627,25 +9651,8 @@ h1, h2, h3, p { margin: 0; }
 
 .pickBackUp { min-width: 0; }
 
-/* Phase 16 • Your updates. This namespace is intentionally isolated from the
-   earlier cumulative phases and from the legacy pickup-card prototype below. */
+/* Phase 17 • Your updates. Uses the shared section header and Home card roles. */
 .yourUpdates { min-width: 0; }
-.yourUpdates__head {
-  min-height: 48px;
-  margin-bottom: var(--section-header-to-content-gap);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-20);
-}
-.yourUpdates__head h2 {
-  font-family: var(--font-brand);
-  font-size: var(--lobby-title-font-size);
-  font-weight: 500;
-  line-height: var(--lobby-title-line-height);
-  letter-spacing: var(--lobby-title-letter-spacing);
-}
-.yourUpdates__head p { margin-top: 2px; color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
 .yourUpdates__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(300px, .88fr);
@@ -9664,16 +9671,14 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  border: 1px solid transparent;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard), background var(--motion-micro) var(--ease-standard);
+  transition: background var(--motion-micro) var(--ease-standard);
 }
-.yourUpdateCard:hover { border-color: var(--color-divider-default); background: var(--color-surface-raised); }
-.yourUpdateCard:active { transform: scale(.995); }
+.yourUpdateCard:hover { background: var(--color-surface-overlay); }
 .yourUpdateCard:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 4px; }
 .yourUpdateCard--primary { min-height: 340px; padding: var(--space-24); grid-row: 1 / span 2; }
 .yourUpdateCard--compact { min-height: 162px; }
@@ -9682,14 +9687,10 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateCard__asset { width: 42px; height: 42px; display: block; object-fit: contain; }
 .yourUpdateCard__top .matchupVisual > .teamChip { width: 40px; height: 40px; font-size: 12px; }
 .yourUpdateCard__top .matchupVisual > .teamChip + .teamChip { margin-left: -7px; }
-.yourUpdateCard__status { min-height: 28px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 10px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.yourUpdateCard__status { min-height: 28px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 500; line-height: var(--type-desktop-default-xs-line-height); white-space: nowrap; }
 .yourUpdateCard__status i { width: 6px; height: 6px; display: block; border-radius: 50%; background: currentColor; }
-.yourUpdateCard--urgent .yourUpdateCard__status { color: var(--color-error-content); }
-.yourUpdateCard--live .yourUpdateCard__status { color: var(--color-live-content); }
-.yourUpdateCard--positive .yourUpdateCard__status { color: var(--color-market-up-content); }
-.yourUpdateCard--negative .yourUpdateCard__status { color: var(--color-error-content); }
 .yourUpdateCard__body { margin-top: var(--space-16); display: flex; flex-direction: column; gap: 3px; }
-.yourUpdateCard__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--color-text-tertiary); font-size: 10px; font-weight: 600; line-height: 14px; text-transform: uppercase; letter-spacing: .04em; }
+.yourUpdateCard__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 400; line-height: var(--type-desktop-default-xs-line-height); }
 .yourUpdateCard__eyebrow i { font-style: normal; }
 .yourUpdateCard__headline { margin-top: 3px; font-family: var(--font-brand); font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: -.2px; }
 .yourUpdateCard--primary .yourUpdateCard__headline,
@@ -9697,39 +9698,39 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateCard__context { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .yourUpdateCard__supporting { margin-top: 5px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
 .yourUpdateCard--compact .yourUpdateCard__supporting { display: none; }
-.yourUpdateCard__action { margin-top: auto; padding-top: var(--space-16); display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
+.yourUpdateCard__action { margin-top: var(--space-16); display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .yourUpdateCard__action .libraryIcon { width: 15px; height: 15px; color: var(--color-text-primary); transition: transform var(--motion-micro) var(--ease-standard); }
 .yourUpdateCard:hover .yourUpdateCard__action .libraryIcon,
 .yourUpdateCard:focus-visible .yourUpdateCard__action .libraryIcon { transform: translateX(3px); }
 
 .yourUpdateEvidence { margin-top: auto; padding-top: var(--space-16); font-variant-numeric: tabular-nums; }
 .yourUpdateEvidence strong { font-family: var(--font-brand); font-weight: 500; }
-.yourUpdateEvidence small { color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; }
+.yourUpdateEvidence small { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: var(--type-desktop-default-xs-line-height); }
 .yourUpdateEvidence em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; line-height: 16px; }
 .yourUpdateEvidence--countdown { display: flex; flex-direction: column; gap: 10px; }
 .yourUpdateEvidence--countdown > span:first-child { display: flex; align-items: baseline; gap: 8px; }
 .yourUpdateEvidence--countdown > span:first-child strong { font-size: 24px; line-height: 28px; }
 .yourUpdateProgress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-.yourUpdateProgress::before { content: ""; height: 6px; grid-area: 1 / 1; border-radius: 99px; background: var(--color-surface-strong); }
-.yourUpdateProgress i { height: 6px; min-width: 6px; grid-area: 1 / 1; display: block; border-radius: 99px; background: var(--color-text-primary); }
+.yourUpdateProgress::before { content: ""; height: 6px; grid-area: 1 / 1; border-radius: var(--radius-control-pill); background: var(--color-surface-strong); }
+.yourUpdateProgress i { height: 6px; min-width: 6px; grid-area: 1 / 1; display: block; border-radius: var(--radius-control-pill); background: var(--color-text-primary); }
 .yourUpdateEvidence--delta { display: flex; align-items: flex-end; gap: 9px; }
 .yourUpdateEvidence--delta > span { display: flex; flex-direction: column; gap: 1px; }
 .yourUpdateEvidence--delta > span strong { font-size: 18px; line-height: 22px; }
 .yourUpdateEvidence--delta > i { padding-bottom: 2px; color: var(--color-text-tertiary); font-style: normal; }
 .yourUpdateEvidence--delta > em { margin-left: auto; padding-bottom: 2px; font-weight: 600; }
-.yourUpdateEvidence--up > em { color: var(--color-market-up-content); }
-.yourUpdateEvidence--down > em { color: var(--color-error-content); }
+.yourUpdateEvidence--up > em,
+.yourUpdateEvidence--down > em { color: var(--color-text-secondary); }
 .yourUpdateEvidence--boundary { display: flex; align-items: flex-end; gap: 12px; }
 .yourUpdateEvidence--boundary > span { display: flex; flex-direction: column; }
 .yourUpdateEvidence--boundary strong { font-size: 28px; line-height: 30px; }
 .yourUpdateEvidence--boundary > em { margin-left: auto; padding-bottom: 2px; }
 .yourUpdateEvidence--entries { display: flex; flex-direction: column; gap: 8px; }
 .yourUpdateEntries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.yourUpdateEntry { min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--color-divider-default); border-radius: var(--radius-12); font-style: normal; }
-.yourUpdateEntry b { overflow: hidden; font-size: 10px; font-weight: 600; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.yourUpdateEntry--safe small { color: var(--color-market-up-content); }
+.yourUpdateEntry { min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 1px; border-radius: var(--radius-12); background: var(--color-surface-subtle); font-style: normal; }
+.yourUpdateEntry b { overflow: hidden; font-size: var(--type-desktop-default-xs-font-size); font-weight: 500; line-height: var(--type-desktop-default-xs-line-height); text-overflow: ellipsis; white-space: nowrap; }
+.yourUpdateEntry--safe small,
 .yourUpdateEntry--risk small,
-.yourUpdateEntry--out small { color: var(--color-error-content); }
+.yourUpdateEntry--out small { color: var(--color-text-tertiary); }
 .yourUpdateEvidence--result,
 .yourUpdateEvidence--achievement { display: flex; align-items: flex-end; gap: 10px; }
 .yourUpdateEvidence--result > strong,
@@ -10936,8 +10937,6 @@ h1, h2, h3, p { margin: 0; }
   }
   .pickBackUp__grid::-webkit-scrollbar { display: none; }
   .pickupCard { min-height: 270px; padding: var(--space-20); scroll-snap-align: start; }
-  .yourUpdates__head { min-height: 0; align-items: flex-start; }
-  .yourUpdates__head p { max-width: 240px; }
   .yourUpdates__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .yourUpdateCard--primary { min-height: 300px; grid-row: auto; }
   .yourUpdateCard--compact { min-height: 190px; }
@@ -11506,6 +11505,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .winnerCard {
   --winner-context-artwork-size: 48px;
+  position: relative;
   min-width: 0;
   padding: 16px;
   display: flex;
@@ -11515,7 +11515,8 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 .winnerCard--interactive { width: 100%; border: 0; color: inherit; text-align: left; cursor: pointer; }
-.winnerCard--interactive:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 3px; }
+.winnerCard__openSurface { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.winnerCard__openSurface:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 3px; }
 /* Normalized card hover: a single surface-step lighten on hover, matching the
    featured/contest/market cards. No scale, glow, or shadow (per DESIGN.md). */
 .pickupCard, .feedCard, .winnerCard { transition: background var(--motion-micro) var(--ease-standard); }
@@ -11524,6 +11525,9 @@ h1, h2, h3, p { margin: 0; }
 
 .winnerCard__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .winnerCard__who {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
   min-width: 0;
   flex: 1;
   display: flex;
@@ -11533,9 +11537,12 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
   background: transparent;
   color: inherit;
+  text-decoration: none;
   text-align: left;
   cursor: pointer;
 }
+.winnerCard__who:visited { color: inherit; text-decoration: none; }
+.winnerCard__who:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 3px; border-radius: var(--radius-8); }
 .winnerAvatar {
   width: 36px; height: 36px; flex: none;
   display: block; overflow: hidden;
@@ -11546,8 +11553,6 @@ h1, h2, h3, p { margin: 0; }
 .winnerCard__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .winnerCard__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
 .winnerCard__who:hover .winnerCard__id strong { color: var(--color-text-secondary); }
-.winnerCard__who--static { cursor: default; }
-.winnerCard__who--static:hover .winnerCard__id strong { color: var(--color-text-primary); }
 .winnerCard__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .winnerCard__what { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
 .winnerCard__what--market { flex-direction: column; gap: 12px; }
@@ -11599,6 +11604,9 @@ h1, h2, h3, p { margin: 0; }
   transform: translate(-50%, -50%);
   animation: dialogIn var(--motion-sheet) var(--ease-sheet);
 }
+.winnerEntryModal > .sheetHandle { display: none; }
+.winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader { position: sticky; top: calc(-1 * var(--space-24)); z-index: 2; margin: calc(-1 * var(--space-24)); margin-bottom: 0; padding: var(--space-24); padding-bottom: 0; background: var(--color-surface-base); }
+.winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader::after { content: ""; position: absolute; right: 0; bottom: -16px; left: 0; z-index: -1; height: 16px; background: var(--color-surface-base); }
 .winnerEntryModal__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .winnerEntryModal__head h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
 .winnerEntryModal__close { width: 44px; height: 44px; flex: none; display: grid; place-items: center end; background: transparent; color: var(--color-text-primary); cursor: pointer; }
@@ -11607,36 +11615,83 @@ h1, h2, h3, p { margin: 0; }
 .winnerEntryModal__summary { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .winnerEntryModal__summary > span { display: flex; flex-direction: column; gap: 2px; }
 .winnerEntryModal__summary small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.winnerEntryModal__summary strong { font-size: 18px; line-height: 24px; }
+.winnerEntryModal__summary strong { font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 24px; }
 .winnerEntryModal__summary > span:last-child strong { color: var(--color-text-accent); }
-.winnerEntryModal__context { margin-top: 24px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.winnerEntryModal__context { margin-top: 16px; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.winnerEntryModal__context strong { font-weight: 500; }
 .winnerEntryModal__context span { color: var(--color-text-tertiary); font-size: 12px; white-space: nowrap; }
 .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 1px; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked { display: flex; flex-direction: column; align-items: flex-end; gap: 0; line-height: 18px; text-align: right; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked strong { font-size: 14px; font-weight: 500; line-height: 18px; }
+.winnerEntryModal__settledPicks .sportsSettledPick__result--stacked small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.winnerEntryModal__marketCopy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.winnerEntryModal__marketPick--mention { grid-template-columns: minmax(0, 1fr) auto; }
 .winnerEntryModal__settledPicks .slipGameMark { width: 28px; height: 28px; }
 .winnerEntryModal__settledPicks .slipGameMark .libraryIcon { width: 16px; height: 16px; }
 .winnerEntryModal__settledPicks .detailIdentity { width: 28px; height: 28px; border-radius: var(--radius-8); font-size: 9px; }
 .winnerEntryModal__marketMark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 9px; font-weight: 700; }
 .winnerEntryModal__marketMark--artwork { overflow: hidden; border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.winnerEntryModal__marketMark--poster,
+.winnerEntryModal__marketMark--cryptoArtwork { width: 36px; height: 36px; }
+.winnerEntryModal__marketPick--poster,
+.winnerEntryModal__marketPick--cultureArtwork,
+.winnerEntryModal__marketPick--cryptoArtwork { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.winnerEntryModal__marketPick--cultureArtwork .detailIdentity { width: 36px; height: 36px; }
 .winnerEntryModal__marketMark--artwork img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.winnerEntryModal__cryptoWindow { min-height: 72px; display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--color-border-subtle); }
+.winnerEntryModal__cryptoWindow { min-height: 72px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--color-border-subtle); }
 .winnerEntryModal__cryptoWindow:last-child { border-bottom: 0; }
-.winnerEntryModal__cryptoWindowLabel { color: var(--color-text-secondary); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
-.winnerEntryModal__cryptoWindowPicks { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.winnerEntryModal__cryptoWindowLabel { grid-column: 2; justify-self: end; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.winnerEntryModal__cryptoWindowPicks { grid-column: 1; grid-row: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .winnerEntryModal__cryptoPick { height: 26px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: var(--radius-8); background: var(--color-action-tertiary-bg); color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
 .winnerEntryModal__settledPicks .sportsLivePick:last-child { border-bottom: 0; }
 
 @media (max-width: 520px) {
+  .winnerEntryModal--marketDetail,
+  .appShell--componentReviewEmbed .phaseActualComponent--winner-modal .winnerEntryModal--marketDetail {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+    overflow: auto;
+    border-radius: var(--radius-24) var(--radius-24) 0 0;
+    transform: none;
+    overscroll-behavior: contain;
+    animation: sheetIn var(--motion-sheet) var(--ease-sheet);
+  }
+  .winnerEntryModal--marketDetail > .sheetHandle { display: block; }
+  .winnerEntryModal--marketDetail .winnerEntryModal__stickyHeader { top: -24px; margin: -24px -20px 0; padding: 24px 20px 0; }
+  .winnerEntryModal--marketDetail .winnerEntryModal__head { display: none; }
   .winnerContestRoster { grid-template-columns: minmax(0, 1fr); }
-  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 0; }
-  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; justify-self: start; }
-  .winnerEntryModal__cryptoWindow { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 0; }
-  .winnerEntryModal__cryptoWindowLabel { grid-column: 1; }
+  .winnerEntryModal__context { margin-top: 16px; padding-top: 12px; }
+  .winnerEntryModal__summary { grid-template-columns: max-content max-content; column-gap: 56px; }
+  .winnerEntryModal__context span { display: none; }
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; column-gap: 10px; padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsLivePick > .slipGameMark { margin-top: 4px; }
+  .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 4px; }
+  .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; white-space: nowrap; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked { display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px; line-height: 20px; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked strong,
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked small { color: var(--color-text-primary); font-size: 14px; font-weight: 400; line-height: 20px; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--poster,
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--cultureArtwork,
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--cryptoArtwork { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick .sportsSettledPick__result { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--mention { grid-template-columns: minmax(0, 1fr) auto; }
+  .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--mention .sportsSettledPick__result { grid-column: 2; }
+  .winnerEntryModal__cryptoWindow { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 0; }
+  .winnerEntryModal__cryptoWindowLabel { grid-column: 1; justify-self: start; }
   .winnerEntryModal__cryptoWindowPicks { grid-column: 1; grid-row: 2; }
-  .winnerEntryModal__cryptoWindow > .sportsSettledPick__result { grid-column: 2; grid-row: 1 / 3; align-self: center; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
@@ -11657,6 +11712,7 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
+  align-self: start;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -11668,6 +11724,7 @@ h1, h2, h3, p { margin: 0; }
 .feedCard--faded { opacity: .55; }
 .feedCard--replacing { opacity: 0; transform: translateY(8px); pointer-events: none; }
 .feedCard--refreshed { animation: communityCardRefreshIn 360ms var(--ease-standard); }
+.appShell--routeResolving { min-height: 100vh; }
 .communityRefreshStatus { min-height: 20px; color: var(--color-text-tertiary); font-size: 12px; line-height: 20px; }
 @keyframes communityCardRefreshIn {
   from { opacity: 0; transform: translateY(-8px); }
@@ -11681,10 +11738,11 @@ h1, h2, h3, p { margin: 0; }
 .feedCard__headActions { flex: none; display: flex; align-items: center; gap: 8px; }
 .feedCard__headActions .sharePageMenu { margin-left: 0; }
 @media (max-width: 520px) {
-  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 8px; }
+  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 4px; }
   .feedCard__who { flex-basis: auto; }
   .feedCard__headActions { width: auto; justify-content: flex-end; }
-  .feedCard__headActions .followButton { padding-inline: 12px; }
+  .feedCard__headActions .followButton { padding-inline: 10px; }
+  .feedCard__head .feedCard__id small { font-size: 11px; }
 }
 .feedCard__who {
   min-width: 0; flex: 1;
@@ -11738,12 +11796,11 @@ h1, h2, h3, p { margin: 0; }
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--color-surface-strong);
 }
 .feedEntry__asset img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .feedEntry__asset--crypto img { width: 100%; height: 100%; object-fit: cover; }
-.feedEntry__asset--multi { border-radius: 8px; }
 .feedEntry__asset--multi img { object-position: 74% 68%; }
 .feedEntry__asset--eth img { filter: none; }
 .feedEntry__assetStack {
@@ -11867,6 +11924,16 @@ h1, h2, h3, p { margin: 0; }
 .reactionAdd__plus { opacity: .88; }
 .reactionAdd--empty:hover .reactionAdd__smiley,
 .reactionAdd--empty:hover .reactionAdd__plus { opacity: 1; }
+
+/* Community controls expose their 44px touch targets at tablet and mobile
+   widths; expanded pseudo-elements alone do not provide a visible target. */
+@media (max-width: 900px) {
+  .followButton--sm { min-height: 44px; }
+  .reactionChip { height: 44px; border-radius: 22px; }
+  .reactionAdd { width: 44px; height: 44px; border-radius: 22px; }
+  .feedCopyButton { min-height: 44px; }
+  .feedShareMenu--header .sharePageTrigger { width: 44px; height: 44px; }
+}
 .reactionPicker {
   position: absolute;
   z-index: 20;
@@ -11918,13 +11985,26 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.portfolioViewer__stat { min-width: 72px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
+.portfolioViewer__social .followButton { margin-left: 8px; }
+.portfolioViewer__stat { min-width: 76px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: right; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: transparent; }
 .portfolioViewer__stat:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
-.portfolioViewer__stat strong { color: var(--color-text-primary); font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
-.portfolioViewer__stat span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; transition: color var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__stat strong { color: var(--color-text-primary); font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.portfolioViewer__stat span { color: var(--color-text-tertiary); font-size: 13px; line-height: 18px; transition: color var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover span { color: var(--color-text-primary); }
 .portfolioFrame--withBar { height: auto; flex: 1; }
+
+/* Above the compact shell boundary, the social header shares the Portfolio
+   content grid: connection counts terminate with the entry filters and the
+   visitor action begins at the analytics-rail edge. */
+@media (min-width: 1100px) {
+  .portfolioViewer__barInner { display: grid; grid-template-columns: minmax(0, 1fr) 332px; column-gap: 24px; }
+  .portfolioViewer__who { grid-area: 1 / 1; }
+  .portfolioViewer__social { display: contents; }
+  .portfolioViewer__counts { grid-area: 1 / 1; justify-self: end; }
+  .portfolioViewer__follow { grid-area: 1 / 2; justify-self: start; align-self: center; }
+}
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
 .socialConnections__scrim { padding: 0; border: 0; cursor: pointer; }
@@ -11955,14 +12035,25 @@ h1, h2, h3, p { margin: 0; }
   .winnersGrid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+@media (max-width: 1000px) {
+  .winnersGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 720px) {
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
   .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  /* Once the portfolio's sticky entry controls take over, retain identity but
+     collapse the redundant social-action row. It is restored as the viewer
+     scrolls back to the profile header. */
+  .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
   .portfolioViewer__who { width: 100%; }
   .portfolioViewer__social { width: 100%; margin-left: 0; }
-  .portfolioViewer__stat { flex: 1; align-items: center; }
-  .portfolioViewer__social .followButton { min-width: 108px; }
+  /* Keep connection counts anchored to the profile-content edge. The follow
+     action owns the far edge, rather than centering each count in leftover space. */
+  .portfolioViewer__counts { flex: 0 1 auto; gap: 24px; }
+  .portfolioViewer__stat { flex: 0 0 auto; min-width: 72px; align-items: flex-start; text-align: left; }
+  .portfolioViewer__social .followButton { min-width: 108px; margin-left: auto; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }

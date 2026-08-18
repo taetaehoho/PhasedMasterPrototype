@@ -98,7 +98,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 7 • Market lobby + Recent winners
 
-- One shared Winner card specimen covers `winnerCardFamily=market|contest`; Winner detail modal and Analytics & metrics complete the three top-level tabs. Market cards use URL-backed Sports, Mentions, Crypto, and Culture subfilters plus Single/Combo entry type. Contest cards cover Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded. Crypto single-card review includes BTC, ETH, SOL, and Multi-asset, while Culture single-card review includes Yes / No and Multi-selection.
+- Phase 7 has exactly four top-level tabs: Winner card, Section preview, Winner detail modal, and Analytics & metrics. One shared Winner card specimen covers `winnerCardFamily=market|contest`; Section preview renders the complete review-only inventory of all four market examples and five supported contest examples, plus a single three-card loaded state and a three-card Loading footprint. Customer-facing empty suppresses the section and error retains a concise retry state. Market cards use URL-backed Sports, Mentions, Crypto, and Culture subfilters plus Single/Combo entry type. Contest cards cover Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies; Outcast is excluded. Crypto single-card review includes BTC, ETH, SOL, and Multi-asset, while Culture single-card review includes Yes / No and Multi-selection.
 - The all-Markets and league-lobby feeds remain market-only. Home may mix one representative contest winner into the shared presentation.
 - The combined Markets lobby reuses the Phase 6 matchup discovery card in context; it is not re-cataloged here.
 - The shared in-context feed can now surface the settled Culture winner whose data launched in Phase 4.
@@ -124,7 +124,27 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - At 720px and below, the selected transaction type and time range remain visibly labelled in two equal-width triggers; both disclose through the same focus-managed bottom-sheet model.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.
 
-### 10 • NHL differences
+### 10 • Social
+
+- Portfolio profile Follow/Following control.
+- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
+- Community feed empty state.
+
+### 11 • Search foundation
+
+- Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
+- Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
+- Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
+- Functional keyboard navigation and empty-result recovery.
+- `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 12, NHL queries in Phase 13, and NBA queries in Phase 14.
+
+### 12 • Trending markets
+
+- One ranked mixed-domain source feeds Home, the Markets lobby, and focused Search.
+- Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
+- Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
+
+### 13 • NHL differences
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, and hockey lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, even-strength live play, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime/2OT+, shootout, Final, Final OT, Final SO, and the shared exceptional-event states.
@@ -132,15 +152,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 10.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 13.a exposes them with NHL data and terminology for acceptance.
 
-### 11 • Social
-
-- Portfolio profile Follow/Following control.
-- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
-- Community feed empty state.
-
-### 12 • NBA differences
+### 14 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
@@ -148,17 +162,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 12.a exposes them with NBA data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 14.a exposes them with NBA data and terminology for acceptance.
 
-### 13 • Search foundation
-
-- Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
-- Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
-- Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
-- Functional keyboard navigation and empty-result recovery.
-- `PhaseSearchCoverageSpecimen phase={13}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative.
-
-### 14 • Advanced search
+### 15 • Advanced search
 
 - Predictive-completion and representative market-concept result states.
 - Profile result and Follow/Following state; dynamic player/team/concept recent-history states.
@@ -167,19 +173,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- `PhaseSearchCoverageSpecimen phase={14}` is the cumulative generated Search coverage audit and proves that Phase 14 additions do not leak into Phase 13.
+- `PhaseSearchCoverageSpecimen phase={15}` is the cumulative generated Search coverage audit and proves that Phase 15 additions do not leak into the Phase 11 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
-### 15 • Popular players
+### 16 • Popular players
 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
-
-### 16 • Trending markets
-
-- One ranked mixed-domain source feeds Home, the Markets lobby, and focused Search.
-- Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
-- Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
 
 ### 17 • Your updates
 

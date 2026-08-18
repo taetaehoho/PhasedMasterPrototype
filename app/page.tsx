@@ -8,7 +8,6 @@ import CryptoEntriesList from "./crypto/full/components/EntriesList.jsx";
 import CryptoBetSlip from "./crypto/full/components/BetSlip.jsx";
 import CryptoMobileSlipBar from "./crypto/full/components/MobileSlipBar.jsx";
 import CryptoParlaySheet from "./crypto/full/components/ParlaySheet.jsx";
-import { ACTIVITY_SEED as CRYPTO_ACTIVITY_SEED } from "./crypto/full/data/chat.js";
 import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeCryptoSlip } from "./crypto/full/data/slipMath.js";
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
@@ -130,7 +129,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
-const sportsLeagueForPhase = (phase: number): LeagueId => phase === 10 ? "NHL" : phase === 12 ? "NBA" : "NFL";
+const sportsLeagueForPhase = (phase: number): LeagueId => phase === 13 ? "NHL" : phase === 14 ? "NBA" : "NFL";
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
@@ -236,20 +235,20 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip, My entries, and Portfolio contracts live here.", status: "WIP" },
   { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling.", status: "Complete" },
   { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete" },
-  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Ready for handoff" },
-  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Ready for handoff" },
+  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Complete" },
+  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Complete" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner.", status: "Ready for handoff" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
-  { id: 10, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
-  { id: 11, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
-  { id: 12, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
-  { id: 13, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
-  { id: 14, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
-  { id: 15, name: "Popular players", summary: "Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.", status: "WIP" },
-  { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module launches on Home, the Markets lobby, and the focused Search state.", status: "WIP" },
+  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
+  { id: 11, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
+  { id: 12, name: "Trending markets", summary: "A shared mixed-domain Trending markets module extends Search foundation across Home, the Markets lobby, and the focused Search state.", status: "WIP" },
+  { id: 13, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
+  { id: 14, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
+  { id: 15, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
+  { id: 16, name: "Popular players", summary: "Home and the Markets lobby add Popular players and On a hot streak sections across the open slate.", status: "WIP" },
   { id: 17, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
   { id: 18, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
 ];
@@ -335,7 +334,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     events: [
       { name: "winner_card_impression", trigger: "A Market or Contest winner card is visible." },
       { name: "winner_card_opened", trigger: "A winner card is opened." },
-      { name: "winner_profile_opened", trigger: "The winner’s profile is opened after Social launches in Phase 11." },
+      { name: "winner_profile_opened", trigger: "The winner’s profile is opened after Social launches in Phase 10." },
       { name: "winner_market_opened", trigger: "A market or pick is opened from the card." },
       { name: "leaderboard_opened", trigger: "View leaderboard is selected." },
     ],
@@ -398,7 +397,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
     guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses, Transaction IDs, or full hashes to analytics"],
   },
-  10: {
+  12: {
     objective: "Measure NHL adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NHL matchup card is visible." },
@@ -411,7 +410,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["NHL discovery → selection rate", "NHL submit conversion vs NFL baseline", "Puck-line / total / prop mix", "Lineup and goalie-info engagement"],
     guardrails: ["Missing goalie or lineup rate", "Period or clock mismatch rate", "Slip error rate by type"],
   },
-  11: {
+  10: {
     objective: "Measure whether following people and community picks creates useful repeat participation.",
     events: [
       { name: "profile_viewed", trigger: "Another person’s portfolio profile opens." },
@@ -425,7 +424,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Profile view → follow conversion", "Community-card expansion rate", "Copy-to-slip rate", "Copied-entry submit conversion", "7-day follower retention"],
     guardrails: ["Immediate unfollow rate", "Duplicate reaction rate", "Unavailable copied-pick rate", "Never send private profile or entry data"],
   },
-  12: {
+  13: {
     objective: "Measure NBA adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NBA matchup card is visible." },
@@ -452,7 +451,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Card click-through rate by category", "Detail → selection rate", "Selection → trade conversion", "Multi-outcome engagement", "Repeat category participation"],
     guardrails: ["Ambiguous-resolution support rate", "Rules-view rate before submission", "Suspended or unavailable attempt rate", "Stale-price rate"],
   },
-  13: {
+  11: {
     objective: "Measure whether foundational search gets people to a relevant destination quickly and accessibly.",
     events: [
       { name: "search_opened", trigger: "The global search overlay opens." },
@@ -499,7 +498,6 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
       { name: "trending_markets_impression", trigger: "The Trending markets module is visible." },
       { name: "trending_market_impression", trigger: "A ranked trending market is visible." },
       { name: "trending_market_selected", trigger: "A trending market is opened." },
-      { name: "trending_markets_view_all", trigger: "The module's View all markets link is used." },
     ],
     properties: ["surface", "market_id", "market_domain", "trend_rank", "activity_bucket", "auth_state", "viewport"],
     successMetrics: ["Module impression → market open rate", "Trending-assisted market selection rate", "Cross-domain discovery rate", "Search empty-state engagement rate"],
@@ -955,7 +953,7 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
-    introducedInPhase: 13,
+    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
     lifecycle: "open",
     actionable: true,
     destination: { type: "sports-game", gameId: game.id },
@@ -978,7 +976,7 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     title: target.name,
     meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
-    introducedInPhase: 14,
+    introducedInPhase: 15,
     actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
@@ -1073,6 +1071,8 @@ type MixedMarket = {
   imageAlt: string;
   selectionChips?: string[];
   remainingSelections?: number;
+  /** Sports cards navigate to their canonical game instead of relying on an id exception. */
+  sportsGameId?: string;
 };
 
 const SEARCH_KIND_LABEL: Record<SearchEntityKind, string> = {
@@ -1184,8 +1184,8 @@ function GlobalSearchField({ inputRef, value, typeaheadSuffix, typeaheadLabel, o
           }
           if (event.key === "Home" && onNavigate) { event.preventDefault(); onNavigate("first"); return; }
           if (event.key === "End" && onNavigate) { event.preventDefault(); onNavigate("last"); return; }
-          if ((event.key === "Tab" || event.key === "ArrowRight") && typeaheadSuffix && typeaheadLabel) {
-            if (event.key === "ArrowRight" && event.currentTarget.selectionStart !== value.length) return;
+          if (event.key === "ArrowRight" && typeaheadSuffix && typeaheadLabel) {
+            if (event.currentTarget.selectionStart !== value.length) return;
             event.preventDefault();
             onChange(typeaheadLabel);
             return;
@@ -1247,11 +1247,36 @@ const CRYPTO_ASSETS = [
   { id: "sol", symbol: "SOL", name: "Solana", color: "#c248ff", price: "$184.20", change: "−0.6%", up: 2.04, down: 1.78 },
 ];
 
+type EarningsCallEvent = {
+  company: string;
+  period: string;
+  scheduled: string;
+};
+
+// Earnings-call cards, detail views, and Search share this identity instead of
+// authoring parallel display strings. The title stays concise; the period and
+// scheduled time belong in the subhead.
+const EARNINGS_CALL_EVENTS = {
+  nebius: { company: "Nebius", period: "Q2 2026", scheduled: "Aug 12 • 8am" },
+  datadog: { company: "Datadog", period: "Q2 2026", scheduled: "Aug 11 • 8am" },
+  constellation: { company: "Constellation Energy", period: "Q2 2026", scheduled: "Aug 11 • 7:30am" },
+  conoco: { company: "ConocoPhillips", period: "Q2 2026", scheduled: "Aug 11 • 7am" },
+  parker: { company: "Parker-Hannifin", period: "Q2 2026", scheduled: "Aug 11 • 8:30am" },
+} as const satisfies Record<string, EarningsCallEvent>;
+
+const earningsCallTitle = (event: EarningsCallEvent, trackedTerm?: string) => (
+  trackedTerm
+    ? `Will ${event.company} say “${trackedTerm}” during its earnings call?`
+    : `What will ${event.company} say during its earnings call?`
+);
+
+const earningsCallSubhead = (event: EarningsCallEvent) => `${event.period} • ${event.scheduled}`;
+
 const MIXED_MARKETS: MixedMarket[] = [
-  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
-  { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
+  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights", sportsGameId: "kc-buf" },
+  { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface", selectionChips: ["Above $60K", "Above $65K", "Above $70K"], remainingSelections: 2 },
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
-  { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: "What will Nebius say during its Q2 earnings call?", meta: "Nebius Q2 2026 • Aug 12 • 8am", left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
+  { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: earningsCallTitle(EARNINGS_CALL_EVENTS.nebius), meta: earningsCallSubhead(EARNINGS_CALL_EVENTS.nebius), left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
   { id: "more-awards-winners", category: "Culture", topic: "Film", title: "Which films will win an award?", meta: "Eight films in the running", left: { label: "North Star", odds: "1.72x" }, right: { label: "Afterlight", odds: "1.90x" }, image: "/assets/markets/culture-thumb-awards.jpg", imageAlt: "Award ceremony stage viewed from the audience", selectionChips: ["North Star", "Afterlight", "Second City"], remainingSelections: 5 },
 ];
@@ -1260,17 +1285,20 @@ type TrendingMarket = {
   marketId: MixedMarket["id"];
   searchResultId: string;
   activity: string;
+  image?: string;
+  imageAlt?: string;
 };
 
 // One ranked source powers Home, Markets, and the focused Search state. The
 // mixed domains are deliberate: Trending describes current activity across the
 // product, not another sports-only rail or a duplicate of Popular players.
 const TRENDING_MARKETS: TrendingMarket[] = [
-  { marketId: "sports-kc-buf", searchResultId: "search-event-kc-buf", activity: "12.8K picks today" },
-  { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today" },
-  { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today" },
+  { marketId: "sports-kc-buf", searchResultId: "search-event-kc-buf", activity: "12.8K picks today", image: "/assets/markets/kansas-city-trending.png", imageAlt: "Kansas City football player running with the ball" },
+  { marketId: "crypto-btc-targets", searchResultId: "search-market-crypto-btc-targets", activity: "8.4K picks today", image: "/assets/markets/bitcoin-trending.png", imageAlt: "Glowing blurred Bitcoin symbol on black" },
+  { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today", image: "/assets/markets/nebius-trending.png", imageAlt: "Nebius wordmark on a bright lime background" },
   { marketId: "more-bieber-baby", searchResultId: "search-market-more-bieber-baby", activity: "3.7K picks today" },
 ];
+const TRENDING_MARKET_DISPLAY_LIMIT = 3;
 
 const DETAIL_MARKETS: DetailMarket[] = [
   {
@@ -1328,11 +1356,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "mention-earnings-words",
     category: "Mention",
-    topic: "Nebius Q2 2026 earnings call",
+    topic: "Nebius earnings call",
     tag: "Technology",
-    title: "What will Nebius say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.nebius),
     description: "Investors expect updates on AI cloud capacity and major partners as Nebius continues its buildout. The call will test whether demand and funding appear to be keeping pace.",
-    closes: "Aug 12 • 8am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.nebius),
     callDate: "Aug 12, 2026",
     callDuration: "61 min",
     closesAt: "2026-08-12T08:00:00-04:00",
@@ -1355,11 +1383,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "earnings-datadog-terms",
     category: "Mention",
-    topic: "Datadog Q2 2026 earnings call",
+    topic: "Datadog earnings call",
     tag: "Technology",
-    title: "What will Datadog say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.datadog),
     description: "Expect discussion of AI products, enterprise demand, and usage growth. Datadog is viewed as resilient, with attention on whether consumption and margins can stay strong.",
-    closes: "Aug 11 • 8am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.datadog),
     callDate: "Aug 11, 2026",
     callDuration: "58 min",
     closesAt: "2026-08-11T08:00:00-04:00",
@@ -1380,11 +1408,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
   {
     id: "earnings-constellation-terms",
     category: "Mention",
-    topic: "Constellation Energy Q2 2026 earnings call",
+    topic: "Constellation Energy earnings call",
     tag: "Energy",
-    title: "What will Constellation Energy say during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.constellation),
     description: "Investors expect updates on data-center power demand, nuclear operations, and capacity contracts. Constellation is seen as well positioned if that demand converts into long-term wins.",
-    closes: "Aug 11 • 7:30am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.constellation),
     callDate: "Aug 11, 2026",
     callDuration: "55 min",
     closesAt: "2026-08-11T07:30:00-04:00",
@@ -1405,11 +1433,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "earnings-conoco-buyback",
     minPhase: 4,
     category: "Mention",
-    topic: "ConocoPhillips Q2 2026 earnings call",
+    topic: "ConocoPhillips earnings call",
     tag: "Energy",
-    title: "Will ConocoPhillips say “buyback” during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.conoco, "buyback"),
     description: "Investors expect a capital-return update alongside production and cash-flow commentary. ConocoPhillips is viewed as disciplined; the call will show whether management reinforces that stance.",
-    closes: "Aug 11 • 7am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.conoco),
     callDate: "Aug 11, 2026",
     callDuration: "52 min",
     closesAt: "2026-08-11T07:00:00-04:00",
@@ -1424,11 +1452,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
     id: "earnings-parker-tariff",
     minPhase: 4,
     category: "Mention",
-    topic: "Parker-Hannifin Q2 2026 earnings call",
+    topic: "Parker-Hannifin earnings call",
     tag: "Industrials",
-    title: "Will Parker-Hannifin say “tariff” during its Q2 2026 earnings call?",
+    title: earningsCallTitle(EARNINGS_CALL_EVENTS.parker, "tariff"),
     description: "Investors will listen for tariff exposure, pricing, and industrial-demand commentary. Sentiment is steady, but the call may clarify how trade friction affects margins and guidance.",
-    closes: "Aug 11 • 8:30am",
+    closes: earningsCallSubhead(EARNINGS_CALL_EVENTS.parker),
     callDate: "Aug 11, 2026",
     callDuration: "49 min",
     closesAt: "2026-08-11T08:30:00-04:00",
@@ -1493,14 +1521,15 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Culture",
     tag: "Film",
     title: "Which films will win an award?",
-    description: "Eight films are chasing at least one win on ceremony night.",
+    description: "Eight films competed for at least one win on ceremony night.",
     closes: "Mar 8 • 7pm CT",
-    resolvedDate: "Mar 8, 2027",
+    resolvedDate: "Mar 8, 2026",
+    lifecycle: "resolved",
     volume: "$2.2M volume",
     image: { src: "/assets/markets/culture-thumb-awards.jpg", alt: "Award ceremony stage viewed from the audience" },
     contracts: ["North Star", "Afterlight", "Second City", "High Water", "Summer House", "The Crossing", "Red Clay", "Open Road"].map((label, index) => ({ id: `award-${index + 1}`, label, chance: 58 - index * 5, yes: 1.72 + index * .18, no: 2.12 - index * .08, volume: `$${420 - index * 32}K` })),
     rules: ["Each film resolves Yes if it wins at least one competitive award during the official ceremony.", "Honorary awards do not qualify."],
-    context: "More than one film can win on ceremony night.",
+    context: "More than one film won during the ceremony.",
     resolutionSource: "Longshot",
   },
   {
@@ -2254,8 +2283,8 @@ const MARKET_SELECTIONS: Selection[] = [
   s("mkt-btc-up", "market-crypto-10-1015", "NFL", "BTC • 10–10:15am window", "Up", "Bitcoin price up", 1.5, undefined, { feed: { domain: "crypto", mark: "BTC", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/bitcoin-community.png" } }),
   s("mkt-eth-up", "market-crypto-10-1015", "NFL", "ETH • 10–10:15am window", "Up", "Ethereum price up", 1.5, undefined, { feed: { domain: "crypto", mark: "ETH", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/ethereum-community.png" } }),
   s("mkt-sol-down", "market-crypto-10-1015", "NFL", "SOL • 10–10:15am window", "Down", "Solana price down", 1.5, undefined, { feed: { domain: "crypto", mark: "SOL", context: "Today, 10–10:15am", windowMinutes: 15, artwork: "/assets/social/solana-community.png" } }),
-  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
-  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/mention-tech-unsplash.jpg" } }),
+  s("mkt-nebius-cash", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Cash", 1.09, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/nebius-mark.svg" } }),
+  s("mkt-nebius-gigawatt", "market-mention-nebius", "NFL", "Nebius Q2 earnings call", "Yes", "Gigawatt", 1.1, undefined, { feed: { domain: "mention", mark: "NBIS", context: "Nebius Q2 call • Aug 12, 8am", artwork: "/assets/markets/nebius-mark.svg" } }),
   s("mkt-bieber-boy", "market-culture-bieber", "NFL", "Culture", "Yes", "Justin Bieber baby gender", 1.74, undefined, { feed: { domain: "culture", mark: "CUL", context: "To be a boy", artwork: "/assets/markets/culture-thumb-family.jpg" } }),
 ];
 const BY_ID = new Map([...ALL_SELECTIONS, ...MARKET_SELECTIONS].map((selection) => [selection.id, selection]));
@@ -2566,8 +2595,14 @@ function communityPickCopy(selection: Selection, game?: Game) {
   return `${metric.player} ${selection.label.toLowerCase()}`;
 }
 
+function communityPickDisplayCopy(selection: Selection, game?: Game) {
+  const copy = communityPickCopy(selection, game);
+  if (selection.feed?.domain !== "crypto") return copy;
+  return copy.replace(/\bup\b/gi, "▲").replace(/\bdown\b/gi, "▼");
+}
+
 function communityPickSubtitle(selection: Selection, game?: Game, includeSchedule = true) {
-  if (selection.feed) return selection.feed.context ?? "";
+  if (selection.feed) return includeSchedule ? selection.feed.context ?? "" : "";
   if (!game) return "";
   const schedule = `${shortDay(game.day)}, ${shortTime(game.time)}`;
   if (!selection.team) return includeSchedule ? `${game.away.abbr} @ ${game.home.abbr} • ${schedule}` : `${game.away.abbr} @ ${game.home.abbr}`;
@@ -3125,7 +3160,7 @@ function CompactMatchupCard({ game, selected, reasonFor, onSelect, onOpen }: { g
       className="compactGame compactGame--interactive"
       role="link"
       tabIndex={0}
-      aria-label={`View ${game.home.city} at ${game.away.city}`}
+      aria-label={`View ${game.away.city} at ${game.home.city}`}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest("button")) return;
         onOpen();
@@ -3196,7 +3231,7 @@ function PropSpotlightCard({ game, selections, reasonFor, onSelect, onOpenGame, 
         role="button"
         tabIndex={0}
         aria-expanded={expanded}
-        aria-label={`${expanded ? "Hide" : "Show"} ${game.home.name} at ${game.away.name} featured props`}
+        aria-label={`${expanded ? "Hide" : "Show"} ${game.away.name} at ${game.home.name} featured props`}
         onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onExpand(); }}
         onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onExpand(); } }}
       >
@@ -3226,18 +3261,6 @@ const PROFILE_AVATARS = [
   "/assets/avatars/pho-guy.png",
   "/assets/avatars/crypto-frog.png",
 ];
-
-function CommunityProof({ label }: { label: string }) {
-  const count = label.match(/[\d,]+/)?.[0] ?? label;
-  return (
-    <span className="communityProof">
-      <span className="communityProof__avatars" aria-hidden="true">
-        {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
-      </span>
-      <span>{count} picked this</span>
-    </span>
-  );
-}
 
 function HomeComboCard({ prebuilt, selected = [], onAdd, showTopMultiplier = false }: { prebuilt: Prebuilt; selected?: Selection[]; onAdd: (prebuilt: Prebuilt) => void; showTopMultiplier?: boolean }) {
   const game = GAMES.find((item) => item.id === prebuilt.gameId);
@@ -3326,9 +3349,13 @@ function SlipCountTicker({ count }: { count: number }) {
 }
 
 export default function Home() {
-  const [activePage, setActivePage] = useState<AppPage>("Home");
-  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(undefined);
+  const requestedPortfolioProfile = typeof window === "undefined"
+    ? undefined
+    : PEOPLE.get(new URLSearchParams(window.location.search).get("profile") ?? "");
+  const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
+  const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
+  const [portfolioSocialCollapsed, setPortfolioSocialCollapsed] = useState(false);
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
@@ -3362,6 +3389,10 @@ export default function Home() {
   const [accountClosing, setAccountClosing] = useState(false);
   const [accountTab, setAccountTab] = useState<"notifications" | "account">("account");
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchOverlayRef = useRef<HTMLDivElement>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchReturnFocusRef = useRef<HTMLElement | null>(null);
+  const portfolioFrameRef = useRef<HTMLIFrameElement>(null);
   const [stake, setStake] = useState(10);
   const [pendingSelection, setPendingSelection] = useState<Selection | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -3427,8 +3458,11 @@ export default function Home() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const data = event.data as { type?: string; open?: boolean };
+      const data = event.data as { type?: string; open?: boolean; collapsed?: boolean };
       if (data?.type === "portfolio-panel-visibility") setPortfolioPanelOpen(Boolean(data.open));
+      if (data?.type === "portfolio-social-collapse" && event.source === portfolioFrameRef.current?.contentWindow) {
+        setPortfolioSocialCollapsed(Boolean(data.collapsed));
+      }
       if (data?.type === "portfolio-open-settings") {
         setPortfolioPanelOpen(false);
         setDetailMarketId(null);
@@ -3441,7 +3475,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (activePage !== "Portfolio") setPortfolioPanelOpen(false);
+    if (activePage !== "Portfolio") {
+      setPortfolioPanelOpen(false);
+      setPortfolioSocialCollapsed(false);
+    }
   }, [activePage]);
 
   useEffect(() => {
@@ -3469,7 +3506,7 @@ export default function Home() {
     window.history.replaceState({}, "", url);
   }, [componentReviewRouteResolved, demoPhase, demoSection, isComponentReviewEmbed]);
 
-  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 10 : demoPhase >= 12);
+  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 13 : demoPhase >= 14);
   const games = useMemo(() => gamesByStart(GAMES.filter((game) => selectedLeagues.includes(game.league) && availableLeagues.includes(game.league))), [selectedLeagues, demoPhase]);
 
   // Desktop accordion for the Player props spotlights: one card expanded at a
@@ -3499,6 +3536,12 @@ export default function Home() {
   const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
   const mentionLifecycle: MarketLifecycle = mentionDemoCallState;
   const moreLifecycle: MarketLifecycle = moreDemoMarketState;
+  // Trending is an actionable inventory surface. Its culture destinations use
+  // the same lifecycle control as their details, so resolved markets cannot
+  // remain ranked with open-market odds or social proof.
+  const unavailableTrendingMarketIds = moreLifecycle === "resolved"
+    ? DETAIL_MARKETS.filter((market) => market.category === "More").map((market) => market.id)
+    : [];
   const displayedDetailMarket = detailMarket?.category === "Mention" && demoPhase === 3
     ? { ...detailMarket, lifecycle: mentionLifecycle }
     : detailMarket?.category === "More" && demoPhase >= 4
@@ -3538,7 +3581,7 @@ export default function Home() {
   const displayedSlipMultiplier = slipDemoState === "price-changed" ? Math.max(1, Math.round(slipMultiplier * 0.94 * 100) / 100) : slipMultiplier;
   const displayedPayout = Math.round(stake * displayedSlipMultiplier * 100) / 100;
   const normalizedSearchQuery = normalizeSearchText(searchQuery);
-  const advancedSearchEnabled = demoPhase >= 14;
+  const advancedSearchEnabled = demoPhase >= 15;
   const aggregateSearchPredictions = advancedSearchEnabled ? aggregateSearchPredictionsFor(searchQuery) : [];
   const typeaheadSearch = aggregateSearchPredictions[0];
   const typeaheadSuffix = typeaheadSearch && searchQuery === searchQuery.trim() && typeaheadSearch.label.toLowerCase().startsWith(normalizedSearchQuery)
@@ -3561,7 +3604,7 @@ export default function Home() {
   const recoveryLeague = matchedTeamDestination?.league ?? matchedPlayerData?.nextGame?.league;
   const alternateGame = searchedEntityHasNoGame ? GAMES.find((game) => !recoveryLeague || game.league === recoveryLeague) ?? GAMES[0] : undefined;
   const recoveryResults: SearchResult[] = alternateGame ? [teamSearchResultForGame(alternateGame, "recommended")] : [];
-  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults]);
+  const searchResultGroups = groupSearchResults([...directSearchResults, ...recoveryResults], 4, normalizedSearchQuery);
   const searchResults = searchResultGroups.flatMap((group) => group.results);
   const searchNotice = matchedPlayerData?.status === "Out" && matchedPlayerResult
     ? { title: `${matchedPlayerResult.title} is out`, body: matchedPlayerData.nextGame ? `${matchedPlayerData.availabilityDetail} You can still explore ${matchedPlayerData.nextGame.away.city} at ${matchedPlayerData.nextGame.home.city}.` : `${matchedPlayerData.availabilityDetail} Here’s another upcoming game you can explore instead.` }
@@ -3575,7 +3618,7 @@ export default function Home() {
   const recentSearchResults = recentSearchIds
     .map((id) => phaseSearchEntities.find((result) => result.id === id))
     .filter((result): result is SearchResult => Boolean(result));
-  const trendingSearchResults = demoPhase >= 16 ? TRENDING_SEARCH_RESULTS : [];
+  const trendingSearchResults = demoPhase >= 12 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
   const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
@@ -3628,7 +3671,7 @@ export default function Home() {
     });
   // The Home launch closes the early flat-nav era. Phase 6 introduces the NFL
   // slice beneath a Markets parent and keeps its categories on the same desktop
-  // row through Phase 13. Phase 13 adds global search, which yields width before
+  // row through Phase 13. Phase 11 adds global search, which yields width before
   // the market group drops to a second tier.
   const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 13;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch;
@@ -3650,11 +3693,11 @@ export default function Home() {
       items: [
         ...(demoPhase >= 6
           ? [{
-              label: demoPhase >= 10 ? "Sports markets" : "NFL markets",
+              label: demoPhase >= 13 ? "Sports markets" : "NFL markets",
               active: activePage === "Markets" && marketSection === "sports",
               onSelect: () => {
                 selectMarketSection("sports");
-                setSelectedLeagues(demoPhase >= 10 ? availableLeagues : ["NFL"]);
+                setSelectedLeagues(demoPhase >= 13 ? availableLeagues : ["NFL"]);
                 setDrawerOpen(false);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               },
@@ -3720,6 +3763,28 @@ export default function Home() {
     if (!searchOpen) return;
     const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focusable = searchOverlayRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+      if (!focusable?.length) return;
+      const items = Array.from(focusable).filter((item) => item.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [searchOpen]);
 
   useEffect(() => {
@@ -4356,8 +4421,8 @@ export default function Home() {
     setDrawerOpen(false);
     clearEntry();
 
-    if (nextPhase === 6 || nextPhase === 10 || nextPhase === 12) {
-      const league = nextPhase === 6 ? "NFL" : nextPhase === 10 ? "NHL" : "NBA";
+    if (nextPhase === 6 || nextPhase === 13 || nextPhase === 14) {
+      const league = nextPhase === 6 ? "NFL" : nextPhase === 13 ? "NHL" : "NBA";
       const game = GAMES.find((item) => item.league === league);
       if (game) {
         setActivePage("Markets");
@@ -4391,9 +4456,9 @@ export default function Home() {
       setActivePage("Settings");
     } else if (nextPhase === 9) {
       setActivePage(isLoggedOut ? "Home" : "Transaction history");
-    } else if (nextPhase === 11) {
+    } else if (nextPhase === 10) {
       setActivePage("Home");
-    } else if (nextPhase === 13) {
+    } else if (nextPhase === 11) {
       setActivePage("Home");
       setSearchOpen(true);
       setSearchQuery("");
@@ -4447,6 +4512,12 @@ export default function Home() {
   // remain the way back to the in-context views.
   const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
 
+  // The server has no access to the review URL. Hold the product tree until
+  // the browser resolves it so a phase link never briefly renders Phase 18.
+  if (!componentReviewRouteResolved) {
+    return <div className="appShell appShell--routeResolving" aria-busy="true" />;
+  }
+
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
     <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame || displayedDetailMarket ? "true" : undefined}>
@@ -4495,7 +4566,7 @@ export default function Home() {
                           aria-label="Market categories"
                           aria-hidden={!showNavMarketSections}
                         >
-                          {demoPhase >= 6 && (demoPhase >= 10 ? availableLeagues : ["NFL"]).map((league) => {
+                          {demoPhase >= 6 && (demoPhase >= 13 ? availableLeagues : ["NFL"]).map((league) => {
                             const activeLeague = marketSection === "sports" && selectedLeagues.length === 1 && selectedLeagues[0] === league;
                             return <button key={league} role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={activeLeague} className={activeLeague ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues([league]); }}>{league}</button>;
                           })}
@@ -4508,36 +4579,34 @@ export default function Home() {
                   })}
             </nav>
           </div>
-          {demoPhase >= 13 && <div
+          {demoPhase >= 11 && <div
+            ref={searchOverlayRef}
             className={searchOpen ? "globalSearch globalSearch--open" : "globalSearch"}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false);
-            }}
+            role={searchOpen ? "dialog" : undefined}
+            aria-modal={searchOpen || undefined}
+            aria-label={searchOpen ? "Search Longshot" : undefined}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 setSearchOpen(false);
                 setSearchQuery("");
+                window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0);
               }
             }}
           >
-            <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
-            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => setSearchOpen(true)} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
+            <button ref={searchTriggerRef} className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => { searchReturnFocusRef.current = searchTriggerRef.current; setSearchOpen(true); }}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
+            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => { searchReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setSearchOpen(true); }} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
+            {searchOpen && searchNotice && <GlobalSearchNotice title={searchNotice.title} body={searchNotice.body} />}
+            {searchOpen && normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && <GlobalSearchEmptyState />}
             {searchOpen && (
               <div id="global-search-results" className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
                 {normalizedSearchQuery && aggregateSearchPredictions.length > 0 && (
-                  <section className="globalSearchGroup globalSearchAggregateGroup" aria-labelledby="search-all-markets">
+                  <section className="globalSearchGroup globalSearchAggregateGroup" role="group" aria-labelledby="search-all-markets">
                     <p className="globalSearchMenu__label" id="search-all-markets">Search all markets</p>
                     {aggregateSearchPredictions.map((definition) => { const key = `aggregate:${definition.id}`; const index = searchRowIndex(key); return <AggregateSearchOption key={definition.id} definition={definition} onSelect={openAggregateSearch} optionId={searchOptionId(key)} selected={activeSearchOptionIndex === index} />; })}
                   </section>
                 )}
-                {normalizedSearchQuery && searchNotice && (
-                  <GlobalSearchNotice title={searchNotice.title} body={searchNotice.body} />
-                )}
-                {normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && (
-                  <GlobalSearchEmptyState />
-                )}
                 {!normalizedSearchQuery && trendingSearchResults.length > 0 && (
-                  <section className="globalSearchGroup globalSearchTrending" aria-labelledby="search-trending-markets">
+                  <section className="globalSearchGroup globalSearchTrending" role="group" aria-labelledby="search-trending-markets">
                     <p className="globalSearchMenu__label" id="search-trending-markets">Trending markets</p>
                     {trendingSearchResults.map((result) => <SearchOption
                       className="globalSearchTrendingOption"
@@ -4550,24 +4619,24 @@ export default function Home() {
                   </section>
                 )}
                 {!normalizedSearchQuery && recentSearchResults.length > 0 && (
-                  <>
-                    <p className="globalSearchMenu__label">Recent searches</p>
+                  <section className="globalSearchGroup" role="group" aria-labelledby="search-recent-searches">
+                    <p className="globalSearchMenu__label" id="search-recent-searches">Recent searches</p>
                     {recentSearchResults.map((result) => (
                       <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`recent:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`recent:${result.id}`)} />
                     ))}
-                  </>
+                  </section>
                 )}
                 {normalizedSearchQuery && searchResultGroups.map((group) => (
-                  <section className="globalSearchGroup" key={group.kind} aria-labelledby={`search-${group.kind.toLowerCase()}`}>
+                  <section className="globalSearchGroup" role="group" key={group.kind} aria-labelledby={`search-${group.kind.toLowerCase()}`}>
                     <p className="globalSearchMenu__label" id={`search-${group.kind.toLowerCase()}`}>{SEARCH_KIND_LABEL[group.kind]}</p>
                     {group.results.map((result) => <SearchOption key={result.id} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`result:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`result:${result.id}`)} />)}
                   </section>
                 ))}
                 {showSearchSuggestions && (
-                  <>
-                    <p className={recentSearchResults.length > 0 && !normalizedSearchQuery ? "globalSearchMenu__label globalSearchMenu__label--spaced" : "globalSearchMenu__label"}>Suggested searches</p>
+                  <section className="globalSearchGroup" role="group" aria-labelledby="search-suggested-searches">
+                    <p className={recentSearchResults.length > 0 && !normalizedSearchQuery ? "globalSearchMenu__label globalSearchMenu__label--spaced" : "globalSearchMenu__label"} id="search-suggested-searches">Suggested searches</p>
                     {suggestedSearchResults.map((result) => <SearchOption key={`suggested-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`suggested:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`suggested:${result.id}`)} />)}
-                  </>
+                  </section>
                 )}
               </div>
             )}
@@ -4645,20 +4714,22 @@ export default function Home() {
             demoPhase={demoPhase}
             mentionMarketsAvailable={mentionMarketsAvailable}
             cultureMarketsAvailable={cultureMarketsAvailable}
+            unavailableTrendingMarketIds={unavailableTrendingMarketIds}
           />
         ) : activePage === "Contests" ? (
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
-          demoPhase >= 11 ? (() => {
-            const profile = portfolioProfile ?? SELF_PROFILE;
+          demoPhase >= 10 ? (() => {
+            const profile: Person = portfolioProfile ?? SELF_PROFILE;
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
             const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
             const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
             return <div className="portfolioViewer">
-              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
+              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
+                ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
                 src={`/portfolio/index.html?embed&socialHeader=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
@@ -4688,14 +4759,14 @@ export default function Home() {
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
             desktop keeps the categories in one top-nav row through Phase 12. */}
-        {demoPhase >= 10 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
+        {demoPhase >= 13 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
         <div className={usesInlineMarketNav ? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"} data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
               {demoPhase > 5 && <div className={marketSection === "all" ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                 <button role="tab" aria-selected={marketSection === "all"} className="marketTopicButton" onClick={() => selectMarketSection("all")}>All topics</button>
               </div>}
-              {demoPhase >= 6 && demoPhase < 10 && (
+              {demoPhase >= 6 && demoPhase < 12 && (
                 <div className={marketSection === "sports" ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                   <button
                     role="tab"
@@ -4710,7 +4781,7 @@ export default function Home() {
                   </button>
                 </div>
               )}
-              {demoPhase >= 10 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
+              {demoPhase >= 13 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
                 <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
                 <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
                   {availableLeagues.map((item) => (
@@ -4780,7 +4851,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} unavailableTrendingMarketIds={unavailableTrendingMarketIds} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -4790,10 +4861,10 @@ export default function Home() {
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
 
-        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} />}
+        {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} />}
 
-        {demoPhase >= 15 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
-        {demoPhase >= 15 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
+        {demoPhase >= 16 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
+        {demoPhase >= 16 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
 
         <section className="sportsMarketList marketsBlock" aria-labelledby="games-title" data-ds-node="4240:40941">
               <div className="marketListHead">
@@ -4984,10 +5055,10 @@ function GameCard({
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
       <div className="marketTableWrap">
         <div className="marketTable">
-          <div className="marketTable__labels"><div className="gameCard__eventMeta"><button type="button" className="matchupColumnLabel matchupColumnLabel--link" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><small>{shortTime(game.time)}</small><small className="matchupColumnLabel__tv">{game.coverage.split(" • ")[0]}</small></button><button type="button" className="gameCard__morePicks sectionArrowLink" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name} picks`}>More picks <span aria-hidden="true">→</span></button></div><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{game.league === "NHL" ? "Total goals" : "Total"}</span></div>
+          <div className="marketTable__labels"><div className="gameCard__eventMeta"><button type="button" className="matchupColumnLabel matchupColumnLabel--link" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name}`}><small>{shortTime(game.time)}</small><small className="matchupColumnLabel__tv">{game.coverage.split(" • ")[0]}</small></button><button type="button" className="gameCard__morePicks sectionArrowLink" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name} picks`}>More picks <span aria-hidden="true">→</span></button></div><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{game.league === "NHL" ? "Total goals" : "Total"}</span></div>
           {rows.map((team, rowIndex) => (
             <div className="marketRow" key={team.abbr}>
-              <button type="button" className="teamRow teamRow--link" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><TeamChip team={team} size="md" /><div className="teamRow__copy"><strong>{team.name}</strong><small>{team.record}</small></div></button>
+              <button type="button" className="teamRow teamRow--link" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name}`}><TeamChip team={team} size="md" /><div className="teamRow__copy"><strong>{team.name}</strong><small>{team.record}</small></div></button>
               {groups.map((group) => {
                 const groupSelections = cells(group);
                 const selection = group === "total"
@@ -5279,7 +5350,7 @@ function MatchupLinkHeader({ game, onOpen, title, meta }: { game: Game; onOpen: 
     <button type="button" className="matchupLinkHeader" onClick={onOpen} aria-label={`View ${game.away.name} at ${game.home.name}`}>
       <MatchupVisual game={game} />
       <span className="matchupLinkHeader__copy">
-        <strong>{title ?? `${game.home.name} @ ${game.away.name}`}<LibraryIcon name="ArrowRight" /></strong>
+        <strong>{title ?? `${game.away.name} @ ${game.home.name}`}<LibraryIcon name="ArrowRight" /></strong>
         <span>{meta ?? <>{shortDay(game.day)} • {shortTime(game.time)}</>}</span>
       </span>
     </button>
@@ -6032,9 +6103,6 @@ function Slip({
       : selection.feed.domain.charAt(0).toUpperCase() + selection.feed.domain.slice(1);
   }))];
   const crossesProductVerticals = slipVerticals.length > 1;
-  const verticalList = slipVerticals.length > 2
-    ? `${slipVerticals.slice(0, -1).join(", ")}, and ${slipVerticals.at(-1)}`
-    : slipVerticals.join(" and ");
   const affectedSelection = selections.at(-1);
   // One message covers both triggers — a real blockedWith clash and the demo's
   // forced cannot-combine state — since they describe the same condition. It
@@ -6052,7 +6120,7 @@ function Slip({
      more. See the notice site below for why the order runs composition, then
      leg, then price. */
   const topSlipWarning = [
-    crossesProductVerticals && { id: "cross-vertical", title: `${verticalList} can’t be combined`, body: `Create separate entries for ${verticalList} picks.` },
+    crossesProductVerticals && { id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type." },
     cryptoWindowShapeConflict && { id: "crypto-window-shape", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue." },
     spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
@@ -6060,6 +6128,7 @@ function Slip({
     demoState === "price-unavailable" && { id: "price-unavailable", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly." },
     needsPriceAcceptance && { id: "price-changed", title: "Your price changed", body: "Accept the new multiplier to submit." },
   ].find(Boolean) as { id: string; title: string; body: string } | undefined;
+  const highlightsPairConflict = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape";
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
@@ -6128,9 +6197,9 @@ function Slip({
               </div>}
               {groupSelections.map((selection) => {
               const isAffected = affectedSelection?.id === selection.id;
-              // The message says "remove it above", so the leg it points at is
-              // the same one the message names.
-              const isConflicting = showsConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
+              // Yellow rings identify only the exact pair named by the visible notice.
+              // Cross-market composition is a slip-level problem, so no single vertical is singled out.
+              const isConflicting = highlightsPairConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
               const isSuspended = isAffected && demoState === "suspended";
               const stateClass = isConflicting ? " slipLeg--conflict" : isSuspended ? " slipLeg--suspended" : "";
               const legTitle = slipLegTitle(selection);
@@ -6485,10 +6554,7 @@ function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinat
   if (!isLoggedOut && stories.length === 0) return null;
   const visibleStoryCount = isLoggedOut ? 1 : stories.length;
   return <section className="yourUpdates" aria-labelledby="your-updates-title" data-feed={feedId}>
-    <header className="yourUpdates__head">
-      <div><h2 id="your-updates-title">Your updates</h2><p>What changed since your last visit</p></div>
-      {!isLoggedOut && <button type="button" className="sectionArrowLink" onClick={destinations.onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>}
-    </header>
+    <SectionHeader title="Your updates" description="What changed since your last visit" headingId="your-updates-title" actionLabel={isLoggedOut ? undefined : "View activity"} onAction={isLoggedOut ? undefined : destinations.onOpenActivity} />
     <div className={`yourUpdates__grid yourUpdates__grid--count-${visibleStoryCount}${isLoggedOut ? " yourUpdates__grid--single" : ""}`}>
       {isLoggedOut ? <YourUpdatesLoggedOutCard onSignIn={onSignIn ?? (() => {})} /> : stories.map((scenario, index) => <YourUpdateCard key={scenario.id} scenario={scenario} prominence={index === 0 ? "primary" : "compact"} onOpen={yourUpdateDestination(scenario, destinations)} />)}
     </div>
@@ -6889,7 +6955,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: league,
       meta: `${sportName[league][0].toUpperCase()}${sportName[league].slice(1)} in Markets`,
       aliases: [{ value: `${league} ${sportName[league]} sports league markets`, role: "synonym" }],
-      introducedInPhase: 13,
+      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 13 : 14,
       actionable: true,
       destination: { type: "league", league },
       icon: sportsIcon[league],
@@ -6913,7 +6979,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         ...marketAliases.map((value) => ({ value, role: "outcome" as const })),
         { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
       ]),
-      introducedInPhase: 13,
+      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
       lifecycle: "open",
       actionable: true,
       destination: { type: "sports-game", gameId: game.id },
@@ -6946,7 +7012,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: market.title,
       meta: marketSearchMeta(market, lifecycle),
       aliases: uniqueSearchAliases(aliases),
-      introducedInPhase: 13,
+      introducedInPhase: 11,
       lifecycle,
       actionable: lifecycle === "open" || lifecycle === "live",
       destination: { type: "detail-market", marketId: market.id },
@@ -6973,7 +7039,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         { value: contest.subtitle, role: "subject" },
         { value: `${contest.kind} contest ${contest.title}`, role: "synonym" },
       ]),
-      introducedInPhase: 13,
+      introducedInPhase: 11,
       lifecycle,
       actionable: contest.state !== "settled",
       destination: { type: "contest", contestId: contest.id, state: contest.state },
@@ -6985,7 +7051,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
   }
 
   const topics: Array<{ id: string; title: string; category: SearchCategory; aliases: string; destination: SearchEntityCandidate["destination"] }> = [
-    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football basketball hockey", destination: { type: "market-section", section: "sports" } },
+    { id: "sports", title: "Sports", category: "Sports", aliases: "sports games matchups football", destination: { type: "market-section", section: "sports" } },
     { id: "crypto", title: "Crypto", category: "Crypto", aliases: "bitcoin ethereum solana btc eth sol coins", destination: { type: "market-section", section: "crypto" } },
     { id: "mentions", title: "Mentions", category: "Mentions", aliases: "earnings calls speeches phrases words companies", destination: { type: "market-section", section: "mentions" } },
     { id: "culture", title: "Culture", category: "Culture", aliases: "film technology weather entertainment culture", destination: { type: "market-section", section: "more" } },
@@ -6997,7 +7063,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
     title: topic.title,
     meta: `Browse ${topic.title} markets`,
     aliases: [{ value: topic.aliases, role: "synonym" }],
-    introducedInPhase: 13,
+    introducedInPhase: 11,
     actionable: true,
     destination: topic.destination,
     source: "MARKET_SECTIONS",
@@ -7020,7 +7086,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: `${team.city} ${team.name}`,
       meta: nextGame ? `${nextGame.league} team • Next: ${nextGame.away.city} at ${nextGame.home.city}` : `${league ?? "Sports"} team • No listed matchup`,
       aliases: uniqueSearchAliases([team.city, team.name, team.abbr, `${team.city} ${team.name}`].map((value) => ({ value, role: "team" as const }))),
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       actionable: Boolean(nextGame),
       destination: { type: "team", teamKey: team.key, league },
       icon: league ? sportsIcon[league] : undefined,
@@ -7058,7 +7124,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: name,
       meta: "Player profile",
       aliases: [{ value: `${name} player props`, role: "synonym" }],
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       actionable: false,
       source: "PLAYER_PROFILES",
       sourceId: name,
@@ -7074,7 +7140,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
     title: profile.name,
     meta: `@${profile.handle}`,
     aliases: [{ value: `@${profile.handle}`, role: "handle" }, { value: `${profile.name} user profile`, role: "synonym" }],
-    introducedInPhase: 14,
+    introducedInPhase: 15,
     actionable: true,
     destination: { type: "profile", handle: profile.handle },
     icon: profile.avatar,
@@ -7093,7 +7159,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: definition.label,
       meta: optionCount > 0 ? `${optionCount} available options across current matchups` : "No open matching options",
       aliases: definition.aliases.map((value) => ({ value, role: "synonym" })),
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       lifecycle: optionCount > 0 ? "open" : "unavailable",
       actionable: optionCount > 0,
       destination: { type: "concept", definitionId: definition.id },
@@ -7110,19 +7176,27 @@ const SEARCH_REGISTRY_VALIDATION = validateSearchRegistry(SEARCH_ENTITY_CANDIDAT
 if (!SEARCH_REGISTRY_VALIDATION.valid) {
   throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
 }
-const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 13).map((candidate) => ({ ...candidate, score: 0 }));
-const TRENDING_SEARCH_RESULTS = TRENDING_MARKETS
-  .map((entry) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === entry.searchResultId))
-  .filter((result): result is SearchResult => Boolean(result));
+const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 11).map((candidate) => ({ ...candidate, score: 0 }));
+const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 15).map((candidate) => ({ ...candidate, score: 0 }));
+function trendingSearchResultsForPhase(phase: number, excludedMarketIds: readonly string[] = []): SearchResult[] {
+  const availableResults = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, phase).map((candidate) => ({ ...candidate, score: 0 }));
+  return TRENDING_MARKETS.flatMap((entry) => {
+    if (excludedMarketIds.includes(entry.marketId)) return [];
+    const result = availableResults.find((candidate) => candidate.id === entry.searchResultId);
+    if (!result) throw new Error(`Trending market ${entry.marketId} is missing its searchable destination ${entry.searchResultId} at phase ${phase}`);
+    return [result];
+  }).slice(0, TRENDING_MARKET_DISPLAY_LIMIT);
+}
+const TRENDING_SEARCH_RESULTS = trendingSearchResultsForPhase(12);
 const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
   .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
   .filter((result): result is SearchResult => Boolean(result));
 
 const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
-  return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "" };
+  return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "", followers: 0, following: 0 };
 }
-const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher", "kai_btc"];
+const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher"];
 const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: string[] }> = {
   gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: DEFAULT_FOLLOWING },
   bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
@@ -7160,26 +7234,29 @@ function SocialAvatar({ profile, className }: { profile: Person; className: stri
   return <span className={className}>{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, onToggleFollow, onOpenConnections }: {
+function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, collapsed = false, onToggleFollow, onOpenConnections }: {
   profile: Person;
   following: boolean;
   isSelf?: boolean;
   followerCount: number;
   followingCount: number;
+  collapsed?: boolean;
   onToggleFollow: (handle: string) => void;
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
   return (
-    <div className="portfolioViewer__bar">
+    <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
         </div>
-        <div className="portfolioViewer__social">
-          <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
-          <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
-          {!isSelf && <FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} />}
+        <div className="portfolioViewer__social" hidden={collapsed}>
+          <div className="portfolioViewer__counts">
+            <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
+            <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
+          </div>
+          {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
       </div>
     </div>
@@ -7294,7 +7371,14 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
   );
 }
 
-type CryptoWinnerWindow = { label: string; picks: Partial<Record<"btc" | "eth" | "sol", "up" | "down">> };
+type CryptoAssetId = "btc" | "eth" | "sol";
+type CryptoWinnerWindow = {
+  label: string;
+  picks: Partial<Record<CryptoAssetId, "up" | "down">>;
+  changePct?: Partial<Record<CryptoAssetId, number>>;
+};
+
+const formatCryptoChange = (change: number) => `${change >= 0 ? "+" : "−"}${Math.abs(change).toFixed(2)}%`;
 
 type Winner =
   | { kind: "market"; handle: string; when: string; gameId?: string; marketId?: string; result: string; picks?: string[]; selectionIds?: string[]; cryptoWindows?: CryptoWinnerWindow[]; stake: number; payout: number }
@@ -7386,64 +7470,14 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
 
-function RecentWinners({ following, onToggleFollow, onOpenProfile, onViewLeaderboard, demoPhase }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onViewLeaderboard: () => void; demoPhase: number }) {
-  const winners = RECENT_WINNERS.filter((winner) => {
-    if (winner.kind !== "market") return true;
-    const game = GAMES.find((item) => item.id === winner.gameId);
-    const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-    if (market && !marketAvailable(market, demoPhase)) return false;
-    return !game || (game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 10 : demoPhase >= 12);
-  }).slice(0, 3);
-  return (
-    <section className="homeSection winnersSection" aria-labelledby="home-winners-title">
-      <SectionHeader title="Recent winners" headingId="home-winners-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <div className="winnersGrid">
-        {winners.map((winner) => {
-          const person = personFor(winner.handle);
-          const isMarket = winner.kind === "market";
-          const game = isMarket ? GAMES.find((item) => item.id === winner.gameId) : undefined;
-          const market = isMarket && winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
-          const context = isMarket ? (game ? `${game.home.abbr} @ ${game.away.abbr}` : market?.topic ?? winner.result) : `${winner.contest} • Contest`;
-          const detail = isMarket
-            ? winner.result
-            : winner.contestType === "Survivor"
-              ? survivorWinnerSummary(winner)
-              : winner.contestType === "Crypto Daily"
-                ? "Predicted $116,240"
-                : winner.contestType === "Tweet count"
-                  ? "8 of 8 correct"
-                  : winner.contestType === "Roster"
-                    ? "132.4 total points"
-                    : "10 of 12 correct";
-          return (
-            <article className="winnerCard" key={`${winner.handle}-${winner.when}`}>
-              <div className="winnerCard__top">
-                <button type="button" className="winnerCard__who" onClick={() => onOpenProfile(person)}>
-                  <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
-                  <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-                </button>
-                <FollowButton handle={winner.handle} following={following.includes(winner.handle)} onToggle={onToggleFollow} size="sm" />
-              </div>
-              <div className="winnerCard__what"><strong>{context}</strong>{isMarket ? <WinnerPickChips picks={winnerPickLabels(winner)} fallback={detail} /> : winner.picks ? <WinnerPickChips picks={winner.picks} fallback={detail} /> : <small>{detail}</small>}</div>
-              <div className="winnerCard__foot">
-                <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[]; expiresAfterMs?: number };
 
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: 10000 },
   { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
+  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
   { id: "feed-sga", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
   { id: "feed-jokic", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
@@ -7461,6 +7495,11 @@ function communityEntryIsEligible(entry: FeedEntry) {
   if (verticals.size !== 1) return false;
   if (verticals.has("sports") && new Set(legs.map((leg) => leg.gameId)).size !== 1) return false;
   return legs.every((leg) => leg.feed?.domain !== "crypto" || (leg.feed.windowMinutes ?? 0) >= 15);
+}
+
+function communityEntryDomain(entry: FeedEntry) {
+  const domains = new Set(communityEntrySelections(entry).map((leg) => leg.feed?.domain ?? "sports"));
+  return domains.size === 1 ? Array.from(domains)[0] : null;
 }
 
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false, replacing = false, refreshed = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean; replacing?: boolean; refreshed?: boolean }) {
@@ -7492,9 +7531,10 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
     const legTeam = legGame && leg.team
       ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
       : legGame?.home;
-    const isFirstLegForEvent = !legGame || legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
+    const isFirstLegForEvent = legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
     const subtitle = communityPickSubtitle(leg, legGame, isFirstLegForEvent);
-    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets && leg.feed.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong>{communityPickCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
+    const pickCopy = communityPickCopy(leg, legGame);
+    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets && leg.feed.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong aria-label={leg.feed?.domain === "crypto" ? pickCopy : undefined}>{communityPickDisplayCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
   };
 
   return (
@@ -7552,11 +7592,20 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
         const visibleIds = new Set(entries.map((entry) => entry.id));
-        const replacement = FOLLOW_FEED.find((entry) => (
-          communityEntryIsEligible(entry)
-          && !visibleIds.has(entry.id)
-          && !retiredEntryIds.current.has(entry.id)
-        ));
+        const activeDomains = new Set(
+          entries
+            .filter((entry) => entry.id !== expiringEntry.id)
+            .map((entry) => communityEntryDomain(entry))
+            .filter(Boolean)
+        );
+        const replacement = FOLLOW_FEED.find((entry) => {
+          const entryDomain = communityEntryDomain(entry);
+          return communityEntryIsEligible(entry)
+            && !visibleIds.has(entry.id)
+            && !retiredEntryIds.current.has(entry.id)
+            && entryDomain !== null
+            && !activeDomains.has(entryDomain);
+        });
         setEntries((current) => {
           if (!replacement) return current.filter((entry) => entry.id !== expiringEntry.id);
           return current.map((entry) => entry.id === expiringEntry.id ? replacement : entry);
@@ -8401,6 +8450,7 @@ function HomeOverview({
   demoPhase,
   mentionMarketsAvailable,
   cultureMarketsAvailable,
+  unavailableTrendingMarketIds,
 }: {
   isLoggedOut: boolean;
   onSignIn: () => void;
@@ -8423,40 +8473,44 @@ function HomeOverview({
   demoPhase: number;
   mentionMarketsAvailable: boolean;
   cultureMarketsAvailable: boolean;
+  unavailableTrendingMarketIds: readonly string[];
 }) {
+  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 13) || (game.league === "NBA" && demoPhase >= 14));
   return (
     <div className="homeOverview">
       {demoPhase >= 17 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+
+      {demoPhase >= 12 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 15 && <PopularPlayers games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+      {demoPhase >= 16 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
-      {demoPhase >= 15 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
-
-      {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={onOpenMarkets} />}
-
-      {demoPhase >= 11 ? (
-        <RecentWinners following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onViewLeaderboard={onOpenLeaderboard} demoPhase={demoPhase} />
-      ) : demoPhase >= 7 ? (
-        <RecentSportsWins games={GAMES.filter((game) => game.league === "NFL")} mixedCategories includeContestWinners onViewLeaderboard={onOpenLeaderboard} />
-      ) : null}
+      {demoPhase >= 7 && <RecentSportsWins
+        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 13 : demoPhase >= 14)}
+        mixedCategories
+        includeContestWinners
+        onViewLeaderboard={onOpenLeaderboard}
+        onOpenProfile={onOpenProfile}
+      />}
 
       {demoPhase >= 5 && <HomeDepositOffer />}
 
-      {demoPhase >= 12 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 14 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 11 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
+      {demoPhase >= 16 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
+      {demoPhase >= 13 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
     </div>
   );
 }
@@ -8488,7 +8542,8 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
 }
 
 function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: MixedMarket; onOpenMarket: (id: string) => void; onOpenSportsGame: (id: string) => void }) {
-  return <button className="mixedMarketRow" onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
+  const openMarket = () => market.sportsGameId ? onOpenSportsGame(market.sportsGameId) : onOpenMarket(market.id);
+  return <button className="mixedMarketRow" onClick={openMarket}>
     <span className="featuredMarketCard__top">
       <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
       <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
@@ -8505,44 +8560,53 @@ function TrendingMarkets({
   surface,
   onOpenMarket,
   onOpenSportsGame,
-  onViewAll,
+  entries = TRENDING_MARKETS,
+  excludedMarketIds = [],
 }: {
   surface: "home" | "markets";
   onOpenMarket: (id: string) => void;
   onOpenSportsGame: (id: string) => void;
-  onViewAll: () => void;
+  entries?: TrendingMarket[];
+  excludedMarketIds?: readonly string[];
 }) {
-  const rankedMarkets = TRENDING_MARKETS.flatMap((entry, index) => {
+  const trendingMarkets = entries.flatMap((entry) => {
+    if (excludedMarketIds.includes(entry.marketId)) return [];
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
-    return market ? [{ entry, market, rank: index + 1 }] : [];
-  });
+    if (!market) throw new Error(`Trending market ${entry.marketId} is missing its market source`);
+    return [{ entry, market }];
+  }).slice(0, TRENDING_MARKET_DISPLAY_LIMIT);
+
+  if (trendingMarkets.length === 0) return null;
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
-    <SectionHeader title="Trending markets" description="Popular across sports, crypto, mentions, and culture right now" headingId={`trending-markets-${surface}-title`} actionLabel="View all markets" onAction={onViewAll} />
+    <SectionHeader title="Trending markets" headingId={`trending-markets-${surface}-title`} />
     <div className="trendingMarkets__grid">
-      {rankedMarkets.map(({ entry, market, rank }) => <button
+      {trendingMarkets.map(({ entry, market }, index) => <button
         type="button"
         className="trendingMarketCard"
         key={market.id}
-        onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}
+        onClick={() => market.sportsGameId ? onOpenSportsGame(market.sportsGameId) : onOpenMarket(market.id)}
       >
-        <span className="trendingMarketCard__visual"><img src={market.image} alt={market.imageAlt} loading="lazy" /></span>
+        <span className="trendingMarketCard__visual"><img src={entry.image ?? market.image} alt={entry.imageAlt ?? market.imageAlt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} /></span>
         <span className="trendingMarketCard__copy">
-          <span className="trendingMarketCard__eyebrow"><b>#{rank} trending</b><small>{entry.activity}</small></span>
+          <small className="trendingMarketCard__socialProof">{entry.activity}</small>
           <strong>{market.title}</strong>
           <small>{market.context ?? market.meta}</small>
         </span>
-        <span className="trendingMarketCard__options">
+        {market.selectionChips ? <span className="trendingMarketCard__chips">
+          {market.selectionChips.map((selection) => <span key={selection}>{selection}</span>)}
+          {market.remainingSelections ? <small>+{market.remainingSelections} more</small> : null}
+        </span> : <span className="trendingMarketCard__options">
           <span><b>{market.left.label}</b><small>{market.left.odds}</small></span>
           <span><b>{market.right.label}</b><small>{market.right.odds}</small></span>
-        </span>
+        </span>}
       </button>)}
     </div>
   </section>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
-  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 10 : demoPhase >= 12);
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt, unavailableTrendingMarketIds }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; unavailableTrendingMarketIds: readonly string[] }) {
+  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 13 : demoPhase >= 14);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
   // multi-term earnings calls only; standalone phrase markets do not enter
@@ -8556,6 +8620,8 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   }).slice(0, 3);
   return (
     <>
+      {demoPhase >= 12 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
+
       <div className="sportsLeagueSections" aria-label="Sports markets by league">
         {launchedLeagues.map((league) => <SportsLeaguePreview key={league} league={league} onOpenLeague={onOpenSportsLeague} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} />)}
       </div>
@@ -8576,13 +8642,11 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
         </div>
       </section>}
 
-      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} />}
+      {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />}
 
-      {demoPhase >= 15 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
+      {demoPhase >= 16 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
-      {demoPhase >= 15 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
-
-      {demoPhase >= 16 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} onViewAll={() => {}} />}
+      {demoPhase >= 16 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
     </>
   );
@@ -11188,9 +11252,9 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   return (
     <div
       className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}${postseason ? " matchupScoreboard--postseason" : ""}`}
-      aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.home.name} at ${game.away.name}. ${eventMessage}.` : undefined}
+      aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.away.name} ${awayScore}, ${game.home.name} ${homeScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.away.name} at ${game.home.name}. ${eventMessage}.` : undefined}
     >
-      <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
+      <h2 className="srOnly">{game.away.city} {game.away.name} @ {game.home.city} {game.home.name}</h2>
       {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
         <span>{postseason.stage}</span>
         <span>{postseason.detail}</span>
@@ -12274,22 +12338,22 @@ function SportsLiveEntry({ game, selections, stake, multiplier, payout }: { game
 }
 
 const SETTLED_PICK_VALUES: Record<string, string> = {
-  "kc-ml": "Kansas City won 27–24",
+  "kc-ml": "Chiefs won 27–24",
   "kc-over": "51 total points",
-  "mahomes-275": "286 passing yards",
+  "mahomes-275": "286 passing yds",
   "kelce-6rec": "7 receptions",
-  "allen-265pass": "287 passing yards",
-  "allen-50rush": "61 rushing yards",
-  "shakir-50rec": "72 receiving yards",
+  "allen-265pass": "287 passing yds",
+  "allen-50rush": "61 rushing yds",
+  "shakir-50rec": "72 receiving yds",
   "kc-spread": "Covered spread · 27–24",
-  "cook-65rush": "78 rushing yards",
-  "phi-ml": "Philadelphia won 24–20",
-  "hurts-rush": "52 rushing yards",
-  "brown-75": "82 receiving yards",
+  "cook-65rush": "78 rushing yds",
+  "phi-ml": "Eagles won 24–20",
+  "hurts-rush": "52 rushing yds",
+  "brown-75": "82 receiving yds",
   "nba-over": "230 total points",
   "sga-30": "31 points",
   "tatum-25": "27 points",
-  "den-ml": "Denver won 121–116",
+  "den-ml": "Nuggets won 121–116",
   "den-over": "237 total points",
   "jokic-10ast": "11 assists",
   "nhl-over": "7 total goals",
@@ -12324,13 +12388,16 @@ function settledPickValue(selection: Selection, game: Game) {
 
 type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 
-function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean }) {
+function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true, stackResult = false }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean; stackResult?: boolean }) {
   const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
+  const stackedResult = stackResult ? resultCopy.match(/^(\d+(?:\.\d+)?)\s+(.+)$/) : null;
+  const primarySelectionCopy = selection.group === "spread" ? selection.label : selection.detail;
+  const secondarySelectionCopy = selection.group === "spread" ? selection.detail : selection.label;
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
-      <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
-      <span className="sportsLivePick__progress sportsSettledPick__result">{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{resultCopy}</span>
+      <span><strong>{primarySelectionCopy}</strong><small>{secondarySelectionCopy}</small></span>
+      <span className={`sportsLivePick__progress sportsSettledPick__result${stackedResult ? " sportsSettledPick__result--stacked" : ""}`}>{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{stackedResult ? <><strong>{stackedResult[1]}</strong><small>{stackedResult[2]}</small></> : resultCopy}</span>
     </div>
   );
 }
@@ -12396,7 +12463,7 @@ function SportsDemoControls({ transactionState, onTransactionState, phase, phase
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
-        {phase === 14 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
+        {phase === 15 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
         {section === "context" && phase === 17 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
@@ -12471,7 +12538,7 @@ function SportsDemoControls({ transactionState, onTransactionState, phase, phase
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && [6, 13].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
-        {section === "context" && phase === 14 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
+        {section === "context" && phase === 15 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
         {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
         {section === "context" && [6, 9, 11].includes(phase) && activePage === "Markets" && !showSportsStates && <div className="sportsDemoControls__scenario">
@@ -14642,10 +14709,6 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   </div>;
 }
 
-function PhaseCommunityEmptySpecimen() {
-  return <div className="phaseActualComponent phaseActualComponent--community-card"><CommunityFeedEmpty onDiscoverPeople={() => {}} /></div>;
-}
-
 function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
@@ -14653,7 +14716,29 @@ function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string })
   const isSelf = account === "your-account";
   const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
   const [following, setFollowing] = useState(false);
-  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} isSelf={isSelf} followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
+  const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
+  const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf ? DEFAULT_FOLLOWING : []);
+  const followingCount = isSelf ? connectionFollowing.length : profile.following ?? 0;
+  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
+    <PortfolioProfileFollowBar
+      profile={profile}
+      following={following}
+      isSelf={isSelf}
+      followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)}
+      followingCount={followingCount}
+      onToggleFollow={() => setFollowing((value) => !value)}
+      onOpenConnections={setConnectionTab}
+    />
+    {connectionTab && <SocialConnectionsDialog
+      profile={profile}
+      initialTab={connectionTab}
+      following={connectionFollowing}
+      isSelf={isSelf}
+      onClose={() => setConnectionTab(null)}
+      onToggleFollow={(handle) => setConnectionFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle])}
+      onOpenProfile={() => {}}
+    />}
+  </div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -16173,7 +16258,7 @@ function PhaseSearchRowsSpecimen({ mode }: { mode: "suggested" | "profile" | "le
   return <div className="phaseActualComponent phaseActualComponent--search"><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={toggle} selected={mode === "highlighted"} /></div>;
 }
 
-const PHASE_SEARCH_RECENT_IDS = ["search-event-kc-buf", "search-league-nba", "search-contest-btc-daily-live", "search-topic-crypto"];
+const PHASE_SEARCH_RECENT_IDS = ["search-event-kc-buf", "search-league-nfl", "search-contest-btc-daily-live", "search-topic-crypto"];
 
 function PhaseRecentSearchesSpecimen() {
   const recentResults = PHASE_SEARCH_RECENT_IDS
@@ -16231,9 +16316,13 @@ function PhaseSearchInputStatesSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search input state">{(["default", "focused", "query"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item === "query" ? "Query entered" : item}</button>)}</div><PhaseSearchFieldSpecimen state={state} /></div>;
 }
 
-function PhaseTrendingMarketsSpecimen({ surface = "home" }: { surface?: "home" | "markets" }) {
+function PhaseTrendingMarketsSpecimen({ surface = "home", cultureShapes = false }: { surface?: "home" | "markets"; cultureShapes?: boolean }) {
+  const entries: TrendingMarket[] | undefined = cultureShapes ? [
+    ...TRENDING_MARKETS.filter((entry) => entry.marketId === "more-bieber-baby"),
+    { marketId: "more-awards-winners", searchResultId: "search-market-more-awards-winners", activity: "2.9K picks today" },
+  ] : undefined;
   return <div className="phaseActualComponent phaseActualComponent--page">
-    <TrendingMarkets surface={surface} onOpenMarket={() => {}} onOpenSportsGame={() => {}} onViewAll={() => {}} />
+    <TrendingMarkets surface={surface} entries={entries} onOpenMarket={() => {}} onOpenSportsGame={() => {}} />
   </div>;
 }
 
@@ -16254,15 +16343,16 @@ function PhaseSearchLifecycleSpecimen() {
   const openMarket = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-crypto-btc-targets")!;
   const liveContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-live")!;
   const settledContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-settled")!;
-  const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 13).find((result) => result.kind === "Market") ?? openMarket;
-  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved Mar 8, 2027 • Final result available" };
-  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable" };
+  const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 11).find((result) => result.kind === "Market") ?? openMarket;
+  const resolvedMarket = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!;
+  const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable • Illustrative, non-shipping state" };
   const result = state === "live" ? liveContest : state === "settled" ? settledContest : state === "resolved" ? resolvedMarket : state === "alias" ? aliasResult : state === "unavailable" ? unavailableMarket : openMarket;
-  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">{state === "alias" ? "Alias matched to its parent market" : "Result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
+  const illustrative = state === "unavailable";
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}{item === "unavailable" ? " · illustrative" : ""}</button>)}</div><p className="globalSearchMenu__label">{illustrative ? "Illustrative, non-shipping lifecycle treatment" : state === "alias" ? "Alias matched to its parent market" : "Shipping result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
 function PhaseSearchKeyboardSpecimen() {
-  const [value, setValue] = useState("Buffalo");
+  const [value, setValue] = useState("NFL");
   const [open, setOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const results = findSearchResults(SEARCH_ENTITY_CANDIDATES, value, 12).filter((result) => result.kind !== "Concept").slice(0, 3);
@@ -16288,7 +16378,7 @@ const searchDestinationLabel = (candidate: SearchEntityCandidate) => {
   return `Concept · ${destination.definitionId}`;
 };
 
-function PhaseSearchCoverageSpecimen({ phase }: { phase: 13 | 14 }) {
+function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 15 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | SearchCategory>("all");
   const [kind, setKind] = useState<"all" | SearchEntityKind>("all");
@@ -16323,14 +16413,14 @@ function PhaseSearchCoverageSpecimen({ phase }: { phase: 13 | 14 }) {
 
 function PhaseProfileSearchSpecimen() {
   const [following, setFollowing] = useState<string[]>([]);
-  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-profile-northstar")!;
+  const result = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-profile-northstar")!;
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Profile follow state"><button type="button" role="tab" aria-selected={!following.includes(result.profile!.handle)} onClick={() => setFollowing([])}>Follow</button><button type="button" role="tab" aria-selected={following.includes(result.profile!.handle)} onClick={() => setFollowing([result.profile!.handle])}>Following</button></div><p className="globalSearchMenu__label">Profiles</p><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={(handle) => setFollowing((current) => current.includes(handle) ? [] : [handle])} /></div>;
 }
 
 function PhaseDynamicRecentSearchSpecimen() {
   const [state, setState] = useState<"player" | "team" | "concept">("player");
   const id = state === "player" ? "search-player-kc-patrick-mahomes" : state === "team" ? "search-team-dalf" : "search-concept-passing-yards";
-  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === id)!;
+  const result = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === id)!;
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Dynamic recent result type">{(["player", "team", "concept"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">Recent searches</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
@@ -16435,9 +16525,9 @@ function PhaseAggregateSearchEmptySpecimen() {
 function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {}) {
   const [localState, setLocalState] = useState<"scheduled" | "ambiguous" | "no-game">("scheduled");
   const state = ["scheduled", "ambiguous", "no-game"].includes(reviewState ?? "") ? reviewState as "scheduled" | "ambiguous" | "no-game" : localState;
-  const scheduled = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
-  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 14).filter((candidate) => candidate.kind === "Team");
-  const noGame: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
+  const scheduled = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
+  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 15).filter((candidate) => candidate.kind === "Team");
+  const noGame: SearchResult = { ...ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
   const results = state === "ambiguous" ? ambiguous : [state === "no-game" ? noGame : scheduled];
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["scheduled", "ambiguous", "no-game"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><p className="globalSearchMenu__label">{state === "ambiguous" ? "Teams matching Dallas" : "Teams"}</p>{results.map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} />)}</div>;
 }
@@ -16538,7 +16628,7 @@ function PhaseReleaseReadinessSpecimen() {
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
 type WinnerCardFamilyReview = "market" | "contest";
-type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "multi";
+type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "btc-combo" | "multi";
 type WinnerCultureFormatReview = "yes-no" | "multi-selection";
 type WinnerContestReview = "roster" | "survivor" | "classic-lineups" | "crypto-twitter" | "crypto-dailies";
 type WinnerSurvivorFormatReview = "nba" | "daily";
@@ -16552,6 +16642,7 @@ const WINNER_CRYPTO_ASSET_OPTIONS: Array<{ key: WinnerCryptoAssetReview; label: 
   { key: "btc", label: "BTC" },
   { key: "eth", label: "ETH" },
   { key: "sol", label: "SOL" },
+  { key: "btc-combo", label: "BTC combo" },
   { key: "multi", label: "Multi-asset" },
 ];
 
@@ -16607,10 +16698,30 @@ const PHASE_MENTION_SINGLE_WINNER: MarketWinner = {
   payout: 27,
 };
 
-function cryptoActivityWindows(id: string): CryptoWinnerWindow[] {
-  const activity = CRYPTO_ACTIVITY_SEED.find((item) => item.id === id);
-  return (activity?.parlay?.windows ?? []) as CryptoWinnerWindow[];
-}
+const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow[]> = {
+  a1: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+  ],
+  a2: [{ label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } }],
+  a3: [
+    { label: "10:05–10:10am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.42, eth: -0.18, sol: 0.31 } },
+    { label: "10:10–10:15am", picks: { btc: "up", eth: "up", sol: "down" }, changePct: { btc: 0.27, eth: 0.36, sol: -0.22 } },
+    { label: "10:15–10:20am", picks: { btc: "up", eth: "down", sol: "up" }, changePct: { btc: 0.19, eth: -0.24, sol: 0.28 } },
+  ],
+  a4: [{ label: "10:05–10:10am", picks: { sol: "down" }, changePct: { sol: -0.31 } }],
+  a5: [
+    { label: "10:10–10:15am", picks: { eth: "up" }, changePct: { eth: 0.36 } },
+    { label: "10:15–10:20am", picks: { eth: "down" }, changePct: { eth: -0.24 } },
+  ],
+  a6: [
+    { label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } },
+    { label: "10:10–10:15am", picks: { btc: "up" }, changePct: { btc: 0.27 } },
+    { label: "10:15–10:20am", picks: { btc: "down" }, changePct: { btc: -0.19 } },
+  ],
+};
+
+const cryptoActivityWindows = (id: string) => WINNER_CRYPTO_WINDOWS[id] ?? [];
 
 const PHASE_CRYPTO_SINGLE_WINNER: MarketWinner = {
   kind: "market",
@@ -16650,6 +16761,16 @@ const PHASE_CRYPTO_MULTI_SINGLE_WINNER: MarketWinner = {
   cryptoWindows: cryptoActivityWindows("a1").slice(0, 1),
   stake: 10,
   payout: 54,
+};
+
+const PHASE_CRYPTO_BTC_COMBO_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 8, 2026",
+  result: "3-window BTC combo",
+  cryptoWindows: cryptoActivityWindows("a6"),
+  stake: 10,
+  payout: 96,
 };
 
 const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
@@ -16694,7 +16815,9 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
         ? RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && Boolean(item.picks?.length) && DETAIL_MARKETS.find((market) => market.id === item.marketId)?.category === "Mention")
         : PHASE_MENTION_SINGLE_WINNER
       : category === "crypto"
-        ? variant === "combo"
+        ? cryptoAsset === "btc-combo"
+          ? PHASE_CRYPTO_BTC_COMBO_WINNER
+          : variant === "combo"
           ? PHASE_CRYPTO_COMBO_WINNER
           : cryptoAsset === "eth"
             ? PHASE_CRYPTO_ETH_SINGLE_WINNER
@@ -16748,10 +16871,7 @@ function PhaseRecentWinnersSectionSpecimen() {
   ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
 
   return <section className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
-    <header className="phaseWinnerSectionPreview__header">
-      <h2>Recent winners</h2>
-      <span>View leaderboard <LibraryIcon name="ArrowRight" /></span>
-    </header>
+    <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
     <div className="phaseWinnerSectionPreview__grid">
       {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
         <small>{label}</small>
@@ -16762,12 +16882,36 @@ function PhaseRecentWinnersSectionSpecimen() {
         <ContestWinnerCard winner={winner} />
       </div>)}
     </div>
+    <PhaseRecentWinnersStateCatalogue winners={marketExamples.slice(0, 3).map((item) => item.winner)} />
   </section>;
 }
 
-function PhaseWinnerModalSpecimen({ category }: { category: WinnerCategoryReview }) {
+function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[] }) {
+  const states = [
+    { label: "Loaded · 3 cards", state: "loaded" as const, winners },
+    { label: "Loading", state: "loading" as const, winners: [] },
+  ];
+  return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
+    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside its loading state.</p></div>
+    <div className="phaseWinnerStates__grid">
+      {states.map((example) => <article className="phaseWinnerStates__example" key={example.label}>
+        <small>{example.label}</small>
+        <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
+          <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
+          <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
+        </section>
+      </article>)}
+    </div>
+  </section>;
+}
+
+function PhaseWinnerModalSpecimen({ category, cryptoAsset, cultureFormat }: { category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; cultureFormat: WinnerCultureFormatReview }) {
   const [open, setOpen] = useState(true);
-  const winner = phaseWinnerForReview(category, "combo");
+  const winner = category === "crypto"
+    ? phaseWinnerForReview(category, cryptoAsset === "multi" || cryptoAsset === "btc-combo" ? "combo" : "single", cryptoAsset)
+    : category === "culture"
+      ? phaseWinnerForReview(category, cultureFormat === "multi-selection" ? "combo" : "single", cryptoAsset, cultureFormat)
+    : phaseWinnerForReview(category, "combo");
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-modal">
     <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
@@ -16877,8 +17021,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
-  const isNhlPhase = phase === 10;
-  const isNbaPhase = phase === 12;
+  const isNhlPhase = phase === 13;
+  const isNbaPhase = phase === 14;
   const specimenGameId = isNbaPhase ? "okc-bos" : isNhlPhase ? "nyr-tor" : "sf-phi";
   const specimenGame = GAMES.find((game) => game.id === specimenGameId) ?? GAMES[0];
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
@@ -17006,10 +17150,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 2 ? <>
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
-  </> : phase === 6 ? nflComponents : [10, 12].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
+  </> : phase === 6 ? nflComponents : [13, 14].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} />, "The shared full-entry modal opened only from combo winner cards with hidden picks, with Sports, Mentions, Crypto, and Culture fixtures.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results, a multi-leg BTC combo, and the multi-asset combo; Culture documents both binary and multi-selection markets.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -17044,14 +17188,14 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Slip", <PhaseSlipSpecimen section="mentions" />, "The shared entry slip with empty and selected states.")}
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
-  </> : phase === 11 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
+  </> : phase === 10 ? <>
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio. Select Followers or Following to review the full connection lists, alongside Follow/Following controls for another person’s portfolio.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
-  </> : phase === 13 ? <>
+  </> : phase === 11 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
     {actualCard("Search overlay anatomy", <PhaseSearchRowsSpecimen mode="suggested" />, "The shipping grouped-result anatomy with representative launched destinations.")}
     {actualCard("Recent search history", <PhaseRecentSearchesSpecimen />, "The full four-item history limit, newest-first result treatment, and deduped suggestions used in the overlay.")}
@@ -17061,8 +17205,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Topic result", <PhaseSearchRowsSpecimen mode="topic" />, "A representative filtered-topic destination from the canonical registry.")}
     {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={13} />, "The complete generated Phase 13 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
-  </> : phase === 14 ? <>
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={11} />, "The complete generated Phase 11 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
+  </> : phase === 12 ? <>
+    {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
+    {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
+    {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
+  </> : phase === 15 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
     {actualCard("Team result states", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "First-class scheduled, ambiguous, and no-game team results without silently selecting the first city match.")}
     {actualCard("Player result states", <PhasePlayerSearchResultSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "Representative available, questionable, and out player results derived from the canonical player index.")}
@@ -17076,13 +17224,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Aggregate results summary", <PhaseAggregateSearchHeaderSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared results heading for winner, player-prop, and empty queries.")}
     {actualCard("Aggregate matchup group", <PhaseAggregateSearchGroupSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared matchup group for game markets and player-prop milestones, including a selected state.")}
     {actualCard("Aggregate results empty state", <PhaseAggregateSearchEmptySpecimen />, "The shared recovery molecule shown when no open markets match the query.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={14} />, "The complete cumulative Phase 14 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
-  </> : phase === 15 ? <>
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={15} />, "The complete cumulative Phase 15 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
+  </> : phase === 16 ? <>
     {actualCard("Popular player card", <SportsPopularPlayersSpecimen league="NFL" />, "The exact selectable Popular players specimen used on Home and the sports market lobby.")}
     {actualCard("Hot streak card", <SportsHotStreaksSpecimen league="NFL" />, "The exact selectable Hot streak specimen used on Home and the sports market lobby.")}
-  </> : phase === 16 ? <>
-    {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
-    {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
   </> : phase === 17 ? <>
     {actualCard("System contract", <PhaseYourUpdatesContractSpecimen />, "Visible documentation for eligibility, assembly, ranking, anatomy, and financial-language rules.")}
     {actualCard("Action update", <PhaseYourUpdatesActionSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Required actions, combined result-plus-next-action stories, and lower-priority reminders.")}
@@ -17140,8 +17285,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      specimen with no controls at all on mobile. Matching the label also picks up
      the NHL and NBA entry cards, which are the same specimen. */
   const componentLabel = componentLabels[selectedComponentIndex]?.toLowerCase() ?? "";
-  const isPortfolioFollowReview = phase === 11 && componentLabel === "portfolio profile follow control";
-  const isCommunityPickReview = phase === 11 && componentLabel === "community pick card";
+  const isPortfolioFollowReview = phase === 10 && componentLabel === "portfolio profile follow control";
+  const isCommunityPickReview = phase === 10 && componentLabel === "community pick card";
   const isWinnerCardReview = phase === 7 && ["winner card", "combo winner card", "single winner card", "winner detail modal"].includes(componentLabel);
   const isTransactionRowReview = phase === 9 && componentLabel === "ledger row";
   const isTransactionDetailReview = phase === 9 && componentLabel === "transaction details";
@@ -17150,8 +17295,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   // so the sheet is visible without asking a reviewer to scroll past blank
   // viewport space.
   const isSlipReview = componentLabel === "slip" || componentLabel.endsWith("slip states");
-  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview;
-  const isContentHeightReview = phase === 7 && ["section preview", "winner detail modal"].includes(componentLabel);
+  const isBottomSheetReview = componentLabel === "matchup stats overlay" || isSlipReview || (componentLabel === "winner detail modal" && reviewViewport === "mobile");
+  const isContentHeightReview = phase === 7 && componentLabel === "section preview";
   const componentFrameHeightFloor = 844;
   const syncComponentFrameHeight = (event: SyntheticEvent<HTMLIFrameElement>) => {
     if (!isContentHeightReview) return;
@@ -17216,14 +17361,14 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     1: [{ key: "disconnected", label: "Disconnected" }, { key: "connecting", label: "Connecting" }, { key: "connected", label: "Connected" }],
     2: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
     5: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
-  }[selectedComponentIndex] ?? []) : [10, 12].includes(phase) ? ({
+  }[selectedComponentIndex] ?? []) : [13, 14].includes(phase) ? ({
     4: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
-  }[selectedComponentIndex] ?? []) : phase === 11 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 10 ? ({
     0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
-  }[selectedComponentIndex] ?? []) : phase === 14 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 15 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
     2: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
     6: [{ key: "player-out", label: "Player out" }, { key: "team-no-game", label: "Team has no game" }],
@@ -17232,7 +17377,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     9: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
     10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
     11: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 15 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 16 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
   }[selectedComponentIndex] ?? []) : phase === 17 ? ({
@@ -17321,7 +17466,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     <section className="phaseSpecimen" aria-labelledby="phase-component-title">
       <header>
         <span>Phase {phase}.a • Components</span>
-        <h1 id="phase-component-title">{[10, 12].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
+        <h1 id="phase-component-title">{[13, 14].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
       </header>
       <div className="phaseComponentBrowser">
         <div className="phaseComponentTabs" role="tablist" aria-label={`${current.name} components`}>
@@ -17464,7 +17609,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     ))}
                   </div>
                 </div>
-                {componentLabel === "winner card" && winnerCategoryReview.key === "crypto" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                {winnerCategoryReview.key === "crypto" && ((componentLabel === "winner card" && winnerEntryTypeReview.key === "single") || componentLabel === "winner detail modal") && <div className="phaseComponentReviewControlRow">
                   <span>Crypto asset</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner crypto asset">
                     {WINNER_CRYPTO_ASSET_OPTIONS.map((item) => (
@@ -17472,7 +17617,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     ))}
                   </div>
                 </div>}
-                {componentLabel === "winner card" && winnerCategoryReview.key === "culture" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                {winnerCategoryReview.key === "culture" && (componentLabel === "winner detail modal" || (componentLabel === "winner card" && winnerEntryTypeReview.key === "single")) && <div className="phaseComponentReviewControlRow">
                   <span>Culture format</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner culture market format">
                     {WINNER_CULTURE_FORMAT_OPTIONS.map((item) => (
@@ -17643,13 +17788,20 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 }
 
 function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game) return `${game.home.name} @ ${game.away.name}`;
+  if (game) return `${game.away.name} @ ${game.home.name}`;
   if (winner.cryptoWindows?.length) return "Crypto price";
   if (market?.category === "More") return market.title;
   return market?.topic ?? winner.result;
 }
 
-function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; games: Game[]; onOpen?: () => void }) {
+function publicPortfolioHref(handle: string) {
+  const params = new URLSearchParams();
+  params.set("page", "portfolio");
+  params.set("profile", handle);
+  return `/?${params.toString()}`;
+}
+
+function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: MarketWinner; games: Game[]; onOpen?: () => void; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const game = games.find((item) => item.id === winner.gameId) ?? GAMES.find((item) => item.id === winner.gameId);
   const market = winner.marketId ? DETAIL_MARKETS.find((item) => item.id === winner.marketId) : undefined;
@@ -17659,22 +17811,12 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
   return (
     <article
       className={onOpen ? "winnerCard winnerCard--interactive" : "winnerCard"}
-      role={onOpen ? "button" : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-      aria-label={onOpen ? `Open ${winner.result}` : undefined}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (onOpen && (event.key === "Enter" || event.key === " ")) {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
     >
       <div className="winnerCard__top">
-        <div className="winnerCard__who winnerCard__who--static">
+        <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
           <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
           <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-        </div>
+        </a>
         <div className="winnerCard__foot winnerCard__foot--corner">
           <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
         </div>
@@ -17690,19 +17832,20 @@ function SportsWinnerCard({ winner, games, onOpen }: { winner: MarketWinner; gam
           ? <WinnerCryptoChips windows={cryptoWindows} />
           : <WinnerPickChips picks={winnerPickLabels(winner)} fallback={winner.result} />}
       </div>
+      {onOpen && <button type="button" className="winnerCard__openSurface" aria-label={`Open ${winner.result}`} onClick={onOpen} />}
     </article>
   );
 }
 
-function ContestWinnerCard({ winner }: { winner: ContestWinner }) {
+function ContestWinnerCard({ winner, onOpenProfile }: { winner: ContestWinner; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const badge = contestWinnerBadge(winner);
   return <article className="winnerCard winnerCard--contest">
     <div className="winnerCard__top">
-      <div className="winnerCard__who winnerCard__who--static">
+      <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
         <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
         <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
-      </div>
+      </a>
       <div className="winnerCard__foot winnerCard__foot--corner">
         <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
       </div>
@@ -17759,21 +17902,39 @@ const CRYPTO_SETTLED_ARTWORK: Record<string, string> = {
   SOL: "/assets/markets/crypto-price-solana.png",
 };
 
-function WinnerSettledMarketPickRow({ pick, market, crypto = false }: { pick: string; market?: DetailMarket; crypto?: boolean }) {
+const FILM_POSTER_ARTWORK: Record<string, string> = {
+  "North Star": "/assets/markets/film-poster-north-star.jpg",
+  Afterlight: "/assets/markets/film-poster-afterlight.jpg",
+  "Second City": "/assets/markets/film-poster-second-city.jpg",
+};
+
+function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange }: { pick: string; market?: DetailMarket; crypto?: boolean; cryptoChange?: number }) {
   const [first, ...rest] = pick.split(" • ");
   const second = rest.join(" • ");
   const detail = crypto && second ? second : first;
   const label = crypto && second ? first : second;
+  const result = crypto && cryptoChange !== undefined
+    ? formatCryptoChange(cryptoChange)
+    : market?.category === "Mention"
+    ? label.trim().toLowerCase() === "no" ? "Not mentioned" : "Mentioned"
+    : "Won";
+  const selectionArtwork = market?.id === "more-awards-winners" ? FILM_POSTER_ARTWORK[detail] : undefined;
+  const hasCultureArtwork = market?.category === "More" && Boolean(market.image);
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
   const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
-  return <div className="sportsLivePick sportsSettledPick winnerEntryModal__marketPick">
-    {market
+  const isMention = market?.category === "Mention";
+  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}${selectionArtwork ? " winnerEntryModal__marketPick--poster" : ""}${hasCultureArtwork ? " winnerEntryModal__marketPick--cultureArtwork" : ""}${cryptoArtwork ? " winnerEntryModal__marketPick--cryptoArtwork" : ""}`}>
+    {isMention
+      ? null
+      : selectionArtwork
+      ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork winnerEntryModal__marketMark--poster"><img src={selectionArtwork} alt={`${detail} poster`} /></span>
+      : market
       ? <DetailIdentity market={market} />
       : cryptoArtwork
-        ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork"><img src={cryptoArtwork} alt="" /></span>
+        ? <span className="winnerEntryModal__marketMark winnerEntryModal__marketMark--artwork winnerEntryModal__marketMark--cryptoArtwork"><img src={cryptoArtwork} alt="" /></span>
         : <span className="winnerEntryModal__marketMark">{cryptoMark}</span>}
-    <span><strong>{detail}</strong>{label && <small>{label}</small>}</span>
-    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
+    <span className="winnerEntryModal__marketCopy"><strong>{detail}</strong>{label && <small>{label}</small>}</span>
+    <span className="sportsLivePick__progress sportsSettledPick__result">{result}</span>
   </div>;
 }
 
@@ -17782,10 +17943,9 @@ function WinnerCryptoWindowResultRow({ window }: { window: CryptoWinnerWindow })
     <span className="winnerEntryModal__cryptoWindowLabel">{window.label}</span>
     <span className="winnerEntryModal__cryptoWindowPicks">
       {Object.entries(window.picks).map(([asset, direction]) => <span key={asset} className={`winnerEntryModal__cryptoPick winnerEntryModal__cryptoPick--${direction}`}>
-        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}
+        {asset.toUpperCase()} {direction === "up" ? "▲" : "▼"}{window.changePct?.[asset as CryptoAssetId] !== undefined ? ` ${formatCryptoChange(window.changePct[asset as CryptoAssetId]!)}` : ""}
       </span>)}
     </span>
-    <span className="sportsLivePick__progress sportsSettledPick__result">Won</span>
   </div>;
 }
 
@@ -17809,7 +17969,8 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key !== "Tab" || !dialogRef.current) return;
-      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      const focusable = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden");
       if (focusable.length === 0) { event.preventDefault(); dialogRef.current.focus(); return; }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -17826,29 +17987,56 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
 
   return <div className="dialogLayer" role="presentation">
     <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={onClose} />
-    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
-      <div className="winnerEntryModal__head">
-        <h2 id="winner-entry-title">{winner.result}</h2>
-        <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
+    <section ref={dialogRef} tabIndex={-1} className="winnerEntryModal winnerEntryModal--marketDetail" role="dialog" aria-modal="true" aria-labelledby="winner-entry-title">
+      <MobileSheetHandle onDismiss={onClose} />
+      <div className="winnerEntryModal__stickyHeader">
+        <div className="winnerEntryModal__head">
+          <h2 id="winner-entry-title">Winning entry</h2>
+          <button type="button" className="winnerEntryModal__close" aria-label="Close full entry" onClick={onClose}><LibraryIcon name="X" /></button>
+        </div>
+        <div className="winnerEntryModal__summary">
+          <span><strong>{formatMultiplier(multiplier, 1)}</strong><small>Multiplier</small></span>
+          <span><strong>{formatWinnerCurrency(winner.payout)}</strong><small>Payout</small></span>
+        </div>
       </div>
-      <div className="winnerEntryModal__summary">
-        <span><small>Multiplier</small><strong>{formatMultiplier(multiplier, 1)}</strong></span>
-        <span><small>Payout</small><strong>{formatWinnerCurrency(winner.payout)}</strong></span>
-      </div>
-      <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
+      {cryptoPicks.length === 0 && <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>}
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
         {isMultiAssetCrypto
           ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)
           : game && sportsSelections.length > 0
-          ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} />)
-          : picks.map((pick) => <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} />)}
+          ? sportsSelections.map((selection) => <SportsSettledPickRow key={selection.id} selection={selection} game={game} showResultIcon={false} stackResult />)
+          : picks.map((pick, index) => {
+            const cryptoWindow = cryptoWindows[index];
+            const cryptoAsset = cryptoWindow ? Object.keys(cryptoWindow.picks)[0] as CryptoAssetId | undefined : undefined;
+            return <WinnerSettledMarketPickRow key={pick} pick={pick} market={market} crypto={cryptoPicks.length > 0} cryptoChange={cryptoAsset ? cryptoWindow.changePct?.[cryptoAsset] : undefined} />;
+          })}
       </div>
     </section>
   </div>;
 }
 
-function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void }) {
+type RecentWinnersFeedState = "loaded" | "loading" | "empty" | "error";
+
+function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOpenProfile }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void; onOpenProfile?: (profile: Person) => void }) {
+  if (state === "empty") return null;
+  if (state === "loading") return <div className="winnersGrid winnersGrid--loading" role="status" aria-label="Loading recent winners">
+    {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
+  </div>;
+  if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
+  return <div className="winnersGrid">
+    {winners.map((winner) => winner.kind === "contest"
+      ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
+      : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}
+  </div>;
+}
+
+function RecentSportsWins({ games, mixedCategories = false, includeContestWinners = false, onViewLeaderboard, onOpenProfile }: { games: Game[]; mixedCategories?: boolean; includeContestWinners?: boolean; onViewLeaderboard: () => void; onOpenProfile?: (profile: Person) => void }) {
   const [openWinner, setOpenWinner] = useState<MarketWinner | null>(null);
+  const [feedState, setFeedState] = useState<RecentWinnersFeedState>(() => {
+    if (typeof window === "undefined") return "loaded";
+    const requested = new URLSearchParams(window.location.search).get("recentWinnersState");
+    return requested === "loading" || requested === "empty" || requested === "error" ? requested : "loaded";
+  });
   const allMarketWinners = RECENT_WINNERS.filter((winner): winner is MarketWinner => winner.kind === "market");
   const contestWinners = RECENT_WINNERS.filter((winner): winner is ContestWinner => winner.kind === "contest");
   const isMentionWinner = (winner: MarketWinner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "Mention"));
@@ -17862,24 +18050,18 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
     }));
   const mentionWinner = allMarketWinners.find(isMentionWinner);
   const cultureWinner = allMarketWinners.find((winner) => Boolean(winner.marketId && DETAIL_MARKETS.some((market) => market.id === winner.marketId && market.category === "More")));
+  // Prototype-only deterministic fixtures. Production receives an authorized,
+  // ranked maximum-three projection from the service contract documented in
+  // recent-winners-market-lobby.md; clients do not rank a full ledger locally.
   const mixedCategoryWinners = [sportsWinners[0], mentionWinner, PHASE_CRYPTO_COMBO_WINNER, cultureWinner].filter((winner): winner is MarketWinner => Boolean(winner));
   const homeWinners = [sportsWinners[0], contestWinners[0], PHASE_CRYPTO_COMBO_WINNER, mentionWinner, cultureWinner].filter((winner): winner is Winner => Boolean(winner));
   const visibleLimit = 3;
   const winners = (includeContestWinners ? homeWinners : mixedCategories ? mixedCategoryWinners : sportsWinners).slice(0, visibleLimit);
-  if (winners.length === 0) return null;
+  if (winners.length === 0 || feedState === "empty") return null;
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <div className="winnersGrid">
-        {winners.map((winner) => winner.kind === "contest"
-          ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} />
-          : <SportsWinnerCard
-            key={`${winner.handle}-${winner.when}`}
-            winner={winner}
-            games={games}
-            onOpen={() => setOpenWinner(winner)}
-          />)}
-      </div>
+      <RecentWinnersFeedContent state={feedState} winners={winners} games={games} onRetry={() => setFeedState("loaded")} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>
   );
@@ -17905,19 +18087,19 @@ function PopularPlayers({
   surface: "home" | "markets";
 }) {
   const lines = useMemo(() => {
-    const best = new Map<string, { selection: Selection; metric: PlayerMetric; backers: number }>();
+    const best = new Map<string, { selection: Selection; metric: PlayerMetric; rank: number }>();
     for (const game of games) {
       for (const selection of game.props) {
         if (selection.suspended) continue;
         const metric = playerMetric(selection);
         const player = metric.player.trim();
         if (!player) continue;
-        const backers = 240 + (stableHash(selection.id) % 2600);
+        const rank = stableHash(selection.id);
         const existing = best.get(player);
-        if (!existing || backers > existing.backers) best.set(player, { selection, metric, backers });
+        if (!existing || rank > existing.rank) best.set(player, { selection, metric, rank });
       }
     }
-    return [...best.values()].sort((a, b) => b.backers - a.backers).slice(0, 6);
+    return [...best.values()].sort((a, b) => b.rank - a.rank).slice(0, 6);
   }, [games]);
 
   if (lines.length < 6) return null;
@@ -17926,20 +18108,22 @@ function PopularPlayers({
     <section className={`popularPlayers popularPlayers--${surface}`} aria-labelledby="popular-players-title">
       <SectionHeader title="Popular players" description="The player lines with the most action right now" headingId="popular-players-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="popularPlayersGrid">
-        {lines.map(({ selection, metric, backers }) => {
+        {lines.map(({ selection, metric }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
           return (
             <article className="popularPlayerCard" key={selection.id}>
               <div className="popularPlayerCard__head">
-                {team && <TeamChip team={team} size="sm" />}
-                <div className="popularPlayerCard__who">
-                  <strong title={metric.player}>{metric.player}</strong>
-                  <span>{metric.label}</span>
+                <div className="popularPlayerCard__identity">
+                  {team && <TeamChip team={team} size="sm" />}
+                  <div className="popularPlayerCard__who">
+                    <strong title={metric.player}>{metric.player}</strong>
+                    <span>{metric.label}</span>
+                  </div>
                 </div>
+                <span className="popularPlayerCard__proof communityProof__avatars" aria-label="Community picks">
+                  {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
+                </span>
               </div>
-              <span className="popularPlayerCard__backers communityProof__avatars" aria-label={`${backers.toLocaleString()} backing this line`}>
-                {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
-              </span>
               <MarketButton
                 selection={selection}
                 selected={slip.some((item) => item.id === selection.id)}
@@ -17987,9 +18171,22 @@ function PlayerHotStreaks({
         }
       }
     }
-    return [...best.values()]
-      .sort((a, b) => b.hits - a.hits || b.ratio - a.ratio)
-      .slice(0, 8);
+    const ranked = [...best.values()].sort((a, b) => b.hits - a.hits || b.ratio - a.ratio);
+    // Lead with one qualifying player from each available league before filling
+    // the rail by rank, so a cross-sport lobby cannot visually become NFL-only.
+    const featured: typeof ranked = [];
+    const representedLeagues = new Set<LeagueId>();
+    for (const entry of ranked) {
+      if (!representedLeagues.has(entry.selection.league)) {
+        featured.push(entry);
+        representedLeagues.add(entry.selection.league);
+      }
+    }
+    for (const entry of ranked) {
+      if (featured.length === 8) break;
+      if (!featured.includes(entry)) featured.push(entry);
+    }
+    return featured;
   }, [games]);
 
   if (streaks.length < 3) return null;
@@ -17998,7 +18195,7 @@ function PlayerHotStreaks({
     <section className="hotStreaks" aria-labelledby="hot-streaks-title">
       <SectionHeader title="On a hot streak" description="Players clearing their line in 4 of their last 5 games" headingId="hot-streaks-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="hotStreaksRail">
-        {streaks.map(({ selection, metric, hits, avg }) => {
+        {streaks.map(({ selection, metric, hits }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
           const player = metric.player.trim();
           return (
@@ -18009,15 +18206,9 @@ function PlayerHotStreaks({
                   <strong title={player}>{player}</strong>
                   <span>{metric.label}</span>
                 </div>
-                <span className="hotStreakCard__streak" aria-label={`Cleared ${hits} of last 5`}>
-                  <strong>{hits}<small>/5</small></strong>
-                  <small>L5 cleared</small>
-                </span>
+                <PlayerLastFive selection={selection} />
               </div>
-              {!metric.binary && (
-                <p className="hotStreakCard__stat">Averaging <strong>{avg}{metric.unit ? ` ${metric.unit}` : ""}</strong> • line {metric.threshold}</p>
-              )}
-              <PlayerLastFive selection={selection} />
+              <p className="hotStreakCard__summary">{hits} of 5 cleared</p>
               <MarketButton
                 selection={selection}
                 selected={slip.some((item) => item.id === selection.id)}

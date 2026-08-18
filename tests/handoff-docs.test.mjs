@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const packageJson = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 
 function read(relativePath) {
   return readFileSync(join(repoRoot, relativePath), "utf8");
@@ -37,7 +38,9 @@ const docs = {
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
+  page: read("app/page.tsx"),
   readme: read("docs/handoff/README.md"),
+  recentWinners: read("docs/handoff/recent-winners-market-lobby.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
   rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
@@ -56,6 +59,30 @@ test("wide desktop shell stays aligned across implementation and handoff docs", 
   assert.match(docs.manifest, /targeted 1962px wide-desktop shared-shell baseline/i);
   assert.match(docs.visualRegression, /^\| Wide desktop \| 1962px \|/m);
   assert.match(docs.visualRegression, /1560px usable/);
+});
+
+test("shared keyboard focus uses a defined canonical token", () => {
+  assert.match(docs.designTokens, /--color-border-focus:\s*#f5f7fa;/i);
+  assert.match(docs.cryptoTokens, /--color-border-focus:\s*#f5f7fa;/i);
+  assert.match(docs.designNotes, /RESOLVED: --color-border-focus/);
+});
+
+test("type checking remains an explicit, non-bundle verification step", () => {
+  assert.match(packageJson.scripts.typecheck, /tsc --noEmit --incremental false/);
+  assert.match(docs.readme, /build.*does not.*typecheck/i);
+});
+
+test("phase registry is the source-backed contract for the handoff matrices", () => {
+  const registry = docs.page.match(/const DEMO_PHASES: DemoPhase\[\] = \[([\s\S]*?)\n\];/);
+  assert.ok(registry, "app/page.tsx must expose the DEMO_PHASES registry");
+
+  const registryIds = [...registry[1].matchAll(/\{ id: (\d+), name:/g)].map((match) => Number(match[1]));
+  assert.deepEqual(registryIds, Array.from({ length: 19 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–18 registry");
+
+  for (const id of registryIds) {
+    assert.match(docs.coverage, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a coverage row`);
+    assert.match(docs.routes, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a route-state row`);
+  }
 });
 
 test("Tuesday GitHub handoff records the reviewed responsive release", () => {
@@ -214,7 +241,7 @@ test("component inventory is ordered by phase", () => {
 
 test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
-  assert.match(docs.scope, /^### Phase 7 — Recent winners section$/m);
+  assert.match(docs.scope, /^### Phase 7 — Market lobby \+ Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Home matchup discovery card \|/m);
   assert.doesNotMatch(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
   assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
@@ -224,8 +251,8 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 9 \| Ledger row \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Date group \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Popular player card \|/m);
-  assert.match(docs.componentIndex, /^\| 15 \| Hot streak card \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Popular player card \|/m);
+  assert.match(docs.componentIndex, /^\| 16 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 17 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
@@ -234,13 +261,38 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 });
 
 test("phase coverage gives every phase an explicit engineering status", () => {
-  assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 6 · NFL market launch; Phase 7 · Market lobby \+ Recent winners section; Phase 9 · Transaction history\./);
-  assert.match(docs.coverage, /\*\*Complete:\*\* Phase 5 · Home Lobby\./);
+  assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 5 · Home Lobby; Phase 8 · Settings UI refresh\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 6 · NFL market launch; Phase 9 · Transaction history\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 7 · Market lobby \+ Recent winners section/);
   assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phases 10–18\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
+});
+
+test("canonical Phase 9–16 sequence stays aligned across current contracts", () => {
+  const sequence = [
+    [9, "Transaction history"],
+    [10, "Following profiles and community picks"],
+    [11, "Search foundation"],
+    [12, "Trending markets"],
+    [13, "NHL market launch"],
+    [14, "NBA market launch"],
+    [15, "Advanced search"],
+    [16, "Popular players"],
+  ];
+
+  for (const [phase, label] of sequence) {
+    const pattern = new RegExp(`${phase}[\\s\\S]{0,80}${label}`, "i");
+    assert.match(docs.rootReadme, pattern);
+    assert.match(docs.scope, pattern);
+  }
+
+  assert.match(docs.routes, /^\| League \| 11 \|/m);
+  assert.match(docs.routes, /^\| Game\/event \| 11 \|/m);
+  assert.match(docs.routes, /^\| Player \| 15 \|/m);
+  assert.match(docs.routes, /^\| Team \| 15 \|/m);
+  assert.match(docs.readme, /Current published prototype:[\s\S]*Trending markets leading the Home and Markets feeds in Phase 12/i);
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
@@ -263,7 +315,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /exact historical title or alias match remains findable/i);
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
-  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{13\|14\}/);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{11\|15\}/);
   assert.match(docs.search, /do not append their entity kind/);
   assert.match(docs.search, /No open options/);
   assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
@@ -282,8 +334,8 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
     assert.match(source, /search (?:coverage|audit)|coverage audit|generated (?:coverage|audit)/i, `${name} must point to generated completeness evidence`);
   }
 
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{13\}/);
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{14\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{11\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{15\}/);
   assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
   assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);
 });
@@ -324,7 +376,7 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
-  assert.match(docs.routes, /inline market categories, which remain through Phase 13/);
+  assert.match(docs.routes, /inline market categories, which remain through Phase 14/);
   assert.match(docs.routes, /Search field[\s\S]*shrinks before navigation wraps/i);
 });
 
@@ -342,6 +394,8 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
 test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Market lobby \+ Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.manifest, /exactly four top-level tabs:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
+  assert.match(docs.manifest, /Section preview renders the complete review-only inventory of all four market examples and five supported contest examples/i);
   assert.match(docs.features, /family, entry type, market type, contest type, and dependent variant controls/i);
   assert.match(docs.features, /9 pick combo/);
   assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
@@ -357,9 +411,14 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
+  assert.match(docs.visualRegression, /Within Section preview, capture the complete three-card row and Loading/i);
   assert.match(docs.acceptance, /\$1,248[\s\S]*\$34\.80[\s\S]*\$66\.66/);
   assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
+  assert.match(docs.recentWinners, /Production feed contract[\s\S]*trailing seven complete 24-hour periods[\s\S]*explicitly opted in to public win sharing/i);
+  assert.match(docs.recentWinners, /sort by settlement instant descending[\s\S]*Combo before Single[\s\S]*higher payout[\s\S]*stable entry ID/i);
+  assert.match(docs.recentWinners, /refresh on window focus[\s\S]*poll every five minutes[\s\S]*15s, 30s, 60s/i);
+  assert.match(docs.recentWinners, /Loaded:[\s\S]*one complete three-card example only[\s\S]*Loading:[\s\S]*Customer-facing empty and error handling/i);
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {
@@ -407,6 +466,10 @@ test("documentation source files are regular readable files", () => {
     assert.ok(statSync(filePath).isFile(), `${relativePath} must remain a file`);
     assert.ok(readFileSync(filePath, "utf8").trim().length > 0, `${relativePath} must not be empty`);
   }
+});
+
+test("local transfer archives cannot enter a handoff commit", () => {
+  assert.match(read(".gitignore"), /^\/_to_delete\/$/m);
 });
 
 test("My entries handoff distinguishes market shape, entry result, and pick result", () => {
@@ -658,7 +721,8 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
   assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
   assert.match(docs.portfolio, /Local lifecycle audit · non-shipping[\s\S]{0,160}active card\/detail pair/i);
-  assert.match(docs.portfolio, /explicit 44 × 44px Close action remains visible/i);
+  assert.match(docs.portfolio, /Previous\/next entry controls and the X are omitted on mobile/i);
+  assert.match(docs.portfolio, /Dismissal uses the supported drag-down gesture, backdrop, or Escape/i);
   assert.match(docs.portfolio, /env\(safe-area-inset-bottom\)/i);
   assert.match(docs.accessibility, /Portfolio detail panels expose modal dialog semantics[\s\S]{0,260}return focus to the exact invoking control/i);
   assert.match(docs.routes, /portfolioViewport=both\|desktop\|responsive\|mobile/);
