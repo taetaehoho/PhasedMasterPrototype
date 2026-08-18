@@ -1636,6 +1636,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.doesNotMatch(recentSportsWins, /actionLabel="View leaderboard" onAction=\{\(\) => \{\}\}/, "The customer-facing Leaderboard action must never be inert");
   assert.doesNotMatch(recentSportsWins, /winnersGrid--four/, "Four-category coverage belongs in the Phase 7 catalogue, not the customer-facing row");
   assert.doesNotMatch(css, /\.recentWins__head/, "the retired Recent Winners header shell must not retain a CSS fork");
+  assert.match(css, /\.winnerCardSkeleton \{[^}]*overflow: hidden;[^}]*border-radius: var\(--radius-16\);/, "Recent Winners loading cards must match the rounded production card shape");
   assert.match(recentSportsWins, /onOpen=\{setOpenWinner\}/, "The customer section must pass its modal opener into the shared feed");
   assert.match(recentWinnersFeedContent, /onOpen=\{onOpen \? \(\) => onOpen\(winner\) : undefined\}/, "Every market winner card should open the settled-entry detail modal");
   assert.doesNotMatch(page, /function winnerHasHiddenPicks/, "Winner-card interactivity must not depend on invisible overflow data");

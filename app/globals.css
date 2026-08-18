@@ -7156,7 +7156,7 @@ h1, h2, h3, p { margin: 0; }
 .recentWinnersEmptyContract strong { color: var(--color-text-primary); font-size: 14px; }
 .recentWinnersEmptyContract span { font-size: 12px; }
 .winnersGrid--loading { pointer-events: none; }
-.winnerCardSkeleton { min-height: 244px; padding: 20px; display: flex; align-items: flex-start; gap: 12px; border-radius: var(--radius-20); background: var(--color-surface-base); }
+.winnerCardSkeleton { min-height: 244px; padding: 20px; display: flex; align-items: flex-start; gap: 12px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .winnerCardSkeleton > span { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--color-surface-raised); }
 .winnerCardSkeleton > div { flex: 1; display: grid; gap: 10px; padding-top: 4px; }
 .winnerCardSkeleton i { width: 70%; height: 12px; border-radius: 999px; background: var(--color-surface-raised); }
