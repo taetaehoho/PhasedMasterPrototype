@@ -1296,6 +1296,7 @@ const TRENDING_MARKETS: TrendingMarket[] = [
   { marketId: "mention-earnings-words", searchResultId: "search-market-mention-earnings-words", activity: "4.9K picks today", image: "/assets/markets/nebius-trending.png", imageAlt: "Nebius wordmark on a bright lime background" },
   { marketId: "more-bieber-baby", searchResultId: "search-market-more-bieber-baby", activity: "3.7K picks today" },
 ];
+const TRENDING_MARKET_DISPLAY_LIMIT = 3;
 
 const DETAIL_MARKETS: DetailMarket[] = [
   {
@@ -7145,6 +7146,7 @@ if (!SEARCH_REGISTRY_VALIDATION.valid) {
 }
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 11).map((candidate) => ({ ...candidate, score: 0 }));
 const TRENDING_SEARCH_RESULTS = TRENDING_MARKETS
+  .slice(0, TRENDING_MARKET_DISPLAY_LIMIT)
   .map((entry) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === entry.searchResultId))
   .filter((result): result is SearchResult => Boolean(result));
 const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
@@ -8507,7 +8509,7 @@ function TrendingMarkets({
   onOpenSportsGame: (id: string) => void;
   entries?: TrendingMarket[];
 }) {
-  const trendingMarkets = entries.flatMap((entry) => {
+  const trendingMarkets = entries.slice(0, TRENDING_MARKET_DISPLAY_LIMIT).flatMap((entry) => {
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
     return market ? [{ entry, market }] : [];
   });

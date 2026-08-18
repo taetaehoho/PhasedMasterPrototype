@@ -3592,6 +3592,7 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   const phaseSixteen = sliceBetween(page, ": phase === 12 ? <>", ": phase === 15 ? <>");
 
   assert.match(page, /const TRENDING_MARKETS: TrendingMarket\[\]/);
+  assert.match(page, /const TRENDING_MARKET_DISPLAY_LIMIT = 3;/, "Trending sections intentionally show only the three highest-ranked markets");
   for (const marketId of ["sports-kc-buf", "crypto-btc-targets", "mention-earnings-words", "more-bieber-baby"]) {
     assert.match(page, new RegExp(`marketId: "${marketId}"`), `Trending source must include ${marketId}`);
   }
@@ -3600,10 +3601,12 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.ok(home.indexOf('<TrendingMarkets surface="home"') < home.indexOf("<YourUpdatesSection"), "Trending markets must remain the first Home feed section when later phases add personalized updates");
   assert.match(markets, /\{demoPhase >= 12 && <TrendingMarkets surface="markets"/);
   assert.ok(markets.indexOf('<TrendingMarkets surface="markets"') < markets.indexOf('className="sportsLeagueSections"'), "Trending markets must lead the Markets feed before the league sections");
+  assert.match(page, /const TRENDING_SEARCH_RESULTS = TRENDING_MARKETS\s*\.slice\(0, TRENDING_MARKET_DISPLAY_LIMIT\)/, "Focused Search must use the same three-item Trending cap");
   assert.match(page, /const trendingSearchResults = demoPhase >= 12 \? TRENDING_SEARCH_RESULTS : \[\]/);
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
   assert.match(trending, /entries = TRENDING_MARKETS/);
-  assert.match(trending, /entries\.flatMap/);
+  assert.match(trending, /entries\.slice\(0, TRENDING_MARKET_DISPLAY_LIMIT\)\.flatMap/, "Home and Markets must cap the shared rail at three markets");
+  assert.match(css, /\.trendingMarkets__grid \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "The three-card rail must use the full desktop width");
   assert.match(page, /marketId: "mention-earnings-words"[^\n]+image: "\/assets\/markets\/nebius-trending\.png"[^\n]+imageAlt: "Nebius wordmark on a bright lime background"/, "The Nebius Trending card must use the supplied brand artwork without changing the market's artwork elsewhere");
   assert.match(page, /marketId: "crypto-btc-targets"[^\n]+image: "\/assets\/markets\/bitcoin-trending\.png"[^\n]+imageAlt: "Glowing blurred Bitcoin symbol on black"/, "The Bitcoin Trending card must use the supplied artwork without changing the market's artwork elsewhere");
   assert.match(page, /marketId: "sports-kc-buf"[^\n]+image: "\/assets\/markets\/kansas-city-trending\.png"[^\n]+imageAlt: "Kansas City football player running with the ball"/, "The Kansas City Trending card must use the supplied artwork without changing football imagery elsewhere");

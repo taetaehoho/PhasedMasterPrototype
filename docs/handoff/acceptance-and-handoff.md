@@ -365,12 +365,12 @@ broadcasts move to Phase 4.
 
 ### Trending markets — Phase 12
 
-- Home and the Markets lobby render the same ordered mixed-domain Trending markets source.
+- Home and the Markets lobby render the same top three entries from the ordered mixed-domain Trending markets source; the complete ranking remains available for future rotation.
 - The standalone `Trending markets` title has neither a descriptive subheader nor a `View all markets` link. Card rank labels are sentence case and neutral, and activity counts use the standard readable metadata size; neither rank nor activity consumes accent green.
 - This title-only header rule holds on Home and Markets at desktop, 768px, and 390px.
-- Focused Search with an empty query renders a Trending markets section before recent and suggested searches.
+- Focused Search with an empty query renders those same top three Trending markets before recent and suggested searches.
 - Every item opens its canonical sports event or market destination; no unavailable, settled, stale, or duplicate destination is ranked.
-- Sports, Crypto, Mentions, and Culture are represented. Desktop, 768px, and 390px preserve readable hierarchy, valid imagery, keyboard order, and touch targets.
+- The ranked source covers Sports, Crypto, Mentions, and Culture without requiring every domain in the three-card snapshot. Desktop, 768px, and 390px preserve readable hierarchy, valid imagery, keyboard order, and touch targets.
 
 ### Your updates (Personalized home section) — Phase 17
 

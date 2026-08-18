@@ -359,9 +359,9 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** net-new shared discovery section at Phase 12.
 
 - Rank one mixed-domain market source across Sports, Crypto, Mentions, and Culture.
-- Render that source on Home and the Markets lobby using one shared card module.
+- Render the top three entries from that source on Home and the Markets lobby using one shared card module; preserve the complete ranked source for future rotation rather than forcing every domain into one snapshot.
 - Use the standalone `Trending markets` title with no descriptive subheader or redundant `View all markets` action. Rank labels use authored sentence case and neutral metadata color; accent green remains reserved for free and winning moments. Activity counts use the standard 14px metadata role rather than compact 11px utility text.
-- When Search is focused with no query, render a Trending markets section from the same ranking and canonical destinations.
+- When Search is focused with no query, render the same top three Trending markets and canonical destinations.
 - Exclude stale, settled, unavailable, and duplicate markets; adapt presentation by surface without changing rank, content, or destination.
 - Reuse the launched player identity, prop line, selection and slip renderers; these sections do not own a new selection model.
 - Default and selected states stay synchronized across Home, Markets and the slip.
