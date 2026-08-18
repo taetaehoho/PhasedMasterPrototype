@@ -3537,6 +3537,7 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.ok(home.indexOf('<TrendingMarkets surface="home"') < home.indexOf("<HomeFeaturedContests"), "Trending markets must lead the Home feed before Featured contests");
   assert.ok(home.indexOf('<TrendingMarkets surface="home"') < home.indexOf("<YourUpdatesSection"), "Trending markets must remain the first Home feed section when later phases add personalized updates");
   assert.match(markets, /\{demoPhase >= 12 && <TrendingMarkets surface="markets"/);
+  assert.ok(markets.indexOf('<TrendingMarkets surface="markets"') < markets.indexOf('className="sportsLeagueSections"'), "Trending markets must lead the Markets feed before the league sections");
   assert.match(page, /const trendingSearchResults = demoPhase >= 12 \? TRENDING_SEARCH_RESULTS : \[\]/);
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
   assert.match(trending, /TRENDING_MARKETS\.flatMap/);

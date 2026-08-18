@@ -267,7 +267,7 @@ test("canonical Phase 9–16 sequence stays aligned across current contracts", (
   assert.match(docs.routes, /^\| Game\/event \| 11 \|/m);
   assert.match(docs.routes, /^\| Player \| 15 \|/m);
   assert.match(docs.routes, /^\| Team \| 15 \|/m);
-  assert.match(docs.readme, /Current published prototype:[\s\S]*Sites version \*\*592\*\*[\s\S]*Trending markets resequenced to Phase 12/i);
+  assert.match(docs.readme, /Current published prototype:[\s\S]*Trending markets leading the Home and Markets feeds in Phase 12/i);
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {

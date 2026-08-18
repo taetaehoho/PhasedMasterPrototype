@@ -4,7 +4,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
-- **Current published prototype:** Sites version **592**, commit `3773f40b`, with Trending markets resequenced to Phase 12 after Search foundation; NHL, NBA, Advanced search, and Popular players now occupy Phases 13–16.
+- **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets leading the Home and Markets feeds in Phase 12 after Search foundation; NHL, NBA, Advanced search, and Popular players occupy Phases 13–16.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.
