@@ -17872,7 +17872,7 @@ function WinnerEntryModal({ winner, games, onClose }: { winner: MarketWinner; ga
         <span><strong>{formatMultiplier(multiplier, 1)}</strong><small>Multiplier</small></span>
         <span><strong>{formatWinnerCurrency(winner.payout)}</strong><small>Payout</small></span>
       </div>
-      <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>
+      {cryptoPicks.length === 0 && <div className="winnerEntryModal__context"><strong>{context}</strong><span>Result</span></div>}
       <div className="sportsLiveEntry__picks winnerEntryModal__settledPicks">
         {isMultiAssetCrypto
           ? cryptoWindows.map((window) => <WinnerCryptoWindowResultRow key={window.label} window={window} />)

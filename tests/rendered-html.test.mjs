@@ -1680,7 +1680,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
   assert.match(winnerModal, /<h2 id="winner-entry-title">Winning entry<\/h2>/, "Winner details must use one concise, domain-neutral sheet title");
   assert.doesNotMatch(winnerModal, /<h2 id="winner-entry-title">\{winner\.result\}<\/h2>/, "Winner details must not repeat the card result as the sheet title");
-  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together above the list");
+  assert.match(winnerModal, /cryptoPicks\.length === 0 && <div className="winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Winner modals must keep the event context and result heading together for non-Crypto entries only");
+  assert.match(winnerModal, /cryptoPicks\.length === 0/, "Crypto winner sheets must omit the redundant Crypto price section header");
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal__context span \{ display: none; \}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsSettledPick__result \{ grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; \}/, "Mobile winner rows must stack settled results beneath selection copy instead of squeezing a third column");
   assert.match(css, /@media \(max-width: 520px\)[\s\S]*?\.winnerEntryModal__settledPicks \.sportsLivePick \{[^}]*column-gap: 10px; row-gap: 4px;[^}]*\}[\s\S]*?\.winnerEntryModal__settledPicks \.sportsLivePick > span:nth-child\(2\) \{ gap: 4px; \}/, "Mobile winner rows must use one consistent 4px rhythm between market label, selection, and result");
   assert.match(css, /\.winnerEntryModal__context \{ margin-top: 16px; padding-top: 20px;/, "Desktop winner details must use the tighter 16px summary-to-market gap");
@@ -1703,7 +1704,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(settledMarketPickRow, /market\?\.id === "more-awards-winners" \? FILM_POSTER_ARTWORK\[detail\][\s\S]*?src=\{selectionArtwork\}/, "Award winner modal rows must render selection-specific poster thumbnails instead of repeating the broad topic image");
   assert.doesNotMatch(winnerModal, /winnerEntryModal__picks/, "Documented winner modals must not retain the retired numbered-list treatment");
   assert.match(winnerModal, /<SportsSettledPickRow[^>]*showResultIcon=\{false\}/, "Recent winner results must not repeat success checkmarks on every leg");
-  assert.match(winnerModal, /winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Recent-winner modals must align the market context and result label on one header row");
+  assert.match(winnerModal, /cryptoPicks\.length === 0 && <div className="winnerEntryModal__context"><strong>\{context\}<\/strong><span>Result<\/span><\/div>/, "Non-Crypto recent-winner modals must align the market context and result label on one header row");
   assert.doesNotMatch(winnerModal, /<span>Picks<\/span>/, "Recent-winner modals must not add a redundant Picks label");
   assert.doesNotMatch(winnerModal, /<span>Your picks<\/span>/, "Recent-winner modals must not present another customer's selections as the viewer's picks");
   assert.match(page, /selectionIds: \["kc-ml", "kc-over", "mahomes-275"[\s\S]*?"cook-65rush"\]/, "The nine-pick winner must retain the source selection for every leg");
