@@ -363,16 +363,16 @@ html.social-header-external .profile{display:none}
   .streak-progress .spdot.next{animation:none}
 }
 /* Category filters use the canonical Foundation segmented-control pattern. */
-.catbar{width:316px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+.catbar{width:360px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--tab-track-gap);align-items:center;padding:var(--tab-track-inset);
   border:var(--tab-track-border);border-radius:var(--r-pill)}
-.catpill{min-width:0;height:var(--tab-segmented-height);padding:0 12px;border-radius:var(--r-pill);
+.catpill{min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
   font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
-  background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:8px;
   transition:background .15s ease,color .15s ease}
 .catpill:hover{background:var(--surface-subtle);color:var(--text-primary)}
 .catpill.on{background:var(--surface-overlay);color:var(--text-primary)}
-.catpill .cnt{margin-left:6px;color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
+.catpill .cnt{color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
 .catpill.on .cnt{color:inherit}   /* count matches label color on the selected pill */
 .card.cat-hidden{display:none!important}
 
