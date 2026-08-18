@@ -158,7 +158,7 @@ Manual rows must name the reviewer and exact browser/AT combination before chang
 | Artifact set | Candidate revision | Result |
 | --- | --- | --- |
 | Components: Winner card, complete Section preview, Winner detail modal, Analytics & metrics at 1440px / 768px / 390px | Pending canonical candidate | Pending — no `phase-07-*` files are currently committed under `docs/handoff/evidence/visual/` |
-| Section states: loaded 1/2/3, Loading, Empty removal, Error/retry at 1440px / 768px / 390px | Pending canonical candidate | Pending |
+| Section states: complete three-card row and Loading at 1440px / 768px / 390px | Pending canonical candidate | Pending |
 | Customer context: Home, all-Markets, and representative league lobby with three-card maximum; Culture outcome-first and Survivor Day-6 catalogue fixtures | Pending canonical candidate | Pending |
 | Interaction supplement: nine-leg final row reachable, background fixed while modal scrolls, focus trap/return | Pending canonical candidate and named reviewer | Pending |
 

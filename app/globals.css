@@ -7152,9 +7152,6 @@ h1, h2, h3, p { margin: 0; }
 .phaseWinnerStates__example { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); }
 .phaseWinnerStates__example > small { color: var(--color-text-tertiary); font-size: 11px; font-weight: 600; line-height: 16px; }
 .recentWins--stateSpecimen { gap: 12px; }
-.recentWinnersEmptyContract { min-height: 116px; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1px dashed var(--color-border-subtle); border-radius: var(--radius-16); color: var(--color-text-secondary); text-align: center; }
-.recentWinnersEmptyContract strong { color: var(--color-text-primary); font-size: 14px; }
-.recentWinnersEmptyContract span { font-size: 12px; }
 .winnersGrid--loading { pointer-events: none; }
 .winnerCardSkeleton { min-height: 244px; padding: 20px; display: flex; align-items: flex-start; gap: 12px; overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .winnerCardSkeleton > span { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--color-surface-raised); }

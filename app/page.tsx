@@ -16825,20 +16825,16 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
   const states = [
     { label: "Loaded · 3 cards", state: "loaded" as const, winners },
     { label: "Loading", state: "loading" as const, winners: [] },
-    { label: "Empty · section removed", state: "empty" as const, winners: [] },
-    { label: "Error · retry", state: "error" as const, winners: [] },
   ];
   return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
-    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside loading, clean removal, and retry.</p></div>
+    <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside its loading state.</p></div>
     <div className="phaseWinnerStates__grid">
       {states.map((example) => <article className="phaseWinnerStates__example" key={example.label}>
         <small>{example.label}</small>
-        {example.state === "empty"
-          ? <div className="recentWinnersEmptyContract"><strong>No section rendered</strong><span>The following customer content closes the gap.</span></div>
-          : <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
-            <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
-            <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
-          </section>}
+        <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
+          <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
+          <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
+        </section>
       </article>)}
     </div>
   </section>;

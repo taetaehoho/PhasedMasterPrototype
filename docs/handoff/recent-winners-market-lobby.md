@@ -41,12 +41,11 @@ Phase 7 Components has four top-level tabs:
 
 Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Every customer-facing Recent Winners section, including Home, all-Markets, and league lobbies, renders at most three cards. Four-category coverage belongs only to the Phase 7 review catalogue.
 
-Section preview also owns the feed-state catalogue without adding top-level tabs:
+Section preview also owns the limited feed-state catalogue without adding top-level tabs:
 
-- **Loaded:** one complete three-card example only. Recent Winners does not expose one- or two-card loaded states; it is either a complete three-card row, loading, removed when empty, or recoverable from an error. The shared grid uses two columns at the required 768px review width and stacks cards at mobile widths without reserving empty tracks.
+- **Loaded:** one complete three-card example only. Recent Winners does not expose one- or two-card loaded states. The shared grid uses two columns at the required 768px review width and stacks cards at mobile widths without reserving empty tracks.
 - **Loading:** preserve the section header and the footprint of three cards with non-interactive skeletons. Announce `Loading recent winners` once at section level; skeleton decoration stays outside the accessibility tree.
-- **Empty:** remove the entire Recent Winners section, including its Leaderboard action. Do not leave an empty rail, heading, or unexplained gap in the customer feed. The Phase 7 catalogue labels this behavior explicitly rather than rendering fabricated cards.
-- **Error:** keep the section header, replace the rail with a concise `Recent winners are unavailable` message and one shared secondary `Try again` button, and announce the failure once. A retry keeps the error footprint until loading begins; a background-refresh failure keeps the last successful cards and does not replace them with the error state.
+- Customer-facing empty and error handling remains supported in context: empty removes the entire section, while an error retains the header, a concise unavailable message, and one shared secondary `Try again` button.
 
 At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
 
