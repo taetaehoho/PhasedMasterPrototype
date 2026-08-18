@@ -7236,7 +7236,12 @@ function FollowButton({ handle, following, onToggle, size = "md", followLabel = 
       {following ? (
         <span key="following" className="followButton__label followButton__label--following">
           <img className="followButton__check" src="/assets/icons/Check.svg" alt="" aria-hidden="true" />
-          Following
+          <span className="followButton__ticker" aria-hidden="true">
+            {Array.from("Following").map((character, index) => (
+              <span key={`${character}-${index}`} className="followButton__tickerCharacter" style={{ "--follow-character-index": index } as CSSProperties}>{character}</span>
+            ))}
+          </span>
+          <span className="srOnly">Following</span>
         </span>
       ) : (
         <span key="follow" className="followButton__label">{followLabel}</span>
