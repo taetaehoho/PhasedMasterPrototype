@@ -11473,14 +11473,14 @@ h1, h2, h3, p { margin: 0; }
 }
 .followButton__tickerCharacter {
   display: inline-block;
-  animation: followTickerCharacterIn 360ms cubic-bezier(.2,.8,.2,1) both;
-  animation-delay: calc(55ms + var(--follow-character-index) * 34ms);
+  animation: followTickerCharacterIn 180ms cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(18ms + var(--follow-character-index) * 14ms);
 }
 .followButton__check {
   width: 12px;
   height: 12px;
   transform-origin: center;
-  animation: followCheckIn 260ms var(--ease-standard) both;
+  animation: followCheckIn 150ms cubic-bezier(.2,.7,.2,1) both;
 }
 .followButton:hover { background: var(--color-surface-subtle); }
 .followButton--sm { min-height: 28px; padding: 0 var(--space-12); font-size: 12px; }
@@ -11497,15 +11497,13 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @keyframes followCheckIn {
-  0% { opacity: 0; transform: scale(.35) rotate(-18deg); }
-  70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
+  from { opacity: 0; transform: scale(.78); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes followTickerCharacterIn {
-  0% { opacity: 0; transform: translateY(115%); }
-  62% { opacity: 1; transform: translateY(-10%); }
-  100% { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(70%); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
