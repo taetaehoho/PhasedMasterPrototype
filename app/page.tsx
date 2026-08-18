@@ -12296,10 +12296,12 @@ type SettledEntryOutcome = "won" | "lost" | "void" | "partial";
 function SportsSettledPickRow({ selection, game, result = "won", showResultIcon = true, stackResult = false }: { selection: Selection; game: Game; result?: "won" | "lost" | "void"; showResultIcon?: boolean; stackResult?: boolean }) {
   const resultCopy = result === "lost" ? "Pick lost" : result === "void" ? "Voided" : settledPickValue(selection, game);
   const stackedResult = stackResult ? resultCopy.match(/^(\d+(?:\.\d+)?)\s+(.+)$/) : null;
+  const primarySelectionCopy = selection.group === "spread" ? selection.label : selection.detail;
+  const secondarySelectionCopy = selection.group === "spread" ? selection.detail : selection.label;
   return (
     <div className="sportsLivePick sportsSettledPick">
       {selection.team ? <TeamChip team={TEAM[selection.team]} size="sm" /> : <GameTeamsDiagonal game={game} />}
-      <span><strong>{selection.detail}</strong><small>{selection.label}</small></span>
+      <span><strong>{primarySelectionCopy}</strong><small>{secondarySelectionCopy}</small></span>
       <span className={`sportsLivePick__progress sportsSettledPick__result${stackedResult ? " sportsSettledPick__result--stacked" : ""}`}>{showResultIcon ? <i aria-hidden="true"><LibraryIcon name={result === "lost" ? "X" : result === "void" ? "Minus" : "Check"} /></i> : null}{stackedResult ? <><strong>{stackedResult[1]}</strong><small>{stackedResult[2]}</small></> : resultCopy}</span>
     </div>
   );

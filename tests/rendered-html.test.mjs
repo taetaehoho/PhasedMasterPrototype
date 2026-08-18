@@ -1697,6 +1697,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(settledPickRow, /selection\.detail/, "Detailed winner legs must show the market");
   assert.match(settledPickRow, /selection\.label/, "Detailed winner legs must show the selection");
   assert.match(settledPickRow, /settledPickValue/, "Detailed winner legs must show the result");
+  assert.match(settledPickRow, /selection\.group === "spread" \? selection\.label : selection\.detail[\s\S]*selection\.group === "spread" \? selection\.detail : selection\.label/, "Spread result rows must lead with the selected team and line, then label the market as Spread");
   assert.match(settledPickRow, /stackResult[\s\S]*resultCopy\.match\(\/\^\(\\d\+/, "Recent Winners must split numeric sports results into a stacked value and label");
   assert.match(page, /showResultIcon=\{false\} stackResult/, "The Recent Winners modal must opt into stacked sports result copy on desktop and mobile");
   assert.match(css, /\.winnerEntryModal__settledPicks \.sportsSettledPick__result--stacked \{[^}]*flex-direction: column;[^}]*align-items: flex-end;/, "Stacked sports results must remain right-aligned in the Result column");
