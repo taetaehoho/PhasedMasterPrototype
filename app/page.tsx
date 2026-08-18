@@ -6092,6 +6092,7 @@ function Slip({
     demoState === "price-unavailable" && { id: "price-unavailable", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly." },
     needsPriceAcceptance && { id: "price-changed", title: "Your price changed", body: "Accept the new multiplier to submit." },
   ].find(Boolean) as { id: string; title: string; body: string } | undefined;
+  const highlightsPairConflict = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape";
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
@@ -6160,9 +6161,9 @@ function Slip({
               </div>}
               {groupSelections.map((selection) => {
               const isAffected = affectedSelection?.id === selection.id;
-              // The message says "remove it above", so the leg it points at is
-              // the same one the message names.
-              const isConflicting = showsConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
+              // Yellow rings identify only the exact pair named by the visible notice.
+              // Cross-market composition is a slip-level problem, so no single vertical is singled out.
+              const isConflicting = highlightsPairConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
               const isSuspended = isAffected && demoState === "suspended";
               const stateClass = isConflicting ? " slipLeg--conflict" : isSuspended ? " slipLeg--suspended" : "";
               const legTitle = slipLegTitle(selection);
