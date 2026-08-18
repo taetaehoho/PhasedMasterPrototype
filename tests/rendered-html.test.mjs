@@ -3540,7 +3540,8 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.ok(markets.indexOf('<TrendingMarkets surface="markets"') < markets.indexOf('className="sportsLeagueSections"'), "Trending markets must lead the Markets feed before the league sections");
   assert.match(page, /const trendingSearchResults = demoPhase >= 12 \? TRENDING_SEARCH_RESULTS : \[\]/);
   assert.match(page, /id="search-trending-markets">Trending markets<\/p>/);
-  assert.match(trending, /TRENDING_MARKETS\.flatMap/);
+  assert.match(trending, /entries = TRENDING_MARKETS/);
+  assert.match(trending, /entries\.flatMap/);
   assert.match(page, /marketId: "mention-earnings-words"[^\n]+image: "\/assets\/markets\/nebius-trending\.png"[^\n]+imageAlt: "Nebius wordmark on a bright lime background"/, "The Nebius Trending card must use the supplied brand artwork without changing the market's artwork elsewhere");
   assert.match(page, /marketId: "crypto-btc-targets"[^\n]+image: "\/assets\/markets\/bitcoin-trending\.png"[^\n]+imageAlt: "Glowing blurred Bitcoin symbol on black"/, "The Bitcoin Trending card must use the supplied artwork without changing the market's artwork elsewhere");
   assert.match(page, /marketId: "sports-kc-buf"[^\n]+image: "\/assets\/markets\/kansas-city-trending\.png"[^\n]+imageAlt: "Kansas City football player running with the ball"/, "The Kansas City Trending card must use the supplied artwork without changing football imagery elsewhere");
@@ -3554,6 +3555,8 @@ test("Trending markets shares one ranked source across Home, Markets, and focuse
   assert.match(trending, /\+\{market\.remainingSelections\} more/, "Trending Mention chips must disclose additional selections");
   assert.match(css, /\.trendingMarketCard__chips > span \{[^}]*min-height: 34px;[^}]*border-radius: var\(--radius-control-pill\);[^}]*background: var\(--color-action-tertiary-bg\);/, "Trending selection chips must share the featured-market chip treatment");
   assert.match(phaseSixteen, /<PhaseTrendingMarketsSpecimen\b/);
+  assert.match(page, /actualCard\("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes \/>/);
+  assert.match(page, /marketId: "more-awards-winners"[\s\S]{0,180}activity: "2\.9K picks today"/);
   assert.match(phaseSixteen, /<PhaseTrendingSearchSpecimen\b/);
 });
 

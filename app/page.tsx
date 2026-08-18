@@ -8471,12 +8471,14 @@ function TrendingMarkets({
   surface,
   onOpenMarket,
   onOpenSportsGame,
+  entries = TRENDING_MARKETS,
 }: {
   surface: "home" | "markets";
   onOpenMarket: (id: string) => void;
   onOpenSportsGame: (id: string) => void;
+  entries?: TrendingMarket[];
 }) {
-  const trendingMarkets = TRENDING_MARKETS.flatMap((entry) => {
+  const trendingMarkets = entries.flatMap((entry) => {
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
     return market ? [{ entry, market }] : [];
   });
@@ -16198,9 +16200,13 @@ function PhaseSearchInputStatesSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search input state">{(["default", "focused", "query"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item === "query" ? "Query entered" : item}</button>)}</div><PhaseSearchFieldSpecimen state={state} /></div>;
 }
 
-function PhaseTrendingMarketsSpecimen({ surface = "home" }: { surface?: "home" | "markets" }) {
+function PhaseTrendingMarketsSpecimen({ surface = "home", cultureShapes = false }: { surface?: "home" | "markets"; cultureShapes?: boolean }) {
+  const entries: TrendingMarket[] | undefined = cultureShapes ? [
+    ...TRENDING_MARKETS.filter((entry) => entry.marketId === "more-bieber-baby"),
+    { marketId: "more-awards-winners", searchResultId: "search-market-more-awards-winners", activity: "2.9K picks today" },
+  ] : undefined;
   return <div className="phaseActualComponent phaseActualComponent--page">
-    <TrendingMarkets surface={surface} onOpenMarket={() => {}} onOpenSportsGame={() => {}} />
+    <TrendingMarkets surface={surface} entries={entries} onOpenMarket={() => {}} onOpenSportsGame={() => {}} />
   </div>;
 }
 
@@ -17072,6 +17078,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={11} />, "The complete generated Phase 11 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
   </> : phase === 12 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
+    {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
     {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
   </> : phase === 15 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
