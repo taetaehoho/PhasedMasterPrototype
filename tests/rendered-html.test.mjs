@@ -2487,6 +2487,8 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "const REACTION_EMOJI");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
+  assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
+  assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
   assert.doesNotMatch(phaseEleven, /<RecentWinners\b|<PhaseRecentWinnersSpecimen\b/, "The Social component page must not recreate the Recent winners section");
   assert.match(profileBar, /<FollowButton\b/);

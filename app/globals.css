@@ -11998,11 +11998,11 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.portfolioViewer__stat { min-width: 72px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__stat { min-width: 76px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: right; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: transparent; }
 .portfolioViewer__stat:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
-.portfolioViewer__stat strong { color: var(--color-text-primary); font-size: 16px; line-height: 20px; font-variant-numeric: tabular-nums; }
-.portfolioViewer__stat span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; transition: color var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__stat strong { color: var(--color-text-primary); font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.portfolioViewer__stat span { color: var(--color-text-tertiary); font-size: 13px; line-height: 18px; transition: color var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover span { color: var(--color-text-primary); }
 .portfolioFrame--withBar { height: auto; flex: 1; }
 
