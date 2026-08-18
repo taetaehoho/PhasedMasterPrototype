@@ -7266,7 +7266,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
 
 function PortfolioPerformanceSummary() {
   return <aside className="portfolioViewer__summary" aria-label="Portfolio performance">
-    <div className="portfolioViewer__summaryHead"><div><span>Profit / Loss</span><strong>+$972.37</strong></div><button type="button" className="portfolioViewer__range">Last 7 days <span aria-hidden="true">⌄</span></button></div>
+    <div className="portfolioViewer__summaryHead"><div><span>Profit / Loss</span><strong>+$972.37</strong></div><button type="button" className="portfolioViewer__range">Last 7 days <LibraryIcon name="CaretDown" /></button></div>
     <svg className="portfolioViewer__chart" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#67E556" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points="1,78 44,72 76,68 116,60 152,50 190,40 228,30 266,18 299,10" /></svg>
     <div className="portfolioViewer__summaryStats"><div><span>Active entries</span><strong>47</strong></div><div><span>Potential payouts</span><strong>up to $274.18</strong></div><div><span>Biggest win</span><strong>$45</strong></div></div>
     <button type="button" className="portfolioViewer__share">Share <span aria-hidden="true">↗</span></button>
