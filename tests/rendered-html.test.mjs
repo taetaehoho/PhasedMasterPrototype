@@ -1885,6 +1885,7 @@ test("shared slips give non-sports picks explicit outcome copy without an empty 
   assert.match(slip, /!selection\.feed && \(selection\.team \?/);
   assert.match(css, /\.slipLeg--market \{ grid-template-columns: minmax\(0, 1fr\) auto 20px; \}/);
   assert.match(css, /@media \(max-width: 720px\) and \(pointer: coarse\)[\s\S]*?\.slipLeg--market \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
+  assert.match(css, /\.slipLeg--conflict > button,[\s\S]*?\.slipLeg--suspended > button \{ right: 8px; \}/, "Ringed rows keep the visible remove affordance clear of the warning edge");
 });
 
 test("winner modal summary sits flush without a filled inset container", async () => {

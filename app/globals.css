@@ -8379,6 +8379,14 @@ h1, h2, h3, p { margin: 0; }
   .slipLeg > button .libraryIcon { width: 12px; height: 12px; }
   .slipLeg:hover > strong,
   .slipLeg:focus-within > strong { transform: translateX(-29px); }
+  /* A state ring needs a clearer inset so the remove affordance never appears
+     to touch its warning edge. Keep the odds clear of that extra inset, too. */
+  .slipLeg--conflict > button,
+  .slipLeg--suspended > button { right: 8px; }
+  .slipLeg--conflict:hover > strong,
+  .slipLeg--conflict:focus-within > strong,
+  .slipLeg--suspended:hover > strong,
+  .slipLeg--suspended:focus-within > strong { transform: translateX(-37px); }
   .slipLeg:hover > button,
   .slipLeg > button:focus-visible { opacity: 1; }
 
