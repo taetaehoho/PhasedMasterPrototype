@@ -204,6 +204,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .brandLogo { height: 22px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 22px; font-weight: 700; line-height: 22px; letter-spacing: -1.2px; transform: translateY(1px); }
+.brandLogo--home { padding: 11px 4px; margin: -11px -4px; border: 0; background: transparent; height: auto; cursor: pointer; }
+.brandLogo--home:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: var(--radius-4); }
 .mobileNavLeft { display: none; }
 
 .globalSearch {

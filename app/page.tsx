@@ -4545,7 +4545,7 @@ export default function Home() {
               : <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>}
           </div>
           <div className="topNav__left">
-            <span className="brandLogo" aria-label="Longshot">longshot</span>
+            <button type="button" className="brandLogo brandLogo--home" aria-label="Longshot home" onClick={() => navigatePrimary("Home")}>longshot</button>
             <nav className={usesEarlyFlatNav ? "desktopNav desktopNav--earlyFlat" : "desktopNav"} aria-label="Primary navigation">
               {usesEarlyFlatNav
                 ? primaryNavItems.map((itemLabel) => {
