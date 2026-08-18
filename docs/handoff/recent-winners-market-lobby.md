@@ -50,7 +50,7 @@ Section preview also owns the feed-state catalogue without adding top-level tabs
 
 At 768px and 390px, Section preview and Winner detail modal are long, non-overlay specimens: their review frames grow to measured content height so every one of the nine examples and every one of the nine Sports result rows remains reachable from the outer page. Fixed-height stages remain reserved for actual bottom sheets and overlays.
 
-Inside the true 390px winner bottom sheet, settled selection rows stack their result beneath the selection copy and remove the desktop-only `Result` column heading. Primary market labels may wrap instead of truncating. Desktop and 768px retain the right-aligned result column.
+Inside the true 390px winner bottom sheet, settled selection rows keep their factual result in a compact, right-aligned third column and remove the desktop-only `Result` column heading. Primary market labels may wrap instead of truncating; Sports numeric values and units remain on one line on mobile. Desktop alone may stack a numeric value above its unit in the right-aligned result column.
 
 The review-only winner modal removes its product max-height and internal scrolling, participates in normal document flow, and lets the enclosing frame measure its full content. It uses the standard 844px viewport only as a minimum—not a hardcoded long-frame floor—so no blank tail remains after the final result row.
 

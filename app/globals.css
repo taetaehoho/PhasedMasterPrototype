@@ -11692,11 +11692,14 @@ h1, h2, h3, p { margin: 0; }
   .winnerEntryModal__context { margin-top: 16px; padding-top: 12px; }
   .winnerEntryModal__summary { grid-template-columns: max-content max-content; column-gap: 56px; }
   .winnerEntryModal__context span { display: none; }
-  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr); align-items: start; column-gap: 10px; row-gap: 4px; padding: 12px 0; }
+  .winnerEntryModal__settledPicks .sportsLivePick { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; column-gap: 10px; padding: 12px 0; }
   .winnerEntryModal__settledPicks .sportsLivePick > .slipGameMark { margin-top: 4px; }
   .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) { gap: 4px; }
   .winnerEntryModal__settledPicks .sportsLivePick > span:nth-child(2) strong { overflow: visible; text-overflow: clip; white-space: normal; }
-  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result { grid-column: 3; grid-row: 1; align-self: center; justify-self: end; white-space: nowrap; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked { display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px; line-height: 20px; }
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked strong,
+  .winnerEntryModal__settledPicks .sportsSettledPick__result--stacked small { color: var(--color-text-primary); font-size: 14px; font-weight: 400; line-height: 20px; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick { grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; }
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--poster,
   .winnerEntryModal__settledPicks .winnerEntryModal__marketPick--cultureArtwork,
