@@ -1571,7 +1571,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   const componentBrowser = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   assert.match(phaseSeven, /<PhaseWinnerCardSpecimen family=\{winnerCardFamilyReview\.key\} variant=\{winnerEntryTypeReview\.key\} category=\{winnerCategoryReview\.key\}/);
   assert.match(phaseSeven, /actualCard\("Section preview", <PhaseRecentWinnersSectionSpecimen/);
-  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\} cryptoAsset=\{winnerCryptoAssetReview\.key\}/);
+  assert.match(phaseSeven, /actualCard\("Winner detail modal", <PhaseWinnerModalSpecimen[^>]+category=\{winnerCategoryReview\.key\} cryptoAsset=\{winnerCryptoAssetReview\.key\} cultureFormat=\{winnerCultureFormatReview\.key\}/);
   assert.doesNotMatch(phaseSeven, /<PhaseWinnerModalSpecimen[^>]+variant=/, "Winner detail review must not expose an unsupported single-entry modal");
   assert.doesNotMatch(phaseSeven, /Mentions winner card|Crypto winner card/, "Market categories must be subfilters, not top-level component tabs");
   assert.match(page, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner fixtures must preserve the source timed-window anatomy without a fragile runtime data-module import");
@@ -1588,6 +1588,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /\{ key: "culture", label: "Culture" \}/);
   assert.match(winnerSpecimens, /<SportsWinnerCard\b/, "Every documented market category must use the shared winner card");
   assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?<WinnerEntryModal\b/, "Components must document the shipping winner detail modal");
+  assert.match(winnerSpecimens, /category === "culture"[\s\S]*?cultureFormat === "multi-selection" \? "combo" : "single"[\s\S]*?cultureFormat/, "Winner detail documentation must switch between binary and multi-selection Culture fixtures");
+  assert.match(page, /winnerCategoryReview\.key === "culture"[\s\S]*?componentLabel === "winner detail modal"[\s\S]*?WINNER_CULTURE_FORMAT_OPTIONS/, "Winner detail documentation must expose its Culture market-shape control");
   assert.match(page, /function winnerMarketContext[\s\S]*?market\?\.category === "More"[\s\S]*?market\.title/, "Culture winners must identify the market question instead of the generic category");
   assert.match(winnerCard, /winnerMarketContext\(winner, game, market\)/, "Winner cards must use the shared descriptive market context");
   assert.match(winnerCard, /winnerTopicArtwork\(winner, market\)/, "Winner cards must retain their source topic artwork while sports uses the shared matchup visual");

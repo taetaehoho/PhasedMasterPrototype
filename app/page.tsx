@@ -16780,10 +16780,12 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
   </section>;
 }
 
-function PhaseWinnerModalSpecimen({ category, cryptoAsset }: { category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview }) {
+function PhaseWinnerModalSpecimen({ category, cryptoAsset, cultureFormat }: { category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; cultureFormat: WinnerCultureFormatReview }) {
   const [open, setOpen] = useState(true);
   const winner = category === "crypto"
     ? phaseWinnerForReview(category, cryptoAsset === "multi" ? "combo" : "single", cryptoAsset)
+    : category === "culture"
+      ? phaseWinnerForReview(category, cultureFormat === "multi-selection" ? "combo" : "single", cryptoAsset, cultureFormat)
     : phaseWinnerForReview(category, "combo");
   if (!winner) return null;
   return <div className="phaseActualComponent phaseActualComponent--winner-modal">
@@ -17026,7 +17028,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [13, 14].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={winnerCategoryReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results alongside the multi-asset combo.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results alongside the multi-asset combo; Culture documents both binary and multi-selection markets.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
@@ -17490,7 +17492,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                     ))}
                   </div>
                 </div>}
-                {componentLabel === "winner card" && winnerCategoryReview.key === "culture" && winnerEntryTypeReview.key === "single" && <div className="phaseComponentReviewControlRow">
+                {winnerCategoryReview.key === "culture" && (componentLabel === "winner detail modal" || (componentLabel === "winner card" && winnerEntryTypeReview.key === "single")) && <div className="phaseComponentReviewControlRow">
                   <span>Culture format</span>
                   <div className="phaseComponentReviewControlTabs" role="group" aria-label="Winner culture market format">
                     {WINNER_CULTURE_FORMAT_OPTIONS.map((item) => (
