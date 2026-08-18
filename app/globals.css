@@ -12065,6 +12065,7 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections__person strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .socialConnections__person small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .socialConnections__empty { min-height: 220px; display: grid; place-items: center; padding: 24px; color: var(--color-text-tertiary); font-size: 14px; text-align: center; }
+.socialConnections__partial { margin: 0; padding: 16px 0 4px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
 
 @media (max-width: 1200px) {
   .winnersGrid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }

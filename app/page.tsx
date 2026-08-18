@@ -7220,6 +7220,30 @@ const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: strin
   kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
 };
 
+const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "Frankie", "Gray", "Harper", "Jordan", "Kai", "Logan", "Morgan"];
+const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
+function expandedConnectionPeople(seed: Person[], count: number, ownerHandle: string, tab: "followers" | "following") {
+  const visibleCount = Math.min(count, 100);
+  const people = [...seed];
+  const usedHandles = new Set([ownerHandle, SELF_PROFILE.handle, ...seed.map((person) => person.handle)]);
+  for (let index = 0; people.length < visibleCount; index += 1) {
+    const first = CONNECTION_FIRST_NAMES[index % CONNECTION_FIRST_NAMES.length];
+    const last = CONNECTION_LAST_NAMES[Math.floor(index / CONNECTION_FIRST_NAMES.length) % CONNECTION_LAST_NAMES.length];
+    const handle = `${first}_${last}_${tab === "followers" ? "fan" : "plays"}_${index + 1}`.toLowerCase();
+    if (usedHandles.has(handle)) continue;
+    usedHandles.add(handle);
+    people.push({
+      name: `${first} ${last}`,
+      handle,
+      avatar: PROFILE_AVATARS[index % PROFILE_AVATARS.length],
+      joined: `Joined ${["Jan", "Feb", "Mar", "Apr", "May", "Jun"][index % 6]} 2026`,
+      followers: 80 + ((index * 47) % 920),
+      following: 12 + ((index * 19) % 160),
+    });
+  }
+  return people;
+}
+
 const formatSocialCount = (count: number) => count >= 1000
   ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")}K`
   : String(count);
@@ -7310,8 +7334,9 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
 
   const fixtureHandles = SOCIAL_CONNECTIONS[profile.handle]?.[tab] ?? (tab === "following" ? DEFAULT_FOLLOWING : ["fourthandlong", "bobcombos", "linewatcher"]);
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
-  const visiblePeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
+  const seededPeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
+  const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
@@ -7332,6 +7357,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
           </button>
           <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
         </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
+        {count > visiblePeople.length && <p className="socialConnections__partial">Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
       </div>
     </section>
   </div>;
