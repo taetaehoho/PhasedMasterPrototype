@@ -1673,7 +1673,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(css, /\.winnerEntryModal__cryptoWindow \{[^}]*grid-template-columns: 120px minmax\(0, 1fr\);/, "Multi-asset Crypto windows must give the chip column all remaining desktop width");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   assert.match(page, /selectionArtwork \? " winnerEntryModal__marketPick--poster"/, "Culture poster rows must opt into the larger thumbnail column");
-  assert.match(css, /\.winnerEntryModal__marketMark--poster \{ width: 36px; height: 36px; \}/, "Culture winner thumbnails must use the larger 36px poster treatment");
+  assert.match(css, /\.winnerEntryModal__marketMark--poster,[\s\S]*?\.winnerEntryModal__marketMark--cryptoArtwork \{ width: 36px; height: 36px; \}/, "Culture and Crypto winner thumbnails must share the larger 36px artwork treatment");
+  assert.match(page, /cryptoArtwork \? " winnerEntryModal__marketPick--cryptoArtwork"/, "Crypto winner rows must opt into the larger thumbnail column");
   assert.match(page, /hasCultureArtwork = market\?\.category === "More" && Boolean\(market\.image\)/, "Binary Culture winners must opt into the same larger artwork treatment as multi-selection Culture winners");
   assert.match(css, /\.winnerEntryModal__marketPick--cultureArtwork \.detailIdentity \{ width: 36px; height: 36px; \}/, "Binary Culture winner thumbnails must match the 36px multi-selection artwork size");
   for (const asset of ["bitcoin", "ethereum", "solana"]) assert.match(page, new RegExp(`/assets/markets/crypto-price-${asset}\\.png`));
