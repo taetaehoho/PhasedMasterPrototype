@@ -4,8 +4,10 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const builtAssets = resolve(projectRoot, "dist/client/assets");
+const serverAssets = resolve(projectRoot, "dist/server/assets");
 const retainedAssets = resolve(projectRoot, "public/assets");
 const manifestPath = resolve(projectRoot, "dist/client/.vite/manifest.json");
+const serverManifestPath = resolve(projectRoot, "dist/server/.vite/manifest.json");
 
 if (!existsSync(builtAssets) || !existsSync(retainedAssets) || !existsSync(manifestPath)) process.exit(0);
 
@@ -16,6 +18,12 @@ const collectManifestFiles = (value) => {
   else if (value && typeof value === "object") Object.values(value).forEach(collectManifestFiles);
 };
 collectManifestFiles(JSON.parse(readFileSync(manifestPath, "utf8")));
+if (existsSync(serverManifestPath)) collectManifestFiles(JSON.parse(readFileSync(serverManifestPath, "utf8")));
+
+for (const name of keep) {
+  const serverFile = resolve(serverAssets, name);
+  if (existsSync(serverFile)) copyFileSync(serverFile, resolve(builtAssets, name));
+}
 
 const retainedBuildFiles = readdirSync(retainedAssets)
   .filter((name) => [".css", ".js"].includes(extname(name)))
