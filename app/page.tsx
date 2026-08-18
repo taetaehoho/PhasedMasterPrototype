@@ -7342,7 +7342,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
     <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
       <header className="socialConnections__head">
-        <div><h2 id="social-connections-title">{profile.name}</h2><p>@{profile.handle}</p></div>
+        <h2 id="social-connections-title">{profile.name}</h2>
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
