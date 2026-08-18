@@ -17794,10 +17794,11 @@ function WinnerSettledMarketPickRow({ pick, market, crypto = false, cryptoChange
     ? label.trim().toLowerCase() === "no" ? "Not mentioned" : "Mentioned"
     : "Won";
   const selectionArtwork = market?.id === "more-awards-winners" ? FILM_POSTER_ARTWORK[detail] : undefined;
+  const hasCultureArtwork = market?.category === "More" && Boolean(market.image);
   const cryptoMark = detail.split(" ")[0]?.toUpperCase() ?? "CR";
   const cryptoArtwork = crypto ? CRYPTO_SETTLED_ARTWORK[cryptoMark] : undefined;
   const isMention = market?.category === "Mention";
-  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}${selectionArtwork ? " winnerEntryModal__marketPick--poster" : ""}`}>
+  return <div className={`sportsLivePick sportsSettledPick winnerEntryModal__marketPick${isMention ? " winnerEntryModal__marketPick--mention" : ""}${selectionArtwork ? " winnerEntryModal__marketPick--poster" : ""}${hasCultureArtwork ? " winnerEntryModal__marketPick--cultureArtwork" : ""}`}>
     {isMention
       ? null
       : selectionArtwork
