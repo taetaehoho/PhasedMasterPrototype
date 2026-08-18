@@ -5216,6 +5216,9 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.match(handoff, /## Cross-market conflicts/);
   assert.match(handoff, /These picks can’t be combined/);
   assert.match(handoff, /Remove picks to continue/);
+  assert.match(handoff, /Shared warning callouts sit 8px below the final selection across embedded panels, floating drawers, and mobile sheets/);
+  assert.match(handoff, /Keep the shared warning callout 8px below the final affected leg/);
+  assert.doesNotMatch(handoff, /Composition warnings sit 12px below|with 20px of vertical space/);
   assert.match(handoff, /## Recovery and submission certainty/);
   assert.match(handoff, /## Balance, amount, and bonus checks/);
   assert.doesNotMatch(handoff, /Location restriction|Identity\/KYC restriction|Responsible-play limit/);
