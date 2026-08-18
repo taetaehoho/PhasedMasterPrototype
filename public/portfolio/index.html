@@ -706,6 +706,10 @@ svg.wide{overflow:hidden}
   .rrow{justify-content:flex-start}
   .rrow > .fid{flex:1;min-width:0}
   .rdetails{gap:24px}
+  /* The action rail always reserves room for Share + Details. Rows without
+     Share right-align Details inside the same rail instead of allowing their
+     metric block to drift right. */
+  .rbtns{flex:none;width:164px;justify-content:flex-end}
   /* Reserve the complete four-rail metric width even when a resolved entry has
      no payout/result value. Without this, the flex group shrinks and every
      preceding column slides right or left from card to card. */
