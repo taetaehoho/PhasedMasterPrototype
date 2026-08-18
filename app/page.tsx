@@ -14651,7 +14651,29 @@ function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string })
   const isSelf = account === "your-account";
   const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
   const [following, setFollowing] = useState(false);
-  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow"><PortfolioProfileFollowBar profile={profile} following={following} isSelf={isSelf} followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} /></div>;
+  const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
+  const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf ? DEFAULT_FOLLOWING : []);
+  const followingCount = isSelf ? connectionFollowing.length : profile.following ?? 0;
+  return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
+    <PortfolioProfileFollowBar
+      profile={profile}
+      following={following}
+      isSelf={isSelf}
+      followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)}
+      followingCount={followingCount}
+      onToggleFollow={() => setFollowing((value) => !value)}
+      onOpenConnections={setConnectionTab}
+    />
+    {connectionTab && <SocialConnectionsDialog
+      profile={profile}
+      initialTab={connectionTab}
+      following={connectionFollowing}
+      isSelf={isSelf}
+      onClose={() => setConnectionTab(null)}
+      onToggleFollow={(handle) => setConnectionFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle])}
+      onOpenProfile={() => {}}
+    />}
+  </div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -17108,7 +17130,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, with Follow/Following controls only for the latter.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio. Select Followers or Following to review the full connection lists, alongside Follow/Following controls for another person’s portfolio.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
