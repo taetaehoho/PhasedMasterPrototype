@@ -3475,6 +3475,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (activePage !== "Portfolio") return;
+    const syncPortfolioTab = () => {
+      const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+      portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
+    };
+    window.addEventListener("hashchange", syncPortfolioTab);
+    syncPortfolioTab();
+    return () => window.removeEventListener("hashchange", syncPortfolioTab);
+  }, [activePage, demoPhase, portfolioProfile]);
+
+  useEffect(() => {
     if (activePage !== "Portfolio") {
       setPortfolioPanelOpen(false);
       setPortfolioSocialCollapsed(false);
@@ -4726,13 +4737,17 @@ export default function Home() {
             const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
             const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
-            return <div className="portfolioViewer">
+            return <div className={`portfolioViewer${portfolioPanelOpen ? " portfolioViewer--panelOpen" : ""}`}>
               <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
                 ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
                 src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
+                onLoad={() => {
+                  const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+                  portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
+                }}
               />
             </div>;
           })() : portfolioProfile ? (

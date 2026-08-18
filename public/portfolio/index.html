@@ -5800,6 +5800,11 @@ setCat('all');
 /* winning resolved rows get the premium shimmer */
 document.querySelectorAll('.rrow').forEach(r=>{ if(r.querySelector('.rshare.btn-primary')) r.classList.add('winner'); });
 if(location.hash==='#resolved') showTab('resolved');
+window.addEventListener('message',event=>{
+  if(event.origin!==window.location.origin||event.data?.type!=='portfolio-select-tab')return;
+  const tab=event.data.tab==='resolved'?'resolved':'active';
+  showTab(tab);
+});
 /* P/L time ranges (behavior spec node 4005:4733): 24h / 7d / 30d / All time, default 7d */
 const PNL_RANGES={
   'Last 24 hours':{v:'+$41.12',  pts:'1,58 44,60 76,52 116,56 152,47 190,50 228,38 266,30 299,24'},
