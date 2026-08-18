@@ -1672,7 +1672,9 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(cryptoWindowRow, /asset\.toUpperCase\(\)/);
   assert.match(cryptoWindowRow, /formatCryptoChange\(window\.changePct\[asset as CryptoAssetId\]!\)/, "Multi-asset Crypto result chips must state each asset's signed settled percentage move");
   assert.doesNotMatch(cryptoWindowRow, />Won</, "Multi-asset Crypto rows must not repeat the entry-level winning state in a dedicated result column");
-  assert.match(css, /\.winnerEntryModal__cryptoWindow \{[^}]*grid-template-columns: 120px minmax\(0, 1fr\);/, "Multi-asset Crypto windows must give the chip column all remaining desktop width");
+  assert.match(css, /\.winnerEntryModal__cryptoWindow \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/, "Multi-asset Crypto windows must give the chip column all remaining desktop width");
+  assert.match(css, /\.winnerEntryModal__cryptoWindowLabel \{ grid-column: 2; justify-self: end;/, "Desktop Crypto window timestamps must align to the right of their selection chips");
+  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.winnerEntryModal__cryptoWindowLabel \{ grid-column: 1; justify-self: start; \}/, "Mobile Crypto windows must retain the time-first stacked anatomy");
   assert.match(page, /CRYPTO_SETTLED_ARTWORK\[cryptoMark\]/, "Crypto result rows must resolve asset-specific artwork");
   assert.match(page, /selectionArtwork \? " winnerEntryModal__marketPick--poster"/, "Culture poster rows must opt into the larger thumbnail column");
   assert.match(css, /\.winnerEntryModal__marketMark--poster,[\s\S]*?\.winnerEntryModal__marketMark--cryptoArtwork \{ width: 36px; height: 36px; \}/, "Culture and Crypto winner thumbnails must share the larger 36px artwork treatment");
