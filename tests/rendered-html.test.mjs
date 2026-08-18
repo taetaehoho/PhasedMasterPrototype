@@ -378,6 +378,9 @@ test("Search indexes binary and multi-outcome Culture markets and routes them th
 
   assert.match(detailMarkets, /id: "more-bieber-baby"/);
   assert.match(detailMarkets, /id: "more-awards-winners"/);
+  const awards = sliceBetween(detailMarkets, 'id: "more-awards-winners"', 'id: "more-city-record"');
+  assert.match(awards, /resolvedDate: "Mar 8, 2026"/);
+  assert.match(awards, /lifecycle: "resolved"/);
   assert.match(candidates, /for \(const market of DETAIL_MARKETS\)/, "Every binary and multi-outcome detail market must flow through the same adapter");
   assert.match(candidates, /id: `search-market-\$\{market\.id\}`/);
   assert.match(candidates, /category: searchCategoryForMarket\(market\)/);
@@ -3409,7 +3412,9 @@ test("Search foundation documents representative states plus generated coverage 
   assert.match(recoverySpecimen, /QUICK_SEARCH_RESULTS[\s\S]*?<SearchOption\b/, "Recovery must include real suggested destinations");
   assert.match(lifecycleSpecimen, /\["open", "live", "resolved", "settled", "alias", "unavailable"\] as const/);
   assert.match(lifecycleSpecimen, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, "North Star", 11\)/, "Alias evidence must come from the real matcher");
-  assert.match(lifecycleSpecimen, /lifecycle: "resolved", actionable: false/);
+  assert.match(lifecycleSpecimen, /const resolvedMarket = GLOBAL_SEARCH_RESULTS\.find\(\(result\) => result\.id === "search-market-more-awards-winners"\)!/);
+  assert.match(lifecycleSpecimen, /const settledContest = GLOBAL_SEARCH_RESULTS\.find\(\(result\) => result\.id === "search-contest-btc-daily-settled"\)!/);
+  assert.match(lifecycleSpecimen, /const illustrative = state === "unavailable"/);
   assert.match(lifecycleSpecimen, /Illustrative, non-shipping lifecycle treatment/);
   assert.doesNotMatch(lifecycleSpecimen, /Mar 8, 2027/, "Illustrative lifecycle evidence must not invent a future factual date");
   assert.match(optionRenderer, /globalSearchOption__kind--\$\{result\.lifecycle\}/, "Historical status must be visible on the shipping result row");

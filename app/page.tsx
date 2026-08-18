@@ -1518,14 +1518,15 @@ const DETAIL_MARKETS: DetailMarket[] = [
     topic: "Culture",
     tag: "Film",
     title: "Which films will win an award?",
-    description: "Eight films are chasing at least one win on ceremony night.",
+    description: "Eight films competed for at least one win on ceremony night.",
     closes: "Mar 8 • 7pm CT",
-    resolvedDate: "Mar 8, 2027",
+    resolvedDate: "Mar 8, 2026",
+    lifecycle: "resolved",
     volume: "$2.2M volume",
     image: { src: "/assets/markets/culture-thumb-awards.jpg", alt: "Award ceremony stage viewed from the audience" },
     contracts: ["North Star", "Afterlight", "Second City", "High Water", "Summer House", "The Crossing", "Red Clay", "Open Road"].map((label, index) => ({ id: `award-${index + 1}`, label, chance: 58 - index * 5, yes: 1.72 + index * .18, no: 2.12 - index * .08, volume: `$${420 - index * 32}K` })),
     rules: ["Each film resolves Yes if it wins at least one competitive award during the official ceremony.", "Honorary awards do not qualify."],
-    context: "More than one film can win on ceremony night.",
+    context: "More than one film won during the ceremony.",
     resolutionSource: "Longshot",
   },
   {
@@ -16256,11 +16257,11 @@ function PhaseSearchLifecycleSpecimen() {
   const liveContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-live")!;
   const settledContest = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-contest-btc-daily-settled")!;
   const aliasResult = findSearchResults(SEARCH_ENTITY_CANDIDATES, "North Star", 11).find((result) => result.kind === "Market") ?? openMarket;
-  const resolvedMarket: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!, lifecycle: "resolved", actionable: false, meta: "Culture • Resolved • Illustrative, non-shipping state" };
+  const resolvedMarket = GLOBAL_SEARCH_RESULTS.find((result) => result.id === "search-market-more-awards-winners")!;
   const unavailableMarket: SearchResult = { ...openMarket, lifecycle: "unavailable", actionable: false, meta: "Crypto • Temporarily unavailable • Illustrative, non-shipping state" };
   const result = state === "live" ? liveContest : state === "settled" ? settledContest : state === "resolved" ? resolvedMarket : state === "alias" ? aliasResult : state === "unavailable" ? unavailableMarket : openMarket;
-  const illustrative = state === "resolved" || state === "unavailable";
-  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}{item === "resolved" || item === "unavailable" ? " · illustrative" : ""}</button>)}</div><p className="globalSearchMenu__label">{illustrative ? "Illustrative, non-shipping lifecycle treatment" : state === "alias" ? "Alias matched to its parent market" : "Shipping result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
+  const illustrative = state === "unavailable";
+  return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Search lifecycle and alias state">{(["open", "live", "resolved", "settled", "alias", "unavailable"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}{item === "unavailable" ? " · illustrative" : ""}</button>)}</div><p className="globalSearchMenu__label">{illustrative ? "Illustrative, non-shipping lifecycle treatment" : state === "alias" ? "Alias matched to its parent market" : "Shipping result lifecycle"}</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
 function PhaseSearchKeyboardSpecimen() {

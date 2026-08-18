@@ -245,7 +245,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Selecting a result opens the relevant league markets, a specific game or market detail, the specific contest and lifecycle tab, or a filtered market list for a topic such as Crypto.
 - Include public open/live content and useful resolved markets or settled contests. Historical results carry an explicit Resolved/Settled label, factual result copy, no actionable price/fee/countdown language, and a valid history destination.
 - Contracts, outcomes, thresholds, assets, organizations, and subjects are aliases of their canonical parent market. Alias matches may explain the matched outcome but do not become standalone result rows or preselect a side.
-- The Phase 11 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the multi-outcome awards market opens `more-awards-winners`. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
+- The Phase 11 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the resolved multi-outcome awards market opens `more-awards-winners` as a factual historical result. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
 - Do not show the bar before Phase 11.
 - Index only currently launched routes and content types.
 

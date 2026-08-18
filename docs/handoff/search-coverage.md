@@ -34,6 +34,7 @@ The generated source audit is authoritative for shipping lifecycle coverage. A c
 - Closed, resolved, and settled results are non-actionable and show an explicit lifecycle label.
 - Historical subtitles use factual language such as `Final result available`; they never show current odds, entry fees, or countdowns.
 - Unavailable results explain that state and never imply that a selection can be placed.
+- The resolved multi-outcome awards market and settled contests are shipping historical examples: each opens its own result or contest page from Search rather than a review-only facsimile.
 - An exact historical title or alias match remains findable. For otherwise equivalent broad matches, live and open results rank above historical results.
 
 Standard result rows do not append their entity kind (`League`, `Topic`, `Contest`, `Event`, `Player`, and similar) as a trailing label. The section heading and row content already supply that context. A meaningful non-open lifecycle label remains visible; profile rows retain their Follow control, and aggregate concept rows use the shared navigation arrow with an accessible **View all** label.
