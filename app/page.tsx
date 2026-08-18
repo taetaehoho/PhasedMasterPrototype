@@ -953,7 +953,7 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
-    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 12 : 13,
+    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
     lifecycle: "open",
     actionable: true,
     destination: { type: "sports-game", gameId: game.id },
@@ -976,7 +976,7 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     title: target.name,
     meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
-    introducedInPhase: 14,
+    introducedInPhase: 15,
     actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
@@ -6923,7 +6923,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: league,
       meta: `${sportName[league][0].toUpperCase()}${sportName[league].slice(1)} in Markets`,
       aliases: [{ value: `${league} ${sportName[league]} sports league markets`, role: "synonym" }],
-      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 12 : 13,
+      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 13 : 14,
       actionable: true,
       destination: { type: "league", league },
       icon: sportsIcon[league],
@@ -6947,7 +6947,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         ...marketAliases.map((value) => ({ value, role: "outcome" as const })),
         { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
       ]),
-      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 12 : 13,
+      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
       lifecycle: "open",
       actionable: true,
       destination: { type: "sports-game", gameId: game.id },
@@ -7054,7 +7054,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: `${team.city} ${team.name}`,
       meta: nextGame ? `${nextGame.league} team • Next: ${nextGame.away.city} at ${nextGame.home.city}` : `${league ?? "Sports"} team • No listed matchup`,
       aliases: uniqueSearchAliases([team.city, team.name, team.abbr, `${team.city} ${team.name}`].map((value) => ({ value, role: "team" as const }))),
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       actionable: Boolean(nextGame),
       destination: { type: "team", teamKey: team.key, league },
       icon: league ? sportsIcon[league] : undefined,
@@ -7092,7 +7092,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: name,
       meta: "Player profile",
       aliases: [{ value: `${name} player props`, role: "synonym" }],
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       actionable: false,
       source: "PLAYER_PROFILES",
       sourceId: name,
@@ -7108,7 +7108,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
     title: profile.name,
     meta: `@${profile.handle}`,
     aliases: [{ value: `@${profile.handle}`, role: "handle" }, { value: `${profile.name} user profile`, role: "synonym" }],
-    introducedInPhase: 14,
+    introducedInPhase: 15,
     actionable: true,
     destination: { type: "profile", handle: profile.handle },
     icon: profile.avatar,
@@ -7127,7 +7127,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: definition.label,
       meta: optionCount > 0 ? `${optionCount} available options across current matchups` : "No open matching options",
       aliases: definition.aliases.map((value) => ({ value, role: "synonym" })),
-      introducedInPhase: 14,
+      introducedInPhase: 15,
       lifecycle: optionCount > 0 ? "open" : "unavailable",
       actionable: optionCount > 0,
       destination: { type: "concept", definitionId: definition.id },
@@ -7157,7 +7157,7 @@ const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "" };
 }
-const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher", "kai_btc"];
+const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher"];
 const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: string[] }> = {
   gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: DEFAULT_FOLLOWING },
   bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
@@ -7435,9 +7435,9 @@ type FeedEntry = { id: string; handle: string; when: string; selectionIds: strin
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: 10000 },
   { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
+  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
   { id: "feed-sga", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
   { id: "feed-jokic", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
@@ -14643,10 +14643,6 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
     <div className="phaseStateTabs" role="tablist" aria-label="Community pick state">{stateOptions.map((item) => <button key={item} type="button" role="tab" aria-selected={effectiveState === item} onClick={() => chooseState(item)}>{item.replaceAll("-", " ")}</button>)}</div>
     <CommunityPickCard key={`${topic}-${cryptoEntry}-${effectiveState}`} entry={displayEntry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={copySelections} selected={selected} initialExpanded={effectiveState === "expanded"} />
   </div>;
-}
-
-function PhaseCommunityEmptySpecimen() {
-  return <div className="phaseActualComponent phaseActualComponent--community-card"><CommunityFeedEmpty onDiscoverPeople={() => {}} /></div>;
 }
 
 function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {

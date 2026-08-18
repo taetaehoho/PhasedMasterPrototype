@@ -369,7 +369,7 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.rootReadme, /3\. Earnings-call Mentions[\s\S]*4\. Novel and culture markets[\s\S]*5\. Home Lobby[\s\S]*6\. NFL market launch[\s\S]*7\. Market lobby \+ Recent winners section/);
   assert.match(docs.features, /four top-level tabs only:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
   assert.match(docs.manifest, /exactly four top-level tabs:[\s\S]*Winner card[\s\S]*Section preview[\s\S]*Winner detail modal[\s\S]*Analytics & metrics/i);
-  assert.match(docs.manifest, /Section preview owns the loaded one-, two-, and three-card compositions plus Loading, Empty, and Error\/retry states/i);
+  assert.match(docs.manifest, /Section preview renders the complete review-only inventory of all four market examples and five supported contest examples/i);
   assert.match(docs.features, /family, entry type, market type, contest type, and dependent variant controls/i);
   assert.match(docs.features, /9 pick combo/);
   assert.match(docs.features, /Multiplier.*Payout.*before the winner identity/is);
@@ -385,14 +385,14 @@ test("Recent Winners handoff matches the reviewed cards and modal", () => {
   assert.match(docs.componentIndex, /Winner detail modal.*SportsSettledPickRow.*top Multiplier\/Payout summary.*bare 44px X/is);
   assert.match(docs.visualRegression, /Recent Winners — Phase 7[\s\S]*Market captures cover Sports, Mentions, Crypto, and Culture[\s\S]*nine-leg list[\s\S]*every leg is reachable/is);
   assert.match(docs.visualRegression, /frame grows to measured content height[\s\S]*all four market and five contest examples/is);
-  assert.match(docs.visualRegression, /loaded one-, two-, and three-card composition plus Loading, Empty, and Error\/retry/i);
+  assert.match(docs.visualRegression, /Within Section preview, capture the complete three-card row and Loading/i);
   assert.match(docs.acceptance, /\$1,248[\s\S]*\$34\.80[\s\S]*\$66\.66/);
   assert.match(docs.acceptance, /Pho Guy[\s\S]*pho_guy/);
   assert.match(docs.sharedComponents, /WinnerEntryModal[\s\S]*SportsSettledPickRow[\s\S]*9 pick combo/);
   assert.match(docs.recentWinners, /Production feed contract[\s\S]*trailing seven complete 24-hour periods[\s\S]*explicitly opted in to public win sharing/i);
   assert.match(docs.recentWinners, /sort by settlement instant descending[\s\S]*Combo before Single[\s\S]*higher payout[\s\S]*stable entry ID/i);
   assert.match(docs.recentWinners, /refresh on window focus[\s\S]*poll every five minutes[\s\S]*15s, 30s, 60s/i);
-  assert.match(docs.recentWinners, /Loaded:[\s\S]*one-, two-, and three-card[\s\S]*Loading:[\s\S]*Empty:[\s\S]*Error:/i);
+  assert.match(docs.recentWinners, /Loaded:[\s\S]*one complete three-card example only[\s\S]*Loading:[\s\S]*Customer-facing empty and error handling/i);
 });
 
 test("shared scenario documents cover their full domain and responsive contracts", () => {

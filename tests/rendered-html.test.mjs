@@ -2540,7 +2540,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
   assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, 4\)/, "The lobby should show the four most recent eligible Community cards");
-  assert.match(page, /\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The visible Community feed should represent Crypto, Mentions, and Culture alongside Sports");
+  assert.match(page, /\{ id: "feed-mahomes"[\s\S]*?\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
@@ -2548,6 +2548,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(feed, /people you follow/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
+  assert.match(page, /const DEFAULT_FOLLOWING = \["fourthandlong", "bobcombos", "linewatcher"\]/, "The initial Community feed must include a visible Follow action, not only Following states");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
   assert.match(compactCopy, /function communityPickDisplayCopy[\s\S]*?replace\(\/\\bup\\b\/gi, "▲"\)\.replace\(\/\\bdown\\b\/gi, "▼"\)/, "Crypto Community picks must reuse the shared triangle direction language");
@@ -3309,13 +3310,13 @@ test("Portfolio positions unlock in the phase that introduces their market", asy
     ["sgp-kc-buf", 6],
     ["chiefs-winner-resolved", 6],
     ["ravens-winner-lost", 6],
-    ["nba-total-single", 11],
-    ["nhl-spread-single", 9],
+    ["nba-total-single", 14],
+    ["nhl-spread-single", 13],
     ["nvidia-ai-mention-single", 4],
     ["ai-launch-no-single", 4],
     ["ulta", 3],
     ["ulta-won", 3],
-    ["sgp-bos-okc-won", 11],
+    ["sgp-bos-okc-won", 14],
   ]);
 
   for (const [panel, phase] of expectedGates) {
@@ -3388,7 +3389,7 @@ test("the handoff index maps every phase card to its renderer and data source", 
   assert.match(readme, /\[Component specimen index\]\(\.\/component-index\.md\)/);
 });
 
-test("Search foundation documents representative states plus generated coverage without Phase 14 leakage", async () => {
+test("Search foundation documents representative states plus generated coverage without Phase 15 leakage", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const phaseThirteen = sliceBetween(page, ": phase === 11 ? <>", ": phase === 12 ? <>");
@@ -3407,8 +3408,8 @@ test("Search foundation documents representative states plus generated coverage 
   assert.match(phaseThirteen, /<PhaseSearchInputStatesSpecimen\b/);
   assert.match(inputStatesSpecimen, /\["default", "focused", "query"\] as const/, "One compact specimen must expose all foundation input states");
   assert.doesNotMatch(phaseThirteen, /state="typeahead"|PhaseAggregateSearchOptionsSpecimen|Search-all-markets/, "Phase 11 must not document predictive or aggregate search");
-  assert.match(phaseFourteen, /<PhaseSearchFieldSpecimen state="typeahead"/, "Predictive completion belongs to Phase 14");
-  assert.match(phaseFourteen, /<PhaseAggregateSearchOptionsSpecimen\b/, "Aggregate query results belong to Phase 14");
+  assert.match(phaseFourteen, /<PhaseSearchFieldSpecimen state="typeahead"/, "Predictive completion belongs to Phase 15");
+  assert.match(phaseFourteen, /<PhaseAggregateSearchOptionsSpecimen\b/, "Aggregate query results belong to Phase 15");
   for (const mode of ["suggested", "league", "event", "topic"]) {
     assert.match(phaseThirteen, new RegExp(`<PhaseSearchRowsSpecimen mode="${mode}"`), `Search components must expose a representative ${mode} result`);
   }
@@ -3524,7 +3525,7 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.doesNotMatch(playerView, /Back to Markets|aggregateSearchBack/, "Player search destinations should not imply they originated in the Markets browse page");
   for (const component of ["PlayerSearchIdentityHeader", "MatchupLinkHeader", "PlayerPropsPanel"]) {
     assert.match(playerView, new RegExp(`<${component}\\b`), `PlayerSearchView must assemble ${component}`);
-    assert.match(phaseFourteen, new RegExp(`<Phase${component.replace("Search", "").replace("Header", "").replace("Panel", "")}Specimen\\b|<PhasePlayer`), `Phase 14 must catalogue the player molecules`);
+    assert.match(phaseFourteen, new RegExp(`<Phase${component.replace("Search", "").replace("Header", "").replace("Panel", "")}Specimen\\b|<PhasePlayer`), `Phase 15 must catalogue the player molecules`);
   }
   for (const component of ["PlayerSearchIdentityHeader", "MatchupLinkHeader", "PlayerPropsPanel", "AggregateSearchHeader", "AggregateSearchGameGroup", "AggregateSearchEmpty"]) {
     assert.match(sharedAdvanced, new RegExp(`function ${component}\\b`), `Advanced search must define shared ${component}`);
@@ -3537,14 +3538,14 @@ test("Advanced search specimens cover player availability, scheduling, grouping,
   assert.match(aggregateView, /<AggregateSearchGameGroup\b/);
   assert.match(aggregateView, /groups\.reduce/);
   assert.doesNotMatch(aggregateView, /Back to Markets|aggregateSearchBack/, "Aggregate search destinations should not imply they originated in the Markets browse page");
-  assert.doesNotMatch(phaseFourteen, /<PlayerSearchView\b|<AggregateMarketSearchView\b/, "Phase 14 must catalogue molecules rather than recreate destination pages");
+  assert.doesNotMatch(phaseFourteen, /<PlayerSearchView\b|<AggregateMarketSearchView\b/, "Phase 15 must catalogue molecules rather than recreate destination pages");
   for (const state of ["scheduled", "ambiguous", "no-game"]) assert.match(team, new RegExp(`"${state}"`));
   assert.match(team, /findSearchResults\(SEARCH_ENTITY_CANDIDATES, "Dallas", 15\)/, "Ambiguity evidence must come from the canonical matcher");
   assert.match(page, /matchedTeamDestination[\s\S]*?GAMES\.filter\(\(game\) => game\.home\.key === matchedTeamDestination\.teamKey \|\| game\.away\.key === matchedTeamDestination\.teamKey\)/, "Product team routing must preserve canonical team keys");
   assert.match(page, /alternateGame \? \[teamSearchResultForGame\(alternateGame, "recommended"\)\]/, "Product recovery search must use the same fixture factory");
   assert.match(phaseFourteen, /<PhaseSearchCoverageSpecimen phase=\{15\}/, "Phase 15 must finish with the cumulative generated coverage audit");
   assert.match(playerView, /<PlayerNoUpcomingMatchup\b/, "The product player view must use the shared no-matchup renderer");
-  assert.match(player, /<PlayerNoUpcomingMatchup\b/, "The Phase 14 specimen must use the shared no-matchup renderer");
+  assert.match(player, /<PlayerNoUpcomingMatchup\b/, "The Phase 15 specimen must use the shared no-matchup renderer");
   assert.doesNotMatch(player, /<section className="playerSearchEmpty"><strong>No upcoming matchup listed/, "The specimen must not hand-roll the no-matchup state");
 });
 
