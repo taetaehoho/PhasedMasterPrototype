@@ -714,7 +714,7 @@ svg.wide{overflow:hidden}
      no payout/result value. Without this, the flex group shrinks and every
      preceding column slides right or left from card to card. */
   .rmetrics{flex:none;width:468px;display:grid;grid-template-columns:132px repeat(3,88px);gap:24px}
-  .rmetrics .metric{flex:none;width:88px;align-items:flex-start}
+  .rmetrics .metric{grid-row:1;flex:none;width:88px;align-items:flex-start}
   .rmetrics .metric[data-metric-rail="4"]{align-items:flex-end;text-align:right}
   .rmetrics .metric[data-metric-rail="4"] > *{align-self:flex-end;text-align:right}
   .rmetrics .metric.left{flex:none;width:132px;align-items:flex-start}
