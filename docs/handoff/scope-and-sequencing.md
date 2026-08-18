@@ -110,7 +110,7 @@ from the lobby.
 
 ### Phase 6 — NFL market launch • September 9, 2026
 
-- Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 10.
+- Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 13.
 - Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12pm, 3:05pm, 3:25pm, and 7:20pm, Monday night) rather than a single time.
 - Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, no contest, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences. Settlement pending and stat correction remain entry/Portfolio statuses.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
@@ -122,7 +122,7 @@ from the lobby.
 - Mobile slip and entry-detail specimens use their shipping bottom-sheet anatomy. Review controls remain outside the phone frame, and Demo Controls initialize minimized so the reviewed surface is visible on arrival.
 - `6.b In context`: NFL Markets, event, slip, Portfolio, and cumulative Home integration.
 
-### Phase 7 — Recent winners section
+### Phase 7 — Market lobby + Recent winners section
 
 - Launch the shared Recent Winners section on Markets and the already-launched Home Lobby.
 - In the all-Markets view, place up to two live Mention cards in the rail beside the crypto chart. Only third-and-later cards appear below as overflow; with no live Mention cards, the chart uses the full row.

@@ -223,7 +223,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 - Phase 8 exposes linked/unlinked X states; linked shows the X handle and profile image and intentionally offers no unlink action.
 - Sports phases expose the current league's full supported game-state set, Entry states No entry/Placed/Multiple, and Jersey numbers Show/Hide (defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
-- Phases 3, 4, 6, 8, and 11 provide a Markets/Portfolio switch. Phase 9 does not: Transaction history is a single Account-ledger destination.
+- Phases 3, 4, 6, 8, and 11 introduce or retain the Markets/Portfolio switch in the cumulative shell. Later league phases use that existing switch; they do not introduce a new one. Phase 9 does not: Transaction history is a single Account-ledger destination.
 - Social phase 10 opens Home and does not display the Markets/Portfolio switch.
 - The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
 - Demo Controls are not customer UI and are excluded from production navigation and analytics.
@@ -245,8 +245,8 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 10 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
 | 11 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 12 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
-| 13 | NHL market launch • Sep 29 — Markets | Markets/Portfolio switch; NHL event, slip, Portfolio, and Search states |
-| 14 | NBA market launch • Oct 20 projected — Markets | Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
+| 13 | NHL market launch • Sep 29 — Markets | Uses the existing Markets/Portfolio switch; NHL event, slip, Portfolio, and Search states |
+| 14 | NBA market launch • Oct 20 projected — Markets | Uses the existing Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
 | 15 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
 | 16 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
 | 17 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |

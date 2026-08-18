@@ -30,7 +30,8 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 
 The implementation handoff is the source of truth:
 
-- Current published prototype — private Sites version 592, commit `3773f40b`, with Trending markets at Phase 12 and the following phases resequenced through Popular players at Phase 16
+- Published references are recorded in the dated handoffs below. Confirm the live Sites version and deployed commit at release time; this repository does not treat a private deployment version as a durable source of truth.
+- [Current GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — local candidate boundary and preflight checklist; no commit, push, merge, or release verification is implied
 - [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — historical private Sites version 571 boundary
 - [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — historical private Sites version 517
 - [Friday published handoff — 2026-08-14](./docs/handoff/github-handoff-2026-08-14.md) — historical private Sites version 462
@@ -57,4 +58,4 @@ npm install
 npm run dev
 ```
 
-Use `npm run build` for the production verification build.
+Use `npm run build` for the production verification build. Use `npm run typecheck` for the separate static TypeScript audit; the Vite/Vinext build does not typecheck by itself, so typecheck diagnostics must be reviewed before a release claim.

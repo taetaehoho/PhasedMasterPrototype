@@ -69,6 +69,16 @@ Phase 15 representative specimens cover predictive completion, team ambiguity, p
 
 The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={11|15}` renders the complete foundation or advanced candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason. Phases 12–14 in-context Search use the same cumulative registry gates.
 
+## Overlay interaction and review
+
+Search remains visible in the shared desktop header at the 1440px review width and compresses its optional navigation before the product moves to its compact shell. At responsive and mobile widths, the Search trigger is at least 44×44px.
+
+Opening Search moves focus to the field, locks background scrolling, and contains Tab/Shift+Tab within the overlay. Escape and the visible close action clear the query, close the overlay, and return focus to the invoking Search control. Result rows retain combobox/listbox active-descendant navigation: Arrow Up/Down changes the active row, Enter selects it, Arrow Right alone accepts a predictive completion, and Tab keeps its normal exit behavior.
+
+The listbox contains only grouped option rows. Notices and empty recovery are announced beside the listbox rather than masquerading as options. Visual clipping is deliberate: a result title or subtitle may truncate to one line at narrow widths, while the result's full text remains available to assistive technology through its accessible name.
+
+Phase 11 review captures are required at 1440px, 768px, and 390px: an empty/focused field, a populated query, keyboard active-row contrast, normal Tab exit, lifecycle and alias rows, and no-result recovery. The shared `docs/handoff/evidence/visual/` directory is the handoff location for those captures; no phase is marked visually verified without all three viewport records.
+
 ## Acceptance gates
 
 - Candidate and indexed IDs are unique.
@@ -83,3 +93,4 @@ The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen 
 - Specific contest results preserve the selected contest and lifecycle.
 - The generated audit has zero unexplained missing entities.
 - Keyboard review verifies combobox/listbox semantics, active descendant, Arrow Up/Down, Enter, Escape, and normal Tab exit.
+- The Phase 11 Search review records 1440px, 768px, and 390px evidence before engineering handoff.

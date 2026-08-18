@@ -360,9 +360,9 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 - Rank one mixed-domain market source across Sports, Crypto, Mentions, and Culture.
 - Render the top three entries from that source on Home and the Markets lobby using one shared card module; preserve the complete ranked source for future rotation rather than forcing every domain into one snapshot.
-- Use the standalone `Trending markets` title with no descriptive subheader or redundant `View all markets` action. Rank labels use authored sentence case and neutral metadata color; accent green remains reserved for free and winning moments. Activity counts use the standard 14px metadata role rather than compact 11px utility text.
-- When Search is focused with no query, render the same top three Trending markets and canonical destinations.
-- Exclude stale, settled, unavailable, and duplicate markets; adapt presentation by surface without changing rank, content, or destination.
+- Use the standalone `Trending markets` title with no descriptive subheader or redundant `View all markets` action. Do not add ordinal rank labels; activity counts use neutral 14px metadata, and accent green remains reserved for free and winning moments.
+- When Search is focused with no query, derive the same phase- and lifecycle-eligible top three Trending markets and canonical destinations. A ranked item whose searchable destination cannot resolve is a source error, not a silently omitted row.
+- Exclude stale, settled, unavailable, and duplicate markets before ranking; adapt presentation by surface without changing the eligible source's rank, content, or destination.
 - Reuse the launched player identity, prop line, selection and slip renderers; these sections do not own a new selection model.
 - Default and selected states stay synchronized across Home, Markets and the slip.
 - Remove closed, suspended, unavailable, stale and unlaunched-league inventory before ranking. Collapse an empty rail without an empty shell or misleading fallback fixture.

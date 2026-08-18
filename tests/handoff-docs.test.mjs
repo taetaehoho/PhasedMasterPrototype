@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const packageJson = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
 
 function read(relativePath) {
   return readFileSync(join(repoRoot, relativePath), "utf8");
@@ -37,6 +38,7 @@ const docs = {
   manifest: read("docs/component-state-manifest.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
+  page: read("app/page.tsx"),
   readme: read("docs/handoff/README.md"),
   recentWinners: read("docs/handoff/recent-winners-market-lobby.md"),
   routes: read("docs/handoff/route-state-matrix.md"),
@@ -57,6 +59,30 @@ test("wide desktop shell stays aligned across implementation and handoff docs", 
   assert.match(docs.manifest, /targeted 1962px wide-desktop shared-shell baseline/i);
   assert.match(docs.visualRegression, /^\| Wide desktop \| 1962px \|/m);
   assert.match(docs.visualRegression, /1560px usable/);
+});
+
+test("shared keyboard focus uses a defined canonical token", () => {
+  assert.match(docs.designTokens, /--color-border-focus:\s*#f5f7fa;/i);
+  assert.match(docs.cryptoTokens, /--color-border-focus:\s*#f5f7fa;/i);
+  assert.match(docs.designNotes, /RESOLVED: --color-border-focus/);
+});
+
+test("type checking remains an explicit, non-bundle verification step", () => {
+  assert.match(packageJson.scripts.typecheck, /tsc --noEmit --incremental false/);
+  assert.match(docs.readme, /build.*does not.*typecheck/i);
+});
+
+test("phase registry is the source-backed contract for the handoff matrices", () => {
+  const registry = docs.page.match(/const DEMO_PHASES: DemoPhase\[\] = \[([\s\S]*?)\n\];/);
+  assert.ok(registry, "app/page.tsx must expose the DEMO_PHASES registry");
+
+  const registryIds = [...registry[1].matchAll(/\{ id: (\d+), name:/g)].map((match) => Number(match[1]));
+  assert.deepEqual(registryIds, Array.from({ length: 19 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–18 registry");
+
+  for (const id of registryIds) {
+    assert.match(docs.coverage, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a coverage row`);
+    assert.match(docs.routes, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a route-state row`);
+  }
 });
 
 test("Tuesday GitHub handoff records the reviewed responsive release", () => {
@@ -215,7 +241,7 @@ test("component inventory is ordered by phase", () => {
 
 test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.scope, /^### Phase 5 — Home Lobby$/m);
-  assert.match(docs.scope, /^### Phase 7 — Recent winners section$/m);
+  assert.match(docs.scope, /^### Phase 7 — Market lobby \+ Recent winners section$/m);
   assert.match(docs.componentIndex, /^\| 6 \| Home matchup discovery card \|/m);
   assert.doesNotMatch(docs.componentIndex, /^\| 7 \| Matchup discovery card \|/m);
   assert.match(docs.componentIndex, /^\| 7 \| Winner card \|.*Single\/Combo across Sports, Mentions, Crypto, and Culture/m);
@@ -440,6 +466,10 @@ test("documentation source files are regular readable files", () => {
     assert.ok(statSync(filePath).isFile(), `${relativePath} must remain a file`);
     assert.ok(readFileSync(filePath, "utf8").trim().length > 0, `${relativePath} must not be empty`);
   }
+});
+
+test("local transfer archives cannot enter a handoff commit", () => {
+  assert.match(read(".gitignore"), /^\/_to_delete\/$/m);
 });
 
 test("My entries handoff distinguishes market shape, entry result, and pick result", () => {
@@ -691,7 +721,8 @@ test("Portfolio handoff defines one shared tabbed scenario workspace", () => {
   assert.match(docs.portfolio, /768px state must not receive the phone-only grab handle/i);
   assert.match(docs.portfolio, /Desktop and responsive details are sidepanels; mobile details are bottom sheets/i);
   assert.match(docs.portfolio, /Local lifecycle audit · non-shipping[\s\S]{0,160}active card\/detail pair/i);
-  assert.match(docs.portfolio, /explicit 44 × 44px Close action remains visible/i);
+  assert.match(docs.portfolio, /Previous\/next entry controls and the X are omitted on mobile/i);
+  assert.match(docs.portfolio, /Dismissal uses the supported drag-down gesture, backdrop, or Escape/i);
   assert.match(docs.portfolio, /env\(safe-area-inset-bottom\)/i);
   assert.match(docs.accessibility, /Portfolio detail panels expose modal dialog semantics[\s\S]{0,260}return focus to the exact invoking control/i);
   assert.match(docs.routes, /portfolioViewport=both\|desktop\|responsive\|mobile/);

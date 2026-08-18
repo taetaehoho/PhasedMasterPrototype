@@ -1071,6 +1071,8 @@ type MixedMarket = {
   imageAlt: string;
   selectionChips?: string[];
   remainingSelections?: number;
+  /** Sports cards navigate to their canonical game instead of relying on an id exception. */
+  sportsGameId?: string;
 };
 
 const SEARCH_KIND_LABEL: Record<SearchEntityKind, string> = {
@@ -1182,8 +1184,8 @@ function GlobalSearchField({ inputRef, value, typeaheadSuffix, typeaheadLabel, o
           }
           if (event.key === "Home" && onNavigate) { event.preventDefault(); onNavigate("first"); return; }
           if (event.key === "End" && onNavigate) { event.preventDefault(); onNavigate("last"); return; }
-          if ((event.key === "Tab" || event.key === "ArrowRight") && typeaheadSuffix && typeaheadLabel) {
-            if (event.key === "ArrowRight" && event.currentTarget.selectionStart !== value.length) return;
+          if (event.key === "ArrowRight" && typeaheadSuffix && typeaheadLabel) {
+            if (event.currentTarget.selectionStart !== value.length) return;
             event.preventDefault();
             onChange(typeaheadLabel);
             return;
@@ -1271,8 +1273,8 @@ const earningsCallTitle = (event: EarningsCallEvent, trackedTerm?: string) => (
 const earningsCallSubhead = (event: EarningsCallEvent) => `${event.period} • ${event.scheduled}`;
 
 const MIXED_MARKETS: MixedMarket[] = [
-  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights" },
-  { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface" },
+  { id: "sports-kc-buf", category: "Sports", topic: "NFL", title: "Buffalo at Kansas City", meta: "Sunday • 7:20pm CT", left: { label: "Chiefs", odds: "1.67x" }, right: { label: "Bills", odds: "2.16x" }, image: "/assets/markets/football-stadium-unsplash.jpg", imageAlt: "Football stadium under the lights", sportsGameId: "kc-buf" },
+  { id: "crypto-btc-targets", category: "Crypto", topic: "Bitcoin", title: "What price will Bitcoin hit in June?", meta: "Resolves Jun 30 • 11:59pm CT", left: { label: "Above $70K", odds: "2.04x" }, right: { label: "Above $80K", odds: "5.56x" }, image: "/assets/markets/bitcoin-unsplash.jpg", imageAlt: "Gold Bitcoin coin on a dark surface", selectionChips: ["Above $60K", "Above $65K", "Above $70K"], remainingSelections: 2 },
   { id: "more-bieber-baby", category: "More", topic: "Culture", title: "Will Justin Bieber’s next child be a boy?", meta: "", context: "He’s expecting a baby later this summer", left: { label: "Yes", odds: "1.74x" }, right: { label: "No", odds: "2.06x" }, image: "/assets/markets/culture-thumb-family.jpg", imageAlt: "Parent cradling a newborn" },
   { id: "mention-earnings-words", category: "Mention", topic: "Technology", title: earningsCallTitle(EARNINGS_CALL_EVENTS.nebius), meta: earningsCallSubhead(EARNINGS_CALL_EVENTS.nebius), left: { label: "Cash", odds: "1.09x" }, right: { label: "Gigawatt", odds: "1.10x" }, image: "/assets/markets/mention-tech-unsplash.jpg", imageAlt: "Team joining a business video conference", selectionChips: ["Cash", "Gigawatt", "Meta"], remainingSelections: 5 },
   { id: "more-ai-model-release", category: "More", topic: "Technology", title: "Will a new flagship AI model launch before October?", meta: "Product launch • Sep 30", left: { label: "Yes", odds: "1.68x" }, right: { label: "No", odds: "2.14x" }, image: "/assets/markets/culture-thumb-technology.jpg", imageAlt: "Abstract blue digital architecture" },
@@ -2600,7 +2602,7 @@ function communityPickDisplayCopy(selection: Selection, game?: Game) {
 }
 
 function communityPickSubtitle(selection: Selection, game?: Game, includeSchedule = true) {
-  if (selection.feed) return selection.feed.context ?? "";
+  if (selection.feed) return includeSchedule ? selection.feed.context ?? "" : "";
   if (!game) return "";
   const schedule = `${shortDay(game.day)}, ${shortTime(game.time)}`;
   if (!selection.team) return includeSchedule ? `${game.away.abbr} @ ${game.home.abbr} • ${schedule}` : `${game.away.abbr} @ ${game.home.abbr}`;
@@ -3158,7 +3160,7 @@ function CompactMatchupCard({ game, selected, reasonFor, onSelect, onOpen }: { g
       className="compactGame compactGame--interactive"
       role="link"
       tabIndex={0}
-      aria-label={`View ${game.home.city} at ${game.away.city}`}
+      aria-label={`View ${game.away.city} at ${game.home.city}`}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest("button")) return;
         onOpen();
@@ -3229,7 +3231,7 @@ function PropSpotlightCard({ game, selections, reasonFor, onSelect, onOpenGame, 
         role="button"
         tabIndex={0}
         aria-expanded={expanded}
-        aria-label={`${expanded ? "Hide" : "Show"} ${game.home.name} at ${game.away.name} featured props`}
+        aria-label={`${expanded ? "Hide" : "Show"} ${game.away.name} at ${game.home.name} featured props`}
         onClick={(event) => { if (!(event.target as HTMLElement).closest("button")) onExpand(); }}
         onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onExpand(); } }}
       >
@@ -3259,18 +3261,6 @@ const PROFILE_AVATARS = [
   "/assets/avatars/pho-guy.png",
   "/assets/avatars/crypto-frog.png",
 ];
-
-function CommunityProof({ label }: { label: string }) {
-  const count = label.match(/[\d,]+/)?.[0] ?? label;
-  return (
-    <span className="communityProof">
-      <span className="communityProof__avatars" aria-hidden="true">
-        {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
-      </span>
-      <span>{count} picked this</span>
-    </span>
-  );
-}
 
 function HomeComboCard({ prebuilt, selected = [], onAdd, showTopMultiplier = false }: { prebuilt: Prebuilt; selected?: Selection[]; onAdd: (prebuilt: Prebuilt) => void; showTopMultiplier?: boolean }) {
   const game = GAMES.find((item) => item.id === prebuilt.gameId);
@@ -3365,6 +3355,7 @@ export default function Home() {
   const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
   const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
+  const [portfolioSocialCollapsed, setPortfolioSocialCollapsed] = useState(false);
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
@@ -3398,6 +3389,10 @@ export default function Home() {
   const [accountClosing, setAccountClosing] = useState(false);
   const [accountTab, setAccountTab] = useState<"notifications" | "account">("account");
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchOverlayRef = useRef<HTMLDivElement>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchReturnFocusRef = useRef<HTMLElement | null>(null);
+  const portfolioFrameRef = useRef<HTMLIFrameElement>(null);
   const [stake, setStake] = useState(10);
   const [pendingSelection, setPendingSelection] = useState<Selection | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -3463,8 +3458,11 @@ export default function Home() {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      const data = event.data as { type?: string; open?: boolean };
+      const data = event.data as { type?: string; open?: boolean; collapsed?: boolean };
       if (data?.type === "portfolio-panel-visibility") setPortfolioPanelOpen(Boolean(data.open));
+      if (data?.type === "portfolio-social-collapse" && event.source === portfolioFrameRef.current?.contentWindow) {
+        setPortfolioSocialCollapsed(Boolean(data.collapsed));
+      }
       if (data?.type === "portfolio-open-settings") {
         setPortfolioPanelOpen(false);
         setDetailMarketId(null);
@@ -3477,7 +3475,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (activePage !== "Portfolio") setPortfolioPanelOpen(false);
+    if (activePage !== "Portfolio") {
+      setPortfolioPanelOpen(false);
+      setPortfolioSocialCollapsed(false);
+    }
   }, [activePage]);
 
   useEffect(() => {
@@ -3535,6 +3536,12 @@ export default function Home() {
   const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
   const mentionLifecycle: MarketLifecycle = mentionDemoCallState;
   const moreLifecycle: MarketLifecycle = moreDemoMarketState;
+  // Trending is an actionable inventory surface. Its culture destinations use
+  // the same lifecycle control as their details, so resolved markets cannot
+  // remain ranked with open-market odds or social proof.
+  const unavailableTrendingMarketIds = moreLifecycle === "resolved"
+    ? DETAIL_MARKETS.filter((market) => market.category === "More").map((market) => market.id)
+    : [];
   const displayedDetailMarket = detailMarket?.category === "Mention" && demoPhase === 3
     ? { ...detailMarket, lifecycle: mentionLifecycle }
     : detailMarket?.category === "More" && demoPhase >= 4
@@ -3611,7 +3618,7 @@ export default function Home() {
   const recentSearchResults = recentSearchIds
     .map((id) => phaseSearchEntities.find((result) => result.id === id))
     .filter((result): result is SearchResult => Boolean(result));
-  const trendingSearchResults = demoPhase >= 12 ? TRENDING_SEARCH_RESULTS : [];
+  const trendingSearchResults = demoPhase >= 12 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
   const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
@@ -3756,6 +3763,28 @@ export default function Home() {
     if (!searchOpen) return;
     const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const focusable = searchOverlayRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
+      if (!focusable?.length) return;
+      const items = Array.from(focusable).filter((item) => item.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [searchOpen]);
 
   useEffect(() => {
@@ -4483,6 +4512,12 @@ export default function Home() {
   // remain the way back to the in-context views.
   const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
 
+  // The server has no access to the review URL. Hold the product tree until
+  // the browser resolves it so a phase link never briefly renders Phase 18.
+  if (!componentReviewRouteResolved) {
+    return <div className="appShell appShell--routeResolving" aria-busy="true" />;
+  }
+
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
     <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame || displayedDetailMarket ? "true" : undefined}>
@@ -4545,35 +4580,33 @@ export default function Home() {
             </nav>
           </div>
           {demoPhase >= 11 && <div
+            ref={searchOverlayRef}
             className={searchOpen ? "globalSearch globalSearch--open" : "globalSearch"}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false);
-            }}
+            role={searchOpen ? "dialog" : undefined}
+            aria-modal={searchOpen || undefined}
+            aria-label={searchOpen ? "Search Longshot" : undefined}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 setSearchOpen(false);
                 setSearchQuery("");
+                window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0);
               }
             }}
           >
-            <button className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => setSearchOpen(true)}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
-            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => setSearchOpen(true)} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
+            <button ref={searchTriggerRef} className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => { searchReturnFocusRef.current = searchTriggerRef.current; setSearchOpen(true); }}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
+            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => { searchReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setSearchOpen(true); }} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
+            {searchOpen && searchNotice && <GlobalSearchNotice title={searchNotice.title} body={searchNotice.body} />}
+            {searchOpen && normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && <GlobalSearchEmptyState />}
             {searchOpen && (
               <div id="global-search-results" className={normalizedSearchQuery ? "globalSearchMenu globalSearchMenu--results" : "globalSearchMenu globalSearchMenu--quick"} role="listbox" aria-label="Search results">
                 {normalizedSearchQuery && aggregateSearchPredictions.length > 0 && (
-                  <section className="globalSearchGroup globalSearchAggregateGroup" aria-labelledby="search-all-markets">
+                  <section className="globalSearchGroup globalSearchAggregateGroup" role="group" aria-labelledby="search-all-markets">
                     <p className="globalSearchMenu__label" id="search-all-markets">Search all markets</p>
                     {aggregateSearchPredictions.map((definition) => { const key = `aggregate:${definition.id}`; const index = searchRowIndex(key); return <AggregateSearchOption key={definition.id} definition={definition} onSelect={openAggregateSearch} optionId={searchOptionId(key)} selected={activeSearchOptionIndex === index} />; })}
                   </section>
                 )}
-                {normalizedSearchQuery && searchNotice && (
-                  <GlobalSearchNotice title={searchNotice.title} body={searchNotice.body} />
-                )}
-                {normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && (
-                  <GlobalSearchEmptyState />
-                )}
                 {!normalizedSearchQuery && trendingSearchResults.length > 0 && (
-                  <section className="globalSearchGroup globalSearchTrending" aria-labelledby="search-trending-markets">
+                  <section className="globalSearchGroup globalSearchTrending" role="group" aria-labelledby="search-trending-markets">
                     <p className="globalSearchMenu__label" id="search-trending-markets">Trending markets</p>
                     {trendingSearchResults.map((result) => <SearchOption
                       className="globalSearchTrendingOption"
@@ -4586,24 +4619,24 @@ export default function Home() {
                   </section>
                 )}
                 {!normalizedSearchQuery && recentSearchResults.length > 0 && (
-                  <>
-                    <p className="globalSearchMenu__label">Recent searches</p>
+                  <section className="globalSearchGroup" role="group" aria-labelledby="search-recent-searches">
+                    <p className="globalSearchMenu__label" id="search-recent-searches">Recent searches</p>
                     {recentSearchResults.map((result) => (
                       <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`recent:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`recent:${result.id}`)} />
                     ))}
-                  </>
+                  </section>
                 )}
                 {normalizedSearchQuery && searchResultGroups.map((group) => (
-                  <section className="globalSearchGroup" key={group.kind} aria-labelledby={`search-${group.kind.toLowerCase()}`}>
+                  <section className="globalSearchGroup" role="group" key={group.kind} aria-labelledby={`search-${group.kind.toLowerCase()}`}>
                     <p className="globalSearchMenu__label" id={`search-${group.kind.toLowerCase()}`}>{SEARCH_KIND_LABEL[group.kind]}</p>
                     {group.results.map((result) => <SearchOption key={result.id} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`result:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`result:${result.id}`)} />)}
                   </section>
                 ))}
                 {showSearchSuggestions && (
-                  <>
-                    <p className={recentSearchResults.length > 0 && !normalizedSearchQuery ? "globalSearchMenu__label globalSearchMenu__label--spaced" : "globalSearchMenu__label"}>Suggested searches</p>
+                  <section className="globalSearchGroup" role="group" aria-labelledby="search-suggested-searches">
+                    <p className={recentSearchResults.length > 0 && !normalizedSearchQuery ? "globalSearchMenu__label globalSearchMenu__label--spaced" : "globalSearchMenu__label"} id="search-suggested-searches">Suggested searches</p>
                     {suggestedSearchResults.map((result) => <SearchOption key={`suggested-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`suggested:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`suggested:${result.id}`)} />)}
-                  </>
+                  </section>
                 )}
               </div>
             )}
@@ -4681,20 +4714,22 @@ export default function Home() {
             demoPhase={demoPhase}
             mentionMarketsAvailable={mentionMarketsAvailable}
             cultureMarketsAvailable={cultureMarketsAvailable}
+            unavailableTrendingMarketIds={unavailableTrendingMarketIds}
           />
         ) : activePage === "Contests" ? (
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
           demoPhase >= 10 ? (() => {
-            const profile = portfolioProfile ?? SELF_PROFILE;
+            const profile: Person = portfolioProfile ?? SELF_PROFILE;
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
             const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
             const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
             return <div className="portfolioViewer">
-              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
+              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
+                ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
                 src={`/portfolio/index.html?embed&socialHeader=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
@@ -4816,7 +4851,7 @@ export default function Home() {
           </div>
           </div>
         ) : marketSection === "all" ? (
-          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} />
+          <AllMarketsLobby demoPhase={demoPhase} phaseFiveMentionState={phaseFiveMentionState} selected={slip} onSelect={addSelection} onOpenCrypto={() => selectMarketSection("crypto")} onOpenCulture={() => selectMarketSection("more")} onOpenLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} onOpenSportsLeague={openSportsLeague} onOpenMarket={openDetailMarket} onOpenSportsGame={(id) => { const game = GAMES.find((item) => item.id === id); if (game) openSportsDetail(game); }} onAddPrebuilt={addPrebuilt} unavailableTrendingMarketIds={unavailableTrendingMarketIds} />
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
@@ -5020,10 +5055,10 @@ function GameCard({
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
       <div className="marketTableWrap">
         <div className="marketTable">
-          <div className="marketTable__labels"><div className="gameCard__eventMeta"><button type="button" className="matchupColumnLabel matchupColumnLabel--link" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><small>{shortTime(game.time)}</small><small className="matchupColumnLabel__tv">{game.coverage.split(" • ")[0]}</small></button><button type="button" className="gameCard__morePicks sectionArrowLink" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name} picks`}>More picks <span aria-hidden="true">→</span></button></div><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{game.league === "NHL" ? "Total goals" : "Total"}</span></div>
+          <div className="marketTable__labels"><div className="gameCard__eventMeta"><button type="button" className="matchupColumnLabel matchupColumnLabel--link" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name}`}><small>{shortTime(game.time)}</small><small className="matchupColumnLabel__tv">{game.coverage.split(" • ")[0]}</small></button><button type="button" className="gameCard__morePicks sectionArrowLink" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name} picks`}>More picks <span aria-hidden="true">→</span></button></div><span>Winner</span><span>{game.league === "NHL" ? "Puck line" : "Spread"}</span><span>{game.league === "NHL" ? "Total goals" : "Total"}</span></div>
           {rows.map((team, rowIndex) => (
             <div className="marketRow" key={team.abbr}>
-              <button type="button" className="teamRow teamRow--link" onClick={onOpenGame} aria-label={`View ${game.home.name} at ${game.away.name}`}><TeamChip team={team} size="md" /><div className="teamRow__copy"><strong>{team.name}</strong><small>{team.record}</small></div></button>
+              <button type="button" className="teamRow teamRow--link" onClick={onOpenGame} aria-label={`View ${game.away.name} at ${game.home.name}`}><TeamChip team={team} size="md" /><div className="teamRow__copy"><strong>{team.name}</strong><small>{team.record}</small></div></button>
               {groups.map((group) => {
                 const groupSelections = cells(group);
                 const selection = group === "total"
@@ -5315,7 +5350,7 @@ function MatchupLinkHeader({ game, onOpen, title, meta }: { game: Game; onOpen: 
     <button type="button" className="matchupLinkHeader" onClick={onOpen} aria-label={`View ${game.away.name} at ${game.home.name}`}>
       <MatchupVisual game={game} />
       <span className="matchupLinkHeader__copy">
-        <strong>{title ?? `${game.home.name} @ ${game.away.name}`}<LibraryIcon name="ArrowRight" /></strong>
+        <strong>{title ?? `${game.away.name} @ ${game.home.name}`}<LibraryIcon name="ArrowRight" /></strong>
         <span>{meta ?? <>{shortDay(game.day)} • {shortTime(game.time)}</>}</span>
       </span>
     </button>
@@ -6519,10 +6554,7 @@ function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinat
   if (!isLoggedOut && stories.length === 0) return null;
   const visibleStoryCount = isLoggedOut ? 1 : stories.length;
   return <section className="yourUpdates" aria-labelledby="your-updates-title" data-feed={feedId}>
-    <header className="yourUpdates__head">
-      <div><h2 id="your-updates-title">Your updates</h2><p>What changed since your last visit</p></div>
-      {!isLoggedOut && <button type="button" className="sectionArrowLink" onClick={destinations.onOpenActivity}>View activity <LibraryIcon name="ArrowRight" /></button>}
-    </header>
+    <SectionHeader title="Your updates" description="What changed since your last visit" headingId="your-updates-title" actionLabel={isLoggedOut ? undefined : "View activity"} onAction={isLoggedOut ? undefined : destinations.onOpenActivity} />
     <div className={`yourUpdates__grid yourUpdates__grid--count-${visibleStoryCount}${isLoggedOut ? " yourUpdates__grid--single" : ""}`}>
       {isLoggedOut ? <YourUpdatesLoggedOutCard onSignIn={onSignIn ?? (() => {})} /> : stories.map((scenario, index) => <YourUpdateCard key={scenario.id} scenario={scenario} prominence={index === 0 ? "primary" : "compact"} onOpen={yourUpdateDestination(scenario, destinations)} />)}
     </div>
@@ -7145,17 +7177,24 @@ if (!SEARCH_REGISTRY_VALIDATION.valid) {
   throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
 }
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 11).map((candidate) => ({ ...candidate, score: 0 }));
-const TRENDING_SEARCH_RESULTS = TRENDING_MARKETS
-  .slice(0, TRENDING_MARKET_DISPLAY_LIMIT)
-  .map((entry) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === entry.searchResultId))
-  .filter((result): result is SearchResult => Boolean(result));
+const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 15).map((candidate) => ({ ...candidate, score: 0 }));
+function trendingSearchResultsForPhase(phase: number, excludedMarketIds: readonly string[] = []): SearchResult[] {
+  const availableResults = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, phase).map((candidate) => ({ ...candidate, score: 0 }));
+  return TRENDING_MARKETS.flatMap((entry) => {
+    if (excludedMarketIds.includes(entry.marketId)) return [];
+    const result = availableResults.find((candidate) => candidate.id === entry.searchResultId);
+    if (!result) throw new Error(`Trending market ${entry.marketId} is missing its searchable destination ${entry.searchResultId} at phase ${phase}`);
+    return [result];
+  }).slice(0, TRENDING_MARKET_DISPLAY_LIMIT);
+}
+const TRENDING_SEARCH_RESULTS = trendingSearchResultsForPhase(12);
 const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
   .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
   .filter((result): result is SearchResult => Boolean(result));
 
 const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
-  return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "" };
+  return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "", followers: 0, following: 0 };
 }
 const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher"];
 const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: string[] }> = {
@@ -7195,23 +7234,24 @@ function SocialAvatar({ profile, className }: { profile: Person; className: stri
   return <span className={className}>{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, onToggleFollow, onOpenConnections }: {
+function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, collapsed = false, onToggleFollow, onOpenConnections }: {
   profile: Person;
   following: boolean;
   isSelf?: boolean;
   followerCount: number;
   followingCount: number;
+  collapsed?: boolean;
   onToggleFollow: (handle: string) => void;
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
   return (
-    <div className="portfolioViewer__bar">
+    <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
         </div>
-        <div className="portfolioViewer__social">
+        <div className="portfolioViewer__social" hidden={collapsed}>
           <div className="portfolioViewer__counts">
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
@@ -7457,6 +7497,11 @@ function communityEntryIsEligible(entry: FeedEntry) {
   return legs.every((leg) => leg.feed?.domain !== "crypto" || (leg.feed.windowMinutes ?? 0) >= 15);
 }
 
+function communityEntryDomain(entry: FeedEntry) {
+  const domains = new Set(communityEntrySelections(entry).map((leg) => leg.feed?.domain ?? "sports"));
+  return domains.size === 1 ? Array.from(domains)[0] : null;
+}
+
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false, replacing = false, refreshed = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean; replacing?: boolean; refreshed?: boolean }) {
   const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
   const person = personFor(entry.handle);
@@ -7486,7 +7531,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
     const legTeam = legGame && leg.team
       ? (legGame.home.abbr === leg.team ? legGame.home : legGame.away)
       : legGame?.home;
-    const isFirstLegForEvent = !legGame || legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
+    const isFirstLegForEvent = legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
     const subtitle = communityPickSubtitle(leg, legGame, isFirstLegForEvent);
     const pickCopy = communityPickCopy(leg, legGame);
     return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets && leg.feed.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong aria-label={leg.feed?.domain === "crypto" ? pickCopy : undefined}>{communityPickDisplayCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
@@ -7547,11 +7592,20 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
         const visibleIds = new Set(entries.map((entry) => entry.id));
-        const replacement = FOLLOW_FEED.find((entry) => (
-          communityEntryIsEligible(entry)
-          && !visibleIds.has(entry.id)
-          && !retiredEntryIds.current.has(entry.id)
-        ));
+        const activeDomains = new Set(
+          entries
+            .filter((entry) => entry.id !== expiringEntry.id)
+            .map((entry) => communityEntryDomain(entry))
+            .filter(Boolean)
+        );
+        const replacement = FOLLOW_FEED.find((entry) => {
+          const entryDomain = communityEntryDomain(entry);
+          return communityEntryIsEligible(entry)
+            && !visibleIds.has(entry.id)
+            && !retiredEntryIds.current.has(entry.id)
+            && entryDomain !== null
+            && !activeDomains.has(entryDomain);
+        });
         setEntries((current) => {
           if (!replacement) return current.filter((entry) => entry.id !== expiringEntry.id);
           return current.map((entry) => entry.id === expiringEntry.id ? replacement : entry);
@@ -8396,6 +8450,7 @@ function HomeOverview({
   demoPhase,
   mentionMarketsAvailable,
   cultureMarketsAvailable,
+  unavailableTrendingMarketIds,
 }: {
   isLoggedOut: boolean;
   onSignIn: () => void;
@@ -8418,20 +8473,20 @@ function HomeOverview({
   demoPhase: number;
   mentionMarketsAvailable: boolean;
   cultureMarketsAvailable: boolean;
+  unavailableTrendingMarketIds: readonly string[];
 }) {
+  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 13) || (game.league === "NBA" && demoPhase >= 14));
   return (
     <div className="homeOverview">
-      {demoPhase >= 12 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />}
-
       {demoPhase >= 17 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+
+      {demoPhase >= 12 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 16 && <PopularPlayers games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
-
-      {demoPhase >= 16 && <PlayerHotStreaks games={GAMES.filter((game) => game.league === "NFL")} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+      {demoPhase >= 16 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
       {demoPhase >= 7 && <RecentSportsWins
         games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 13 : demoPhase >= 14)}
@@ -8449,11 +8504,13 @@ function HomeOverview({
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
+      {demoPhase >= 16 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
-
       {demoPhase >= 13 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+
+      {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
     </div>
   );
 }
@@ -8485,7 +8542,8 @@ function SportsLeaguePreview({ league, surface = "markets", games = GAMES, featu
 }
 
 function MixedMarketCard({ market, onOpenMarket, onOpenSportsGame }: { market: MixedMarket; onOpenMarket: (id: string) => void; onOpenSportsGame: (id: string) => void }) {
-  return <button className="mixedMarketRow" onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}>
+  const openMarket = () => market.sportsGameId ? onOpenSportsGame(market.sportsGameId) : onOpenMarket(market.id);
+  return <button className="mixedMarketRow" onClick={openMarket}>
     <span className="featuredMarketCard__top">
       <span className={market.image ? "featuredMarketCard__visual featuredMarketCard__visual--image" : "featuredMarketCard__visual"}>{market.image ? <img src={market.image} alt="" loading="lazy" /> : <TopicIcon topic={market.topic} />}</span>
       <span className="featuredMarketCard__category"><TopicIcon topic={market.topic} />{market.topic}</span>
@@ -8503,27 +8561,33 @@ function TrendingMarkets({
   onOpenMarket,
   onOpenSportsGame,
   entries = TRENDING_MARKETS,
+  excludedMarketIds = [],
 }: {
   surface: "home" | "markets";
   onOpenMarket: (id: string) => void;
   onOpenSportsGame: (id: string) => void;
   entries?: TrendingMarket[];
+  excludedMarketIds?: readonly string[];
 }) {
-  const trendingMarkets = entries.slice(0, TRENDING_MARKET_DISPLAY_LIMIT).flatMap((entry) => {
+  const trendingMarkets = entries.flatMap((entry) => {
+    if (excludedMarketIds.includes(entry.marketId)) return [];
     const market = MIXED_MARKETS.find((candidate) => candidate.id === entry.marketId);
-    return market ? [{ entry, market }] : [];
-  });
+    if (!market) throw new Error(`Trending market ${entry.marketId} is missing its market source`);
+    return [{ entry, market }];
+  }).slice(0, TRENDING_MARKET_DISPLAY_LIMIT);
+
+  if (trendingMarkets.length === 0) return null;
 
   return <section className={`trendingMarkets trendingMarkets--${surface}`} aria-labelledby={`trending-markets-${surface}-title`}>
     <SectionHeader title="Trending markets" headingId={`trending-markets-${surface}-title`} />
     <div className="trendingMarkets__grid">
-      {trendingMarkets.map(({ entry, market }) => <button
+      {trendingMarkets.map(({ entry, market }, index) => <button
         type="button"
         className="trendingMarketCard"
         key={market.id}
-        onClick={() => market.id === "sports-kc-buf" ? onOpenSportsGame("kc-buf") : onOpenMarket(market.id)}
+        onClick={() => market.sportsGameId ? onOpenSportsGame(market.sportsGameId) : onOpenMarket(market.id)}
       >
-        <span className="trendingMarketCard__visual"><img src={entry.image ?? market.image} alt={entry.imageAlt ?? market.imageAlt} loading="lazy" /></span>
+        <span className="trendingMarketCard__visual"><img src={entry.image ?? market.image} alt={entry.imageAlt ?? market.imageAlt} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} /></span>
         <span className="trendingMarketCard__copy">
           <small className="trendingMarketCard__socialProof">{entry.activity}</small>
           <strong>{market.title}</strong>
@@ -8541,7 +8605,7 @@ function TrendingMarkets({
   </section>;
 }
 
-function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void }) {
+function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt, unavailableTrendingMarketIds }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; unavailableTrendingMarketIds: readonly string[] }) {
   const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 13 : demoPhase >= 14);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
@@ -8556,7 +8620,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   }).slice(0, 3);
   return (
     <>
-      {demoPhase >= 12 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} />}
+      {demoPhase >= 12 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       <div className="sportsLeagueSections" aria-label="Sports markets by league">
         {launchedLeagues.map((league) => <SportsLeaguePreview key={league} league={league} onOpenLeague={onOpenSportsLeague} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} />)}
@@ -11188,9 +11252,9 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
   return (
     <div
       className={`${hasLiveScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--live${isSuspended ? " matchupScoreboard--suspended" : ""}` : hasFinalScore ? `matchupScoreboard matchupScoreboard--active matchupScoreboard--${gameState}` : isUnavailable ? `matchupScoreboard matchupScoreboard--unavailable matchupScoreboard--${gameState}` : "matchupScoreboard"} matchupScoreboard--${game.league.toLowerCase()}${presentation.running ? " matchupScoreboard--running" : ""}${presentation.urgent ? " matchupScoreboard--urgent" : ""}${postseason ? " matchupScoreboard--postseason" : ""}`}
-      aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.home.name} ${homeScore}, ${game.away.name} ${awayScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.home.name} at ${game.away.name}. ${eventMessage}.` : undefined}
+      aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.away.name} ${awayScore}, ${game.home.name} ${homeScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.away.name} at ${game.home.name}. ${eventMessage}.` : undefined}
     >
-      <h2 className="srOnly">{game.home.city} {game.home.name} @ {game.away.city} {game.away.name}</h2>
+      <h2 className="srOnly">{game.away.city} {game.away.name} @ {game.home.city} {game.home.name}</h2>
       {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
         <span>{postseason.stage}</span>
         <span>{postseason.detail}</span>
@@ -16314,7 +16378,7 @@ const searchDestinationLabel = (candidate: SearchEntityCandidate) => {
   return `Concept · ${destination.definitionId}`;
 };
 
-function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 14 }) {
+function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 15 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | SearchCategory>("all");
   const [kind, setKind] = useState<"all" | SearchEntityKind>("all");
@@ -16349,14 +16413,14 @@ function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 14 }) {
 
 function PhaseProfileSearchSpecimen() {
   const [following, setFollowing] = useState<string[]>([]);
-  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-profile-northstar")!;
+  const result = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-profile-northstar")!;
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Profile follow state"><button type="button" role="tab" aria-selected={!following.includes(result.profile!.handle)} onClick={() => setFollowing([])}>Follow</button><button type="button" role="tab" aria-selected={following.includes(result.profile!.handle)} onClick={() => setFollowing([result.profile!.handle])}>Following</button></div><p className="globalSearchMenu__label">Profiles</p><SearchOption result={result} onSelect={() => {}} following={following} onToggleFollow={(handle) => setFollowing((current) => current.includes(handle) ? [] : [handle])} /></div>;
 }
 
 function PhaseDynamicRecentSearchSpecimen() {
   const [state, setState] = useState<"player" | "team" | "concept">("player");
   const id = state === "player" ? "search-player-kc-patrick-mahomes" : state === "team" ? "search-team-dalf" : "search-concept-passing-yards";
-  const result = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === id)!;
+  const result = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === id)!;
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Dynamic recent result type">{(["player", "team", "concept"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><p className="globalSearchMenu__label">Recent searches</p><SearchOption result={result} onSelect={() => {}} /></div>;
 }
 
@@ -16461,9 +16525,9 @@ function PhaseAggregateSearchEmptySpecimen() {
 function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {}) {
   const [localState, setLocalState] = useState<"scheduled" | "ambiguous" | "no-game">("scheduled");
   const state = ["scheduled", "ambiguous", "no-game"].includes(reviewState ?? "") ? reviewState as "scheduled" | "ambiguous" | "no-game" : localState;
-  const scheduled = GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
+  const scheduled = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
   const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 15).filter((candidate) => candidate.kind === "Team");
-  const noGame: SearchResult = { ...GLOBAL_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
+  const noGame: SearchResult = { ...ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
   const results = state === "ambiguous" ? ambiguous : [state === "no-game" ? noGame : scheduled];
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["scheduled", "ambiguous", "no-game"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><p className="globalSearchMenu__label">{state === "ambiguous" ? "Teams matching Dallas" : "Teams"}</p>{results.map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} />)}</div>;
 }
@@ -17724,7 +17788,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 }
 
 function winnerMarketContext(winner: MarketWinner, game?: Game, market?: DetailMarket) {
-  if (game) return `${game.home.name} @ ${game.away.name}`;
+  if (game) return `${game.away.name} @ ${game.home.name}`;
   if (winner.cryptoWindows?.length) return "Crypto price";
   if (market?.category === "More") return market.title;
   return market?.topic ?? winner.result;
@@ -18023,19 +18087,19 @@ function PopularPlayers({
   surface: "home" | "markets";
 }) {
   const lines = useMemo(() => {
-    const best = new Map<string, { selection: Selection; metric: PlayerMetric; backers: number }>();
+    const best = new Map<string, { selection: Selection; metric: PlayerMetric; rank: number }>();
     for (const game of games) {
       for (const selection of game.props) {
         if (selection.suspended) continue;
         const metric = playerMetric(selection);
         const player = metric.player.trim();
         if (!player) continue;
-        const backers = 240 + (stableHash(selection.id) % 2600);
+        const rank = stableHash(selection.id);
         const existing = best.get(player);
-        if (!existing || backers > existing.backers) best.set(player, { selection, metric, backers });
+        if (!existing || rank > existing.rank) best.set(player, { selection, metric, rank });
       }
     }
-    return [...best.values()].sort((a, b) => b.backers - a.backers).slice(0, 6);
+    return [...best.values()].sort((a, b) => b.rank - a.rank).slice(0, 6);
   }, [games]);
 
   if (lines.length < 6) return null;
@@ -18044,20 +18108,22 @@ function PopularPlayers({
     <section className={`popularPlayers popularPlayers--${surface}`} aria-labelledby="popular-players-title">
       <SectionHeader title="Popular players" description="The player lines with the most action right now" headingId="popular-players-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="popularPlayersGrid">
-        {lines.map(({ selection, metric, backers }) => {
+        {lines.map(({ selection, metric }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
           return (
             <article className="popularPlayerCard" key={selection.id}>
               <div className="popularPlayerCard__head">
-                {team && <TeamChip team={team} size="sm" />}
-                <div className="popularPlayerCard__who">
-                  <strong title={metric.player}>{metric.player}</strong>
-                  <span>{metric.label}</span>
+                <div className="popularPlayerCard__identity">
+                  {team && <TeamChip team={team} size="sm" />}
+                  <div className="popularPlayerCard__who">
+                    <strong title={metric.player}>{metric.player}</strong>
+                    <span>{metric.label}</span>
+                  </div>
                 </div>
+                <span className="popularPlayerCard__proof communityProof__avatars" aria-label="Community picks">
+                  {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
+                </span>
               </div>
-              <span className="popularPlayerCard__backers communityProof__avatars" aria-label={`${backers.toLocaleString()} backing this line`}>
-                {PROFILE_AVATARS.slice(0, 3).map((avatar) => <span key={avatar}><img src={avatar} alt="" /></span>)}
-              </span>
               <MarketButton
                 selection={selection}
                 selected={slip.some((item) => item.id === selection.id)}
@@ -18105,9 +18171,22 @@ function PlayerHotStreaks({
         }
       }
     }
-    return [...best.values()]
-      .sort((a, b) => b.hits - a.hits || b.ratio - a.ratio)
-      .slice(0, 8);
+    const ranked = [...best.values()].sort((a, b) => b.hits - a.hits || b.ratio - a.ratio);
+    // Lead with one qualifying player from each available league before filling
+    // the rail by rank, so a cross-sport lobby cannot visually become NFL-only.
+    const featured: typeof ranked = [];
+    const representedLeagues = new Set<LeagueId>();
+    for (const entry of ranked) {
+      if (!representedLeagues.has(entry.selection.league)) {
+        featured.push(entry);
+        representedLeagues.add(entry.selection.league);
+      }
+    }
+    for (const entry of ranked) {
+      if (featured.length === 8) break;
+      if (!featured.includes(entry)) featured.push(entry);
+    }
+    return featured;
   }, [games]);
 
   if (streaks.length < 3) return null;
@@ -18116,7 +18195,7 @@ function PlayerHotStreaks({
     <section className="hotStreaks" aria-labelledby="hot-streaks-title">
       <SectionHeader title="On a hot streak" description="Players clearing their line in 4 of their last 5 games" headingId="hot-streaks-title" actionLabel="All player props" onAction={onViewAll} />
       <div className="hotStreaksRail">
-        {streaks.map(({ selection, metric, hits, avg }) => {
+        {streaks.map(({ selection, metric, hits }) => {
           const team = selection.team ? TEAM[selection.team] : undefined;
           const player = metric.player.trim();
           return (
@@ -18127,8 +18206,9 @@ function PlayerHotStreaks({
                   <strong title={player}>{player}</strong>
                   <span>{metric.label}</span>
                 </div>
+                <PlayerLastFive selection={selection} />
               </div>
-              <p className="hotStreakCard__summary">{hits} of 5 cleared{!metric.binary ? ` · ${avg}${metric.unit ? ` ${metric.unit}` : ""} avg` : ""}</p>
+              <p className="hotStreakCard__summary">{hits} of 5 cleared</p>
               <MarketButton
                 selection={selection}
                 selected={slip.some((item) => item.id === selection.id)}

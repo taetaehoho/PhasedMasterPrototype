@@ -10,7 +10,7 @@ Run this case-insensitive repository-root inventory whenever Portfolio documenta
 rg -l -i '\bportfolio\b' --glob '*.md' --glob '!node_modules/**' . | sort
 ```
 
-Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 32 files enumerated below; no returned source is intentionally omitted.
+Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 34 files enumerated below; no returned source is intentionally omitted.
 
 ## Canonical ownership
 
@@ -52,6 +52,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/github-handoff-2026-08-14.md` | Historical | Private Sites version 462 application/source anchor and its release record; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Superseded by the August 16 handoff; not a second product contract |
 | `docs/handoff/github-handoff-2026-08-16.md` | Evidence | Current private Sites version 469 application/source anchor, cumulative release boundary, verification record, and GitHub status; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current published application handoff; not a second product contract |
 | `docs/handoff/github-handoff-2026-08-17.md` | Evidence | Current private Sites version 571 application/source anchor, cumulative release boundary, public Portfolio-link note, verification record, and GitHub status; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current published application handoff; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-18.md` | Evidence | Current local GitHub candidate boundary, including the embedded public-Portfolio startup guard and preflight outcome; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current local handoff; not a second product contract |
 | `docs/handoff/my-entries-release-candidate-2026-08-12.md` | Historical | Superseded drafting chronology and preserved earlier candidate evidence; current release status routes to `github-handoff-2026-08-12.md`. | Conserved; not the current push boundary or a second product contract |
 | `docs/handoff/phase-coverage-matrix.md` | Normative | Six-family Portfolio evidence and cumulative phase ownership. | Conserved |
 | `docs/handoff/recent-winners-market-lobby.md` | Supporting | Phase 7 Recent Winners contract references settled My Entries/Portfolio sports-leg reuse; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; no Portfolio family inventory owned here |

@@ -2,13 +2,13 @@
 
 Sources used:
 
-- Canonical foundations: `design-system-source/prototype-kit/tokens.css`
+- Canonical foundations: the vendored [`app/design-tokens.css`](./app/design-tokens.css). The original `design-system-source/prototype-kit/tokens.css` reference is an external provenance record, not a repository path.
 - Desktop deposited navigation: Design System Figma node `2768:135`
 - Mobile logged-in navigation: Design System Figma node `3455:1832`
 - Category filter group and bar: Design System Figma nodes `2307:400` and `2307:443`
 - Primary button: Design System Figma node `2162:53`
 - Value selector default and selected states: Design System Figma nodes `2169:133` and `2169:139`
-- Cards: Design System card rules in `PATTERNS.md` (stroke-free exterior, tokenized surfaces, no decorative shadow)
+- Cards: upstream Design System card rules (stroke-free exterior, tokenized surfaces, no decorative shadow). `PATTERNS.md` is external provenance, not a repository path.
 - Desktop slip and mobile entry sheet: generic sheet/tray rules in `prototype-kit/components/sheet-tray.css`
 - Team tricode chips: identity treatment from the Survivor prototypes
 - Existing Markets lobby desktop structure: Markets Figma hero node `4207:96`
@@ -45,7 +45,7 @@ Documented exception:
 - Slip legs use swipe-to-delete on touch, ported from the crypto module's `WindowSummary` (Figma 4331:47703): tap or swipe reveals a 64px trash inside a 76px reveal, and a *second* tap confirms; the parent owns the open leg so revealing one closes any other. Removal slides the leg out, freezes its height, then collapses the slot. A first-two-sessions peek teaches the gesture, cancelled by any touch and skipped under reduced motion. Gated on `(max-width: 720px) and (pointer: coarse)`; pointer surfaces keep the inline remove, and the two are never rendered together. The trash uses `--color-error-action`, which already resolves to the `#e5484d` the source hardcodes.
 - The mobile slip trigger follows the roster-contest build of Figma `2479:965`: `bottom: calc(22px + safe-area)`, `z-index: 70`, translucent `rgba(22,24,28,.9)` with `blur(2px)`, and a two-layer drop shadow. It floats over the page with no scrim, so unlike the sheet it needs elevation — flat and opaque it read as welded to the card beneath it. This is not a card, so the no-decorative-shadow card rule does not apply.
 - The event chat composer keeps the chat source's Field primitive (36px send, 24px glyphs, gap 16) and grows its targets with transparent pseudo-elements. Only the pill and its field are raised from the source's 42px to the 44px mobile minimum. Forcing 44px onto the send and glyphs blew the pill out and squeezed the field.
-- `-webkit-tap-highlight-color` is transparent on every interactive family. Each has a documented pressed token per `INTERACTION_STATES.md`, so the platform's blue overlay is not a designed state — it was washing whole rows blue on tap (for example the Lineups & injuries accordion).
+- `-webkit-tap-highlight-color` is transparent on every interactive family. Each has a documented pressed token; the prior `INTERACTION_STATES.md` reference is external provenance, not a repository path. The platform's blue overlay is not a designed state — it was washing whole rows blue on tap (for example the Lineups & injuries accordion).
 - The mobile scoreboard splits by lifecycle. Pregame stacks: teams share row one, the centre takes row two because it carries date, broadcast, weather and the stats link, with only the date needing a full line. Live and final keep three columns and bottom-align the centre so the score and the status (`24 · Final · 20`) share one baseline. Applying the pregame stack to every state was what pushed `Final` into a void below the scores.
 - On mobile the prop identity pairs L5 with the short player name on row one and spans the `POSITION • #JERSEY • STAT` subtitle across row two. The three cannot share one line, and the stat is what identifies the market. A long name ("Patrick Mahomes") needs the chip at 28px, 10px column gaps and a 12px L5 label to clear; the L5 value label still leads its bars.
 - The fixed nav and every page container share a 1760px `--page-max` and one `--page-gutter` token: 100px, ramping to `clamp(16px, 7vw, 100px)` below 1240px and flooring at 16px below 900px. The wider cap changes only viewports above the existing 1440px desktop baseline: at the reported 1962px viewport it yields 1560px of usable content and 201px from each viewport edge to content, instead of freezing content at 1240px with 361px edges. Dense rails, directories, and card grids may use that room; readable prose keeps its own narrower measure. The nav previously snapped to the 16px mobile gutter at 1099px while the lobby kept ramping, so the header detached from the content it sits above; Home and Contests separately snapped to 48px at 1180px. One shared shell means the nav matches whichever page is beneath it at every width (decision 2026-08-06; wide-desktop cap revised 2026-08-11).
@@ -96,6 +96,7 @@ Documented exception:
 - The featured-card specimen's view and variant travel in the URL (`contestCardView`, `contestVariant`), like `heroVariant` and `portfolioCard`. The 768px and 390px review frames re-mount the page from the current URL and keep state controls outside the product canvas, so a view held only in React could never be inspected at the selected breakpoint — the frame would always show one card.
 
 - On mobile the entry card head stacks: identity on its own row, multiplier and payout on a second row run horizontally. Within a leg, the settled result pairs with the short selection and the market name spans the row beneath it. A single row cannot hold both a 175px market name and a 135px settled result on a 288px card.
+- Phase 17's **Your updates** section uses the shared Phase 0 `SectionHeader`, the standard card surface and hover treatment, and sentence-case 12/16 metadata. Its contextual labels are neutral rather than alert, live, or winning-color badges; urgency and progress are communicated by the update copy and evidence, reserving semantic color for genuine system states.
 
 No decorative card shadows, third-party icon packages, inline SVG UI icons, or unapproved UI-state colors are used. The directional gradients are the unchanged Up and Down hover treatments from the original Markets crypto chart.
 
@@ -120,11 +121,9 @@ Resolve from: DESIGN.md motion rules — either add live-audio state to the rese
 ```
 
 ```text
-NEEDS DECISION: --color-border-focus is undefined
-Needed for: focus rings across this prototype, not just this widget
-Missing: the token. globals.css references var(--color-border-focus) in ~40 places; design-tokens.css never defines it, so those outlines resolve invalid and no focus ring paints.
-Temporary handling: the audio button uses var(--color-border-focus, var(--color-border-default)) so it has a visible ring. Everything else still has none.
-Resolve from: Design System / Color — then drop the fallback and fix the other call sites.
+RESOLVED: --color-border-focus
+Scope: focus rings across this prototype, not just this widget
+Decision: `--color-border-focus` is the bright neutral (`#f5f7fa`) in `app/design-tokens.css` and `app/crypto/full/styles/tokens.css`. It keeps keyboard focus distinct from success and winning states while maintaining high contrast on dark surfaces. Shared focus-visible rules use this one semantic token; component-local fallbacks remain harmless compatibility guards.
 ```
 
 Live outcome rows (2026-08-07):

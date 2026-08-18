@@ -2,8 +2,13 @@
 
 This folder is the implementation source of truth for the UI expansion represented by the `marketspage-sports` prototype.
 
+## Verification boundary
+
+`npm run build` verifies the production bundle but does not perform a TypeScript type check. Run `npm run typecheck` separately during handoff and treat any diagnostics as release-review work; it is not currently a passing release gate. This keeps the documented verification claim honest while the existing type baseline is reduced.
+
 ## Documents
 
+- [Current GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): local candidate boundary, reconciled documentation changes, and GitHub preflight status. It does not claim a commit, push, merge, or release verification that has not occurred.
 - **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets leading the Home and Markets feeds in Phase 12 after Search foundation; NHL, NBA, Advanced search, and Popular players occupy Phases 13–16.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
@@ -24,7 +29,7 @@ This folder is the implementation source of truth for the UI expansion represent
 - [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md): league-specific states, responsive hierarchy, probability motion, and downstream market/slip/Portfolio behavior.
 - [Component specimen index](./component-index.md): Components-tab card → specimen wrapper → product renderer → data source → states.
 - [Transaction history contract](./transaction-history.md): transfers, Credits activity, Market/Contest entry and payout records, filters, shared component specimens, state recovery, and responsive row-detail behavior.
-- [Search coverage and drift contract](./search-coverage.md): canonical Phase 11/14 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
+- [Search coverage and drift contract](./search-coverage.md): canonical Phase 11/15 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
 - [Portfolio scenario contract](./portfolio-scenarios.md): the complete Sports, Mentions, Crypto, Culture, Contests, and Streaks scenario evidence plus shared card/detail rules at desktop, responsive 768px, and mobile 390px widths.
 - [Portfolio scenario baseline](./portfolio-scenario-baseline.json): live 92-state ID, domain, archetype, fixture, and provenance inventory; the immutable original 68 remain separately protected by the fail-closed conservation test.
 - [Portfolio state conservation](./portfolio-state-conservation.md): no-loss policy, existing family inventory, URL compatibility, and product decisions that require explicit approval.
@@ -39,7 +44,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Current handoff status
 
-**Publication precedence.** The August 17 handoff is the only current cumulative publication in this index. Earlier dated documents are immutable historical evidence, even where their original prose uses “current.” A later dated handoff supersedes earlier product rules only where it explicitly says so; the August 17 currency rule supersedes the August 16 fixed-two-decimal rule. Historical build and screenshot claims remain tied to their recorded revision and are never promoted to current-tree evidence.
+**Publication precedence.** The August 18 GitHub handoff is the current local candidate boundary; it does not replace the August 17 published Sites record. Earlier dated documents are immutable historical evidence, even where their original prose uses “current.” A later dated handoff supersedes earlier product rules only where it explicitly says so; the August 17 currency rule supersedes the August 16 fixed-two-decimal rule. Historical build and screenshot claims remain tied to their recorded revision and are never promoted to current-tree evidence.
 
 The phase ownership, Transaction history, Mentions lifecycle, completion terminology, Slip behavior, My entries behavior, Portfolio behavior, Recent Winners behavior, Community Picks behavior, Advanced Search behavior, and desktop/responsive/mobile contracts are reconciled across the handoff set. Recent Winners uses one currency formatter, current-dated fixtures, display names, and mobile review frames that expose every required example. Community Picks excludes five-minute Crypto windows, replaces unavailable entries accessibly, counts a grouped multi-asset card by its three underlying picks, prevents incompatible Crypto window shapes, and copies every distinct pick from a combo. Matchup, Recent Winners, and Community cards preserve their intended mobile hierarchy. Verification status is recorded explicitly in the dated evidence ledger; pending rows must not be interpreted as accepted alternate behavior.
 

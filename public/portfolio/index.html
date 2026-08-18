@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('[data-min-phase]').forEach(node=>{
     if(Number(node.dataset.minPhase)>portfolioDemoPhase)node.dataset.phaseHidden='true';
   });
-  portfolioPruneZeroReturnedMetrics(document);
+  portfolioPruneHiddenZeroOutcomeMetrics(document);
   const profileName=embeddedPortfolioParams.get('profile');
   const profileHandle=embeddedPortfolioParams.get('handle');
   const profileAvatar=embeddedPortfolioParams.get('avatar');
@@ -291,7 +291,9 @@ html.social-header-external .profile{display:none}
 .main-grid{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:24px;align-items:start;margin-bottom:24px}
 .left-col{min-width:0}
 .summary{display:flex;flex-direction:column;gap:16px}
-@media (min-width:1100px){.summary{margin-top:-16px}}
+/* The social profile header lives outside this frame. Keep the P&L rail in
+   the frame so its top edge cannot be clipped while it remains above tabs. */
+@media (min-width:1100px){.summary{margin-top:0}}
 /* compact balance card (shared) */
 .bal{background:var(--surface-raised);border-radius:var(--r-sm);padding:16px}
 .bal .k{color:var(--text-tertiary)}
@@ -315,6 +317,7 @@ html.social-header-external .profile{display:none}
 .sp-menu button:hover{background:var(--surface-subtle)}
 .sp-menu button.on{font-weight:600}
 .sp-range:hover{background:var(--surface-subtle)}
+.sp-range-scrim{display:none}
 .sp-chart{display:flex;flex-direction:column}
 .sum-chart{width:100%;height:92px;display:block}
 .sp-baseline{height:1px;background:var(--divider);width:100%}
@@ -1260,6 +1263,24 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .mobile-performance-card{display:none}
 }
 @media (max-width:768px){
+  /* The mobile overview is supporting context above the entry tabs, not a
+     second dashboard. Keep the same information while tightening its rhythm. */
+  .mobile-summary{margin-bottom:16px}
+  .mobile-summary .sum-perf{padding:12px;gap:12px}
+  .mobile-summary .sum-chart{height:72px}
+  .mobile-summary .sp-stats{gap:8px}
+  .mobile-summary .sp-stats .ps{padding:10px;gap:0}
+  .mobile-summary .sp-stats .k{font-size:13px;line-height:18px}
+  .mobile-summary .sp-stats .v{font-size:18px;line-height:24px}
+  /* Range choices use the same mobile sheet pattern as other constrained
+     controls: a full-width, scrim-dismissible surface rather than a menu
+     floating over the P&L summary. */
+  .sp-range-scrim.open{display:block;position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.58)}
+  .sp-menu.open{position:fixed;inset:auto 0 0;z-index:80;min-width:0;border-radius:24px 24px 0 0;
+    padding:12px 16px max(20px,env(safe-area-inset-bottom));background:var(--surface-overlay);
+    box-shadow:0 -12px 36px rgba(0,0,0,.42)}
+  .sp-menu.open::before{content:"";display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:999px;background:var(--text-tile-label)}
+  .sp-menu button{min-height:48px;padding:12px 14px;border-radius:12px;font-size:16px;line-height:24px}
   /* ---- mobile card reflow (Figma Mobile Portfolio, node 4002:3471) ----
      header, then body, then a spread metric row, then a full-width CTA.
      display:contents lifts .fid/.fmeta into the .fcard flex column so we can order them. */
@@ -1561,6 +1582,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
            <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
            <button onclick="setPnlRange(this,'All time')">All time</button>
          </div>
+         <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
       </div>
       <div class="sp-chart">
         <svg class="sum-chart" viewBox="0 0 300 92" preserveAspectRatio="none">
@@ -3496,6 +3518,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
            <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
            <button onclick="setPnlRange(this,'All time')">All time</button>
          </div>
+         <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
        </div>
        <div class="sp-chart">
          <!-- chart line: data content, stroke matches source asset #67E556 (node 4002:1618) -->
@@ -5728,6 +5751,14 @@ function setGutter(){
 }
 window.addEventListener('resize',setGutter);
 window.addEventListener('scroll',()=>topnav.classList.toggle('scrolled',window.scrollY>0),{passive:true});
+function reportEmbeddedSocialHeader(){
+  if(window.parent===window||!document.documentElement.classList.contains('social-header-external'))return;
+  const tabrow=document.querySelector('.tabrow');
+  const compact=window.matchMedia('(max-width:720px)').matches&&Boolean(tabrow&&tabrow.getBoundingClientRect().top<=1);
+  window.parent.postMessage({type:'portfolio-social-collapse',collapsed:compact},window.location.origin);
+}
+window.addEventListener('scroll',reportEmbeddedSocialHeader,{passive:true});
+window.addEventListener('resize',reportEmbeddedSocialHeader);
 hamBtn.addEventListener('click',()=>setHam(!navDrawer.classList.contains('open')));
 document.querySelectorAll('.nav-drawer-link').forEach(a=>a.addEventListener('click',()=>setHam(false)));
 document.getElementById('navAvatarBtn').addEventListener('click',()=>navPanel.classList.toggle('open'));
@@ -5739,6 +5770,7 @@ document.addEventListener('mousedown',e=>{ if(navUser && !navUser.contains(e.tar
 hamIc.innerHTML=HAM_OPEN;
 topnav.classList.toggle('scrolled',window.scrollY>0);
 setGutter();
+requestAnimationFrame(reportEmbeddedSocialHeader);
 
 function sortPortfolioCards(){
   ['screen-active','screen-resolved'].forEach(screenId=>{
@@ -5772,8 +5804,14 @@ const PNL_RANGES={
 };
 function toggleRangeMenu(btn){
   const menu=btn.parentElement.querySelector('.js-range-menu');
+  const scrim=btn.parentElement.querySelector('.js-range-scrim');
   document.querySelectorAll('.js-range-menu.open').forEach(m=>{if(m!==menu)m.classList.remove('open');});
+  document.querySelectorAll('.js-range-scrim.open').forEach(s=>{if(s!==scrim)s.classList.remove('open');});
   menu.classList.toggle('open');
+  scrim.classList.toggle('open',menu.classList.contains('open'));
+}
+function closeRangeMenus(){
+  document.querySelectorAll('.js-range-menu.open,.js-range-scrim.open').forEach(el=>el.classList.remove('open'));
 }
 function setPnlRange(item,label){
   const r=PNL_RANGES[label]; if(!r)return;
@@ -5784,9 +5822,9 @@ function setPnlRange(item,label){
     const pl=panel.querySelector('.sum-chart polyline'); if(pl)pl.setAttribute('points',r.pts);
     panel.querySelectorAll('.js-range-menu button').forEach(b=>b.classList.toggle('on',b.textContent===label));
   });
-  document.querySelectorAll('.js-range-menu.open').forEach(m=>m.classList.remove('open'));
+  closeRangeMenus();
 }
-document.addEventListener('mousedown',e=>{ if(!e.target.closest('.sp-head')) document.querySelectorAll('.js-range-menu.open').forEach(m=>m.classList.remove('open')); });
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('.sp-head')) closeRangeMenus(); });
 
 /* Compact cards keep their visual summary uncluttered, but hiding the inline
    Details CTA must not remove keyboard access. A transparent native button is

@@ -598,15 +598,9 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 1500px) {
-  .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
-}
-
-/* Preserve one clean desktop row while all inline market categories are
-   visible. Search returns in the mobile header below this range; the deposit
-   offer remains available in-page. */
-@media (min-width: 1100px) and (max-width: 1500px) {
-  .globalSearch,
-  .depositMatchNav { display: none; }
+  /* Keep Search available at every desktop review width. Only the optional
+     market sub-navigation compresses before the mobile shell takes over. */
+  .desktopNav .navLink:nth-child(n+5):nth-child(-n+7) { display: none; }
 }
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
@@ -2141,11 +2135,11 @@ h1, h2, h3, p { margin: 0; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
-  .globalSearch { width: 36px; flex: none; margin-left: 0; margin-right: auto; }
+  .globalSearch { width: 44px; flex: none; margin-left: 0; margin-right: auto; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4150,8 +4144,7 @@ h1, h2, h3, p { margin: 0; }
 .mentionLiveAudio__elapsed { height: 20px; flex: none; display: inline-flex; align-items: center; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .mentionLiveAudio__toggle { min-height: 36px; margin-left: auto; flex: none; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; transition: background 150ms var(--ease-standard), color 150ms var(--ease-standard); }
 .mentionLiveAudio__toggle:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-text-primary); }
-/* Fallback because --color-border-focus is referenced across this prototype but
-   never defined; without it the outline is invalid and focus is invisible. */
+/* Compatibility fallback for embedded or legacy token bundles. */
 .mentionLiveAudio__toggle:focus-visible { outline: 2px solid var(--color-border-focus, var(--color-border-default)); outline-offset: 2px; }
 /* Source frame is 32x32; rendered at 20x20 with flex: none so the mark keeps
    its aspect ratio and inset rather than stretching to the wrapper. */
@@ -8235,11 +8228,12 @@ h1, h2, h3, p { margin: 0; }
 .popularPlayers { min-width: 0; }
 .popularPlayersGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .popularPlayerCard { min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.popularPlayerCard__head { display: flex; align-items: center; gap: 10px; }
+.popularPlayerCard__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.popularPlayerCard__identity { min-width: 0; display: flex; align-items: center; gap: 10px; }
 .popularPlayerCard__who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .popularPlayerCard__who strong { overflow: hidden; color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .popularPlayerCard__who span { overflow: hidden; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
-.popularPlayerCard__backers { padding-left: 8px; }
+.popularPlayerCard__proof { flex: none; padding-top: 1px; }
 .popularPlayerCard .marketButton { margin-top: auto; }
 
 /* Phase 15 • Trending markets. One visual system is shared by Home and the
@@ -8254,7 +8248,7 @@ h1, h2, h3, p { margin: 0; }
 .trendingMarketCard__copy { min-width: 0; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 5px; }
 .trendingMarketCard__socialProof { overflow: hidden; min-width: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .trendingMarketCard__copy > strong { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; line-height: 20px; }
-.trendingMarketCard__copy > small { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.trendingMarketCard__copy > small:not(.trendingMarketCard__socialProof) { overflow: hidden; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
 .trendingMarketCard__chips { margin-top: auto; padding: 0 14px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .trendingMarketCard__chips > span { min-height: 34px; padding: 7px 12px; display: inline-flex; align-items: center; border-radius: var(--radius-control-pill); background: var(--color-action-tertiary-bg); font-size: 12px; line-height: 18px; }
 .trendingMarketCard__chips > small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
@@ -8297,7 +8291,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 
-.hotStreakCard__head { display: flex; align-items: center; gap: 10px; }
+.hotStreakCard__head { display: flex; align-items: flex-start; gap: 10px; }
 
 .hotStreakCard__who { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .hotStreakCard__who strong {
@@ -8309,6 +8303,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: 20px;
 }
 .hotStreakCard__who span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.hotStreakCard__head > .playerLastFive { flex: none; margin-left: auto; padding-top: 1px; }
 
 .hotStreakCard__summary { margin: 0; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 
@@ -9656,25 +9651,8 @@ h1, h2, h3, p { margin: 0; }
 
 .pickBackUp { min-width: 0; }
 
-/* Phase 16 • Your updates. This namespace is intentionally isolated from the
-   earlier cumulative phases and from the legacy pickup-card prototype below. */
+/* Phase 17 • Your updates. Uses the shared section header and Home card roles. */
 .yourUpdates { min-width: 0; }
-.yourUpdates__head {
-  min-height: 48px;
-  margin-bottom: var(--section-header-to-content-gap);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-20);
-}
-.yourUpdates__head h2 {
-  font-family: var(--font-brand);
-  font-size: var(--lobby-title-font-size);
-  font-weight: 500;
-  line-height: var(--lobby-title-line-height);
-  letter-spacing: var(--lobby-title-letter-spacing);
-}
-.yourUpdates__head p { margin-top: 2px; color: var(--color-text-secondary); font-size: 14px; line-height: 18px; }
 .yourUpdates__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.42fr) minmax(300px, .88fr);
@@ -9693,16 +9671,14 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  border: 1px solid transparent;
   border-radius: var(--radius-24);
   background: var(--color-surface-base);
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard), background var(--motion-micro) var(--ease-standard);
+  transition: background var(--motion-micro) var(--ease-standard);
 }
-.yourUpdateCard:hover { border-color: var(--color-divider-default); background: var(--color-surface-raised); }
-.yourUpdateCard:active { transform: scale(.995); }
+.yourUpdateCard:hover { background: var(--color-surface-overlay); }
 .yourUpdateCard:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 4px; }
 .yourUpdateCard--primary { min-height: 340px; padding: var(--space-24); grid-row: 1 / span 2; }
 .yourUpdateCard--compact { min-height: 162px; }
@@ -9711,14 +9687,10 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateCard__asset { width: 42px; height: 42px; display: block; object-fit: contain; }
 .yourUpdateCard__top .matchupVisual > .teamChip { width: 40px; height: 40px; font-size: 12px; }
 .yourUpdateCard__top .matchupVisual > .teamChip + .teamChip { margin-left: -7px; }
-.yourUpdateCard__status { min-height: 28px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 10px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.yourUpdateCard__status { min-height: 28px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 500; line-height: var(--type-desktop-default-xs-line-height); white-space: nowrap; }
 .yourUpdateCard__status i { width: 6px; height: 6px; display: block; border-radius: 50%; background: currentColor; }
-.yourUpdateCard--urgent .yourUpdateCard__status { color: var(--color-error-content); }
-.yourUpdateCard--live .yourUpdateCard__status { color: var(--color-live-content); }
-.yourUpdateCard--positive .yourUpdateCard__status { color: var(--color-market-up-content); }
-.yourUpdateCard--negative .yourUpdateCard__status { color: var(--color-error-content); }
 .yourUpdateCard__body { margin-top: var(--space-16); display: flex; flex-direction: column; gap: 3px; }
-.yourUpdateCard__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--color-text-tertiary); font-size: 10px; font-weight: 600; line-height: 14px; text-transform: uppercase; letter-spacing: .04em; }
+.yourUpdateCard__eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 400; line-height: var(--type-desktop-default-xs-line-height); }
 .yourUpdateCard__eyebrow i { font-style: normal; }
 .yourUpdateCard__headline { margin-top: 3px; font-family: var(--font-brand); font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: -.2px; }
 .yourUpdateCard--primary .yourUpdateCard__headline,
@@ -9726,39 +9698,39 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateCard__context { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .yourUpdateCard__supporting { margin-top: 5px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
 .yourUpdateCard--compact .yourUpdateCard__supporting { display: none; }
-.yourUpdateCard__action { margin-top: auto; padding-top: var(--space-16); display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
+.yourUpdateCard__action { margin-top: var(--space-16); display: inline-flex; align-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 12px; font-weight: 600; }
 .yourUpdateCard__action .libraryIcon { width: 15px; height: 15px; color: var(--color-text-primary); transition: transform var(--motion-micro) var(--ease-standard); }
 .yourUpdateCard:hover .yourUpdateCard__action .libraryIcon,
 .yourUpdateCard:focus-visible .yourUpdateCard__action .libraryIcon { transform: translateX(3px); }
 
 .yourUpdateEvidence { margin-top: auto; padding-top: var(--space-16); font-variant-numeric: tabular-nums; }
 .yourUpdateEvidence strong { font-family: var(--font-brand); font-weight: 500; }
-.yourUpdateEvidence small { color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; }
+.yourUpdateEvidence small { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: var(--type-desktop-default-xs-line-height); }
 .yourUpdateEvidence em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; line-height: 16px; }
 .yourUpdateEvidence--countdown { display: flex; flex-direction: column; gap: 10px; }
 .yourUpdateEvidence--countdown > span:first-child { display: flex; align-items: baseline; gap: 8px; }
 .yourUpdateEvidence--countdown > span:first-child strong { font-size: 24px; line-height: 28px; }
 .yourUpdateProgress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-.yourUpdateProgress::before { content: ""; height: 6px; grid-area: 1 / 1; border-radius: 99px; background: var(--color-surface-strong); }
-.yourUpdateProgress i { height: 6px; min-width: 6px; grid-area: 1 / 1; display: block; border-radius: 99px; background: var(--color-text-primary); }
+.yourUpdateProgress::before { content: ""; height: 6px; grid-area: 1 / 1; border-radius: var(--radius-control-pill); background: var(--color-surface-strong); }
+.yourUpdateProgress i { height: 6px; min-width: 6px; grid-area: 1 / 1; display: block; border-radius: var(--radius-control-pill); background: var(--color-text-primary); }
 .yourUpdateEvidence--delta { display: flex; align-items: flex-end; gap: 9px; }
 .yourUpdateEvidence--delta > span { display: flex; flex-direction: column; gap: 1px; }
 .yourUpdateEvidence--delta > span strong { font-size: 18px; line-height: 22px; }
 .yourUpdateEvidence--delta > i { padding-bottom: 2px; color: var(--color-text-tertiary); font-style: normal; }
 .yourUpdateEvidence--delta > em { margin-left: auto; padding-bottom: 2px; font-weight: 600; }
-.yourUpdateEvidence--up > em { color: var(--color-market-up-content); }
-.yourUpdateEvidence--down > em { color: var(--color-error-content); }
+.yourUpdateEvidence--up > em,
+.yourUpdateEvidence--down > em { color: var(--color-text-secondary); }
 .yourUpdateEvidence--boundary { display: flex; align-items: flex-end; gap: 12px; }
 .yourUpdateEvidence--boundary > span { display: flex; flex-direction: column; }
 .yourUpdateEvidence--boundary strong { font-size: 28px; line-height: 30px; }
 .yourUpdateEvidence--boundary > em { margin-left: auto; padding-bottom: 2px; }
 .yourUpdateEvidence--entries { display: flex; flex-direction: column; gap: 8px; }
 .yourUpdateEntries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.yourUpdateEntry { min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--color-divider-default); border-radius: var(--radius-12); font-style: normal; }
-.yourUpdateEntry b { overflow: hidden; font-size: 10px; font-weight: 600; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.yourUpdateEntry--safe small { color: var(--color-market-up-content); }
+.yourUpdateEntry { min-width: 0; padding: 8px 9px; display: flex; flex-direction: column; gap: 1px; border-radius: var(--radius-12); background: var(--color-surface-subtle); font-style: normal; }
+.yourUpdateEntry b { overflow: hidden; font-size: var(--type-desktop-default-xs-font-size); font-weight: 500; line-height: var(--type-desktop-default-xs-line-height); text-overflow: ellipsis; white-space: nowrap; }
+.yourUpdateEntry--safe small,
 .yourUpdateEntry--risk small,
-.yourUpdateEntry--out small { color: var(--color-error-content); }
+.yourUpdateEntry--out small { color: var(--color-text-tertiary); }
 .yourUpdateEvidence--result,
 .yourUpdateEvidence--achievement { display: flex; align-items: flex-end; gap: 10px; }
 .yourUpdateEvidence--result > strong,
@@ -10965,8 +10937,6 @@ h1, h2, h3, p { margin: 0; }
   }
   .pickBackUp__grid::-webkit-scrollbar { display: none; }
   .pickupCard { min-height: 270px; padding: var(--space-20); scroll-snap-align: start; }
-  .yourUpdates__head { min-height: 0; align-items: flex-start; }
-  .yourUpdates__head p { max-width: 240px; }
   .yourUpdates__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .yourUpdateCard--primary { min-height: 300px; grid-row: auto; }
   .yourUpdateCard--compact { min-height: 190px; }
@@ -11721,7 +11691,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
@@ -11742,6 +11712,7 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
+  align-self: start;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -11753,6 +11724,7 @@ h1, h2, h3, p { margin: 0; }
 .feedCard--faded { opacity: .55; }
 .feedCard--replacing { opacity: 0; transform: translateY(8px); pointer-events: none; }
 .feedCard--refreshed { animation: communityCardRefreshIn 360ms var(--ease-standard); }
+.appShell--routeResolving { min-height: 100vh; }
 .communityRefreshStatus { min-height: 20px; color: var(--color-text-tertiary); font-size: 12px; line-height: 20px; }
 @keyframes communityCardRefreshIn {
   from { opacity: 0; transform: translateY(-8px); }
@@ -11766,10 +11738,11 @@ h1, h2, h3, p { margin: 0; }
 .feedCard__headActions { flex: none; display: flex; align-items: center; gap: 8px; }
 .feedCard__headActions .sharePageMenu { margin-left: 0; }
 @media (max-width: 520px) {
-  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 8px; }
+  .feedCard__head { align-items: center; flex-wrap: nowrap; gap: 4px; }
   .feedCard__who { flex-basis: auto; }
   .feedCard__headActions { width: auto; justify-content: flex-end; }
-  .feedCard__headActions .followButton { padding-inline: 12px; }
+  .feedCard__headActions .followButton { padding-inline: 10px; }
+  .feedCard__head .feedCard__id small { font-size: 11px; }
 }
 .feedCard__who {
   min-width: 0; flex: 1;
@@ -11951,6 +11924,16 @@ h1, h2, h3, p { margin: 0; }
 .reactionAdd__plus { opacity: .88; }
 .reactionAdd--empty:hover .reactionAdd__smiley,
 .reactionAdd--empty:hover .reactionAdd__plus { opacity: 1; }
+
+/* Community controls expose their 44px touch targets at tablet and mobile
+   widths; expanded pseudo-elements alone do not provide a visible target. */
+@media (max-width: 900px) {
+  .followButton--sm { min-height: 44px; }
+  .reactionChip { height: 44px; border-radius: 22px; }
+  .reactionAdd { width: 44px; height: 44px; border-radius: 22px; }
+  .feedCopyButton { min-height: 44px; }
+  .feedShareMenu--header .sharePageTrigger { width: 44px; height: 44px; }
+}
 .reactionPicker {
   position: absolute;
   z-index: 20;
@@ -12013,14 +11996,14 @@ h1, h2, h3, p { margin: 0; }
 .portfolioFrame--withBar { height: auto; flex: 1; }
 
 /* Above the compact shell boundary, the social header shares the Portfolio
-   content grid: connection counts terminate with the entry filters, while a
-   visitor's Follow control occupies the analytics-rail column. */
+   content grid: connection counts terminate with the entry filters and the
+   visitor action begins at the analytics-rail edge. */
 @media (min-width: 1100px) {
   .portfolioViewer__barInner { display: grid; grid-template-columns: minmax(0, 1fr) 332px; column-gap: 24px; }
   .portfolioViewer__who { grid-area: 1 / 1; }
   .portfolioViewer__social { display: contents; }
   .portfolioViewer__counts { grid-area: 1 / 1; justify-self: end; }
-  .portfolioViewer__follow { grid-area: 1 / 2; justify-self: end; align-self: center; }
+  .portfolioViewer__follow { grid-area: 1 / 2; justify-self: start; align-self: center; }
 }
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
@@ -12060,11 +12043,17 @@ h1, h2, h3, p { margin: 0; }
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
   .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  /* Once the portfolio's sticky entry controls take over, retain identity but
+     collapse the redundant social-action row. It is restored as the viewer
+     scrolls back to the profile header. */
+  .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
   .portfolioViewer__who { width: 100%; }
   .portfolioViewer__social { width: 100%; margin-left: 0; }
-  .portfolioViewer__counts { flex: 1; }
-  .portfolioViewer__stat { flex: 1; align-items: center; }
-  .portfolioViewer__social .followButton { min-width: 108px; }
+  /* Keep connection counts anchored to the profile-content edge. The follow
+     action owns the far edge, rather than centering each count in leftover space. */
+  .portfolioViewer__counts { flex: 0 1 auto; gap: 24px; }
+  .portfolioViewer__stat { flex: 0 0 auto; min-width: 72px; align-items: flex-start; text-align: left; }
+  .portfolioViewer__social .followButton { min-width: 108px; margin-left: auto; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }

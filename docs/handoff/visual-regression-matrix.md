@@ -104,6 +104,12 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Pointer, keyboard, and touch checks cover the separate card-detail and public-Portfolio actions. Desktop modal checks cover its 44×44px X, scrim, and Escape dismissal; the 390px bottom sheet intentionally omits the X and covers drag-handle, scrim, and Escape dismissal. Focus-visible remains discernible and the dialog focus loop excludes CSS-hidden controls.
 - All-Markets and Home in-context captures each contain no more than three representative cards. Across those customer fixtures and the complete Phase 7 catalogue, the evidence covers Sports, Mentions, Crypto, and Culture without requiring all four categories in one customer row. A league-specific lobby remains scoped to its launched league.
 
+### Following profiles & Community picks — Phase 10
+
+- Capture Community Picks at 1440px, 768px, and 390px before and after its deterministic refresh. Each state contains one eligible Sports, Crypto, Mentions, and Culture entry; refresh replacement must not duplicate a visible domain.
+- At every width, capture both Follow and Following controls, profile opening, copy-to-slip, reactions, and `+N more` disclosure. Community card controls expose 44px visible touch targets at 768px and 390px; reduced-motion refresh remains static.
+- Capture a public profile reached from Community Picks at all three widths. Follower and following counts, follow state, and entries match the selected identity; no unlaunched league inventory appears before its phase.
+
 ### Search
 
 - Capture Phase 11 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.

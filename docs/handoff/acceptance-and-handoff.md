@@ -284,6 +284,7 @@ broadcasts move to Phase 4.
 - Foundation covers the overlay, recent and suggested searches, canonical launched league/event/market/specific-contest/topic results, useful historical content, semantic icons, keyboard navigation, and useful no-result recovery.
 - Foundation results open typed concrete destinations: filtered league markets, a specific market or matchup, the specific contest in its lifecycle tab, or a filtered topic list.
 - Default, focused, completed-query, four-item recent history, representative result/lifecycle/alias, functional keyboard, and no-result recovery states are independently reviewable at desktop, 768px and 390px.
+- At those three viewports, Search keeps its 44px compact trigger, moves focus into the overlay, locks background scrolling, restores focus after Close or Escape, and contains Tab/Shift+Tab without making Tab a predictive-text shortcut.
 - Recent history suppresses duplicate suggestions, and empty recovery includes usable suggestions rather than ending at a message.
 - Search indexes only content that has launched by the selected cumulative phase.
 - Resolved markets and settled contests are visibly non-actionable, retain useful history destinations, and omit current odds, fees, and countdowns.
@@ -366,10 +367,10 @@ broadcasts move to Phase 4.
 ### Trending markets — Phase 12
 
 - Home and the Markets lobby render the same top three entries from the ordered mixed-domain Trending markets source; the complete ranking remains available for future rotation.
-- The standalone `Trending markets` title has neither a descriptive subheader nor a `View all markets` link. Card rank labels are sentence case and neutral, and activity counts use the standard readable metadata size; neither rank nor activity consumes accent green.
+- The standalone `Trending markets` title has neither a descriptive subheader nor a `View all markets` link. Cards omit ordinal rank labels; activity counts use neutral, readable 14px metadata and never consume accent green.
 - This title-only header rule holds on Home and Markets at desktop, 768px, and 390px.
-- Focused Search with an empty query renders those same top three Trending markets before recent and suggested searches.
-- Every item opens its canonical sports event or market destination; no unavailable, settled, stale, or duplicate destination is ranked.
+- Focused Search with an empty query derives those same phase- and lifecycle-eligible top three Trending markets before recent and suggested searches; a missing searchable destination is surfaced as a source error rather than silently skipped.
+- Every item opens its canonical sports event or market destination; no unavailable, settled, stale, or duplicate destination is ranked. If no eligible items remain, the entire rail is absent.
 - The ranked source covers Sports, Crypto, Mentions, and Culture without requiring every domain in the three-card snapshot. Desktop, 768px, and 390px preserve readable hierarchy, valid imagery, keyboard order, and touch targets.
 
 ### Your updates (Personalized home section) — Phase 17
