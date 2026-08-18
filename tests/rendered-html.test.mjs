@@ -1697,6 +1697,8 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(settledPickRow, /selection\.detail/, "Detailed winner legs must show the market");
   assert.match(settledPickRow, /selection\.label/, "Detailed winner legs must show the selection");
   assert.match(settledPickRow, /settledPickValue/, "Detailed winner legs must show the result");
+  assert.match(page, /"kc-ml": "Chiefs won 27–24"/, "Settled moneyline results must use the same short team name as the selection column");
+  assert.doesNotMatch(page, /"kc-ml": "Kansas City won/, "Recent Winners must not switch from Chiefs to the city name in the result column");
   assert.match(page, /"kc-spread": "Covered spread · 27–24"/, "Settled spread results must retain the final score alongside the coverage result");
 });
 

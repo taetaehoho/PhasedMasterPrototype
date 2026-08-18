@@ -12243,7 +12243,7 @@ function SportsLiveEntry({ game, selections, stake, multiplier, payout }: { game
 }
 
 const SETTLED_PICK_VALUES: Record<string, string> = {
-  "kc-ml": "Kansas City won 27–24",
+  "kc-ml": "Chiefs won 27–24",
   "kc-over": "51 total points",
   "mahomes-275": "286 passing yards",
   "kelce-6rec": "7 receptions",
@@ -12252,13 +12252,13 @@ const SETTLED_PICK_VALUES: Record<string, string> = {
   "shakir-50rec": "72 receiving yards",
   "kc-spread": "Covered spread · 27–24",
   "cook-65rush": "78 rushing yards",
-  "phi-ml": "Philadelphia won 24–20",
+  "phi-ml": "Eagles won 24–20",
   "hurts-rush": "52 rushing yards",
   "brown-75": "82 receiving yards",
   "nba-over": "230 total points",
   "sga-30": "31 points",
   "tatum-25": "27 points",
-  "den-ml": "Denver won 121–116",
+  "den-ml": "Nuggets won 121–116",
   "den-over": "237 total points",
   "jokic-10ast": "11 assists",
   "nhl-over": "7 total goals",
