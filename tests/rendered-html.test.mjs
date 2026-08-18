@@ -1579,6 +1579,7 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(winnerSpecimens, /const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow\[]>/, "Winner review fixtures must not depend on runtime interop with the Crypto activity module");
   assert.match(page, /PEOPLE\.get\(new URLSearchParams\(window\.location\.search\)\.get\("profile"\) \?\? ""\)/, "The URL-backed public profile route must read the people registry with its Map API");
   assert.match(winnerSpecimens, /result: "3-window crypto combo"/);
+  assert.match(winnerSpecimens, /result: "3-window BTC combo"/, "Winner documentation must include a multi-leg, single-asset Crypto combo");
   assert.match(page, /result: "9 pick combo"/);
   assert.doesNotMatch(page, /9-pick same-game combo/);
   assert.match(winnerSpecimens, /cryptoActivityWindows\("a2"\)/);
@@ -1613,10 +1614,11 @@ test("shared ownership prevents the Phase 2 and Home matchup regressions", async
   assert.match(componentBrowser, /WINNER_CATEGORY_OPTIONS\.map/);
   assert.match(componentBrowser, /WINNER_ENTRY_TYPE_OPTIONS\.map/);
   assert.match(componentBrowser, /onClick=\{\(\) => setWinnerEntryTypeReview\(item\)\}/, "Single and Combo controls must update the shared winner-card specimen");
-  assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?category === "crypto"[\s\S]*?cryptoAsset === "multi" \? "combo" : "single"[\s\S]*?phaseWinnerForReview\(category, "combo"\)/, "Winner detail review must add true single-asset Crypto fixtures while retaining combo fixtures for other categories");
+  assert.match(winnerSpecimens, /function PhaseWinnerModalSpecimen[\s\S]*?category === "crypto"[\s\S]*?cryptoAsset === "multi" \|\| cryptoAsset === "btc-combo" \? "combo" : "single"[\s\S]*?phaseWinnerForReview\(category, "combo"\)/, "Winner detail review must add true single-asset Crypto fixtures and a multi-leg BTC combo while retaining combo fixtures for other categories");
   assert.match(componentBrowser, /\["winner card", "combo winner card", "single winner card", "winner detail modal"\]\.includes\(componentLabel\)/);
   assert.match(componentBrowser, /componentLabel === "winner card"[\s\S]*?aria-label="Winner entry type"/, "The detail modal must hide the generic Single and Combo control; Crypto uses its explicit asset-shape control");
   assert.match(componentBrowser, /winnerCategoryReview\.key === "crypto"[\s\S]*?componentLabel === "winner detail modal"[\s\S]*?aria-label="Winner crypto asset"/, "Crypto winner-detail documentation must expose URL-backed single-asset and multi-asset examples");
+  assert.match(winnerSpecimens, /\{ key: "btc-combo", label: "BTC combo" \}/, "Crypto winner-detail documentation must expose a dedicated multi-leg single-asset example");
   assert.doesNotMatch(phaseSeven, /<RecentSportsWins\b/, "Phase 7 components must show card variants, not the assembled carousel");
   assert.match(recentSportsWins, /<RecentWinnersFeedContent\b/, "The in-context section must assemble the shared winner feed");
   assert.match(recentWinnersFeedContent, /<SportsWinnerCard\b/, "The shared winner feed must assemble the canonical winner card");

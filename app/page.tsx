@@ -16515,7 +16515,7 @@ function PhaseReleaseReadinessSpecimen() {
 type WinnerCategoryReview = "sports" | "mentions" | "crypto" | "culture";
 type WinnerEntryTypeReview = "single" | "combo";
 type WinnerCardFamilyReview = "market" | "contest";
-type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "multi";
+type WinnerCryptoAssetReview = "btc" | "eth" | "sol" | "btc-combo" | "multi";
 type WinnerCultureFormatReview = "yes-no" | "multi-selection";
 type WinnerContestReview = "roster" | "survivor" | "classic-lineups" | "crypto-twitter" | "crypto-dailies";
 type WinnerSurvivorFormatReview = "nba" | "daily";
@@ -16529,6 +16529,7 @@ const WINNER_CRYPTO_ASSET_OPTIONS: Array<{ key: WinnerCryptoAssetReview; label: 
   { key: "btc", label: "BTC" },
   { key: "eth", label: "ETH" },
   { key: "sol", label: "SOL" },
+  { key: "btc-combo", label: "BTC combo" },
   { key: "multi", label: "Multi-asset" },
 ];
 
@@ -16600,6 +16601,11 @@ const WINNER_CRYPTO_WINDOWS: Record<string, CryptoWinnerWindow[]> = {
     { label: "10:10–10:15am", picks: { eth: "up" }, changePct: { eth: 0.36 } },
     { label: "10:15–10:20am", picks: { eth: "down" }, changePct: { eth: -0.24 } },
   ],
+  a6: [
+    { label: "10:05–10:10am", picks: { btc: "up" }, changePct: { btc: 0.42 } },
+    { label: "10:10–10:15am", picks: { btc: "up" }, changePct: { btc: 0.27 } },
+    { label: "10:15–10:20am", picks: { btc: "down" }, changePct: { btc: -0.19 } },
+  ],
 };
 
 const cryptoActivityWindows = (id: string) => WINNER_CRYPTO_WINDOWS[id] ?? [];
@@ -16644,6 +16650,16 @@ const PHASE_CRYPTO_MULTI_SINGLE_WINNER: MarketWinner = {
   payout: 54,
 };
 
+const PHASE_CRYPTO_BTC_COMBO_WINNER: MarketWinner = {
+  kind: "market",
+  handle: "kai_btc",
+  when: "Aug 8, 2026",
+  result: "3-window BTC combo",
+  cryptoWindows: cryptoActivityWindows("a6"),
+  stake: 10,
+  payout: 96,
+};
+
 const PHASE_CRYPTO_COMBO_WINNER: MarketWinner = {
   kind: "market",
   handle: "kai_btc",
@@ -16686,7 +16702,9 @@ function phaseWinnerForReview(category: WinnerCategoryReview, variant: "combo" |
         ? RECENT_WINNERS.find((item): item is MarketWinner => item.kind === "market" && Boolean(item.picks?.length) && DETAIL_MARKETS.find((market) => market.id === item.marketId)?.category === "Mention")
         : PHASE_MENTION_SINGLE_WINNER
       : category === "crypto"
-        ? variant === "combo"
+        ? cryptoAsset === "btc-combo"
+          ? PHASE_CRYPTO_BTC_COMBO_WINNER
+          : variant === "combo"
           ? PHASE_CRYPTO_COMBO_WINNER
           : cryptoAsset === "eth"
             ? PHASE_CRYPTO_ETH_SINGLE_WINNER
@@ -16783,7 +16801,7 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
 function PhaseWinnerModalSpecimen({ category, cryptoAsset, cultureFormat }: { category: WinnerCategoryReview; cryptoAsset: WinnerCryptoAssetReview; cultureFormat: WinnerCultureFormatReview }) {
   const [open, setOpen] = useState(true);
   const winner = category === "crypto"
-    ? phaseWinnerForReview(category, cryptoAsset === "multi" ? "combo" : "single", cryptoAsset)
+    ? phaseWinnerForReview(category, cryptoAsset === "multi" || cryptoAsset === "btc-combo" ? "combo" : "single", cryptoAsset)
     : category === "culture"
       ? phaseWinnerForReview(category, cultureFormat === "multi-selection" ? "combo" : "single", cryptoAsset, cultureFormat)
     : phaseWinnerForReview(category, "combo");
@@ -17028,7 +17046,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 6 ? nflComponents : [13, 14].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
-    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results alongside the multi-asset combo; Culture documents both binary and multi-selection markets.")}
+    {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results, a multi-leg BTC combo, and the multi-asset combo; Culture documents both binary and multi-selection markets.")}
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
