@@ -3883,12 +3883,14 @@ export default function Home() {
   const copySelectionsToSlip = (selections: Selection[]) => {
     const availableSelections = selections.filter((selection) => !selection.suspended);
     if (!availableSelections.length) return;
-    // Copying a Community card is one action. Reduce every missing leg into one
-    // functional update so React batching can never collapse a three-pick card
-    // to whichever single callback happened to run last.
-    setSlip((items) => availableSelections.reduce((next, selection) => (
-      next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection)
-    ), items));
+    // Community card actions are toggles. Once its whole combo is in the slip,
+    // tapping Copied removes those legs; otherwise it adds any missing legs in
+    // one functional update so React batching cannot drop part of a combo.
+    setSlip((items) => availableSelections.every((selection) => items.some((item) => item.id === selection.id))
+      ? items.filter((item) => !availableSelections.some((selection) => selection.id === item.id))
+      : availableSelections.reduce((next, selection) => (
+        next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection)
+      ), items));
     setSubmitted(false);
     openEntry();
   };
@@ -7580,7 +7582,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   const hiddenCount = Math.max(0, legs.length - visibleLegs.length);
   const legsId = `community-entry-${entry.id}-legs`;
   const multiplier = multiplierFor(slipLegs);
-  const copyAll = () => onCopySelections(slipLegs.filter((leg) => !selected.some((item) => item.id === leg.id)));
+  const copyAll = () => onCopySelections(isTailed ? slipLegs : slipLegs.filter((leg) => !selected.some((item) => item.id === leg.id)));
 
   const renderLeg = (leg: Selection) => {
     const legGame = GAMES.find((item) => item.id === leg.gameId);
@@ -7609,7 +7611,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -14759,7 +14761,9 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   const [following, setFollowing] = useState(false);
   const displayEntry = effectiveState === "no-reactions" ? { ...entry, reactions: [] } : entry;
   const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
-  const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
+  const copySelections = (selections: Selection[]) => setSelected((current) => selections.every((selection) => current.some((item) => item.id === selection.id))
+    ? current.filter((item) => !selections.some((selection) => selection.id === item.id))
+    : selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
   const chooseState = (next: typeof state) => setState(next);
   useEffect(() => {
     if (!stateOptions.includes(state)) setState("collapsed");

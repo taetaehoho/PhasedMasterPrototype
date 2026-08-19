@@ -2581,7 +2581,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = \["fourthandlong", "bobcombos", "linewatcher"\]/, "The initial Community feed must include a visible Follow action, not only Following states");
-  assert.match(card, /const copyAll = \(\) => onCopySelections\(slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
   assert.match(compactCopy, /function communityPickDisplayCopy[\s\S]*?replace\(\/\\bup\\b\/gi, "▲"\)\.replace\(\/\\bdown\\b\/gi, "▼"\)/, "Crypto Community picks must reuse the shared triangle direction language");
   assert.match(card, /aria-label=\{leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}>\{communityPickDisplayCopy\(leg, legGame\)\}/, "Triangle direction summaries must retain spoken up and down labels");
@@ -2626,7 +2627,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
   assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
   assert.match(card, /leg\.feed\?\.assets && leg\.feed\.artwork/, "Multi-asset Community picks should render their shared artwork ahead of the directional fallback");
-  assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
+  assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)/, "Community cards should toggle every leg in one functional slip update");
   assert.match(page, /const isFeedMarketSelection = Boolean\(selection\.feed\)[\s\S]*?!isFeedMarketSelection && item\.group === selection\.group/, "Non-sports Community selections with the same outcome direction must remain distinct picks");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
