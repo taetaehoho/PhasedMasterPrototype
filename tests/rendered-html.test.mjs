@@ -2205,7 +2205,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
   const expectedGroupedIndexRows = {
     9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
-    10: ["Portfolio profile follow control", "Community pick card"],
+    10: ["Portfolio profile follow control", "Social connections dialog", "Community pick card"],
     11: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
     13: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     14: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
@@ -2569,6 +2569,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
+  assert.match(phaseEleven, /<PhaseSocialConnectionsSpecimen\b/, "The connections dialog should be its own Phase 10 documentation component");
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");
   assert.match(portfolioSpecimen, /connectionTab && <SocialConnectionsDialog/, "The Social specimen should render the shipping followers and following dialog");
@@ -2589,6 +2590,10 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(portfolio, /social-header-external/);
   assert.match(css, /\.socialConnections__dialog/);
   assert.match(phaseEleven, /Portfolio profile follow control/);
+  assert.match(phaseEleven, /Social connections dialog/);
+  assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
+  assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?accountState[\s\S]*?isSelf[\s\S]*?<SocialConnectionsDialog/, "The dialog review should cover public and owned portfolios with the shipping dialog");
+  assert.match(page, /isSocialConnectionsReview[\s\S]*?>List<[\s\S]*?SOCIAL_CONNECTION_LIST_OPTIONS\.map/, "The dedicated dialog section should outline its list scenarios in the review toolbar");
 });
 
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {

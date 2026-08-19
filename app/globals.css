@@ -7242,6 +7242,18 @@ h1, h2, h3, p { margin: 0; }
 }
 .appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
 .phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
+.phaseActualComponent--social-connections { width: 100%; max-width: 1040px; }
+.phaseSocialConnectionsStage {
+  position: relative;
+  min-height: 720px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-canvas);
+}
+.phaseSocialConnectionsStage .socialConnections { position: absolute; inset: 0; }
+.phaseSocialConnectionsStage .socialConnections__dialog { max-height: calc(100% - 32px); }
+.phaseSocialConnectionsStage__open { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 /* The production desktop summary is absolutely positioned over the Portfolio
    content rail. In the isolated component catalogue there is no rail beneath
    it, so keep the summary in the specimen's grid flow. This lets the specimen
