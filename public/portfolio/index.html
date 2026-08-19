@@ -710,11 +710,10 @@ svg.wide{overflow:hidden}
      Share right-align Details inside the same rail instead of allowing their
      metric block to drift right. */
   .rbtns{flex:none;width:164px;justify-content:flex-end}
-  /* Resolved entries intentionally contain different metrics. Keep only the
-     real values and pack them into a compact, right-anchored group so rows feel
-     flush without manufacturing empty columns or placeholder content. */
-  .rmetrics{flex:none;width:auto;display:flex;justify-content:flex-end;gap:40px}
-  .rmetrics .metric,.rmetrics .metric.left{flex:none;width:112px;align-items:flex-start;text-align:left}
+  /* Keep resolved values on semantic rails without rendering placeholders:
+     picks/progress, multiplier, amount/refund, result/won. */
+  .rmetrics{flex:none;width:568px;display:grid;grid-template-columns:repeat(4,112px);gap:40px}
+  .rmetrics .metric,.rmetrics .metric.left{grid-row:1;flex:none;width:112px;align-items:flex-start;text-align:left}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
      columns line up vertically down the whole list: title flexes, then a fixed 132px lead column
      (date / progress dots), fixed 88px money columns, uniform 24px gaps, button pinned right. */
@@ -6014,6 +6013,7 @@ function portfolioWriteCardMetrics(card,metrics){
     !(singleSelection && metric[1]==='Picks') &&
     !portfolioMetricIsHiddenZeroOutcome(metric));
   box.innerHTML=visibleMetrics.map((metric,index)=>`<div class="metric${index===0&&firstWasLeft?' left':''}"><span class="mk">${metric[1]}</span><span class="mv${metric[2]?' '+metric[2]:''}">${metric[0]}</span></div>`).join('');
+  if(card.classList.contains('rrow'))alignResolvedMetricRails(card);
 }
 function portfolioWriteCardChips(card,rows,visible=true){
   if(!card)return;
@@ -6399,7 +6399,29 @@ function replayCloses(){
 }
 
 
+/* Resolved market rows omit metrics that do not apply. The remaining values
+   still occupy stable semantic columns, with no visible placeholder content. */
+function alignResolvedMetricRails(root=document){
+  const railByLabel={
+    Picks:1,Progress:1,Mentioned:1,
+    Multiplier:2,
+    Amount:3,Refunded:3,Returned:3,
+    Won:4,Result:4,Settlement:4,Settled:4
+  };
+  const rows=root.matches?.('.rrow[data-cat="market"]')
+    ?[root]
+    :[...root.querySelectorAll('.rrow[data-cat="market"]')];
+  rows.forEach(row=>row.querySelectorAll('.rmetrics .metric').forEach(metric=>{
+    const label=metric.querySelector('.mk')?.textContent?.trim();
+    const rail=railByLabel[label];
+    if(!rail)return;
+    metric.style.gridColumn=String(rail);
+    metric.dataset.metricRail=String(rail);
+  }));
+}
+
 /* tabs init */
+alignResolvedMetricRails();
 moveUnderline();
 window.addEventListener('resize',moveUnderline);
 window.addEventListener('load',moveUnderline);
