@@ -2626,7 +2626,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /const isFirstLegForEvent = legs\.find\(\(candidate\) => candidate\.gameId === leg\.gameId\)\?\.id === leg\.id;/, "Grouped picks should only show shared event context on their first leg");
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-btc-up", "mkt-eth-up"\]/, "Kai's Community card should highlight a two-leg Crypto combo");
+  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should use the complete BTC, ETH, and SOL multi-asset market");
   assert.match(page, /function pickCountForSelections[\s\S]*?selection\.feed\?\.domain === "crypto"[\s\S]*?selection\.feed\.assets\.length/, "A grouped multi-asset Crypto window must count each underlying asset as a pick");
   assert.match(page, /title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window\. Remove one to continue\."/, "The slip must explain the incompatible Crypto window shapes");
   assert.match(page, /Boolean\(item\.feed\.assets\?\.length\) !== selectionIsMultiAsset/, "The slip must detect a multi-asset and single-asset window in the same Crypto interval");
