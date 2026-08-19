@@ -347,6 +347,7 @@ html.social-header-external .profile{display:none}
 .tab .count{background:var(--surface-subtle);color:var(--text-secondary);border-radius:var(--r-pill);font:600 12px/16px Inter;padding:1px 8px;transition:background .16s ease,color .16s ease}
 .tab.active{color:var(--text-primary)}
 .tab.active .count{color:var(--text-primary)}
+.tab-record{display:none}
 .tab-underline{position:absolute;bottom:-1px;left:0;width:0;height:1px;background:var(--action-secondary-bg);
   transition:transform .22s cubic-bezier(.4,0,.2,1),width .22s cubic-bezier(.4,0,.2,1)}
 @keyframes tabPanelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -1304,16 +1305,24 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
    cards with too little room for their identity and metric columns. */
 @media (max-width:1099px){
   .main-grid{grid-template-columns:1fr;gap:16px}
+  .left-col{display:flex;flex-direction:column}
   .summary{position:static;display:none}    /* hide desktop sticky summary; mobile clone shows above tabs */
-  .mobile-summary{display:block;margin-bottom:20px}
+  .mobile-summary{display:block;order:0;margin-bottom:20px}
+  .tabrow{order:1}
+  #screen-active,#screen-resolved{order:2}
   .mobile-summary .sum-perf{width:100%}
   .mobile-performance-card{display:none}
 }
 @media (max-width:768px){
   /* The mobile overview is supporting context above the entry tabs, not a
      second dashboard. Keep the same information while tightening its rhythm. */
+  .tabrow{order:0}
+  .tab-record{display:flex}
+  .tabrow.record-active .catbar{display:none}
+  .mobile-summary{display:none;order:1;margin:16px 0 24px}
+  .mobile-summary.record-active{display:block}
+  .mobile-summary.panel-anim{animation:tabPanelIn .2s cubic-bezier(.4,0,.2,1)}
   .main-grid,.left-col,.mobile-summary,.mobile-summary .sum-perf,.sp-head,.sp-chart,.sp-stats{min-width:0;max-width:100%}
-  .mobile-summary{margin-bottom:16px}
   .mobile-summary .sum-perf{padding:12px;gap:12px}
   .mobile-summary .sp-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
   .mobile-summary .sp-range{min-width:0;max-width:100%;padding-left:14px;padding-right:14px}
@@ -1657,6 +1666,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     <div class="tabs">
       <div class="tab active" id="tab-active" onclick="showTab('active')">Active</div>
       <div class="tab" id="tab-resolved" onclick="showTab('resolved')">Resolved</div>
+      <div class="tab tab-record" id="tab-record" onclick="showTab('record')">Record</div>
       <span class="tab-underline" id="tabUnderline"></span>
     </div>
     <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category">
@@ -3811,6 +3821,10 @@ function hydrate(root){
 }
 
 /* ---------- tab navigation ---------- */
+const mobileSummary=document.querySelector('.mobile-summary');
+const portfolioLeftCol=document.querySelector('.left-col');
+const portfolioTabRow=document.querySelector('.tabrow');
+if(mobileSummary&&portfolioLeftCol&&portfolioTabRow)portfolioLeftCol.insertBefore(mobileSummary,portfolioTabRow);
 function moveUnderline(){
   const u=document.getElementById('tabUnderline');
   const act=document.querySelector('.tab.active');
@@ -3820,22 +3834,30 @@ function moveUnderline(){
 }
 function showTab(which){
   closePanel();
-  const a = which==='active';
+  const record = which==='record'&&window.innerWidth<=768;
+  const a = !record&&which!=='resolved';
+  const resolved = !record&&!a;
   const aScreen=document.getElementById('screen-active'), rScreen=document.getElementById('screen-resolved');
   // resolved active entries migrate to the top of Resulted when the user opens that tab
-  if(!a) document.querySelectorAll('#screen-active .card[data-resolved]').forEach(c=>{c.dataset.migrated='1';rScreen.prepend(c);});
+  if(resolved) document.querySelectorAll('#screen-active .card[data-resolved]').forEach(c=>{c.dataset.migrated='1';rScreen.prepend(c);});
   aScreen.classList.toggle('hidden',!a);
-  rScreen.classList.toggle('hidden',a);
+  rScreen.classList.toggle('hidden',!resolved);
+  mobileSummary.classList.toggle('record-active',record);
+  portfolioTabRow.classList.toggle('record-active',record);
   document.getElementById('tab-active').classList.toggle('active',a);
-  document.getElementById('tab-resolved').classList.toggle('active',!a);
+  document.getElementById('tab-resolved').classList.toggle('active',resolved);
+  document.getElementById('tab-record').classList.toggle('active',record);
   moveUnderline();
-  const shown=a?aScreen:rScreen;
+  const shown=record?mobileSummary:a?aScreen:rScreen;
   shown.classList.remove('panel-anim'); void shown.offsetWidth; shown.classList.add('panel-anim');
   applyCat(); updateCatCounts();
   document.body.classList.remove('panel-open');          // safety: never leave scroll locked
   notifyParentPanel(false);
   if(window.innerWidth<=768 && window.scrollY>0) window.scrollTo(0,0);
 }
+window.addEventListener('resize',()=>{
+  if(window.innerWidth>768&&document.getElementById('tab-record').classList.contains('active'))showTab('active');
+});
 
 /* ---------- category filter (All / Contests / Markets) ---------- */
 let currentCat='all';

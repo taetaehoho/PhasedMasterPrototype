@@ -4707,10 +4707,13 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /\.fleg-time\{width:112px;white-space:nowrap;flex:none;/, "wide Portfolio window ranges should stay on one line");
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.main-grid\{grid-template-columns:1fr;gap:16px\}/);
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.summary\{position:static;display:none\}/);
-  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;margin-bottom:20px\}/);
+  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;order:0;margin-bottom:20px\}/);
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/);
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto\}/, "mobile P&L labels and the range control should share a bounded row");
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-stats\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.25fr\);gap:8px\}/, "mobile P&L stat tiles should stay within the card width");
+  assert.match(portfolio, /id="tab-active"[^>]*>Active<\/div>[\s\S]*?id="tab-resolved"[^>]*>Resolved<\/div>[\s\S]*?id="tab-record"[^>]*>Record<\/div>/, "mobile Portfolio should expose Active, Resolved, and Record in one tab row");
+  assert.match(portfolio, /\.tab-record\{display:none\}[\s\S]*?@media \(max-width:768px\)\{[\s\S]*?\.tab-record\{display:flex\}/, "Record should be a mobile-only destination");
+  assert.match(portfolio, /const record = which==='record'&&window\.innerWidth<=768;[\s\S]*?mobileSummary\.classList\.toggle\('record-active',record\);/, "Record should reuse the shipping performance summary without duplicating it");
 });
 
 test("the runtime Portfolio registry covers every domain and responsive detail surface", async () => {
