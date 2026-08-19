@@ -76,6 +76,8 @@ import {
   SOCIAL_VISIBLE_FEED_LIMIT,
   rankSocialFeedForFollowing,
   socialConnectionsFor,
+  socialDomainForSelection,
+  socialFollowerCount,
 } from "./social/registry";
 import type { SocialFeedScenario } from "./social/model";
 
@@ -255,7 +257,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
-  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
+  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure are ready for engineering handoff; saved visual baselines and named assistive-technology checks remain release gates.", status: "Ready for handoff" },
   { id: 11, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
   { id: 12, name: "Trending markets", summary: "A shared mixed-domain Trending markets module extends Search foundation across Home, the Markets lobby, and the focused Search state.", status: "WIP" },
   { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add a public activity feed above Chat showing who made each prediction and which outcome they chose.", status: "WIP" },
@@ -4811,8 +4813,7 @@ export default function Home() {
             const profile: Person = portfolioProfile ?? SELF_PROFILE;
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
-            const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
-            const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
+            const followerCount = isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
             return <div className={`portfolioViewer${portfolioPanelOpen ? " portfolioViewer--panelOpen" : ""}`}>
               <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
@@ -7402,14 +7403,32 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   const profileConnections = socialConnectionsFor(profile.handle);
   const fixtureHandles = profileConnections[tab];
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
-  const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
+  const followerTotal = isSelf
+    ? profile.followers ?? profileConnections.followers.length
+    : socialFollowerCount(profile.followers ?? profileConnections.followers.length, profile.handle, following);
+  const count = tab === "followers" ? followerTotal : isSelf ? following.length : profile.following ?? fixtureHandles.length;
   const seededPeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
   const visibleCountLabel = `${tab === "followers" ? "Followers" : "Following"}, showing ${visiblePeople.length} of ${count}`;
-  const partialDescriptionId = count > visiblePeople.length ? `social-connections-${tab}-partial` : undefined;
+  const tabId = `social-connections-${profile.handle}-${tab}-tab`;
+  const panelId = `social-connections-${profile.handle}-panel`;
+  const partialDescriptionId = count > visiblePeople.length ? `social-connections-${profile.handle}-${tab}-partial` : undefined;
   const emptyConnectionsCopy = tab === "followers"
     ? isSelf ? "You don’t have any followers yet." : `${profile.name} doesn’t have any followers yet.`
     : isSelf ? "You aren’t following anyone yet." : `${profile.name} isn’t following anyone yet.`;
+  const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    const order = ["followers", "following"] as const;
+    const currentIndex = order.indexOf(tab);
+    const nextTab = event.key === "ArrowRight" ? order[(currentIndex + 1) % order.length]
+      : event.key === "ArrowLeft" ? order[(currentIndex - 1 + order.length) % order.length]
+        : event.key === "Home" ? order[0]
+          : event.key === "End" ? order[order.length - 1]
+            : null;
+    if (!nextTab) return;
+    event.preventDefault();
+    setTab(nextTab);
+    window.requestAnimationFrame(() => document.getElementById(`social-connections-${profile.handle}-${nextTab}-tab`)?.focus());
+  };
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
@@ -7419,18 +7438,20 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
-        <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? profileConnections.followers.length)}</span></button>
-        <button type="button" role="tab" aria-selected={tab === "following"} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
+        <button id={`social-connections-${profile.handle}-followers-tab`} type="button" role="tab" aria-selected={tab === "followers"} aria-controls={panelId} tabIndex={tab === "followers" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(followerTotal)}</span></button>
+        <button id={`social-connections-${profile.handle}-following-tab`} type="button" role="tab" aria-selected={tab === "following"} aria-controls={panelId} tabIndex={tab === "following" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
       </div>
-      <div className="socialConnections__list" role="list" aria-label={visibleCountLabel} aria-describedby={partialDescriptionId}>
-        {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" role="listitem" key={person.handle}>
-          <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
-            <SocialAvatar profile={person} className="socialConnections__avatar" />
-            <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
-          </button>
-          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
-        </div>) : <div className="socialConnections__empty">{emptyConnectionsCopy}</div>}
-        {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
+      <div id={panelId} className="socialConnections__panel" role="tabpanel" aria-labelledby={tabId}>
+        <div className="socialConnections__list" role="list" aria-label={visibleCountLabel} aria-describedby={partialDescriptionId}>
+          {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" role="listitem" key={person.handle}>
+            <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
+              <SocialAvatar profile={person} className="socialConnections__avatar" />
+              <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
+            </button>
+            <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
+          </div>) : <div className="socialConnections__empty">{emptyConnectionsCopy}</div>}
+          {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
+        </div>
       </div>
     </section>
   </div>;
@@ -7614,7 +7635,7 @@ function communityEntrySelections(entry: FeedEntry) {
 function communityEntryIsEligible(entry: FeedEntry) {
   const legs = communityEntrySelections(entry);
   if (legs.length !== entry.selectionIds.length || legs.some((leg) => leg.suspended)) return false;
-  const verticals = new Set(legs.map((leg) => leg.feed?.domain ?? "sports"));
+  const verticals = new Set(legs.map((leg) => socialDomainForSelection(leg.feed?.domain)));
   if (verticals.size !== 1) return false;
   if (Array.from(verticals)[0] !== entry.domain) return false;
   if (verticals.has("sports") && new Set(legs.map((leg) => leg.gameId)).size !== 1) return false;
@@ -7622,7 +7643,7 @@ function communityEntryIsEligible(entry: FeedEntry) {
 }
 
 function communityEntryDomain(entry: FeedEntry) {
-  const domains = new Set(communityEntrySelections(entry).map((leg) => leg.feed?.domain ?? "sports"));
+  const domains = new Set(communityEntrySelections(entry).map((leg) => socialDomainForSelection(leg.feed?.domain)));
   return domains.size === 1 ? Array.from(domains)[0] : null;
 }
 
@@ -14981,7 +15002,7 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState
   const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
   useEffect(() => setConnectionFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []), [isSelf, zeroFollowing]);
   const followingCount = zeroFollowing ? 0 : isSelf ? connectionFollowing.length : profile.following ?? 0;
-  const followerCount = zeroFollowers ? 0 : (profile.followers ?? 0) + (!isSelf && following ? 1 : 0);
+  const followerCount = zeroFollowers ? 0 : isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following ? [profile.handle] : []);
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
     <PortfolioProfileFollowBar
       profile={profile}

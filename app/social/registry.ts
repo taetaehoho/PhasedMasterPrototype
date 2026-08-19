@@ -42,6 +42,16 @@ export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenar
 
 export const SOCIAL_DEFAULT_FOLLOWING = SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following;
 
+export function socialDomainForSelection(domain: "crypto" | "mention" | "culture" | undefined): SocialDomain {
+  return domain === "mention" ? "mentions" : domain ?? "sports";
+}
+
+export function socialFollowerCount(baseCount: number, profileHandle: string, following: readonly string[]) {
+  const wasFollowingByDefault = SOCIAL_DEFAULT_FOLLOWING.includes(profileHandle);
+  const followsProfile = following.includes(profileHandle);
+  return Math.max(0, baseCount + (followsProfile === wasFollowingByDefault ? 0 : followsProfile ? 1 : -1));
+}
+
 export function socialConnectionsFor(handle: string): SocialConnectionScenario {
   const registered = SOCIAL_CONNECTIONS_BY_HANDLE[handle];
   if (registered) return registered;

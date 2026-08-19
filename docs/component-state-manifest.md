@@ -126,9 +126,10 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 10 • Social
 
-- Portfolio profile Follow/Following control.
-- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
-- Community feed empty state.
+- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, 0 Following, and both-zero totals.
+- Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return.
+- Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
+- Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
 ### 11 • Search foundation
 

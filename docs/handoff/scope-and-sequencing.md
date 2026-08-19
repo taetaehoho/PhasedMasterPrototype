@@ -163,7 +163,7 @@ from the lobby.
 - Exclude five-minute Crypto windows, revalidate featured entries against current availability and combination rules, and replace an ineligible card with the next eligible entry using an announced reduced-motion-safe transition.
 - Keep a complete BTC + ETH + SOL window grouped visually while counting its three underlying picks. Block a same-interval multi-asset + single-asset Crypto combination with window-specific recovery copy.
 - Treat the card multiplier as the copy control for the whole authored entry: add every missing pick atomically and preserve distinct Mentions phrases such as Line Watcher's “Cash” and “Gigawatt” Yes selections.
-- Do not show a separate non-interactive Following badge on Community Picks cards. Keep the shared interactive Follow/Following toggle in the card header.
+- Do not show a separate non-interactive Following badge on Community Picks cards. Keep the shared interactive Follow/Following toggle in the card header above 720px; at 390px the linked public profile owns the Follow action.
 - Use a mixed supplied avatar set rather than repeating one synthetic style.
 - Keep profile search out until Advanced Search.
 - `10.a Components`: profile identity/activity, follow state, community cards, reactions, and disclosure variants.

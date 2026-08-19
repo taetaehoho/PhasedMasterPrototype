@@ -14,6 +14,8 @@ import {
   SOCIAL_VISIBLE_FEED_LIMIT,
   rankSocialFeedForFollowing,
   socialConnectionsFor,
+  socialDomainForSelection,
+  socialFollowerCount,
   validateSocialRegistry,
 } from "../app/social/registry.ts";
 
@@ -45,6 +47,16 @@ test("followed profiles rank first without collapsing mixed-domain discovery", (
   assert.deepEqual(rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, []).map(({ id }) => id), SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ id }) => id));
 });
 
+test("Social normalizes market domains before eligibility and diversity checks", () => {
+  assert.equal(socialDomainForSelection(undefined), "sports");
+  assert.equal(socialDomainForSelection("crypto"), "crypto");
+  assert.equal(socialDomainForSelection("mention"), "mentions");
+  assert.equal(socialDomainForSelection("culture"), "culture");
+  assert.match(page, /function communityEntryIsEligible[\s\S]*?socialDomainForSelection\(leg\.feed\?\.domain\)/);
+  assert.match(page, /function communityEntryDomain[\s\S]*?socialDomainForSelection\(leg\.feed\?\.domain\)/);
+  assert.match(contract, /internal domain `mention`[\s\S]*?registry domain `mentions`/);
+});
+
 test("Followers and Following remain explicit, distinct, and deterministic", () => {
   assert.deepEqual(Object.keys(SOCIAL_CONNECTIONS_BY_HANDLE).sort(), [...SOCIAL_PROFILE_HANDLES].sort());
   for (const handle of SOCIAL_PROFILE_HANDLES) {
@@ -58,6 +70,11 @@ test("Followers and Following remain explicit, distinct, and deterministic", () 
   assert.deepEqual(SOCIAL_DEFAULT_FOLLOWING, SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following);
   assert.match(page, /following: SOCIAL_DEFAULT_FOLLOWING\.length/);
   assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/);
+  assert.equal(socialFollowerCount(842, "bobcombos", SOCIAL_DEFAULT_FOLLOWING), 842);
+  assert.equal(socialFollowerCount(842, "bobcombos", SOCIAL_DEFAULT_FOLLOWING.filter((handle) => handle !== "bobcombos")), 841);
+  assert.equal(socialFollowerCount(1080, "kai_btc", [...SOCIAL_DEFAULT_FOLLOWING, "kai_btc"]), 1081);
+  assert.match(page, /const followerTotal = isSelf[\s\S]*?socialFollowerCount/);
+  assert.match(page, /Followers <span>\{formatSocialCount\(followerTotal\)\}/);
 });
 
 test("Social auth restoration and connection empty states remain truthful", () => {
@@ -66,7 +83,8 @@ test("Social auth restoration and connection empty states remain truthful", () =
   assert.match(page, /const emptyConnectionsCopy = tab === "followers"/);
   assert.match(page, /You don’t have any followers yet\./);
   assert.match(page, /\$\{profile\.name\} isn’t following anyone yet\./);
-  assert.match(contract, /Community card headers, the public Portfolio profile bar, connection-list rows/);
+  assert.match(contract, /Community card headers above the 720px compact breakpoint/);
+  assert.match(contract, /At 390px the Community card gives its constrained header to identity and Share/);
   assert.match(contract, /signing back in rehydrates this canonical seed/);
   assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
@@ -98,4 +116,8 @@ test("Phase 10 timing, announcements, profile route, and modal focus are contrac
   assert.match(page, /const visibleCountLabel = `\$\{tab === "followers" \? "Followers" : "Following"\}, showing \$\{visiblePeople\.length\} of \$\{count\}`/);
   assert.match(page, /className="socialConnections__list" role="list" aria-label=\{visibleCountLabel\}/);
   assert.match(page, /className="socialConnections__row" role="listitem"/);
+  assert.match(page, /className="socialConnections__panel" role="tabpanel" aria-labelledby=\{tabId\}/);
+  assert.match(page, /event\.key === "ArrowRight"[\s\S]*?event\.key === "ArrowLeft"[\s\S]*?event\.key === "Home"[\s\S]*?event\.key === "End"/);
+  assert.match(contract, /Production Follow\/Unfollow should optimistically update every mounted surface/);
+  assert.match(contract, /Phase 10 is \*\*Ready for engineering handoff\*\*/);
 });

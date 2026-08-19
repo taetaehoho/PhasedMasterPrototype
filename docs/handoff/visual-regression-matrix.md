@@ -107,7 +107,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 ### Following profiles & Community picks — Phase 10
 
 - Capture Community Picks at 1440px, 768px, and 390px before and after its deterministic refresh. Each state contains one eligible Sports, Crypto, Mentions, and Culture entry; refresh replacement must not duplicate a visible domain.
-- At every width, capture both Follow and Following controls, profile opening, copy-to-slip, reactions, and `+N more` disclosure. Community card controls expose 44px visible touch targets at 768px and 390px; reduced-motion refresh remains static.
+- At 1440px and 768px, capture both Follow and Following card controls. At 390px confirm the card omits the Follow control, identity opens the public profile, and the profile exposes the same relationship state. At every width capture profile opening, copy-to-slip, reactions, and `+N more` disclosure. Visible Community controls expose 44px touch targets at 768px and 390px; reduced-motion refresh remains static.
 - Capture a public profile reached from Community Picks at all three widths. Follower and following counts, follow state, and entries match the selected identity; no unlaunched league inventory appears before its phase.
 
 ### Search

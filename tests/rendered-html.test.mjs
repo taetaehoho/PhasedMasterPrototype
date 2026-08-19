@@ -91,7 +91,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [7, "Ready for handoff"],
       [8, "Complete"],
       [9, "Ready for handoff"],
-      [10, "WIP"],
+      [10, "Ready for handoff"],
       [11, "WIP"],
       [12, "WIP"],
       [13, "WIP"],
@@ -2621,7 +2621,8 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="dialogScrim socialConnections__scrim"/);
   assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
   assert.match(css, /\.socialConnections__head \{[^}]*align-items: center;/, "The dialog title and close control should share one vertical center");
-  assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*overflow-y: auto;[^}]*padding-bottom: 12px;/, "The connection list should shrink into the dialog and leave scroll clearance below its final row");
+  assert.match(css, /\.socialConnections__panel \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*display: flex;[^}]*flex-direction: column;/, "The selected connections tabpanel should own the dialog's shrinking region");
+  assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1;[^}]*overflow-y: auto;[^}]*padding-bottom: 12px;/, "The connection list should scroll inside the selected tabpanel and leave clearance below its final row");
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
   assert.match(profileBar, /const profileConnections = socialConnectionsFor\(profile\.handle\)/, "Each profile should resolve independent Followers and Following fixtures through the Social registry");
   assert.match(profileBar, /role="list" aria-label=\{visibleCountLabel\} aria-describedby=\{partialDescriptionId\}/, "The connections list should announce how many people are actually rendered");

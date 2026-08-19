@@ -12127,7 +12127,8 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections__tabs button { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-tertiary); font: 600 14px/20px var(--font-ui); cursor: pointer; }
 .socialConnections__tabs button[aria-selected="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .socialConnections__tabs span { color: inherit; font-weight: 400; }
-.socialConnections__list { min-height: 0; flex: 1 1 220px; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-bottom: 12px; }
+.socialConnections__panel { min-height: 0; flex: 1 1 220px; display: flex; flex-direction: column; }
+.socialConnections__list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-bottom: 12px; }
 .socialConnections__row { min-height: 68px; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--divider); }
 .socialConnections__row:last-child { border-bottom: 0; }
 .socialConnections__person { min-width: 0; flex: 1; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
