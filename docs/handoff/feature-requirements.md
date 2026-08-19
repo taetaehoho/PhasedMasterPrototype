@@ -402,6 +402,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Revalidate visible entries as their markets change. When an entry can no longer be copied, fade it out, replace it with the next eligible entry, announce the refresh, and honor reduced-motion preferences.
 - Keep Community Picks separate from Your updates personalization.
 - Use a mixed fixture set of supplied portrait, stylized-person, cat, and object/food avatars rather than repeating a single synthetic-character style. The supplied pho image maps to the `pho_guy` profile fixture.
+- Public-profile routing, registry order, eligibility/replacement, Social connection states, modal focus, and required viewports are governed by [Social scenarios](./social-scenarios.md).
 
 ## Demo controls
 

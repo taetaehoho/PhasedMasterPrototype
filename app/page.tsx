@@ -66,6 +66,13 @@ import {
   validateYourUpdatesRegistry,
 } from "./updates/registry";
 import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
+import {
+  SOCIAL_FEED_SCENARIOS,
+  SOCIAL_REFRESH_COMPLETE_MESSAGE,
+  SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_VISIBLE_FEED_LIMIT,
+} from "./social/registry";
+import type { SocialFeedScenario } from "./social/model";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
@@ -5712,8 +5719,8 @@ const BOTTOM_SHEET_FOCUSABLE = [
 
 /** Keep a modal sheet self-contained for keyboard users, while preserving the
     launcher as the destination when the sheet is dismissed. */
-function useBottomSheetFocus(open: boolean, onDismiss: () => void) {
-  const ref = useRef<HTMLDivElement | null>(null);
+function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boolean, onDismiss: () => void) {
+  const ref = useRef<T | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const dismissRef = useRef(onDismiss);
 
@@ -5738,7 +5745,7 @@ function useBottomSheetFocus(open: boolean, onDismiss: () => void) {
     };
   }, [open]);
 
-  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (event: ReactKeyboardEvent<T>) => {
     if (event.key === "Escape") {
       event.preventDefault();
       dismissRef.current();
@@ -7340,11 +7347,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   onOpenProfile: (profile: Person) => void;
 }) {
   const [tab, setTab] = useState(initialTab);
-  useEffect(() => {
-    const closeOnEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose);
 
   const fixtureHandles = SOCIAL_CONNECTIONS[profile.handle]?.[tab] ?? (tab === "following" ? DEFAULT_FOLLOWING : ["fourthandlong", "bobcombos", "linewatcher"]);
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
@@ -7354,7 +7357,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
-    <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
+    <section ref={dialogFocus.ref} tabIndex={-1} onKeyDown={dialogFocus.onKeyDown} className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
       <header className="socialConnections__head">
         <h2 id="social-connections-title">{profile.name}</h2>
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
@@ -7539,19 +7542,8 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
   return <WinnerPickChips picks={picks} fallback="Crypto market" />;
 }
 
-type FeedEntry = { id: string; handle: string; when: string; selectionIds: string[]; stake: number; reactions: ReactionState[]; expiresAfterMs?: number };
-
-const FOLLOW_FEED: FeedEntry[] = [
-  { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: 10000 },
-  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
-  { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-hurts", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
-  { id: "feed-sga", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
-  { id: "feed-jokic", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-mcdavid", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
-];
+type FeedEntry = SocialFeedScenario;
+const FOLLOW_FEED: FeedEntry[] = SOCIAL_FEED_SCENARIOS;
 
 function communityEntrySelections(entry: FeedEntry) {
   return entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
@@ -7562,6 +7554,7 @@ function communityEntryIsEligible(entry: FeedEntry) {
   if (legs.length !== entry.selectionIds.length || legs.some((leg) => leg.suspended)) return false;
   const verticals = new Set(legs.map((leg) => leg.feed?.domain ?? "sports"));
   if (verticals.size !== 1) return false;
+  if (Array.from(verticals)[0] !== entry.domain) return false;
   if (verticals.has("sports") && new Set(legs.map((leg) => leg.gameId)).size !== 1) return false;
   return legs.every((leg) => leg.feed?.domain !== "crypto" || (leg.feed.windowMinutes ?? 0) >= 15);
 }
@@ -7573,6 +7566,7 @@ function communityEntryDomain(entry: FeedEntry) {
 
 function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut = false, onAuth = () => {}, initialExpanded = false, replacing = false, refreshed = false }: { entry: FeedEntry; following: boolean; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut?: boolean; onAuth?: () => void; initialExpanded?: boolean; replacing?: boolean; refreshed?: boolean }) {
   const [entryModalOpen, setEntryModalOpen] = useState(initialExpanded);
+  const entryModalFocus = useBottomSheetFocus<HTMLElement>(entryModalOpen, () => setEntryModalOpen(false));
   const person = personFor(entry.handle);
   const legs = communityEntrySelections(entry);
   const slipLegs = legs;
@@ -7629,7 +7623,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
-      <section className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
+      <section ref={entryModalFocus.ref} tabIndex={-1} onKeyDown={entryModalFocus.onKeyDown} className="winnerEntryModal communityEntryModal" role="dialog" aria-modal="true" aria-labelledby={`${entry.id}-entry-title`}>
         <div className="winnerEntryModal__head">
           <div className="communityEntryModal__title">
             <h2 id={`${entry.id}-entry-title`}>{legs[0]?.feed?.assets ? "Multi-asset pick" : isParlay ? `${legs.length} pick combo` : "1 pick"}</h2>
@@ -7645,7 +7639,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
 }
 
 function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
-  const [entries, setEntries] = useState(() => FOLLOW_FEED.filter(communityEntryIsEligible).slice(0, 4));
+  const [entries, setEntries] = useState(() => FOLLOW_FEED.filter(communityEntryIsEligible).slice(0, SOCIAL_VISIBLE_FEED_LIMIT));
   const [replacingEntryId, setReplacingEntryId] = useState<string | null>(null);
   const [refreshedEntryId, setRefreshedEntryId] = useState<string | null>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
@@ -7659,7 +7653,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
     let refreshedTimer: number | null = null;
     const expiryTimer = window.setTimeout(() => {
       setReplacingEntryId(expiringEntry.id);
-      setRefreshMessage("Refreshing an unavailable combo…");
+      setRefreshMessage(SOCIAL_REFRESH_START_MESSAGE);
       const transitionMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
@@ -7684,7 +7678,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
         });
         setReplacingEntryId(null);
         setRefreshedEntryId(replacement?.id ?? null);
-        setRefreshMessage("Community picks refreshed");
+        setRefreshMessage(SOCIAL_REFRESH_COMPLETE_MESSAGE);
         refreshedTimer = window.setTimeout(() => setRefreshedEntryId(null), 420);
         messageTimer = window.setTimeout(() => setRefreshMessage(""), 1800);
       }, transitionMs);

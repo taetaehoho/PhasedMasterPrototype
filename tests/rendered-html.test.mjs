@@ -1315,10 +1315,9 @@ test("server-renders the Longshot prototype", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Markets • Longshot<\/title>/i);
-  assert.match(html, /Primary navigation/);
-  assert.match(html, />Home<\/button>/);
-  assert.match(html, /Claim deposit match/);
-  assert.match(html, /Search leagues, teams, players, games, markets, contests, profiles, and topics/);
+  assert.match(html, /appShell appShell--routeResolving/);
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /<script id="_R_">import\("\/assets\/index-/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
 });
 
@@ -2602,6 +2601,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
 
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const socialRegistry = await readFile(new URL("../app/social/registry.ts", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
@@ -2613,8 +2613,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
-  assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, 4\)/, "The lobby should show the four most recent eligible Community cards");
-  assert.match(page, /\{ id: "feed-mahomes"[\s\S]*?\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
+  assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, SOCIAL_VISIBLE_FEED_LIMIT\)/, "The lobby should use the governed visible Community-card limit");
+  assert.match(socialRegistry, /id: "feed-mahomes", domain: "sports"[\s\S]*?id: "feed-crypto", domain: "crypto"[\s\S]*?id: "feed-mentions", domain: "mentions"[\s\S]*?id: "feed-culture", domain: "culture"/, "The canonical initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
@@ -2640,18 +2640,19 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /const isFirstLegForEvent = legs\.find\(\(candidate\) => candidate\.gameId === leg\.gameId\)\?\.id === leg\.id;/, "Grouped picks should only show shared event context on their first leg");
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should use the complete BTC, ETH, and SOL multi-asset market");
+  assert.match(socialRegistry, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should use the complete BTC, ETH, and SOL multi-asset market");
   assert.match(page, /function pickCountForSelections[\s\S]*?selection\.feed\?\.domain === "crypto"[\s\S]*?selection\.feed\.assets\.length/, "A grouped multi-asset Crypto window must count each underlying asset as a pick");
   assert.match(page, /title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window\. Remove one to continue\."/, "The slip must explain the incompatible Crypto window shapes");
   assert.match(page, /Boolean\(item\.feed\.assets\?\.length\) !== selectionIsMultiAsset/, "The slip must detect a multi-asset and single-asset window in the same Crypto interval");
   assert.match(page, /"Bitcoin price up", 1\.5[\s\S]*?"Ethereum price up", 1\.5[\s\S]*?"Solana price down", 1\.5/, "Crypto Community picks must use the source product's per-leg multiplier");
-  assert.match(page, /id: "feed-hurts"[\s\S]*?selectionIds: \["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"\]/, "The Community feed should retain a valid same-game combo longer than three picks");
+  assert.match(socialRegistry, /id: "feed-hurts"[\s\S]*?selectionIds: \["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"\]/, "The Community feed should retain a valid same-game combo longer than three picks");
   assert.match(card, /const visibleLegs = legs\.slice\(0, 3\);/, "Long Community entries should keep three picks visible on the card");
   assert.match(card, /aria-haspopup="dialog"[\s\S]*?setEntryModalOpen\(true\)/, "The long-entry disclosure should open the full entry modal");
   assert.match(card, />\+ \{hiddenCount\} more<\/button>/, "Long Community entries should state how many picks remain hidden");
   assert.match(card, /className="winnerEntryModal communityEntryModal" role="dialog"/, "Long Community entries should reuse the winner-style modal treatment");
-  assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
-  assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
+  assert.match(card, /useBottomSheetFocus<HTMLElement>\(entryModalOpen[\s\S]*?ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\}/, "The Community full-entry modal should move, trap, and restore focus through the shared contract");
+  assert.match(socialRegistry, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
+  assert.match(socialRegistry, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
   assert.match(page, /context: "Today, 10–10:15am", windowMinutes: 15/, "Crypto picks should use a Community-safe window of at least 15 minutes");
   assert.doesNotMatch(page, /context: "Today, 10–10:05am"/, "Five-minute Crypto windows should not be featured in Community Picks");
   assert.match(page, /function communityEntryIsEligible[\s\S]*?windowMinutes \?\? 0\) >= 15/, "Community eligibility should reject Crypto windows under 15 minutes");
@@ -2659,7 +2660,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /const activeDomains = new Set\([\s\S]*?entry\.id !== expiringEntry\.id[\s\S]*?!activeDomains\.has\(entryDomain\)/, "A refreshed Community card must preserve the visible domain mix instead of duplicating a domain");
   assert.match(page, /function personFor[\s\S]*?followers: 0, following: 0/, "Fallback identities must include typed follower and following counts");
   assert.match(page, /if \(!componentReviewRouteResolved\) \{[\s\S]*?appShell--routeResolving/, "Phase review links should hold a neutral shell until their URL-backed route resolves");
-  assert.match(feed, /Refreshing an unavailable combo…[\s\S]*?Community picks refreshed/, "Unavailable Community entries should announce their replacement");
+  assert.match(feed, /setRefreshMessage\(SOCIAL_REFRESH_START_MESSAGE\)[\s\S]*?setRefreshMessage\(SOCIAL_REFRESH_COMPLETE_MESSAGE\)/, "Unavailable Community entries should use the canonical announcement contract");
+  assert.match(socialRegistry, /SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…"[\s\S]*?SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed"/);
   assert.match(feed, /prefers-reduced-motion: reduce/, "The replacement timing should honor reduced-motion preferences");
   assert.match(card, /feedCard--replacing[\s\S]*?feedCard--refreshed/, "Community cards should expose outgoing and replacement animation states");
   assert.match(page, /context: "Nebius Q2 call • Aug 12, 8am"/, "Mention picks should separate the call date and time with a comma");

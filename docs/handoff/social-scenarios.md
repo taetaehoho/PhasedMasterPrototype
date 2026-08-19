@@ -1,0 +1,59 @@
+# Social scenario contract
+
+This document is the Phase 10 source of truth for public Portfolio profiles, following, Social connections dialogs, and Community Picks. It mirrors the canonical fixtures in `app/social/registry.ts`: the registry owns rendered fixture values and order, while this document owns their product meaning, interaction rules, and review expectations.
+
+## Product boundary
+
+- Phase 10 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
+- A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 10 shell owns the visible identity, counts, and Follow control.
+- The selected identity must drive the Portfolio entries and summary. Phase-gated league data cannot leak through the embedded document.
+- Community Picks is a mixed-domain authored-entry feed, not a feed filtered to people already followed and not a second Your updates surface.
+
+## Canonical Community feed
+
+The customer feed shows the first four eligible registry entries. The first view must contain exactly one Sports, Crypto, Mentions, and Culture entry in that order. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
+
+| Order | Scenario ID | Domain | Purpose |
+| --- | --- | --- | --- |
+| 01 | `feed-mahomes` | sports | Visible Sports combo and deterministic unavailable-entry refresh trigger |
+| 02 | `feed-crypto` | crypto | Visible complete BTC + ETH + SOL window |
+| 03 | `feed-mentions` | mentions | Visible two-phrase authored entry |
+| 04 | `feed-culture` | culture | Visible binary Culture entry |
+| 05 | `feed-crypto-single` | crypto | Eligible single-asset replacement inventory |
+| 06 | `feed-hurts` | sports | Four-pick progressive-disclosure and full-entry dialog |
+| 07 | `feed-sga` | sports | Basketball fixture after its launch phase |
+| 08 | `feed-jokic` | sports | Additional basketball replacement inventory |
+| 09 | `feed-mcdavid` | sports | Hockey replacement inventory and no-reactions state |
+
+Eligibility is fail-closed: every selection ID resolves, no selection is suspended, all selections share one domain, Sports legs share one event, and Crypto windows are at least 15 minutes. The prototype revalidates the deterministic first fixture after 10 seconds. It announces **Refreshing an unavailable combo…**, replaces the card with the first eligible non-visible, non-retired entry whose domain is not already visible, then announces **Community picks refreshed**. Reduced motion removes movement but not the state change or announcements.
+
+## Card and copy contract
+
+- A Community card exposes identity, timestamp, Follow/Following, share, reactions, selections, and one multiplier/copy control. It never shows a Following chip.
+- Three picks remain visible. `+N more` opens the complete authored entry in a modal; copying remains atomic across all missing selections.
+- A complete BTC + ETH + SOL window stays one visual group and counts as three copied picks. Same-interval multi-asset and single-asset Crypto windows remain incompatible under the shared slip contract.
+- Distinct Mention phrases remain distinct selections even when their submitted outcome is the same.
+- Zero eligible entries suppress the complete Community section.
+
+## Modal and focus contract
+
+Every Phase 10 surface with `aria-modal="true"` follows the same contract as the shared Phase 7 winner modal:
+
+1. Opening records the exact invoking control, locks background scrolling, and moves focus into the dialog without scrolling the page.
+2. Forward and reverse Tab remain inside the dialog. CSS-hidden controls are excluded from the loop.
+3. Escape, the scrim, and the visible close control dismiss the desktop modal. Supported mobile sheet dismissal remains available at its documented breakpoint.
+4. Dismissal restores focus to the exact connected invoking control.
+
+This applies to both the Community `+N more` full-entry dialog and the Followers/Following Social connections dialog. A scrim and `aria-modal="true"` without focus entry, containment, return, and scroll locking fails Phase 10 acceptance.
+
+## Scenario and viewport coverage
+
+- Public account and owned account; Follow, Following, and Follow back.
+- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts.
+- Community collapsed, full-entry dialog, copied, no reactions, deterministic refresh, and zero-eligible suppression.
+- Logged-in and logged-out behavior, reduced motion, desktop, responsive 768px, and mobile 390px.
+- Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, and no background focus leakage.
+
+## Acceptance and change rule
+
+`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/order row must match this table, the initial visible domains must remain Sports/Crypto/Mentions/Culture, and replacement inventory must remain available beyond the four visible cards.

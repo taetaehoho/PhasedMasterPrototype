@@ -167,6 +167,7 @@ from the lobby.
 - Keep profile search out until Advanced Search.
 - `10.a Components`: profile identity/activity, follow state, community cards, reactions, and disclosure variants.
 - `10.b In context`: Home Community Picks and linked public profiles.
+- The normative Phase 10 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
 
 ### Phase 11 — Search foundation
 

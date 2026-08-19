@@ -34,6 +34,7 @@ Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each r
 - Opening a sheet moves focus to its heading or first meaningful control; focus remains inside while modal.
 - Escape, backdrop, close action, or the supported gesture dismisses only when dismissal is allowed.
 - Dismissal returns focus to the launcher, Details action, or exact invoking control.
+- Phase 10 applies this contract to both the Community Picks `+N more` full-entry dialog and the Followers/Following Social connections dialog. See [Social scenarios](./social-scenarios.md); `aria-modal="true"` is invalid for these surfaces without focus entry, containment, return, and background-scroll locking.
 - Submitting and unknown-result states cannot be dismissed into an ambiguous duplicate-submit path.
 - Swipe-to-delete has an equivalent operable button and accessible confirmation; the gesture is never the only removal mechanism.
 - Validation notices are adjacent to their cause in reading order and point to a concrete repair action.
