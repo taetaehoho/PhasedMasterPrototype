@@ -4338,6 +4338,17 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow p strong { color: var(--color-text-primary); font-weight: 600; }
 .marketPredictionActivityRow p span { display: block; color: var(--color-text-primary); }
 .marketPredictionActivityRow time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.marketSocialPanel { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.marketSocialPanel__tabs { min-height: 58px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--divider); }
+.marketSocialPanel__tabs button { position: relative; min-width: 0; min-height: 58px; padding: 0 20px; color: var(--color-text-tertiary); font-family: var(--font-brand); font-size: 18px; line-height: 24px; text-align: left; }
+.marketSocialPanel__tabs button::after { position: absolute; right: 20px; bottom: -1px; left: 20px; height: 2px; border-radius: var(--radius-pill); background: transparent; content: ""; }
+.marketSocialPanel__tabs button[aria-selected="true"] { color: var(--color-text-primary); }
+.marketSocialPanel__tabs button[aria-selected="true"]::after { background: var(--color-text-primary); }
+.marketSocialPanel__tabs button:focus-visible { z-index: 1; outline: 2px solid var(--color-border-focus); outline-offset: -4px; border-radius: var(--radius-12); }
+.marketSocialPanel__body > [role="tabpanel"] { min-width: 0; }
+.marketSocialPanel .marketPredictionActivity,
+.marketSocialPanel .eventChat__panel { border-radius: 0; background: transparent; }
+.marketSocialPanel .eventChat > .marketListHead.srOnly { margin: 0; }
 .eventChat > .marketListHead,
 .sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
@@ -4680,7 +4691,6 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .mentionEventChatPre { --sports-support-panel-height: 380px; display: flex; flex-direction: column; gap: 16px; }
-.marketEventSection[data-section="chat"] > .marketPredictionActivity + .eventChat { margin-top: 16px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }

@@ -629,30 +629,39 @@ test("scheduled Mention event pages keep call-specific chat alongside the action
 
   assert.match(detail, /const isMentionMarket = market\.category === "Mention"/);
   assert.match(detail, /const isScheduledMention = isMentionMarket/);
-  assert.match(detail, /isScheduledMention && <div className="mentionEventChatPre">[\s\S]{0,180}<EventChat/);
+  assert.match(detail, /isScheduledMention && <div className="mentionEventChatPre">[\s\S]{0,220}<MarketSocialPanel/);
   assert.match(messages, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined/);
   assert.match(messages, /Building my picks before the call starts\./);
   assert.match(css, /\.mentionEventChatPre \{ --sports-support-panel-height: 380px; display: flex;/);
   assert.match(requirements, /call-specific chat appears in the main event-page flow/);
 });
 
-test("Phase 13 adds public Culture and Mention prediction activity immediately above Chat", async () => {
+test("Phase 13 combines public prediction activity and Chat in an Activity-first tab panel", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
+  const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 16 ? <>");
 
   assert.match(detail, /const showPredictionActivity = demoPhase >= 13 && \(isMentionMarket \|\| isCultureMarket\)/);
-  assert.match(detail, /showPredictionActivity && <MarketPredictionActivity market=\{market\} \/>[\s\S]{0,180}<EventChat/, "Activity must lead the mobile Chat section");
-  assert.match(detail, /showPredictionActivity && showMarketChat && <MarketPredictionActivity market=\{market\} \/>[\s\S]{0,180}showMarketChat && <div className="marketEventChat"><EventChat/, "Culture activity must lead desktop Chat");
+  assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,160}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
+  assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,140}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
+  assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
+  assert.match(socialPanel, /role="tablist" aria-label="Market community"/);
+  assert.match(socialPanel, /\(\["activity", "chat"\] as MarketSocialTab\[\]\)\.map/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading \/>/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
+  assert.match(socialPanel, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the two tabs must support keyboard navigation");
   assert.match(activity, /<strong>\{person\.name\}<\/strong> predicted <span>\{item\.contract\.label\} · \{choice\}<\/span>/);
   assert.match(activity, /<time>\{item\.when\}<\/time>/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.marketSocialPanel__tabs \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.marketSocialPanel__tabs button\[aria-selected="true"\]::after \{ background: var\(--color-text-primary\); \}/);
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {

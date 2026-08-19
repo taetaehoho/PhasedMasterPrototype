@@ -193,12 +193,12 @@ from the lobby.
 
 ### Phase 13 — Culture and mentions activity feed
 
-- Add a public activity module above Chat on Culture and Mention market pages.
+- Add one public Activity / Chat tab panel on Culture and Mention market pages, defaulting to Activity.
 - Each row must identify the person, the exact market outcome, the selected Yes/No side, and relative time; never infer activity from private entry data.
 - Keep the feed market-specific, ordered newest first, and visible to signed-in and signed-out viewers wherever the corresponding market is public.
-- On desktop, the activity module sits in the support rail immediately above Chat. On mobile, it leads the Chat section before the message feed and composer.
+- On desktop and mobile, Activity and Chat share one support panel with two tabs. Activity is selected first; Chat is the second tab and retains its message feed and composer when selected.
 - `13.a Components`: Culture and Mention prediction-activity specimens using the same shipping renderer.
-- `13.b In context`: open Culture and Mention market details with activity immediately above Chat.
+- `13.b In context`: open Culture and Mention market details with the Activity-first Activity / Chat panel in the shipping support location.
 
 ### Phase 14 — NHL market launch • September 29, 2026
 

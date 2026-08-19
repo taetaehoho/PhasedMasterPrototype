@@ -10,7 +10,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 - [Current GitHub handoff — 2026-08-19](./github-handoff-2026-08-19.md): verified private Sites version 694 boundary, cumulative Phase 10 work, and GitHub preflight status. It does not claim a GitHub push or pull request.
 - [Tuesday GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): historical local candidate boundary retained as evidence.
-- **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets in Phase 12 and public Culture/Mentions prediction activity above market Chat in Phase 13; NHL, NBA, Advanced search, and Popular players occupy Phases 14–17.
+- **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets in Phase 12 and an Activity-first Culture/Mentions Activity / Chat panel in Phase 13; NHL, NBA, Advanced search, and Popular players occupy Phases 14–17.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.
@@ -91,7 +91,7 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice. Social moves to Phase 10, Search foundation to Phase 11, Trending markets to Phase 12, and Culture/Mentions prediction activity to Phase 13. The parent Sports filter appears with NHL in Phase 14, when the hierarchy has more than one supported league; NBA follows in Phase 15 using the same complete-slice contract.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Phase 12 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Phase 13 adds public market-specific prediction activity above Chat on Culture and Mention details. Phase 17 introduces two companion player-prop sections on Home and the Markets lobby. Your updates is the personalized Home section that follows in Phase 18.
+- Phase 12 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Phase 13 combines public market-specific prediction activity and Chat in one Activity-first tab panel on Culture and Mention details. Phase 17 introduces two companion player-prop sections on Home and the Markets lobby. Your updates is the personalized Home section that follows in Phase 18.
 
 ## Required feature-spec format
 

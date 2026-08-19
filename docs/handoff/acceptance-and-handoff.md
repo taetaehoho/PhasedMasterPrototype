@@ -224,11 +224,12 @@ broadcasts move to Phase 4.
 
 ### Culture and mentions activity feed — Phase 13
 
-- Every public Culture and Mention market detail shows a market-specific activity feed immediately above Chat from Phase 13 onward.
+- Every public Culture and Mention market detail shows one Activity / Chat panel from Phase 13 onward. Activity is selected first and Chat is the second tab.
 - Each row names the person, exact contract or term, selected Yes/No side, and relative time. The feed is ordered newest first and never derives from private entry data.
-- Desktop places the feed in the support rail directly above Chat. Mobile places it first within the Chat section, before messages and the composer.
+- Desktop and mobile place the same Activity / Chat panel in the existing support location. Activity is initially selected; Chat reveals the messages and composer without introducing a second card.
 - Signed-out viewers can read public activity; authentication remains required only for actions that already require an account.
-- Phase 13 Components contains separate Culture and Mention specimens that use the shipping `MarketPredictionActivity` renderer.
+- The tabs use the standard roving-focus contract: one selected tab, one visible tabpanel, Arrow Left/Right and Home/End navigation, and no duplicated Activity or Chat heading.
+- Phase 13 Components contains separate Culture and Mention specimens that use the shipping `MarketPredictionActivity` renderer inside `MarketSocialPanel`.
 
 ### NHL market launch — Phase 14
 
