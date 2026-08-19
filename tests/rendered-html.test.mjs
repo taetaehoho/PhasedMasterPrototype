@@ -239,7 +239,9 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /selected=\{isSelected\(/);
   assert.match(card, /<span className="collectionCard__overflow">\+\{market\.contracts\.length - 3\} more<\/span>/);
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
-  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
+  assert.match(page, /const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;/);
+  assert.match(card, /previewContracts\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
+  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : ` collectionContractActions--multi\$\{hasLongPreviewLabel \? " collectionContractActions--longLabels" : ""\}`/);
   assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
   assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{!isSingleMarket\}/, "a one-card Culture lobby should not repeat its sole topic in a chip");
@@ -251,6 +253,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
+  assert.match(css, /\.collectionContractActions--multi\.collectionContractActions--longLabels \{ grid-template-columns: minmax\(0, 1fr\); \}/, "long Culture labels should move the card's selectors onto one full-width rail");
   assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture:not\(\.collectionGrid--oneMarket\) \.collectionContractActions--binary \{ margin-top: auto; \}/, "binary Culture selectors should align with the final row of a multi-outcome card beside them");
   assert.match(css, /\.collectionContractActions--multi \.collectionContractAction \{ pointer-events: auto; \}/, "outcome shortcuts must stay interactive while overflow text falls through to the card-open target");
   assert.match(css, /\.collectionCard__overflow \{[^}]*min-height: 44px;[^}]*color: var\(--color-text-tertiary\);/);

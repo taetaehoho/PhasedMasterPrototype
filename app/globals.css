@@ -3951,6 +3951,10 @@ h1, h2, h3, p { margin: 0; }
 .collectionContractActions { position: relative; z-index: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
 .collectionContractActions--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .collectionContractActions--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; pointer-events: none; }
+/* Culture preview labels longer than 28 characters need the complete card
+   measure. When any visible label crosses that threshold, keep every selector
+   in the card on one stable full-width rail rather than mixing grid widths. */
+.collectionContractActions--multi.collectionContractActions--longLabels { grid-template-columns: minmax(0, 1fr); }
 /* When binary and multi-outcome cards share a grid row, anchor the shorter
    binary selector group to the card bottom so it meets the multi card's final
    outcome row. One-column phone layouts and single feature cards keep their

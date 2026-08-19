@@ -8861,9 +8861,12 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
   );
 }
 
+const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
+
 function CollectionMarketCard({ market, selections = [], showTopic = true, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
   const previewContracts = market.contracts.slice(0, 3);
+  const hasLongPreviewLabel = previewContracts.some((contract) => contract.label.trim().length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD);
   const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
     <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
@@ -8875,7 +8878,7 @@ function CollectionMarketCard({ market, selections = [], showTopic = true, onOpe
           {market.closes && <small className="collectionCard__date">{market.closes}</small>}
         </span>
       </button>
-      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : " collectionContractActions--multi"}`} role="group" aria-label={`${market.title} outcomes`}>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ` collectionContractActions--multi${hasLongPreviewLabel ? " collectionContractActions--longLabels" : ""}`}`} role="group" aria-label={`${market.title} outcomes`}>
         {market.contracts.length === 1 ? <>
           <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
