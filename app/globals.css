@@ -12271,7 +12271,8 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
   .portfolioViewer__who { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
   .portfolioViewer__id { width: 100%; flex: none; }
-  .portfolioViewer__identityLine { min-height: 44px; }
+  .portfolioViewer__identityLine { min-height: 0; }
+  .portfolioViewer__identityLine--linked { min-height: 44px; }
   .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
   .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */

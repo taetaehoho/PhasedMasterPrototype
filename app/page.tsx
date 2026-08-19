@@ -7373,7 +7373,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id">
-            <span className="portfolioViewer__identityLine">
+            <span className={profile.xHandle ? "portfolioViewer__identityLine portfolioViewer__identityLine--linked" : "portfolioViewer__identityLine"}>
               <strong>{profile.name}</strong>
               {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
             </span>
