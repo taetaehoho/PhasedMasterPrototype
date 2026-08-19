@@ -6324,7 +6324,7 @@ test("Culture mobile outcomes follow the compact Mention tab treatment without M
   assert.doesNotMatch(cultureResolved, /Mentioned|Not mentioned/, "Culture must retain its own factual result language");
 });
 
-test("Culture selections can compare supplied thumbnails with the text-only baseline", async () => {
+test("Culture selections use artwork only when each outcome has a bespoke image", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const rows = sliceBetween(page, "const CULTURE_SELECTION_ARTWORK", "function MarketInfoPanel");
@@ -6334,10 +6334,9 @@ test("Culture selections can compare supplied thumbnails with the text-only base
 
   assert.match(page, /type CultureSelectionArtwork = "with-images" \| "without-images";/);
   assert.match(page, /useState<CultureSelectionArtwork>\("with-images"\)/);
-  assert.match(rows, /"more-bieber-baby": "\/assets\/markets\/culture-thumb-family\.jpg"/);
-  assert.match(rows, /"more-ai-model-release": "\/assets\/markets\/culture-thumb-technology\.jpg"/);
-  assert.match(rows, /"more-city-record": "\/assets\/markets\/culture-thumb-chicago\.jpg"/);
   assert.match(rows, /"award-1": "\/assets\/markets\/film-poster-north-star\.jpg"/);
+  assert.doesNotMatch(rows, /"more-moderna-events"/, "market-level Moderna identity must not repeat beside every outcome");
+  assert.doesNotMatch(rows, /CULTURE_SELECTION_ARTWORK\[market\.id\]/, "outcome rows must never fall back to the market header image");
   assert.match(rows, /<img className="contractArtwork" src=\{artwork\} alt="" loading="lazy" \/>/, "selection art stays decorative so the contract label remains the accessible name");
   assert.match(detail, /showCultureArtwork=\{isCultureMarket && cultureSelectionArtwork === "with-images"\}/);
   assert.match(openDetail, /market\.category === "More"[\s\S]*?setCultureSelectionArtwork\(market\.contracts\.length > 1 \? "with-images" : "without-images"\)/, "single-outcome Culture details should default to text-only while multi-outcome details keep artwork");

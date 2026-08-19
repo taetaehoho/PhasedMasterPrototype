@@ -10321,10 +10321,6 @@ function MentionReviewExplanation({ market, contract }: { market: DetailMarket; 
 }
 
 const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
-  "more-bieber-baby": "/assets/markets/culture-thumb-family.jpg",
-  "more-ai-model-release": "/assets/markets/culture-thumb-technology.jpg",
-  "more-moderna-events": "/assets/markets/moderna-logo.png",
-  "more-city-record": "/assets/markets/culture-thumb-chicago.jpg",
   "award-1": "/assets/markets/film-poster-north-star.jpg",
   "award-2": "/assets/markets/film-poster-afterlight.jpg",
   "award-3": "/assets/markets/film-poster-second-city.jpg",
@@ -10337,7 +10333,7 @@ const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
 
 function MarketContractIdentity({ market, contract, showArtwork }: { market: DetailMarket; contract: BinaryContract; showArtwork: boolean }) {
   const artwork = showArtwork && market.category === "More"
-    ? CULTURE_SELECTION_ARTWORK[contract.id] ?? CULTURE_SELECTION_ARTWORK[market.id]
+    ? CULTURE_SELECTION_ARTWORK[contract.id]
     : undefined;
   return <span className={artwork ? "contractCopy contractCopy--withArtwork" : "contractCopy"}>
     {artwork && <img className="contractArtwork" src={artwork} alt="" loading="lazy" />}
