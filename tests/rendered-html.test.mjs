@@ -254,6 +254,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(specimen, /function PhaseCultureLongLabelRuleSpecimen\(\)/);
+  assert.match(specimen, /id: "component-culture-long-labels",[\s\S]*?topic: "Basketball",[\s\S]*?tag: "Sports",/);
   assert.match(specimen, /Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time\?/);
   assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);

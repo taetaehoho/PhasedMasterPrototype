@@ -8876,7 +8876,7 @@ function CollectionMarketCard({ market, selections = [], showTopic = true, onOpe
   return (
     <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
       <button type="button" className="collectionCard__open" onClick={onOpen} aria-label={`View ${market.title}`}>
-        <span className="collectionCard__head"><DetailIdentity market={market} />{showTopic && <span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span>}</span>
+        <span className="collectionCard__head"><DetailIdentity market={market} />{showTopic && <span className="marketTopicTag"><TopicIcon topic={market.tag === "Sports" ? market.topic : (market.tag ?? market.topic)} /><span>{market.tag ?? market.topic}</span></span>}</span>
         <span className="collectionCard__copy">
           <strong>{market.title}</strong>
           <span>{market.description}</span>
@@ -14850,10 +14850,10 @@ function PhaseCultureLongLabelRuleSpecimen() {
   const market: DetailMarket = {
     ...sourceMarket,
     id: "component-culture-long-labels",
-    topic: "Culture",
-    tag: "Culture",
+    topic: "Basketball",
+    tag: "Sports",
     title: "What WNBA-related events will occur by end of week?",
-    description: "A current sentence-length Culture market used to review the Aug 18 selector layout rule.",
+    description: "A current sentence-length market used to review the Aug 18 selector layout rule.",
     closes: "Aug 23 • 11pm ET",
     contracts: [
       { ...sourceMarket.contracts[0], id: "component-enes-kanter-x", label: "Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time?" },
