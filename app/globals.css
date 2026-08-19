@@ -7242,6 +7242,20 @@ h1, h2, h3, p { margin: 0; }
 }
 .appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
 .phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
+/* The production desktop summary is absolutely positioned over the Portfolio
+   content rail. In the isolated component catalogue there is no rail beneath
+   it, so keep the summary in the specimen's grid flow. This lets the specimen
+   own its full height and keeps the catalogue pagination below the preview. */
+@media (min-width: 1100px) {
+  .phaseActualComponent--portfolio-follow .portfolioViewer__bar { align-items: stretch; }
+  .phaseActualComponent--portfolio-follow .portfolioViewer__barInner { min-height: 0; align-items: center; }
+  .phaseActualComponent--portfolio-follow .portfolioViewer__summary {
+    position: static;
+    grid-area: 1 / 2;
+    width: 100%;
+    justify-self: end;
+  }
+}
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
 .phaseActualComponent--page { width: 100%; max-width: 1240px; overflow: visible; }

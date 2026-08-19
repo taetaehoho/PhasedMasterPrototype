@@ -1970,6 +1970,11 @@ test("component specimens use a single-card tab browser", async () => {
   assert.doesNotMatch(specimen, /phaseSpecimen__grid phaseSpecimen__grid--components">\{content\}/);
 });
 
+test("portfolio follow documentation keeps its performance summary in flow", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;[\s\S]*?grid-area: 1 \/ 2;/, "The documentation preview must reserve height for the summary before component pagination");
+});
+
 test("analytics and metrics tabs begin with phase 2", async () => {
   const [page, css, manifest] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
