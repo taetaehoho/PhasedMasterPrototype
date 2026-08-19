@@ -4879,7 +4879,7 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /\.tab-record\{display:none\}[\s\S]*?@media \(max-width:768px\)\{[\s\S]*?\.tab-record\{display:flex\}/, "Record should be a mobile-only destination");
   assert.match(portfolio, /@media \(max-width:600px\)\{[\s\S]*?\.tabs\{width:100%;gap:0\}[\s\S]*?\.tab\{min-width:0;min-height:44px;flex:1 1 0;justify-content:center;font:400 14px\/20px Inter;padding:0;/, "Portfolio mobile tabs must use equal compact columns without shrinking the safe target");
   assert.match(portfolio, /const record = which==='record'&&window\.innerWidth<=768;[\s\S]*?mobileSummary\.classList\.toggle\('record-active',record\);/, "Record should reuse the shipping performance summary without duplicating it");
-  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary\.record-active \.sum-perf\{padding:12px 0 0;background:transparent;border-radius:0\}/, "the mobile Record tab must present edge-to-edge performance content without a redundant outer card or horizontal inset");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary\.record-active \.sum-perf\{padding:0;background:transparent;border-radius:0\}/, "the mobile Record tab must present edge-to-edge performance content without redundant outer padding or a nested card");
   assert.match(portfolio, /@media \(max-width:600px\)\{[\s\S]*?\.catbar\{[^}]*grid-template-columns:96px repeat\(2,minmax\(0,1fr\)\)[\s\S]*?\.catbar::before\{width:96px;transform:none;[\s\S]*?transition:left var\(--motion-tab\)/, "the mobile All category segment should be narrower while retaining the shared sliding selection treatment");
 });
 
