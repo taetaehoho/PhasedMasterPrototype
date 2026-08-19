@@ -6991,7 +6991,7 @@ type Person = { name: string; handle: string; avatar: string; joined: string; fo
 
 const SOCIAL_USERS: Person[] = [
   { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63, xHandle: "bobcombos" },
-  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91 },
+  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91, xHandle: "fourthandlong" },
   { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026", followers: 517, following: 38 },
   { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026", followers: 376, following: 52 },
   { name: "North Star", handle: "northstar", avatar: "/assets/avatars/cat-pop.png", joined: "Joined Feb 2026", followers: 694, following: 74 },
