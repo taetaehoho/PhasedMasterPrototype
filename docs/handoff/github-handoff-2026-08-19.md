@@ -32,6 +32,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Mobile underline tabs use one compact system across Portfolio and shared market surfaces: 14px/20px labels, equal flexible columns, a 44px interaction target, one baseline, and one 2px selected underline.
 - Activity selection rows vertically center every Yes/No chip against its contract label for both singles and combo legs.
 - Activity display names stack above action summaries so narrow-panel wrapping does not orphan a final summary word.
+- Portfolio All / Contests / Markets now uses the universal sliding selected pill, including the reduced-motion fallback, instead of crossfading independent button fills.
 
 ## Verification
 

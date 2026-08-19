@@ -80,6 +80,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   --tab-track-inset:4px; --tab-track-gap:4px; --tab-track-border:1px solid var(--border-subtle);
   --tab-segmented-height:36px; --tab-segmented-mobile-height:44px;
   --tab-label-size:14px; --tab-label-line-height:20px; --tab-label-weight:600;
+  --motion-tab:200ms;
   /* canonical type sizes; individual roles own weight and line-height */
   --type-default-xs-size:12px; --type-default-sm-size:14px; --type-default-md-size:16px;
   --page-max:1760px;
@@ -354,7 +355,7 @@ html.social-header-external .profile{display:none}
 @keyframes progressLiveBlink{0%,100%{opacity:.42}50%{opacity:.82}}
 .cards.panel-anim{animation:tabPanelIn .2s cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion: reduce){
-  .tab-underline,.nav-panel,.nav-dd-menu{transition:none}
+  .tab-underline,.catbar::before,.nav-panel,.nav-dd-menu{transition:none}
   .cards.panel-anim{animation:none}
   .panel{transition:none} .scrim{transition:none} .nav-drawer.open{animation:none}
   .state.live::after{animation:none}
@@ -364,15 +365,20 @@ html.social-header-external .profile{display:none}
   .streak-progress .spdot.next{animation:none}
 }
 /* Category filters use the canonical Foundation segmented-control pattern. */
-.catbar{width:360px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+.catbar{position:relative;width:360px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--tab-track-gap);align-items:center;padding:var(--tab-track-inset);
   border:var(--tab-track-border);border-radius:var(--r-pill)}
-.catpill{min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
+.catbar::before{content:"";position:absolute;z-index:0;top:var(--tab-track-inset);bottom:var(--tab-track-inset);left:var(--tab-track-inset);
+  width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - var(--tab-track-gap) - var(--tab-track-gap)) / 3);border-radius:var(--r-pill);
+  background:var(--surface-overlay);transition:transform var(--motion-tab) cubic-bezier(.4,0,.2,1)}
+.catbar[data-cat-index="1"]::before{transform:translateX(calc(100% + var(--tab-track-gap)))}
+.catbar[data-cat-index="2"]::before{transform:translateX(calc(200% + var(--tab-track-gap) + var(--tab-track-gap)))}
+.catpill{position:relative;z-index:1;min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
   font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
   background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  transition:background .15s ease,color .15s ease}
+  transition:color var(--motion-tab) cubic-bezier(.4,0,.2,1)}
 .catpill:hover{background:var(--surface-subtle);color:var(--text-primary)}
-.catpill.on{background:var(--surface-overlay);color:var(--text-primary)}
+.catpill.on,.catpill.on:hover{background:transparent;color:var(--text-primary)}
 .catpill .cnt{color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
 .catpill.on .cnt{color:inherit}   /* count matches label color on the selected pill */
 .card.cat-hidden{display:none!important}
@@ -1671,7 +1677,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="tab tab-record" id="tab-record" onclick="showTab('record')">Record</div>
       <span class="tab-underline" id="tabUnderline"></span>
     </div>
-    <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category">
+    <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category" data-cat-index="0">
       <button class="catpill on" role="tab" aria-selected="true" data-cat="all" onclick="setCat('all')">All</button>
       <button class="catpill" role="tab" aria-selected="false" data-cat="contest" onclick="setCat('contest')">Contests<span class="cnt js-catcount" data-for="contest"></span></button>
       <button class="catpill" role="tab" aria-selected="false" data-cat="market" onclick="setCat('market')">Markets<span class="cnt js-catcount" data-for="market"></span></button>
@@ -3900,6 +3906,8 @@ function setStreakVariant(v){
 }
 function setCat(cat){
   currentCat=cat;
+  const catbar=document.getElementById('catbar');
+  if(catbar) catbar.dataset.catIndex=String(Math.max(0,['all','contest','market'].indexOf(cat)));
   document.querySelectorAll('.catpill').forEach(p=>{
     const selected=p.dataset.cat===cat;
     p.classList.toggle('on',selected);

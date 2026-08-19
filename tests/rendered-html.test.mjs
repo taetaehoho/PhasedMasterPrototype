@@ -3907,6 +3907,7 @@ test("Your updates uses one shared card system, documented variants, and isolate
 test("tab and segmented-control families share the motion contract", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const cryptoTabs = await readFile(new URL("../app/crypto/full/components/TabBar.module.css", import.meta.url), "utf8");
   const cryptoSegments = await readFile(new URL("../app/crypto/full/components/SegmentedControl.module.css", import.meta.url), "utf8");
 
@@ -3925,6 +3926,9 @@ test("tab and segmented-control families share the motion contract", async () =>
   assert.match(page, /phaseComponentPanel/);
   assert.match(cryptoTabs, /slider[\s\S]*transition: transform/);
   assert.match(cryptoSegments, /slider[\s\S]*transition: transform[\s\S]*width/);
+  assert.match(portfolio, /\.catbar::before\{[^}]*transition:transform var\(--motion-tab\)/, "Portfolio category filters must use the universal sliding selected pill");
+  assert.match(portfolio, /catbar\.dataset\.catIndex=String/, "Portfolio category selection must move the shared pill between segments");
+  assert.match(portfolio, /\.tab-underline,\.catbar::before,\.nav-panel,\.nav-dd-menu\{transition:none\}/, "Portfolio segmented motion must stop under reduced motion");
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*transition-duration: \.01ms !important/);
 });
 
