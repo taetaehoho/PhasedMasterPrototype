@@ -2583,6 +2583,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="dialogScrim socialConnections__scrim"/);
   assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
   assert.match(css, /\.socialConnections__head \{[^}]*align-items: center;/, "The dialog title and close control should share one vertical center");
+  assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*overflow-y: auto;[^}]*padding-bottom: 12px;/, "The connection list should shrink into the dialog and leave scroll clearance below its final row");
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
