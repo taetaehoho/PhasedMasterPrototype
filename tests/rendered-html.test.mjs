@@ -2657,13 +2657,15 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
-  assert.match(profileBar, /const showProfileActions = Boolean\(profile\.xHandle\) \|\| !isSelf;/, "The profile action group should account for a linked X destination independently of Follow");
-  assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && !showProfileActions\)\}/, "An owned profile with no connections or linked account should omit the empty social row");
+  assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
   assert.match(profileBar, /\{!isSelf && <div className="portfolioViewer__follow">/, "A public profile must retain Follow even when both count counters are suppressed");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
   assert.match(profileBar, /profile\.xHandle && <a className="portfolioViewer__xLink" href=\{`https:\/\/x\.com\/\$\{profile\.xHandle\}`\} target="_blank" rel="noreferrer" aria-label=\{`Open @\$\{profile\.xHandle\} on X`\}/, "A linked profile should expose a named external X destination");
+  assert.match(profileBar, /className="portfolioViewer__who"[\s\S]*?portfolioViewer__id[\s\S]*?profile\.xHandle && <a className="portfolioViewer__xLink"[\s\S]*?<\/div>\s*<div className="portfolioViewer__social"/, "The linked X destination should belong to the identity row rather than the metrics/action row");
   assert.match(css, /\.portfolioViewer__xLink \{[^}]*width: 44px;[^}]*height: 44px;/, "The linked X destination should retain the universal 44px target");
+  assert.match(css, /\.portfolioViewer__xLink img \{[^}]*width: 32px;[^}]*height: 32px;/, "The visible linked X tile should be quieter than its preserved touch target");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__id strong \{ font-size: 20px; line-height: 26px; \}/, "Mobile profile display names should step down without shrinking the handle or touch controls");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");

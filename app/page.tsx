@@ -7366,23 +7366,20 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
   const showConnectionCounts = followerCount > 0 || followingCount > 0;
-  const showProfileActions = Boolean(profile.xHandle) || !isSelf;
   return (
     <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
+          {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
         </div>
-        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && !showProfileActions)}>
+        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
           {showConnectionCounts && <div className="portfolioViewer__counts">
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
           </div>}
-          {showProfileActions && <div className="portfolioViewer__actions">
-            {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
-            {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
-          </div>}
+          {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
         <PortfolioPerformanceSummary />
       </div>

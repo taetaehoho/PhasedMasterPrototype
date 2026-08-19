@@ -23,7 +23,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Public-profile follower totals use one relationship-aware calculation in both the profile header and Followers dialog.
 - Followers and Following use one roving tab stop, Left/Right and Home/End navigation, explicit tab-to-panel relationships, and a truthful visible-versus-total list label.
 - The Phase 10 contract now separates resolved product behavior from production integration: authoritative Social APIs, persistence rollback, pagination, stable IDs, and live market-driven revalidation are engineering wiring, not open product decisions.
-- Phase 10 profile review now includes URL-backed **Linked X** and **No linked X** states. Linked profiles expose the shared 44px X destination beside profile actions; unlinked profiles reserve no space.
+- Phase 10 profile review now includes URL-backed **Linked X** and **No linked X** states. Linked profiles expose a 32px visible X tile inside the shared 44px target in the identity row; unlinked profiles reserve no space.
 - Culture-card category/topic chips stay hidden through Phase 10 and first appear with Search foundation in Phase 11.
 - Phase 13 introduces a public, market-specific Culture and Mentions prediction feed immediately above Chat on market detail pages.
 - Activity preserves the authored public entry shape: singles show one outcome/side, while combos show their derived pick count and multiplier plus every outcome/side inline, following the existing Crypto activity contract without exposing private stake or payout information.

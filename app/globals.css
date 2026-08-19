@@ -12184,11 +12184,10 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
-.portfolioViewer__actions { display: flex; align-items: center; gap: 8px; }
 .portfolioViewer__xLink { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); color: var(--color-text-primary); transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__xLink:hover { background: var(--color-surface-raised); }
 .portfolioViewer__xLink:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
-.portfolioViewer__xLink img { width: 40px; height: 40px; display: block; }
+.portfolioViewer__xLink img { width: 32px; height: 32px; display: block; }
 .portfolioViewer__social .followButton { margin-left: 8px; }
 .portfolioViewer__summary { display: none; }
 .portfolioViewer--panelOpen .portfolioViewer__bar { visibility: hidden; }
@@ -12267,10 +12266,11 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
   .portfolioViewer__who { width: 100%; min-width: 0; }
   .portfolioViewer__id { flex: 1; }
+  .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
+  .portfolioViewer__xLink { margin-left: auto; }
   .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .portfolioViewer__actions { justify-self: end; }
   .portfolioViewer__stat { width: auto; min-width: 0; align-items: flex-start; text-align: left; }
   .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
