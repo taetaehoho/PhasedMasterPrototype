@@ -195,6 +195,7 @@ Result coverage is explicit and category-appropriate:
 
 - The summary card is concise and remains in the Portfolio feed.
 - When the Phase 10 social profile header is present, its Followers/Following count group ends at the same trailing edge as the feed filters. A visitor's Follow control, when present, occupies the analytics-rail column; the Profit / Loss rail begins 16px above the feed controls to keep the overview compact.
+- On mobile, Record is a first-class peer of Active and Resolved. Its Profit / Loss chart and metric tiles render directly in the Record tabpanel without an additional rounded outer card; the desktop and compacted-tablet analytics summary retains its card treatment outside that tab model.
 - `Details` opens a right-hand sidepanel without replacing or reflowing the feed.
 - The panel owns its internal scroll, uses modal dialog semantics while open, places the close control first in its action order, traps Tab/Shift+Tab, closes with Escape, and returns focus to the exact invoking Details control.
 - Previous/next entry navigation may appear when adjacent entries exist.

@@ -33,6 +33,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Activity selection rows vertically center every Yes/No chip against its contract label for both singles and combo legs.
 - Activity display names stack above action summaries so narrow-panel wrapping does not orphan a final summary word.
 - Portfolio All / Contests / Markets now uses the universal sliding selected pill, including the reduced-motion fallback, instead of crossfading independent button fills.
+- Mobile Portfolio Record removes the redundant outer analytics card and presents its chart and metric tiles directly in the tabpanel.
 
 ## Verification
 

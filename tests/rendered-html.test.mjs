@@ -4849,6 +4849,7 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /\.tab-record\{display:none\}[\s\S]*?@media \(max-width:768px\)\{[\s\S]*?\.tab-record\{display:flex\}/, "Record should be a mobile-only destination");
   assert.match(portfolio, /@media \(max-width:600px\)\{[\s\S]*?\.tabs\{width:100%;gap:0\}[\s\S]*?\.tab\{min-width:0;min-height:44px;flex:1 1 0;justify-content:center;font:400 14px\/20px Inter;padding:0;/, "Portfolio mobile tabs must use equal compact columns without shrinking the safe target");
   assert.match(portfolio, /const record = which==='record'&&window\.innerWidth<=768;[\s\S]*?mobileSummary\.classList\.toggle\('record-active',record\);/, "Record should reuse the shipping performance summary without duplicating it");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary\.record-active \.sum-perf\{padding:12px 24px 0;background:transparent;border-radius:0\}/, "the mobile Record tab must present performance content without a redundant outer card");
 });
 
 test("the runtime Portfolio registry covers every domain and responsive detail surface", async () => {
