@@ -13181,9 +13181,10 @@ h1, h2, h3, p { margin: 0; }
     justify-content: center;
   }
   /* The menu retains a 44px touch target, but its 24px glyph aligns with the
-     same 16px edge as the page content. The matching right margin leaves the
-     wordmark in its established position. */
+     same 16px edge as the page content. Pull the wordmark 4px toward that
+     glyph so the two marks read as one compact header group. */
   .menuButton { margin-left: -10px; margin-right: 10px; }
+  .mobileBrandLogo { transform: translate(-4px, 1px); }
 
   /* 40px, not the 44 the touch minimum would suggest: the avatar is the heaviest
      mark in the bar - a filled disc against a wordmark and a hairline menu glyph

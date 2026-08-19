@@ -1776,6 +1776,11 @@ test("desktop top-nav wordmark uses the reviewed optical alignment", async () =>
   assert.match(css, /\.mobileBrandLogo \{[^}]*transform: translateY\(1px\);/);
 });
 
+test("mobile header keeps the wordmark close to the aligned menu control", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.menuButton \{ margin-left: -10px; margin-right: 10px; \}[\s\S]*?\.mobileBrandLogo \{ transform: translate\(-4px, 1px\); \}/, "The logo should sit four pixels nearer to the mobile menu without moving the menu glyph off the page edge");
+});
+
 test("Hot streak cards put the L5 chart in the upper-right identity row", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
