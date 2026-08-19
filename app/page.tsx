@@ -1547,7 +1547,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
     closes: "Aug 23 • 11pm CT",
     resolvedDate: "Aug 23, 2026",
     volume: "$486K volume",
-    image: { src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue scientific and digital architecture" },
+    image: { src: "/assets/markets/moderna-logo.png", alt: "Moderna logo" },
     contracts: [
       { id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$118K" },
       { id: "moderna-rfk-post", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$104K" },
@@ -10282,7 +10282,7 @@ function MentionReviewExplanation({ market, contract }: { market: DetailMarket; 
 const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
   "more-bieber-baby": "/assets/markets/culture-thumb-family.jpg",
   "more-ai-model-release": "/assets/markets/culture-thumb-technology.jpg",
-  "more-moderna-events": "/assets/markets/culture-thumb-technology.jpg",
+  "more-moderna-events": "/assets/markets/moderna-logo.png",
   "more-city-record": "/assets/markets/culture-thumb-chicago.jpg",
   "award-1": "/assets/markets/film-poster-north-star.jpg",
   "award-2": "/assets/markets/film-poster-afterlight.jpg",
