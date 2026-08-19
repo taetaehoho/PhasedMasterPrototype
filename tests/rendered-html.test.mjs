@@ -2391,6 +2391,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
+  assert.match(page, /\{ label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
   assert.match(css, /\.drawerSubLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "mobile market destinations must match the drawer's 24px navigation role");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);

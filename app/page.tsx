@@ -3705,6 +3705,7 @@ export default function Home() {
       ? [{ label: "Home", active: activePage === "Home", divider: true, onSelect: () => navigatePrimary("Home") }]
       : []),
     { label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") },
+    { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
     // Markets categories are children of one destination. The drawer used to say
     // so with an eyebrow; it fences them with hairlines now, so each row names
     // the destination itself rather than relying on a heading that is gone.
