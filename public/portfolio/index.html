@@ -6407,6 +6407,14 @@ function alignResolvedMetricRails(root=document){
     ?[root]
     :[...root.querySelectorAll('.rrow[data-cat="market"]')];
   rows.forEach(row=>{
+    const details=row.querySelector(':scope > .rdetails');
+    const directButtons=details?[...details.querySelectorAll(':scope > .btn')]:[];
+    if(directButtons.length){
+      const actions=document.createElement('div');
+      actions.className='rbtns';
+      directButtons[0].before(actions);
+      directButtons.forEach(button=>actions.appendChild(button));
+    }
     const metrics=[...row.querySelectorAll('.rmetrics .metric')];
     const firstRail=Math.max(1,5-metrics.length);
     metrics.forEach((metric,index)=>{
