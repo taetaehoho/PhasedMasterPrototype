@@ -28,6 +28,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Activity preserves the authored public entry shape: singles show one outcome/side, while combos show their derived pick count and multiplier plus every outcome/side inline, following the existing Crypto activity contract without exposing private stake or payout information.
 - The new phase opens directly on a Culture market for review; NHL, NBA, Advanced search, Popular players, Your updates, and the final audit move to Phases 14–19 without leaking future inventory backward.
 - Search intentionally keeps the same inventory in Phase 13, then adds NHL in Phase 14 and NBA in Phase 15.
+- Culture outcome rows render imagery only when each outcome has distinct supplied artwork, such as the film posters. Event-level identity art remains in discovery and the detail header, so the Moderna logo is not repeated beside every outcome.
 
 ## Verification
 
