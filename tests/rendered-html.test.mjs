@@ -667,12 +667,12 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 16 ? <>");
 
   assert.match(detail, /const showPredictionActivity = demoPhase >= 13 && \(isMentionMarket \|\| isCultureMarket\)/);
-  assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,160}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
-  assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,140}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
+  assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,240}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
+  assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,220}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
   assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
-  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading \/>/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
   assert.match(unifiedTabs, /className=\{activeKey === item\.key \? "unifiedTab unifiedTab--active" : "unifiedTab"\}/);
@@ -681,6 +681,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
   assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
   assert.match(activity, /<time>\{formatActivityAge\(item\.ageSeconds\)\}<\/time>/);
+  assert.match(activity, /<a className="marketPredictionActivityRow__identity" href=\{publicPortfolioHref\(person\.handle\)\} aria-label=\{`View \$\{person\.name\}'s portfolio`\}/, "activity identities must expose a real Portfolio destination");
+  assert.match(activity, /event\.preventDefault\(\); onOpenProfile\(person\)/, "the live app must preserve in-app Portfolio navigation");
   assert.match(activity, /role="feed" aria-label="Latest public predictions"/);
   assert.match(activity, /window\.setInterval\(\(\) => \{/);
   assert.match(activity, /setItems\(\(current\) => \[next, \.\.\.current\.map/, "the prototype must prepend incoming public entries");
@@ -691,8 +693,9 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.doesNotMatch(activity, /\.slice\(0,\s*3\)/, "three visible rows must not become a feed cap");
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
-  assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
-  assert.match(css, /\.marketPredictionActivityRow__header p strong \{[^}]*display: block;/, "activity display names must occupy their own line above the action summary");
+  assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*min-height: 44px;[^}]*grid-template-columns: 32px minmax\(0, 1fr\);/, "activity identity links must preserve the row layout and a touch-safe target");
+  assert.match(css, /\.marketPredictionActivityRow__identity p strong \{[^}]*display: block;/, "activity display names must occupy their own line above the action summary");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");

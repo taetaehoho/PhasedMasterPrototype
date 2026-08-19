@@ -4926,7 +4926,7 @@ export default function Home() {
         ) : displayedDetailMarket
           && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
           && (displayedDetailMarket.category !== "More" || cultureMarketsAvailable) ? (
-          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
+          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
         ) : sportsDetailGame ? (
           <div className="matchupDetailPage">
           <div className="matchupBreadcrumb">
@@ -10461,7 +10461,7 @@ const mentionSectionLabel = () => "Mentions";
 
 type MarketEventSectionKey = "markets" | "entries" | "info" | "chat";
 
-function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
+function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
   const pulseChartEndpoints = market.lifecycle !== "resolved";
@@ -10595,23 +10595,23 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         </div>
 
         <div className="marketEventSection marketEventSection--mobile" data-section="chat">{showPredictionActivity
-          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="mobile" />
+          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="mobile" />
           : <EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} />}</div>
 
         {isScheduledMention && <div className="mentionEventChatPre">{showPredictionActivity
-          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} messages={mentionChatMessagesFor(market)} idSuffix="scheduled" />
+          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled" />
           : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} />}</div>}
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" predictionActivity={showPredictionActivity} />
+          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} presentation="rail" predictionActivity={showPredictionActivity} />
           : isResolvedMarket
-            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} predictionActivity={showPredictionActivity} />
+            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} predictionActivity={showPredictionActivity} />
             : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
               {visibleEntries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={visibleEntries} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />)}
               {showMarketChat && (showPredictionActivity
-                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} messages={marketChatMessagesFor(market)} idSuffix="trade-rail" />
+                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="trade-rail" />
                 : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>)}
             </>}
       </aside>
@@ -10619,9 +10619,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   );
 }
 
-function MarketEventRail({ market, entries, authState, onAuth, predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; predictionActivity?: boolean }) {
+function MarketEventRail({ market, entries, authState, onAuth, onOpenProfile, predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; predictionActivity?: boolean }) {
   return <>{authState === "logged-in" && entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}{predictionActivity
-    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} messages={marketChatMessagesFor(market)} idSuffix="resolved-rail" />
+    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="resolved-rail" />
     : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}</>;
 }
 
@@ -10670,10 +10670,10 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
 
 type MentionEventRailPresentation = "rail" | "mobile-flow";
 
-function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, presentation = "rail", predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation; predictionActivity?: boolean }) {
+function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, onOpenProfile, presentation = "rail", predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; presentation?: MentionEventRailPresentation; predictionActivity?: boolean }) {
   const mobileFlow = presentation === "mobile-flow";
   return <>{authState === "logged-in" && entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}{predictionActivity
-    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} messages={mentionChatMessagesFor(market)} idSuffix={mobileFlow ? "mention-mobile" : "mention-rail"} />
+    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix={mobileFlow ? "mention-mobile" : "mention-rail"} />
     : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} />}</>;
 }
 
@@ -11888,7 +11888,7 @@ function formatActivityAge(ageSeconds: number) {
   return `${Math.floor(ageSeconds / 60)}m`;
 }
 
-function MarketPredictionActivity({ market, hideHeading = false }: { market: DetailMarket; hideHeading?: boolean }) {
+function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void }) {
   const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => marketPredictionActivityFor(market));
   const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -11942,8 +11942,10 @@ function MarketPredictionActivity({ market, hideHeading = false }: { market: Det
           return (
             <article className={item.id.includes("-update-") ? "marketPredictionActivityRow marketPredictionActivityRow--entering" : "marketPredictionActivityRow"} key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
               <div className="marketPredictionActivityRow__header">
-                <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
-                <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                <a className="marketPredictionActivityRow__identity" href={publicPortfolioHref(person.handle)} aria-label={`View ${person.name}'s portfolio`} onClick={(event) => { if (!onOpenProfile) return; event.preventDefault(); onOpenProfile(person); }}>
+                  <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
+                  <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                </a>
                 <time>{formatActivityAge(item.ageSeconds)}</time>
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
@@ -11962,7 +11964,7 @@ function MarketPredictionActivity({ market, hideHeading = false }: { market: Det
 
 type MarketSocialTab = "activity" | "chat";
 
-function MarketSocialPanel({ market, authState, onAuth, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; messages: EventChatMessage[]; idSuffix: string }) {
+function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string }) {
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
@@ -11974,7 +11976,7 @@ function MarketSocialPanel({ market, authState, onAuth, messages, idSuffix }: { 
       <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
         <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
-          <MarketPredictionActivity market={market} hideHeading />
+          <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} />
         </div>
         <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
           <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />
