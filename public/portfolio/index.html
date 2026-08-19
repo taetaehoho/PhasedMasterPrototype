@@ -713,8 +713,8 @@ svg.wide{overflow:hidden}
   /* Resolved rows have different numbers of real metrics. Right-anchor those
      metrics into four stable columns so terminal values (Amount, Refunded,
      Returned, Won) align without adding placeholder content. */
-  .rmetrics{flex:none;width:568px;display:grid;grid-template-columns:repeat(4,112px);gap:40px}
-  .rmetrics .metric,.rmetrics .metric.left{grid-row:1;flex:none;width:112px;align-items:flex-start;text-align:left}
+  .rmetrics{flex:none;width:424px;display:grid;grid-template-columns:repeat(4,88px);gap:24px}
+  .rmetrics .metric,.rmetrics .metric.left{grid-row:1;flex:none;width:88px;align-items:flex-start;text-align:left}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
      columns line up vertically down the whole list: title flexes, then a fixed 132px lead column
      (date / progress dots), fixed 88px money columns, uniform 24px gaps, button pinned right. */
