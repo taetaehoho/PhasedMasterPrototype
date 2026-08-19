@@ -7,11 +7,11 @@ This document is the Phase 10 source of truth for public Portfolio profiles, fol
 - Phase 10 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
 - A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 10 shell owns the visible identity, counts, and Follow control.
 - The selected identity must drive the Portfolio entries and summary. Phase-gated league data cannot leak through the embedded document.
-- Community Picks is a mixed-domain authored-entry feed, not a feed filtered to people already followed and not a second Your updates surface.
+- Community Picks is a mixed-domain authored-entry feed, not a feed filtered only to people already followed and not a second Your updates surface. Eligible entries from followed profiles rank ahead of other entries so those picks remain easy to see.
 
 ## Canonical Community feed
 
-The customer feed shows the first four eligible registry entries. The first view must contain exactly one Sports, Crypto, Mentions, and Culture entry in that order. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
+The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing a profile reranks the visible feed immediately; it never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
 
 | Order | Scenario ID | Domain | Purpose |
 | --- | --- | --- | --- |

@@ -72,6 +72,7 @@ import {
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_START_MESSAGE,
   SOCIAL_VISIBLE_FEED_LIMIT,
+  rankSocialFeedForFollowing,
   socialConnectionsFor,
 } from "./social/registry";
 import type { SocialFeedScenario } from "./social/model";
@@ -7542,6 +7543,13 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
 type FeedEntry = SocialFeedScenario;
 const FOLLOW_FEED: FeedEntry[] = SOCIAL_FEED_SCENARIOS;
 
+function rankedCommunityFeed(following: string[], retiredEntryIds: Set<string> = new Set()) {
+  return rankSocialFeedForFollowing(
+    FOLLOW_FEED.filter((entry) => communityEntryIsEligible(entry) && !retiredEntryIds.has(entry.id)),
+    following,
+  );
+}
+
 function communityEntrySelections(entry: FeedEntry) {
   return entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
 }
@@ -7636,11 +7644,22 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
 }
 
 function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
-  const [entries, setEntries] = useState(() => FOLLOW_FEED.filter(communityEntryIsEligible).slice(0, SOCIAL_VISIBLE_FEED_LIMIT));
+  const [entries, setEntries] = useState(() => rankedCommunityFeed(following));
   const [replacingEntryId, setReplacingEntryId] = useState<string | null>(null);
   const [refreshedEntryId, setRefreshedEntryId] = useState<string | null>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
   const retiredEntryIds = useRef(new Set<string>());
+  const entriesRef = useRef(entries);
+  const followingRef = useRef(following);
+  entriesRef.current = entries;
+  followingRef.current = following;
+
+  useEffect(() => {
+    setEntries((current) => {
+      const ranked = rankedCommunityFeed(following, retiredEntryIds.current);
+      return current.map((entry) => entry.id).join("|") === ranked.map((entry) => entry.id).join("|") ? current : ranked;
+    });
+  }, [following]);
 
   useEffect(() => {
     const expiringEntry = entries.find((entry) => entry.expiresAfterMs && !retiredEntryIds.current.has(entry.id));
@@ -7649,30 +7668,17 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
     let messageTimer: number | null = null;
     let refreshedTimer: number | null = null;
     const expiryTimer = window.setTimeout(() => {
+      const currentEntries = entriesRef.current;
+      if (!currentEntries.some((entry) => entry.id === expiringEntry.id)) return;
       setReplacingEntryId(expiringEntry.id);
       setRefreshMessage(SOCIAL_REFRESH_START_MESSAGE);
       const transitionMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 220;
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
-        const visibleIds = new Set(entries.map((entry) => entry.id));
-        const activeDomains = new Set(
-          entries
-            .filter((entry) => entry.id !== expiringEntry.id)
-            .map((entry) => communityEntryDomain(entry))
-            .filter(Boolean)
-        );
-        const replacement = FOLLOW_FEED.find((entry) => {
-          const entryDomain = communityEntryDomain(entry);
-          return communityEntryIsEligible(entry)
-            && !visibleIds.has(entry.id)
-            && !retiredEntryIds.current.has(entry.id)
-            && entryDomain !== null
-            && !activeDomains.has(entryDomain);
-        });
-        setEntries((current) => {
-          if (!replacement) return current.filter((entry) => entry.id !== expiringEntry.id);
-          return current.map((entry) => entry.id === expiringEntry.id ? replacement : entry);
-        });
+        const visibleIds = new Set(currentEntries.map((entry) => entry.id));
+        const nextEntries = rankedCommunityFeed(followingRef.current, retiredEntryIds.current);
+        const replacement = nextEntries.find((entry) => !visibleIds.has(entry.id));
+        setEntries(nextEntries);
         setReplacingEntryId(null);
         setRefreshedEntryId(replacement?.id ?? null);
         setRefreshMessage(SOCIAL_REFRESH_COMPLETE_MESSAGE);
@@ -7693,7 +7699,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
       <SectionHeader
         title="Community picks"
-        description="Who's on what, right now"
+        description="Picks from profiles you follow rank first"
         headingId="home-tailfade-title"
         trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
       />

@@ -7,6 +7,27 @@ export const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
 export const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"] as const;
 export const SOCIAL_PROFILE_HANDLES = ["gambloor", "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
 
+export function rankSocialFeedForFollowing(scenarios: SocialFeedScenario[], following: readonly string[], limit = SOCIAL_VISIBLE_FEED_LIMIT) {
+  const followedHandles = new Set(following);
+  const ranked = scenarios
+    .map((entry, sourceOrder) => ({ entry, sourceOrder }))
+    .sort((left, right) => Number(followedHandles.has(right.entry.handle)) - Number(followedHandles.has(left.entry.handle)) || left.sourceOrder - right.sourceOrder)
+    .map(({ entry }) => entry);
+  const selected: SocialFeedScenario[] = [];
+  const coveredDomains = new Set<SocialDomain>();
+  for (const entry of ranked) {
+    if (coveredDomains.has(entry.domain)) continue;
+    selected.push(entry);
+    coveredDomains.add(entry.domain);
+    if (selected.length === limit) return selected;
+  }
+  for (const entry of ranked) {
+    if (!selected.some((selectedEntry) => selectedEntry.id === entry.id)) selected.push(entry);
+    if (selected.length === limit) break;
+  }
+  return selected;
+}
+
 export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenario> = {
   gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: ["fourthandlong", "bobcombos", "linewatcher"] },
   bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },

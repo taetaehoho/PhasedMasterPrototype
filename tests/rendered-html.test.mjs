@@ -2616,13 +2616,14 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
-  assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, SOCIAL_VISIBLE_FEED_LIMIT\)/, "The lobby should use the governed visible Community-card limit");
+  assert.match(page, /function rankedCommunityFeed[\s\S]*?rankSocialFeedForFollowing\([\s\S]*?communityEntryIsEligible/, "The lobby should prioritize followed profiles after applying Community eligibility rules");
+  assert.match(feed, /useState\(\(\) => rankedCommunityFeed\(following\)\)/, "The initial Community ranking should use current follow state");
+  assert.match(feed, /rankedCommunityFeed\(following, retiredEntryIds\.current\)/, "Following changes should immediately rerank the visible Community feed");
   assert.match(socialRegistry, /id: "feed-mahomes", domain: "sports"[\s\S]*?id: "feed-crypto", domain: "crypto"[\s\S]*?id: "feed-mentions", domain: "mentions"[\s\S]*?id: "feed-culture", domain: "culture"/, "The canonical initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
-  assert.match(feed, /Who's on what, right now/);
-  assert.doesNotMatch(feed, /people you follow/);
+  assert.match(feed, /Picks from profiles you follow rank first/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = socialConnectionsFor\(SELF_PROFILE\.handle\)\.following/, "The initial Community following state should come from the governed Social connections registry");
@@ -2661,7 +2662,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(page, /context: "Today, 10–10:05am"/, "Five-minute Crypto windows should not be featured in Community Picks");
   assert.match(page, /function communityEntryIsEligible[\s\S]*?windowMinutes \?\? 0\) >= 15/, "Community eligibility should reject Crypto windows under 15 minutes");
   assert.match(page, /function communityEntryDomain[\s\S]*?domains\.size === 1/, "Community feed replacement should identify entries with a single market domain");
-  assert.match(feed, /const activeDomains = new Set\([\s\S]*?entry\.id !== expiringEntry\.id[\s\S]*?!activeDomains\.has\(entryDomain\)/, "A refreshed Community card must preserve the visible domain mix instead of duplicating a domain");
+  assert.match(feed, /const nextEntries = rankedCommunityFeed\(followingRef\.current, retiredEntryIds\.current\)/, "A refreshed Community card must preserve personalization and the visible domain mix");
   assert.match(page, /function personFor[\s\S]*?followers: 0, following: 0/, "Fallback identities must include typed follower and following counts");
   assert.match(page, /if \(!componentReviewRouteResolved\) \{[\s\S]*?appShell--routeResolving/, "Phase review links should hold a neutral shell until their URL-backed route resolves");
   assert.match(feed, /setRefreshMessage\(SOCIAL_REFRESH_START_MESSAGE\)[\s\S]*?setRefreshMessage\(SOCIAL_REFRESH_COMPLETE_MESSAGE\)/, "Unavailable Community entries should use the canonical announcement contract");

@@ -10,6 +10,7 @@ import {
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REFRESH_START_MESSAGE,
   SOCIAL_VISIBLE_FEED_LIMIT,
+  rankSocialFeedForFollowing,
   socialConnectionsFor,
   validateSocialRegistry,
 } from "../app/social/registry.ts";
@@ -33,6 +34,13 @@ test("Social registry and Phase 10 contract match one for one", () => {
 test("Social registry rejects a silent visible-domain reorder or insertion", () => {
   const inserted = [SOCIAL_FEED_SCENARIOS[0], SOCIAL_FEED_SCENARIOS[5], ...SOCIAL_FEED_SCENARIOS.slice(1)];
   assert.match(validateSocialRegistry(inserted).join("\n"), /Initial Social feed must be sports\|crypto\|mentions\|culture/);
+});
+
+test("followed profiles rank first without collapsing mixed-domain discovery", () => {
+  const ranked = rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, ["combopapi"]);
+  assert.equal(ranked[0].id, "feed-sga", "an eligible entry from a newly followed profile should become immediately visible first");
+  assert.deepEqual(ranked.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.deepEqual(rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, []).map(({ id }) => id), SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ id }) => id));
 });
 
 test("Followers and Following remain explicit, distinct, and deterministic", () => {
@@ -61,7 +69,11 @@ test("Phase 10 timing, announcements, profile route, and modal focus are contrac
   assert.match(contract, /exactly 🔥, 💀, 💯, 😂, 🚀, and 👍/);
 
   assert.match(page, /SOCIAL_FEED_SCENARIOS/);
-  assert.match(page, /slice\(0, SOCIAL_VISIBLE_FEED_LIMIT\)/);
+  assert.match(page, /function rankedCommunityFeed/);
+  assert.match(page, /rankSocialFeedForFollowing/);
+  assert.match(page, /Picks from profiles you follow rank first/);
+  assert.match(contract, /stable-ranks followed profiles first/);
+  assert.match(contract, /Following or unfollowing a profile reranks the visible feed immediately/);
   assert.match(page, /const entryModalFocus = useBottomSheetFocus<HTMLElement>\(entryModalOpen/);
   assert.match(page, /ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\} className="winnerEntryModal communityEntryModal"/);
   assert.match(page, /const dialogFocus = useBottomSheetFocus<HTMLElement>\(true, onClose\)/);

@@ -392,6 +392,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** consolidated Social phase at Phase 10.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
+- Rank eligible Community entries from followed profiles ahead of unfollowed entries, rerank immediately when follow state changes, and preserve mixed-domain discovery rather than filtering the feed to followed profiles only.
 - Do not add a separate non-interactive Following badge to cards; retain the shared interactive Follow/Following toggle in the card header.
 - Use share action instead of location metadata.
 - For more than three picks, show a concise preview and an explicit reveal control.
