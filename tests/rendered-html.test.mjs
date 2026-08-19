@@ -264,6 +264,11 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(page, /id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results\?"/);
   assert.match(page, /id: "moderna-rfk-post", label: "Will Robert F\. Kennedy Jr\. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results\?"/);
   assert.match(page, /id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close\?"/);
+  assert.match(page, /id: "moderna-trump-post"[\s\S]*?chartLabel: "Trump posts"/);
+  assert.match(page, /id: "moderna-rfk-post"[\s\S]*?chartLabel: "RFK Jr\. posts"/);
+  assert.match(page, /id: "moderna-stock-friday"[\s\S]*?chartLabel: "Stock closes higher"/);
+  assert.match(page, /id: "moderna-evening-news"[\s\S]*?chartLabel: "Evening news lead"/);
+  assert.match(page, /id: "moderna-more-data"[\s\S]*?chartLabel: "More trial data"/);
   assert.match(page, /id: "moderna-evening-news"[\s\S]*?id: "moderna-more-data"/, "the long-string market should exercise five independently resolving outcomes");
   assert.match(specimen, /<strong>Long-string market<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
@@ -667,6 +672,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /role="feed" aria-label="Latest public predictions"/);
   assert.match(activity, /window\.setInterval\(\(\) => \{/);
   assert.match(activity, /setItems\(\(current\) => \[next, \.\.\.current\.map/, "the prototype must prepend incoming public entries");
+  assert.match(activity, /item\.id\.includes\("-update-"\) \? "marketPredictionActivityRow marketPredictionActivityRow--entering"/, "only incoming public entries receive entry motion");
   assert.match(activity, /\}, 12000\)/);
   assert.match(activity, /list\.scrollTop \+= list\.scrollHeight - previousHeight/, "incoming rows must preserve the reader's position away from the top");
   assert.match(activity, /role="status" aria-live="polite"/);
@@ -674,7 +680,11 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
-  assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left: 42px;/);
+  assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
+  assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");
+  assert.match(css, /\.marketPredictionActivityRow--entering \{[^}]*animation: marketPredictionActivityRowIn/);
+  assert.match(css, /@keyframes marketPredictionActivityRowIn[\s\S]*?translateY\(-10px\)[\s\S]*?translateY\(0\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.marketPredictionActivityRow--entering \{ animation: none; \}/, "incoming activity motion must respect reduced-motion preferences");
   assert.match(css, /\.marketPredictionActivity__list \{[^}]*max-height: min\(420px, 55vh\);[^}]*overflow-y: auto;[^}]*overflow-anchor: none;/, "activity history must scroll inside the fixed panel with one controlled anchor strategy");
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
@@ -2027,9 +2037,17 @@ test("component specimens use a single-card tab browser", async () => {
   assert.doesNotMatch(specimen, /phaseSpecimen__grid phaseSpecimen__grid--components">\{content\}/);
 });
 
-test("portfolio follow documentation keeps its performance summary in flow", async () => {
-  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;[\s\S]*?grid-area: 1 \/ 2;/, "The documentation preview must reserve height for the summary before component pagination");
+test("portfolio follow documentation renders the shipping Portfolio composition in context", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  const specimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "function PhaseSocialConnectionsSpecimen");
+  assert.match(specimen, /className="portfolioViewer phasePortfolioFollowContext"/);
+  assert.match(specimen, /<PortfolioProfileFollowBar[\s\S]*?<iframe className="portfolioFrame portfolioFrame--withBar"/, "The profile bar must be reviewed above the shipping Portfolio document rather than as an isolated fragment");
+  assert.match(specimen, /embed&socialHeader=1&externalSummary=1&phase=10/, "The in-context document must use the same external social-header and performance-summary contract as product");
+  assert.match(css, /\.phaseActualComponent--portfolio-follow \.phasePortfolioFollowContext \{ height: 720px; min-height: 0; \}/);
+  assert.doesNotMatch(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;/, "Documentation must not override the shipping summary placement");
 });
 
 test("analytics and metrics tabs begin with phase 2", async () => {
@@ -2617,6 +2635,10 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
+  assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
+  assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
+  assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
+  assert.match(profileBar, /\{!isSelf && <div className="portfolioViewer__follow">/, "A public profile must retain Follow even when both count counters are suppressed");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
@@ -2658,8 +2680,11 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
   assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following[\s\S]*?Both 0/, "Social documentation should expose populated and every zero-count combination");
   assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?accountState[\s\S]*?isSelf[\s\S]*?<SocialConnectionsDialog/, "The dialog review should cover public and owned portfolios with the shipping dialog");
+  assert.match(page, /function useBottomSheetFocus[\s\S]*?lockPageScroll = true[\s\S]*?if \(lockPageScroll\) document\.body\.style\.overflow = "hidden"/, "Shipping modal sheets must retain background scroll locking by default");
+  assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?<SocialConnectionsDialog[\s\S]*?lockPageScroll=\{false\}/, "The staged Social dialog must not lock the outer documentation page");
   assert.match(page, /isSocialConnectionsReview[\s\S]*?>List<[\s\S]*?SOCIAL_CONNECTION_LIST_OPTIONS\.map/, "The dedicated dialog section should outline its list scenarios in the review toolbar");
-  assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview[\s\S]*?>Connections<[\s\S]*?SOCIAL_CONNECTION_COUNT_OPTIONS\.map/, "Profile and dialog documentation should share the zero-count scenario controls");
+  assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview[\s\S]*?phaseComponentReviewConnectionControls[\s\S]*?>Connections<[\s\S]*?SOCIAL_CONNECTION_COUNT_OPTIONS\.map/, "Profile and dialog documentation should share one dedicated-row zero-count control group");
+  assert.match(css, /\.phaseComponentReviewConnectionControls \{[^}]*flex: 1 0 100%;[^}]*display: flex;[^}]*flex-wrap: wrap;/, "The Connections group must move to a complete second toolbar row before any individual option can wrap");
 });
 
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
@@ -2676,15 +2701,15 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
-  assert.match(page, /function rankedCommunityFeed[\s\S]*?rankSocialFeedForFollowing\([\s\S]*?communityEntryIsEligible/, "The lobby should prioritize followed profiles after applying Community eligibility rules");
-  assert.match(feed, /useState\(\(\) => rankedCommunityFeed\(following\)\)/, "The initial Community ranking should use current follow state");
-  assert.match(feed, /rankedCommunityFeed\(following, retiredEntryIds\.current\)/, "Following changes should immediately rerank the visible Community feed");
+  assert.match(page, /function rankedCommunityFeed[\s\S]*?selectVisibleSocialFeed\([\s\S]*?phase,[\s\S]*?isEligible: communityEntryIsEligible/, "The lobby should apply launch phase and market eligibility before prioritizing followed profiles");
+  assert.match(feed, /useState\(\(\) => rankedCommunityFeed\(following, demoPhase\)\)/, "The initial Community ranking should use current phase and follow state");
+  assert.match(feed, /rankedCommunityFeed\(following, demoPhase, retiredEntryIds\.current\)/, "Phase or following changes should immediately rerank the visible Community feed");
   assert.match(socialRegistry, /id: "feed-mahomes", domain: "sports"[\s\S]*?id: "feed-crypto", domain: "crypto"[\s\S]*?id: "feed-mentions", domain: "mentions"[\s\S]*?id: "feed-culture", domain: "culture"/, "The canonical initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
   assert.match(feed, /Picks from profiles you follow rank first/);
-  assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
+  assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 2, "Community cards should reuse the shared follow control in responsive header and footer placements");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/, "The initial Community following state should come from the governed Social connections registry");
   assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
@@ -2722,7 +2747,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(page, /context: "Today, 10–10:05am"/, "Five-minute Crypto windows should not be featured in Community Picks");
   assert.match(page, /function communityEntryIsEligible[\s\S]*?windowMinutes \?\? 0\) >= 15/, "Community eligibility should reject Crypto windows under 15 minutes");
   assert.match(page, /function communityEntryDomain[\s\S]*?domains\.size === 1/, "Community feed replacement should identify entries with a single market domain");
-  assert.match(feed, /const nextEntries = rankedCommunityFeed\(followingRef\.current, retiredEntryIds\.current\)/, "A refreshed Community card must preserve personalization and the visible domain mix");
+  assert.match(feed, /const nextEntries = rankedCommunityFeed\(followingRef\.current, demoPhase, retiredEntryIds\.current\)/, "A refreshed Community card must preserve phase safety, personalization, and the visible domain mix");
   assert.match(page, /function personFor[\s\S]*?followers: 0, following: 0/, "Fallback identities must include typed follower and following counts");
   assert.match(page, /if \(!componentReviewRouteResolved\) \{[\s\S]*?appShell--routeResolving/, "Phase review links should hold a neutral shell until their URL-backed route resolves");
   assert.match(feed, /setRefreshMessage\(SOCIAL_REFRESH_START_MESSAGE\)[\s\S]*?setRefreshMessage\(SOCIAL_REFRESH_COMPLETE_MESSAGE\)/, "Unavailable Community entries should use the canonical announcement contract");
@@ -2747,15 +2772,15 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;[^}]*\}[\s\S]{0,180}\.feedCard__headActions \{[^}]*width: auto;[^}]*justify-content: flex-end;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,360}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,360}\.feedCard__headActions \.followButton \{ display: none; \}[\s\S]{0,20}\}/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}/, "Community card follow actions should be hidden on mobile");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}[\s\S]*?\.feedCard__followMobile \{ display: inline-flex; \}/);
+  assert.match(css, /\.feedCard__followMobile \{ display: none; \}[\s\S]*?@media \(max-width: 720px\)[\s\S]*?\.feedCard__followMobile \{ display: inline-flex; \}/, "Community cards should move the shared Follow action to the footer on compact screens");
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
   assert.match(css, /\.feedCard--refreshed \{ animation: communityCardRefreshIn/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedCard--refreshed \{ animation: none; \}/);
-  assert.match(css, /\.tailFadeList \{[^}]*align-items: stretch;/, "Community cards should form equal-height rows in the shared grid");
-  assert.match(css, /\.feedCard \{[^}]*align-self: stretch;/, "Community cards should stretch to match adjacent cards");
+  assert.match(css, /\.tailFadeList \{[^}]*align-items: start;/, "Community cards should keep their natural content height in the shared grid");
+  assert.match(css, /\.feedCard \{[^}]*align-self: start;/, "Community cards should not stretch to match a taller adjacent card");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{ height: 44px;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets at tablet and mobile widths");
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");

@@ -4334,6 +4334,11 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivity__list::-webkit-scrollbar-thumb { background: var(--color-surface-inset); border-radius: var(--radius-pill); }
 .marketPredictionActivity__list::-webkit-scrollbar-track { background: transparent; }
 .marketPredictionActivityRow { min-width: 0; margin: 0 20px; padding: 14px 0; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--divider); }
+.marketPredictionActivityRow--entering { animation: marketPredictionActivityRowIn var(--motion-panel, 240ms) var(--ease-standard) both; }
+@keyframes marketPredictionActivityRowIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .marketPredictionActivityRow:last-child { border-bottom: 0; }
 .marketPredictionActivityRow__header { min-width: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: start; gap: 10px; }
 .marketPredictionActivityRow__avatar { width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--color-surface-subtle); }
@@ -4341,9 +4346,12 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__header p { min-width: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__header p strong { color: var(--color-text-primary); font-weight: 600; }
 .marketPredictionActivityRow__header time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.marketPredictionActivityRow__selections { min-width: 0; padding-left: 42px; display: flex; flex-direction: column; gap: 8px; }
+.marketPredictionActivityRow__selections { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 8px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__side { min-height: 22px; padding: 3px 7px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; line-height: 16px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .marketPredictionActivityRow--entering { animation: none; }
+}
 .marketSocialPanel { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .marketSocialPanel__body > [role="tabpanel"] { min-width: 0; }
 .marketSocialPanel .marketPredictionActivity,
@@ -6726,6 +6734,15 @@ h1, h2, h3, p { margin: 0; }
   padding-left: 12px;
   border-left: 1px solid var(--color-border-default);
 }
+.phaseComponentReviewConnectionControls {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+.phaseComponentReviewConnectionControls > span { margin-right: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 650; }
 .phaseComponentReviewContestControls {
   flex: 1 0 100%;
   display: grid;
@@ -7307,7 +7324,9 @@ h1, h2, h3, p { margin: 0; }
   min-height: calc(100dvh - 32px);
 }
 .appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
-.phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
+.phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-24); background: var(--color-surface-canvas); }
+.phaseActualComponent--portfolio-follow .phasePortfolioFollowContext { height: 720px; min-height: 0; }
+.phasePortfolioFollowContext > .portfolioFrame { min-height: 0; }
 .phaseActualComponent--social-connections { width: 100%; max-width: 1040px; }
 .phaseSocialConnectionsStage {
   position: relative;
@@ -7320,19 +7339,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSocialConnectionsStage .socialConnections { position: absolute; inset: 0; }
 .phaseSocialConnectionsStage .socialConnections__dialog { max-height: calc(100% - 32px); }
 .phaseSocialConnectionsStage__open { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-/* The production desktop summary is absolutely positioned over the Portfolio
-   content rail. In the isolated component catalogue there is no rail beneath
-   it, so keep the summary in the specimen's grid flow. This lets the specimen
-   own its full height and keeps the catalogue pagination below the preview. */
-@media (min-width: 1100px) {
-  .phaseActualComponent--portfolio-follow .portfolioViewer__bar { align-items: stretch; }
-  .phaseActualComponent--portfolio-follow .portfolioViewer__barInner { min-height: 0; align-items: center; }
-  .phaseActualComponent--portfolio-follow .portfolioViewer__summary {
-    position: static;
-    grid-area: 1 / 2;
-    width: 100%;
-    justify-self: end;
-  }
+@media (max-width: 720px) {
+  .phaseActualComponent--portfolio-follow .phasePortfolioFollowContext { height: calc(100dvh - 32px); min-height: 640px; }
 }
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
@@ -7724,6 +7732,8 @@ h1, h2, h3, p { margin: 0; }
   .phaseComponentReviewViewport { justify-content: space-between; }
   .phaseComponentReviewViewport > span { width: 100%; }
   .phaseComponentReviewViewport button { flex: 1 1 0; }
+  .phaseComponentReviewConnectionControls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phaseComponentReviewConnectionControls > span { grid-column: 1 / -1; width: 100%; }
   .phaseComponentReviewLink { width: 100%; }
   .phaseComponentMobileFrame { width: min(100%, 390px); }
   /* Keep the featured combo on the same 328px mobile card measure used by the
@@ -11822,15 +11832,18 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.feedCard__followMobile { display: none; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); }
   /* The profile opens from the identity block, so on the narrow Community card
-     the follow action can yield its header space to the person and share link. */
+     the follow action yields header space to the person and share link. The
+     same shared control remains directly available in the card footer. */
   .feedCard__headActions .followButton { display: none; }
+  .feedCard__followMobile { display: inline-flex; }
 }
 .tailFadeEmpty {
   display: flex;
@@ -11846,9 +11859,7 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
-  /* Keep paired Community pick cards the same height; the footer remains pinned
-     to the bottom through its existing auto top margin. */
-  align-self: stretch;
+  align-self: start;
   padding: 16px;
   display: flex;
   flex-direction: column;

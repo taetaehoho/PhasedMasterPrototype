@@ -9,6 +9,7 @@ export type SocialReaction = {
 export type SocialFeedScenario = {
   id: string;
   domain: SocialDomain;
+  introducedInPhase: number;
   handle: string;
   when: string;
   selectionIds: string[];

@@ -74,7 +74,7 @@ import {
   SOCIAL_REFRESH_START_MESSAGE,
   SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
-  rankSocialFeedForFollowing,
+  selectVisibleSocialFeed,
   socialConnectionsFor,
   socialDomainForSelection,
   socialFollowerCount,
@@ -859,6 +859,7 @@ type Prebuilt = {
 type BinaryContract = {
   id: string;
   label: string;
+  chartLabel?: string;
   chance: number;
   yes: number;
   no: number;
@@ -1557,11 +1558,11 @@ const DETAIL_MARKETS: DetailMarket[] = [
     volume: "$486K volume",
     image: { src: "/assets/markets/moderna-logo.png", alt: "Moderna logo" },
     contracts: [
-      { id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$118K" },
-      { id: "moderna-rfk-post", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$104K" },
-      { id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close?", chance: 53, yes: 1.89, no: 1.89, volume: "$96K" },
-      { id: "moderna-evening-news", label: "Will a major U.S. broadcast network lead an evening news segment with Moderna’s personalized cancer vaccine trial results?", chance: 31, yes: 3.23, no: 1.45, volume: "$89K" },
-      { id: "moderna-more-data", label: "Will Moderna publish additional efficacy or safety details for the Phase 3 individualized neoantigen therapy trial before the deadline?", chance: 38, yes: 2.63, no: 1.61, volume: "$79K" },
+      { id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chartLabel: "Trump posts", chance: 22, yes: 4.55, no: 1.09, volume: "$118K" },
+      { id: "moderna-rfk-post", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chartLabel: "RFK Jr. posts", chance: 22, yes: 4.55, no: 1.09, volume: "$104K" },
+      { id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close?", chartLabel: "Stock closes higher", chance: 53, yes: 1.89, no: 1.89, volume: "$96K" },
+      { id: "moderna-evening-news", label: "Will a major U.S. broadcast network lead an evening news segment with Moderna’s personalized cancer vaccine trial results?", chartLabel: "Evening news lead", chance: 31, yes: 3.23, no: 1.45, volume: "$89K" },
+      { id: "moderna-more-data", label: "Will Moderna publish additional efficacy or safety details for the Phase 3 individualized neoantigen therapy trial before the deadline?", chartLabel: "More trial data", chance: 38, yes: 2.63, no: 1.61, volume: "$79K" },
     ],
     rules: [
       "Each outcome resolves independently using the named public account, official market close, network broadcast, or company publication described in that outcome.",
@@ -5781,7 +5782,7 @@ const BOTTOM_SHEET_FOCUSABLE = [
 
 /** Keep a modal sheet self-contained for keyboard users, while preserving the
     launcher as the destination when the sheet is dismissed. */
-function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boolean, onDismiss: () => void) {
+function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boolean, onDismiss: () => void, { lockPageScroll = true }: { lockPageScroll?: boolean } = {}) {
   const ref = useRef<T | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const dismissRef = useRef(onDismiss);
@@ -5794,18 +5795,18 @@ function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boole
     if (!open) return;
     previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (lockPageScroll) document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
       const first = ref.current?.querySelector<HTMLElement>(BOTTOM_SHEET_FOCUSABLE);
       (first ?? ref.current)?.focus();
     });
     return () => {
       window.cancelAnimationFrame(frame);
-      document.body.style.overflow = previousOverflow;
+      if (lockPageScroll) document.body.style.overflow = previousOverflow;
       const launcher = previouslyFocused.current;
       if (launcher?.isConnected) window.requestAnimationFrame(() => launcher.focus());
     };
-  }, [open]);
+  }, [lockPageScroll, open]);
 
   const onKeyDown = (event: ReactKeyboardEvent<T>) => {
     if (event.key === "Escape") {
@@ -7364,6 +7365,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
   onToggleFollow: (handle: string) => void;
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
+  const showConnectionCounts = followerCount > 0 || followingCount > 0;
   return (
     <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
@@ -7371,11 +7373,11 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
         </div>
-        <div className="portfolioViewer__social" hidden={collapsed}>
-          <div className="portfolioViewer__counts">
+        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
+          {showConnectionCounts && <div className="portfolioViewer__counts">
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
-          </div>
+          </div>}
           {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
         <PortfolioPerformanceSummary />
@@ -7392,17 +7394,18 @@ function PortfolioPerformanceSummary() {
   </aside>;
 }
 
-function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClose, onToggleFollow, onOpenProfile }: {
+function SocialConnectionsDialog({ profile, initialTab, following, isSelf, lockPageScroll = true, onClose, onToggleFollow, onOpenProfile }: {
   profile: Person;
   initialTab: "followers" | "following";
   following: string[];
   isSelf: boolean;
+  lockPageScroll?: boolean;
   onClose: () => void;
   onToggleFollow: (handle: string) => void;
   onOpenProfile: (profile: Person) => void;
 }) {
   const [tab, setTab] = useState(initialTab);
-  const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose);
+  const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose, { lockPageScroll });
 
   const profileConnections = socialConnectionsFor(profile.handle);
   const fixtureHandles = profileConnections[tab];
@@ -7625,11 +7628,14 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
 type FeedEntry = SocialFeedScenario;
 const FOLLOW_FEED: FeedEntry[] = SOCIAL_FEED_SCENARIOS;
 
-function rankedCommunityFeed(following: string[], retiredEntryIds: Set<string> = new Set()) {
-  return rankSocialFeedForFollowing(
-    FOLLOW_FEED.filter((entry) => communityEntryIsEligible(entry) && !retiredEntryIds.has(entry.id)),
+function rankedCommunityFeed(following: string[], phase: number, retiredEntryIds: Set<string> = new Set()) {
+  return selectVisibleSocialFeed({
+    scenarios: FOLLOW_FEED,
     following,
-  );
+    phase,
+    retiredEntryIds,
+    isEligible: communityEntryIsEligible,
+  });
 }
 
 function communityEntrySelections(entry: FeedEntry) {
@@ -7706,7 +7712,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><span className="feedCard__followMobile"><FollowButton handle={entry.handle} following={following} onToggle={onToggleFollow} size="sm" /></span><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -7725,8 +7731,8 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   );
 }
 
-function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
-  const [entries, setEntries] = useState(() => rankedCommunityFeed(following));
+function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; demoPhase: number; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
+  const [entries, setEntries] = useState(() => rankedCommunityFeed(following, demoPhase));
   const [replacingEntryId, setReplacingEntryId] = useState<string | null>(null);
   const [refreshedEntryId, setRefreshedEntryId] = useState<string | null>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
@@ -7738,10 +7744,10 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
 
   useEffect(() => {
     setEntries((current) => {
-      const ranked = rankedCommunityFeed(following, retiredEntryIds.current);
+      const ranked = rankedCommunityFeed(following, demoPhase, retiredEntryIds.current);
       return current.map((entry) => entry.id).join("|") === ranked.map((entry) => entry.id).join("|") ? current : ranked;
     });
-  }, [following]);
+  }, [demoPhase, following]);
 
   useEffect(() => {
     const expiringEntry = entries.find((entry) => entry.expiresAfterMs && !retiredEntryIds.current.has(entry.id));
@@ -7758,7 +7764,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
         const visibleIds = new Set(currentEntries.map((entry) => entry.id));
-        const nextEntries = rankedCommunityFeed(followingRef.current, retiredEntryIds.current);
+        const nextEntries = rankedCommunityFeed(followingRef.current, demoPhase, retiredEntryIds.current);
         const replacement = nextEntries.find((entry) => !visibleIds.has(entry.id));
         setEntries(nextEntries);
         setReplacingEntryId(null);
@@ -7774,7 +7780,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       if (messageTimer !== null) window.clearTimeout(messageTimer);
       if (refreshedTimer !== null) window.clearTimeout(refreshedTimer);
     };
-  }, []);
+  }, [demoPhase]);
 
   if (entries.length === 0) return null;
   return (
@@ -8651,7 +8657,7 @@ function HomeOverview({
 
       {demoPhase >= 15 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
@@ -9916,7 +9922,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
 
         const rows = series.map(({ contract, history }, seriesIndex) => ({
           color: MULTI_LINE_COLORS[seriesIndex % MULTI_LINE_COLORS.length],
-          label: `${contract.label} ${history[pointIndex].toFixed(1)}%`,
+          label: `${contract.chartLabel ?? contract.label} ${history[pointIndex].toFixed(1)}%`,
           pointY: valueToY(history[pointIndex]),
           displayY: valueToY(history[pointIndex]),
         })).sort((left, right) => left.displayY - right.displayY);
@@ -10014,7 +10020,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
             onBlur={() => setLegendHighlightId(null)}
           >
             <i style={{ background: MULTI_LINE_COLORS[index % MULTI_LINE_COLORS.length] }} />
-            <span>{contract.label}</span>
+            <span>{contract.chartLabel ?? contract.label}</span>
             <strong>{contract.chance}%</strong>
           </button>
         ))}
@@ -11921,7 +11927,7 @@ function MarketPredictionActivity({ market, hideHeading = false }: { market: Det
           const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
           const isCombo = item.selections.length > 1;
           return (
-            <article className="marketPredictionActivityRow" key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
+            <article className={item.id.includes("-update-") ? "marketPredictionActivityRow marketPredictionActivityRow--entering" : "marketPredictionActivityRow"} key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
               <div className="marketPredictionActivityRow__header">
                 <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
                 <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
@@ -15072,16 +15078,20 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState
   useEffect(() => setConnectionFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []), [isSelf, zeroFollowing]);
   const followingCount = zeroFollowing ? 0 : isSelf ? connectionFollowing.length : profile.following ?? 0;
   const followerCount = zeroFollowers ? 0 : isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following ? [profile.handle] : []);
+  const portfolioSrc = `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10${!isSelf ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`;
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
-    <PortfolioProfileFollowBar
-      profile={profile}
-      following={following}
-      isSelf={isSelf}
-      followerCount={followerCount}
-      followingCount={followingCount}
-      onToggleFollow={() => setFollowing((value) => !value)}
-      onOpenConnections={setConnectionTab}
-    />
+    <div className="portfolioViewer phasePortfolioFollowContext">
+      <PortfolioProfileFollowBar
+        profile={profile}
+        following={following}
+        isSelf={isSelf}
+        followerCount={followerCount}
+        followingCount={followingCount}
+        onToggleFollow={() => setFollowing((value) => !value)}
+        onOpenConnections={setConnectionTab}
+      />
+      <iframe className="portfolioFrame portfolioFrame--withBar" src={portfolioSrc} title={isSelf ? "Your Portfolio context" : `${profile.name}'s Portfolio context`} />
+    </div>
     {connectionTab && <SocialConnectionsDialog
       profile={profile}
       initialTab={connectionTab}
@@ -15114,6 +15124,7 @@ function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }
         initialTab={initialTab}
         following={following}
         isSelf={isSelf}
+        lockPageScroll={false}
         onClose={() => setOpen(false)}
         onToggleFollow={(handle) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle])}
         onOpenProfile={() => {}}
@@ -17618,7 +17629,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, including the public Follow/Following control and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated and empty lists, including 0 Followers, 0 Following, and both 0. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
@@ -17971,12 +17982,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={item.key} type="button" aria-pressed={connectionListReview.key === item.key} onClick={() => setConnectionListReview(item)}>{item.label}</button>
               ))}
             </>}
-            {(isPortfolioFollowReview || isSocialConnectionsReview) && <>
-              <span className="phaseComponentReviewStateLabel">Connections</span>
+            {(isPortfolioFollowReview || isSocialConnectionsReview) && <div className="phaseComponentReviewConnectionControls">
+              <span>Connections</span>
               {SOCIAL_CONNECTION_COUNT_OPTIONS.map((item) => (
                 <button key={item.key} type="button" aria-pressed={connectionCountReview.key === item.key} onClick={() => setConnectionCountReview(item)}>{item.label}</button>
               ))}
-            </>}
+            </div>}
             {isCommunityPickReview && <>
               <span className="phaseComponentReviewStateLabel">Topic</span>
               {COMMUNITY_TOPIC_OPTIONS.map((item) => (

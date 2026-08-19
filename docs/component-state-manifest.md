@@ -67,7 +67,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 4 • Novel and culture markets
 
 - Binary and multi-outcome culture collection cards (the `CollectionMarketCard` family this phase introduces). Their interactive rows are compact variants of the existing `OutcomeSelectorButton`, not a Culture-only control family; the specimen demonstrates default and pressed states.
-- The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 4 Culture fixtures — in-context only, per the hard rule.
+- The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 4 Culture fixtures — in-context only, per the hard rule. Multi-outcome charts use an authored compact `chartLabel` for the legend and pointer/keyboard inspection; sentence-length market questions remain in the outcome list and accessible chart names rather than being painted across the plot.
 - Culture winner data ships with this taxonomy, but the customer-facing winner card first appears when the shared Recent Winners module launches in Phase 7.
 
 ### 5 • Home Lobby
@@ -126,8 +126,8 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 10 • Social
 
-- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, 0 Following, and both-zero totals.
-- Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return.
+- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, 0 Following, and both-zero totals. When both totals are zero, suppress the empty counter pair; retain Follow on a public profile and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
+- Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return. The shipping overlay locks background page scroll; its contained component-stage specimen preserves focus behavior but must not lock the outer documentation page.
 - Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
 - Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
@@ -152,6 +152,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - `UnifiedTabs` owns Activity / Chat, mobile event sections, and Rules / Market context. All tabs follow the mobile equal-flex, full-width underline pattern; phase-local tab styling is unsupported.
 - Each item identifies the public profile and relative time. Singles expose one selected outcome and side; combos expose pick count, derived multiplier, and every selected outcome and side inline without exposing stake, payout, or other private entry details.
 - The Activity specimen is a scrolling history with more than three seeded records and simulated newest-first updates every 12 seconds. Three entries are an approximate viewport, not a maximum; scroll anchoring and a polite live-region announcement cover incoming activity while reading older rows.
+- Newly prepended Activity rows use one restrained fade-and-slide entrance, disabled for reduced motion. Their selection groups span the full row width; avatar alignment applies only to the identity header.
 - In the desktop market rail, the slip is natural-height and `MarketSocialPanel` flexes into the remaining sticky viewport. Unified tabs and the Chat composer remain visible; the active Activity/Chat feed owns the internal scroll and the rail does not crop the card.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
 
