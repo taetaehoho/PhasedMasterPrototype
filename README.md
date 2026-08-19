@@ -31,7 +31,8 @@ The phases are cumulative. A selected phase may show only routes, fixtures, Sear
 The implementation handoff is the source of truth:
 
 - Published references are recorded in the dated handoffs below. Confirm the live Sites version and deployed commit at release time; this repository does not treat a private deployment version as a durable source of truth.
-- [Current GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — local candidate boundary and preflight checklist; no commit, push, merge, or release verification is implied
+- [Current GitHub handoff — 2026-08-19](./docs/handoff/github-handoff-2026-08-19.md) — verified private Sites version 694 boundary and GitHub preflight; no GitHub push or pull request is implied
+- [Tuesday GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — historical local candidate boundary
 - [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — historical private Sites version 571 boundary
 - [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — historical private Sites version 517
 - [Friday published handoff — 2026-08-14](./docs/handoff/github-handoff-2026-08-14.md) — historical private Sites version 462
