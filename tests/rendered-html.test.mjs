@@ -2594,7 +2594,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /const isFirstLegForEvent = legs\.find\(\(candidate\) => candidate\.gameId === leg\.gameId\)\?\.id === leg\.id;/, "Grouped picks should only show shared event context on their first leg");
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should present a multi-asset window as one grouped card");
+  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-btc-up", "mkt-eth-up"\]/, "Kai's Community card should highlight a two-leg Crypto combo");
   assert.match(page, /function pickCountForSelections[\s\S]*?selection\.feed\?\.domain === "crypto"[\s\S]*?selection\.feed\.assets\.length/, "A grouped multi-asset Crypto window must count each underlying asset as a pick");
   assert.match(page, /title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window\. Remove one to continue\."/, "The slip must explain the incompatible Crypto window shapes");
   assert.match(page, /Boolean\(item\.feed\.assets\?\.length\) !== selectionIsMultiAsset/, "The slip must detect a multi-asset and single-asset window in the same Crypto interval");
@@ -2640,8 +2640,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
   assert.match(css, /\.feedCard--refreshed \{ animation: communityCardRefreshIn/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedCard--refreshed \{ animation: none; \}/);
-  assert.match(css, /\.tailFadeList \{[^}]*align-items: start;/, "Community cards should retain their natural heights in the shared grid");
-  assert.match(css, /\.feedCard \{[^}]*align-self: start;/, "Short Community cards should not stretch to match adjacent cards");
+  assert.match(css, /\.tailFadeList \{[^}]*align-items: stretch;/, "Community cards should form equal-height rows in the shared grid");
+  assert.match(css, /\.feedCard \{[^}]*align-self: stretch;/, "Community cards should stretch to match adjacent cards");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{ height: 44px;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets at tablet and mobile widths");
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
