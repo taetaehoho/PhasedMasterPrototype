@@ -3475,6 +3475,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (activePage !== "Portfolio") return;
+    const syncPortfolioTab = () => {
+      const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+      portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
+    };
+    window.addEventListener("hashchange", syncPortfolioTab);
+    syncPortfolioTab();
+    return () => window.removeEventListener("hashchange", syncPortfolioTab);
+  }, [activePage, demoPhase, portfolioProfile]);
+
+  useEffect(() => {
     if (activePage !== "Portfolio") {
       setPortfolioPanelOpen(false);
       setPortfolioSocialCollapsed(false);
@@ -4534,7 +4545,7 @@ export default function Home() {
               : <span className="mobileBrandLogo" aria-label="Longshot">longshot</span>}
           </div>
           <div className="topNav__left">
-            <span className="brandLogo" aria-label="Longshot">longshot</span>
+            <button type="button" className="brandLogo brandLogo--home" aria-label="Longshot home" onClick={() => navigatePrimary("Home")}>longshot</button>
             <nav className={usesEarlyFlatNav ? "desktopNav desktopNav--earlyFlat" : "desktopNav"} aria-label="Primary navigation">
               {usesEarlyFlatNav
                 ? primaryNavItems.map((itemLabel) => {
@@ -4726,13 +4737,17 @@ export default function Home() {
             const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
             const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
-            return <div className="portfolioViewer">
+            return <div className={`portfolioViewer${portfolioPanelOpen ? " portfolioViewer--panelOpen" : ""}`}>
               <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
                 ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
-                src={`/portfolio/index.html?embed&socialHeader=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
+                src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
+                onLoad={() => {
+                  const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+                  portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
+                }}
               />
             </div>;
           })() : portfolioProfile ? (
@@ -7205,6 +7220,30 @@ const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: strin
   kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
 };
 
+const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "Frankie", "Gray", "Harper", "Jordan", "Kai", "Logan", "Morgan"];
+const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
+function expandedConnectionPeople(seed: Person[], count: number, ownerHandle: string, tab: "followers" | "following") {
+  const visibleCount = Math.min(count, 100);
+  const people = [...seed];
+  const usedHandles = new Set([ownerHandle, SELF_PROFILE.handle, ...seed.map((person) => person.handle)]);
+  for (let index = 0; people.length < visibleCount; index += 1) {
+    const first = CONNECTION_FIRST_NAMES[index % CONNECTION_FIRST_NAMES.length];
+    const last = CONNECTION_LAST_NAMES[Math.floor(index / CONNECTION_FIRST_NAMES.length) % CONNECTION_LAST_NAMES.length];
+    const handle = `${first}_${last}_${tab === "followers" ? "fan" : "plays"}_${index + 1}`.toLowerCase();
+    if (usedHandles.has(handle)) continue;
+    usedHandles.add(handle);
+    people.push({
+      name: `${first} ${last}`,
+      handle,
+      avatar: PROFILE_AVATARS[index % PROFILE_AVATARS.length],
+      joined: `Joined ${["Jan", "Feb", "Mar", "Apr", "May", "Jun"][index % 6]} 2026`,
+      followers: 80 + ((index * 47) % 920),
+      following: 12 + ((index * 19) % 160),
+    });
+  }
+  return people;
+}
+
 const formatSocialCount = (count: number) => count >= 1000
   ? `${(count / 1000).toFixed(count >= 10000 ? 0 : 1).replace(/\.0$/, "")}K`
   : String(count);
@@ -7221,7 +7260,12 @@ function FollowButton({ handle, following, onToggle, size = "md", followLabel = 
       {following ? (
         <span key="following" className="followButton__label followButton__label--following">
           <img className="followButton__check" src="/assets/icons/Check.svg" alt="" aria-hidden="true" />
-          Following
+          <span className="followButton__ticker" aria-hidden="true">
+            {Array.from("Following").map((character, index) => (
+              <span key={`${character}-${index}`} className="followButton__tickerCharacter" style={{ "--follow-character-index": index } as CSSProperties}>{character}</span>
+            ))}
+          </span>
+          <span className="srOnly">Following</span>
         </span>
       ) : (
         <span key="follow" className="followButton__label">{followLabel}</span>
@@ -7258,9 +7302,18 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
           </div>
           {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
+        <PortfolioPerformanceSummary />
       </div>
     </div>
   );
+}
+
+function PortfolioPerformanceSummary() {
+  return <aside className="portfolioViewer__summary" aria-label="Portfolio performance">
+    <div className="portfolioViewer__summaryHead"><div><span>Profit / Loss</span><strong>+$972.37</strong></div><button type="button" className="portfolioViewer__range">Last 7 days <LibraryIcon name="CaretDown" /></button></div>
+    <svg className="portfolioViewer__chart" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#67E556" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points="1,78 44,72 76,68 116,60 152,50 190,40 228,30 266,18 299,10" /></svg>
+    <div className="portfolioViewer__summaryStats"><div><span>Active entries</span><strong>47</strong></div><div><span>Potential payouts</span><strong>up to $274.18</strong></div><div><span>Biggest win</span><strong>$45</strong></div></div>
+  </aside>;
 }
 
 function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClose, onToggleFollow, onOpenProfile }: {
@@ -7281,14 +7334,15 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
 
   const fixtureHandles = SOCIAL_CONNECTIONS[profile.handle]?.[tab] ?? (tab === "following" ? DEFAULT_FOLLOWING : ["fourthandlong", "bobcombos", "linewatcher"]);
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
-  const visiblePeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
+  const seededPeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
+  const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
     <section className="socialConnections__dialog" role="dialog" aria-modal="true" aria-labelledby="social-connections-title">
       <header className="socialConnections__head">
-        <div><h2 id="social-connections-title">{profile.name}</h2><p>@{profile.handle}</p></div>
+        <h2 id="social-connections-title">{profile.name}</h2>
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
@@ -7303,6 +7357,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
           </button>
           <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
         </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
+        {count > visiblePeople.length && <p className="socialConnections__partial">Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
       </div>
     </section>
   </div>;
@@ -8806,21 +8861,29 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
   );
 }
 
+const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
+const CULTURE_DEFAULT_PREVIEW_LIMIT = 3;
+const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;
+
 function CollectionMarketCard({ market, selections = [], showTopic = true, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
-  const previewContracts = market.contracts.slice(0, 3);
+  const longLabelCandidates = market.contracts.slice(0, CULTURE_DEFAULT_PREVIEW_LIMIT);
+  const hasLongPreviewLabel = longLabelCandidates.some((contract) => contract.label.trim().length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD);
+  const previewLimit = hasLongPreviewLabel ? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;
+  const previewContracts = market.contracts.slice(0, previewLimit);
+  const overflowCount = Math.max(0, market.contracts.length - previewContracts.length);
   const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
     <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
       <button type="button" className="collectionCard__open" onClick={onOpen} aria-label={`View ${market.title}`}>
-        <span className="collectionCard__head"><DetailIdentity market={market} />{showTopic && <span className="marketTopicTag"><TopicIcon topic={market.tag ?? market.topic} /><span>{market.tag ?? market.topic}</span></span>}</span>
+        <span className="collectionCard__head"><DetailIdentity market={market} />{showTopic && <span className="marketTopicTag"><TopicIcon topic={market.tag === "Sports" ? market.topic : (market.tag ?? market.topic)} /><span>{market.tag ?? market.topic}</span></span>}</span>
         <span className="collectionCard__copy">
           <strong>{market.title}</strong>
           <span>{market.description}</span>
           {market.closes && <small className="collectionCard__date">{market.closes}</small>}
         </span>
       </button>
-      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : " collectionContractActions--multi"}`} role="group" aria-label={`${market.title} outcomes`}>
+      <div className={`collectionContractActions${market.contracts.length === 1 ? " collectionContractActions--binary" : ` collectionContractActions--multi${hasLongPreviewLabel ? " collectionContractActions--longLabels" : ""}`}`} role="group" aria-label={`${market.title} outcomes`}>
         {market.contracts.length === 1 ? <>
           <OutcomeSelectorButton className="collectionContractAction" label="Yes" multiplier={formatMultiplier(firstContract.yes)} selected={isSelected(firstContract.id, "yes")} onSelect={() => onPick(firstContract.id, "yes")} ariaLabel={`${market.title}, Yes, ${formatMultiplier(firstContract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           <OutcomeSelectorButton className="collectionContractAction" label="No" multiplier={formatMultiplier(firstContract.no)} selected={isSelected(firstContract.id, "no")} onSelect={() => onPick(firstContract.id, "no")} ariaLabel={`${market.title}, No, ${formatMultiplier(firstContract.no).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
@@ -8828,7 +8891,7 @@ function CollectionMarketCard({ market, selections = [], showTopic = true, onOpe
           {previewContracts.map((contract) => (
             <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           ))}
-          {market.contracts.length > 3 ? <span className="collectionCard__overflow">+{market.contracts.length - 3} more</span> : null}
+          {overflowCount > 0 ? <span className="collectionCard__overflow">+{overflowCount} more</span> : null}
         </>}
       </div>
     </article>
@@ -14782,6 +14845,35 @@ function PhaseMarketCardSpecimen({ section, variant, singleMarket = false }: { s
     : <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{card}</div>;
 }
 
+function PhaseCultureLongLabelRuleSpecimen() {
+  const sourceMarket = phaseMarketFor("more", "multi");
+  const market: DetailMarket = {
+    ...sourceMarket,
+    id: "component-culture-long-labels",
+    topic: "Basketball",
+    tag: "Sports",
+    title: "What WNBA-related events will occur by end of week?",
+    description: "A current sentence-length market used to review the Aug 18 selector layout rule.",
+    closes: "Aug 23 • 11pm ET",
+    contracts: [
+      { ...sourceMarket.contracts[0], id: "component-enes-kanter-x", label: "Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time?" },
+      { ...sourceMarket.contracts[1], id: "component-wnba-format", label: "Will the WNBA announce format changes?" },
+      { ...sourceMarket.contracts[2], id: "component-nba-alumni", label: "Will a third NBA alum join the debate?" },
+      ...sourceMarket.contracts.slice(3),
+    ],
+  };
+  const [selections, setSelections] = useState<TradeSelection[]>([]);
+  return <div className="phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-more phaseActualComponent--market-card-long-label">
+    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
+    <CollectionMarketCard
+      market={market}
+      selections={selections}
+      onOpen={() => {}}
+      onPick={(contractId, side) => setSelections((current) => nextTradeSelections(current, { marketId: market.id, contractId, side }))}
+    />
+  </div>;
+}
+
 function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {
   const [state, setState] = useState<MarketLifecycle>(() => initialComponentState(MARKET_HEADER_LIFECYCLES[section], "scheduled"));
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
@@ -17194,6 +17286,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
+    {actualCard("Culture selector · Aug 18 long-label rule", <PhaseCultureLongLabelRuleSpecimen />, "The additive long-label Culture specimen. It keeps the original short-label multi-outcome specimen intact and demonstrates the one-button-per-row threshold with the current 71-character option.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}

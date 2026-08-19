@@ -1,40 +1,36 @@
 # GitHub handoff — 2026-08-18
 
-This record is the current local handoff boundary for the `codex/transaction-history-review-20260816` branch. It supersedes the August 17 record for GitHub preparation only; prior dated handoffs remain immutable evidence of their own published Sites revisions.
+This is the current GitHub-preparation record for `codex/transaction-history-review-20260816`. Earlier dated handoffs remain historical evidence for their own revisions.
 
 ## Candidate boundary
 
-- Release branch: `codex/transaction-history-review-20260816`
-- Tracked remote branch: `origin/codex/transaction-history-review-20260816`
-- Current committed local anchor: `b996cb31` (`fix phase 10 launch gating and feed coverage`)
-- Committed divergence at review: 11 local commits ahead of the tracked remote branch.
-- Candidate worktree: 23 modified tracked files plus this new handoff record, including the product implementation, the public Portfolio embed, release tests, and the handoff contracts. No files are staged and this record does not claim a commit, push, merge, pull request, or `origin/main` update.
+- Verified implementation commit: `2f6daf29` (`Reconcile portfolio handoff checks`)
+- Tracking branch: `origin/codex/transaction-history-review-20260816`
+- Divergence at verification: 36 local commits ahead of the tracked branch
 - Remote: `https://github.com/kia-xyz/PhasedMasterPrototype.git`
+- Current published Sites revision: version 671 from `adbf2280`
+- Published prototype: https://longshot-sports-markets.kia1400.chatgpt.site
+- Aug 18 component review: https://longshot-sports-markets.kia1400.chatgpt.site/?phase=4&section=components&component=2&viewport=desktop&componentState=default
 
-## Reconciled product and documentation changes
+## Included final reconciliation
 
-- The shared focus token is now defined as `--color-border-focus: #f5f7fa` in both token sources. The design note records the resolved decision, so keyboard focus is a documented shared contract rather than a component fallback.
-- `npm run typecheck` is an explicit handoff check. The production build remains separate and must not be described as a TypeScript verification gate.
-- The canonical `DEMO_PHASES` registry is checked against both the phase-coverage and route-state matrices, preventing a phase from being added to the prototype without a matching handoff row.
-- Trending Markets removes ordinal labels, ranks only phase- and lifecycle-eligible records, treats an unresolved Search destination as a source error, and suppresses the rail when no eligible records remain.
-- Search documents its keyboard and overlay contract at 1440px, 768px, and 390px: focus entry/return, scroll lock, focus containment, normal Tab behavior, active-descendant navigation, and recoverable empty states.
-- Phase 10 Community Picks has documented three-viewport visual coverage for refresh behavior, identity/follow state, copy/reaction controls, and public-profile consistency.
-- The embedded public Portfolio startup guard calls `portfolioPruneHiddenZeroOutcomeMetrics(document)` and protects against the retired helper that could prevent mobile profile startup.
-- The mobile Portfolio detail contract omits previous/next controls and the X. It uses the supported drag-down gesture, backdrop, or Escape, and restores focus to the invoking control.
-- External-provenance references in the design-system notes are no longer presented as repository-local files. Local docs retain only resolvable repository links.
+- The Aug 18 long-label selector rule remains additive in the component documentation: strings over 28 characters use one full-width selector per row, and long-label previews show at most two selectors before the remaining-count treatment.
+- The WNBA specimen uses the Sports tag and basketball icon.
+- Resolved Portfolio rows place real metrics on stable semantic rails: Picks, Multiplier, Amount, and terminal Won/Refunded values align without fake placeholders or em dashes.
+- Portfolio card checks now enforce the approved factual subheaders that omit `Lost`.
+- The protected Portfolio documentation snapshot is reconciled to the intentional Aug 18 documentation additions.
 
-## GitHub preflight checklist
+## Verification
 
-- [x] Working tree inspected and scoped to the candidate release set.
-- [x] Branch, tracking branch, remote URL, committed anchor, and ahead count recorded above.
-- [x] `git diff --check` completed without whitespace errors.
-- [x] Ignored-file check completed; local transfer archives are ignored through `/_to_delete/`.
-- [x] Repository-local Markdown links and the 34-check handoff documentation suite pass.
-- [x] Production build passed against this worktree (with the existing large-chunk warning).
-- [ ] Full release suite is clean: the final 373-test run has **372 passed, 1 failed**. The reconciled Portfolio inventory now passes; the remaining server-render assertion receives the route-resolving client shell instead of the expected server-rendered navigation.
-- [ ] `npm run typecheck` completed with 18 diagnostics in `app/page.tsx`, `db/index.ts`, and `worker/index.ts`; triage remains required before a release claim.
-- [ ] Review the staged diff, commit the candidate, then push this branch and open a reviewed pull request to `main`.
+- [x] Working tree reviewed and scoped.
+- [x] `git diff --check` passed.
+- [x] Production build passed; the existing large-chunk warning remains informational.
+- [x] Portfolio conservation and handoff documentation checks pass.
+- [x] Full release suite completed: **372 of 373 tests passed**.
+- [ ] One known server-render assertion still fails because the build returns the route-resolving client shell instead of server-rendered primary navigation.
+- [ ] Typecheck still reports **18 existing diagnostics** in `app/page.tsx`, `db/index.ts`, and `worker/index.ts`.
+- [ ] This branch has not been pushed and no pull request has been opened.
 
 ## Handoff decision
 
-The branch is documented and structurally prepared for a GitHub review. The production build passed, but it is **not yet ready to claim a release push**: a clean complete release suite, typecheck review, staging review, commit, and pull request remain required. Do not update this document to say those steps passed until they were run against the exact commit being submitted.
+The branch is cleanly committed and prepared for GitHub review, with the two known verification exceptions recorded above. Pushing the branch or opening a pull request remains a separate explicit action.

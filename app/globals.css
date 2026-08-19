@@ -204,6 +204,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .brandLogo { height: 22px; flex: none; color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: 22px; font-weight: 700; line-height: 22px; letter-spacing: -1.2px; transform: translateY(1px); }
+.brandLogo--home { padding: 11px 4px; margin: -11px -4px; border: 0; background: transparent; height: auto; cursor: pointer; }
+.brandLogo--home:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: var(--radius-4); }
 .mobileNavLeft { display: none; }
 
 .globalSearch {
@@ -3949,6 +3951,10 @@ h1, h2, h3, p { margin: 0; }
 .collectionContractActions { position: relative; z-index: 1; margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
 .collectionContractActions--binary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .collectionContractActions--multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; pointer-events: none; }
+/* Culture preview labels longer than 28 characters need the complete card
+   measure. When any visible label crosses that threshold, keep every selector
+   in the card on one stable full-width rail rather than mixing grid widths. */
+.collectionContractActions--multi.collectionContractActions--longLabels { grid-template-columns: minmax(0, 1fr); }
 /* When binary and multi-outcome cards share a grid row, anchor the shorter
    binary selector group to the card bottom so it meets the multi card's final
    outcome row. One-column phone layouts and single feature cards keep their
@@ -7200,6 +7206,20 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-card-more { min-height: 272px; }
 .phaseActualComponent--market-card > .mentionCollectionCard,
 .phaseActualComponent--market-card > .collectionCard { width: 100%; height: 100%; }
+.phaseActualComponent--market-card-long-label { max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
+.phaseActualComponent--market-card-long-label > .collectionCard { height: auto; }
+.phaseMarketRuleNote {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--color-border-strong);
+  background: var(--color-surface-base);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.phaseMarketRuleNote > strong { color: var(--color-text-secondary); font-weight: 650; }
 .phaseActualComponent--market-main { width: 100%; max-width: 848px; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
@@ -11461,11 +11481,24 @@ h1, h2, h3, p { margin: 0; }
   gap: 5px;
   animation: followLabelIn 180ms var(--ease-standard) both;
 }
+.followButton__label--following { animation: none; }
+.followButton__ticker {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  padding-block: 3px;
+  margin-block: -3px;
+}
+.followButton__tickerCharacter {
+  display: inline-block;
+  animation: followTickerCharacterIn 180ms cubic-bezier(.2,.7,.2,1) both;
+  animation-delay: calc(18ms + var(--follow-character-index) * 14ms);
+}
 .followButton__check {
   width: 12px;
   height: 12px;
   transform-origin: center;
-  animation: followCheckIn 260ms var(--ease-standard) both;
+  animation: followCheckIn 150ms cubic-bezier(.2,.7,.2,1) both;
 }
 .followButton:hover { background: var(--color-surface-subtle); }
 .followButton--sm { min-height: 28px; padding: 0 var(--space-12); font-size: 12px; }
@@ -11482,15 +11515,20 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @keyframes followCheckIn {
-  0% { opacity: 0; transform: scale(.35) rotate(-18deg); }
-  70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
+  from { opacity: 0; transform: scale(.78); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes followTickerCharacterIn {
+  from { opacity: 0; transform: translateY(70%); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .followButton,
   .followButton__label,
-  .followButton__check { transition: none; animation: none; }
+  .followButton__check,
+  .followButton__tickerCharacter { transition: none; animation: none; }
   .followButton:active { transform: none; }
 }
 
@@ -11961,7 +11999,7 @@ h1, h2, h3, p { margin: 0; }
 /* Portfolio social identity extends the original Portfolio profile header. */
 .portfolioViewer { width: 100%; min-height: calc(100vh - var(--nav-height)); display: flex; flex-direction: column; }
 .portfolioViewer__bar {
-  min-height: 116px;
+  min-height: 100px;
   flex: none;
   display: flex;
   align-items: center;
@@ -11970,9 +12008,9 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__barInner {
   width: 100%;
   max-width: var(--page-max);
-  min-height: 116px;
+  min-height: 100px;
   margin: 0 auto;
-  padding: 24px var(--page-gutter);
+  padding: 16px var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -11987,6 +12025,8 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__social .followButton { margin-left: 8px; }
+.portfolioViewer__summary { display: none; }
+.portfolioViewer--panelOpen .portfolioViewer__bar { visibility: hidden; }
 .portfolioViewer__stat { min-width: 76px; min-height: 44px; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: right; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .portfolioViewer__stat:hover { background: transparent; }
 .portfolioViewer__stat:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
@@ -11996,14 +12036,25 @@ h1, h2, h3, p { margin: 0; }
 .portfolioFrame--withBar { height: auto; flex: 1; }
 
 /* Above the compact shell boundary, the social header shares the Portfolio
-   content grid: connection counts terminate with the entry filters and the
-   visitor action begins at the analytics-rail edge. */
+   content grid. Keep the visitor action attached to Followers/Following
+   instead of stranding it at the analytics-rail edge. */
 @media (min-width: 1100px) {
-  .portfolioViewer__barInner { display: grid; grid-template-columns: minmax(0, 1fr) 332px; column-gap: 24px; }
+  .portfolioViewer__barInner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 332px; column-gap: 24px; align-items: center; }
   .portfolioViewer__who { grid-area: 1 / 1; }
-  .portfolioViewer__social { display: contents; }
-  .portfolioViewer__counts { grid-area: 1 / 1; justify-self: end; }
-  .portfolioViewer__follow { grid-area: 1 / 2; justify-self: start; align-self: center; }
+  .portfolioViewer__social { grid-area: 1 / 1; justify-self: end; margin-left: 0; }
+  .portfolioViewer__summary { position: absolute; z-index: 2; top: 16px; right: var(--page-gutter); width: 332px; display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: var(--radius-12); background: var(--color-surface-base); }
+  .portfolioViewer__summaryHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .portfolioViewer__summaryHead > div { display: grid; gap: 4px; }
+  .portfolioViewer__summaryHead span, .portfolioViewer__summaryStats span { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
+  .portfolioViewer__summaryHead strong { color: var(--color-text-primary); font-size: 24px; line-height: 32px; }
+  .portfolioViewer__range { min-height: 44px; border: 0; border-radius: 22px; background: var(--color-surface-raised); color: var(--color-text-primary); font: inherit; font-weight: 600; cursor: pointer; }
+  .portfolioViewer__range { padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+  .portfolioViewer__range .libraryIcon { width: 16px; height: 16px; flex: none; color: var(--color-text-tertiary); }
+  .portfolioViewer__chart { width: 100%; height: 92px; border-bottom: 1px solid var(--color-border-subtle); }
+  .portfolioViewer__summaryStats { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; }
+  .portfolioViewer__summaryStats > div { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
+  .portfolioViewer__summaryStats > div:last-child { grid-column: 1 / -1; }
+  .portfolioViewer__summaryStats strong { color: var(--color-text-primary); font-size: 20px; line-height: 28px; }
 }
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
@@ -12030,6 +12081,7 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections__person strong { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .socialConnections__person small { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .socialConnections__empty { min-height: 220px; display: grid; place-items: center; padding: 24px; color: var(--color-text-tertiary); font-size: 14px; text-align: center; }
+.socialConnections__partial { margin: 0; padding: 16px 0 4px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
 
 @media (max-width: 1200px) {
   .winnersGrid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -12049,11 +12101,10 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
   .portfolioViewer__who { width: 100%; }
   .portfolioViewer__social { width: 100%; margin-left: 0; }
-  /* Keep connection counts anchored to the profile-content edge. The follow
-     action owns the far edge, rather than centering each count in leftover space. */
+  /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { flex: 0 1 auto; gap: 24px; }
   .portfolioViewer__stat { flex: 0 0 auto; min-width: 72px; align-items: flex-start; text-align: left; }
-  .portfolioViewer__social .followButton { min-width: 108px; margin-left: auto; }
+  .portfolioViewer__social .followButton { min-width: 108px; margin-left: 8px; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }

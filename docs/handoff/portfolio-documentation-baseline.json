@@ -17,7 +17,7 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "be0705d3fdecfe601b25dcd79208764d914c5fc80cc7880d03250b2d5d87303b"
+      "sha256": "445a68e444df079ed3c93f0213f6f700a8d079dfe19a301fef51cf30a86a1604"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
@@ -33,7 +33,7 @@
     },
     "docs/handoff/portfolio-scenarios.md": {
       "selection": "entire-file",
-      "sha256": "cc73078d8eac5271653da707e2b7d1457645bf3dda4ef09398e9eac7d029a3d2"
+      "sha256": "835fc471495086d0a3ddf79a0a7a4319b85c1e10630b8fc8d1ae102f8266736a"
     },
     "docs/handoff/portfolio-state-conservation.md": {
       "selection": "entire-file",

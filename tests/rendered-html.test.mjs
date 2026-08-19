@@ -237,9 +237,13 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<OutcomeSelectorButton className="collectionContractAction" label="No"/);
   assert.match(card, /className="collectionContractAction" label=\{contract\.label\}[\s\S]*?onSelect=\{\(\) => onPick\(contract\.id, "yes"\)\}/);
   assert.match(card, /selected=\{isSelected\(/);
-  assert.match(card, /<span className="collectionCard__overflow">\+\{market\.contracts\.length - 3\} more<\/span>/);
+  assert.match(card, /<span className="collectionCard__overflow">\+\{overflowCount\} more<\/span>/);
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
-  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : " collectionContractActions--multi"/);
+  assert.match(page, /const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;/);
+  assert.match(page, /const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;/);
+  assert.match(card, /longLabelCandidates\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
+  assert.match(card, /const previewLimit = hasLongPreviewLabel \? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;/);
+  assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : ` collectionContractActions--multi\$\{hasLongPreviewLabel \? " collectionContractActions--longLabels" : ""\}`/);
   assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
   assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{!isSingleMarket\}/, "a one-card Culture lobby should not repeat its sole topic in a chip");
@@ -249,8 +253,13 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__head \{ display: flex; align-items: flex-start;/, "Culture topic chips should align to the top edge of the market identity");
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
+  assert.match(specimen, /function PhaseCultureLongLabelRuleSpecimen\(\)/);
+  assert.match(specimen, /id: "component-culture-long-labels",[\s\S]*?topic: "Basketball",[\s\S]*?tag: "Sports",/);
+  assert.match(specimen, /Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time\?/);
+  assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
+  assert.match(css, /\.collectionContractActions--multi\.collectionContractActions--longLabels \{ grid-template-columns: minmax\(0, 1fr\); \}/, "long Culture labels should move the card's selectors onto one full-width rail");
   assert.match(css, /@media \(min-width: 601px\) \{[\s\S]*?\.collectionGrid--culture:not\(\.collectionGrid--oneMarket\) \.collectionContractActions--binary \{ margin-top: auto; \}/, "binary Culture selectors should align with the final row of a multi-outcome card beside them");
   assert.match(css, /\.collectionContractActions--multi \.collectionContractAction \{ pointer-events: auto; \}/, "outcome shortcuts must stay interactive while overflow text falls through to the card-open target");
   assert.match(css, /\.collectionCard__overflow \{[^}]*min-height: 44px;[^}]*color: var\(--color-text-tertiary\);/);
@@ -263,6 +272,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(css, /\.collectionContractAction > strong \{[^}]*(?:color|font-size|font-weight):/);
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
+  assert.match(css, /\.phaseActualComponent--market-card-long-label \{ max-width: 640px; display: flex; flex-direction: column; gap: 12px; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
   assert.match(css, /\.collectionGrid--culture\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/, "a single Culture card must override the ordinary two-column Culture grid");
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard \{\s*min-height: 0;\s*height: auto;/);
@@ -2519,9 +2529,12 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
-  assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__counts \{ grid-area: 1 \/ 1; justify-self: end; \}/, "Desktop social counts should terminate at the feed-filter edge");
+  assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
+  assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
+  assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
+  assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 16px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
-  assert.match(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2; justify-self: start; align-self: center; \}/, "Desktop follow control should begin beside the count group, not at the far edge of the analytics rail");
+  assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");
@@ -4620,13 +4633,18 @@ test("desktop Portfolio single cards keep one height rhythm across lifecycle sta
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.rrow\{flex-direction:column;align-items:stretch;gap:16px;padding:16px\}/, "mobile resolved cards must retain the shared mobile padding");
 });
 
-test("desktop resolved Portfolio terminal outcomes align to the right edge", async () => {
+test("desktop resolved Portfolio metrics use stable semantic rails", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
   assert.match(
     portfolio,
-    /@media \(min-width:769px\)\{[\s\S]*?\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}\s*\.rmetrics \.metric:last-child > \*\{align-self:flex-end;text-align:right\}/,
-    "Won and equivalent terminal outcomes must right-align in the fixed rail before Details",
+    /const resolvedMetricRailByLabel=\{[\s\S]*?Picks:1[\s\S]*?Multiplier:2[\s\S]*?Amount:3[\s\S]*?Won:4,Refunded:4/,
+    "Resolved metrics must map to meaning-based rails rather than shifting with row contents",
+  );
+  assert.match(
+    portfolio,
+    /const label=metric\.querySelector\('\.mk'\)\?\.textContent\?\.trim\(\)\|\|'';[\s\S]*?const rail=resolvedMetricRailByLabel\[label\]\|\|Math\.min\(4,index\+1\);/,
+    "Resolved rows must apply the semantic rail map without visible placeholders",
   );
   assert.match(
     portfolio,
@@ -4890,7 +4908,8 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(wonBinaryPanel, /Official result[\s\S]*Child was a boy/);
   assert.doesNotMatch(cultureFixtures, /Resolved (?:Yes|No) •/, "Culture resolution rows should leave detailed reasoning to the explainer below");
   assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Child was not a boy/);
-  assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
+  assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*<div class="fs">Dec 14<\/div>/i);
+  assert.doesNotMatch(lostBinaryCard, /class="fs">[^<]*\bLost\b/i);
   assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
   assert.doesNotMatch(wonAwardsPanel + lostAwardsPanel, /Resolved (?:Yes|No)/, "Culture award results should use the factual outcome only");
@@ -4899,7 +4918,8 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   for (const panel of [lostBinaryPanel, lostAwardsPanel]) {
     assert.match(panel, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "resolved Culture losses should keep the standard Share action");
   }
-  assert.match(lostAwardsCard, /Lost/);
+  assert.match(lostAwardsCard, /<div class="fs">Mar 8<\/div>/);
+  assert.doesNotMatch(lostAwardsCard, /class="fs">[^<]*\bLost\b/i);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
   assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\],target\.kind!==\'resolved\'\)/, "Culture must show option pills only while a multi-selection entry is unresolved");
   assert.match(portfolio, /hydrateCultureMultiSelectionCardChips\(\);/, "Culture multi-selection option chips must be hydrated on load");
@@ -5003,7 +5023,8 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.match(lost, /state:'miss'/);
   assert.doesNotMatch(lost, /combined entry lost|prediction missed/, "the failed selection and result replace the redundant loss explainer");
   assert.match(lost, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "a lost Mention entry remains shareable");
-  assert.match(lostCard, /May 30 • Lost/);
+  assert.match(lostCard, /<div class="fs">May 30<\/div>/);
+  assert.doesNotMatch(lostCard, /class="fs">[^<]*\bLost\b/);
   assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
   assert.equal((partialVoid.match(/state:'done'/g) ?? []).length, 7);
@@ -5028,11 +5049,12 @@ test("single-selection Mentions portfolio omits the redundant pick-count metric"
   assert.match(mentionCount, /cardMetrics=cardMetrics\.filter\(metric=>metric\[1\]!==\'Picks\'\)/);
 });
 
-test("resolved loss cards keep Lost out of a dedicated metric column", async () => {
+test("resolved loss cards keep Lost out of card summaries and metric columns", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const statCorrectionCard = sliceBetween(portfolio, 'data-panel="phi-stat-correction"', 'data-panel="phi-ml-no-contest"');
 
-  assert.match(statCorrectionCard, /Stat corrected • Lost/);
+  assert.match(statCorrectionCard, /Stat corrected • 224 yds/);
+  assert.doesNotMatch(statCorrectionCard, /\bLost\b/);
   assert.doesNotMatch(portfolio, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
 });
 
@@ -5112,13 +5134,13 @@ test("stat-corrected Portfolio cards fold the official result into the subtitle"
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const fixtures = [
     ["phi-spread-correction-won", "phi-spread-correction-lost", "Stat corrected • Won • PHI 24–21"],
-    ["phi-spread-correction-lost", "phi-total-correction-won", "Stat corrected • Lost • PHI 23–21"],
+    ["phi-spread-correction-lost", "phi-total-correction-won", "Stat corrected • PHI 23–21"],
     ["phi-total-correction-won", "phi-total-correction-lost", "Stat corrected • Won • 45 points"],
-    ["phi-total-correction-lost", "phi-game-prop-correction-won", "Stat corrected • Lost • 44 points"],
+    ["phi-total-correction-lost", "phi-game-prop-correction-won", "Stat corrected • 44 points"],
     ["phi-game-prop-correction-won", "phi-game-prop-correction-lost", "Stat corrected • Won • 21 points"],
-    ["phi-game-prop-correction-lost", "phi-prop-correction-won", "Stat corrected • Lost • 20 points"],
+    ["phi-game-prop-correction-lost", "phi-prop-correction-won", "Stat corrected • 20 points"],
     ["phi-prop-correction-won", "phi-stat-correction", "Stat corrected • Won • 225 yds"],
-    ["phi-stat-correction", "phi-ml-no-contest", "Stat corrected • Lost • 224 yds"],
+    ["phi-stat-correction", "phi-ml-no-contest", "Stat corrected • 224 yds"],
   ];
 
   for (const [fixture, nextFixture, subtitle] of fixtures) {
