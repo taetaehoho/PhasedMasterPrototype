@@ -689,6 +689,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.marketPredictionActivityRow__header p strong \{[^}]*display: block;/, "activity display names must occupy their own line above the action summary");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");
