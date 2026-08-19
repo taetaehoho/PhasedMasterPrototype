@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+@font-face{font-family:"Steradian";src:url("/assets/fonts/Steradian-Md.otf") format("opentype");font-weight:500 600;font-style:normal;font-display:swap}
 [data-phase-hidden="true"]{display:none!important}
 /* UI icons use canonical exports from the Longshot Icon Library.
    Data visualizations remain native SVG because their paths represent live values, not icon artwork. */
@@ -282,6 +283,7 @@ body.nav-collapsed .hamburger{display:flex}
 .profile-settings-link{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .profile-settings-link:hover .t-heading-sm{text-decoration:underline;text-decoration-color:var(--text-tertiary);text-underline-offset:4px}
 .profile-settings-link:focus-visible{outline:2px solid var(--brand-accent);outline-offset:4px;border-radius:var(--r-sm)}
+.profile .t-heading-sm{font-family:"Steradian",Inter,sans-serif;letter-spacing:-.02em}
 .profile .pic{width:56px;height:56px;overflow:hidden;border-radius:var(--r-pill);background:linear-gradient(135deg,#ff7a3c,#ff4f8b);
   display:grid;place-items:center;font-weight:500;font-size:22px;color:#fff}
 .profile .pic img{width:100%;height:100%;display:block;object-fit:cover}

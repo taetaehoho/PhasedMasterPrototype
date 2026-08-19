@@ -197,6 +197,7 @@ Result coverage is explicit and category-appropriate:
 - When the Phase 10 social profile header is present, its Followers/Following count group ends at the same trailing edge as the feed filters. A visitor's Follow control, when present, occupies the analytics-rail column; the Profit / Loss rail begins 16px above the feed controls to keep the overview compact.
 - On mobile, Record is a first-class peer of Active and Resolved. Its Profit / Loss chart and metric tiles render directly and edge to edge in the Record tabpanel, with no additional rounded outer card or horizontal content inset; the desktop and compacted-tablet analytics summary retains its card treatment outside that tab model.
 - The mobile All / Contests / Markets filter preserves a 44px minimum target for every option, but All uses a narrower fixed segment so the two counted categories have more room. The selected background still slides and resizes between segments, and reduced motion still removes that transition.
+- Portfolio display names use Steradian in both the shared social profile header and the standalone Portfolio document; handles, joined dates, metrics, and controls remain in the UI face.
 - `Details` opens a right-hand sidepanel without replacing or reflowing the feed.
 - The panel owns its internal scroll, uses modal dialog semantics while open, places the close control first in its action order, traps Tab/Shift+Tab, closes with Escape, and returns focus to the exact invoking Details control.
 - Previous/next entry navigation may appear when adjacent entries exist.
