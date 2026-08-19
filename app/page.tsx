@@ -11838,10 +11838,11 @@ function MarketSocialPanel({ market, authState, onAuth, messages, idSuffix }: { 
   };
   return (
     <section className="marketSocialPanel" aria-label="Market activity and chat">
-      <div className="marketSocialPanel__tabs" role="tablist" aria-label="Market community">
+      <div className="rulesTabs marketSocialPanel__tabs" role="tablist" aria-label="Market community">
         {(["activity", "chat"] as MarketSocialTab[]).map((tab) => <button
           type="button"
           role="tab"
+          className={activeTab === tab ? "rulesTab rulesTab--active" : "rulesTab"}
           id={`${panelId}-${tab}-tab`}
           aria-controls={`${panelId}-${tab}-panel`}
           aria-selected={activeTab === tab}

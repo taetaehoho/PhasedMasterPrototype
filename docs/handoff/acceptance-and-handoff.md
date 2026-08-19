@@ -229,6 +229,7 @@ broadcasts move to Phase 4.
 - Desktop and mobile place the same Activity / Chat panel in the existing support location. Activity is initially selected; Chat reveals the messages and composer without introducing a second card.
 - Signed-out viewers can read public activity; authentication remains required only for actions that already require an account.
 - The tabs use the standard roving-focus contract: one selected tab, one visible tabpanel, Arrow Left/Right and Home/End navigation, and no duplicated Activity or Chat heading.
+- The Activity / Chat control reuses the shared underline section-tab component and tokens on a transparent tab row; it must not introduce a separate tab background, type scale, height, or indicator treatment.
 - Phase 13 Components contains separate Culture and Mention specimens that use the shipping `MarketPredictionActivity` renderer inside `MarketSocialPanel`.
 
 ### NHL market launch — Phase 14

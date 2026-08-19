@@ -650,7 +650,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,160}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
   assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,140}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
-  assert.match(socialPanel, /role="tablist" aria-label="Market community"/);
+  assert.match(socialPanel, /className="rulesTabs marketSocialPanel__tabs" role="tablist" aria-label="Market community"/, "the panel must reuse the shared underline section tabs");
+  assert.match(socialPanel, /className=\{activeTab === tab \? "rulesTab rulesTab--active" : "rulesTab"\}/, "each market community tab must use the shared tab component classes");
   assert.match(socialPanel, /\(\["activity", "chat"\] as MarketSocialTab\[\]\)\.map/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
@@ -660,8 +661,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
-  assert.match(css, /\.marketSocialPanel__tabs \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(css, /\.marketSocialPanel__tabs button\[aria-selected="true"\]::after \{ background: var\(--color-text-primary\); \}/);
+  assert.match(css, /\.marketSocialPanel__tabs \{ background: transparent; \}/);
+  assert.doesNotMatch(css, /\.marketSocialPanel__tabs button/, "the panel must not fork the shared tab styling");
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {
