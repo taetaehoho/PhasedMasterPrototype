@@ -4695,6 +4695,28 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail > * { flex: none; }
 .detailTradeRail--activity { gap: 16px; }
 .detailTradeRail--market-chat { gap: 24px; }
+.detailTradeRail--market-chat { overflow: hidden; }
+/* The empty/short slip and the social card share one sticky viewport. The slip
+   keeps its natural height; the social card takes the remainder so its tabs and
+   composer never fall below the rail while only the active feed scrolls. */
+.detailTradeRail--market-chat > .marketSocialPanel {
+  min-height: 280px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.detailTradeRail--market-chat > .marketSocialPanel > .unifiedTabs { flex: none; }
+.detailTradeRail--market-chat > .marketSocialPanel > .marketSocialPanel__body {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+}
+.detailTradeRail--market-chat .marketSocialPanel__body > [role="tabpanel"] { min-height: 0; height: 100%; }
+.detailTradeRail--market-chat .marketPredictionActivity,
+.detailTradeRail--market-chat .eventChat,
+.detailTradeRail--market-chat .eventChat__panel { min-height: 0; height: 100%; }
+.detailTradeRail--market-chat .marketPredictionActivity { display: flex; flex-direction: column; }
+.detailTradeRail--market-chat .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .mentionEventChatPre { --sports-support-panel-height: 380px; display: flex; flex-direction: column; gap: 16px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }

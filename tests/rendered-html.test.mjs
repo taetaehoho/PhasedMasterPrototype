@@ -678,6 +678,10 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivity__list \{[^}]*max-height: min\(420px, 55vh\);[^}]*overflow-y: auto;[^}]*overflow-anchor: none;/, "activity history must scroll inside the fixed panel with one controlled anchor strategy");
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
+  assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}[\s\S]*?\.detailTradeRail--market-chat \{ overflow: hidden; \}/, "the desktop social rail must not clip-scroll the complete card");
+  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel \{[^}]*min-height: 280px;[^}]*flex: 1 1 auto;[^}]*display: flex;/, "the social panel must fill the rail space left by the slip");
+  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
+  assert.match(css, /\.detailTradeRail--market-chat \.eventChat__panel \{ min-height: 0; height: 100%; \}/, "the chat panel must constrain its message feed above the composer");
   assert.doesNotMatch(css, /\.marketSocialPanel__tabs\s*\{|\.rulesTab(?:--|\s*\{)|\.eventSectionTab(?:--|__|\s*\{)/, "market tabs must not retain separate visual implementations");
 });
 

@@ -152,6 +152,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - `UnifiedTabs` owns Activity / Chat, mobile event sections, and Rules / Market context. All tabs follow the mobile equal-flex, full-width underline pattern; phase-local tab styling is unsupported.
 - Each item identifies the public profile and relative time. Singles expose one selected outcome and side; combos expose pick count, derived multiplier, and every selected outcome and side inline without exposing stake, payout, or other private entry details.
 - The Activity specimen is a scrolling history with more than three seeded records and simulated newest-first updates every 12 seconds. Three entries are an approximate viewport, not a maximum; scroll anchoring and a polite live-region announcement cover incoming activity while reading older rows.
+- In the desktop market rail, the slip is natural-height and `MarketSocialPanel` flexes into the remaining sticky viewport. Unified tabs and the Chat composer remain visible; the active Activity/Chat feed owns the internal scroll and the rail does not crop the card.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
 
 ### 14 • NHL differences
