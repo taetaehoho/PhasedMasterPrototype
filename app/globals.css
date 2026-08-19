@@ -2222,9 +2222,11 @@ h1, h2, h3, p { margin: 0; }
     background: transparent;
     color: var(--color-text-secondary);
     font-family: var(--type-mobile-heading-lg-font-family);
-    font-size: var(--type-mobile-heading-lg-font-size);
+    /* Market destinations are peers of the rest of the drawer, not page
+       headings. Keep every row at the shared 24px navigation size. */
+    font-size: 24px;
     font-weight: var(--type-desktop-display-lg-font-weight);
-    line-height: var(--type-mobile-heading-lg-line-height);
+    line-height: 32px;
     letter-spacing: var(--type-mobile-heading-lg-letter-spacing);
     text-align: left;
     cursor: pointer;
