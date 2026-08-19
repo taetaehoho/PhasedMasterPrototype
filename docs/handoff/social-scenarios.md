@@ -27,9 +27,18 @@ The customer feed shows the first four eligible registry entries. The first view
 
 Eligibility is fail-closed: every selection ID resolves, no selection is suspended, all selections share one domain, Sports legs share one event, and Crypto windows are at least 15 minutes. The prototype revalidates the deterministic first fixture after 10 seconds. It announces **Refreshing an unavailable combo…**, replaces the card with the first eligible non-visible, non-retired entry whose domain is not already visible, then announces **Community picks refreshed**. Reduced motion removes movement but not the state change or announcements.
 
+## Followers and Following
+
+- `SOCIAL_CONNECTIONS_BY_HANDLE` owns independent Followers and Following seed lists for every named Social profile. North Star is explicitly registered; its Followers and Following fixtures must not be identical.
+- Generated people reached from a long connection list use the registry's deterministic fallback rotation. The fallback produces different Followers and Following seeds and never relies on `DEFAULT_FOLLOWING` or a shared hardcoded list.
+- Profile counts are totals; the prototype materializes at most 100 rows. The list's accessible name states **Followers/Following, showing N of total**, and a visible **Showing the first N of total** description appears whenever rows are capped.
+- Followers and Following are tabs controlling one labelled `role="list"`. Each person is a `role="listitem"` with an independently operable profile destination and Follow, Following, or Follow back action.
+- Follow back appears only on the owned account's Followers tab for a person the owner does not already follow. The shared interactive Follow/Following toggle is not a separate status badge.
+
 ## Card and copy contract
 
-- A Community card exposes identity, timestamp, Follow/Following, share, reactions, selections, and one multiplier/copy control. It never shows a Following chip.
+- A Community card exposes identity, timestamp, the shared interactive Follow/Following toggle, share, reactions, selections, and one multiplier/copy control. It never adds a separate non-interactive Following badge.
+- The supported reaction picker is exactly 🔥, 💀, 💯, 😂, 🚀, and 👍. A card may also demonstrate the explicit no-reactions state.
 - Three picks remain visible. `+N more` opens the complete authored entry in a modal; copying remains atomic across all missing selections.
 - A complete BTC + ETH + SOL window stays one visual group and counts as three copied picks. Same-interval multi-asset and single-asset Crypto windows remain incompatible under the shared slip contract.
 - Distinct Mention phrases remain distinct selections even when their submitted outcome is the same.
@@ -56,4 +65,4 @@ This applies to both the Community `+N more` full-entry dialog and the Followers
 
 ## Acceptance and change rule
 
-`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/order row must match this table, the initial visible domains must remain Sports/Crypto/Mentions/Culture, and replacement inventory must remain available beyond the four visible cards.
+`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/order row must match this table, every named profile must own two non-identical connection fixtures, generated fallbacks must keep the two lists distinct, the reaction set must match, the initial visible domains must remain Sports/Crypto/Mentions/Culture, and replacement inventory must remain available beyond the four visible cards.

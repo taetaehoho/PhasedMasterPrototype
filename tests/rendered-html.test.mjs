@@ -2550,7 +2550,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   const phaseEleven = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
-  const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "const REACTION_EMOJI");
+  const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "type ReactionState");
   const portfolioSpecimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "/* A specimen catalogues");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
@@ -2584,6 +2584,9 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.socialConnections__head \{[^}]*align-items: center;/, "The dialog title and close control should share one vertical center");
   assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*overflow-y: auto;[^}]*padding-bottom: 12px;/, "The connection list should shrink into the dialog and leave scroll clearance below its final row");
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
+  assert.match(profileBar, /const profileConnections = socialConnectionsFor\(profile\.handle\)/, "Each profile should resolve independent Followers and Following fixtures through the Social registry");
+  assert.match(profileBar, /role="list" aria-label=\{visibleCountLabel\} aria-describedby=\{partialDescriptionId\}/, "The connections list should announce how many people are actually rendered");
+  assert.match(profileBar, /className="socialConnections__row" role="listitem"/, "Rendered connection rows should expose list-item semantics");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
   assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
@@ -2622,7 +2625,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(feed, /people you follow/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
-  assert.match(page, /const DEFAULT_FOLLOWING = \["fourthandlong", "bobcombos", "linewatcher"\]/, "The initial Community feed must include a visible Follow action, not only Following states");
+  assert.match(page, /const DEFAULT_FOLLOWING = socialConnectionsFor\(SELF_PROFILE\.handle\)\.following/, "The initial Community following state should come from the governed Social connections registry");
+  assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");

@@ -392,7 +392,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** consolidated Social phase at Phase 10.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
-- Remove Following chips from cards.
+- Do not add a separate non-interactive Following badge to cards; retain the shared interactive Follow/Following toggle in the card header.
 - Use share action instead of location metadata.
 - For more than three picks, show a concise preview and an explicit reveal control.
 - Mix Sports, Crypto, Mentions, and Culture entries in the feed. Use compact one-line selection copy, one multiplier, and a recognizable team or domain mark rather than sports-only card anatomy.

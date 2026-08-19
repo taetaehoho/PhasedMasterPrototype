@@ -1,9 +1,31 @@
-import type { SocialDomain, SocialFeedScenario } from "./model";
+import type { SocialConnectionScenario, SocialDomain, SocialFeedScenario } from "./model";
 
 export const SOCIAL_VISIBLE_FEED_LIMIT = 4;
 export const SOCIAL_DEMO_REVALIDATION_MS = 10_000;
 export const SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…";
 export const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
+export const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"] as const;
+export const SOCIAL_PROFILE_HANDLES = ["gambloor", "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
+
+export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenario> = {
+  gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: ["fourthandlong", "bobcombos", "linewatcher"] },
+  bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
+  fourthandlong: { followers: ["gambloor", "bobcombos", "linewatcher", "combopapi", "northstar"], following: ["bobcombos", "linewatcher", "kai_btc"] },
+  linewatcher: { followers: ["gambloor", "bobcombos", "fourthandlong", "pho_guy"], following: ["fourthandlong", "northstar"] },
+  combopapi: { followers: ["bobcombos", "fourthandlong", "kai_btc", "pho_guy"], following: ["bobcombos", "linewatcher", "northstar"] },
+  northstar: { followers: ["gambloor", "bobcombos", "fourthandlong", "pho_guy"], following: ["linewatcher", "kai_btc", "combopapi"] },
+  pho_guy: { followers: ["gambloor", "linewatcher", "northstar", "combopapi"], following: ["bobcombos", "fourthandlong", "kai_btc"] },
+  kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
+};
+
+export function socialConnectionsFor(handle: string): SocialConnectionScenario {
+  const registered = SOCIAL_CONNECTIONS_BY_HANDLE[handle];
+  if (registered) return registered;
+  const pool = SOCIAL_PROFILE_HANDLES.filter((candidate) => candidate !== handle);
+  const offset = [...handle].reduce((total, character) => total + character.charCodeAt(0), 0) % pool.length;
+  const rotated = [...pool.slice(offset), ...pool.slice(0, offset)];
+  return { followers: rotated.slice(0, 3), following: rotated.slice(3, 6) };
+}
 
 export const SOCIAL_FEED_SCENARIOS: SocialFeedScenario[] = [
   { id: "feed-mahomes", domain: "sports", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: SOCIAL_DEMO_REVALIDATION_MS },
@@ -33,6 +55,17 @@ export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_
     errors.push(`Initial Social feed must be sports|crypto|mentions|culture; received ${initialDomains.join("|")}`);
   }
   if (scenarios.length <= SOCIAL_VISIBLE_FEED_LIMIT) errors.push("Social registry needs replacement inventory beyond the visible four-card feed");
+
+  for (const handle of SOCIAL_PROFILE_HANDLES) {
+    const connections = SOCIAL_CONNECTIONS_BY_HANDLE[handle];
+    if (!connections) { errors.push(`Missing Social connections fixture: ${handle}`); continue; }
+    for (const tab of ["followers", "following"] as const) {
+      const handles = connections[tab];
+      if (new Set(handles).size !== handles.length) errors.push(`Duplicate ${tab} handle for ${handle}`);
+      if (handles.includes(handle)) errors.push(`${handle} cannot appear in its own ${tab} list`);
+    }
+    if (connections.followers.join("|") === connections.following.join("|")) errors.push(`Followers and Following fixtures are identical for ${handle}`);
+  }
 
   return errors;
 }

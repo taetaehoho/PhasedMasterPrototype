@@ -243,7 +243,7 @@ broadcasts move to Phase 4.
 ### Following profiles and community picks (social) — Phase 10
 
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
-- Community cards omit Following chips, use share instead of location, and progressively disclose entries with more than three picks.
+- Community cards do not show a separate non-interactive Following badge. They retain the shared interactive Follow/Following toggle, use share instead of location, and progressively disclose entries with more than three picks.
 - The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
 - Community Crypto entries use windows of at least 15 minutes. Five-minute windows never enter the featured feed.
 - Visible entries are revalidated against current availability and combination rules. An entry that can no longer be copied exits with a brief refresh transition, the next eligible entry replaces it, the change is announced, and reduced-motion preferences remove the movement.

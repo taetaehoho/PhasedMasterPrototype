@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "377ea8fb1bd042474fb96f16904997ca520a7c0812afc19f298dadb0b92820a2";
-const PROTECTED_DOCUMENTATION_DIGEST = "7de949c1a31c6e88199889c1867c93b1aaa5bbbcbe436a9390bfd8d6d10a7cf0";
+const PROTECTED_DOCUMENTATION_DIGEST = "74f8a9ccf2410e7acd95c3de462d1c1e0f0e47a09bff21d1fb50c0933eb91895";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {

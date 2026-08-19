@@ -69,8 +69,10 @@ import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 import {
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
+  SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_START_MESSAGE,
   SOCIAL_VISIBLE_FEED_LIMIT,
+  socialConnectionsFor,
 } from "./social/registry";
 import type { SocialFeedScenario } from "./social/model";
 
@@ -7232,14 +7234,7 @@ const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "", followers: 0, following: 0 };
 }
-const DEFAULT_FOLLOWING = ["fourthandlong", "bobcombos", "linewatcher"];
-const SOCIAL_CONNECTIONS: Record<string, { followers: string[]; following: string[] }> = {
-  gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: DEFAULT_FOLLOWING },
-  bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
-  fourthandlong: { followers: ["gambloor", "bobcombos", "linewatcher", "combopapi", "northstar"], following: ["bobcombos", "linewatcher", "kai_btc"] },
-  linewatcher: { followers: ["gambloor", "bobcombos", "fourthandlong", "pho_guy"], following: ["fourthandlong", "northstar"] },
-  kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
-};
+const DEFAULT_FOLLOWING = socialConnectionsFor(SELF_PROFILE.handle).following;
 
 const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "Frankie", "Gray", "Harper", "Jordan", "Kai", "Logan", "Morgan"];
 const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
@@ -7349,11 +7344,14 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   const [tab, setTab] = useState(initialTab);
   const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose);
 
-  const fixtureHandles = SOCIAL_CONNECTIONS[profile.handle]?.[tab] ?? (tab === "following" ? DEFAULT_FOLLOWING : ["fourthandlong", "bobcombos", "linewatcher"]);
+  const profileConnections = socialConnectionsFor(profile.handle);
+  const fixtureHandles = profileConnections[tab];
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
   const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
   const seededPeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
+  const visibleCountLabel = `${tab === "followers" ? "Followers" : "Following"}, showing ${visiblePeople.length} of ${count}`;
+  const partialDescriptionId = count > visiblePeople.length ? `social-connections-${tab}-partial` : undefined;
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
@@ -7363,24 +7361,23 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
-        <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? SOCIAL_CONNECTIONS[profile.handle]?.followers.length ?? 0)}</span></button>
-        <button type="button" role="tab" aria-selected={tab === "following"} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? SOCIAL_CONNECTIONS[profile.handle]?.following.length ?? 0)}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? profileConnections.followers.length)}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "following"} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
       </div>
-      <div className="socialConnections__list" aria-label={`${count} ${tab}`}>
-        {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" key={person.handle}>
+      <div className="socialConnections__list" role="list" aria-label={visibleCountLabel} aria-describedby={partialDescriptionId}>
+        {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" role="listitem" key={person.handle}>
           <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
             <SocialAvatar profile={person} className="socialConnections__avatar" />
             <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
           </button>
           <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
         </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
-        {count > visiblePeople.length && <p className="socialConnections__partial">Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
+        {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
       </div>
     </section>
   </div>;
 }
 
-const REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"];
 type ReactionState = { emoji: string; count: number; mine: boolean };
 
 // Self-contained reaction cluster modelled on the chat prototype's reaction
@@ -7433,7 +7430,7 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
         </button>
         {pickerOpen && (
           <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
-            {REACTION_EMOJI.map((emoji) => (
+            {SOCIAL_REACTION_EMOJI.map((emoji) => (
               <button type="button" key={emoji} className="reactionPicker__option" role="menuitem" onClick={() => { toggle(emoji); setPickerOpen(false); }}>{emoji}</button>
             ))}
           </div>

@@ -16,3 +16,8 @@ export type SocialFeedScenario = {
   reactions: SocialReaction[];
   expiresAfterMs?: number;
 };
+
+export type SocialConnectionScenario = {
+  followers: string[];
+  following: string[];
+};
